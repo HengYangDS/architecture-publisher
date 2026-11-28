@@ -37,7 +37,8 @@ side and rank levers on the 76 plates; a committee of three judged their before-
      page is its type step's; the smaller type the seats saw came from the review pictures.
    - Applies to: every tiers plate.
 4. Side is weighed alone, not jointly with rank.
-   - Rests on: weighed jointly, a label of ethos-en `runtime` wraps from one line to two.
+   - Rests on: weighed jointly, a label of the `runtime` view in ETHOS's English edition wraps from one
+     line to two.
 5. The composition is chosen on the figure without side cards.
    - Rests on: a side card could otherwise move a view between the matrix and tiers, which its terms, read on two
      tiers figures, do not weigh; the band stays in the figure the matrix's rule reads, as decided on 2026-11-27.
