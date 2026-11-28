@@ -217,9 +217,9 @@ percent of the centre. A miss SHALL NOT refuse a plate.
 ### Requirement: Balance measurement regions
 
 Every balance measure SHALL be taken over the plate's body field from every mark the figure draws, text included,
-except a matrix's rules, diagonal and brackets, which the eye reads as the grid's frame: a matrix is measured by its
-heads, its filled cells at their tint and its words. A blank band SHALL count wires as blank, the empty rectangle and
-the holes SHALL count every mark measured, and the centroid SHALL weight each mark by how dark it prints.
+except a matrix's diagonal and brackets: a matrix is measured by its heads, its filled cells at their tint and its
+words, and by its rules as strokes, as a wire is. A blank band SHALL count wires and rules as blank, the empty
+rectangle and the holes SHALL count every mark measured, and the centroid SHALL weight each mark by how dark it prints.
 
 #### Scenario: A wire across a blank band
 
@@ -236,7 +236,8 @@ the holes SHALL count every mark measured, and the centroid SHALL weight each ma
 #### Scenario: A matrix's empty cells
 
 - **WHEN** a matrix's rules cross a region of the body field that holds no filled cell, head or word
-- **THEN** that region measures as blank
+- **THEN** the rules divide the region's largest blank rectangle
+- **AND** a band of the region crossed only by rules measures as blank
 
 ### Requirement: Type floor
 
