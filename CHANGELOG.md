@@ -7,6 +7,17 @@ remain pre-release contracts and may contain incompatible changes.
 
 ## [Unreleased]
 
+### Changed
+
+- A tiers figure fills more of its plate. A lone external card of its first or last column stands on its side across
+  the figure's height when at least two cards and half the nearest column relate to it, and the figure so drawn clears
+  a balance gate the plain figure misses, misses none it passes and wires no worse. Among a plate's layouts that wire
+  no worse, one that passes the blank gate is taken before one with a larger type step where it clears a gate, never
+  where its blank rises, a card's name is drawn smaller, a label wraps to more lines or it stands a new card on its
+  side. The composition is chosen on the figure with every card upright. On the published works seven plates change
+  and the plates passing the blank gate go from 20 to 25 of 76; no plate misses a gate it passed, wires worse or sets
+  smaller type.
+
 ## [0.22.0] - 2026-11-28
 
 ### Added

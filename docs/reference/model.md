@@ -151,16 +151,16 @@ an undeclared kind is labelled with its id.
 
 <!-- categories: written from src/model/schema.json and src/categories.json by tools/docs/references.mjs; do not edit -->
 
-| Category     | Default icon   | Drawn as                                                                                                                                                                |
-| ------------ | -------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `person`     | `user`         | Outside the system boundary; Archify's `external` type.                                                                                                                 |
-| `external`   | `box`          | Outside the system boundary; Archify's `external` type; on plates, a lone card at the top or foot of a figure may be drawn as a [band](operations.md#layout-and-media). |
-| `frontend`   | `app-window`   | Archify's `frontend` type.                                                                                                                                              |
-| `backend`    | `server`       | Archify's `backend` type; the default.                                                                                                                                  |
-| `database`   | `database`     | Archify's `database` type; on plates, a lone card at the top or foot of a figure may be drawn as a [band](operations.md#layout-and-media).                              |
-| `cloud`      | `cloud`        | Archify's `cloud` type; on plates, a lone card at the top or foot of a figure may be drawn as a [band](operations.md#layout-and-media).                                 |
-| `messagebus` | `waypoints`    | Archify's `messagebus` type; on plates, a lone card at the top or foot of a figure may be drawn as a [band](operations.md#layout-and-media).                            |
-| `security`   | `shield-check` | Archify's `security` type; on plates, in the palette's accent.                                                                                                          |
+| Category     | Default icon   | Drawn as                                                                                                                                                                                                                          |
+| ------------ | -------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `person`     | `user`         | Outside the system boundary; Archify's `external` type.                                                                                                                                                                           |
+| `external`   | `box`          | Outside the system boundary; Archify's `external` type; on plates, a lone card at the top or foot of a figure may be drawn as a [band](compositions.md#tiers-and-their-fill), and one at its left or right may stand on its side. |
+| `frontend`   | `app-window`   | Archify's `frontend` type.                                                                                                                                                                                                        |
+| `backend`    | `server`       | Archify's `backend` type; the default.                                                                                                                                                                                            |
+| `database`   | `database`     | Archify's `database` type; on plates, a lone card at the top or foot of a figure may be drawn as a [band](compositions.md#tiers-and-their-fill).                                                                                  |
+| `cloud`      | `cloud`        | Archify's `cloud` type; on plates, a lone card at the top or foot of a figure may be drawn as a [band](compositions.md#tiers-and-their-fill).                                                                                     |
+| `messagebus` | `waypoints`    | Archify's `messagebus` type; on plates, a lone card at the top or foot of a figure may be drawn as a [band](compositions.md#tiers-and-their-fill).                                                                                |
+| `security`   | `shield-check` | Archify's `security` type; on plates, in the palette's accent.                                                                                                                                                                    |
 
 <!-- end of categories -->
 
@@ -545,7 +545,7 @@ where it cannot be drawn or would set smaller type, and its record says why. A
 view of at least eight parts that declares no tiers, and that neither rule
 takes or whose plate gives up the figure a rule took, is drawn as a matrix when
 its figure in tiers would tangle, with at least two route defects at the full
-width as the plate would draw it, its [bands](operations.md#layout-and-media)
+width as the plate would draw it, its [bands](compositions.md#tiers-and-their-fill)
 where it keeps them, and a matrix fits; every other view is drawn in tiers. A
 matrix, a radial figure or a spine that a view names and that cannot be drawn
 in its plate is drawn in tiers, and the build reports

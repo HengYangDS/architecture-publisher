@@ -9,18 +9,21 @@ import { setWidth } from "../spread.mjs";
 import { heavyLine, stripKey } from "../strip.mjs";
 import { bandable, platesOf } from "../plate.mjs";
 import { HOUSE_STYLE, POSTER, figureStyles, linesOf } from "../tokens.mjs";
-import { balanceOfPlate, gateFailures, takesJustified } from "./gates.mjs";
-import { matrices, matrixKey, matrixSample } from "./matrix.mjs";
-import { ringOf, rings } from "./radial.mjs";
-import { spines } from "./spine.mjs";
+import { matrixOf, radialOf, spineOf } from "./boxed.mjs";
+import { balanceOfPlate, gateFailures } from "./gates.mjs";
+import { matrixKey, matrixSample } from "./matrix.mjs";
+import { ringOf } from "./radial.mjs";
 import { pathOf } from "./spine-path.mjs";
+import { barePlan, takenPlan, takesBeside, termsOf } from "./terms.mjs";
 
 /**
  * What every composition of an edition's plates shares: the model, its
  * typefaces and icons, and the style its parts are drawn in; `plain` where its
- * figures are drawn without the tiers figure's band, for its guard.
- * @typedef {{ model: any, typefaces: any, icons: any,
- *   style: import("../strip.mjs").Style, plain?: boolean }} Scene
+ * figures are drawn without the tiers figure's fill, for its guard; `upright`
+ * where they stand no side card, and `ranked` where the blank gate is weighed
+ * before the type step, for the terms a plate takes either on (terms.mjs).
+ * @typedef {{ model: any, typefaces: any, icons: any, style: import("../strip.mjs").Style,
+ *   plain?: boolean, upright?: boolean, ranked?: boolean }} Scene
  */
 
 /**
@@ -264,6 +267,8 @@ const compare = (a, b) => {
  * type step and wrapping, with its rows centred over all cards, over the cards
  * inside the boundary, and uncentred, and with tier labels in one column or
  * before the edges their tiers start at, within the given width and height of the body.
+ * Of each centring and tier labels it gives the best, `first`, and every other that
+ * wires as that one, which a ranked plan weighs too.
  * @param {Scene} scene
  * @param {import("../../plan/views.mjs").View} view
  * @param {number} [width]
@@ -276,10 +281,17 @@ function* compositions(scene, view, width = BODY.width, height = BODY.height, ca
   const outside = view.components.some((component) => presentation(scene.model, component).outside);
   /** @type {Array<"all" | "inside" | null>} */
   const centrings = outside ? ["all", "inside", null] : ["all", null];
+  const wiring = (/** @type {any} */ one) => [
+    one.layout.measures.crossings,
+    one.layout.measures.routes,
+  ];
   for (const tierLabels of column ? ["column", "edges"] : ["column"])
     for (const centring of centrings) {
-      const [one] = platesOf(inputOf(scene, centring, tierLabels, cards), plate);
-      if (one) yield { one, centring, tierLabels };
+      const found = platesOf(inputOf(scene, centring, tierLabels, cards), plate);
+      for (const one of found) {
+        if (compare(wiring(one), wiring(found[0]))) break;
+        yield { one, centring, tierLabels, first: one === found[0] };
+      }
     }
 }
 
@@ -292,9 +304,20 @@ function* compositions(scene, view, width = BODY.width, height = BODY.height, ca
  * @param {object} more
  */
 function inputOf(scene, centring, tierLabels, more) {
-  const { model, typefaces, icons, style, plain } = scene;
+  const { model, typefaces, icons, style, plain, upright } = scene;
   const boundaryName = model.repository?.name ?? model.title;
-  return { model, typefaces, icons, boundaryName, centring, tierLabels, style, plain, ...more };
+  return {
+    model,
+    typefaces,
+    icons,
+    boundaryName,
+    centring,
+    tierLabels,
+    style,
+    plain,
+    upright,
+    ...more,
+  };
 }
 
 /**
@@ -352,10 +375,16 @@ export function admitsView(model, view, typefaces, icons, style = HOUSE_STYLE) {
   return { fits: true, width: BODY.width, height: BODY.height };
 }
 
+/** The compositions a plan weighs and their balance, per style, view, fill and box (`bestWithin`). */
+const weighings = new WeakMap();
+
 /**
  * The best composition of a view within one width and height of the body: the fewest crossings, then the fewest
  * route defects, then the largest step, then the widest wrapping, then layered rows before flatter ones, then the
- * least of the body left blank; or null when none lays it out.
+ * least of the body left blank; or null when none lays it out. A ranked plan weighs, beside the best of each centring
+ * and tier labels, every composition that wires as that one, and the blank gate passed before the type step. Both
+ * weigh compositions measured once, so that a plan ranked and one unranked that take the same composition take the
+ * very same figure.
  * @param {Scene} scene
  * @param {import("../../plan/views.mjs").View} view
  * @param {number} width
@@ -363,22 +392,41 @@ export function admitsView(model, view, typefaces, icons, style = HOUSE_STYLE) {
  * @param {{ details?: boolean, steps?: number[] }} [cards]
  */
 function bestWithin(scene, view, width, height = BODY.height, cards = {}) {
-  const candidates = [];
+  if (!weighings.has(scene.style)) weighings.set(scene.style, new WeakMap());
+  const styled = weighings.get(scene.style);
+  if (!styled.has(view)) styled.set(view, new Map());
+  const known = styled.get(view);
+  const fill = scene.plain ? "plain" : scene.upright ? "upright" : "filled";
+  const key = JSON.stringify([fill, width, height, cards.details, cards.steps]);
   const paper = scene.style.tokens.palette.paper;
-  for (const { one, centring, tierLabels } of compositions(scene, view, width, height, cards)) {
-    const balance = balanceOfPlate(one, scene.typefaces, width, height, paper);
-    const { crossings, routes } = one.layout.measures;
-    const rank = [
-      crossings,
-      routes,
-      -one.step,
-      -one.limit,
-      one.flat ? 1 : 0,
-      balance.holes + balance.emptyShare,
-    ];
-    candidates.push({ one, centring, tierLabels, balance, rank, width, height });
-  }
-  return candidates.sort((a, b) => compare(a.rank, b.rank))[0] ?? null;
+  if (!known.has(key))
+    known.set(
+      key,
+      [...compositions(scene, view, width, height, cards)].map((found) => ({
+        ...found,
+        balance: balanceOfPlate(found.one, scene.typefaces, width, height, paper),
+        width,
+        height,
+      })),
+    );
+  const blank = (/** @type {any} */ balance) =>
+    gateFailures(balance).some(({ measure }) => measure === "emptyShare") ? 1 : 0;
+  const rankOf = (/** @type {any} */ { one, balance }) => [
+    one.layout.measures.crossings,
+    one.layout.measures.routes,
+    ...(scene.ranked ? [blank(balance)] : []),
+    -one.step,
+    -one.limit,
+    one.flat ? 1 : 0,
+    balance.holes + balance.emptyShare,
+  ];
+  return (
+    known
+      .get(key)
+      .filter((/** @type {any} */ { first }) => scene.ranked || first)
+      .map((/** @type {any} */ weighed) => ({ ...weighed, rank: rankOf(weighed) }))
+      .sort((/** @type {any} */ a, /** @type {any} */ b) => compare(a.rank, b.rank))[0] ?? null
+  );
 }
 
 /** The box a composition's figure draws in: its rectangles, its text and its boundary, in the figure's px. */
@@ -488,95 +536,6 @@ function withDetails(scene, view, compact) {
 }
 
 /**
- * A view drawn as a matrix: in the box the grid of tiers keeps beside or under its reading, so the reading and its
- * content are the plate's whatever its figure, at the largest type step a matrix fits at there; or null when none
- * fits, and the plate keeps its grid.
- * @param {Scene} scene
- * @param {import("../../plan/views.mjs").View} view
- * @param {any} tiers the grid the plate is drawn in otherwise
- */
-function matrixOf(scene, view, tiers) {
-  const { width, height } = tiers;
-  const one = [...matrices(scene, view, { x: 0, y: 0, width, height })].at(-1);
-  if (!one) return null;
-  const paper = scene.style.tokens.palette.paper;
-  const balance = balanceOfPlate(one, scene.typefaces, width, height, paper);
-  return {
-    one,
-    matrix: true,
-    centring: null,
-    tierLabels: null,
-    balance,
-    width,
-    height,
-  };
-}
-
-/**
- * A plate of a figure drawn off the grid, the best a free composition drew in the box the grid of tiers keeps: its type
- * step, cards' details, wiring measured as the grid's is, figure and balance.
- * @param {any} best the composition's best figure
- * @param {{ width: number, height: number }} tiers the grid the plate is drawn in otherwise
- */
-function freePlate(best, { width, height }) {
-  const { crossings, routes, routeDefects, bends } = best.measured;
-  const one = {
-    step: best.cards.index,
-    limit: null,
-    flat: false,
-    details: best.cards.details,
-    layout: { measures: { crossings, routes, routeDefects, bends } },
-    figure: best.drawn.figure,
-  };
-  return { one, centring: null, tierLabels: null, balance: best.drawn.balance, width, height };
-}
-
-/**
- * A view drawn as a radial figure round its centre (`rings`), in the box the grid of tiers keeps, as a matrix is: the
- * best ring that box holds; or, where none is drawn, why: `parts` for a view of fewer than three parts, which has no
- * ring, or the furthest fault its layouts came to (`FAULTS`).
- * @param {Scene} scene
- * @param {import("../../plan/views.mjs").View} view
- * @param {any} tiers the grid the plate is drawn in otherwise
- * @param {ReturnType<typeof ringOf>} shape the view's ring
- * @returns {any}
- */
-function radialOf(scene, view, tiers, shape) {
-  if (!shape) return { fault: "parts" };
-  const { width, height } = tiers;
-  const {
-    figures: [best],
-    fault,
-  } = rings(scene, view, { width, height }, shape);
-  return best ? { ...freePlate(best, tiers), radial: shape.centre } : { fault };
-}
-
-/**
- * A view drawn as a spine along its main path (`spines`), in the box the grid of tiers keeps, as a radial figure is:
- * the best spine that box holds, weighed among the type steps no smaller than its figure in tiers' where a rule takes
- * it, and at every step the plate allows where its author names it, since, as for a radial figure, the type test is
- * the rule's alone (`composePlates`); or, where none is drawn, why: `parts` for a view whose relations make no path,
- * or one too short to fold or that leaves a part related to no station, or the furthest fault its layouts came to
- * (`FAULTS`).
- * @param {Scene} scene
- * @param {import("../../plan/views.mjs").View} view
- * @param {any} tiers the grid the plate is drawn in otherwise
- * @param {ReturnType<typeof pathOf>} path the view's main path
- * @returns {any}
- */
-function spineOf(scene, view, tiers, path) {
-  if (!path) return { fault: "parts" };
-  const { width, height } = tiers;
-  const {
-    figures: [best],
-    fault,
-  } = spines(scene, view, { width, height }, path, view.composition ? 0 : tiers.one.step);
-  if (!best) return { fault };
-  const { plan, split } = best.arrangement;
-  return { ...freePlate(best, tiers), spine: { stations: plan.stations, rows: split } };
-}
-
-/**
  * A view's plate in tiers in one scene: its best figure at the full width, the width and reading the plate takes,
  * and its figure there with its cards' details where they fit; or null when no composition lays it out.
  * @param {Scene} scene
@@ -590,36 +549,43 @@ function planOf(scene, view) {
 }
 
 /**
- * A view's plate in tiers with the tiers figure's band, guarded per plate on the rule each of its figures is guarded
- * on (`wiresNoMore`, src/layout/fill.mjs): the plate drawn with its bands, unless its figure wires worse than the
- * plate drawn plain, which is then drawn; and the cards a guard drew plain. A view is planned once where no band
- * may draw a card of it, or where its plate drew none, at the full width or as it ships, so its guard has no band to
- * take back; a view no composition lays out is refused.
+ * A view's plate in tiers with the tiers figure's fill, guarded per plate on the rule each of its figures is guarded
+ * on (`wiresNoMore`, src/layout/fill.mjs): the plate drawn with its bands and side cards, unless its figure wires
+ * worse than the plate drawn plain, which is then drawn; the bands and side cards a guard drew plain; and whether the
+ * side card's rule took a card in its figures, at the full width or as it ships, standing or drawn upright by a guard
+ * (`triedSides`, terms.mjs). A view is planned once where its plate drew no band and no side card, at the full width
+ * or as it ships, so its guard has nothing to take back, or, where no composition lays it out, where no band may draw
+ * a card of it; a view no composition lays out is refused.
  * @param {Scene} scene
  * @param {import("../../plan/views.mjs").View} view
  */
 function guardedPlan(scene, view) {
   const filled = planOf(scene, view);
-  const drewBands =
-    !filled || Boolean(filled.full.one.layout.bands || filled.tiers.one.layout.bands);
-  const plain =
-    drewBands && bandable(scene.model, view) ? planOf({ ...scene, plain: true }, view) : filled;
+  const drew = (/** @type {any} */ { one }) => Boolean(one.layout.bands || one.layout.sides);
+  const replanned = filled ? drew(filled.full) || drew(filled.tiers) : bandable(scene.model, view);
+  const plain = replanned ? planOf({ ...scene, plain: true }, view) : filled;
   const measures = (/** @type {any} */ planned) => planned.tiers.one.layout.measures;
   const plan =
     filled && (!plain || wiresNoMore(measures(filled), measures(plain))) ? filled : plain;
   if (!plan) return unfittable(view);
   const layout = filled?.tiers.one.layout;
-  const unbanded =
-    plan === filled
-      ? (layout?.unbanded ?? [])
-      : [...(layout?.bands ?? []), ...(layout?.unbanded ?? [])];
-  return { plan, unbanded };
+  const takenBack = (/** @type {"bands" | "sides"} */ drawn, /** @type {string} */ given) => [
+    ...(plan === filled ? [] : (layout?.[drawn] ?? [])),
+    ...(layout?.[given] ?? []),
+  ];
+  const triedSides = [filled?.full, filled?.tiers].some(
+    (weighed) => weighed?.one.layout.sides || weighed?.one.layout.unsided,
+  );
+  const unbanded = takenBack("bands", "unbanded");
+  return { plan, unbanded, unsided: takenBack("sides", "unsided"), triedSides };
 }
 
 /**
  * The plate's chosen figure in tiers, or the same figure justified where the plate takes it on its terms
- * (`takesJustified`): the same rows, order of cards, wrapping, step, centring, tier labels, cards and bands, in the
+ * (`takesBeside`): the same rows, order of cards, wrapping, step, centring, tier labels, cards and bands, in the
  * same box, with each row of two or more cards spread across the width. A figure that misses no gate keeps its rows.
+ * Justified rows would run into a side card's column, so a figure that stands one keeps its rows too, and a justified
+ * figure stands none.
  * @param {Scene} scene
  * @param {import("../../plan/views.mjs").View} view
  * @param {any} chosen
@@ -632,12 +598,13 @@ function justifiedBeside(scene, view, chosen) {
     routes: figure.layout.measures.routes,
   });
   const before = faults(one, balance);
-  if (!before.misses.length) return chosen;
+  if (!before.misses.length || one.layout.sides) return chosen;
   const rowsOf = (/** @type {any} */ figure) =>
     JSON.stringify(figure.layout.rows.map(({ members }) => members));
   const more = {
     justify: true,
     plain: !one.layout.bands,
+    upright: true,
     details: one.details,
     steps: [one.step],
     wrapping: { limit: one.limit, flat: one.flat },
@@ -649,10 +616,36 @@ function justifiedBeside(scene, view, chosen) {
   )) {
     if (rowsOf(twin) !== rowsOf(one)) continue;
     const measured = balanceOfPlate(twin, scene.typefaces, width, height, paper);
-    if (takesJustified(before, faults(twin, measured)))
+    if (takesBeside(before, faults(twin, measured)))
       return { ...chosen, one: twin, balance: measured, justified: true };
   }
   return chosen;
+}
+
+/**
+ * A view's plate in tiers as its terms weigh it (`barePlan`, `takenPlan`, terms.mjs): planned with its side cards or
+ * every card upright, ranked or not, each plan once, and what the plate a plan publishes shows the terms. Each figure
+ * is published once (`publish`: justified where the plate takes that), so a ranked plan that takes the same
+ * composition as another, from the same compositions weighed once (`bestWithin`), costs nothing more.
+ * @param {Scene} scene
+ * @param {import("../../plan/views.mjs").View} view
+ */
+function tiersOf(scene, view) {
+  const published = new WeakMap();
+  /** @type {Record<string, ReturnType<typeof guardedPlan>>} */
+  const plans = {};
+  const publish = (/** @type {ReturnType<typeof guardedPlan>} */ { plan }) => {
+    if (!published.has(plan.tiers.one))
+      published.set(plan.tiers.one, justifiedBeside(scene, view, plan.tiers));
+    return published.get(plan.tiers.one);
+  };
+  return {
+    plan: (
+      /** @type {{ upright?: boolean, ranked?: boolean }} */ { upright = false, ranked = false },
+    ) => (plans[`${upright}|${ranked}`] ??= guardedPlan({ ...scene, upright, ranked }, view)),
+    read: (/** @type {ReturnType<typeof guardedPlan>} */ planned) => termsOf(publish(planned)),
+    publish,
+  };
 }
 
 /**
@@ -665,8 +658,10 @@ function justifiedBeside(scene, view, chosen) {
  * so. A radial figure or a spine a rule takes is drawn at a type step no smaller than its figure in tiers; where it is
  * not drawn, the plate is drawn as the matrix's rule gives it and records why, so a view drawn round its centre or
  * along its path in one language and not in another says which and why. A plate in tiers draws the tiers figure's
- * fill (src/layout/fill.mjs) and records it: the cards it drew as bands, the bands a guard drew plain, and the
- * justified figure where it took that.
+ * fill (src/layout/fill.mjs), takes its side cards and a ranked layout on their terms (`takenPlan`), and records
+ * them: the cards it drew as bands, the bands a guard drew plain, its side cards, those a guard or their terms drew
+ * upright, the ranked layout, and the justified figure where it took that. The composition is chosen on the bare plan
+ * in tiers, with neither, and a plate of another composition takes its box (`barePlan`).
  * @param {any} model
  * @param {import("../../plan/views.mjs").View[]} views
  * @param {any} typefaces
@@ -677,31 +672,36 @@ export function composePlates(model, views, typefaces, icons, style = HOUSE_STYL
   const boundaryName = model.repository?.name ?? model.title;
   const scene = { model, typefaces, icons, style };
   return views.map((view, index) => {
-    const { plan, unbanded } = guardedPlan(scene, view);
-    const { full, share, reading, standfirst } = plan;
-    // The matrix's rule reads the figure in tiers that would be drawn, its band where it keeps one.
-    const { routes } = full.one.layout.measures;
+    const tiers = tiersOf(scene, view);
+    // The matrix's rule reads the bare plan's figure in tiers, its band where it keeps one: side cards and a ranked
+    // layout are the tiers figure's, so a plate drawn in another composition takes the box, and is weighed against the
+    // type step, of its bare plan.
+    const bare = barePlan(tiers);
+    const box = bare.plan;
+    const { routes } = box.full.one.layout.measures;
     const shapes = shapesOf(model, view);
     const kind = compositionOf(view, routes, shapes);
     // A radial figure or a spine its author names is drawn wherever one can be, at any type step; one a rule takes,
     // where it sets its type no smaller than the figure in tiers would.
     const free =
       kind === "radial"
-        ? radialOf(scene, view, plan.tiers, shapes.ring())
+        ? radialOf(scene, view, box.tiers, shapes.ring())
         : kind === "spine"
-          ? spineOf(scene, view, plan.tiers, shapes.path())
+          ? spineOf(scene, view, box.tiers, shapes.path())
           : null;
     const refused =
       free &&
-      (free.fault ?? (!view.composition && free.one.step < plan.tiers.one.step ? "type" : null));
+      (free.fault ?? (!view.composition && free.one.step < box.tiers.one.step ? "type" : null));
     // A radial figure or a spine a rule takes and the plate does not draw leaves the view to the matrix's rule; one
     // its author names, to tiers, as a named matrix that does not fit.
     const fallback = free && !view.composition ? byMatrixRule(view, routes) : kind;
-    const chosen =
-      free && !refused
-        ? free
-        : ((fallback === "matrix" ? matrixOf(scene, view, plan.tiers) : null) ??
-          justifiedBeside(scene, view, plan.tiers));
+    const other =
+      free && !refused ? free : fallback === "matrix" ? matrixOf(scene, view, box.tiers) : null;
+    // A plate drawn in tiers takes its side cards and a ranked layout on their terms.
+    const { planned, unsided, ranked } = other
+      ? { planned: bare, unsided: [], ranked: false }
+      : takenPlan(tiers);
+    const chosen = other ?? tiers.publish(planned);
     const {
       one,
       matrix,
@@ -716,6 +716,8 @@ export function composePlates(model, views, typefaces, icons, style = HOUSE_STYL
     // A composition the view names and its plate is not drawn in.
     const drawn = matrix ? "matrix" : centre ? "radial" : spine ? "spine" : "tiers";
     const unfitted = view.composition === drawn ? null : view.composition;
+    const { plan, unbanded } = planned;
+    const { share, reading, standfirst } = plan;
     const legend = legendOf(model, view, boundaryName, style, one.figure.lines, {
       matrix: one.figure.matrix,
       spine: Boolean(spine),
@@ -771,9 +773,13 @@ export function composePlates(model, views, typefaces, icons, style = HOUSE_STYL
         centring,
         tierLabels,
         details: one.details,
-        // The tiers figure's fill: the cards drawn as bands, the bands a guard drew plain, the justified figure.
+        // The tiers figure's fill and terms: the cards drawn as bands, the bands a guard drew plain, the side cards
+        // and those drawn upright, the ranked layout, the justified figure.
         ...(!matrix && one.layout.bands ? { bands: one.layout.bands } : {}),
         ...(!matrix && !centre && !spine && unbanded.length ? { unbanded } : {}),
+        ...(!matrix && one.layout.sides ? { sides: one.layout.sides } : {}),
+        ...(unsided.length ? { unsided } : {}),
+        ...(ranked ? { ranked: true } : {}),
         ...(chosen.justified ? { justified: true } : {}),
         // A radial figure or a spine its author or a rule asked for and the plate does not draw, and why.
         ...(refused ? { refused: { kind, why: refused } } : {}),

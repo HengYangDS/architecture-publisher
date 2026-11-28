@@ -6,13 +6,13 @@ relations:
   governed_by: ../product-contract.md
 ---
 
-# Filling the tiers figure: two rounds of drawings and a committee
+# Filling the tiers figure: five rounds of drawings and two committees
 
 A research page. It records why most plates drawn in tiers miss the balance gate on blank space, which fills of the
-tiers figure a prototype drew in two rounds and what each measured, what a committee of three seats found when it
-read the first round, and the decision, taken by the owner's delegate on a committee of three, that the second round
-measured. It decides nothing itself: the fill enters the product through the `compositions` item's Change, whose
-design repeats the decision as Rests on / Considered / Chosen because / Applies to.
+tiers figure two prototypes drew in five rounds and what each measured, what two committees of three seats found in
+their pictures, and the decisions, taken by the owner's delegate, that the later rounds measured. It decides nothing
+itself: each fill enters the product through one of the `compositions` item's Changes, whose design repeats the
+decision as Rests on / Considered / Chosen because / Applies to.
 
 ## Question
 
@@ -29,6 +29,13 @@ taken where it clears a gate and wires no worse. Neither is drawn where it would
 system's boundary. In the second round's light measure the two together took the plates that miss the blank gate
 from 51 to 43 of 65; with that last rule, the shipped code takes them to 46, makes no plate miss it that passed, and
 makes no figure's wiring worse.
+
+A second prototype then drew two more levers. A lone outside card of the figure's first or last column, of a kind
+that may span the figure, to which at least two cards of the figure and at least half the cards of the nearest column
+relate, stands on its side, the figure's height; and among the layouts that wire as the best, one that passes the
+blank gate is ranked before a larger type step. Each is taken only where it clears a gate the plate without it
+misses, and the ranked layout also only where its blank, its type and its labels are no worse. On the 76 published
+plates they take the plates that pass the blank gate from 20 to 25 and make no plate miss a gate it passed.
 
 ## The problem and its measures
 
@@ -149,12 +156,123 @@ composition and again per plate:
 plates missing in all, not more cleared alone, so B is left out. Justify cleared a gate on six plates, above the five
 the decision set, so it stays.
 
+## The second fill: side cards and the ranking (2026-11-28)
+
+With the band shipped, 56 of the 76 plates of the published editions still missed the blank gate, 45 of them in tiers.
+An agent read each of the 45 and found four causes, each with a lever: a lone card at the first or last row (a band of
+any kind), an outside part alone in a column beside the boundary (the band turned on its side), a figure shorter than
+its box (rows that take the height the channels cannot), and rows that mix outside and inside parts (justify them
+too). A plate also ranks its candidates by crossings, route defects, type step, wrapping and flatness before blank, so
+a candidate that passes the blank gate at the same wiring and one step smaller loses. A second prototype drew each
+lever and the ranking in light runs of the 76 plates, both languages, the strips at the census's lengths.
+
+Its first round settled which went on. A band of any kind drew an actor and entry points across the figure, which the
+first committee had judged misleading; rows that take the height made cards taller than their text, which the house's
+tokens forbid; justifying mixed rows reached none of its three plates, each of which it gave more route defects. The
+side card changed 23 plates and took those passing the blank gate from 20 to 26 with no new miss; the ranking alone
+changed 7 and took them to 24, no type step lower. Those two went on.
+
+### Its second round: the side card held to the band's rule
+
+The side card was held to the band's own test: a kind that may span the figure, and at least half its neighbouring
+column relating to it, the column read as the card nearest it on the lattice and any card within a column of that one.
+A guard kept each lever only where the plate then missed no gate it passed without it.
+
+| Variant               | Plates changed | Blank gate passed (of 76) | New misses | Crossings / route defects | Type step lower | Layouts drawn  |
+| --------------------- | -------------- | ------------------------- | ---------- | ------------------------- | --------------- | -------------- |
+| none (dev)            |                | 20                        |            | 55 / 20                   |                 | 36,481         |
+| side card             | 6              | 22                        | 0          | 55 / 20                   | 0               | 51,312 (+41 %) |
+| ranking               | 7              | 24                        | 0          | 55 / 20                   | 0               | 36,477         |
+| side card and ranking | 13             | 27                        | 0          | 55 / 20                   | 0               | 51,882 (+42 %) |
+
+Layouts drawn is the deterministic cost: the compose time of two identical runs differed by 13 %. The side card costs
+layouts because each layout that may stand one is drawn with it and without it, and a plate that stands one is planned
+again plain.
+
+### The committee on the second round (2026-11-28)
+
+Three seats, agents each alone, opened all 13 pairs of pictures, before and after. All three agreed that:
+
+1. A card on its side is a true picture of an outside service that several parts use: the proxy's supervision, both
+   languages, and ETHOS's runtime, both languages.
+2. It misleads on the Chinese ETHOS `intent` plate: one card uses the OpenSpec CLI, through one wire, and a card the
+   figure's height says the whole view does; its blank barely moves (0.191 to 0.169). The prototype's column, one
+   column wider than the card's true neighbour, let it through.
+3. It gains nothing on the Chinese filmkit `picture` plate, which passed every gate before and after.
+4. The ranking is better on aigw-client `program`, both languages, and on the English publisher's `layout`, and changes
+   nothing a reader sees on the English ETHOS `surfaces`.
+5. It is worse on aigw-client `authority`, both languages: the figure is drawn smaller in its field, and the Chinese
+   plate opens a hole mid-figure, its blank rising from 0.108 to 0.117. Two seats judged the English proxy's
+   `portability` worse, a long wire and labels wrapped to three lines; one called it marginal.
+6. The type step does not guard the size a name is set at: a figure drawn smaller in its field keeps its step.
+
+The owner's delegate decided to keep both with conditions, to be measured before either was built. The side card: at
+least two cards of the column it truly stands beside relate to it, counted by relations, and at least half of that
+column; and it is drawn only where it clears a gate the plain figure misses. The ranking: a ranked layout is taken only
+where it clears a gate the plain figure misses, and refused where the blank rises, where the figure's scale in its
+field falls, or where a relation's label wraps to more lines than in the plain figure.
+
+### Its third round: the conditions measured
+
+- **Scale.** The edition draws every plate at one scale, a point to 1.5 px (`src/overview/house.typ`), so a card's name
+  is set on the page at its type step's size over 1.5, whatever the plate's width. The pictures the seats read drew
+  every figure 1560 px wide, so a ranked plate widened from 1466 to 1805 px was shown 19 % smaller; on the page its
+  names keep their size. The condition, read as a card's name set smaller on the page, removed no plate.
+- **The side card's column.** Read as the decision says, the column it truly stands beside, it kept no plate: the
+  proxy's watchdog, which the seats judged a true user of the service manager, stands half a column beyond the nearest
+  card. Two other readings were measured. The cells give the cards relating to the side card, counted by relations,
+  out of the cards counted.
+
+| Plate                        | The nearest place on the lattice | The nearest card of each row | Anywhere in the figure |
+| ---------------------------- | -------------------------------- | ---------------------------- | ---------------------- |
+| the proxy's `supervision` ×2 | 1 of 2                           | 2 of 3                       | 2                      |
+| ETHOS `runtime`, English     | 1 of 1                           | 1 of 4                       | 2                      |
+| ETHOS `runtime`, Chinese     | 1 of 2                           | 1 of 4                       | 2                      |
+| ETHOS `intent`, Chinese      | 1 of 1                           | 1 of 5                       | 1                      |
+| filmkit `picture`, Chinese   | 2 of 2                           | 2 of 4                       | 3                      |
+
+- **Facing**, two of the nearest card of each row and half of them, kept the supervision plates and stood two of the
+  four peer client adapters of aigw-client `adapters`, both languages, on their sides.
+- **Wired**, two cards anywhere and half the nearest place, kept the supervision plates and the Chinese ETHOS
+  `runtime`, whose blank goes from 0.148 to 0.124 and which clears the holes gate. The gate condition refused the
+  English ETHOS `runtime`, which the side card alone takes from 0.196 to 0.150, still over the gate, and filmkit's
+  `picture`. Weighed jointly with the ranking, the English `runtime` passes, but one of its labels wraps from one line
+  to two.
+- **The ranking** kept `program` ×2 (blank 0.130 and 0.134 to 0.088 and 0.073), `layout` (0.160 to 0.107, which also
+  clears the blank band) and `surfaces` (it clears the holes gate). It refused `authority` in English, which clears no
+  gate, and in Chinese, which clears none and whose blank rises, and `portability`, whose labels go from 14 to 18 lines.
+
+| Variant                  | Plates changed | Blank gate passed (of 76) | New misses | Crossings / route defects | Type step lower | Layouts drawn  |
+| ------------------------ | -------------- | ------------------------- | ---------- | ------------------------- | --------------- | -------------- |
+| none (dev)               |                | 20                        |            | 55 / 20                   |                 | 36,481         |
+| side card, nearest place | 0              | 20                        | 0          | 55 / 20                   | 0               | 45,528 (+25 %) |
+| side card, facing        | 4              | 24                        | 0          | 53 / 20                   | 0               | 51,107 (+40 %) |
+| side card, wired         | 3              | 22                        | 0          | 55 / 20                   | 0               | 49,479 (+36 %) |
+| ranking                  | 4              | 23                        | 0          | 55 / 20                   | 0               | 36,521         |
+| side card wired, ranking | 7              | 25                        | 0          | 55 / 20                   | 0               | 49,561 (+36 %) |
+
+No plate drawn in another composition than tiers changed: such a plate took the box of its plan in tiers without
+either lever.
+
+### The decision on the third round (2026-11-28, the owner's delegate)
+
+- **The ranking, as decided**: among a plate's layouts that wire no worse, a ranked layout is taken only where it
+  clears a gate the plain layout misses, and refused where the blank share rises, where a card's name is set smaller
+  on the page, or where any relation's label wraps to more lines.
+- **The side card, wired**: a lone outside card of the first or last column stands on its side only where at least
+  two cards of the figure relate to it, counted by relations, and at least half the cards of the nearest column do,
+  and only where that clears a gate the plain figure misses. Two cards, so that one part's use is not drawn as the
+  whole view's, as on the Chinese `intent`; half the column, as the band asks of its row. Not facing: standing two of
+  four peer adapters on their sides says that those two differ from the others, and the model says they do not.
+- **Each weighed alone**, the side card first: weighed jointly, the ranking takes the English `runtime` past the gate
+  only by wrapping a label.
+
 ## What follows for the product, and where it applies
 
 - Plates drawn in tiers only; the page's diagrams and the matrix are not filled. Which categories may span stands once,
   as `spans` in the table of categories (`src/categories.json`), from which the model reference's table is written;
   the share of the neighbouring row stands once, beside the rule (`src/layout/fill.mjs`). The rule's short statement
-  is in the [operations reference](../reference/operations.md#layout-and-media); its detail is here.
+  is in the [compositions reference](../reference/compositions.md#tiers-and-their-fill); its detail is here.
 - The band is drawn as a card, in the card's tokens; only its width differs. It spans from the left edge of the
   leftmost other card to the right edge of the rightmost, as those stand after any justified row is spread; its
   name, caption and details keep the width of a card of its column, at the band's left. A lone card that the rest of
@@ -208,15 +326,62 @@ the decision set, so it stays.
   ink was bounded by its cards and labels, not by the boundary's frame. The Change that keeps the boundary inside
   its plate answers it.
 
+### The side card and the ranked layout
+
+- Both apply to plates drawn in tiers. The side card's two numbers, two cards and half the nearest column, stand once,
+  beside its rule (`src/layout/fill.mjs`), the half taken from the band's share; a card may stand on its side where
+  its category both may span and lies outside (`spans` and `outside` in `src/categories.json`), which only `external`
+  does; the terms a plate takes either on stand once (`src/poster/compose/terms.mjs`). The short statement is in the
+  [compositions reference](../reference/compositions.md#tiers-and-their-fill).
+- A side card is drawn as a card in the card's tokens, at its own width and at the left or right end of the lattice,
+  from the top of the figure's first row that is not a band to the foot of its last; its regions are its own, not its
+  row's. It stands once the wires are routed: each wire of its relations is cut where it reaches the card, its head
+  there pointing into it, a bus into it taken apart first and a stretch of wire the card now covers dropped, since the
+  router draws a wire row by row. A wire of its that would leave by its outer side, any wire that would run through
+  it, its own or another card's, a label it would cover, or a card that would cross the boundary refuses the figure,
+  and so does a figure whose other rows are all bands, which leave it no height; the figure's guard then draws it
+  upright and records it as `unsided`. A figure that stands a side card is not justified, and a justified figure is
+  drawn with every card upright (`src/poster/compose/plates.mjs`).
+- A plate is planned with its side cards and, only where one of its figures, at the full width or as it ships, stands
+  one or a guard drew one upright, again with every card upright. It keeps them only where the plate it would publish
+  stands one and it takes them over the upright plate on the terms of any drawing beside its chosen one; else it takes
+  the upright plan, which draws as before. A plate that still misses a gate is planned once more for the ranked
+  layout, which weighs the very compositions the plan weighed, so a plate that takes no ranked layout draws its chosen
+  composition, as before.
+- A ranked layout is drawn from the compositions that wire as the best of each centring and tier labels, the
+  blank-rectangle gate passed before the larger type step, and taken over the plate the type step chose, side cards
+  as already decided, only where it clears a gate and is no worse in wiring, blank, the size its names are set at on
+  the page, and the lines of each relation's label. The plate records `ranked: true`.
+- A plate's composition is chosen on its bare plan in tiers, every card upright and unranked, and a plate drawn as a
+  matrix, a radial figure or a spine takes that plan's box and is weighed against its type step: both levers are the
+  tiers figure's, and their terms, read on two plates in tiers, do not weigh a change of composition.
+- The shipped code was measured in light runs of the 76 plates, base's code and this one batch by batch on the same
+  host: 7 plates are drawn differently, the 7 the third round named (the proxy's `supervision` ×2 and the Chinese ETHOS
+  `runtime` on their side; aigw-client `program` ×2, the English publisher's `layout` and the English ETHOS `surfaces`
+  ranked); the blank gate passes on 25 plates against 20, the blank band on 66 against 65 and the holes on 59 against
+  57; no plate misses a gate it passed; crossings (55) and route defects (20) are as on base; no type step is lower
+  and no view changes composition. Nine more plates record a side card drawn upright, seven by their figure's guard
+  and two by the terms, and draw as on base.
+- What it costs: the layouts drawn rose from 34,303 to 43,487 (+27 %). Of the 9,184 more, 6,568 are on the 12 plates
+  in tiers where a side card stands or is drawn upright, and 2,598 on 5 plates drawn as matrices whose figures in
+  tiers took a side card, each planned again with every card upright since its composition is chosen on that plan;
+  ranked plans, which weigh the compositions already weighed, drew 18. The compose time of the 76 plates rose from
+  129.1 s to 136.5 s (+6 %). The third round's prototype had planned 36 % more layouts, most of them plans drawn
+  without either lever for plates that stand no side card.
+
 ## What is not established
 
 - No person read the pictures or the pages; the seats and the prototype are agents.
 - The rounds' measures are light runs of single plates, the strips at the census's lengths; whole editions were built
   in round 1 and in the shipped code's census.
-- 50 of the 65 plates still miss the blank gate with the shipped code. Most have no lone end row that the rule takes,
-  or a short figure whose blank is a band across the top or the bottom: the vertical placement of short figures is
-  the item's next measured cause, and Spine and Radial, the compositions that need lines that are not horizontal or
-  vertical, come after it.
+- 50 of the 65 plates still miss the blank gate with the band's shipped code. Most have no lone end row that the rule
+  takes, or a short figure whose blank is a band across the top or the bottom: the vertical placement of short
+  figures is the item's next measured cause, and Spine and Radial, the compositions that need lines that are not
+  horizontal or vertical, come after it.
+- With the side card and the ranked layout, 51 of the 76 published plates still miss the blank gate in light runs; no
+  edition was built with their code. Readings of the side card's column other than the one built were measured and
+  left out, and the judgement that two of four peer adapters on their side mislead is the prototype's and the
+  holder's, not a seat's.
 - Whether three of B's narrow bands were wider than their own column was estimated from the drawings, not measured; B
   is left out, so it bears on no choice.
 
@@ -227,3 +392,8 @@ owner's delegate decided and chose; an implementing agent wrote the shipped code
 reviewed it. The working material (the prototype's code and reports, the pictures, the seats' answers and the
 decision) lies in `build/runtime/work/compositions/fill/` and `build/runtime/work/compositions/fill-committee/`, which
 are ignored and local to one checkout.
+
+2026-11-28. A second prototyping agent drew and measured the side card and the ranking in three rounds; three seats,
+agents each alone, read the second; the owner's delegate decided on the second and on the third; an implementing
+agent wrote the shipped code and measured it. Its working material lies in `build/runtime/work/compositions/fill2/`,
+ignored and local to one checkout.

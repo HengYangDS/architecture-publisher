@@ -160,8 +160,10 @@ reader file with their digests and counts, and no longer repeats them.
   on shared row lines; the page's diagram cards share one width. A plate fills
   the blank its rows leave: a lone card of its first or last row, of a thing
   outside the code that at least half the row beside it relates to, is drawn as
-  a band across the figure, and its rows are spread across the width where that
-  passes a balance gate it misses; neither is kept where it wires worse or would
+  a band across the figure; a lone outside card of its first or last column
+  that enough parts and enough of the nearest column relate to stands the
+  figure's height, and its rows are spread across the width, each where that
+  passes a balance gate it misses; none is kept where it wires worse or would
   bring an outside part inside the system boundary. Wires are horizontal and
   vertical only; no segment is shared by two relations, no wire crosses a card
   and no label touches a card, a label, another wire or the system boundary. A layout that cannot meet this is never drawn, and a view no

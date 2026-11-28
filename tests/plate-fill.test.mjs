@@ -3,7 +3,6 @@ import crypto from "node:crypto";
 import test from "node:test";
 import { loadModel, validateModel } from "../src/model/load.mjs";
 import { planViews } from "../src/plan/views.mjs";
-import { takesJustified } from "../src/poster/compose/gates.mjs";
 import { admitsView, composePlates } from "../src/poster/compose/plates.mjs";
 import {
   AIGW_MODEL,
@@ -18,7 +17,8 @@ import { icons, typefaces } from "./fixtures/strips.mjs";
 
 // The tiers figure's fill on a plate (src/layout/fill.mjs, src/poster/compose/plates.mjs): the store it draws as a
 // band and the band a guard takes back, the matrix's rule reading the figure with its band, the figure justified
-// beside the chosen one and taken on its terms, the plate's record of each, and every other plate drawn as before.
+// beside the chosen one and taken on its terms, the plate's record of each, and every other plate drawn as before,
+// its side cards and ranked layout included (src/poster/compose/terms.mjs).
 
 /** The fixture works, by the names the tests give them. */
 const WORKS = Object.freeze({
@@ -196,17 +196,6 @@ test("the matrix's rule reads the figure in tiers with its band", async () => {
   assert.deepEqual([plain.composition.kind, plain.composition.tiers], ["matrix", { routes: 4 }]);
 });
 
-test("a plate takes the figure justified beside its chosen one when it clears a gate and is no worse", () => {
-  const chosen = { misses: ["emptyShare", "holes"], crossings: 1, routes: 0 };
-  assert.equal(takesJustified(chosen, { misses: ["emptyShare"], crossings: 1, routes: 0 }), true);
-  assert.equal(takesJustified(chosen, { misses: [], crossings: 0, routes: 0 }), true);
-  // A crossing or a route defect more, a gate missed that the chosen figure passes, or no gate cleared, and it is not.
-  assert.equal(takesJustified(chosen, { misses: [], crossings: 2, routes: 0 }), false);
-  assert.equal(takesJustified(chosen, { misses: [], crossings: 1, routes: 1 }), false);
-  assert.equal(takesJustified(chosen, { misses: ["blankBand"], crossings: 0, routes: 0 }), false);
-  assert.equal(takesJustified(chosen, { ...chosen, misses: ["holes", "emptyShare"] }), false);
-});
-
 test("a plate takes its justified figure where it clears a gate, every row in its order", async () => {
   // Found by a search of tiered views composed as plates. Drawn as chosen, this plate misses the blank rectangle and
   // the holes with no crossing and no route defect; justified, it clears the blank rectangle with the same wiring
@@ -256,8 +245,9 @@ test("a plate takes its justified figure where it clears a gate, every row in it
 });
 
 /**
- * The digest of each fixture plate that draws no band, took none back and keeps its chosen figure, as dev 92c19b2b
- * drew it before the fill: its SVG, runs, composition and measures. A change that means to move no such plate
+ * The digest of each fixture plate that draws no band, took none back, stands no side card, takes no ranked layout
+ * and keeps its chosen figure, as dev 92c19b2b drew it before the fill: its SVG, runs, composition less the side cards
+ * a guard or their terms drew upright, and measures. A change that means to move no such plate
  * leaves them as they are. aigw's overview and authority are as the Change that keeps the boundary inside its plate
  * draws them: the move that centres their ink was rounded past the left edge of their span, by less than half a
  * pixel, and is now rounded inward, 1 px to the right.
@@ -277,20 +267,23 @@ const BEFORE = Object.freeze({
   "context retrieval": "f48d80339d77f60e1ced94dec5f8246b6f96e07dab325cc4794f5d476462f365",
 });
 
-test("every fixture plate with no eligible card, and on which the justified figure is not taken, is drawn as on dev", async () => {
+test("every fixture plate with no eligible card, and on which neither the justified figure, a side card nor a ranked layout is taken, is drawn as on dev", async () => {
   /** @type {Record<string, object>} */
   const filled = {};
+  /** @type {Record<string, string[]>} */
+  const upright = {};
   for (const work of /** @type {Array<keyof typeof WORKS>} */ (Object.keys(WORKS)))
     for (const { views, svg, runs, composition, measures } of await platesOf(work)) {
       const name = `${work} ${views[0]}`;
-      const { bands, unbanded, justified } = composition;
-      if (bands || unbanded || justified) {
-        filled[name] = { bands, unbanded, justified };
+      const { bands, unbanded, justified, sides, ranked, unsided, ...drawn } = composition;
+      if (bands || unbanded || justified || sides || ranked) {
+        filled[name] = { bands, unbanded, justified, sides, ranked };
         continue;
       }
+      if (unsided) upright[name] = unsided;
       const digest = crypto
         .createHash("sha256")
-        .update(JSON.stringify({ svg, runs, composition, measures }))
+        .update(JSON.stringify({ svg, runs, composition: drawn, measures }))
         .digest("hex");
       assert.equal(digest, BEFORE[/** @type {keyof typeof BEFORE} */ (name)], name);
     }
@@ -299,5 +292,10 @@ test("every fixture plate with no eligible card, and on which the justified figu
     "browser action": { bands: ["chrome-cdp"] },
     "context overview": { bands: ["agent-host"] },
     "context sandbox": { bands: ["web-origins"] },
+  });
+  // The rule takes the browser's outside Chrome as a side card, and on both plates the figure's guard draws it upright.
+  assert.deepEqual(upright, {
+    "browser overview": ["chrome-cdp"],
+    "browser perception": ["chrome-cdp"],
   });
 });

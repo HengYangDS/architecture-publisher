@@ -166,9 +166,15 @@ function candidateMetrics(input) {
     external: (component) => presentation(model, component).outside,
     // The poster draws its own wires, so a long relation may run around the cards.
     lanes: true,
-    // The tiers figure's fill (src/layout/fill.mjs): a lone end card whose kind may span is a band, unless the
-    // figure is drawn plain; its rows are justified where the plate asks for them.
-    ...(input.plain ? {} : { spans: (component) => presentation(model, component).spans }),
+    // The tiers figure's fill (src/layout/fill.mjs): a lone end card whose kind may span is a band, and a lone outside
+    // card of the first or last column may stand on its side, unless the figure is drawn plain or every card upright;
+    // its rows are justified where the plate asks for them.
+    ...(input.plain
+      ? {}
+      : {
+          spans: (component) => presentation(model, component).spans,
+          sides: input.upright !== true,
+        }),
     justify: input.justify === true,
     arrow: wire.arrow,
     spacing,
@@ -379,8 +385,9 @@ const TOO_WIDE = new Set(["too_wide", "layout_row_too_wide"]);
  * what their parts state; at every type step, or at the `steps` given alone; of every wrapping, or of the one the
  * `wrapping` names by its limit and shape. A plate's captions have one form: a composition is laid out with each
  * count beside its kind, and where a card has not the room for that line, or the cards so sized are too wide for
- * the field, it is laid out again with every count under its kind. Its figure takes the tiers figure's band unless
- * it is drawn `plain`, and with `justify` its rows are justified (src/layout/fill.mjs).
+ * the field, it is laid out again with every count under its kind. Its figure takes the tiers figure's band and side
+ * cards unless it is drawn `plain`, its side cards unless every card stands `upright`, and with `justify` its rows are
+ * justified (src/layout/fill.mjs).
  */
 export function platesOf(input, plate) {
   const found = [];
@@ -405,7 +412,7 @@ export function platesOf(input, plate) {
             icons: input.icons,
             styles,
             rows,
-            key: `${index}|${order}|${plate.field.width}|${centring}|${clearTurns}|${details}|${caption}|${input.plain === true}|${input.justify === true}`,
+            key: `${index}|${order}|${plate.field.width}|${centring}|${clearTurns}|${details}|${caption}|${input.plain ? "plain" : input.upright ? "upright" : "filled"}|${input.justify === true}`,
             field: plate.field,
             labelColumn: plate.labelColumn,
             tierLabels: input.tierLabels,
@@ -424,6 +431,7 @@ export function platesOf(input, plate) {
                 details,
                 caption,
                 plain: input.plain,
+                upright: input.upright,
                 justify: input.justify,
               }),
               centring,

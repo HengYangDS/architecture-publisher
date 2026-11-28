@@ -49,8 +49,18 @@ export function justify(layout, target, options = {}) {
     padding,
     y,
     rows: layout.rows.map((row) => ({ ...row, top: y(row.top) })),
-    // Cards keep their height: only the channels between rows change.
-    cards: new Map([...layout.cards].map(([id, card]) => [id, { ...card, y: y(card.y) }])),
+    // Cards keep their height: only the channels between rows change. A side card (src/layout/fill.mjs) spans the
+    // channels between its rows and deepens with them.
+    cards: new Map(
+      [...layout.cards].map(([id, card]) => [
+        id,
+        {
+          ...card,
+          y: y(card.y),
+          ...(layout.sides?.includes(id) ? { height: y(card.y + card.height) - y(card.y) } : {}),
+        },
+      ]),
+    ),
     boundary: layout.boundary
       ? {
           ...layout.boundary,

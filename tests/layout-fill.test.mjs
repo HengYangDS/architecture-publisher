@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import crypto from "node:crypto";
 import test from "node:test";
 import { CATEGORY_LOOKS } from "../src/kinds.mjs";
-import { keptBands } from "../src/layout/fill.mjs";
+import { keptFill } from "../src/layout/fill.mjs";
 import { layoutView } from "../src/layout/grid.mjs";
 import { validateModel } from "../src/model/load.mjs";
 import { Refusal } from "../src/refusal.mjs";
@@ -10,9 +10,10 @@ import { simpleMetrics, wholeView } from "./fixtures/layout.mjs";
 import { graphModel } from "./fixtures/models.mjs";
 
 // The tiers figure's fill as the layout draws it (src/layout/fill.mjs): a lone card of the first or last row, of a
-// kind outside the code that at least half its neighbouring row relates to, drawn across the whole figure; the
-// guard that keeps a band only where it wires no worse; rows justified across the width in their order; and neither
-// fill drawn where it would bring an outside card inside the system's boundary.
+// kind outside the code that at least half its neighbouring row relates to, drawn across the whole figure; a side
+// card standing the figure's height (its rule and its drawing alone: layout-side.test.mjs); the guard that keeps
+// either only where it wires no worse; rows justified across the width in their order; and no fill drawn where it
+// would bring an outside card inside the system's boundary.
 
 /**
  * A model of cards `c1` to `c<count>`, wired by `[from, to, label]` edges between their numbers, each card a service
@@ -237,15 +238,25 @@ test("a band that would bring an outside card inside the system's boundary is dr
   assert.deepEqual(made, figure(model, tiers, { band: false }));
 });
 
-test("the guard keeps a figure's bands only where they wire no worse than the figure drawn plain", () => {
-  const draw = (/** @type {Record<string, [number, number]>} */ measures) => (bands) => {
-    const [crossings, routes] = measures[bands.join() || "plain"];
+/**
+ * A figure drawn by a fill's cards: its crossings and route defects by the cards it draws, joined, or `plain`; a
+ * figure measured at fewer than no crossings cannot be drawn.
+ * @param {Record<string, [number, number]>} measures
+ */
+const drawnBy =
+  (measures) =>
+  (/** @type {{ bands: string[], sides: string[] }} */ { bands, sides }) => {
+    const [crossings, routes] = measures[[...bands, ...sides].join() || "plain"];
     if (crossings < 0) throw new Refusal("layout_untidy", "untidy", []);
-    return { bands, measures: { crossings, routes } };
+    return { bands, sides, measures: { crossings, routes } };
   };
-  const kept = (measures, justify = false) => keptBands(draw(measures), ["store"], justify);
+
+test("the guard keeps a figure's bands only where they wire no worse than the figure drawn plain", () => {
+  const kept = (measures, justify = false) =>
+    keptFill(drawnBy(measures), { bands: ["store"], sides: [] }, justify);
   assert.deepEqual(kept({ store: [1, 0], plain: [1, 0] }), {
     bands: ["store"],
+    sides: [],
     measures: { crossings: 1, routes: 0 },
   });
   // More crossings, or more route defects, and the figure is drawn plain, naming the band it gave up.
@@ -255,6 +266,7 @@ test("the guard keeps a figure's bands only where they wire no worse than the fi
   ]))
     assert.deepEqual(kept({ store, plain: [1, 0] }), {
       bands: [],
+      sides: [],
       measures: { crossings: 1, routes: 0 },
       unbanded: ["store"],
     });
@@ -263,7 +275,112 @@ test("the guard keeps a figure's bands only where they wire no worse than the fi
   assert.deepEqual(kept({ store: [3, 0], plain: [-1, 0] }).bands, ["store"]);
   // A justified figure keeps the bands it is drawn with: the plate takes it on its own terms.
   assert.deepEqual(kept({ store: [2, 0], plain: [1, 0] }, true).bands, ["store"]);
-  assert.deepEqual(keptBands(draw({ plain: [0, 0] }), [], false).bands, []);
+  assert.deepEqual(keptFill(drawnBy({ plain: [0, 0] }), { bands: [], sides: [] }, false).bands, []);
+});
+
+test("the guard keeps a figure's side cards only where they wire no worse, its bands and side cards together first", () => {
+  const kept = (/** @type {Record<string, [number, number]>} */ measures) =>
+    keptFill(drawnBy(measures), { bands: ["store"], sides: ["outside"] }, false);
+  const drawn = ({ bands, sides, unbanded, unsided }) => ({ bands, sides, unbanded, unsided });
+  const plain = /** @type {[number, number]} */ ([1, 0]);
+  const worse = /** @type {[number, number]} */ ([2, 0]);
+  assert.deepEqual(drawn(kept({ "store,outside": [1, 0], plain })), {
+    bands: ["store"],
+    sides: ["outside"],
+    unbanded: undefined,
+    unsided: undefined,
+  });
+  // Together they wire worse: the bands alone, then the side cards alone, then neither.
+  assert.deepEqual(drawn(kept({ "store,outside": worse, store: [1, 0], plain })), {
+    bands: ["store"],
+    sides: [],
+    unbanded: undefined,
+    unsided: ["outside"],
+  });
+  assert.deepEqual(drawn(kept({ "store,outside": worse, store: worse, outside: [0, 0], plain })), {
+    bands: [],
+    sides: ["outside"],
+    unbanded: ["store"],
+    unsided: undefined,
+  });
+  assert.deepEqual(drawn(kept({ "store,outside": [-1, 0], store: worse, outside: worse, plain })), {
+    bands: [],
+    sides: [],
+    unbanded: ["store"],
+    unsided: ["outside"],
+  });
+  // A justified figure keeps the fill it is drawn with, as it keeps its bands: the plate takes it on its own terms, and
+  // asks for it with every card upright.
+  assert.deepEqual(
+    drawn(keptFill(drawnBy({ outside: worse, plain }), { bands: [], sides: ["outside"] }, true)),
+    {
+      bands: [],
+      sides: ["outside"],
+      unbanded: undefined,
+      unsided: undefined,
+    },
+  );
+});
+
+test("a side card stands the figure's height, each wire to it ending at its inner edge, and moves no other card", () => {
+  // Found by a search of small tiered views: the outside c6 stands alone at the left of the lattice, and c1 and c4,
+  // half of its nearest column, read it.
+  const model = modelOf(
+    6,
+    [
+      [1, 3, "calls"],
+      [3, 4, "calls"],
+      [3, 5, "calls"],
+      [1, 6, "reads"],
+      [4, 6, "reads"],
+    ],
+    { 6: "external" },
+  );
+  const tiers = [["c1", "c6"], ["c2"], ["c3", "c4", "c5"]];
+  const made = figure(model, tiers, { sides: true });
+  const upright = figure(model, tiers);
+  assert.deepEqual(made.sides, ["c6"]);
+  assert.equal(upright.sides, undefined);
+  const card = /** @type {any} */ (made.cards.get("c6"));
+  const [first, last] = [made.rows[0], /** @type {any} */ (made.rows.at(-1))];
+  assert.deepEqual([card.y, card.y + card.height], [first.top, last.top + last.height]);
+  for (const [id, other] of upright.cards)
+    if (id !== "c6") assert.deepEqual(made.cards.get(id), other, id);
+  // Its wires end where they reach its inner edge, and no stretch of them runs within it.
+  const inner = card.x + card.width;
+  const wires = made.paths.filter(({ relations }) => relations.some(({ to }) => to === "c6"));
+  assert.equal(wires.length, 2);
+  for (const { points } of wires) {
+    assert.equal(points[0][0], inner);
+    assert.ok(points.every(([x]) => x >= inner));
+  }
+  const heads = made.arrows.filter(({ relations }) => relations.some(({ to }) => to === "c6"));
+  assert.deepEqual(
+    heads.map(({ x, direction }) => [x, direction]),
+    [
+      [inner, "left"],
+      [inner, "left"],
+    ],
+  );
+  assert.deepEqual([made.measures.crossings, made.measures.routes], [0, 0]);
+});
+
+test("a side card with no row but bands beside it is drawn upright, and the figure names it", () => {
+  // The outside c1 is drawn as a band over the only other row, so c4 at that row's end has no height to stand.
+  const model = modelOf(
+    4,
+    [
+      [1, 2, "calls"],
+      [1, 4, "reads"],
+      [2, 3, "calls"],
+      [3, 4, "reads"],
+    ],
+    { 1: "external", 4: "external" },
+  );
+  const made = figure(model, [["c1"], ["c2", "c3", "c4"]], { sides: true });
+  assert.deepEqual(made.bands, ["c1"]);
+  assert.equal(made.sides, undefined);
+  assert.deepEqual(made.unsided, ["c4"]);
 });
 
 test("a band that crosses wires the plain figure does not is drawn plain, and the figure names it", () => {

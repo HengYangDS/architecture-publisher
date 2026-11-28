@@ -319,10 +319,13 @@ export function drawFigure(layout, input) {
     if (status && status !== "implemented") rows.add(status);
   shapes.push(cardLift(C));
   // The cards of one row share their top; each row's regions stand at one top across it.
-  /** @type {Map<number, Array<{ component: any, width: number }>>} */
+  /** @type {Map<number | string, Array<{ component: any, width: number }>>} */
   const rowsByTop = new Map();
+  // A side card stands the figure's height (src/layout/fill.mjs), so its regions are its own.
+  const rowKey = (/** @type {string} */ id, /** @type {any} */ card) =>
+    layout.sides?.includes(id) ? id : Math.round(card.y * 100);
   for (const [id, card] of layout.cards) {
-    const key = Math.round(card.y * 100);
+    const key = rowKey(id, card);
     rowsByTop.set(key, [
       ...(rowsByTop.get(key) ?? []),
       { component: components.get(id), width: card.content ?? card.width },
@@ -350,7 +353,7 @@ export function drawFigure(layout, input) {
         icons,
         colors: C,
         lines,
-        row: regionsOf.get(Math.round(card.y * 100)),
+        row: regionsOf.get(rowKey(id, card)),
       },
       { text, shapes, rects, typefaces },
     );
