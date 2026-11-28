@@ -9,6 +9,11 @@ remain pre-release contracts and may contain incompatible changes.
 
 ### Changed
 
+- A matrix is measured as a reader sees it: its rules count for the balance gates as lines, as a tiers figure's wires
+  do, so a ruled empty cell, which says that two parts do not relate, divides the largest blank rectangle and the
+  holes and is no longer blank; a band crossed only by rules is still a blank band, and the diagonal and the
+  boundary's brackets stay out. The drawing does not change. On the published works the 11 matrix plates pass the
+  blank gate and the plates passing it go from 25 to 36 of 76; no plate misses a gate it passed.
 - OpenSpec 2.2.0 replaces 2.1.0 as the repository's specification tool; no other package changes.
 - ETHOS 0.2.0-beta.12 replaces 0.2.0-beta.11 for linux-arm64, linux-x64 and macos-arm64; no other tool or platform of the lock changes.
 - A tiers figure fills more of its plate. A lone external card of its first or last column stands on its side across

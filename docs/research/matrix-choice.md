@@ -95,3 +95,27 @@ page's limit, as on dev. Of their 76 plates, 56 show a view of at least 8 parts 
 named a composition and no warning was reported. Every figure lies within its plate's width. The matrices miss the
 empty-space measure, since flow order leaves the lower triangle empty by construction; the miss is recorded and
 chooses nothing.
+
+## The blank measure of a matrix (2026-11-29)
+
+The census above found every matrix missing the empty-space measure, because the measure left the rules out and so
+counted the empty cells of the lower triangle as blank. A committee of three seats, each alone and after opening the
+11 matrix plates of the published works, judged whether those cells read as the blank the owner forbids or as a
+table that says "no relation". All three read them as a table, the nearest to blank being the two DDWG Chinese plates
+(a large lower-left field) and the AIGW Client Chinese overview (marks bunched at the top right). All three voted to
+count the rules as a tiers figure's wires are counted: as lines a reader sees, which divide the largest blank
+rectangle and the holes, and not as mass, so a blank band of rows or columns is still found; the boundary's brackets
+stay out, as a tiers figure's boundary frame does. Measured on the rendered pictures with every visible pixel as ink,
+the 11 plates' empty share falls from 0.207–0.458 to 0.026–0.070, under the gate's 0.12.
+
+The holder decided under the owner's delegation: the rules count as strokes; the diagonal, which crosses only cells
+the rules bound, and the brackets do not. No further guard: the holes measure still finds an empty cell whose inside,
+clear of the 8 px measuring strips its rules cover, is 240 px square or more, and a matrix is drawn only for a tangled
+view of at least 8 parts, so a limit on its filled cells would fail every acyclic one. The seats differed on the
+diagonal and on such a guard; none measured one. The committee of 2026-11-27 warned that counting rules and tints as
+ink flatters a matrix in the choice between it and tiers; that choice reads the layout's route defects and never the
+balance gates, so the rules counted here judge a matrix plate's blank and choose nothing. Under the shipped measure
+the census of the 76 plates gives the 11 matrices an empty share of 0.024–0.069 and no holes; the plates passing the
+blank gate go from 25 to 36, and no plate misses a gate it passed.
+
+Limits: the seats were agents reading pictures, not people; the 11 plates are those of six works, eleven editions.

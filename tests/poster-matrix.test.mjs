@@ -4,8 +4,9 @@ import { orphan } from "../src/breaks.mjs";
 import { HOUSE } from "../src/house.mjs";
 import { validateModel } from "../src/model/load.mjs";
 import { planViews } from "../src/plan/views.mjs";
-import { DARKNESS } from "../src/poster/balance.mjs";
+import { DARKNESS, balanceOf } from "../src/poster/balance.mjs";
 import { flowOrder } from "../src/poster/compose/flow.mjs";
+import { balanceOfPlate } from "../src/poster/compose/gates.mjs";
 import { TINT } from "../src/poster/compose/matrix-draw.mjs";
 import { matrices, matrixKey } from "../src/poster/compose/matrix.mjs";
 import { TABLE } from "./fixtures/line-tables.mjs";
@@ -68,14 +69,65 @@ test("a matrix has no crossing, route or bend, and its acyclic flow sets every m
     );
     for (const { from, to } of reported)
       assert.ok(rows.indexOf(from) < rows.indexOf(to), `${from} ${to}`);
-    // The balance gates read the content: the heads' cards, their strips and the cells' tints, all mass; no rule,
-    // diagonal or bracket is ink to them.
-    assert.ok(figure.rects.every(({ kind }) => kind === "mass"));
+    // The balance gates read the content as mass: the heads' cards, their strips and the cells' tints; and the rules
+    // as strokes, one round and between every two rows and every two columns, each across the whole grid and twice
+    // its weight across; no diagonal or bracket is ink to them.
+    const strokes = figure.rects.filter(({ kind }) => kind === "stroke");
+    assert.ok(figure.rects.every(({ kind }) => kind === "mass" || kind === "stroke"));
     assert.equal(figure.rects.filter(({ weight }) => weight === DARKNESS.card).length, rows.length);
+    const across = strokes.filter(({ width, height }) => width > height);
+    const down = strokes.filter(({ width, height }) => height > width);
+    assert.deepEqual([across.length, down.length], [rows.length + 1, rows.length + 1]);
+    assert.equal(
+      new Set(across.map(({ width }) => width)).size,
+      1,
+      "every rule across spans the grid",
+    );
+    assert.equal(
+      new Set(down.map(({ height }) => height)).size,
+      1,
+      "every rule down spans the grid",
+    );
+    for (const { width, height } of strokes)
+      assert.ok(Math.min(width, height) <= 2 * HOUSE.strokes.cellRule + 1e-9, "a line, not a wall");
     for (const rect of figure.rects) {
       assert.ok(rect.x >= FIELD.x && rect.x + rect.width <= FIELD.x + FIELD.width + 1, "across");
       assert.ok(rect.y >= FIELD.y && rect.y + rect.height <= FIELD.y + FIELD.height + 1, "down");
     }
+  }
+});
+
+test("ruled empty cells divide the largest blank rectangle and leave a blank band blank", async () => {
+  const { drawn } = await matricesOf(denseModel());
+  const paper = HOUSE_TOKENS.palette.paper;
+  for (const one of drawn) {
+    // On the plate, the rules lower the empty share and leave the blank band as it is without them.
+    const ruled = balanceOfPlate(one, typefaces, FIELD.width, FIELD.height, paper);
+    const bare = {
+      figure: { ...one.figure, rects: one.figure.rects.filter(({ kind }) => kind !== "stroke") },
+    };
+    const unruled = balanceOfPlate(bare, typefaces, FIELD.width, FIELD.height, paper);
+    assert.ok(ruled.emptyShare < unruled.emptyShare, `${ruled.emptyShare} < ${unruled.emptyShare}`);
+    assert.deepEqual(ruled.band, unruled.band);
+    // A band crossed by the rules alone, with mass over the grid and under it, is blank, and the rules divide its
+    // largest blank rectangle.
+    const rules = one.figure.rects.filter(({ kind }) => kind === "stroke");
+    const top = Math.min(...rules.map(({ y }) => y));
+    const bottom = Math.max(...rules.map(({ y, height }) => y + height));
+    const block = (y, end) => ({
+      x: FIELD.x,
+      y,
+      width: FIELD.width,
+      height: end - y,
+      kind: "mass",
+      weight: 0.1,
+    });
+    const blocks = [block(FIELD.y, top - 8), block(bottom + 8, FIELD.y + FIELD.height)];
+    const across = balanceOf([...blocks, ...rules], FIELD, FIELD);
+    const alone = balanceOf(blocks, FIELD, FIELD);
+    assert.deepEqual(across.band, alone.band);
+    assert.ok(across.band.height >= bottom - top, `a band of ${across.band.height} px`);
+    assert.ok(across.emptyShare < alone.emptyShare, `${across.emptyShare} < ${alone.emptyShare}`);
   }
 });
 
@@ -235,7 +287,7 @@ test("the inside parts are bracketed on both axes and the bracket named as the b
   const words = one.figure.runs.filter(({ layer }) => layer === "figure").map(({ value }) => value);
   assert.ok(words.includes("Dense"));
   assert.ok(words.includes("from ↓ to →"));
-  // The matrix's box holds its brackets and its rules, which are not ink, for the figure set alone: the diagonal
+  // The matrix's box holds its brackets and its diagonal, which are not ink, for the figure set alone: the diagonal
   // ends at the grid's far corner, on the box's edges, and every rectangle of ink lies within the box.
   const { x, y, width, height } = one.figure.frame;
   const corner = svg.match(

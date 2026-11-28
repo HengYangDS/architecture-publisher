@@ -1,5 +1,5 @@
 import { HOUSE } from "../../house.mjs";
-import { darkness } from "../balance.mjs";
+import { DARKNESS, darkness } from "../balance.mjs";
 import { lineLook, named } from "../lines.mjs";
 import { MARK, cardLift, drawCard, iconMarkup } from "../part.mjs";
 import { drawSegments } from "../strip.mjs";
@@ -11,8 +11,9 @@ import { colorsOf, fixed, linesOf } from "../tokens.mjs";
  * hairlines in the colour of rules, each at its own stroke of the house. A cell's edge, drawn where its relations
  * are planned or retired, takes a relation's line's weight and its status's pattern from the table of lines, and a
  * bracket the boundary's. The balance gates measure what a reader reads: the heads' cards and strips, the cells'
- * tints and every word; not the rules, the diagonal or the boundary's brackets, which a reader does not see as
- * filled.
+ * tints and every word as mass, and the rules as strokes, lines a reader sees as a tiers figure's wires are, so an
+ * empty cell says "no relation" and is not a blank; not the diagonal, which crosses only cells the rules bound, or
+ * the boundary's brackets, which no figure counts.
  */
 
 /** How strongly a filled cell is tinted with its line's colour: lightly, so its words stay the darkest ink in it. */
@@ -129,12 +130,13 @@ function drawCells(planned, grid, draw) {
 
 /**
  * Draw the rules the cells stand between, round the grid and between every two rows and columns, and the diagonal
- * through the cells where a part meets itself, each at its stroke.
+ * through the cells where a part meets itself, each at its stroke. Each rule is ink as a wire's run is: a stroke
+ * twice its weight across, kept within the grid, darkened by its colour on the paper.
  * @param {any} planned
  * @param {ReturnType<typeof gridOf>} grid
- * @param {{ shapes: string[], colors: ReturnType<typeof colorsOf> }} draw
+ * @param {{ shapes: string[], rects: any[], colors: ReturnType<typeof colorsOf> }} draw
  */
-function drawRules(planned, grid, { shapes, colors: C }) {
+function drawRules(planned, grid, { shapes, rects, colors: C }) {
   const path = (d, weight) =>
     shapes.push(`<path d="${d}" fill="none" stroke="${C.rule}" stroke-width="${weight}"/>`);
   const steps = [];
@@ -146,6 +148,27 @@ function drawRules(planned, grid, { shapes, colors: C }) {
     );
   }
   path(steps.join(" "), HOUSE.strokes.cellRule);
+  const weight = HOUSE.strokes.cellRule;
+  const ink = { kind: "stroke", weight: DARKNESS.stroke * darkness(C.rule, C.paper) };
+  const span = (at, low, high) => [Math.max(low, at - weight), Math.min(high, at + weight)];
+  for (let index = 0; index <= planned.parts.length; index += 1) {
+    const [top, bottom] = span(grid.rowY(index), grid.top, grid.bottom);
+    rects.push({
+      x: grid.left,
+      y: top,
+      width: grid.right - grid.left,
+      height: bottom - top,
+      ...ink,
+    });
+    const [left, right] = span(grid.columnX(index), grid.left, grid.right);
+    rects.push({
+      x: left,
+      y: grid.top,
+      width: right - left,
+      height: grid.bottom - grid.top,
+      ...ink,
+    });
+  }
   path(
     `M${fixed(grid.left)},${fixed(grid.top)} L${fixed(grid.right)},${fixed(grid.bottom)}`,
     HOUSE.strokes.diagonal,
@@ -384,7 +407,7 @@ export function drawMatrix(planned, scene) {
     shapes,
     runs,
     rects,
-    // The rules, the diagonal and the brackets are not ink a reader sees as filled; the matrix's box holds them for
+    // The diagonal and the brackets are not ink the balance measures; the matrix's box holds them for
     // the figure set alone.
     frame: box,
     lines: [...rows],

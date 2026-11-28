@@ -47,7 +47,8 @@ the relations from one part to another, tinted in their line's colour, and the n
 edition counts them. A label that every mark of a row or a column shares is said once at its head, the boundary is a
 bracket over the inside rows and columns, and the empty corner reads "from ↓ to →" in the edition's language. The
 matrix takes the largest type step at which it fits; it draws no line, so it has no crossing, route or bend, and its
-balance counts its heads, its filled cells at their tint and its words, not its rules, diagonal or brackets. Its
+balance counts its heads, its filled cells at their tint and its words as mass and its rules as strokes, as a wire
+counts, so an empty cell is not blank; not its diagonal or brackets. Its
 composition records `kind: "matrix"` and, as `tiers.routes`, the route defects of the full-width tiers figure that
 chose it, with its bands where it keeps them. Its key draws the boundary as a bracket and a planned or retired status
 as a cell edged in its dash, as the matrix draws them.
