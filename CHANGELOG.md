@@ -9,6 +9,7 @@ remain pre-release contracts and may contain incompatible changes.
 
 ### Changed
 
+- OpenSpec 2.2.0 replaces 2.1.0 as the repository's specification tool; no other package changes.
 - ETHOS 0.2.0-beta.12 replaces 0.2.0-beta.11 for linux-arm64, linux-x64 and macos-arm64; no other tool or platform of the lock changes.
 - A tiers figure fills more of its plate. A lone external card of its first or last column stands on its side across
   the figure's height when at least two cards and half the nearest column relate to it, and the figure so drawn clears
