@@ -250,11 +250,12 @@ test("a plate takes its justified figure where it clears a gate, every row in it
  * a guard or their terms drew upright, and measures. A change that means to move no such plate
  * leaves them as they are. aigw's overview and authority are as the Change that keeps the boundary inside its plate
  * draws them: the move that centres their ink was rounded past the left edge of their span, by less than half a
- * pixel, and is now rounded inward, 1 px to the right.
+ * pixel, and is now rounded inward, 1 px to the right. The bank's two plates are as Lucide 1.83.0 draws the
+ * `smartphone` icon its mobile app names, narrower than 1.74.0 drew it.
  */
 const BEFORE = Object.freeze({
-  "bank containers-tiers": "3b7e1bc36b2308cf0eaec253f3f91f40646e3b69a2798ca5ef7b4a5945461b88",
-  "bank containers-automatic": "8f62655bc6c8d3f128b70452764d0ca473865d5d6eee59bf548068bb715e6e0b",
+  "bank containers-tiers": "990d0a06ac4d549ae7a7a0c823da28d9122c04670403253f560b447dcc638781",
+  "bank containers-automatic": "a40115f39f31c796c97339e6b65c32a8c71d562b94b7d457fdff4565753ad2c4",
   "aigw overview": "eeb3133d71a216afe3b4527a3e077d2f25b3bc7a62ea2364bf4a25d511fe6e75",
   "aigw authority": "d4d2e6d9eea8abaf73270b7c36b5031a5409889b206d933f7161d65ee18df69a",
   "aigw adapters": "b64d9ac551f39a75a8f766bf56607ffa167fdb13ffbfac35a6a968f0d5d87acd",

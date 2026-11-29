@@ -7,6 +7,10 @@ remain pre-release contracts and may contain incompatible changes.
 
 ## [Unreleased]
 
+### Changed
+
+- Lucide 1.83.0 replaces 1.74.0 as the bundled icons: 52 icons are added and 49 redrawn, among them `smartphone`, `cloud-upload`, `file-input` and `sunrise`, so a model that names a redrawn icon draws its new shape; none is removed. The bundled example's mobile app is drawn with the new `smartphone`; no published work names a redrawn icon. The development tools move to their latest releases that are at least a day old: CUE 0.18.0, ESLint 10.16.0, knip 6.49.0, markdownlint-cli2 0.24.2 and `@types/node` 26.6.11. LikeC4's language services stay at 1.60.0, whose bundle the supply guard admits, and the runtime dependencies do not change.
+
 ## [0.23.0] - 2026-11-29
 
 ### Changed

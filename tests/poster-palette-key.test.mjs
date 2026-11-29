@@ -242,8 +242,9 @@ test("the house tokens draw the plates of no style given, pinned by their digest
   // rounded rectangles of the paper's colour, under nine labels and the boundary's name, and gained the clip path
   // with a hole for each and the group it clips, and no other shape or run moved. A change that means to move no
   // plate drawn without measured facts leaves this digest as it is. Until then it was 1706e7dd…, the cards that
-  // name their kind, with a patch of paper under every label.
-  const drawn = "4d9add38ef8b5143e3683b040d90f136f7e8b732920ace608dcefd8d7832bc03";
+  // name their kind, with a patch of paper under every label. Lucide 1.83.0 draws the mobile app's `smartphone`
+  // icon narrower than 1.74.0, whose plates were 4d9add38….
+  const drawn = "01803126bf40b5b96102031aa2c1c0daf503c8f50139d93341d04be1fba0fd7c";
   const unnamed = await platesIn(model);
   assert.equal(digest(unnamed.plates), drawn);
   const named = await platesIn(model, { tokens: HOUSE_TOKENS });

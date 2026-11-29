@@ -22,7 +22,7 @@ NPM_CONFIG_USERCONFIG = "{{ config_root }}/.config/npm/npmrc"
 PLAYWRIGHT_BROWSERS_PATH = "{{ get_env(name='PLAYWRIGHT_BROWSERS_PATH', default=config_root ~ '/build/runtime/tool-cache/playwright') }}"
 
 [tools]
-cue = "0.17.1"
+cue = "0.18.0"
 typst = "0.15.1"
 "npm:npm" = "12.2.3"
 node = "26.13.1"

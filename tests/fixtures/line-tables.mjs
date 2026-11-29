@@ -66,7 +66,7 @@ export const BROKEN = Object.freeze({
 });
 
 /** The value a row puts on its channel, as a reader meets it on a plate. */
-export function valueOf(table, id) {
+function valueOf(table, id) {
   const row = table.rows[id];
   const channel = channelOf(row);
   if (channel === "weight") return row.stroke ?? table.rows.relation.stroke * row.factor;

@@ -59,11 +59,11 @@ shared: {
 		workspace: string
 		"linux": {
 			"before_script": []
-			"variables": {}
+			"variables":     {}
 		}
 		"macos": {
 			"before_script": []
-			"variables": {}
+			"variables":     {}
 		}
 	}
 }
@@ -139,8 +139,8 @@ peers: gitlab: {
 			}
 		}
 		"macos": {
-			"bootstrap": []
-			"variables": {}
+			"bootstrap":      []
+			"variables":      {}
 			"image":          null
 			"resource_group": "native-macos-verification"
 		}
@@ -149,11 +149,11 @@ peers: gitlab: {
 	// the trust role, as every repository ETHOS governs does (the owner's choice of 2026-11-25 13:54).
 	"runners": {
 		"linux": {
-			"review": ["ci-linux-arm64-container"]
+			"review":    ["ci-linux-arm64-container"]
 			"protected": ["ci-linux-arm64-container-protected"]
 		}
 		"macos": {
-			"review": ["macos-latest", "review"]
+			"review":    ["macos-latest", "review"]
 			"protected": ["macos-latest", "protected"]
 		}
 	}
@@ -182,18 +182,18 @@ compiled: gitlab: {
 		workflow:  peers.gitlab.workflow
 		image:     peers.gitlab.image
 		variables: peers.gitlab.variables
-		stages: [shared.verification.stage]
+		stages:    [shared.verification.stage]
 		".verify-native": shared.verification & {
 			artifacts: peers.gitlab.artifacts
-			script: list.Concat([shared.preparation, shared.acceptance])
+			script:    list.Concat([shared.preparation, shared.acceptance])
 		}
 		for platform in shared.platforms {
 			let native = nativePlatforms[platform]
 			let peer = peers.gitlab.platforms[platform]
 			".verify-\(platform)": {
-				extends: ".verify-native"
+				extends:       ".verify-native"
 				before_script: list.Concat([native.before_script, peer.bootstrap])
-				variables: native.variables & peer.variables
+				variables:     native.variables & peer.variables
 				for key, value in peer if key != "bootstrap" && key != "variables" {"\(key)": value}
 			}
 			for role in shared.trustRoles {
@@ -228,17 +228,17 @@ peers: github: {
 	// Each shared platform runs on ARM64, as on GitLab; GitHub alone also verifies Linux on x86-64, for the release's
 	// archive of that platform. No Windows: the owner's rule for every repository ETHOS governs (2026-11-25).
 	platforms: {
-		linux: {runner: "ubuntu-24.04-arm", system: "linux"}
-		macos: {runner: "macos-latest", system: "macos"}
+		linux:       {runner: "ubuntu-24.04-arm", system: "linux"}
+		macos:       {runner: "macos-latest", system: "macos"}
 		"linux-x64": {runner: "ubuntu-24.04", system: "linux"}
 	}
 	// A release tag publishes the package to npm through GitHub's OIDC once its owner has
 	// registered the package and set the repository variable.
 	publication: {
-		if:     "${{ github.ref_type == 'tag' && vars.NPM_PUBLISH == 'enabled' }}"
-		runner: "ubuntu-24.04"
+		if:          "${{ github.ref_type == 'tag' && vars.NPM_PUBLISH == 'enabled' }}"
+		runner:      "ubuntu-24.04"
 		permissions: {contents: "read", "id-token": "write"}
-		command: "mise exec -- npm publish --provenance"
+		command:     "mise exec -- npm publish --provenance"
 	}
 	checkout: {
 		uses: "actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1"
@@ -290,7 +290,7 @@ compiled: github: {
 		name:        "Architecture Publisher verification"
 		on:          peer.events
 		permissions: peer.permissions
-		env: (shared.environment & {workspace: peer.workspace}).variables
+		env:         (shared.environment & {workspace: peer.workspace}).variables
 		jobs: {
 			for platform, target in peer.platforms {
 				let native = nativePlatforms[target.system]
@@ -301,7 +301,7 @@ compiled: github: {
 						if:                peer.trust[role]
 						"runs-on":         target.runner
 						"timeout-minutes": shared.timeLimitMinutes
-						concurrency: {group: "${{ github.workflow }}-${{ github.ref }}-\(platform)-\(role)", "cancel-in-progress": shared.verification.interruptible}
+						concurrency:       {group: "${{ github.workflow }}-${{ github.ref }}-\(platform)-\(role)", "cancel-in-progress": shared.verification.interruptible}
 						defaults: run: shell: system.shell
 						if len(native.variables) > 0 {env: native.variables}
 						steps: list.Concat([
@@ -316,8 +316,8 @@ compiled: github: {
 				}
 			}
 			"publish-npm": {
-				name: "npm / publish"
-				needs: [for platform, _ in peer.platforms {"verify-\(platform)-protected"}]
+				name:              "npm / publish"
+				needs:             [for platform, _ in peer.platforms {"verify-\(platform)-protected"}]
 				if:                peer.publication.if
 				"runs-on":         peer.publication.runner
 				"timeout-minutes": shared.timeLimitMinutes

@@ -242,9 +242,25 @@
       "artwork": "<circle cx=\"12\" cy=\"12\" r=\"10\"/> <path d=\"m14.31 8 5.74 9.94\"/> <path d=\"M9.69 8h11.48\"/> <path d=\"m7.38 12 5.74-9.94\"/> <path d=\"M9.69 16 3.95 6.06\"/> <path d=\"M14.31 16H2.83\"/> <path d=\"m16.62 12-5.74 9.94\"/>",
       "sha256": "616864110f8aea61307c6a902162b25c0a5c9d7878065b58812890eec7a28075"
     },
+    "lucide:app-window-mac-minus": {
+      "artwork": "<path d=\"M10 8h.01\"/> <path d=\"M13.354 20H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v7\"/> <path d=\"M16 17h6\"/> <path d=\"M6 8h.01\"/>",
+      "sha256": "b433a72e7f4f41035f2722a9233768835c3419c25fd385b7ad01986c68341d8f"
+    },
+    "lucide:app-window-mac-plus": {
+      "artwork": "<path d=\"M10 8h.01\"/> <path d=\"M16 17h6\"/> <path d=\"M19 14v6\"/> <path d=\"M22 11V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h9\"/> <path d=\"M6 8h.01\"/>",
+      "sha256": "06dd6cc6b8940751badae3db4db075881a28424ecb822342d6cbf08b2580905c"
+    },
     "lucide:app-window-mac": {
       "artwork": "<rect width=\"20\" height=\"16\" x=\"2\" y=\"4\" rx=\"2\"/> <path d=\"M6 8h.01\"/> <path d=\"M10 8h.01\"/> <path d=\"M14 8h.01\"/>",
       "sha256": "09f76cab82ccaf46357ef6c902ce7149537bd1eff26fa34d8f0ece3b2e81ba68"
+    },
+    "lucide:app-window-minus": {
+      "artwork": "<path d=\"M10 4v4\"/> <path d=\"M13.354 20H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v7\"/> <path d=\"M16 17h6\"/> <path d=\"M22 8H2\"/> <path d=\"M6 8V4\"/>",
+      "sha256": "7877a7989462c55eb79bb472136cec2156084e116b610b82764067b50e3d68d2"
+    },
+    "lucide:app-window-plus": {
+      "artwork": "<path d=\"M14 4v4\"/> <path d=\"M16 17h6\"/> <path d=\"M18 4v4\"/> <path d=\"M19 14v6\"/> <path d=\"M2 8h20\"/> <path d=\"M22 11V6a2 2 0 00-2-2H4a2 2 0 00-2 2v12a2 2 0 002 2h9\"/>",
+      "sha256": "d5922bf10cc987e910628db4f7c5f7b8baf302f543c16560b3e50f21f323f282"
     },
     "lucide:app-window": {
       "artwork": "<rect x=\"2\" y=\"4\" width=\"20\" height=\"16\" rx=\"2\"/> <path d=\"M10 4v4\"/> <path d=\"M2 8h20\"/> <path d=\"M6 4v4\"/>",
@@ -255,16 +271,16 @@
       "sha256": "561b383c2fb8650022e81d7dfd1b687656c53764b90441a0bf263428c6897ee1"
     },
     "lucide:archive-arrow-down": {
-      "artwork": "<rect width=\"20\" height=\"5\" x=\"2\" y=\"3\" rx=\"1\"/> <path d=\"M4 8v11a2 2 0 0 0 2 2h.343\"/> <path d=\"M20 8v11a2 2 0 0 1-2 2h-.343\"/> <path d=\"m9 18 3 3 3-3\"/> <path d=\"M12 12v9\"/>",
-      "sha256": "624d79c42ecdaed2c01f638dbbeb6a948606f357278d53259085420eefe3fbeb"
+      "artwork": "<path d=\"M12 13v8\"/> <path d=\"M20 8v11a2 2 0 01-2 2h-.343\"/> <path d=\"M4 8v11a2 2 0 002 2h.343\"/> <path d=\"m9 18 3 3 3-3\"/> <rect x=\"2\" y=\"3\" width=\"20\" height=\"5\" rx=\"1\"/>",
+      "sha256": "8524f6cf1c32c3adebe6f67f2dc9a9c88dff2f4595147babadd00d196978b89f"
     },
     "lucide:archive-arrow-up": {
-      "artwork": "<rect width=\"20\" height=\"5\" x=\"2\" y=\"3\" rx=\"1\"/> <path d=\"M4 8v11a2 2 0 0 0 2 2h2\"/> <path d=\"M20 8v11a2 2 0 0 1-2 2h-2\"/> <path d=\"m9 15 3-3 3 3\"/> <path d=\"M12 12v9\"/>",
-      "sha256": "4862b3a03b8da1d6ef382a440322fdb0ffeb367451c3d1fd1ccdf65536c0f2f2"
+      "artwork": "<path d=\"M12 13v8\"/> <path d=\"M20 8v11a2 2 0 01-2 2h-2\"/> <path d=\"M4 8v11a2 2 0 002 2h2\"/> <path d=\"m9 16 3-3 3 3\"/> <rect x=\"2\" y=\"3\" width=\"20\" height=\"5\" rx=\"1\"/>",
+      "sha256": "29882a0959eb40c21455b566edf6f35b669198081b2d7e23b2a4c1fbe5736a45"
     },
     "lucide:archive-restore": {
-      "artwork": "<rect width=\"20\" height=\"5\" x=\"2\" y=\"3\" rx=\"1\"/> <path d=\"M4 8v11a2 2 0 0 0 2 2h2\"/> <path d=\"M20 8v11a2 2 0 0 1-2 2h-2\"/> <path d=\"m9 15 3-3 3 3\"/> <path d=\"M12 12v9\"/>",
-      "sha256": "4862b3a03b8da1d6ef382a440322fdb0ffeb367451c3d1fd1ccdf65536c0f2f2"
+      "artwork": "<path d=\"M12 13v8\"/> <path d=\"M20 8v11a2 2 0 01-2 2h-2\"/> <path d=\"M4 8v11a2 2 0 002 2h2\"/> <path d=\"m9 16 3-3 3 3\"/> <rect x=\"2\" y=\"3\" width=\"20\" height=\"5\" rx=\"1\"/>",
+      "sha256": "29882a0959eb40c21455b566edf6f35b669198081b2d7e23b2a4c1fbe5736a45"
     },
     "lucide:archive-x": {
       "artwork": "<rect width=\"20\" height=\"5\" x=\"2\" y=\"3\" rx=\"1\"/> <path d=\"M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8\"/> <path d=\"m9.5 17 5-5\"/> <path d=\"m9.5 12 5 5\"/>",
@@ -762,6 +778,10 @@
       "artwork": "<path d=\"M22 18H6a2 2 0 0 1-2-2V7a2 2 0 0 0-2-2\"/> <path d=\"M17 14V4a2 2 0 0 0-2-2h-1a2 2 0 0 0-2 2v10\"/> <rect width=\"13\" height=\"8\" x=\"8\" y=\"6\" rx=\"1\"/> <circle cx=\"18\" cy=\"20\" r=\"2\"/> <circle cx=\"9\" cy=\"20\" r=\"2\"/>",
       "sha256": "3725e2d4fe8e5c0676d2abde8356ea759d2bbbff402b9d9739eddc220a9a2a7a"
     },
+    "lucide:balcony": {
+      "artwork": "<path d=\"M12 8v14\"/> <path d=\"M16 15v7\"/> <path d=\"M18 15V8A6 6 0 006 8h12\"/> <path d=\"M20 15v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5\"/> <path d=\"M3 15h18\"/> <path d=\"M6 8v7\"/> <path d=\"M8 15v7\"/>",
+      "sha256": "d7a5c7dec51524196e4ac3bf79e9acad07edfc7d532af1f1b34018560b0d8493"
+    },
     "lucide:ball-wave": {
       "artwork": "<path d=\"M2 20c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1\"/> <path d=\"M7.757 13.243a2 6 45 1 0 8.486-8.486 2 6 45 1 0-8.486 8.486\"/> <circle cx=\"12\" cy=\"9\" r=\"6\"/>",
       "sha256": "12087e2a6e5e6792c176c322b65c96fd3f81874b414dee3efaa5d5b32e7f5789"
@@ -1246,6 +1266,14 @@
       "artwork": "<path d=\"M17 3h4v4\"/> <path d=\"M18.575 11.082a13 13 0 0 1 1.048 9.027 1.17 1.17 0 0 1-1.914.597L14 17\"/> <path d=\"M7 10 3.29 6.29a1.17 1.17 0 0 1 .6-1.91 13 13 0 0 1 9.03 1.05\"/> <path d=\"M7 14a1.7 1.7 0 0 0-1.207.5l-2.646 2.646A.5.5 0 0 0 3.5 18H5a1 1 0 0 1 1 1v1.5a.5.5 0 0 0 .854.354L9.5 18.207A1.7 1.7 0 0 0 10 17v-2a1 1 0 0 0-1-1z\"/> <path d=\"M9.707 14.293 21 3\"/>",
       "sha256": "c70a47ca5388c58fbea487ed57764922a47682eee231426f3dc09b517dd9dd94"
     },
+    "lucide:bowl-chopsticks": {
+      "artwork": "<path d=\"m14 12 4-9\"/> <path d=\"m22 5-4 7\"/> <path d=\"M4 12a1 1 0 00-.99 1.133A9 9 0 0012 21a9 9 0 008.99-7.867A1 1 0 0020 12z\"/> <path d=\"M5 11.95a3.5 3.5 0 115 0\"/> <path d=\"M7 21h10\"/>",
+      "sha256": "01d55368793faff7ded04cd9caad92ffa1e8a0077c601d7d5cf7e66a2425b172"
+    },
+    "lucide:box-dashed": {
+      "artwork": "<path d=\"M12 12v3\"/> <path d=\"M12 22v-3\"/> <path d=\"m18.268 18.732 1.732-1a2 2 0 001-1.733V14\"/> <path d=\"M20.7 7 18 8.552\"/> <path d=\"M21 10V8a2 2 0 00-1-1.73l-1.732-1\"/> <path d=\"M3 10V8a2 2 0 011-1.73l1.732-1\"/> <path d=\"M3.3 7 6 8.552\"/> <path d=\"m5.732 18.732-1.732-1A2 2 0 013 16v-2\"/> <path d=\"m9.268 20.732 1.732 1a2 2 0 002-.002l1.732-.998\"/> <path d=\"m9.268 3.27 1.732-1a2 2 0 012 0l1.732 1\"/> <path d=\"m9.468 10.54 2.533 1.462 2.533-1.463\"/>",
+      "sha256": "9e6d0f2e08018dba9ba21644208237ee4385af1135d7802ede875bfc4a8a7994"
+    },
     "lucide:box-select": {
       "artwork": "<path d=\"M5 3a2 2 0 0 0-2 2\"/> <path d=\"M19 3a2 2 0 0 1 2 2\"/> <path d=\"M21 19a2 2 0 0 1-2 2\"/> <path d=\"M5 21a2 2 0 0 1-2-2\"/> <path d=\"M9 3h1\"/> <path d=\"M9 21h1\"/> <path d=\"M14 3h1\"/> <path d=\"M14 21h1\"/> <path d=\"M3 9v1\"/> <path d=\"M21 9v1\"/> <path d=\"M3 14v1\"/> <path d=\"M21 14v1\"/>",
       "sha256": "c0783011aa817e07c409fc3b67a5e8fe56fcb2079fc300d9b2d80f40b1228cca"
@@ -1261,6 +1289,14 @@
     "lucide:boxes": {
       "artwork": "<path d=\"M2.97 12.92A2 2 0 0 0 2 14.63v3.24a2 2 0 0 0 .97 1.71l3 1.8a2 2 0 0 0 2.06 0L12 19v-5.5l-5-3-4.03 2.42Z\"/> <path d=\"m7 16.5-4.74-2.85\"/> <path d=\"m7 16.5 5-3\"/> <path d=\"M7 16.5v5.17\"/> <path d=\"M12 13.5V19l3.97 2.38a2 2 0 0 0 2.06 0l3-1.8a2 2 0 0 0 .97-1.71v-3.24a2 2 0 0 0-.97-1.71L17 10.5l-5 3Z\"/> <path d=\"m17 16.5-5-3\"/> <path d=\"m17 16.5 4.74-2.85\"/> <path d=\"M17 16.5v5.17\"/> <path d=\"M7.97 4.42A2 2 0 0 0 7 6.13v4.37l5 3 5-3V6.13a2 2 0 0 0-.97-1.71l-3-1.8a2 2 0 0 0-2.06 0l-3 1.8Z\"/> <path d=\"M12 8 7.26 5.15\"/> <path d=\"m12 8 4.74-2.85\"/> <path d=\"M12 13.5V8\"/>",
       "sha256": "5c865534e6a8f87bda9d000b965d6724111d52227b6bbbdfbd328866851b4ef0"
+    },
+    "lucide:boxing-glove": {
+      "artwork": "<path d=\"M12 17h3\"/> <path d=\"M5 7a2 2 0 00-2 2v2.5a5.5 5.5 0 004.1 5.32c.501.132.9.554.9 1.072V20a2 2 0 002 2h7a2 2 0 002-2v-2a1 1 0 01.293-.707C20.293 16.293 21 14 21 12V7a5 5 0 00-5-5h-4a5 5 0 00-5 5z\"/> <path d=\"M7 7v4\"/>",
+      "sha256": "82deeda58d91b46cafa21ee0f73b91e648ed5b8dbde059c1daa2562cc512c43e"
+    },
+    "lucide:braces-sigma": {
+      "artwork": "<path d=\"M15 9a1 1 0 00-.999-1H9.499a.5.5 0 00-.416.777l1.774 2.67a1 1 0 010 1.107l-1.774 2.67a.5.5 0 00.416.776h4.602a.9.9 0 00.9-.9\"/> <path d=\"M17 21h1a2 2 0 002-2v-5a2 2 0 012-2 2 2 0 01-2-2V5a2 2 0 00-2-2h-1\"/> <path d=\"M7 3H6a2 2 0 00-2 2v5a2 2 0 01-2 2 2 2 0 012 2v5a2 2 0 002 2h1\"/>",
+      "sha256": "3564a02e95c21d50c43fb22bb5fc03dde40bd56235ebb61fbadd5bdb978c20ba"
     },
     "lucide:braces": {
       "artwork": "<path d=\"M8 3H7a2 2 0 0 0-2 2v5a2 2 0 0 1-2 2 2 2 0 0 1 2 2v5c0 1.1.9 2 2 2h1\"/> <path d=\"M16 21h1a2 2 0 0 0 2-2v-5c0-1.1.9-2 2-2a2 2 0 0 1-2-2V5a2 2 0 0 0-2-2h-1\"/>",
@@ -1411,8 +1447,8 @@
       "sha256": "99a4f528c9223d8e298b98e5ba690c5a66c17ab7a49ba2f79cbba453a4f6011a"
     },
     "lucide:calendar-arrow-down": {
-      "artwork": "<path d=\"m14 17 4 4 4-4\"/> <path d=\"M16 2v3\"/> <path d=\"M18 13v8\"/> <path d=\"M21 10.354V5a2 2 0 00-2-2H5a2 2 0 00-2 2v14a2 2 0 002 2h7.343\"/> <path d=\"M3 9h18\"/> <path d=\"M8 2v3\"/>",
-      "sha256": "4e1c8bc471a4e683de2aba68ae77c281a1184692b842d9346df555dfae92e8d3"
+      "artwork": "<path d=\"m15 18 3 3v-6\"/> <path d=\"M16 2v3\"/> <path d=\"m18 21 3-3\"/> <path d=\"M21 12.343V5a2 2 0 00-2-2H5a2 2 0 00-2 2v14a2 2 0 002 2h7.37\"/> <path d=\"M3 9h18\"/> <path d=\"M8 2v3\"/>",
+      "sha256": "f4e3c3d5cd16bf652924e99d3c8739b80865c3f4ee63fb95d3898e1cbd54d5df"
     },
     "lucide:calendar-arrow-left": {
       "artwork": "<path d=\"M16 2v3\"/> <path d=\"M21 9H3\"/> <path d=\"M3 12.34V5a2 2 0 012-2h14a2 2 0 012 2v14a2 2 0 01-2 2h-7.35\"/> <path d=\"M3 18h6\"/> <path d=\"m6 21-3-3 3-3\"/> <path d=\"M8 2v3\"/>",
@@ -1423,8 +1459,8 @@
       "sha256": "eb7b1de60565216572812df26e81d7c28421e8292f900ac45653f361e44fb230"
     },
     "lucide:calendar-arrow-up": {
-      "artwork": "<path d=\"m14 17 4-4 4 4\"/> <path d=\"M16 2v3\"/> <path d=\"M18 21v-8\"/> <path d=\"M21 10.343V5a2 2 0 00-2-2H5a2 2 0 00-2 2v14a2 2 0 002 2h9\"/> <path d=\"M3 9h18\"/> <path d=\"M8 2v3\"/>",
-      "sha256": "18d599c733010363af75e5bc6aafe4a6034733bd45ac38d28ea0137db68710f0"
+      "artwork": "<path d=\"m15 18 3-3 3 3\"/> <path d=\"M16 2v3\"/> <path d=\"M18 21v-6\"/> <path d=\"M21 12.343V5a2 2 0 00-2-2H5a2 2 0 00-2 2v14a2 2 0 002 2h7\"/> <path d=\"M3 9h18\"/> <path d=\"M8 2v3\"/>",
+      "sha256": "217efee03a2a7adc4edbe85812c7aa8b593bf8ee85c7000516471d49eeca34d9"
     },
     "lucide:calendar-check-2": {
       "artwork": "<path d=\"M 19 3 L 5 3\"/> <path d=\"M 21 13 L 21 5\"/> <path d=\"M 21 5 A2 2 0 0 0 19 3\"/> <path d=\"M 3 19 A2 2 0 0 0 5 21\"/> <path d=\"M 3 5 L 3 19\"/> <path d=\"M 5 3 A2 2 0 0 0 3 5\"/> <path d=\"m16 19 2 2 4-4\"/> <path d=\"M16 2v3\"/> <path d=\"M3 9h18\"/> <path d=\"M5 21 L12.5 21\"/> <path d=\"M8 2v3\"/>",
@@ -1443,8 +1479,8 @@
       "sha256": "90cde402312d531f07a82d230ba416d519b38c87726711c5ea2fcd51af9d207d"
     },
     "lucide:calendar-clock": {
-      "artwork": "<path d=\"M16 14v2.2l1.6 1\"/> <path d=\"M16 2v3\"/> <path d=\"M21 7.338V5a2 2 0 00-2-2H5a2 2 0 00-2 2v14a2 2 0 002 2h2.338\"/> <path d=\"M3 9h5.859\"/> <path d=\"M8 2v3\"/> <circle cx=\"16\" cy=\"16\" r=\"6\"/>",
-      "sha256": "022f69bc4140f925bbbbe22c22f42012c98da7a05e8c66b49ef19ad4e44f97eb"
+      "artwork": "<path d=\"M16 2v3\"/> <path d=\"M17 15.5v1.7l1 .625\"/> <path d=\"M21 8.936V5a2 2 0 00-2-2H5a2 2 0 00-2 2v14a2 2 0 002 2h3.935\"/> <path d=\"M3 9h9.873\"/> <path d=\"M8 2v3\"/> <circle cx=\"17\" cy=\"17\" r=\"5\"/>",
+      "sha256": "140bbe217af5c24410ffef3984345906e3c12a39f20134ee73d0195cbc73ae3f"
     },
     "lucide:calendar-cog": {
       "artwork": "<path d=\"m15.228 16.852-.923-.383\"/> <path d=\"m15.228 19.148-.923.383\"/> <path d=\"M16 2v3\"/> <path d=\"m16.47 14.305.382.923\"/> <path d=\"m16.852 20.772-.383.924\"/> <path d=\"m19.148 15.228.383-.923\"/> <path d=\"m19.53 21.696-.382-.924\"/> <path d=\"m20.773 16.852.924-.383\"/> <path d=\"m20.773 19.148.924.383\"/> <path d=\"M21 10.5V5a2 2 0 00-2-2H5a2 2 0 00-2 2v14a2 2 0 002 2h5.5\"/> <path d=\"M3 9h18\"/> <path d=\"M8 2v3\"/> <circle cx=\"18\" cy=\"18\" r=\"3\"/>",
@@ -1894,6 +1930,10 @@
       "artwork": "<path d=\"m18 15-6-6-6 6\"/>",
       "sha256": "38a6310d26065ede9c4f1c74156e6d628daa9737631b2ae08a00ebbeee14234a"
     },
+    "lucide:chevrons-down-up-offset": {
+      "artwork": "<path d=\"m11 17 5-5 5 5\"/> <path d=\"m3 7 5 5 5-5\"/>",
+      "sha256": "44282510488f40d7887bbc6d5a849f33922bd89139ca2fcc36412b8fe24ce45b"
+    },
     "lucide:chevrons-down-up": {
       "artwork": "<path d=\"m7 20 5-5 5 5\"/> <path d=\"m7 4 5 5 5-5\"/>",
       "sha256": "6d1f407add297195d71ffeb132beb69372b89b7798c4dae3a228aa03777fb9d0"
@@ -1930,6 +1970,10 @@
       "artwork": "<path d=\"m11 17-5-5 5-5\"/> <path d=\"m18 17-5-5 5-5\"/>",
       "sha256": "66359b61885b54e668a2d9e0e23e91904b743a2b078fd25447e5de36abdeb8d6"
     },
+    "lucide:chevrons-right-left-offset": {
+      "artwork": "<path d=\"m17 13-5-5 5-5\"/> <path d=\"m7 21 5-5-5-5\"/>",
+      "sha256": "5cbfab6ce1a2e87dd426ffd0edf57234d0d03ce91caad58a93a5df4c3a8107d9"
+    },
     "lucide:chevrons-right-left": {
       "artwork": "<path d=\"m20 17-5-5 5-5\"/> <path d=\"m4 17 5-5-5-5\"/>",
       "sha256": "469264b1d83b43f6c74b4cb4464b2b2b865a93222776a610286f56674bdae46e"
@@ -1961,6 +2005,10 @@
     "lucide:chevrons-up": {
       "artwork": "<path d=\"m17 11-5-5-5 5\"/> <path d=\"m17 18-5-5-5 5\"/>",
       "sha256": "cf3a46cb7eb412d16543bb6a7ee4a17ef0b7bc74d9a9b84e4ae885a1147ab48d"
+    },
+    "lucide:chocolate-bar": {
+      "artwork": "<path d=\"M12 2v10\"/> <path d=\"M17 12V4.4a.4.4 0 00-.4-.4A1.6 1.6 0 0115 2.4a.4.4 0 00-.4-.4H9a2 2 0 00-2 2v8\"/> <path d=\"M5 14a2 2 0 012-2h10a2 2 0 012 2v2a1 1 0 01-1 1 2 2 0 01-.9-.203l-1.2-.594a2 2 0 00-1.8 0l-1.2.594a2 2 0 01-1.8 0l-1.2-.594a2 2 0 00-1.8 0l-1.2.594a2 2 0 01-.9.198A1 1 0 015 16z\"/> <path d=\"M7 16.748V20a2 2 0 002 2h6a2 2 0 002-2v-3.252\"/> <path d=\"M7 7h10\"/>",
+      "sha256": "e0e5f9a756e6e8b0bb7bf42b5f13cd8f5be229eaa7b570b4f50aad218352b2db"
     },
     "lucide:church": {
       "artwork": "<path d=\"M10 9h4\"/> <path d=\"M12 7v5\"/> <path d=\"M14 21v-3a2 2 0 0 0-4 0v3\"/> <path d=\"m18 9 3.52 2.147a1 1 0 0 1 .48.854V19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-6.999a1 1 0 0 1 .48-.854L6 9\"/> <path d=\"M6 21V7a1 1 0 0 1 .376-.782l5-3.999a1 1 0 0 1 1.249.001l5 4A1 1 0 0 1 18 7v14\"/>",
@@ -2314,6 +2362,10 @@
       "artwork": "<circle cx=\"12\" cy=\"12\" r=\"6\"/>",
       "sha256": "8c40ef30153017440dc81863ad12e20cba1de61a0d340f88dda40ab3cdd039e8"
     },
+    "lucide:circle-speed-lines": {
+      "artwork": "<path d=\"M6 12H2\"/> <path d=\"M7.338 17 L4 17\"/> <path d=\"M7.338 7 L3.5 7\"/> <circle cx=\"16\" cy=\"12\" r=\"6\"/>",
+      "sha256": "570f52630fa851fde0e2220aef3030f4f096084a28bb18185758600d07e1dd13"
+    },
     "lucide:circle-star": {
       "artwork": "<circle cx=\"12\" cy=\"12\" r=\"10\"/> <path d=\"M11.051 7.616a1 1 0 0 1 1.909.024l.737 1.452a1 1 0 0 0 .737.535l1.634.256a1 1 0 0 1 .588 1.806l-1.172 1.168a1 1 0 0 0-.282.866l.259 1.613a1 1 0 0 1-1.541 1.134l-1.465-.75a1 1 0 0 0-.912 0l-1.465.75a1 1 0 0 1-1.539-1.133l.258-1.613a1 1 0 0 0-.282-.867l-1.156-1.152a1 1 0 0 1 .572-1.822l1.633-.256a1 1 0 0 0 .737-.535z\"/>",
       "sha256": "f4c024848895753b1ebaec348f8bc0452a5f2526f98058ab80fd3d0bf0308ec4"
@@ -2367,12 +2419,12 @@
       "sha256": "2feb0c0af12df408a46243bc5519d63c3c2e348b2822c5f429cbc7bc3106b2d7"
     },
     "lucide:clipboard-clock": {
-      "artwork": "<path d=\"M16 14v2.2l1.6 1\"/> <path d=\"M16 4h2a2 2 0 0 1 2 2v.832\"/> <path d=\"M8 4H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h2\"/> <circle cx=\"16\" cy=\"16\" r=\"6\"/> <rect x=\"8\" y=\"2\" width=\"8\" height=\"4\" rx=\"1\"/>",
-      "sha256": "a0a949482cadfd24324b933c85096c388b7c8dad0119890b8e8dd8fb22fe8376"
+      "artwork": "<path d=\"M16 4h2a2 2 0 012 2v2.512\"/> <path d=\"M17 15.5v1.7l1 .625\"/> <path d=\"M8 4H6a2 2 0 00-2 2v14a2 2 0 002 2h3.516\"/> <circle cx=\"17\" cy=\"17\" r=\"5\"/> <rect x=\"8\" y=\"2\" width=\"8\" height=\"4\" rx=\"1\"/>",
+      "sha256": "7efc49c20f5773d5dc07f67db6d7834812ac3509ab513428b0d5d0bbb21ac9a3"
     },
     "lucide:clipboard-copy": {
-      "artwork": "<rect width=\"8\" height=\"4\" x=\"8\" y=\"2\" rx=\"1\" ry=\"1\"/> <path d=\"M8 4H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2\"/> <path d=\"M16 4h2a2 2 0 0 1 2 2v4\"/> <path d=\"M21 14H11\"/> <path d=\"m15 10-4 4 4 4\"/>",
-      "sha256": "b9095379e219f6d2551076908ab7819320aab7e024df2110022bddca5905f43e"
+      "artwork": "<path d=\"m15 11-3 3 3 3\"/> <path d=\"M16 4h2a2 2 0 012 2v4\"/> <path d=\"M20 14h-8\"/> <path d=\"M8 4H6a2 2 0 00-2 2v14a2 2 0 002 2h12a2 2 0 002-2v-2\"/> <rect x=\"8\" y=\"2\" width=\"8\" height=\"4\" rx=\"1\"/>",
+      "sha256": "a3af6580b8d11ee318bcb34e6f7dad391b41e25c7e0732b7e8e91f01646cf8fd"
     },
     "lucide:clipboard-edit": {
       "artwork": "<path d=\"M16 4h2a2 2 0 0 1 2 2v2\"/> <path d=\"M21.34 15.664a1 1 0 1 0-3.004-3.004l-5.01 5.012a2 2 0 0 0-.506.854l-.837 2.87a.5.5 0 0 0 .62.62l2.87-.837a2 2 0 0 0 .854-.506z\"/> <path d=\"M8 22H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2\"/> <rect x=\"8\" y=\"2\" width=\"8\" height=\"4\" rx=\"1\"/>",
@@ -2387,8 +2439,8 @@
       "sha256": "6e2317ed232351e608f079a4b0a1ff5d49e72be23deddd5db08f88ac9e5b0711"
     },
     "lucide:clipboard-paste": {
-      "artwork": "<path d=\"M11 14h10\"/> <path d=\"M16 4h2a2 2 0 0 1 2 2v1.344\"/> <path d=\"m17 18 4-4-4-4\"/> <path d=\"M8 4H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 1.793-1.113\"/> <rect x=\"8\" y=\"2\" width=\"8\" height=\"4\" rx=\"1\"/>",
-      "sha256": "d1d2df54f2f839b6dae5e57afed6beb4f0f278afcf0303e37012e2e9ee2ffcff"
+      "artwork": "<path d=\"M12 14h8\"/> <path d=\"M16 4h2a2 2 0 012 2v2.37\"/> <path d=\"m17 17 3-3-3-3\"/> <path d=\"M8 4H6a2 2 0 00-2 2v14a2 2 0 002 2h12a2 2 0 002-2v-.37\"/> <rect x=\"8\" y=\"2\" width=\"8\" height=\"4\" rx=\"1\"/>",
+      "sha256": "89b24ef2c9dc8dd834e52654cf5e88143a44bf2775c8b8081af35af090218dcc"
     },
     "lucide:clipboard-pen-line": {
       "artwork": "<rect width=\"8\" height=\"4\" x=\"8\" y=\"2\" rx=\"1\"/> <path d=\"M8 4H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-.5\"/> <path d=\"M16 4h2a2 2 0 0 1 1.73 1\"/> <path d=\"M8 18h1\"/> <path d=\"M21.378 12.626a1 1 0 0 0-3.004-3.004l-4.01 4.012a2 2 0 0 0-.506.854l-.837 2.87a.5.5 0 0 0 .62.62l2.87-.837a2 2 0 0 0 .854-.506z\"/>",
@@ -2471,20 +2523,20 @@
       "sha256": "9d2374214c89caa1f156b150b51a1a0c0d063271becd92e6a0d4a9cacce82551"
     },
     "lucide:clock-arrow-down": {
-      "artwork": "<path d=\"M12 6v6l2 1\"/> <path d=\"M12.337 21.994a10 10 0 1 1 9.588-8.767\"/> <path d=\"m14 18 4 4 4-4\"/> <path d=\"M18 14v8\"/>",
-      "sha256": "b6687197804d1e30f8b6b3c4a9d55738a378b1ffd14d33bd9dc13ea1f262be8b"
+      "artwork": "<path d=\"M12 6v6l2.422 1.211\"/> <path d=\"m18 21-3-3\"/> <path d=\"m21 18-3 3v-6\"/> <path d=\"M21.83 13.849a10 10 0 10-8.565 8.073\"/>",
+      "sha256": "bb49bd736ae2afaf78e2bf88937613dd22e16ca757a5ccaf9658d06d8ad78f45"
     },
     "lucide:clock-arrow-left": {
-      "artwork": "<path d=\"M12 6v6l1.5.8\"/> <path d=\"M12.338 21.994a10 10 0 1 1 9.587-8.767\"/> <path d=\"M14 18h8\"/> <path d=\"m18 22-4-4 4-4\"/>",
-      "sha256": "dae18eb82a39b1acc1ffefbc209a00f6fe94b42dd82e080e8d147b0d3da8eb67"
+      "artwork": "<path d=\"M12 6v6l2.229 1.114\"/> <path d=\"M13.265 21.92a10 10 0 118.565-8.073\"/> <path d=\"M15 18h6\"/> <path d=\"m18 15-3 3 3 3\"/>",
+      "sha256": "3c3c98b68d7ce640237be833ed9ddf68c4f9db75cdf8d9e3eb4be3190413842e"
     },
     "lucide:clock-arrow-right": {
-      "artwork": "<path d=\"M12 6v6l2 1\"/> <path d=\"M13.5 21.885A10 10 0 1 1 22 12\"/> <path d=\"M14 18h8\"/> <path d=\"m18 22 4-4-4-4\"/>",
-      "sha256": "2860bfc5cea9dbbdc2e7a8ba9e99c2b96ba3007e2a26a3e86d1b750f1ea38936"
+      "artwork": "<path d=\"M12 6v6l2.422 1.211\"/> <path d=\"M13.85 21.83a10 10 0 118.07-8.566\"/> <path d=\"m18 15 3 3-3 3\"/> <path d=\"M21 18h-6\"/>",
+      "sha256": "58c5e830f44e2c72899c41aa60adff3026e4ca237da27b0d8dd86a58b19f5f0a"
     },
     "lucide:clock-arrow-up": {
-      "artwork": "<path d=\"M12 6v6l1.56.78\"/> <path d=\"M13.227 21.925a10 10 0 1 1 8.767-9.588\"/> <path d=\"m14 18 4-4 4 4\"/> <path d=\"M18 22v-8\"/>",
-      "sha256": "5d4d002445dc6d5e16e6473c5878c2cd1c25dd6f1583c9d914e5ea6cdef85adc"
+      "artwork": "<path d=\"M12 6v6l2.229 1.114\"/> <path d=\"M18 15v6\"/> <path d=\"m21 18-3-3-3 3\"/> <path d=\"M21.92 13.265a10 10 0 10-8.073 8.565\"/>",
+      "sha256": "cf27567044fab2b92021abb9e6ea7dda6f1909700f250dbcc9d2406822f61806"
     },
     "lucide:clock-check": {
       "artwork": "<path d=\"M21.95 13a10 10 0 1 0-8.685 8.92\"/> <path d=\"M12 6v6l4 2\"/> <path d=\"m16 19 2 2 4-4\"/>",
@@ -2527,8 +2579,8 @@
       "sha256": "8222e7b7f02fd4e20228033e0681e54454671c5651929278b446f2891a6c0f7c"
     },
     "lucide:cloud-download": {
-      "artwork": "<path d=\"M12 13v8l-4-4\"/> <path d=\"m12 21 4-4\"/> <path d=\"M4.393 15.269A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.436 8.284\"/>",
-      "sha256": "1d40701f4d632b31f68865eec78778eed1a86189932f2118f6d1bbc4f4c9912c"
+      "artwork": "<path d=\"M12 21v-8\"/> <path d=\"M5 16.748A7 7 0 1115.71 9h1.79a4.5 4.5 0 011.5 8.742\"/> <path d=\"m9 18 3 3 3-3\"/>",
+      "sha256": "0bef8c2ae6c738f76ebeb5acc0b0532f94f06c7165ab88b8c33874b4218c6348"
     },
     "lucide:cloud-drizzle": {
       "artwork": "<path d=\"M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242\"/> <path d=\"M8 19v1\"/> <path d=\"M8 14v1\"/> <path d=\"M16 19v1\"/> <path d=\"M16 14v1\"/> <path d=\"M12 21v1\"/> <path d=\"M12 16v1\"/>",
@@ -2587,8 +2639,8 @@
       "sha256": "d379bc384702385014f4c21f0b59df6b1031b9b79640135d806c00548407ad9e"
     },
     "lucide:cloud-upload": {
-      "artwork": "<path d=\"M12 13v8\"/> <path d=\"M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242\"/> <path d=\"m8 17 4-4 4 4\"/>",
-      "sha256": "0adc48fbd858bc71f9a7b1954a536256f7f093762cb8503af45ab64753c7f8d6"
+      "artwork": "<path d=\"M12 13v8\"/> <path d=\"M5 16.75A7 7 0 1115.71 9h1.79a4.5 4.5 0 011.5 8.742\"/> <path d=\"m9 16 3-3 3 3\"/>",
+      "sha256": "89972809659043d8d2dbdfae3c349f8377c5677cdedf55bc132327d001f687d5"
     },
     "lucide:cloud": {
       "artwork": "<path d=\"M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z\"/>",
@@ -2633,6 +2685,14 @@
     "lucide:coins": {
       "artwork": "<path d=\"M13.744 17.736a6 6 0 1 1-7.48-7.48\"/> <path d=\"M15 6h1v4\"/> <path d=\"m6.134 14.768.866-.5 2 3.464\"/> <circle cx=\"16\" cy=\"8\" r=\"6\"/>",
       "sha256": "cec9d5ecf8ac01bdfb968f8401eb7019c63b03854d3311a86781463c5a5abfd8"
+    },
+    "lucide:columns-2-plus-left": {
+      "artwork": "<path d=\"M12 3v18\"/> <path d=\"M3 5.536V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-.535\"/> <path d=\"M5 15V9\"/> <path d=\"M8 12H2\"/>",
+      "sha256": "ee5e0f6d60a3271382e3f9684247d11b680fb0911e2315833e6c223a32931b85"
+    },
+    "lucide:columns-2-plus-right": {
+      "artwork": "<path d=\"M12 3v18\"/> <path d=\"M16 12h6\"/> <path d=\"M19 15V9\"/> <path d=\"M21 5.536V5a2 2 0 00-2-2H5a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-.535\"/>",
+      "sha256": "586efff598ef16f5b3229fb1b0a342910a24c3b933021573c2456a13532437bd"
     },
     "lucide:columns-2": {
       "artwork": "<rect width=\"18\" height=\"18\" x=\"3\" y=\"3\" rx=\"2\"/> <path d=\"M12 3v18\"/>",
@@ -2934,6 +2994,10 @@
       "artwork": "<path d=\"M12 8.5a3.5 3.5 0 003.5 3.5 3.5 3.5 0 013.5 3.5v.5\"/> <path d=\"M12 8v.5A3.5 3.5 0 018.5 12 3.5 3.5 0 005 15.5v.5\"/> <rect x=\"16\" y=\"16\" width=\"6\" height=\"6\" rx=\"1\"/> <rect x=\"2\" y=\"16\" width=\"6\" height=\"6\" rx=\"1\"/> <rect x=\"9\" y=\"2\" width=\"6\" height=\"6\" rx=\"1\"/>",
       "sha256": "f81b5230a2b7d80bec5aec1cadcfcfeae9bf6ed45cf0e8435c2740d40de1b40b"
     },
+    "lucide:diagram-sankey": {
+      "artwork": "<path d=\"M21 12c-2.534 0-4.058-.492-5.093-1.08-1.065-.606-1.823-1.425-2.736-2.52-.85-1.02-1.97-2.472-3.557-3.557C7.914 3.68 5.814 3 3 3a1 1 0 00-1 1v3a1 1 0 001 1c1.935 0 3.023.444 3.792.97.881.602 1.512 1.4 2.537 2.63.7.84 1.548 1.827 2.691 2.718\"/> <path d=\"M3 16a1 1 0 00-1 1v3a1 1 0 001 1c10 0 10-4 18-4a1 1 0 001-1v-3a1 1 0 00-1-1c-8 0-8 4-18 4\"/> <path d=\"M3 3h18a1 1 0 011 1v3a1 1 0 01-1 1h-8.036\"/>",
+      "sha256": "f79b5d19d6c2e9279a5bbb2a035fb0beeb08613010f0de91ad173109105fff18"
+    },
     "lucide:diameter": {
       "artwork": "<circle cx=\"19\" cy=\"19\" r=\"2\"/> <circle cx=\"5\" cy=\"5\" r=\"2\"/> <path d=\"M6.48 3.66a10 10 0 0 1 13.86 13.86\"/> <path d=\"m6.41 6.41 11.18 11.18\"/> <path d=\"M3.66 6.48a10 10 0 0 0 13.86 13.86\"/>",
       "sha256": "c9fe74c0ffc70b444df497b765247df2e04bae80b21137783be022798224365f"
@@ -3079,8 +3143,8 @@
       "sha256": "21695f641c740c84fa301c8b8353ae31533f40d9a98605ab6adaf09ff234753c"
     },
     "lucide:download-cloud": {
-      "artwork": "<path d=\"M12 13v8l-4-4\"/> <path d=\"m12 21 4-4\"/> <path d=\"M4.393 15.269A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.436 8.284\"/>",
-      "sha256": "1d40701f4d632b31f68865eec78778eed1a86189932f2118f6d1bbc4f4c9912c"
+      "artwork": "<path d=\"M12 21v-8\"/> <path d=\"M5 16.748A7 7 0 1115.71 9h1.79a4.5 4.5 0 011.5 8.742\"/> <path d=\"m9 18 3 3 3-3\"/>",
+      "sha256": "0bef8c2ae6c738f76ebeb5acc0b0532f94f06c7165ab88b8c33874b4218c6348"
     },
     "lucide:download": {
       "artwork": "<path d=\"M12 15V3\"/> <path d=\"M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4\"/> <path d=\"m7 10 5 5 5-5\"/>",
@@ -3189,6 +3253,10 @@
     "lucide:eject": {
       "artwork": "<path d=\"M4 13a1 1 0 0 1-.72-1.695l7.257-7.668a2 2 0 0 1 2.926 0l7.256 7.668A1 1 0 0 1 20 13z\"/> <rect x=\"3\" y=\"17\" width=\"18\" height=\"4\" rx=\"1\"/>",
       "sha256": "179f053f09521d6727a4043671b6408c14086bf3f055273fad858f9fc73fbbeb"
+    },
+    "lucide:elevator": {
+      "artwork": "<path d=\"m18 10 2-2 2 2\"/> <path d=\"m18 14 2 2 2-2\"/> <path d=\"M2 19h14\"/> <path d=\"M4 19V7a2 2 0 012-2h6a2 2 0 012 2v12\"/> <path d=\"M9 5v14\"/>",
+      "sha256": "4dec32ae51901076aef64aef3f8cfa179194d0981ab926b3875fd49b5f4063d2"
     },
     "lucide:ellipse": {
       "artwork": "<ellipse cx=\"12\" cy=\"12\" rx=\"10\" ry=\"6\"/>",
@@ -3407,8 +3475,8 @@
       "sha256": "6e473d05e6b535bffc95b35bc76d9bdfe35ac91e5c8cf23053ba407b495056a1"
     },
     "lucide:file-clock": {
-      "artwork": "<path d=\"M16 22h2a2 2 0 0 0 2-2V8a2.4 2.4 0 0 0-.706-1.706l-3.588-3.588A2.4 2.4 0 0 0 14 2H6a2 2 0 0 0-2 2v2.85\"/> <path d=\"M14 2v5a1 1 0 0 0 1 1h5\"/> <path d=\"M8 14v2.2l1.6 1\"/> <circle cx=\"8\" cy=\"16\" r=\"6\"/>",
-      "sha256": "31a5b51ee903d42890b221cd1bd42e9150ac158b7c83ab54de31d12e58f591f1"
+      "artwork": "<path d=\"M14 2v5a1 1 0 001 1h5\"/> <path d=\"M14.5 22H18a2 2 0 002-2V8a2.4 2.4 0 00-.706-1.706l-3.588-3.588A2.4 2.4 0 0014 2H6a2 2 0 00-2 2v4.512\"/> <path d=\"M7 15.5v1.7l1 .625\"/> <circle cx=\"7\" cy=\"17\" r=\"5\"/>",
+      "sha256": "585c0617bda9c0fe5739d96e34becc8af21695ff72cc931341895fc17f083082"
     },
     "lucide:file-code-2": {
       "artwork": "<path d=\"M4 12.15V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.706.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2h-3.35\"/> <path d=\"M14 2v5a1 1 0 0 0 1 1h5\"/> <path d=\"m5 16-3 3 3 3\"/> <path d=\"m9 22 3-3-3-3\"/>",
@@ -3467,8 +3535,8 @@
       "sha256": "b0561728c00e11b5d07f843fd395048e2b2d98742540e6fb49a0e15f5224e0a0"
     },
     "lucide:file-input": {
-      "artwork": "<path d=\"M4 11V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.706.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-1\"/> <path d=\"M14 2v5a1 1 0 0 0 1 1h5\"/> <path d=\"M2 15h10\"/> <path d=\"m9 18 3-3-3-3\"/>",
-      "sha256": "f91049a31cf699ea4d9dfd7430569bfac64f71323322277ed487a672d0d0b4ae"
+      "artwork": "<path d=\"M14 2v5a1 1 0 001 1h5\"/> <path d=\"M4 11V4a2 2 0 012-2h8a2.4 2.4 0 011.706.706l3.588 3.588A2.4 2.4 0 0120 8v12a2 2 0 01-2 2H6a2 2 0 01-2-2v-1\"/> <path d=\"M4 15h8\"/> <path d=\"m9 18 3-3-3-3\"/>",
+      "sha256": "6048ebb14c5faba2f2926859893336ce8911a8562a5706872b3d69fc2a12785c"
     },
     "lucide:file-json-2": {
       "artwork": "<path d=\"M14 22h4a2 2 0 0 0 2-2V8a2.4 2.4 0 0 0-.706-1.706l-3.588-3.588A2.4 2.4 0 0 0 14 2H6a2 2 0 0 0-2 2v6\"/> <path d=\"M14 2v5a1 1 0 0 0 1 1h5\"/> <path d=\"M5 14a1 1 0 0 0-1 1v2a1 1 0 0 1-1 1 1 1 0 0 1 1 1v2a1 1 0 0 0 1 1\"/> <path d=\"M9 22a1 1 0 0 0 1-1v-2a1 1 0 0 1 1-1 1 1 0 0 1-1-1v-2a1 1 0 0 0-1-1\"/>",
@@ -3515,8 +3583,8 @@
       "sha256": "da903e9e8e59752d364116153fd97a52f8161a00f3923ceb24820de3a2c29299"
     },
     "lucide:file-output": {
-      "artwork": "<path d=\"M4.226 20.925A2 2 0 0 0 6 22h12a2 2 0 0 0 2-2V8a2.4 2.4 0 0 0-.706-1.706l-3.588-3.588A2.4 2.4 0 0 0 14 2H6a2 2 0 0 0-2 2v3.127\"/> <path d=\"M14 2v5a1 1 0 0 0 1 1h5\"/> <path d=\"m5 11-3 3\"/> <path d=\"m5 17-3-3h10\"/>",
-      "sha256": "b1f4af99503ab59ef0d3be7501d9e812cb6f13e22d12112c21ac42483173cb9b"
+      "artwork": "<path d=\"M14 2v5a1 1 0 001 1h5\"/> <path d=\"M4 9.344V4a2 2 0 012-2h8a2.4 2.4 0 011.706.706l3.588 3.588A2.4 2.4 0 0120 8v12a2 2 0 01-2 2H6a2 2 0 01-1.821-1.172\"/> <path d=\"m7 12-3 3\"/> <path d=\"m7 18-3-3h8\"/>",
+      "sha256": "3f83c1dc68f13d02fb41aa843ca7aea76610289458bb5936ac728d8b6285b102"
     },
     "lucide:file-pen-line": {
       "artwork": "<path d=\"M14.364 13.634a2 2 0 0 0-.506.854l-.837 2.87a.5.5 0 0 0 .62.62l2.87-.837a2 2 0 0 0 .854-.506l4.013-4.009a1 1 0 0 0-3.004-3.004z\"/> <path d=\"M14.487 7.858A1 1 0 0 1 14 7V2\"/> <path d=\"M20 19.645V20a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l2.516 2.516\"/> <path d=\"M8 18h1\"/>",
@@ -3597,6 +3665,10 @@
     "lucide:file-terminal": {
       "artwork": "<path d=\"M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z\"/> <path d=\"M14 2v5a1 1 0 0 0 1 1h5\"/> <path d=\"m8 16 2-2-2-2\"/> <path d=\"M12 18h4\"/>",
       "sha256": "6bfcfdbd28301104f47b6de0e9c5c653e2d0c780f46dd7c797b394403c30f266"
+    },
+    "lucide:file-text-sparkles": {
+      "artwork": "<path d=\"M10 9H8\"/> <path d=\"M12.536 22H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8\"/> <path d=\"M13.5 17H8\"/> <path d=\"M15 8a1 1 0 0 1-1-1V2a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8z\"/> <path d=\"M16 13H8\"/> <path d=\"M18 22v-4\"/> <path d=\"M20 20h-4\"/> <path d=\"M20 8v1.127\"/> <path d=\"M21 13v2\"/> <path d=\"M22 14h-2\"/>",
+      "sha256": "15af0bf6eb8b6702a894603e7a3ee7ac1ca21e6c75b8aa105f5dba8cda430986"
     },
     "lucide:file-text": {
       "artwork": "<path d=\"M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z\"/> <path d=\"M14 2v5a1 1 0 0 0 1 1h5\"/> <path d=\"M10 9H8\"/> <path d=\"M16 13H8\"/> <path d=\"M16 17H8\"/>",
@@ -3803,8 +3875,8 @@
       "sha256": "6f9e2390edd1926665e524d8eb80a924866fd335108da11e09932b65462567c2"
     },
     "lucide:folder-clock": {
-      "artwork": "<path d=\"M16 14v2.2l1.6 1\"/> <path d=\"M7 20H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H20a2 2 0 0 1 2 2\"/> <circle cx=\"16\" cy=\"16\" r=\"6\"/>",
-      "sha256": "ac35c81a2a87b28969e994fceba30377cf8d1c8e63557d5bc5db6101108e8333"
+      "artwork": "<path d=\"M17 15.5v1.7l1 .625\"/> <path d=\"M8.512 20H4a2 2 0 01-2-2V5a2 2 0 012-2h3.9a2 2 0 011.69.9l.81 1.2a2 2 0 001.67.9H20a2 2 0 012 2v1.516\"/> <circle cx=\"17\" cy=\"17\" r=\"5\"/>",
+      "sha256": "07d14bd0b2ce39b2c902a6d067d89d92e3d1fd30ff149c0a7859c7bde909fe18"
     },
     "lucide:folder-closed": {
       "artwork": "<path d=\"M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z\"/> <path d=\"M2 10h20\"/>",
@@ -3847,8 +3919,8 @@
       "sha256": "82c82b88c937c595735a4db12800887a449ebe6e607db275c1ca64f00fcb2d99"
     },
     "lucide:folder-input": {
-      "artwork": "<path d=\"M2 9V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H20a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-1\"/> <path d=\"M2 13h10\"/> <path d=\"m9 16 3-3-3-3\"/>",
-      "sha256": "46f78413a31246ff8e4e6cfb41eb655cae3f39391d636f722ed182a5d4c164cc"
+      "artwork": "<path d=\"M2 13h8\"/> <path d=\"M2 9V5a2 2 0 012-2h3.9a2 2 0 011.69.9l.81 1.2a2 2 0 001.67.9H20a2 2 0 012 2v10a2 2 0 01-2 2H4a2 2 0 01-2-2v-1\"/> <path d=\"m7 16 3-3-3-3\"/>",
+      "sha256": "846e02171ad72ab37ae884e63031888a6a2d8c1eafa5fb59d2147b7853af5b00"
     },
     "lucide:folder-kanban": {
       "artwork": "<path d=\"M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.93a2 2 0 0 1-1.66-.9l-.82-1.2A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13c0 1.1.9 2 2 2Z\"/> <path d=\"M8 10v4\"/> <path d=\"M12 10v2\"/> <path d=\"M16 10v6\"/>",
@@ -3866,6 +3938,10 @@
       "artwork": "<path d=\"M9 13h6\"/> <path d=\"M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z\"/>",
       "sha256": "9d5996927472a9d86d5746eba0ba08da2fab36cb1bab3d35b800bbc825152f6d"
     },
+    "lucide:folder-network": {
+      "artwork": "<path d=\"M12 14v4\"/> <path d=\"M17 4a2 2 0 012 2v6a2 2 0 01-2 2H7a2 2 0 01-2-2V4a2 2 0 012-2h2.5a1.5 1.5 0 011.2.6l.6.8a1.5 1.5 0 001.2.6z\"/> <path d=\"M21 20h-7\"/> <path d=\"M3 20h7\"/> <circle cx=\"12\" cy=\"20\" r=\"2\"/>",
+      "sha256": "83a14155a1b1d5d8515183936519727c2e895838d4e85c2d85d66b9de6f2d12b"
+    },
     "lucide:folder-open-dot": {
       "artwork": "<path d=\"m6 14 1.45-2.9A2 2 0 0 1 9.24 10H20a2 2 0 0 1 1.94 2.5l-1.55 6a2 2 0 0 1-1.94 1.5H4a2 2 0 0 1-2-2V5c0-1.1.9-2 2-2h3.93a2 2 0 0 1 1.66.9l.82 1.2a2 2 0 0 0 1.66.9H18a2 2 0 0 1 2 2v2\"/> <circle cx=\"14\" cy=\"15\" r=\"1\"/>",
       "sha256": "d680b5150a3d3f62ea1c7cede958f0f0b1e7eadb26225315a8d07642692596f8"
@@ -3875,12 +3951,16 @@
       "sha256": "737deb7d3536bdea6ce57f4b355a605a5ffb938afbcac04256ba22977948d329"
     },
     "lucide:folder-output": {
-      "artwork": "<path d=\"M2 7.5V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H20a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-1.5\"/> <path d=\"M2 13h10\"/> <path d=\"m5 10-3 3 3 3\"/>",
-      "sha256": "548f88e0b12748f2d781a964446e3c06d8a012b98c6e4d3a8b907da2fa9885ad"
+      "artwork": "<path d=\"M2 13h8\"/> <path d=\"M2 7.37V5a2 2 0 012-2h3.9a2 2 0 011.69.9l.81 1.2a2 2 0 001.67.9H20a2 2 0 012 2v10a2 2 0 01-2 2H4a2 2 0 01-1.796-1\"/> <path d=\"m5 10-3 3 3 3\"/>",
+      "sha256": "9c0fb884c4f6aa7765409544420e474bcc882eee4b2d15bc52cce08bd34971c7"
     },
     "lucide:folder-pen": {
       "artwork": "<path d=\"M2 11.5V5a2 2 0 0 1 2-2h3.9c.7 0 1.3.3 1.7.9l.8 1.2c.4.6 1 .9 1.7.9H20a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-9.5\"/> <path d=\"M11.378 13.626a1 1 0 1 0-3.004-3.004l-5.01 5.012a2 2 0 0 0-.506.854l-.837 2.87a.5.5 0 0 0 .62.62l2.87-.837a2 2 0 0 0 .854-.506z\"/>",
       "sha256": "d2084bc3594516b2a0139d744841e170dab34e0638d63d8541d3aaa7021e37bd"
+    },
+    "lucide:folder-plus-corner": {
+      "artwork": "<path d=\"M16 17h6\"/> <path d=\"M19 14v6\"/> <path d=\"M22 11.354V8a2 2 0 00-2-2h-7.9a2 2 0 01-1.69-.9L9.6 3.9A2 2 0 007.93 3H4a2 2 0 00-2 2v13a2 2 0 002 2h9.354\"/>",
+      "sha256": "1cdc171903a0a68efd363ec4f130ef682e33e0b8cffcd605fd76ce3ef1834aad"
     },
     "lucide:folder-plus": {
       "artwork": "<path d=\"M12 10v6\"/> <path d=\"M9 13h6\"/> <path d=\"M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z\"/>",
@@ -4174,6 +4254,10 @@
       "artwork": "<path d=\"m15 6 2 2 4-4\"/> <path d=\"M2 12h20A10 10 0 1 1 12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 4-10\"/>",
       "sha256": "db894a23f8e3c94684e632754477c1e4fec6bdafd6adcbb2354ec7c7bbb5b685"
     },
+    "lucide:globe-clock": {
+      "artwork": "<path d=\"M15.5 15.758A14.5 14.5 0 0 1 12.001 22 10 10 0 0 1 9.5 2.316\"/> <path d=\"M17 5.5v1.7l1 .625\"/> <path d=\"M2 12h7.5\"/> <path d=\"M21.678 14.5a10 10 0 0 1-9.677 7.5 14.48 14.48 0 0 1-4.009-10 16 16 0 0 1 .307-3\"/> <circle cx=\"17\" cy=\"7\" r=\"5\"/>",
+      "sha256": "d2278ae64aefffe1484a5653a17f518b23549ec58bbb7d056acb52ef73c936cf"
+    },
     "lucide:globe-code": {
       "artwork": "<path d=\"M15.5 10 13 7.5 15.5 5\"/> <path d=\"M15.861 14A14.5 14.5 0 0112 22a14.48 14.48 0 010-20 10 10 0 109.888 11.5\"/> <path d=\"M19.5 5 22 7.5 19.5 10\"/> <path d=\"M2 12h8.5\"/>",
       "sha256": "433118d268944c3ab0df2e3eedc986b920c213c93146452b22a2fd12087ab18d"
@@ -4221,6 +4305,10 @@
     "lucide:graph-hub": {
       "artwork": "<circle cx=\"12\" cy=\"7\" r=\"4\"/> <circle cx=\"4\" cy=\"19\" r=\"2\"/> <circle cx=\"12\" cy=\"19\" r=\"2\"/> <circle cx=\"20\" cy=\"19\" r=\"2\"/> <path d=\"M8 7a4 4 0 0 0-4 4v6\"/> <path d=\"M12 11v6\"/> <path d=\"M16 7a4 4 0 0 1 4 4v6\"/>",
       "sha256": "5364ee0f613964c59d61c62c2fa75408c430f71959db1e40a1f14bd88a6826c2"
+    },
+    "lucide:graph-path": {
+      "artwork": "<path d=\"m10.628 11.163 3.744 2.674\"/> <path d=\"m16.895 13.21 2.21-4.42\"/> <path d=\"m5.163 15.372 2.674-3.744\"/> <circle cx=\"16\" cy=\"15\" r=\"2\"/> <circle cx=\"20\" cy=\"7\" r=\"2\"/> <circle cx=\"4\" cy=\"17\" r=\"2\"/> <circle cx=\"9\" cy=\"10\" r=\"2\"/>",
+      "sha256": "9a89723f3de6f13b5d13996d42875fad7b3460e2f4f501aa7a0ce84d83e93bca"
     },
     "lucide:graph-ring": {
       "artwork": "<path d=\"M17.006 19.241a8 8 0 0 1-10.011 0\"/> <path d=\"M19.919 14.143a8 8 0 0 0-4.971-8.583\"/> <path d=\"M4.081 14.143A8 8 0 0 1 9.052 5.56\"/> <circle cx=\"12\" cy=\"5.001\" r=\"3\"/> <circle cx=\"19\" cy=\"17\" r=\"3\"/> <circle cx=\"5\" cy=\"17\" r=\"3\"/>",
@@ -4383,12 +4471,12 @@
       "sha256": "78888f472b066263f37615efd9c0faca4109be64963651ab0633ceb5d0c61c38"
     },
     "lucide:hard-drive-download": {
-      "artwork": "<path d=\"M12 2v8\"/> <path d=\"m16 6-4 4-4-4\"/> <rect width=\"20\" height=\"8\" x=\"2\" y=\"14\" rx=\"2\"/> <path d=\"M6 18h.01\"/> <path d=\"M10 18h.01\"/>",
-      "sha256": "b6366031e460a8b3122a2fa6d1f31b5f991811cdd38c6e606889c377a14b04d3"
+      "artwork": "<path d=\"M10 18h.01\"/> <path d=\"M12 2v8\"/> <path d=\"m15 7-3 3-3-3\"/> <path d=\"M6 18h.01\"/> <rect x=\"2\" y=\"14\" width=\"20\" height=\"8\" rx=\"2\"/>",
+      "sha256": "63b6ac0b55dcb95937d1bab4e3b5004ca99a5fdb2b0b57e84e87bf6b295c6409"
     },
     "lucide:hard-drive-upload": {
-      "artwork": "<path d=\"m16 6-4-4-4 4\"/> <path d=\"M12 2v8\"/> <rect width=\"20\" height=\"8\" x=\"2\" y=\"14\" rx=\"2\"/> <path d=\"M6 18h.01\"/> <path d=\"M10 18h.01\"/>",
-      "sha256": "1c9dd16b7b9aa9171f6bc05af7974a65e253356925537444da0080697b853745"
+      "artwork": "<path d=\"M10 18h.01\"/> <path d=\"M12 2v8\"/> <rect x=\"2\" y=\"14\" width=\"20\" height=\"8\" rx=\"2\"/> <path d=\"M6 18h.01\"/> <path d=\"m15 5-3-3-3 3\"/>",
+      "sha256": "77551afe9bd72fb659658aa3198532d86fd8a871e1be8bd5279adefb9b426a7c"
     },
     "lucide:hard-drive": {
       "artwork": "<path d=\"M10 16h.01\"/> <path d=\"M2.212 11.577a2 2 0 0 0-.212.896V18a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-5.527a2 2 0 0 0-.212-.896L18.55 5.11A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z\"/> <path d=\"M21.946 12.013H2.054\"/> <path d=\"M6 16h.01\"/>",
@@ -4526,6 +4614,10 @@
       "artwork": "<path d=\"M11 4v4c0 1.1-2.025 2-4.5 2S2 9.1 2 8V4\"/> <path d=\"M18.21 3.106a2 2 0 013.579 1.789l-6.895 13.789A6 6 0 019.529 22H4.5a1 1 0 010-5h5.528a2 2 0 001.788-1.105z\"/> <path d=\"m18.59 11.295-3.578-1.789\"/> <path d=\"m20.79 6.895-3.578-1.789\"/> <path d=\"M7 17v5\"/> <ellipse cx=\"6.5\" cy=\"4\" rx=\"4.5\" ry=\"2\"/>",
       "sha256": "37b542e5fa99921f58c3f3cd8328f1c97d5dfa16cb30eb51290f2a7ce669dd77"
     },
+    "lucide:hole": {
+      "artwork": "<path d=\"M2.57 14a10 6 0 0 1 18.86 0\"/> <ellipse cx=\"12\" cy=\"12\" rx=\"10\" ry=\"6\"/>",
+      "sha256": "bb27ea94fd8981d78fbd977efa42c49cf1cd547f226f81ec5a9b7afceee08a79"
+    },
     "lucide:home": {
       "artwork": "<path d=\"M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8\"/> <path d=\"M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z\"/>",
       "sha256": "cf8a152d7e5cec2934f01cc94292356929d05d021886d6f3efc7b54418fbf957"
@@ -4638,6 +4730,10 @@
       "artwork": "<path d=\"M16 5h6\"/> <path d=\"M19 2v6\"/> <path d=\"M21 11.5V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h7.5\"/> <path d=\"m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21\"/> <circle cx=\"9\" cy=\"9\" r=\"2\"/>",
       "sha256": "8b39c05bb85f89346b3f80fede67c236d9af25d7247a23426e438e2b50869988"
     },
+    "lucide:image-sparkles": {
+      "artwork": "<path d=\"M13 3h2\"/> <path d=\"M14 2v2\"/> <path d=\"M18 6h4\"/> <path d=\"M20 4v4\"/> <path d=\"M21 11.873V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4\"/> <path d=\"m6 21 9.086-9.086a2 2 0 0 1 2.828 0L21 15\"/> <circle cx=\"9\" cy=\"9\" r=\"2\"/>",
+      "sha256": "a6fb2250724c4f6f0f98456cdcdf8217bd6d4529ae35dd0d85774d1537c8da6b"
+    },
     "lucide:image-up": {
       "artwork": "<path d=\"M10.3 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v10l-3.1-3.1a2 2 0 0 0-2.814.014L6 21\"/> <path d=\"m14 19.5 3-3 3 3\"/> <path d=\"M17 22v-5.5\"/> <circle cx=\"9\" cy=\"9\" r=\"2\"/>",
       "sha256": "69bf7dff178c67cd8095d79a73a969b22038c2c32ab18441a029dd6493f2eba8"
@@ -4709,6 +4805,10 @@
     "lucide:iv-bag": {
       "artwork": "<path d=\"M12 18v2a2 2 0 002 2h6\"/> <path d=\"M6 11c.72.5 1.44 1 3 1 3 0 3-2 6-2 1.56 0 2.28.5 3 1\"/> <path d=\"M9.293 3c.453 0 .887-.18 1.207-.5s.754-.5 1.207-.5h.586c.453 0 .887.18 1.207.5s.754.5 1.207.5H16a2 2 0 012 2v11a2 2 0 01-2 2H8a2 2 0 01-2-2V5a2 2 0 012-2z\"/>",
       "sha256": "425526de197bba7b24a51d5750bcf66a9fb18223e067bfb291a8a3b20d9792d9"
+    },
+    "lucide:jacket": {
+      "artwork": "<path d=\"M11 2a3 3 0 00-3 3c0 2.6 4 4.4 4 7 0-2.6 4-4.4 4-7a3 3 0 00-3-3\"/> <path d=\"M12 12v10\"/> <path d=\"M18 10v10a2 2 0 01-2 2H8a2 2 0 01-2-2V10\"/> <path d=\"M18 17h-2\"/> <path d=\"M18 20h3a1 1 0 001-1V9a7 7 0 00-7-7H9a7 7 0 00-7 7v10a1 1 0 001 1h3\"/> <path d=\"M6 17h2\"/>",
+      "sha256": "eed3269330feeb0f4c8631a0f60018b3012c0f3cbef08778663b5b1dd592e52e"
     },
     "lucide:japanese-yen": {
       "artwork": "<path d=\"M12 12v8\"/> <path d=\"m6 4 6 8 6-8\"/> <path d=\"M8 13h8\"/> <path d=\"M8 17h8\"/>",
@@ -5151,8 +5251,8 @@
       "sha256": "ba62d31d3b12925610c3f2a19de422261b1c7efe527cb97d986a1aff2eca36f1"
     },
     "lucide:list-clock": {
-      "artwork": "<path d=\"M16 13v2.2l1.6 1\"/> <path d=\"M3 12h3.458\"/> <path d=\"M3 19h3.832\"/> <path d=\"M3 5h18\"/> <circle cx=\"16\" cy=\"15\" r=\"6\"/>",
-      "sha256": "66cee6a4dcc67ceb05ec0fdee753c818a94d88044b9b1c686c3716f98c25b6f2"
+      "artwork": "<path d=\"M17 13.5v1.7l1 .625\"/> <path d=\"M3 12h5.341\"/> <path d=\"M3 19h5.462\"/> <path d=\"M3 5h18\"/> <circle cx=\"17\" cy=\"15\" r=\"5\"/>",
+      "sha256": "2113c20cfc7fe704e168d929ea429aa72d9d268ff0a669e68a97db1b603055d1"
     },
     "lucide:list-collapse": {
       "artwork": "<path d=\"M10 5h11\"/> <path d=\"M10 12h11\"/> <path d=\"M10 19h11\"/> <path d=\"m3 10 3-3-3-3\"/> <path d=\"m3 20 3-3-3-3\"/>",
@@ -5221,6 +5321,10 @@
     "lucide:list-video": {
       "artwork": "<path d=\"M21 5H3\"/> <path d=\"M10 12H3\"/> <path d=\"M10 19H3\"/> <path d=\"M15 12.003a1 1 0 0 1 1.517-.859l4.997 2.997a1 1 0 0 1 0 1.718l-4.997 2.997a1 1 0 0 1-1.517-.86z\"/>",
       "sha256": "b52e06624a8cf9a1c94ba211ec4d01df9da6fabdd7cc80de2d85deae6414445c"
+    },
+    "lucide:list-x-corner": {
+      "artwork": "<path d=\"m15 16 5 5\"/> <path d=\"M16 12H3\"/> <path d=\"M16 5H3\"/> <path d=\"m20 16-5 5\"/> <path d=\"M3 19h8.5\"/>",
+      "sha256": "398bd27b9941f27e9ac0016ed1ec58e7b6d17aef5e571742b0f474fdbce533aa"
     },
     "lucide:list-x": {
       "artwork": "<path d=\"M16 5H3\"/> <path d=\"M11 12H3\"/> <path d=\"M16 19H3\"/> <path d=\"m15.5 9.5 5 5\"/> <path d=\"m20.5 9.5-5 5\"/>",
@@ -5319,8 +5423,8 @@
       "sha256": "b8e9a756d7a82146273d36d8234e1963cd3e1b9f1456c3dc21793b74ed3d1149"
     },
     "lucide:mail-clock": {
-      "artwork": "<path d=\"M16 14v2.2l1.6 1\"/> <path d=\"m22 7-.759.484\"/> <path d=\"M6.835 20H4a2 2 0 01-2-2V6a2 2 0 012-2h16a2 2 0 012 2v2\"/> <path d=\"M7.605 10.567 2 7\"/> <circle cx=\"16\" cy=\"16\" r=\"6\"/>",
-      "sha256": "cc97bd25d01b00a297b5ef1369e7383c4506f88666eb4ddf777e36634f15c80d"
+      "artwork": "<path d=\"M17 15.5v1.7l1 .625\"/> <path d=\"m22 7-2.244 1.43\"/> <path d=\"M22 9.516V6a2 2 0 00-2-2H4a2 2 0 00-2 2v12a2 2 0 002 2h4.512\"/> <path d=\"M9.62 11.848 2 7\"/> <circle cx=\"17\" cy=\"17\" r=\"5\"/>",
+      "sha256": "50940989788f8b97e89af4d1d19a20592f78610ee9f5a7c8dc639eec2babd21d"
     },
     "lucide:mail-dot": {
       "artwork": "<path d=\"M12.674 4H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-4.675\"/> <path d=\"m2 7 9 5.701a2 2 0 0 0 2 0l1.084-.686\"/> <circle cx=\"19\" cy=\"7\" r=\"3\"/>",
@@ -5357,6 +5461,10 @@
     "lucide:mail-search": {
       "artwork": "<path d=\"M22 12.5V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v12c0 1.1.9 2 2 2h7.5\"/> <path d=\"m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7\"/> <path d=\"M18 21a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z\"/> <circle cx=\"18\" cy=\"18\" r=\"3\"/> <path d=\"m22 22-1.5-1.5\"/>",
       "sha256": "f0c1be8901bc1452e2a2f7b6cda3d5168f793e3f4e3feb85fe8b5d43473e6301"
+    },
+    "lucide:mail-send": {
+      "artwork": "<path d=\"M21.317 14.035a.5.5 0 01.649.647l-2.75 7a.5.5 0 01-.928.01l-1.012-2.428a1 1 0 00-.54-.54l-2.427-1.008a.5.5 0 01.008-.927z\"/> <path d=\"M22 10V6a2 2 0 00-2-2H4a2 2 0 00-2 2v12a2 2 0 002 2h6.93\"/> <path d=\"m22 7-8.97 5.7a2 2 0 01-2.06 0L2 7\"/>",
+      "sha256": "e2177b408b1c777af59c8c971c75fd1f921fa85cb9f152f5d77ed97df0c9c653"
     },
     "lucide:mail-warning": {
       "artwork": "<path d=\"M22 10.5V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v12c0 1.1.9 2 2 2h12.5\"/> <path d=\"m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7\"/> <path d=\"M20 14v4\"/> <path d=\"M20 22v.01\"/>",
@@ -5579,8 +5687,8 @@
       "sha256": "c1fbef385f53427985ff203f6eae5eeb27582d08ef0bc2d565b1955baf5dca0a"
     },
     "lucide:message-circle-reply": {
-      "artwork": "<path d=\"M2.992 16.342a2 2 0 0 1 .094 1.167l-1.065 3.29a1 1 0 0 0 1.236 1.168l3.413-.998a2 2 0 0 1 1.099.092 10 10 0 1 0-4.777-4.719\"/> <path d=\"m10 15-3-3 3-3\"/> <path d=\"M7 12h8a2 2 0 0 1 2 2v1\"/>",
-      "sha256": "5da2876e431e1123c5a919dbc12cb3ad25ba889bf6446d8fef674bfdc55b88a0"
+      "artwork": "<path d=\"M2.992 16.342a2 2 0 01.094 1.167l-1.065 3.29a1 1 0 001.236 1.168l3.413-.998a2 2 0 011.099.092 10 10 0 10-4.777-4.719\"/> <path d=\"M8 12h6a2 2 0 012 2v1\"/> <path d=\"m11 15-3-3 3-3\"/>",
+      "sha256": "676de7954ad10be6ab3b6b284fb4275b0fab0960ee0438de8de592866fd517c8"
     },
     "lucide:message-circle-text": {
       "artwork": "<path d=\"M3.086 17.509a2 2 0 00-.094-1.167 10 10 0 114.777 4.719 2 2 0 00-1.099-.092l-3.413.998a1 1 0 01-1.236-1.168z\"/> <path d=\"M8 12h9\"/> <path d=\"M8 16h5\"/> <path d=\"M8 8h7\"/>",
@@ -5651,8 +5759,8 @@
       "sha256": "9dc816e7811e3a79c0f82d98d945b43047aaeb9903382412618e138c44ff39a9"
     },
     "lucide:message-square-reply": {
-      "artwork": "<path d=\"M22 17a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 21.286V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2z\"/> <path d=\"m10 8-3 3 3 3\"/> <path d=\"M17 14v-1a2 2 0 0 0-2-2H7\"/>",
-      "sha256": "37ad6696485bec8863e83b3f0487434d1c11c7eeabad54f3cb7b67018b528db3"
+      "artwork": "<path d=\"M22 17a2 2 0 01-2 2H6.828a2 2 0 00-1.414.586l-2.202 2.202A.7.7 0 012 21.286V5a2 2 0 012-2h16a2 2 0 012 2z\"/> <path d=\"M16 14v-1a2 2 0 00-2-2H8\"/> <path d=\"m11 8-3 3 3 3\"/>",
+      "sha256": "e5fcac578500b94b168f83c6e47d255523192e6ec59fbd73906a3455f894e707"
     },
     "lucide:message-square-share": {
       "artwork": "<path d=\"M12 3H4a2 2 0 0 0-2 2v16.286a.71.71 0 0 0 1.212.502l2.202-2.202A2 2 0 0 1 6.828 19H20a2 2 0 0 0 2-2v-4\"/> <path d=\"M16 3h6v6\"/> <path d=\"m16 9 6-6\"/>",
@@ -5807,8 +5915,8 @@
       "sha256": "89e63b3b62b847c784db0b754454f1c59f4cfd0713b8b0c1220c326320260d0b"
     },
     "lucide:monitor-smartphone": {
-      "artwork": "<path d=\"M18 8V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h8\"/> <path d=\"M10 19v-3.96 3.15\"/> <path d=\"M7 19h5\"/> <rect width=\"6\" height=\"10\" x=\"16\" y=\"12\" rx=\"2\"/>",
-      "sha256": "5b4e5d365de36094d8056f756abbf9ea600419c059ab57393bf642b08f373b8e"
+      "artwork": "<path d=\"M10 14v4\"/> <path d=\"M18 5a2 2 0 00-2-2H4a2 2 0 00-2 2v7a2 2 0 002 2h7\"/> <path d=\"M7 18h4\"/> <rect x=\"15\" y=\"9\" width=\"7\" height=\"12\" rx=\"2\"/>",
+      "sha256": "e7aa01520525441955677eaff4b982c513eadba1a2cd39eed2e1970f1201b80d"
     },
     "lucide:monitor-speaker": {
       "artwork": "<path d=\"M5.5 20H8\"/> <path d=\"M17 9h.01\"/> <rect width=\"10\" height=\"16\" x=\"12\" y=\"4\" rx=\"2\"/> <path d=\"M8 6H4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h4\"/> <circle cx=\"17\" cy=\"15\" r=\"1\"/>",
@@ -6134,6 +6242,10 @@
       "artwork": "<path d=\"M12 3v6\"/> <path d=\"M16.76 3a2 2 0 0 1 1.8 1.1l2.23 4.479a2 2 0 0 1 .21.891V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V9.472a2 2 0 0 1 .211-.894L5.45 4.1A2 2 0 0 1 7.24 3z\"/> <path d=\"M3.054 9.013h17.893\"/>",
       "sha256": "881e530f118a2e632921fe7fa6fe11d9fc35b93adad4d17e9a899a2406531a82"
     },
+    "lucide:package-arrow-bend-up-left": {
+      "artwork": "<path d=\"M12 15.343V12l8.71-5\"/> <path d=\"m17 22-3-3 3-3\"/> <path d=\"M21 15V8a2 2 0 00-1-1.73l-7-4a2 2 0 00-2 0l-7 4A2 2 0 003 8v8a2 2 0 001 1.73l7 4\"/> <path d=\"M22 22v-1a2 2 0 00-2-2h-6\"/> <path d=\"M3.29 7 12 12\"/> <path d=\"m7.5 4.27 9 5.15\"/>",
+      "sha256": "8cd76c1205ca95277cd4af7eaf0e719471d5dc8f25f84fd428948596a999caf4"
+    },
     "lucide:package-check": {
       "artwork": "<path d=\"M12 22V12\"/> <path d=\"m16 17 2 2 4-4\"/> <path d=\"M21 11.127V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.729l7 4a2 2 0 0 0 2 .001l1.32-.753\"/> <path d=\"M3.29 7 12 12l8.71-5\"/> <path d=\"m7.5 4.27 8.997 5.148\"/>",
       "sha256": "a3950895fa476e4f10cf0be92ef2d1eba00ad140320bb468ff4a1c9007f98c53"
@@ -6173,6 +6285,10 @@
     "lucide:paint-bucket": {
       "artwork": "<path d=\"M11 7 6 2\"/> <path d=\"M18.992 12H2.041\"/> <path d=\"M21.145 18.38A3.34 3.34 0 0 1 20 16.5a3.3 3.3 0 0 1-1.145 1.88c-.575.46-.855 1.02-.855 1.595A2 2 0 0 0 20 22a2 2 0 0 0 2-2.025c0-.58-.285-1.13-.855-1.595\"/> <path d=\"m8.5 4.5 2.148-2.148a1.205 1.205 0 0 1 1.704 0l7.296 7.296a1.205 1.205 0 0 1 0 1.704l-7.592 7.592a3.615 3.615 0 0 1-5.112 0l-3.888-3.888a3.615 3.615 0 0 1 0-5.112L5.67 7.33\"/>",
       "sha256": "054d2e868a73c4ec2f550b88245b0f9d44596e32b9689ef852d15cffc43b440f"
+    },
+    "lucide:paint-gun": {
+      "artwork": "<path d=\"M11 10v-.172a2 2 0 0 1 .586-1.414l.828-.828A2 2 0 0 0 13 6.172V3a1 1 0 0 0-1-1H6a1 1 0 0 0-1 1v3.172a2 2 0 0 0 .586 1.414l.828.828A2 2 0 0 1 7 9.828V10\"/> <path d=\"m12 14-.81 3.242a1 1 0 0 1-.97.758H7\"/> <path d=\"M13 12h1\"/> <path d=\"M18.01 10h.01\"/> <path d=\"M18.01 14h.01\"/> <path d=\"M22.01 12h.01\"/> <path d=\"M22.01 16h.01\"/> <path d=\"M22.01 8h.01\"/> <path d=\"m4 14-1.845 7.379A.5.5 0 0 0 2.64 22h2.58a1 1 0 0 0 .97-.758L8 14\"/> <rect x=\"2\" y=\"10\" width=\"11\" height=\"4\" rx=\"1\"/>",
+      "sha256": "84e4d9c07edfdf582bac4aabd772452e2ed05ca1657de0f9bf9dad059b76729f"
     },
     "lucide:paint-roller": {
       "artwork": "<rect width=\"16\" height=\"6\" x=\"2\" y=\"2\" rx=\"2\"/> <path d=\"M10 16v-2a2 2 0 0 1 2-2h8a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2\"/> <rect width=\"4\" height=\"6\" x=\"8\" y=\"16\" rx=\"1\"/>",
@@ -6351,8 +6467,8 @@
       "sha256": "dacaf6186d1b8afbff64157b0f019482fd602bfe13bf95163db83730024b1a6d"
     },
     "lucide:party-popper": {
-      "artwork": "<path d=\"M5.8 11.3 2 22l10.7-3.79\"/> <path d=\"M4 3h.01\"/> <path d=\"M22 8h.01\"/> <path d=\"M15 2h.01\"/> <path d=\"M22 20h.01\"/> <path d=\"m22 2-2.24.75a2.9 2.9 0 0 0-1.96 3.12c.1.86-.57 1.63-1.45 1.63h-.38c-.86 0-1.6.6-1.76 1.44L14 10\"/> <path d=\"m22 13-.82-.33c-.86-.34-1.82.2-1.98 1.11c-.11.7-.72 1.22-1.43 1.22H17\"/> <path d=\"m11 2 .33.82c.34.86-.2 1.82-1.11 1.98C9.52 4.9 9 5.52 9 6.23V7\"/> <path d=\"M11 13c1.93 1.93 2.83 4.17 2 5-.83.83-3.07-.07-5-2-1.93-1.93-2.83-4.17-2-5 .83-.83 3.07.07 5 2Z\"/>",
-      "sha256": "47f3c7004d51b81231574cdd21c776784b5de9ce12f7971064e06b13a85a982d"
+      "artwork": "<path d=\"M10 2.015a3 3 0 01.836 3.216\"/> <path d=\"M14.53 8.849c0-.798.37-1.596 1.755-1.596 1.126 0 1.855-.515 1.855-1.684C18.153 2.948 20.6 2 22 2\"/> <path d=\"M15 2h.01\"/> <path d=\"M21 16h.01\"/> <path d=\"M22 11.764a3 3 0 00-4.246.247\"/> <path d=\"M22 7h.01\"/> <path d=\"M3.828 15.828 8.13 20.13\"/> <path d=\"m5.46 11.462 7.001 7\"/> <path d=\"M6 3h.01\"/> <path d=\"M6.591 8.465a1 1 0 011.585-.249l7.595 7.454a1 1 0 01-.341 1.646l-12.134 4.68A1 1 0 012 20.713L6.54 8.579z\"/>",
+      "sha256": "b26a7ac0d19541d4bc2fb26428f52933bc63e5e6262a06e69d7b7badb78459ce"
     },
     "lucide:pause-circle": {
       "artwork": "<circle cx=\"12\" cy=\"12\" r=\"10\"/> <line x1=\"10\" x2=\"10\" y1=\"15\" y2=\"9\"/> <line x1=\"14\" x2=\"14\" y1=\"15\" y2=\"9\"/>",
@@ -6561,6 +6677,10 @@
     "lucide:plane-landing": {
       "artwork": "<path d=\"M2 22h20\"/> <path d=\"M3.77 10.77 2 9l2-4.5 1.1.55c.55.28.9.84.9 1.45s.35 1.17.9 1.45L8 8.5l3-6 1.05.53a2 2 0 0 1 1.09 1.52l.72 5.4a2 2 0 0 0 1.09 1.52l4.4 2.2c.42.22.78.55 1.01.96l.6 1.03c.49.88-.06 1.98-1.06 2.1l-1.18.15c-.47.06-.95-.02-1.37-.24L4.29 11.15a2 2 0 0 1-.52-.38Z\"/>",
       "sha256": "0197fe447f35b5284bdc56a99c17fe51345f923bcdee793bc086264176dba3b3"
+    },
+    "lucide:plane-off": {
+      "artwork": "<path d=\"M16.328 10.672 19.5 7.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5l-3.172 3.172\"/> <path d=\"m2 2 20 20\"/> <path d=\"M6.594 6.594 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2l-.394-1.794\"/>",
+      "sha256": "57d5fdaa8387d94199a453e90fc6c5bd5c428afc17e50c9db79e6b026b82078f"
     },
     "lucide:plane-takeoff": {
       "artwork": "<path d=\"M2 22h20\"/> <path d=\"M6.36 17.4 4 17l-2-4 1.1-.55a2 2 0 0 1 1.8 0l.17.1a2 2 0 0 0 1.8 0L8 12 5 6l.9-.45a2 2 0 0 1 2.09.2l4.02 3a2 2 0 0 0 2.1.2l4.19-2.06a2.41 2.41 0 0 1 1.73-.17L21 7a1.4 1.4 0 0 1 .87 1.99l-.38.76c-.23.46-.6.84-1.07 1.08L7.58 17.2a2 2 0 0 1-1.22.18Z\"/>",
@@ -6830,13 +6950,25 @@
       "artwork": "<path d=\"M20 6a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-4a2 2 0 0 1-1.6-.8l-1.6-2.13a1 1 0 0 0-1.6 0L9.6 17.2A2 2 0 0 1 8 18H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2z\"/>",
       "sha256": "94091fe22148dcd34abae2cbcebffa7c2a89acef070b93590979ace5ee4a01ea"
     },
+    "lucide:rectangle-horizontal-play": {
+      "artwork": "<path d=\"M15.033 11.44a.65.65 0 010 1.12l-4.065 2.352a.65.65 0 01-.968-.56V9.648a.65.65 0 01.967-.56z\"/> <rect x=\"2\" y=\"5\" width=\"20\" height=\"14\" rx=\"2\"/>",
+      "sha256": "dd4ff308b140907377ef23fc3f8c21528afb16f0b89f6790d6a11b112a67bef9"
+    },
+    "lucide:rectangle-horizontal-plus": {
+      "artwork": "<path d=\"M 12 9 L 12 15\"/> <path d=\"M 9 12 L 15 12\"/> <rect x=\"2\" y=\"5\" width=\"20\" height=\"14\" rx=\"2\"/>",
+      "sha256": "76da42034db1615756596ce4038da8591caccb392ba7979fcea583777061316a"
+    },
     "lucide:rectangle-horizontal": {
-      "artwork": "<rect width=\"20\" height=\"12\" x=\"2\" y=\"6\" rx=\"2\"/>",
-      "sha256": "c0617e2aeafadb742983156a44ac701d69f4fa02d8c21d35cfda30495146a7a0"
+      "artwork": "<rect x=\"2\" y=\"5\" width=\"20\" height=\"14\" rx=\"2\"/>",
+      "sha256": "c6279c9e59931b7e32a0e94da41b478ea562d5a63dd91cf80bfa38578c9e8738"
+    },
+    "lucide:rectangle-landscape-play": {
+      "artwork": "<path d=\"M15.033 11.44a.65.65 0 010 1.12l-4.065 2.352a.65.65 0 01-.968-.56V9.648a.65.65 0 01.967-.56z\"/> <rect x=\"2\" y=\"5\" width=\"20\" height=\"14\" rx=\"2\"/>",
+      "sha256": "dd4ff308b140907377ef23fc3f8c21528afb16f0b89f6790d6a11b112a67bef9"
     },
     "lucide:rectangle-vertical": {
-      "artwork": "<rect width=\"12\" height=\"20\" x=\"6\" y=\"2\" rx=\"2\"/>",
-      "sha256": "4808e8bf8c5667e9feb40412bbd7c428c522db3fca0d7273e82631e5796a0312"
+      "artwork": "<rect width=\"14\" height=\"20\" x=\"5\" y=\"2\" rx=\"2\"/>",
+      "sha256": "d118204f1f5d64b56a38ab98bc78e89dc23126e794e5c294fead443ae12e7f67"
     },
     "lucide:recycle": {
       "artwork": "<path d=\"M7 19H4.815a1.83 1.83 0 0 1-1.57-.881 1.785 1.785 0 0 1-.004-1.784L7.196 9.5\"/> <path d=\"M11 19h8.203a1.83 1.83 0 0 0 1.556-.89 1.784 1.784 0 0 0 0-1.775l-1.226-2.12\"/> <path d=\"m14 16-3 3 3 3\"/> <path d=\"M8.293 13.596 7.196 9.5 3.1 10.598\"/> <path d=\"m9.344 5.811 1.093-1.892A1.83 1.83 0 0 1 11.985 3a1.784 1.784 0 0 1 1.546.888l3.943 6.843\"/> <path d=\"m13.378 9.633 4.096 1.098 1.097-4.096\"/>",
@@ -7005,6 +7137,14 @@
     "lucide:router": {
       "artwork": "<rect width=\"20\" height=\"8\" x=\"2\" y=\"14\" rx=\"2\"/> <path d=\"M6.01 18H6\"/> <path d=\"M10.01 18H10\"/> <path d=\"M15 10v4\"/> <path d=\"M17.84 7.17a4 4 0 0 0-5.66 0\"/> <path d=\"M20.66 4.34a8 8 0 0 0-11.31 0\"/>",
       "sha256": "91eb07dae62e0a15bd359e15b6173bbf1bde431f9841daa1bfdde2145ea3b987"
+    },
+    "lucide:rows-2-plus-bottom": {
+      "artwork": "<path d=\"M12 22v-6\"/> <path d=\"M18.464 21H19a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v14a2 2 0 002 2h.535\"/> <path d=\"M21 12H3\"/> <path d=\"M9 19h6\"/>",
+      "sha256": "d2037d0f4d4203d91be7aa5199ad700b724e8bfe9c429815d3e42e6aabcd6d7a"
+    },
+    "lucide:rows-2-plus-top": {
+      "artwork": "<path d=\"M12 2v6\"/> <path d=\"M18.464 3H19a2 2 0 012 2v14a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h.535\"/> <path d=\"M21 12H3\"/> <path d=\"M9 5h6\"/>",
+      "sha256": "bc2de279277014e96674420f888f167e5ae403bda73b3a9f28fffae755807127"
     },
     "lucide:rows-2": {
       "artwork": "<rect width=\"18\" height=\"18\" x=\"3\" y=\"3\" rx=\"2\"/> <path d=\"M3 12h18\"/>",
@@ -7197,6 +7337,10 @@
     "lucide:screw": {
       "artwork": "<path d=\"M10 9v10\"/> <path d=\"M14 13v2\"/> <path d=\"M16.5 10.5 5.706 21.294A2.4 2.4 0 014.002 22H2.5a.5.5 0 01-.5-.5v-1.502a2.4 2.4 0 01.706-1.704L13.5 7.5\"/> <path d=\"M20.819 11.575a6 6 0 00.969-5.162.6.6 0 00-.981-.219l-.455.454a1.2 1.2 0 01-1.704 0l-1.296-1.296a1.2 1.2 0 010-1.704l.454-.453a.595.595 0 00-.219-.98 6 6 0 00-5.162.967 2 2 0 00-.222 3.019l5.596 5.597a2 2 0 003.02-.222\"/> <path d=\"M6 13v8\"/>",
       "sha256": "e1e678afb61cdf4754cad0df8a86c37800d955838e7ec58bc1168f210e6f086c"
+    },
+    "lucide:screwdriver": {
+      "artwork": "<path d=\"M17 7h2.75a1 1 0 0 0 .874-.515l1.25-2.253a1 1 0 0 0-.168-1.194l-.75-.747a1 1 0 0 0-1.041-.233l-2.4 1.318A1 1 0 0 0 17 4.25zl-5 5\"/> <path d=\"M9.648 11.351a1.2 1.2 0 0 1 1.703 0l1.295 1.297a1.2 1.2 0 0 1 0 1.704l-.312.312c-.264.264-.605.43-.94.595a2.5 2.5 0 0 0-1.135 1.136c-.166.335-.332.677-.597.94L5.623 21.38a2.1 2.1 0 0 1-3.462-2.312 2.1 2.1 0 0 1 .46-.688l4.04-4.042c.264-.265.607-.432.943-.597a2.5 2.5 0 0 0 1.136-1.137c.166-.337.333-.68.598-.945z\"/>",
+      "sha256": "3c9aacd3684524b7a4708c34ebb6188b29b91bf40ef8266f92d9a6d36af8429a"
     },
     "lucide:scroll-text": {
       "artwork": "<path d=\"M15 12h-5\"/> <path d=\"M15 8h-5\"/> <path d=\"M19 17V5a2 2 0 0 0-2-2H4\"/> <path d=\"M8 21h12a2 2 0 0 0 2-2v-1a1 1 0 0 0-1-1H11a1 1 0 0 0-1 1v1a2 2 0 1 1-4 0V5a2 2 0 1 0-4 0v2a1 1 0 0 0 1 1h3\"/>",
@@ -7479,8 +7623,8 @@
       "sha256": "db497a8b96e9e50ff03dfc3fd291f7288931bc37d2c726317ae9e6e62b6e0feb"
     },
     "lucide:sigma-square": {
-      "artwork": "<rect width=\"18\" height=\"18\" x=\"3\" y=\"3\" rx=\"2\"/> <path d=\"M16 8.9V7H8l4 5-4 5h8v-1.9\"/>",
-      "sha256": "b701d7a3b20f98096929c52c271e9f7e81a1a44bc0d99e35fdc68166fbdc0414"
+      "artwork": "<rect x=\"3\" y=\"3\" width=\"18\" height=\"18\" rx=\"2\"/> <path d=\"M15 9a1 1 0 00-.999-1H9.499a.5.5 0 00-.416.777l1.774 2.67a1 1 0 010 1.107l-1.774 2.67a.5.5 0 00.416.776h4.602a.9.9 0 00.9-.9\"/>",
+      "sha256": "935476c7a8a25c837c3faf1d23f331a8b59e4314964d061ca232c4972b6c3df5"
     },
     "lucide:sigma": {
       "artwork": "<path d=\"M18 7V5a1 1 0 0 0-1-1H6.5a.5.5 0 0 0-.4.8l4.5 6a2 2 0 0 1 0 2.4l-4.5 6a.5.5 0 0 0 .4.8H17a1 1 0 0 0 1-1v-2\"/>",
@@ -7567,20 +7711,20 @@
       "sha256": "38586e715bb919b308caf96f2487033c6d6af3c26a6fabc1087ac4d535ff8694"
     },
     "lucide:smartphone-charging": {
-      "artwork": "<rect width=\"14\" height=\"20\" x=\"5\" y=\"2\" rx=\"2\" ry=\"2\"/> <path d=\"M12.667 8 10 12h4l-2.667 4\"/>",
-      "sha256": "64ee17f3766fcd8c26bc33343dc4292c9157673e5492421c4922f29c3c3cd655"
+      "artwork": "<path d=\"M12.667 8 10 12h4l-2.667 4\"/> <rect x=\"6\" y=\"2\" width=\"12\" height=\"20\" rx=\"2\" ry=\"2\"/>",
+      "sha256": "ac4119f347b5bbf70a57723cd6be2114628749c0786688d001282db31ca941c7"
     },
     "lucide:smartphone-nfc": {
-      "artwork": "<rect width=\"7\" height=\"12\" x=\"2\" y=\"6\" rx=\"1\"/> <path d=\"M13 8.32a7.43 7.43 0 0 1 0 7.36\"/> <path d=\"M16.46 6.21a11.76 11.76 0 0 1 0 11.58\"/> <path d=\"M19.91 4.1a15.91 15.91 0 0 1 .01 15.8\"/>",
-      "sha256": "e10175e23d67054b85e833e5354c7ad6711bb64a1ffb8d1a331fedf17e237d1f"
+      "artwork": "<rect width=\"7\" height=\"12\" x=\"2\" y=\"6\" rx=\"2\"/> <path d=\"M13 8.32a7.43 7.43 0 0 1 0 7.36\"/> <path d=\"M16.46 6.21a11.76 11.76 0 0 1 0 11.58\"/> <path d=\"M19.91 4.1a15.91 15.91 0 0 1 .01 15.8\"/>",
+      "sha256": "baf9d4cf88a123c3a13d3bd6e4673517e64ecf0cccbc5860f2362d042eea6aac"
     },
     "lucide:smartphone-user-round": {
-      "artwork": "<path d=\"M10 22H6a2 2 0 01-2-2V4a2 2 0 012-2h10a2 2 0 012 2v4\"/> <path d=\"M11 18h.01\"/> <path d=\"M22 22a4 4 0 00-8 0\"/> <circle cx=\"18\" cy=\"15\" r=\"3\"/>",
-      "sha256": "4470c40a5533bf70694a98d2c0ed6b04e4dfa5e51189064e74c12f0f02b72482"
+      "artwork": "<path d=\"M10 18h.01\"/> <path d=\"M21 22a4 4 0 00-8 0\"/> <path d=\"M9 22H6a2 2 0 01-2-2V4a2 2 0 012-2h8a2 2 0 012 2v4\"/> <circle cx=\"17\" cy=\"15\" r=\"3\"/>",
+      "sha256": "abc5300ccc8969a07bf63dd4f9bc211c46a3368f446416003a18b8743543f6ab"
     },
     "lucide:smartphone": {
-      "artwork": "<rect width=\"14\" height=\"20\" x=\"5\" y=\"2\" rx=\"2\" ry=\"2\"/> <path d=\"M12 18h.01\"/>",
-      "sha256": "f73d1124da91e707af7a2da0a2a16b2dda06b72673ce951b15cb552fce04ee49"
+      "artwork": "<rect x=\"6\" y=\"2\" width=\"12\" height=\"20\" rx=\"2\" ry=\"2\"/> <path d=\"M12 18h.01\"/>",
+      "sha256": "4b368bfe59395b82537c47c6a5814b31d752bc5978ab16186a473814a0b5644b"
     },
     "lucide:smile-plus": {
       "artwork": "<path d=\"M13.267 2.08a10 10 0 108.653 8.653\"/> <path d=\"M15 10V9\"/> <path d=\"M16 5h6\"/> <path d=\"M16.472 15a6 6 0 01-8.943 0\"/> <path d=\"M19 2v6\"/> <path d=\"M9 10V9\"/>",
@@ -7687,8 +7831,8 @@
       "sha256": "ca75d7e2e5e7cce300a0b7d171d87eb377be0d5e0f493cd8d06547b873bdb98e"
     },
     "lucide:spray-can": {
-      "artwork": "<path d=\"M3 3h.01\"/> <path d=\"M7 5h.01\"/> <path d=\"M11 7h.01\"/> <path d=\"M3 7h.01\"/> <path d=\"M7 9h.01\"/> <path d=\"M3 11h.01\"/> <rect width=\"4\" height=\"4\" x=\"15\" y=\"5\"/> <path d=\"m19 9 2 2v10c0 .6-.4 1-1 1h-6c-.6 0-1-.4-1-1V11l2-2\"/> <path d=\"m13 14 8-2\"/> <path d=\"m13 19 8-2\"/>",
-      "sha256": "806ac7f6f0e586d9a43a4e3b1b70df23ff5e48df05136332af3e9713c9b4b771"
+      "artwork": "<path d=\"m12 19 8-3\"/> <path d=\"M14 6h-2\"/> <path d=\"M18 8.172V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v3.172\"/> <path d=\"m20 11-8 3\"/> <path d=\"M20 20a2 2 0 01-2 2h-4a2 2 0 01-2-2v-9a3 3 0 013-3h2a3 3 0 013 3z\"/> <path d=\"M4 10h.01\"/> <path d=\"M4 2h.01\"/> <path d=\"M4 6h.01\"/> <path d=\"M8 4h.01\"/> <path d=\"M8 8h.01\"/>",
+      "sha256": "a2805323bbf0a9c6071c6fd85e1d21c0dee69cbc4ae0cea7af51749a290c86ea"
     },
     "lucide:sprout": {
       "artwork": "<path d=\"M14 9.536V7a4 4 0 0 1 4-4h1.5a.5.5 0 0 1 .5.5V5a4 4 0 0 1-4 4 4 4 0 0 0-4 4c0 2 1 3 1 5a5 5 0 0 1-1 3\"/> <path d=\"M4 9a5 5 0 0 1 8 4 5 5 0 0 1-8-4\"/> <path d=\"M5 21h14\"/>",
@@ -8166,6 +8310,10 @@
       "artwork": "<rect x=\"3\" y=\"3\" width=\"18\" height=\"18\" rx=\"2\"/> <path d=\"M9 9.003a1 1 0 0 1 1.517-.859l4.997 2.997a1 1 0 0 1 0 1.718l-4.997 2.997A1 1 0 0 1 9 14.996z\"/>",
       "sha256": "2ffbcbc7f66096c0d31143428e889510f3f26d280dffc7e8f73420d77799c753"
     },
+    "lucide:square-plus-corner": {
+      "artwork": "<path d=\"M12.354 21H5a2 2 0 01-2-2V5a2 2 0 012-2h14a2 2 0 012 2v7.354\"/> <path d=\"M15 18h6\"/> <path d=\"M18 15v6\"/>",
+      "sha256": "82e296214d4ba842a3a5494d944713f3f2f3e3cd4f1001438d28893ba2c6d2c2"
+    },
     "lucide:square-plus": {
       "artwork": "<rect width=\"18\" height=\"18\" x=\"3\" y=\"3\" rx=\"2\"/> <path d=\"M8 12h8\"/> <path d=\"M12 8v8\"/>",
       "sha256": "76b8e5df1647539131d6d19f77c57572310d105361b3b78c24e768ec962255d0"
@@ -8187,8 +8335,8 @@
       "sha256": "356fea85522cb2815736b308f6e403a56db8ceeeae27a47b941828c9a1ba45f9"
     },
     "lucide:square-sigma": {
-      "artwork": "<rect width=\"18\" height=\"18\" x=\"3\" y=\"3\" rx=\"2\"/> <path d=\"M16 8.9V7H8l4 5-4 5h8v-1.9\"/>",
-      "sha256": "b701d7a3b20f98096929c52c271e9f7e81a1a44bc0d99e35fdc68166fbdc0414"
+      "artwork": "<rect x=\"3\" y=\"3\" width=\"18\" height=\"18\" rx=\"2\"/> <path d=\"M15 9a1 1 0 00-.999-1H9.499a.5.5 0 00-.416.777l1.774 2.67a1 1 0 010 1.107l-1.774 2.67a.5.5 0 00.416.776h4.602a.9.9 0 00.9-.9\"/>",
+      "sha256": "935476c7a8a25c837c3faf1d23f331a8b59e4314964d061ca232c4972b6c3df5"
     },
     "lucide:square-slash": {
       "artwork": "<rect width=\"18\" height=\"18\" x=\"3\" y=\"3\" rx=\"2\"/> <line x1=\"9\" x2=\"15\" y1=\"15\" y2=\"9\"/>",
@@ -8225,6 +8373,42 @@
     "lucide:square-terminal": {
       "artwork": "<path d=\"m7 11 2-2-2-2\"/> <path d=\"M11 13h4\"/> <rect width=\"18\" height=\"18\" x=\"3\" y=\"3\" rx=\"2\" ry=\"2\"/>",
       "sha256": "da9b9fd856ac2d053d086673492b9d556065bafd5cddab8e072d71a7093e83a9"
+    },
+    "lucide:square-text-align-bottom-center": {
+      "artwork": "<rect width=\"18\" height=\"18\" x=\"3\" y=\"3\" rx=\"2\"/> <path d=\"M8 13h8\"/> <path d=\"M10 17h4\"/>",
+      "sha256": "bededa8c81311ae1992c28017a7cf5602f7b1ef825fb9b7ad4bb2c31dabbe847"
+    },
+    "lucide:square-text-align-bottom-left": {
+      "artwork": "<rect width=\"18\" height=\"18\" x=\"3\" y=\"3\" rx=\"2\"/> <path d=\"M7 13h8\"/> <path d=\"M7 17h3\"/>",
+      "sha256": "29e4b1caaaee7707921d265a87a132268fcd40097825840bd7f257172b439507"
+    },
+    "lucide:square-text-align-bottom-right": {
+      "artwork": "<rect width=\"18\" height=\"18\" x=\"3\" y=\"3\" rx=\"2\"/> <path d=\"M9 13h8\"/> <path d=\"M13 17h4\"/>",
+      "sha256": "d34ec00a8f91b30d728d21c2786278ff440b97d84fdd0d424cb047547663e9ed"
+    },
+    "lucide:square-text-align-middle-center": {
+      "artwork": "<rect width=\"18\" height=\"18\" x=\"3\" y=\"3\" rx=\"2\"/> <path d=\"M8 10h8\"/> <path d=\"M10 14h4\"/>",
+      "sha256": "75872dda0b953665228afee31d9fb8db9468c107339e1158d39e5bd9f7d9aa10"
+    },
+    "lucide:square-text-align-middle-left": {
+      "artwork": "<rect width=\"18\" height=\"18\" x=\"3\" y=\"3\" rx=\"2\"/> <path d=\"M7 10h8\"/> <path d=\"M7 14h3\"/>",
+      "sha256": "9456faa7670cb7d60ffa87d92083bbd57e14680b1665a9bced970c08766f205e"
+    },
+    "lucide:square-text-align-middle-right": {
+      "artwork": "<rect width=\"18\" height=\"18\" x=\"3\" y=\"3\" rx=\"2\"/> <path d=\"M9 10h8\"/> <path d=\"M13 14h4\"/>",
+      "sha256": "e3a959c59b03db05f293a402b27ef9618730c65f8264049820bca68ce1e965a0"
+    },
+    "lucide:square-text-align-top-center": {
+      "artwork": "<rect width=\"18\" height=\"18\" x=\"3\" y=\"3\" rx=\"2\"/> <path d=\"M8 7h8\"/> <path d=\"M10 11h4\"/>",
+      "sha256": "f16e10af6369894de1cfeb781a551f7c4b2fd5e345769c42c1baefefe4400292"
+    },
+    "lucide:square-text-align-top-left": {
+      "artwork": "<rect width=\"18\" height=\"18\" x=\"3\" y=\"3\" rx=\"2\"/> <path d=\"M7 7h8\"/> <path d=\"M7 11h3\"/>",
+      "sha256": "59a5e942e69836583bdcca22b90712eb082547eace81709282897da78553301c"
+    },
+    "lucide:square-text-align-top-right": {
+      "artwork": "<rect width=\"18\" height=\"18\" x=\"3\" y=\"3\" rx=\"2\"/> <path d=\"M9 7h8\"/> <path d=\"M13 11h4\"/>",
+      "sha256": "ef2df97aa9d17bc3f0eb49fd5bfe27464ae79165402721f7f32b6175f5124460"
     },
     "lucide:square-text": {
       "artwork": "<rect width=\"18\" height=\"18\" x=\"3\" y=\"3\" rx=\"2\"/> <path d=\"M7 8h8\"/> <path d=\"M7 12h10\"/> <path d=\"M7 16h6\"/>",
@@ -8274,6 +8458,14 @@
       "artwork": "<path d=\"M15.236 22a3 3 0 0 0-2.2-5\"/> <path d=\"M16 20a3 3 0 0 1 3-3h1a2 2 0 0 0 2-2v-2a4 4 0 0 0-4-4V4\"/> <path d=\"M18 13h.01\"/> <path d=\"M18 6a4 4 0 0 0-4 4 7 7 0 0 0-7 7c0-5 4-5 4-10.5a4.5 4.5 0 1 0-9 0 2.5 2.5 0 0 0 5 0C7 10 3 11 3 17c0 2.8 2.2 5 5 5h10\"/>",
       "sha256": "e771c9799f7b37e073428e96451502859e4a10998f88242c80b0a694c4586e2d"
     },
+    "lucide:stairs-arrow-down-left": {
+      "artwork": "<path d=\"M2 21h4a1 1 0 0 0 1-1v-3a1 1 0 0 1 1-1h3a1 1 0 0 0 1-1v-3a1 1 0 0 1 1-1h3a1 1 0 0 0 1-1V7a1 1 0 0 1 1-1h4\"/> <path d=\"m3 9 6-6\"/> <path d=\"M7 9H3V5\"/>",
+      "sha256": "27d40f41fd1cc9e17245cf5a662b9ee685543326054a553c7e928cb510239163"
+    },
+    "lucide:stairs-arrow-up-right": {
+      "artwork": "<path d=\"M2 21h4a1 1 0 0 0 1-1v-3a1 1 0 0 1 1-1h3a1 1 0 0 0 1-1v-3a1 1 0 0 1 1-1h3a1 1 0 0 0 1-1V7a1 1 0 0 1 1-1h4\"/> <path d=\"M5 3h4v4\"/> <path d=\"M9 3 3 9\"/>",
+      "sha256": "9b46967ebc9fdaf28896e76838da42ef598042f788898246df6972df3e11d3ab"
+    },
     "lucide:stamp": {
       "artwork": "<path d=\"M14 13V8.5C14 7 15 7 15 5a3 3 0 0 0-6 0c0 2 1 2 1 3.5V13\"/> <path d=\"M20 15.5a2.5 2.5 0 0 0-2.5-2.5h-11A2.5 2.5 0 0 0 4 15.5V17a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1z\"/> <path d=\"M5 22h14\"/>",
       "sha256": "15445768ee09e65747b3228c5e8a92ce8e4297205c27e972a36f6ed104347ffc"
@@ -8309,6 +8501,10 @@
     "lucide:stars": {
       "artwork": "<path d=\"M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z\"/> <path d=\"M20 2v4\"/> <path d=\"M22 4h-4\"/> <circle cx=\"4\" cy=\"20\" r=\"2\"/>",
       "sha256": "d27e444f60d6e6e02be700845b254c72fcfa3ceb1d9b59cace56142fa9896df3"
+    },
+    "lucide:steering-wheel": {
+      "artwork": "<path d=\"M10.07 11.483 2.341 9.412\"/> <path d=\"M12 22v-8\"/> <path d=\"m13.933 11.483 7.728-2.071\"/> <circle cx=\"12\" cy=\"12\" r=\"10\"/> <circle cx=\"12\" cy=\"12\" r=\"2\"/>",
+      "sha256": "df3a324ade00ea92b42c7f3f411d32469eedb128f35e581ec891e684e97a6bf2"
     },
     "lucide:step-back": {
       "artwork": "<path d=\"M13.971 4.285A2 2 0 0 1 17 6v12a2 2 0 0 1-3.029 1.715l-9.997-5.998a2 2 0 0 1-.003-3.432z\"/> <path d=\"M21 20V4\"/>",
@@ -8439,12 +8635,12 @@
       "sha256": "80098948af1745134218c8877785034488b59484fd380215d418ff76c38760e7"
     },
     "lucide:sunrise": {
-      "artwork": "<path d=\"M12 2v8\"/> <path d=\"m4.93 10.93 1.41 1.41\"/> <path d=\"M2 18h2\"/> <path d=\"M20 18h2\"/> <path d=\"m19.07 10.93-1.41 1.41\"/> <path d=\"M22 22H2\"/> <path d=\"m8 6 4-4 4 4\"/> <path d=\"M16 18a4 4 0 0 0-8 0\"/>",
-      "sha256": "0e9e966bd08b9f2a9000a25891b56f5448cbabac318e1c0a68eb8a82e3c39e7a"
+      "artwork": "<path d=\"M12 3v6\"/> <path d=\"M16 17a4 4 0 00-8 0\"/> <path d=\"m19.07 9.93-1.41 1.41\"/> <path d=\"M2 17h2\"/> <path d=\"M20 17h2\"/> <path d=\"M22 21H2\"/> <path d=\"m4.93 9.93 1.41 1.41\"/> <path d=\"m9 6 3-3 3 3\"/>",
+      "sha256": "498e33957e2ef5b2448e6457fb233b155bade11ee54ca47aab3043268c390645"
     },
     "lucide:sunset": {
-      "artwork": "<path d=\"M12 10V2\"/> <path d=\"m4.93 10.93 1.41 1.41\"/> <path d=\"M2 18h2\"/> <path d=\"M20 18h2\"/> <path d=\"m19.07 10.93-1.41 1.41\"/> <path d=\"M22 22H2\"/> <path d=\"m16 6-4 4-4-4\"/> <path d=\"M16 18a4 4 0 0 0-8 0\"/>",
-      "sha256": "321efe7a896651b8388266e57a8fccd8292d9f5ed030449ee1322b33137c8d6e"
+      "artwork": "<path d=\"M12 9V3\"/> <path d=\"m15 6-3 3-3-3\"/> <path d=\"M16 17a4 4 0 00-8 0\"/> <path d=\"m19.07 9.93-1.41 1.41\"/> <path d=\"M2 17h2\"/> <path d=\"M20 17h2\"/> <path d=\"M22 21H2\"/> <path d=\"m4.93 9.93 1.41 1.41\"/>",
+      "sha256": "a9599be00f7e27a4c36ca61447acddda30fa69659b46e1459218251646850b61"
     },
     "lucide:superscript": {
       "artwork": "<path d=\"m4 19 8-8\"/> <path d=\"m12 19-8-8\"/> <path d=\"M20 12h-4c0-1.5.442-2 1.5-2.5S20 8.334 20 7.002c0-.472-.17-.93-.484-1.29a2.105 2.105 0 0 0-2.617-.436c-.42.239-.738.614-.899 1.06\"/>",
@@ -8511,8 +8707,8 @@
       "sha256": "ef136c23e760d5f15082e86a86db400013b37341ee0dd607da7c41438a2eced0"
     },
     "lucide:tablet-smartphone": {
-      "artwork": "<rect width=\"10\" height=\"14\" x=\"3\" y=\"8\" rx=\"2\"/> <path d=\"M5 4a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2h-2.4\"/> <path d=\"M8 18h.01\"/>",
-      "sha256": "80d1688e79c37e3a7a2e15d9ef819f3261167bbaa1445314ef9e08aef3d828f9"
+      "artwork": "<path d=\"M5 4a2 2 0 012-2h12a2 2 0 012 2v16a2 2 0 01-2 2h-4.4\"/> <path d=\"M7 18h.01\"/> <rect x=\"3\" y=\"8\" width=\"8\" height=\"14\" rx=\"2\"/>",
+      "sha256": "45ce00dd7a0bdddc508711c908b8389b5d617e45bf343e0c10c4704c25637971"
     },
     "lucide:tablet": {
       "artwork": "<rect width=\"16\" height=\"20\" x=\"4\" y=\"2\" rx=\"2\" ry=\"2\"/> <line x1=\"12\" x2=\"12.01\" y1=\"18\" y2=\"18\"/>",
@@ -8830,6 +9026,10 @@
       "artwork": "<path d=\"M8 3.1V7a4 4 0 0 0 8 0V3.1\"/> <path d=\"m9 15-1-1\"/> <path d=\"m15 15 1-1\"/> <path d=\"M9 19c-2.8 0-5-2.2-5-5v-4a8 8 0 0 1 16 0v4c0 2.8-2.2 5-5 5Z\"/> <path d=\"m8 19-2 3\"/> <path d=\"m16 19 2 3\"/>",
       "sha256": "6a08eb8fb1c3afaf191f6c13af9b1e581ee88a0ef1a08dee53bd8af1ddacdb2f"
     },
+    "lucide:train-high-speed": {
+      "artwork": "<path d=\"M2 21h20\"/> <path d=\"M2 3c4 0 11 0 18 7 2 2 4 7 -2 7 H2\"/> <path d=\"M2 9h3a1 1 0 0 1 0 4H2\"/> <path d=\"M9 4c0 4 3 7 11 7\"/>",
+      "sha256": "9e06f590052373cef23ad3dedd90f1847ac113b9938300a47f64fd387a8d9a16"
+    },
     "lucide:train-track": {
       "artwork": "<path d=\"M2 17 17 2\"/> <path d=\"m2 14 8 8\"/> <path d=\"m5 11 8 8\"/> <path d=\"m8 8 8 8\"/> <path d=\"m11 5 8 8\"/> <path d=\"m14 2 8 8\"/> <path d=\"M7 22 22 7\"/>",
       "sha256": "a42e0138e339f7a23fa965278e76992fa7864a13c6ab3b543dc20ec1cd4cfe0c"
@@ -8849,6 +9049,10 @@
     "lucide:trash-2": {
       "artwork": "<path d=\"M10 11v6\"/> <path d=\"M14 11v6\"/> <path d=\"M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6\"/> <path d=\"M3 6h18\"/> <path d=\"M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2\"/>",
       "sha256": "704c011722b6c8af13001b30ae4752540d791d41cec71951dea1f730bf9366dd"
+    },
+    "lucide:trash-leaf": {
+      "artwork": "<path d=\"M10 11v3.123\"/> <path d=\"M12 22c0-1.333.84-2.382 2.31-2.667 1.1-.213 2.236-.889 2.69-1.333\"/> <path d=\"M14 11h.01\"/> <path d=\"M17 22a4 4 0 0 1-.847-7.91c2.723-.587 3.621-.885 4.568-1.996a.253.253 0 0 1 .426.053c.46 1.067.853 2.459.853 4.353 0 3-2.239 5.5-5 5.5\"/> <path d=\"M19 6v2.483\"/> <path d=\"M3 6h18\"/> <path d=\"M8 22H7a2 2 0 0 1-2-2V6\"/> <path d=\"M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2\"/>",
+      "sha256": "17849837efcb78bf4fc57a6892b095f668c058b197e060485fea3ea025beca02"
     },
     "lucide:trash-off": {
       "artwork": "<path d=\"M10 11v6\"/> <path d=\"M14 17v-3\"/> <path d=\"M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-1.576.768\"/> <path d=\"M19 6v7.344\"/> <path d=\"m2 2 20 20\"/> <path d=\"M21 6h-9.344\"/> <path d=\"M3 6h3\"/> <path d=\"M5 6v14a2 2 0 002 2h10a2 2 0 002-2v-1\"/>",
@@ -9027,8 +9231,8 @@
       "sha256": "a393028d9c1e5f52f230420d6d811fb650e014ef12f427c18193f548043bb5bf"
     },
     "lucide:upload-cloud": {
-      "artwork": "<path d=\"M12 13v8\"/> <path d=\"M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242\"/> <path d=\"m8 17 4-4 4 4\"/>",
-      "sha256": "0adc48fbd858bc71f9a7b1954a536256f7f093762cb8503af45ab64753c7f8d6"
+      "artwork": "<path d=\"M12 13v8\"/> <path d=\"M5 16.75A7 7 0 1115.71 9h1.79a4.5 4.5 0 011.5 8.742\"/> <path d=\"m9 16 3-3 3 3\"/>",
+      "sha256": "89972809659043d8d2dbdfae3c349f8377c5677cdedf55bc132327d001f687d5"
     },
     "lucide:upload": {
       "artwork": "<path d=\"M12 3v12\"/> <path d=\"m17 8-5-5-5 5\"/> <path d=\"M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4\"/>",
@@ -9113,6 +9317,10 @@
     "lucide:user-round-check": {
       "artwork": "<path d=\"M2 21a8 8 0 0 1 13.292-6\"/> <circle cx=\"10\" cy=\"8\" r=\"5\"/> <path d=\"m16 19 2 2 4-4\"/>",
       "sha256": "92adf7d0794d8eee1df1ef406358583a2861b9a992796d5e13a9b1ef37d3cff1"
+    },
+    "lucide:user-round-clock": {
+      "artwork": "<path d=\"M17 15.5v1.7l1 .625\"/> <path d=\"M2 21a8 8 0 016.898-7.924\"/> <path d=\"M8.987 12.897a5 5 0 116.008-4.673\"/> <circle cx=\"17\" cy=\"17\" r=\"5\"/>",
+      "sha256": "a0760e7b0fcad6a570d0b223dcdf75ac4fd2d9c1af74729b533308f9c774db33"
     },
     "lucide:user-round-cog": {
       "artwork": "<path d=\"m14.305 19.53.923-.382\"/> <path d=\"m15.228 16.852-.923-.383\"/> <path d=\"m16.852 15.228-.383-.923\"/> <path d=\"m16.852 20.772-.383.924\"/> <path d=\"m19.148 15.228.383-.923\"/> <path d=\"m19.53 21.696-.382-.924\"/> <path d=\"M2 21a8 8 0 0 1 10.434-7.62\"/> <path d=\"m20.772 16.852.924-.383\"/> <path d=\"m20.772 19.148.924.383\"/> <circle cx=\"10\" cy=\"8\" r=\"5\"/> <circle cx=\"18\" cy=\"18\" r=\"3\"/>",
@@ -9267,12 +9475,12 @@
       "sha256": "13c1d3a91367a9235f4a6439167a5445c6f0b9cf24fd1d3c58dadb7992f8f1b6"
     },
     "lucide:vibrate-off": {
-      "artwork": "<path d=\"m2 8 2 2-2 2 2 2-2 2\"/> <path d=\"m22 8-2 2 2 2-2 2 2 2\"/> <path d=\"M8 8v10c0 .55.45 1 1 1h6c.55 0 1-.45 1-1v-2\"/> <path d=\"M16 10.34V6c0-.55-.45-1-1-1h-4.34\"/> <line x1=\"2\" x2=\"22\" y1=\"2\" y2=\"22\"/>",
-      "sha256": "277a6319ade179eb2671f482b04feba09f77d89db37d43cfe3699f79ddf5c9d9"
+      "artwork": "<path d=\"M10.657 5H14a2 2 0 012 2v3.343\"/> <path d=\"M16 16v1a2 2 0 01-2 2h-4a2 2 0 01-2-2V8\"/> <path d=\"m2 2 20 20\"/> <path d=\"m2 8 2 2-2 2 2 2-2 2\"/> <path d=\"m22 8-2 2 2 2-2 2 2 2\"/>",
+      "sha256": "1489f2678300ef1b59c36d3754ba8b4fef640ba63cebe23e8f0357c172cbf8eb"
     },
     "lucide:vibrate": {
-      "artwork": "<path d=\"m2 8 2 2-2 2 2 2-2 2\"/> <path d=\"m22 8-2 2 2 2-2 2 2 2\"/> <rect width=\"8\" height=\"14\" x=\"8\" y=\"5\" rx=\"1\"/>",
-      "sha256": "c3ffb9175bb6fd3bc2735769257feca9e636760ac9dbce13b183fa53ab64ffee"
+      "artwork": "<path d=\"m2 8 2 2-2 2 2 2-2 2\"/> <path d=\"m22 8-2 2 2 2-2 2 2 2\"/> <rect x=\"8\" y=\"5\" width=\"8\" height=\"14\" rx=\"2\"/>",
+      "sha256": "fac97a3be867acc929bf255b04be2dce7a0c98951f5d8e4014bc20e71a545c56"
     },
     "lucide:video-off": {
       "artwork": "<path d=\"M10.66 6H14a2 2 0 0 1 2 2v2.5l5.248-3.062A.5.5 0 0 1 22 7.87v8.196\"/> <path d=\"M16 16a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h2\"/> <path d=\"m2 2 20 20\"/>",
@@ -9379,12 +9587,12 @@
       "sha256": "7dde58b82acf35f1d49c8faea87c7c18783ba7f8e98359a4fc845358ab666fd5"
     },
     "lucide:waves-arrow-down": {
-      "artwork": "<path d=\"M12 10L12 2\"/> <path d=\"M16 6L12 10L8 6\"/> <path d=\"M2 15C2.6 15.5 3.2 16 4.5 16C7 16 7 14 9.5 14C12.1 14 11.9 16 14.5 16C17 16 17 14 19.5 14C20.8 14 21.4 14.5 22 15\"/> <path d=\"M2 21C2.6 21.5 3.2 22 4.5 22C7 22 7 20 9.5 20C12.1 20 11.9 22 14.5 22C17 22 17 20 19.5 20C20.8 20 21.4 20.5 22 21\"/>",
-      "sha256": "a999a7f9941f40d911b76131c3376f41f92dfe45c1e555f21f074a9d3256e43d"
+      "artwork": "<path d=\"M12 3v6l3-3\"/> <path d=\"M2 14c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1\"/> <path d=\"M2 20c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1\"/> <path d=\"m9 6 3 3\"/>",
+      "sha256": "0c0752a8d6899640f871aab5a10aeb2a275d91cbd9a7ce6a9baa0cbda098924c"
     },
     "lucide:waves-arrow-up": {
-      "artwork": "<path d=\"M12 2v8\"/> <path d=\"M2 15c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1\"/> <path d=\"M2 21c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1\"/> <path d=\"m8 6 4-4 4 4\"/>",
-      "sha256": "88a5696b51164fb7077e2e28571cd8bfdb1f67c6b3aa60fbdaff0a9da2c96de3"
+      "artwork": "<path d=\"M12 3v6\"/> <path d=\"M2 14c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1\"/> <path d=\"M2 20c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1\"/> <path d=\"m9 6 3-3 3 3\"/>",
+      "sha256": "38fdad699578100ca998e12dfbffc2e735e0632839ee30d027630b7d00cd72a7"
     },
     "lucide:waves-horizontal": {
       "artwork": "<path d=\"M2 12q2.5 2 5 0t5 0 5 0 5 0\"/> <path d=\"M2 19q2.5 2 5 0t5 0 5 0 5 0\"/> <path d=\"M2 5q2.5 2 5 0t5 0 5 0 5 0\"/>",
@@ -9483,12 +9691,12 @@
       "sha256": "a922d6d95fe3bab95a8cf1452bc9eed420c93903c04bf058b8252ce6362682c5"
     },
     "lucide:wind-arrow-down": {
-      "artwork": "<path d=\"M10 2v8\"/> <path d=\"M12.8 21.6A2 2 0 1 0 14 18H2\"/> <path d=\"M17.5 10a2.5 2.5 0 1 1 2 4H2\"/> <path d=\"m6 6 4 4 4-4\"/>",
-      "sha256": "5c3940af9ea54afb371b5260a56ebf00fdecf12e2da9801f82dab23642ffe4b9"
+      "artwork": "<path d=\"M11 3v6\"/> <path d=\"M12.8 20.6A2 2 0 1014 17H2\"/> <path d=\"M17.5 9a2.5 2.5 0 112 4H2\"/> <path d=\"m8 6 3 3 3-3\"/>",
+      "sha256": "75f1bfe67da7aee23cec218b692a1766c64102d75327b070a9c678a4d85167e4"
     },
     "lucide:wind-arrow-up": {
-      "artwork": "<path d=\"M10 2v8\"/> <path d=\"M12.8 21.6A2 2 0 1 0 14 18H2\"/> <path d=\"M17.5 10a2.5 2.5 0 1 1 2 4H2\"/> <path d=\"m6 6 4 -4 4 4\"/>",
-      "sha256": "c93077191107f0ff34c8769a854a3ca5323009cab0eebb01e9eee7263a3e9267"
+      "artwork": "<path d=\"M11 3v6\"/> <path d=\"M12.8 20.6A2 2 0 1014 17H2\"/> <path d=\"M17.5 9a2.5 2.5 0 112 4H2\"/> <path d=\"m8 6 3-3 3 3\"/>",
+      "sha256": "44b99e83377afbc8c31ef87f0aa6a12edd43adf84121b600f379bef83054bcff"
     },
     "lucide:wind": {
       "artwork": "<path d=\"M12.8 19.6A2 2 0 1 0 14 16H2\"/> <path d=\"M17.5 8a2.5 2.5 0 1 1 2 4H2\"/> <path d=\"M9.8 4.4A2 2 0 1 1 11 8H2\"/>",
