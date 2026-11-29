@@ -49,7 +49,7 @@ embedded fonts and WebAssembly, and fetched each found work's licence text from 
      (OFL-1.1) in `@likec4/layouts`; graphology 0.26.0 carried in both `@likec4/core` and `@likec4/layouts`. 62 of
      them, some at earlier versions, are in the 1.60.0 parser archpub ships today. Four packages publish no licence
      text (remeda 2.62.4, brotli 1.3.3, dfa 1.2.0, fontkit 2.0.4); khroma 2.1.0 publishes its text but no licence
-     field. Of Emscripten's system libraries, libc++abi is shown by its source paths in the WebAssembly, libc++ by its
+     field. Of Emscripten's system libraries, `libc++abi` is shown by its source paths in the WebAssembly, `libc++` by its
      `std::__2` type names, and the C library by its error strings in a binary whose paths show Emscripten, whose one
      C library is musl-based.
    - Chosen because: the facts live in one table rather than in version-bound branches of the code, which held two;
