@@ -504,8 +504,8 @@ each part lives or the paths.
 
 #### Scenario: A figure that can neither narrow nor shorten
 
-- **WHEN** a view's figure wires worse both at 80 percent of the width and below
-  its summary
+- **WHEN** a view's figure wires worse both at 80 percent of the width and below its summary, and the summary fits the
+  plate's head
 - **THEN** the figure keeps the full body, and the summary stands in the plate's head
 
 ### Requirement: Command help
@@ -1256,21 +1256,21 @@ overview where those words are the plate's title, linked to the overview's page.
 
 ### Requirement: An answer in the head band
 
-Where a plate's figure keeps the full body and sets no summary above it, the
-plate's head SHALL set its view's summary right of the title and of the
-question's line with its line back as shown, 48 points clear of the wider, from
-the title's baseline at 17 points on a 24-point pitch, in three lines at most
-above the body. A longer one SHALL be refused with `edition_reading_too_long`.
+Where a plate's figure keeps the full body and sets no summary above it, the plate's head SHALL set its view's summary
+right of the title and of the question's line with its line back as shown, 48 points clear of the wider, from the
+title's baseline at 17 points on a 24-point pitch, on the engine's lines, three at most, above the body. The planner
+SHALL put a summary there only where those lines fit, at least 8 em wide; one that does not fit SHALL be refused with
+`edition_reading_too_long`.
 
 #### Scenario: A silent plate's answer
 
-- **WHEN** a view's figure can neither narrow nor shorten below its summary
+- **WHEN** a view's figure can neither narrow nor shorten below its summary, and the summary fits the plate's head
 - **THEN** the summary begins on the title's baseline, clear of the question, and ends above the body
 
 #### Scenario: An answer too long for the head
 
 - **WHEN** the summary would take more than three lines there
-- **THEN** the build refuses with `edition_reading_too_long`
+- **THEN** the planner does not put it in the head, and the edition is typeset with it above or beside the figure
 
 #### Scenario: An answer beside a line back that gave way
 
