@@ -31,6 +31,7 @@ src/edition/generated/** -text
 supplies/** -text
 renderers/*/supply/** -text
 .config/mise/locks/** -text
+tools/supply/licenses/** -text
 
 supplies/likec4/parser.mjs -whitespace
 supplies/likec4/THIRD-PARTY-NOTICES.txt -whitespace
