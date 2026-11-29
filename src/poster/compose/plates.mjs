@@ -462,44 +462,55 @@ const wiresNoWorse = (a, b) => compare(a.rank.slice(0, 2), b.rank.slice(0, 2)) <
 
 /**
  * A view's summary above its figure: its lines within the house's measure, and the figure at the full width below
- * them when it wires no worse there than at the full body; or null.
+ * them, in the body's height less theirs; or null where no composition lays the figure out there.
  * @param {Scene} scene
  * @param {import("../../plan/views.mjs").View} view
- * @param {any} full the best composition at the full width
  */
-function standfirstOf(scene, view, full) {
+function standfirstOf(scene, view) {
   const lines = scene.typefaces.wrap(view.summary, STANDFIRST.measure, STANDFIRST.style);
   const reserved =
     (lines.length * STANDFIRST.style.line + STANDFIRST.before) * HOUSE.plate.pixelsPerPoint;
   const height = BODY.height - Math.round(reserved);
   const shorter = height > 0 ? bestWithin(scene, view, BODY.width, height) : null;
-  return shorter && wiresNoWorse(shorter, full)
-    ? { chosen: shorter, share: 1, reading: "above", standfirst: { lines } }
-    : null;
+  return shorter ? { chosen: shorter, share: 1, reading: "above", standfirst: { lines } } : null;
 }
 
 /**
  * The width a view's figure takes and whether its reading is set beside it. A view with a summary gives up a
  * fifth of the body, or more at no cost to its type, or else keeps the width and sets its summary above the
- * figure when that costs it no wiring; a view without one gives up only width its figure leaves, and only when one
- * of its components claims files to list.
+ * figure when that costs it no wiring, or else keeps the full body and sets its summary in the plate's head where
+ * the edition's style says the head holds it (`Style.head`, the edition's measure of its page's head). Where it
+ * does not, the plate takes whichever of the summary above a shorter figure and beside a narrower one ranks first
+ * by the figure's own order (`bestWithin`: crossings, route defects, the blank gate where the plan weighs it, then
+ * the larger type step), at whatever cost to its wiring, since a summary is never shrunk or left out; a summary
+ * taller than the body beside its figure is refused as any is; where no composition lays either out, the plate
+ * keeps the full body and its head refuses the summary. A view without one
+ * gives up only width its figure leaves, and only when one of its components claims files to list.
  * @param {Scene} scene
  * @param {import("../../plan/views.mjs").View} view
  * @param {any} full the best composition at the full width
- * @returns {{ chosen: any, share: number, reading: string, standfirst?: { lines: string[] } }}
+ * @returns {{ chosen: any, share: number, reading: string, standfirst?: { lines: string[] },
+ *   head?: { lines: string[] } }}
  */
 function widthOf(scene, view, full) {
   const within = (share) => bestWithin(scene, view, Math.round(BODY.width * share));
   if (view.summary) {
     const wide = within(SHARES[1]);
-    if (!wide || !wiresNoWorse(wide, full))
-      return (
-        standfirstOf(scene, view, full) ?? {
-          chosen: full,
-          share: 1,
-          reading: "omitted",
-        }
-      );
+    if (!wide || !wiresNoWorse(wide, full)) {
+      const above = standfirstOf(scene, view);
+      if (above && wiresNoWorse(above.chosen, full)) return above;
+      const head = scene.style.head?.(scene.typefaces, scene.model, view) ?? null;
+      if (head) return { chosen: full, share: 1, reading: "omitted", head: { lines: head } };
+      const narrow = within(SHARES[2]);
+      const set = [
+        above,
+        wide && { chosen: wide, share: SHARES[1], reading: "set" },
+        narrow && { chosen: narrow, share: SHARES[2], reading: "set" },
+      ].filter((one) => one !== null);
+      return set.length
+        ? set.reduce((best, one) => (compare(one.chosen.rank, best.chosen.rank) < 0 ? one : best))
+        : { chosen: full, share: 1, reading: "omitted" };
+    }
     const narrow = within(SHARES[2]);
     return narrow && wiresNoWorse(narrow, full) && narrow.one.step === wide.one.step
       ? { chosen: narrow, share: SHARES[2], reading: "set" }
@@ -544,8 +555,8 @@ function withDetails(scene, view, compact) {
 function planOf(scene, view) {
   const full = bestWithin(scene, view, BODY.width);
   if (!full) return null;
-  const { chosen, share, reading, standfirst } = widthOf(scene, view, full);
-  return { full, share, reading, standfirst, tiers: withDetails(scene, view, chosen) };
+  const { chosen, share, reading, standfirst, head } = widthOf(scene, view, full);
+  return { full, share, reading, standfirst, head, tiers: withDetails(scene, view, chosen) };
 }
 
 /**
@@ -717,7 +728,7 @@ export function composePlates(model, views, typefaces, icons, style = HOUSE_STYL
     const drawn = matrix ? "matrix" : centre ? "radial" : spine ? "spine" : "tiers";
     const unfitted = view.composition === drawn ? null : view.composition;
     const { plan, unbanded } = planned;
-    const { share, reading, standfirst } = plan;
+    const { share, reading, standfirst, head } = plan;
     const legend = legendOf(model, view, boundaryName, style, one.figure.lines, {
       matrix: one.figure.matrix,
       spine: Boolean(spine),
@@ -732,6 +743,7 @@ export function composePlates(model, views, typefaces, icons, style = HOUSE_STYL
       share,
       reading,
       ...(standfirst ? { standfirst } : {}),
+      ...(head ? { head } : {}),
       summary: view.summary,
       step: one.step,
       svg: [

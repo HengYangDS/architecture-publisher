@@ -39,7 +39,7 @@ const WORDS = Object.freeze({
     reading: "Reading this edition",
     plateCount: (count) => `${count} ${count === 1 ? "plate" : "plates"}`,
     readingNote: (links, page) =>
-      `Each plate answers the question under its title. A card's title links to its component in the index at the end, which states each component's kind, details and relations${links ? ", links its files to the source" : ""} and names the plates that draw it. The page ${page} gives sources for the claims.`,
+      `Each plate answers the question under its title. A card's title links to its component in the index at the end, which gives its kind, details and relations${links ? ", links its files to the source" : ""} and names the plates that draw it. The page ${page} gives sources for the claims.`,
     index: "Index",
     indexLead: "Each component, what it relates to, its files and the plates that draw it",
     morePaths: (count) => `and ${count} more`,

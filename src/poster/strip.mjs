@@ -29,9 +29,12 @@ import { POSTER, colorsOf, figureMetrics, figureStyles, fixed, linesOf } from ".
  *   date: string | null, spans: readonly number[], view: (view: any) => ViewFacts }} Facts
  *   The edition's measured facts as a plate reads them: each part, the bytes of the largest part, which is the
  *   scale of every strip, the pin's date, the two spans of the age bands, and each view's facts.
- * @typedef {{ tokens: Tokens, facts?: Facts, longest?: number, lines?: { rows: Record<string, any> } }} Style
+ * @typedef {{ tokens: Tokens, facts?: Facts, longest?: number, lines?: { rows: Record<string, any> },
+ *   head?: (typefaces: any, model: any, view: any) => string[] | null }} Style
  *   The style every plate of an edition is drawn in: its tokens and the edition's measured facts. `lines` is a
- *   table of lines to draw with in place of the house's own.
+ *   table of lines to draw with in place of the house's own. `head` gives the lines a view's summary takes in its
+ *   plate's head where the page has one (`src/edition/head.mjs`), or null where the head cannot hold it; a style
+ *   without it plans a plate with no head to hold a summary.
  * @typedef {{ part: Part, length: number, thickness: number }} Strip
  *   A part's strip as its card draws it: the part, and the strip's length and thickness in px.
  */

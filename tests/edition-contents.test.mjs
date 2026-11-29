@@ -319,7 +319,7 @@ test("a left half set too tall for the page is refused", async (t) => {
 test("the reading note names the index, and the page in a browser by the word the index's facts use", () => {
   assert.equal(
     editionWordsOf("en").readingNote(true, "minimal.html"),
-    "Each plate answers the question under its title. A card's title links to its component in the index at the end, which states each component's kind, details and relations, links its files to the source and names the plates that draw it. The page minimal.html gives sources for the claims.",
+    "Each plate answers the question under its title. A card's title links to its component in the index at the end, which gives its kind, details and relations, links its files to the source and names the plates that draw it. The page minimal.html gives sources for the claims.",
   );
   assert.equal(
     editionWordsOf("zh-CN").readingNote(true, "minimal.html"),

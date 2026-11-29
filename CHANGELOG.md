@@ -12,8 +12,9 @@ remain pre-release contracts and may contain incompatible changes.
 - A matrix is measured as a reader sees it: its rules count for the balance gates as lines, as a tiers figure's wires
   do, so a ruled empty cell, which says that two parts do not relate, divides the largest blank rectangle and the
   holes and is no longer blank; a band crossed only by rules is still a blank band, and the diagonal and the
-  boundary's brackets stay out. The drawing does not change. On the published works the 11 matrix plates pass the
-  blank gate and the plates passing it go from 25 to 36 of 76; no plate misses a gate it passed.
+  boundary's brackets stay out. The drawing does not change. On the twelve published editions as pinned on 2026-11-29
+  the 12 matrix plates pass the blank gate and the plates passing it go from 24 to 36 of 82; no plate misses a gate it
+  passed.
 - OpenSpec 2.2.0 replaces 2.1.0 as the repository's specification tool; no other package changes.
 - ETHOS 0.2.0-beta.12 replaces 0.2.0-beta.11 for linux-arm64, linux-x64 and macos-arm64; no other tool or platform of the lock changes.
 - A tiers figure fills more of its plate. A lone external card of its first or last column stands on its side across
@@ -21,9 +22,21 @@ remain pre-release contracts and may contain incompatible changes.
   a balance gate the plain figure misses, misses none it passes and wires no worse. Among a plate's layouts that wire
   no worse, one that passes the blank gate is taken before one with a larger type step where it clears a gate, never
   where its blank rises, a card's name is drawn smaller, a label wraps to more lines or it stands a new card on its
-  side. The composition is chosen on the figure with every card upright. On the published works seven plates change
-  and the plates passing the blank gate go from 20 to 25 of 76; no plate misses a gate it passed, wires worse or sets
-  smaller type.
+  side. The composition is chosen on the figure with every card upright. On eleven published editions as pinned on
+  2026-11-28 seven plates change and the plates passing the blank gate go from 20 to 25 of 76; no plate misses a gate
+  it passed, wires worse or sets smaller type.
+
+### Fixed
+
+- A plate whose figure keeps the full body sets its view's summary in its head only where the engine's lines fit it,
+  every width measured as Typst sets it, and the page sets the summary in no more lines; elsewhere the plate takes the
+  better of the summary above the figure and the summary beside a figure of 80 or 65 percent, by crossings, route
+  defects, the blank gate where the plan weighs it, and type step. The English edition of Architecture Publisher
+  pinned at v0.22.0, refused for its files plate, typesets again: that plate sets its summary above the figure at type
+  step 1, with one route defect more than in the head, and misses the blank gate. No other plate of the twelve
+  published editions changes.
+- The English reading note takes three lines on the contents' first page again, as 0.19.0's did: it says "gives its"
+  for "states each component's". The English DDWG edition, refused for a first page 6 points too tall, typesets again.
 
 ## [0.22.0] - 2026-11-28
 

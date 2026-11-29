@@ -18,6 +18,7 @@ import { asAuthored } from "./map/guide-figures.mjs";
 import { guidePage, guideSummary } from "./map/guide.mjs";
 import { loadModel } from "./model/load.mjs";
 import { FIGURES, IMAGES, MANIFEST, TYPST_VERSION, filesOf, two } from "./names.mjs";
+import { headLinesOf } from "./edition/head.mjs";
 import { editionRecord } from "./edition/record.mjs";
 import { editionWordsOf } from "./edition/words.mjs";
 import { typesetEdition } from "./edition/typeset.mjs";
@@ -311,9 +312,10 @@ async function preparing(modelPath, options, listener, deliver, begunPage) {
       unreached,
     );
   // Each view is one plate of the edition, laid out for its body, with the edition's strips as long as every view
-  // can hold them.
+  // can hold them, and its head measured as the edition's page sets it.
   listener("planning views");
-  const { style, views, plates } = await withStripLength(chosen, async (drawn) => {
+  const planning = { ...chosen, head: headLinesOf };
+  const { style, views, plates } = await withStripLength(planning, async (drawn) => {
     const planned = await planViews(model, async (view) =>
       admitsView(model, view, typefaces, icons, drawn),
     );

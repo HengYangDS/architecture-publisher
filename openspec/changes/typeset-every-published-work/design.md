@@ -35,7 +35,9 @@ where they are unsure.
      title in the display face, the question and the line back in the sans, each character in the first face that
      draws it, a quarter em between Han and the letters beside it), and hands its lines to the page, so the head the
      plan takes is one the page can set; for a Chinese question with Latin letters Typst sets the answer where the
-     engine measured it.
+     engine measured it. The measure belongs to the edition, which owns the page's head and its line back
+     (`src/edition/head.mjs`); the build hands it to the planner in the edition's style, since the poster's unit may
+     not import the edition's, and a style without it plans a plate with no head to hold a summary.
    - Applies to: a plate whose figure keeps the full body and whose summary does not stand above it.
 2. Where the head cannot hold the summary, the plate takes the better of above and beside.
    - Rests on: the planner's own order, crossings, then route defects, then the blank gate where the plan weighs it,

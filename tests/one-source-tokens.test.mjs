@@ -141,6 +141,7 @@ const REACHED = Object.freeze({
   },
   plate: { by: ["(?:HOUSE|house|_house)\\.plate"] },
   edition: { by: ["(?:HOUSE|house|_house)\\.edition", "_e"] },
+  "edition.answer": { by: ["(?:HOUSE|house|_house)\\.edition\\.answer", "_e\\.answer"] },
 });
 
 /**

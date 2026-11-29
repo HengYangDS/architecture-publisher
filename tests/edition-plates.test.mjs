@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import fs from "node:fs/promises";
 import test from "node:test";
+import { headLinesOf } from "../src/edition/head.mjs";
 import { loadIcons } from "../src/icons.mjs";
 import { presentation } from "../src/kinds.mjs";
 import { loadModel, validateModel } from "../src/model/load.mjs";
@@ -8,7 +9,7 @@ import { plateFace } from "../src/pinned/face.mjs";
 import { planViews } from "../src/plan/views.mjs";
 import { admitsView, composePlates, gutterFor } from "../src/poster/compose/plates.mjs";
 import { loadTypefaces, requireGlyphs } from "../src/poster/text.mjs";
-import { POSTER, figureStyles } from "../src/poster/tokens.mjs";
+import { HOUSE_STYLE, POSTER, figureStyles } from "../src/poster/tokens.mjs";
 import {
   AIGW_MODEL,
   BIG_BANK_MODEL,
@@ -25,10 +26,16 @@ const [typefaces, icons] = await Promise.all([loadTypefaces(), loadIcons()]);
 // point each.
 const BODY = Object.freeze({ width: 2256, height: 1071 });
 
-/** Plan a model's views and compose its edition plates, as the build does. */
+/**
+ * Plan a model's views and compose its edition plates, as the build does: each plate's head measured as the page
+ * sets it.
+ */
 async function platesOf(model) {
-  const views = await planViews(model, async (view) => admitsView(model, view, typefaces, icons));
-  return { views, plates: composePlates(model, views, typefaces, icons) };
+  const style = { ...HOUSE_STYLE, head: headLinesOf };
+  const views = await planViews(model, async (view) =>
+    admitsView(model, view, typefaces, icons, style),
+  );
+  return { views, plates: composePlates(model, views, typefaces, icons, style) };
 }
 
 const loaded = async (file) => (await loadModel(file, { icon: icons.has })).model;
@@ -180,7 +187,7 @@ test("a view with a summary gives up a fifth of the body, or keeps it and sets i
   assert.equal(plane?.height, BODY.height - (24 + 16) * 1.5);
 });
 
-test("a summary above its figure is broken within 32 em at 17 points, and one that leaves too little height is left out", async () => {
+test("a summary above its figure is broken within 32 em at 17 points, and one that leaves too little height and passes the head is set beside", async () => {
   // Two lines: the proof plane's figure, with its longer names, wires at the full width below them as it does in
   // the whole body, one crossing and no route defect, where at 80 percent of the body it has a route defect more.
   const long =
@@ -194,11 +201,12 @@ test("a summary above its figure is broken within 32 em at 17 points, and one th
     assert.ok(typefaces.measure(line, serif) <= 32 * 17, line);
   assert.equal(plane.height, BODY.height - (plane.standfirst.lines.length * 24 + 16) * 1.5);
   // Six times the summary is eleven lines, which leave the figure 651 px of the body's 1071: none of its
-  // compositions is laid out in that height, so the summary is left out and the figure keeps the body.
-  const omitted = await proofPlane(`${long} `.repeat(6).trim());
+  // compositions is laid out in that height, and the plate's head holds three lines, so the summary is set beside
+  // the figure at 80 percent of the body, a route defect more, rather than left where the page cannot set it.
+  const beside = await proofPlane(`${long} `.repeat(6).trim());
   assert.deepEqual(
-    [omitted?.reading, omitted?.height, omitted?.standfirst],
-    ["omitted", BODY.height, undefined],
+    [beside?.reading, beside?.share, beside?.standfirst, beside?.head],
+    ["set", 0.8, undefined, undefined],
   );
 });
 

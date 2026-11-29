@@ -1129,7 +1129,7 @@
     // passes the margin it gives way to the overview's word, and where that passes too there is none: a long question
     // keeps its plate. The answer below stands clear of the line back as shown.
     let lead = text.with(size: _size("text"), font: sans)
-    let back-x() = _e.claim * 1pt + measure(lead(p.question)).width + 24pt
+    let back-x() = _e.claim * 1pt + measure(lead(p.question)).width + _e.back * 1pt
     let shown-back() = if p.back == none { none } else {
       let fits(words) = back-x() + measure(lead("↖ " + words)).width <= page-width - margin + 0.5pt
       if fits(p.back) { p.back } else if fits(words.overview) { words.overview } else { none }
@@ -1139,20 +1139,35 @@
       if back != none { tx(back-x(), _baseline.lead, link(label(r.front.key), "↖ " + back), fill: green) }
     }
     // The answer of a plate whose figure keeps the full body: right of the title and of the question's line with its
-    // line back, from the title's baseline, at most three lines above the body.
+    // line back, from the title's baseline, at most the house's lines above the body. The engine measured this head
+    // and broke the summary into lines that fit it (`src/edition/head.mjs`); the answer is justified where that
+    // takes no more lines than the engine's, and otherwise set on the engine's lines, flush left.
     if p.answer != none {
       let (size, pitch) = (_view-summary.size, _view-summary.pitch)
       context {
         let question = measure(lead(p.question)).width
         let shown = shown-back()
-        let back = if shown == none { 0pt } else { 24pt + measure(lead("↖ " + shown)).width }
+        let back = if shown == none { 0pt } else { _e.back * 1pt + measure(lead("↖ " + shown)).width }
         let title = measure(text(font: display, size: sizes.title, p.title)).width
-        let x = _e.claim * 1pt + calc.max(title, question + back) + 48pt
+        let x = _e.claim * 1pt + calc.max(title, question + back) + _e.answer.after * 1pt
         let w = page-width - margin - x
-        let answer = prose(w, p.answer, size: size, font: serif, pitch: pitch, bound: false)
-        let height = measure(answer).height
-        if w < 8 * size or height > 2 * pitch + 0.5pt { panic("edition_reading_too_long: " + p.title) }
-        place(top + left, dx: x, dy: _baseline.title, answer)
+        // A record whose plate carries no engine lines (one composed by hand) is held to the house's lines alone.
+        let lines = p.at("answerLines", default: none)
+        let set-line = text.with(size: size, font: serif, fill: ink, hyphenate: false, top-edge: "baseline",
+          bottom-edge: "baseline")
+        let justified = prose(w, p.answer, size: size, font: serif, pitch: pitch, bound: false)
+        let allowed = if lines == none { _e.answer.lines } else { lines.len() }
+        let fits = measure(justified).height <= (allowed - 1) * pitch + 0.5pt
+        if w < _e.answer.least * size or allowed > _e.answer.lines or (lines == none and not fits) {
+          panic("edition_reading_too_long: " + p.title)
+        }
+        if lines != none {
+          for line in lines { if measure(set-line(line)).width > w + 0.5pt { panic("edition_text_wider: " + line) } }
+        }
+        if fits { place(top + left, dx: x, dy: _baseline.title, justified) } else {
+          for (i, line) in lines.enumerate() { place(top + left, dx: x, dy: _baseline.title + i * pitch, set-line(line)) }
+        }
+        let height = if fits { measure(justified).height } else { (lines.len() - 1) * pitch }
         let (ascent, descent) = _extent(_style(size, serif, "regular", ink, "normal"), p.answer)
         _record(x, _baseline.title - ascent, w, height + ascent + descent, p.answer, size, _baseline.title)
       }

@@ -228,8 +228,13 @@ for each line and 16 points more. The plate then sets the summary above the
 figure, justified within 32 ems in the title's column, its first baseline 24
 points below the body's top, and the figure stands on the body's bottom. When
 the figure would wire worse there too, it keeps the whole body and the summary
-stands in its head, at most three lines (the manifest's `omitted`), more refused
-with `edition_reading_too_long`; one above has neither the paths nor their heading. The engine measures
+stands in its head (the manifest's `omitted`) where it fits there: the engine wraps
+it, every width as Typst sets it, right of the title and of the question with its
+line back, 48 points clear of
+the wider, in at most three lines at least 8 ems wide, and the page takes no
+more lines than that. Where it does not fit, the plate takes the better of the summary above
+and the summary beside a narrower figure, by crossings, route defects, the blank
+gate where the plan weighs it, and type step. One above has neither the paths nor their heading. The engine measures
 the summary as Typst sets it, with a quarter em between Han and the letters and
 digits beside it, some full-width marks at half their width and the faces' own
 pair kerning; should Typst need more lines than the engine reserved, the plate
@@ -256,7 +261,7 @@ gives, with the house class into
 - the overview, drawn from what the model states when it states one;
 - one plate per view, headed by its number, title and question and a link back to the overview, its figure
   beside the view's reading when it leaves part of the body or below it, or the answer in its head, when it
-  keeps the full width, with a key of what its figure shows and its cards do
+  keeps the full width and the answer fits there, with a key of what its figure shows and its cards do
   not say: the commit the age bands count from, whose date the foot states, the bands, a scale bar, a count of cited
   files, a line into the hub, the boundary, the ground of a part outside it or,
   in a group's view, outside the group, and the statuses, and no kind;

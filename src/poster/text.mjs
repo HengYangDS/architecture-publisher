@@ -18,7 +18,8 @@ let loaded;
 
 /**
  * Load the faces text is measured in, once, as the house names them: its sans, which the edition sets figure text
- * in, and its serif, which it sets a view's summary in, each followed by its face for Han. Heavy text takes the
+ * in, its serif, which it sets a view's summary in, and its display face, which it sets a plate's title in, each
+ * followed by its face for Han. Heavy text takes the
  * sans's semibold and the Han face's bold. The house faces are measured with their own pair kerning, as Typst
  * sets them.
  */
@@ -45,11 +46,12 @@ export async function loadTypefaces() {
   };
   const { faces } = HOUSE;
   const han = await face(fonts, faces.han, 400);
-  /** @type {Array<[number | "serif", any[]]>} */
+  /** @type {Array<[number | "serif" | "display", any[]]>} */
   const entries = [
     [400, [await face(house, faces.sans, 400), han]],
     [700, await Promise.all([face(house, faces.sans, 600), face(fonts, faces.han, 700)])],
     ["serif", [await face(house, faces.serif, 400), han]],
+    ["display", [await face(house, faces.display, 400), han]],
   ];
   const chains = new Map(entries);
   loaded = createTypefaces(chains, kerning);
@@ -101,11 +103,14 @@ function halvedMarks(text) {
 }
 
 /**
- * @param {Map<number | "serif", any[]>} chains each weight's faces, and the summary's, in fallback order
+ * @param {Map<number | "serif" | "display", any[]>} chains each weight's faces, the summary's and the title's, in
+ *   fallback order
  * @param {Map<any, (left: number, right: number) => number>} kerning the pair kerning of each house face
  */
 function createTypefaces(chains, kerning) {
-  const weightOf = (style) => (style.face === "serif" ? "serif" : style.weight >= 600 ? 700 : 400);
+  // A summary and a title are set in a face of their own, which falls back character by character as Typst does.
+  const typeset = (style) => style.face === "serif" || style.face === "display";
+  const weightOf = (style) => (typeset(style) ? style.face : style.weight >= 600 ? 700 : 400);
   // A space between words draws nothing in any face; a no-break space is
   // drawn only by a face with a glyph of its own for it.
   const draws = (face, character) =>
@@ -122,14 +127,14 @@ function createTypefaces(chains, kerning) {
    */
   const runsKnown = new Map();
   /** @returns {Array<{ text: string, face: any }>} */
-  const runsOf = (text, style, typeset = style.face === "serif") => {
-    const key = `${typeset}\u0000${weightOf(style)}\u0000${text}`;
+  const runsOf = (text, style, asTypeset = typeset(style)) => {
+    const key = `${asTypeset}\u0000${weightOf(style)}\u0000${text}`;
     let runs = runsKnown.get(key);
     if (runs) return runs;
     const chain = /** @type {any[]} */ (chains.get(weightOf(style)));
     const whole = chain.find((face) => drawsAll(face, text));
     runs = [];
-    const pieces = typeset
+    const pieces = asTypeset
       ? Array.from(text, (character) => ({
           text: character,
           face: chain.find((each) => draws(each, character)) ?? chain[0],
@@ -192,7 +197,7 @@ function createTypefaces(chains, kerning) {
    * width no narrower than that, since a line with Han in it is measured in the CJK face alone.
    * @param {string} text @param {TextStyle} style
    */
-  const measure = (text, style) => advance(text, style, style.face === "serif");
+  const measure = (text, style) => advance(text, style, typeset(style));
   /**
    * The width Typst sets a line in: each character in the first face that draws it, a quarter em between Han and the
    * letter or digit beside it, and a full-width mark in half its width where it ends or starts the line or stands

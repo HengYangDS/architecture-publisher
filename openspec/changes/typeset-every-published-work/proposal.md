@@ -36,10 +36,12 @@ None.
 
 ## Impact
 
-The planner (`src/poster/compose/plates.mjs` and the new `src/poster/compose/head.mjs`), the line back's words, moved
-from `src/edition/record.mjs` to `src/edition/back.mjs` so that the planner reads them, the display face measured as
-Typst sets it (`src/poster/text.mjs`), the house class and its values (`src/overview/house.typ`, `src/house.json`),
-the English reading note (`src/edition/words.mjs`), the test of the house's values, their tests, the operations reference and the research page
-`docs/research/head-and-front.md`. The manifest's `reading` keeps its values.
+The planner (`src/poster/compose/plates.mjs`); the edition's measure of a plate's head (the new
+`src/edition/head.mjs`), which the build hands the planner in the edition's style (`src/build.mjs`,
+`src/poster/strip.mjs`), since the poster's unit may not import the edition's; the line back's words, moved from
+`src/edition/record.mjs` to `src/edition/back.mjs` so that the head reads them; the display face measured as Typst
+sets it (`src/poster/text.mjs`); the house class and its values (`src/overview/house.typ`, `src/house.json`); the
+English reading note (`src/edition/words.mjs`); the test of the house's values, their tests, the operations reference
+and the research page `docs/research/head-and-front.md`. The manifest's `reading` keeps its values.
 
 Queue: `compositions`.

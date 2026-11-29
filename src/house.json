@@ -192,6 +192,8 @@
     "measure": 32,
     "contentsRows": 10,
     "indexRows": 20,
-    "indexPaths": 24
+    "indexPaths": 24,
+    "back": 24,
+    "answer": { "after": 48, "lines": 3, "least": 8 }
   }
 }
