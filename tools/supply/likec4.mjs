@@ -8,7 +8,6 @@ import { includedPackages } from "./notices.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const sha = (bytes) => createHash("sha256").update(bytes).digest("hex");
-const compare = (left, right) => (left < right ? -1 : left > right ? 1 : 0);
 
 /** Refuse a path any of whose existing components is a symbolic link. */
 async function noSymlinkAncestors(file) {
@@ -26,25 +25,21 @@ const requireBanner = [
   "const require = (name) => { if (!__archpubAllowed.has(name.replace(/^node:/, ''))) throw new Error('external_dependency_denied:' + name); return __archpubNodeRequire(name); };",
 ].join("\n");
 
-function blockedExternals(metafile) {
+/**
+ * The Node builtins the bundle imports, sorted; a bundle that imports anything else is refused, since the banner's
+ * require admits builtins alone. LikeC4 1.61 imports nothing else; the Yarn `pnpapi` that earlier releases required is
+ * gone. The supply's manifest records the builtins, so a move that adds one shows in its review.
+ */
+function builtinsOf(metafile) {
   const builtins = new Set(builtinModules.map((name) => name.replace(/^node:/u, "")));
   const external = Object.values(metafile.outputs).flatMap(({ imports }) =>
-    imports.filter(({ external: selected }) => selected),
+    imports
+      .filter(({ external: selected }) => selected)
+      .map(({ path: name }) => name.replace(/^node:/u, "")),
   );
-  const blocked = [
-    ...new Set(
-      external
-        .filter(({ path: name }) => !builtins.has(name.replace(/^node:/u, "")))
-        .map(({ path: name }) => name),
-    ),
-  ].sort(compare);
-  if (
-    blocked.length !== 1 ||
-    blocked[0] !== "pnpapi" ||
-    external.some(({ path: name, kind }) => name === "pnpapi" && kind !== "require-call")
-  )
+  if (external.some((name) => !builtins.has(name)))
     throw Error("likec4_supply_external_import_changed");
-  return blocked;
+  return [...new Set(external)].sort();
 }
 
 /** Build reproducible candidate bytes; this does not admit or publish the supply. */
@@ -68,17 +63,22 @@ export async function buildLikeC4Supply() {
   });
   if (result.outputFiles.length !== 1) throw Error("likec4_supply_output_invalid");
   const bundle = Buffer.from(result.outputFiles[0].contents);
-  const blockedExternalPackages = blockedExternals(result.metafile);
-  const { packages, notices } = await includedPackages(result.metafile);
+  const builtins = builtinsOf(result.metafile);
+  const { packages, embedded, notices } = await includedPackages(result.metafile);
   const manifest = {
     schema: "architecture.native-parser-supply/v1",
     parser: { name: parserPackage.name, version: parserPackage.version },
     builder: { name: "esbuild", version: esbuildVersion },
-    blockedExternalPackages,
+    builtins,
     packages,
+    embedded,
     files: [
       { path: "parser.mjs", bytes: bundle.length, sha256: sha(bundle) },
-      { path: "THIRD-PARTY-NOTICES.txt", bytes: notices.length, sha256: sha(notices) },
+      {
+        path: "THIRD-PARTY-NOTICES.txt",
+        bytes: notices.length,
+        sha256: sha(notices),
+      },
     ],
   };
   return { bundle, notices, manifest };

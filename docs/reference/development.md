@@ -59,6 +59,18 @@ Archify's complete release archive is retained under `tools/supply/archives/`,
 and the fonts, the house faces, the opentype.js measuring library and the icons
 carry their licenses and digests in their `supply.json`.
 
+The LikeC4 supply's notices give a licence for each package the parser takes
+from and for each work a package carries inside its own files. What the bundled
+files leave out is declared once, in `tools/supply/licenses/declared.json`: a
+licence a manifest does not name, a text a package does not ship, a work
+embedded in another package's files, declared under that package's name and
+version and the file, or the directory ending in `/`, it lies in. Each kept text
+is bound to its digest and printed under a line that says where it was read;
+where no text is published, the text is a statement that says so. The writer
+refuses an entry the bundle does not use, so that a carrier's move has its works
+read again, a text that no entry names, and a bundle that imports anything
+outside Node's builtins. The supply's manifest lists the builtins it imports.
+
 The LikeC4 parser supply is rebuilt from the npm lockfile. npm `overrides`
 hold glob, KaTeX, minimatch and Markdownlint's `re2js` past their advisories;
 an override stays only while `npm audit` reports an advisory without it.

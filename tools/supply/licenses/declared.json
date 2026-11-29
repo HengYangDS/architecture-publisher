@@ -1,0 +1,976 @@
+{
+  "packages": {
+    "brotli@1.3.3": {
+      "texts": [
+        {
+          "file": "brotli-STATEMENT",
+          "sha256": "68292602c2ae80ade4e327b3b39939fd0b0c590c05d83855ed82df2bb68efaab",
+          "basis": "a statement by Architecture Publisher; no licence text is published for brotli 1.3.3"
+        }
+      ]
+    },
+    "dfa@1.2.0": {
+      "texts": [
+        {
+          "file": "dfa-STATEMENT",
+          "sha256": "3a16ad37d4a4fc7b0dd6a071355723fddb11f999164843bdab522626d07e92ec",
+          "basis": "a statement by Architecture Publisher; no licence text is published for dfa 1.2.0"
+        }
+      ]
+    },
+    "fontkit@2.0.4": {
+      "texts": [
+        {
+          "file": "fontkit-LICENSE",
+          "sha256": "cf22b8198f0886a8d4626121579114f23141070e1fceab02ab3c1c361e163440",
+          "basis": "the LICENSE file added to https://github.com/foliojs/fontkit on 2026-11-02 in commit d65a577ea3, after its tag v2.0.4; the published package 2.0.4 and the tag have none"
+        }
+      ]
+    },
+    "khroma@2.1.0": {
+      "license": "MIT",
+      "sha256": "66b333b0f66759a0b710459e03f7029abe17f4358114a128d2c972e642961b49"
+    },
+    "remeda@2.62.4": {
+      "texts": [
+        {
+          "file": "remeda-LICENSE",
+          "sha256": "acf30083045d768ce20640237313ee31a45d548d66ef76df5bb5fb0745479535",
+          "basis": "the LICENSE file of https://github.com/remeda/remeda at its tag v2.62.4, the same bytes as at v2.62.1; the published package has none"
+        }
+      ]
+    }
+  },
+  "embedded": {
+    "@hpcc-js/wasm-graphviz@1.29.2": {
+      "dist/index.js": [
+        {
+          "name": "Emscripten runtime and system libraries (libc++abi, libc++, musl)",
+          "version": "6.0.10",
+          "license": "(MIT OR NCSA) AND Apache-2.0 WITH LLVM-exception AND MIT",
+          "texts": [
+            {
+              "file": "emscripten-6.0.10-LICENSE",
+              "sha256": "620a78084fc7ca97c0b5dea9abf891f3ffcadfdbf305276f099c9c4e12fc1d86",
+              "basis": "the LICENSE file of https://github.com/emscripten-core/emscripten at its tag 6.0.10"
+            },
+            {
+              "file": "emscripten-6.0.10-system_lib_libcxxabi_LICENSE.TXT",
+              "sha256": "e2b35be49f7284a45b7baca8fc7b3ab7440e7902392b2528a457816b5bb2a15c",
+              "basis": "the system/lib/libcxxabi/LICENSE.TXT file of https://github.com/emscripten-core/emscripten at its tag 6.0.10"
+            },
+            {
+              "file": "emscripten-6.0.10-system_lib_libcxx_LICENSE.TXT",
+              "sha256": "539dd7aed86e8a4f12cbdd0e6c50c189c7d74847e4fecc64ce2c6ee3a01da38b",
+              "basis": "the system/lib/libcxx/LICENSE.TXT file of https://github.com/emscripten-core/emscripten at its tag 6.0.10"
+            },
+            {
+              "file": "emscripten-6.0.10-system_lib_libc_musl_COPYRIGHT",
+              "sha256": "b870108ec5e7790e9f9919064f1b9421d62d5f9b0e6c230c6adf7ea2da62e97b",
+              "basis": "the system/lib/libc/musl/COPYRIGHT file of https://github.com/emscripten-core/emscripten at its tag 6.0.10"
+            }
+          ]
+        },
+        {
+          "name": "Expat",
+          "version": "2.8.2",
+          "license": "MIT",
+          "texts": [
+            {
+              "file": "expat-2.8.2-COPYING",
+              "sha256": "31b15de82aa19a845156169a17a5488bf597e561b2c318d159ed583139b25e87",
+              "basis": "the expat/COPYING file of https://github.com/libexpat/libexpat at its tag R_2_8_2"
+            }
+          ]
+        },
+        {
+          "name": "Graphviz",
+          "version": "16.1.0",
+          "license": "EPL-2.0",
+          "texts": [
+            {
+              "file": "graphviz-16.1.0-LICENSE",
+              "sha256": "0becf16567beb77fa252b7664631dd177c8f9a1889e48995b45379c7130e5303",
+              "basis": "the LICENSE file of https://gitlab.com/graphviz/graphviz at its tag 16.1.0, where the source of Graphviz 16.1.0 is published"
+            }
+          ]
+        },
+        {
+          "name": "fzstd",
+          "version": "0.1.1",
+          "license": "MIT",
+          "texts": [
+            {
+              "file": "fzstd-0.1.1-LICENSE",
+              "sha256": "62249119bb7df6e54300f37a37145c26a6d4420410aac8881a119c5b427cf751",
+              "basis": "the LICENSE file of the published package fzstd 0.1.1 (npm)"
+            }
+          ]
+        }
+      ]
+    },
+    "@likec4/core@1.61.1": {
+      "dist/chunks/libs/@radix-ui/colors.mjs": [
+        {
+          "name": "@radix-ui/colors",
+          "version": "3.0.0",
+          "license": "MIT",
+          "texts": [
+            {
+              "file": "radix-ui__colors-3.0.0-LICENSE",
+              "sha256": "9c400881b9139571aa7acc3bd6e422a4f05223b4519169fb661298fb44bf228e",
+              "basis": "the LICENSE file of the published package @radix-ui/colors 3.0.0 (npm)"
+            }
+          ]
+        }
+      ],
+      "dist/chunks/libs/chroma-js.mjs": [
+        {
+          "name": "chroma-js",
+          "version": "3.2.0",
+          "license": "BSD-3-Clause AND Apache-2.0",
+          "texts": [
+            {
+              "file": "chroma-js-3.2.0-LICENSE",
+              "sha256": "85aae6740628115550c6e67a85e8f8e70835cd5b14d4a2cb878c90c998f506db",
+              "basis": "the LICENSE file of the published package chroma-js 3.2.0 (npm)"
+            }
+          ]
+        }
+      ],
+      "dist/chunks/libs/graphology-dag.mjs": [
+        {
+          "name": "graphology-dag",
+          "version": "0.4.1",
+          "license": "MIT",
+          "texts": [
+            {
+              "file": "graphology-dag-0.4.1-LICENSE.txt",
+              "sha256": "eb8d4a79f79c4915c0ea2979867d23ba0746dcea56dbf0541dafbd2833461beb",
+              "basis": "the LICENSE.txt file of the published package graphology-dag 0.4.1 (npm)"
+            }
+          ]
+        },
+        {
+          "name": "obliterator",
+          "version": "2.0.5",
+          "license": "MIT",
+          "texts": [
+            {
+              "file": "obliterator-2.0.5-LICENSE.txt",
+              "sha256": "597c30078622c20d8e62f9d96b4d2b9f9013b9668b778a55eb00810d093cd08c",
+              "basis": "the LICENSE.txt file of the published package obliterator 2.0.5 (npm)"
+            }
+          ]
+        }
+      ],
+      "dist/chunks/libs/graphology.mjs": [
+        {
+          "name": "@rolldown/plugin-node-polyfills (events polyfill)",
+          "version": "1.0.4",
+          "license": "MIT",
+          "texts": [
+            {
+              "file": "rolldown__plugin-node-polyfills-1.0.4-LICENSE.md",
+              "sha256": "a902523fd9136cb52efbdb922595e24e17250ac6432684a200081bd6e8da582e",
+              "basis": "the LICENSE.md file of the published package @rolldown/plugin-node-polyfills 1.0.4 (npm)"
+            }
+          ]
+        },
+        {
+          "name": "graphology",
+          "version": "0.26.0",
+          "license": "MIT",
+          "texts": [
+            {
+              "file": "graphology-0.26.0-LICENSE.txt",
+              "sha256": "9d396b4882c329077f32861c0d6822dcee48f2d0ff6196d8459af70844196275",
+              "basis": "the LICENSE.txt file of the published package graphology 0.26.0 (npm)"
+            }
+          ]
+        }
+      ],
+      "dist/chunks/libs/hast-util-sanitize.mjs": [
+        {
+          "name": "hast-util-sanitize",
+          "version": "5.0.2",
+          "license": "MIT",
+          "texts": [
+            {
+              "file": "hast-util-sanitize-5.0.2-license",
+              "sha256": "dd1081884a92952802f4803110a6bb543acea9a814c786d58605b4c1219b5ebb",
+              "basis": "the license file of the published package hast-util-sanitize 5.0.2 (npm)"
+            }
+          ]
+        }
+      ],
+      "dist/chunks/libs/hast-util-to-html.mjs": [
+        {
+          "name": "hast-util-to-html",
+          "version": "9.0.5",
+          "license": "MIT",
+          "texts": [
+            {
+              "file": "hast-util-to-html-9.0.5-license",
+              "sha256": "dd1081884a92952802f4803110a6bb543acea9a814c786d58605b4c1219b5ebb",
+              "basis": "the license file of the published package hast-util-to-html 9.0.5 (npm)"
+            }
+          ]
+        },
+        {
+          "name": "property-information",
+          "version": "7.0.0",
+          "license": "MIT",
+          "texts": [
+            {
+              "file": "property-information-7.0.0-license",
+              "sha256": "5d0698266086f217bb11ea0499d33453e401fe479fb9126ad04e625e63d3557b",
+              "basis": "the license file of the published package property-information 7.0.0 (npm)"
+            }
+          ]
+        },
+        {
+          "name": "stringify-entities",
+          "version": "4.0.4",
+          "license": "MIT",
+          "texts": [
+            {
+              "file": "stringify-entities-4.0.4-license",
+              "sha256": "9f084fac69d8cf1e6ce983ba5a3499c7695ed74a26ec625c38f0fd19fddd5e10",
+              "basis": "the license file of the published package stringify-entities 4.0.4 (npm)"
+            }
+          ]
+        }
+      ],
+      "dist/chunks/libs/hastscript.mjs": [
+        {
+          "name": "hastscript",
+          "version": "9.0.1",
+          "license": "MIT",
+          "texts": [
+            {
+              "file": "hastscript-9.0.1-license",
+              "sha256": "dd1081884a92952802f4803110a6bb543acea9a814c786d58605b4c1219b5ebb",
+              "basis": "the license file of the published package hastscript 9.0.1 (npm)"
+            }
+          ]
+        }
+      ],
+      "dist/chunks/libs/mdast.mjs": [
+        {
+          "name": "hast-util-is-element",
+          "version": "3.0.0",
+          "license": "MIT",
+          "texts": [
+            {
+              "file": "hast-util-is-element-3.0.0-license",
+              "sha256": "ca4662cb5d1b738fbe5350c0d5485ba11773b4b7208974082ae6e129a52d631d",
+              "basis": "the license file of the published package hast-util-is-element 3.0.0 (npm)"
+            }
+          ]
+        },
+        {
+          "name": "markdown-table",
+          "version": "3.0.4",
+          "license": "MIT",
+          "texts": [
+            {
+              "file": "markdown-table-3.0.4-license",
+              "sha256": "dd1081884a92952802f4803110a6bb543acea9a814c786d58605b4c1219b5ebb",
+              "basis": "the license file of the published package markdown-table 3.0.4 (npm)"
+            }
+          ]
+        },
+        {
+          "name": "mdast-util-find-and-replace",
+          "version": "3.0.2",
+          "license": "MIT",
+          "texts": [
+            {
+              "file": "mdast-util-find-and-replace-3.0.2-license",
+              "sha256": "dd1081884a92952802f4803110a6bb543acea9a814c786d58605b4c1219b5ebb",
+              "basis": "the license file of the published package mdast-util-find-and-replace 3.0.2 (npm)"
+            }
+          ]
+        },
+        {
+          "name": "mdast-util-from-markdown",
+          "version": "2.1.0",
+          "license": "MIT",
+          "texts": [
+            {
+              "file": "mdast-util-from-markdown-2.1.0-license",
+              "sha256": "dd1081884a92952802f4803110a6bb543acea9a814c786d58605b4c1219b5ebb",
+              "basis": "the license file of the published package mdast-util-from-markdown 2.1.0 (npm)"
+            }
+          ]
+        },
+        {
+          "name": "mdast-util-gfm",
+          "version": "3.1.0",
+          "license": "MIT",
+          "texts": [
+            {
+              "file": "mdast-util-gfm-3.1.0-license",
+              "sha256": "dd1081884a92952802f4803110a6bb543acea9a814c786d58605b4c1219b5ebb",
+              "basis": "the license file of the published package mdast-util-gfm 3.1.0 (npm)"
+            }
+          ]
+        },
+        {
+          "name": "mdast-util-gfm-autolink-literal",
+          "version": "2.0.1",
+          "license": "MIT",
+          "texts": [
+            {
+              "file": "mdast-util-gfm-autolink-literal-2.0.1-license",
+              "sha256": "536804b3adbff17dbbb9ed0d2bf9655b78f07640278581e37e3d7475282d5e61",
+              "basis": "the license file of the published package mdast-util-gfm-autolink-literal 2.0.1 (npm)"
+            }
+          ]
+        },
+        {
+          "name": "mdast-util-gfm-footnote",
+          "version": "2.1.0",
+          "license": "MIT",
+          "texts": [
+            {
+              "file": "mdast-util-gfm-footnote-2.1.0-license",
+              "sha256": "dd1081884a92952802f4803110a6bb543acea9a814c786d58605b4c1219b5ebb",
+              "basis": "the license file of the published package mdast-util-gfm-footnote 2.1.0 (npm)"
+            }
+          ]
+        },
+        {
+          "name": "mdast-util-gfm-strikethrough",
+          "version": "2.0.0",
+          "license": "MIT",
+          "texts": [
+            {
+              "file": "mdast-util-gfm-strikethrough-2.0.0-license",
+              "sha256": "536804b3adbff17dbbb9ed0d2bf9655b78f07640278581e37e3d7475282d5e61",
+              "basis": "the license file of the published package mdast-util-gfm-strikethrough 2.0.0 (npm)"
+            }
+          ]
+        },
+        {
+          "name": "mdast-util-gfm-table",
+          "version": "2.0.0",
+          "license": "MIT",
+          "texts": [
+            {
+              "file": "mdast-util-gfm-table-2.0.0-license",
+              "sha256": "536804b3adbff17dbbb9ed0d2bf9655b78f07640278581e37e3d7475282d5e61",
+              "basis": "the license file of the published package mdast-util-gfm-table 2.0.0 (npm)"
+            }
+          ]
+        },
+        {
+          "name": "mdast-util-gfm-task-list-item",
+          "version": "2.0.0",
+          "license": "MIT",
+          "texts": [
+            {
+              "file": "mdast-util-gfm-task-list-item-2.0.0-license",
+              "sha256": "536804b3adbff17dbbb9ed0d2bf9655b78f07640278581e37e3d7475282d5e61",
+              "basis": "the license file of the published package mdast-util-gfm-task-list-item 2.0.0 (npm)"
+            }
+          ]
+        },
+        {
+          "name": "mdast-util-to-hast",
+          "version": "13.2.1",
+          "license": "MIT",
+          "texts": [
+            {
+              "file": "mdast-util-to-hast-13.2.1-license",
+              "sha256": "ca4662cb5d1b738fbe5350c0d5485ba11773b4b7208974082ae6e129a52d631d",
+              "basis": "the license file of the published package mdast-util-to-hast 13.2.1 (npm)"
+            }
+          ]
+        },
+        {
+          "name": "mdast-util-to-markdown",
+          "version": "2.1.2",
+          "license": "MIT",
+          "texts": [
+            {
+              "file": "mdast-util-to-markdown-2.1.2-license",
+              "sha256": "dd1081884a92952802f4803110a6bb543acea9a814c786d58605b4c1219b5ebb",
+              "basis": "the license file of the published package mdast-util-to-markdown 2.1.2 (npm)"
+            }
+          ]
+        },
+        {
+          "name": "micromark",
+          "version": "4.0.2",
+          "license": "MIT",
+          "texts": [
+            {
+              "file": "micromark-4.0.2-license",
+              "sha256": "dd1081884a92952802f4803110a6bb543acea9a814c786d58605b4c1219b5ebb",
+              "basis": "the license file of the published package micromark 4.0.2 (npm)"
+            }
+          ]
+        },
+        {
+          "name": "micromark-core-commonmark",
+          "version": "2.0.3",
+          "license": "MIT",
+          "texts": [
+            {
+              "file": "micromark-core-commonmark-2.0.3-license",
+              "sha256": "dd1081884a92952802f4803110a6bb543acea9a814c786d58605b4c1219b5ebb",
+              "basis": "the license file of the published package micromark-core-commonmark 2.0.3 (npm)"
+            }
+          ]
+        },
+        {
+          "name": "micromark-factory-destination",
+          "version": "2.0.1",
+          "license": "MIT",
+          "texts": [
+            {
+              "file": "micromark-factory-destination-2.0.1-license",
+              "sha256": "dd1081884a92952802f4803110a6bb543acea9a814c786d58605b4c1219b5ebb",
+              "basis": "the license file of the published package micromark-factory-destination 2.0.1 (npm)"
+            }
+          ]
+        },
+        {
+          "name": "micromark-factory-label",
+          "version": "2.0.1",
+          "license": "MIT",
+          "texts": [
+            {
+              "file": "micromark-factory-label-2.0.1-license",
+              "sha256": "dd1081884a92952802f4803110a6bb543acea9a814c786d58605b4c1219b5ebb",
+              "basis": "the license file of the published package micromark-factory-label 2.0.1 (npm)"
+            }
+          ]
+        },
+        {
+          "name": "micromark-factory-space",
+          "version": "2.0.1",
+          "license": "MIT",
+          "texts": [
+            {
+              "file": "micromark-factory-space-2.0.1-license",
+              "sha256": "dd1081884a92952802f4803110a6bb543acea9a814c786d58605b4c1219b5ebb",
+              "basis": "the license file of the published package micromark-factory-space 2.0.1 (npm)"
+            }
+          ]
+        },
+        {
+          "name": "micromark-factory-title",
+          "version": "2.0.1",
+          "license": "MIT",
+          "texts": [
+            {
+              "file": "micromark-factory-title-2.0.1-license",
+              "sha256": "dd1081884a92952802f4803110a6bb543acea9a814c786d58605b4c1219b5ebb",
+              "basis": "the license file of the published package micromark-factory-title 2.0.1 (npm)"
+            }
+          ]
+        },
+        {
+          "name": "micromark-util-character",
+          "version": "2.1.1",
+          "license": "MIT",
+          "texts": [
+            {
+              "file": "micromark-util-character-2.1.1-license",
+              "sha256": "dd1081884a92952802f4803110a6bb543acea9a814c786d58605b4c1219b5ebb",
+              "basis": "the license file of the published package micromark-util-character 2.1.1 (npm)"
+            }
+          ]
+        },
+        {
+          "name": "micromark-util-combine-extensions",
+          "version": "2.0.1",
+          "license": "MIT",
+          "texts": [
+            {
+              "file": "micromark-util-combine-extensions-2.0.1-license",
+              "sha256": "dd1081884a92952802f4803110a6bb543acea9a814c786d58605b4c1219b5ebb",
+              "basis": "the license file of the published package micromark-util-combine-extensions 2.0.1 (npm)"
+            }
+          ]
+        },
+        {
+          "name": "micromark-util-decode-string",
+          "version": "2.0.1",
+          "license": "MIT",
+          "texts": [
+            {
+              "file": "micromark-util-decode-string-2.0.1-license",
+              "sha256": "dd1081884a92952802f4803110a6bb543acea9a814c786d58605b4c1219b5ebb",
+              "basis": "the license file of the published package micromark-util-decode-string 2.0.1 (npm)"
+            }
+          ]
+        },
+        {
+          "name": "micromark-util-subtokenize",
+          "version": "2.1.0",
+          "license": "MIT",
+          "texts": [
+            {
+              "file": "micromark-util-subtokenize-2.1.0-license",
+              "sha256": "dd1081884a92952802f4803110a6bb543acea9a814c786d58605b4c1219b5ebb",
+              "basis": "the license file of the published package micromark-util-subtokenize 2.1.0 (npm)"
+            }
+          ]
+        },
+        {
+          "name": "trim-lines",
+          "version": "3.0.1",
+          "license": "MIT",
+          "texts": [
+            {
+              "file": "trim-lines-3.0.1-license",
+              "sha256": "9f084fac69d8cf1e6ce983ba5a3499c7695ed74a26ec625c38f0fd19fddd5e10",
+              "basis": "the license file of the published package trim-lines 3.0.1 (npm)"
+            }
+          ]
+        },
+        {
+          "name": "unist-util-is",
+          "version": "6.0.0",
+          "license": "MIT",
+          "texts": [
+            {
+              "file": "unist-util-is-6.0.0-license",
+              "sha256": "82974dbf2639d13edab95c32ed9cb6c0867ede272cd2e07ce47ce8548fe55c05",
+              "basis": "the license file of the published package unist-util-is 6.0.0 (npm)"
+            }
+          ]
+        },
+        {
+          "name": "unist-util-stringify-position",
+          "version": "4.0.0",
+          "license": "MIT",
+          "texts": [
+            {
+              "file": "unist-util-stringify-position-4.0.0-license",
+              "sha256": "ca4662cb5d1b738fbe5350c0d5485ba11773b4b7208974082ae6e129a52d631d",
+              "basis": "the license file of the published package unist-util-stringify-position 4.0.0 (npm)"
+            }
+          ]
+        },
+        {
+          "name": "unist-util-visit-parents",
+          "version": "6.0.2",
+          "license": "MIT",
+          "texts": [
+            {
+              "file": "unist-util-visit-parents-6.0.2-license",
+              "sha256": "ca4662cb5d1b738fbe5350c0d5485ba11773b4b7208974082ae6e129a52d631d",
+              "basis": "the license file of the published package unist-util-visit-parents 6.0.2 (npm)"
+            }
+          ]
+        }
+      ],
+      "dist/chunks/libs/mnemonist.mjs": [
+        {
+          "name": "mnemonist",
+          "license": "MIT",
+          "texts": [
+            {
+              "file": "mnemonist-0.40.8-LICENSE.txt",
+              "sha256": "dfa5b838b877406f163d57ed736fd6d7f99ed442dfde2152c11d7b34dff3dd81",
+              "basis": "the LICENSE.txt file of the published package mnemonist 0.40.8 (npm), byte-identical to 0.39.8's"
+            }
+          ]
+        }
+      ],
+      "dist/chunks/libs/ohash.mjs": [
+        {
+          "name": "ohash",
+          "version": "2.0.12",
+          "license": "MIT",
+          "texts": [
+            {
+              "file": "ohash-2.0.12-LICENSE",
+              "sha256": "46231df5a7733c3f52f11b71f3df61813007745b62b09031acfb45fb42d75082",
+              "basis": "the LICENSE file of the published package ohash 2.0.12 (npm)"
+            }
+          ]
+        }
+      ],
+      "dist/chunks/libs/parse-entities.mjs": [
+        {
+          "name": "parse-entities",
+          "version": "4.0.2",
+          "license": "MIT",
+          "texts": [
+            {
+              "file": "parse-entities-4.0.2-license",
+              "sha256": "5d0698266086f217bb11ea0499d33453e401fe479fb9126ad04e625e63d3557b",
+              "basis": "the license file of the published package parse-entities 4.0.2 (npm)"
+            }
+          ]
+        }
+      ],
+      "dist/chunks/libs/refractor.mjs": [
+        {
+          "name": "refractor",
+          "version": "5.0.0",
+          "license": "MIT",
+          "texts": [
+            {
+              "file": "refractor-5.0.0-license",
+              "sha256": "4b74d4b7b5ec11a254b1482d85a23dd944c873dc73c2ec3a86eaee43c13bdb53",
+              "basis": "the license file of the published package refractor 5.0.0 (npm)"
+            }
+          ]
+        }
+      ],
+      "dist/chunks/libs/rehype-prism-plus.mjs": [
+        {
+          "name": "rehype-prism-plus",
+          "version": "2.0.2",
+          "license": "MIT",
+          "texts": [
+            {
+              "file": "rehype-prism-plus-2.0.2-LICENSE",
+              "sha256": "14125ed4d9663de7960c632a5c5db1f74cc9a5bf623160e1ae27dc5652236ca9",
+              "basis": "the LICENSE file of the published package rehype-prism-plus 2.0.2 (npm)"
+            }
+          ]
+        },
+        {
+          "name": "unist-util-filter",
+          "version": "5.0.1",
+          "license": "MIT",
+          "texts": [
+            {
+              "file": "unist-util-filter-5.0.1-license",
+              "sha256": "c6e4778fe285e5a54aa939d43b40c995cac1285e4c940c872dca5dd80b062e50",
+              "basis": "the license file of the published package unist-util-filter 5.0.1 (npm)"
+            }
+          ]
+        }
+      ],
+      "dist/chunks/libs/remark.mjs": [
+        {
+          "name": "micromark-extension-gfm-autolink-literal",
+          "version": "2.1.0",
+          "license": "MIT",
+          "texts": [
+            {
+              "file": "micromark-extension-gfm-autolink-literal-2.1.0-license",
+              "sha256": "536804b3adbff17dbbb9ed0d2bf9655b78f07640278581e37e3d7475282d5e61",
+              "basis": "the license file of the published package micromark-extension-gfm-autolink-literal 2.1.0 (npm)"
+            }
+          ]
+        },
+        {
+          "name": "micromark-extension-gfm-footnote",
+          "version": "2.1.0",
+          "license": "MIT",
+          "texts": [
+            {
+              "file": "micromark-extension-gfm-footnote-2.1.0-license",
+              "sha256": "807a88522a850092aece49486207c17c313c4d5708ac276524840fe1caa0b0fa",
+              "basis": "the license file of the published package micromark-extension-gfm-footnote 2.1.0 (npm)"
+            }
+          ]
+        },
+        {
+          "name": "micromark-extension-gfm-strikethrough",
+          "version": "2.1.0",
+          "license": "MIT",
+          "texts": [
+            {
+              "file": "micromark-extension-gfm-strikethrough-2.1.0-license",
+              "sha256": "536804b3adbff17dbbb9ed0d2bf9655b78f07640278581e37e3d7475282d5e61",
+              "basis": "the license file of the published package micromark-extension-gfm-strikethrough 2.1.0 (npm)"
+            }
+          ]
+        },
+        {
+          "name": "micromark-extension-gfm-table",
+          "version": "2.1.1",
+          "license": "MIT",
+          "texts": [
+            {
+              "file": "micromark-extension-gfm-table-2.1.1-license",
+              "sha256": "dd1081884a92952802f4803110a6bb543acea9a814c786d58605b4c1219b5ebb",
+              "basis": "the license file of the published package micromark-extension-gfm-table 2.1.1 (npm)"
+            }
+          ]
+        },
+        {
+          "name": "micromark-extension-gfm-task-list-item",
+          "version": "2.1.0",
+          "license": "MIT",
+          "texts": [
+            {
+              "file": "micromark-extension-gfm-task-list-item-2.1.0-license",
+              "sha256": "536804b3adbff17dbbb9ed0d2bf9655b78f07640278581e37e3d7475282d5e61",
+              "basis": "the license file of the published package micromark-extension-gfm-task-list-item 2.1.0 (npm)"
+            }
+          ]
+        },
+        {
+          "name": "remark-parse",
+          "version": "11.0.0",
+          "license": "MIT",
+          "texts": [
+            {
+              "file": "remark-parse-11.0.0-license",
+              "sha256": "413654b0a78b98661dce96d2aff2e4d075603d220b8483e28b1aa010ccc138b4",
+              "basis": "the license file of the published package remark-parse 11.0.0 (npm)"
+            }
+          ]
+        }
+      ],
+      "dist/chunks/libs/remeda.mjs": [
+        {
+          "name": "remeda",
+          "version": "2.52.0",
+          "license": "MIT",
+          "texts": [
+            {
+              "file": "remeda-2.52.0-LICENSE",
+              "sha256": "acf30083045d768ce20640237313ee31a45d548d66ef76df5bb5fb0745479535",
+              "basis": "the LICENSE file of https://github.com/remeda/remeda at its tag v2.52.0 (the published package has none)"
+            }
+          ]
+        }
+      ],
+      "dist/chunks/libs/unified.mjs": [
+        {
+          "name": "extend",
+          "version": "3.0.2",
+          "license": "MIT",
+          "texts": [
+            {
+              "file": "extend-3.0.2-LICENSE",
+              "sha256": "97af7428f93afbab9bf79cd09254da1357161794f4255eb1b4599f04dd2d2e7c",
+              "basis": "the LICENSE file of the published package extend 3.0.2 (npm)"
+            }
+          ]
+        },
+        {
+          "name": "trough",
+          "version": "2.2.0",
+          "license": "MIT",
+          "texts": [
+            {
+              "file": "trough-2.2.0-license",
+              "sha256": "6c03fd41cfd7c92d8aa8a2fa521b94b2683f059123281dcf921ddea9216b6254",
+              "basis": "the license file of the published package trough 2.2.0 (npm)"
+            }
+          ]
+        },
+        {
+          "name": "unified",
+          "version": "11.0.5",
+          "license": "MIT",
+          "texts": [
+            {
+              "file": "unified-11.0.5-license",
+              "sha256": "05811400116ed61f1a7693b78fe8ca6598c155a12f3978e609db4df648a4cb3d",
+              "basis": "the license file of the published package unified 11.0.5 (npm)"
+            }
+          ]
+        },
+        {
+          "name": "vfile",
+          "version": "6.0.3",
+          "license": "MIT",
+          "texts": [
+            {
+              "file": "vfile-6.0.3-license",
+              "sha256": "05811400116ed61f1a7693b78fe8ca6598c155a12f3978e609db4df648a4cb3d",
+              "basis": "the license file of the published package vfile 6.0.3 (npm)"
+            }
+          ]
+        }
+      ],
+      "dist/chunks/types.mjs": [
+        {
+          "name": "natural-compare-lite",
+          "version": "1.4.1",
+          "license": "MIT",
+          "texts": [
+            {
+              "file": "natural-compare-lite-1.4.1-LICENSE",
+              "sha256": "353fe762ba595bf1ffe786acf0f5984bb164205901d74f258af195fc8228c67d",
+              "basis": "the LICENSE file of the published package natural-compare-lite 1.4.1 (npm)"
+            }
+          ]
+        },
+        {
+          "name": "rehype-stringify",
+          "version": "10.0.1",
+          "license": "MIT",
+          "texts": [
+            {
+              "file": "rehype-stringify-10.0.1-license",
+              "sha256": "e18cf5173e928f808f0cd208097fee8fbec9d28fc0255213938e4c559e29ff58",
+              "basis": "the license file of the published package rehype-stringify 10.0.1 (npm)"
+            }
+          ]
+        }
+      ]
+    },
+    "@likec4/layouts@1.61.1": {
+      "dist/graphviz/text-metrics/fonts.generated.mjs": [
+        {
+          "name": "IBM Plex Sans (metrics-only subset, 5 faces)",
+          "version": "3.201",
+          "license": "OFL-1.1",
+          "texts": [
+            {
+              "file": "ibm-plex-sans-3.201-LICENSE.txt",
+              "sha256": "7e6b2818edbd8f6a01ae80641cc8f16a51080d08fb4e532be3a0b6f74adb07da",
+              "basis": "the LICENSE.txt file of https://github.com/googlefonts/plex at its commit 3e312890b3b9e47378b30dedfe4196a42151243c (the source google/fonts METADATA.pb names for IBM Plex Sans 3.201)"
+            }
+          ]
+        }
+      ],
+      "dist/node_modules/.pnpm/graphology@0.26.0_graphology-types@0.24.8/node_modules/graphology/": [
+        {
+          "name": "graphology",
+          "version": "0.26.0",
+          "license": "MIT",
+          "texts": [
+            {
+              "file": "graphology-0.26.0-LICENSE.txt",
+              "sha256": "9d396b4882c329077f32861c0d6822dcee48f2d0ff6196d8459af70844196275",
+              "basis": "the LICENSE.txt file of the published package graphology 0.26.0 (npm)"
+            }
+          ]
+        }
+      ]
+    },
+    "@likec4/log@1.61.1": {
+      "dist/chunks/libs/merge-error-cause.mjs": [
+        {
+          "name": "merge-error-cause",
+          "version": "5.0.2",
+          "license": "MIT",
+          "texts": [
+            {
+              "file": "merge-error-cause-5.0.2-LICENSE",
+              "sha256": "0c11c736ae0b94ac4db0a9ad038a7850dc26a8b66266f5d37a983ce4d3bc20c6",
+              "basis": "the LICENSE file of the published package merge-error-cause 5.0.2 (npm)"
+            }
+          ]
+        }
+      ],
+      "dist/chunks/utils.mjs": [
+        {
+          "name": "safe-stringify",
+          "version": "1.3.0",
+          "license": "MIT",
+          "texts": [
+            {
+              "file": "safe-stringify-1.3.0-license",
+              "sha256": "5c932d88256b4ab958f64a856fa48e8bd1f55bc1d96b8149c65689e0c61789d3",
+              "basis": "the license file of the published package safe-stringify 1.3.0 (npm)"
+            }
+          ]
+        }
+      ]
+    },
+    "brotli@1.3.3": {
+      "dec/decode.js": [
+        {
+          "name": "Brotli decoder (Google)",
+          "license": "Apache-2.0",
+          "texts": [
+            {
+              "file": "brotli-1.3.3-dec-google-header.txt",
+              "sha256": "bc670957aaf188b069c48d4afe455bf0c276ec0f37994bdf435e3ad89e22a8a8",
+              "basis": "the header of dec/decode.js in the published package brotli 1.3.3 (npm), byte-identical in seven dec/*.js files"
+            },
+            {
+              "file": "apache-2.0-LICENSE-2.0.txt",
+              "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+              "basis": "https://www.apache.org/licenses/LICENSE-2.0.txt (Apache Software Foundation)"
+            }
+          ]
+        }
+      ]
+    },
+    "jiti@2.7.0": {
+      "dist/jiti.cjs": [
+        {
+          "name": "acorn",
+          "version": "8.16.0",
+          "license": "MIT",
+          "texts": [
+            {
+              "file": "acorn-8.16.0-LICENSE",
+              "sha256": "76a876cf886ff9be2a8b5e2e86514fed06223c8c9f0c1e9ee9606e93841e00b7",
+              "basis": "the LICENSE file of the published package acorn 8.16.0 (npm)"
+            }
+          ]
+        },
+        {
+          "name": "escape-string-regexp",
+          "version": "5.0.0",
+          "license": "MIT",
+          "texts": [
+            {
+              "file": "escape-string-regexp-5.0.0-license",
+              "sha256": "5c932d88256b4ab958f64a856fa48e8bd1f55bc1d96b8149c65689e0c61789d3",
+              "basis": "the license file of the published package escape-string-regexp 5.0.0 (npm)"
+            }
+          ]
+        },
+        {
+          "name": "get-tsconfig",
+          "version": "4.14.0",
+          "license": "MIT",
+          "texts": [
+            {
+              "file": "get-tsconfig-4.14.0-LICENSE",
+              "sha256": "10c904a49af44409b073532e45a53fd4df19bdf26eaf9afc7917258c2b354382",
+              "basis": "the LICENSE file of the published package get-tsconfig 4.14.0 (npm)"
+            }
+          ]
+        },
+        {
+          "name": "import-meta-resolve",
+          "version": "4.2.0",
+          "license": "MIT",
+          "texts": [
+            {
+              "file": "import-meta-resolve-4.2.0-license",
+              "sha256": "8770a1a4b69ee722636643e81340ce4a8f0b8415b1c568487edc9062338bfcc7",
+              "basis": "the license file of the published package import-meta-resolve 4.2.0 (npm)"
+            }
+          ]
+        },
+        {
+          "name": "mlly",
+          "version": "1.8.2",
+          "license": "MIT",
+          "texts": [
+            {
+              "file": "mlly-1.8.2-LICENSE",
+              "sha256": "46231df5a7733c3f52f11b71f3df61813007745b62b09031acfb45fb42d75082",
+              "basis": "the LICENSE file of the published package mlly 1.8.2 (npm)"
+            }
+          ]
+        },
+        {
+          "name": "resolve-pkg-maps",
+          "version": "1.0.0",
+          "license": "MIT",
+          "texts": [
+            {
+              "file": "resolve-pkg-maps-1.0.0-LICENSE",
+              "sha256": "10c904a49af44409b073532e45a53fd4df19bdf26eaf9afc7917258c2b354382",
+              "basis": "the LICENSE file of the published package resolve-pkg-maps 1.0.0 (npm)"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

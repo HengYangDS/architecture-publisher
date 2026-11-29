@@ -9,7 +9,12 @@ remain pre-release contracts and may contain incompatible changes.
 
 ### Changed
 
+- LikeC4's language services move to 1.61.1, so the LikeC4 importer reads what LikeC4 1.61 accepts: a `diff` block, `descriptionFile`, `[[…]]` links, deployment groups, `md:` icons and colours such as `#000000`; LikeC4's shop example imports to the same model as before. The bundled parser grows from 5.3 MB to 8.2 MB, and the package by 1.5 %. The CI's `jdx/mise-action` moves to v5.4.0.
 - Lucide 1.83.0 replaces 1.74.0 as the bundled icons: 52 icons are added and 49 redrawn, among them `smartphone`, `cloud-upload`, `file-input` and `sunrise`, so a model that names a redrawn icon draws its new shape; none is removed. The bundled example's mobile app is drawn with the new `smartphone`; no published work names a redrawn icon. The development tools move to their latest releases that are at least a day old: CUE 0.18.0, ESLint 10.16.0, knip 6.49.0, markdownlint-cli2 0.24.2 and `@types/node` 26.6.11. LikeC4's language services stay at 1.60.0, whose bundle the supply guard admits, and the runtime dependencies do not change.
+
+### Fixed
+
+- The LikeC4 parser's third-party notices name the licensed works its bundled packages carry inside their own files, among them Graphviz 16.1.0 (EPL-2.0) and the libraries compiled with it into the bundled Graphviz WebAssembly, the packages LikeC4 inlines into its own, and metrics of IBM Plex Sans (OFL-1.1); 62 of these works were already in the LikeC4 1.60.0 parser that 0.23.0 ships, without their notices. A package that publishes no licence text is given its upstream text with where it was read, or a statement that none is published.
 
 ## [0.23.0] - 2026-11-29
 
