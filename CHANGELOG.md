@@ -7,6 +7,8 @@ remain pre-release contracts and may contain incompatible changes.
 
 ## [Unreleased]
 
+## [0.23.0] - 2026-11-29
+
 ### Changed
 
 - A view's summary stands above its figure, at the full width, where its author and the composition rules leave the
@@ -1681,6 +1683,7 @@ feedback_links=false` turns off; no text of a page is lost, and the edition, its
 [Keep a Changelog]: https://keepachangelog.com/en/1.1.0/
 [Semantic Versioning]: https://semver.org/spec/v2.0.0.html
 [in-toto Statement v1]: https://github.com/in-toto/attestation/blob/main/spec/v1/statement.md
+[0.23.0]: https://github.com/HengYangDS/architecture-publisher/releases/tag/v0.23.0
 [0.22.0]: https://github.com/HengYangDS/architecture-publisher/releases/tag/v0.22.0
 [0.21.0]: https://github.com/HengYangDS/architecture-publisher/releases/tag/v0.21.0
 [0.20.0]: https://github.com/HengYangDS/architecture-publisher/releases/tag/v0.20.0
