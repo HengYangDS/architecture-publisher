@@ -220,7 +220,12 @@ A plate's page is its figure and its view's reading. The figure takes the
 narrowest of 100, 80 and 65 percent of the body's width at which it wires with
 no more crossings and route defects than at the full width. A view with a
 summary gives up at least a fifth: its figure takes 80 percent, at the type step
-that width allows, or 65 percent when that keeps the same step. When 80 percent
+that width allows, or 65 percent when that keeps the same step. Where its author
+and the composition rules leave the view in tiers and that figure misses the
+blank gate, the summary stands above, as below, when the figure under it passes
+that gate, misses no gate the figure beside passes, wires no worse (no more
+crossings, then no more route defects) and sets a larger type step or, at the
+same step, strictly better wiring. When 80 percent
 would wire worse, the figure keeps the full width and gives up the top of the
 body instead: the engine breaks the summary at 17 points of Source Serif 4 into
 lines of at most 32 ems, and the figure takes the body's height less 24 points

@@ -10,10 +10,9 @@ import { heavyLine, stripKey } from "../strip.mjs";
 import { bandable, platesOf } from "../plate.mjs";
 import { HOUSE_STYLE, POSTER, figureStyles, linesOf } from "../tokens.mjs";
 import { matrixOf, radialOf, spineOf } from "./boxed.mjs";
+import { byMatrixRule, compositionOf, shapesOf } from "./composition.mjs";
 import { balanceOfPlate, gateFailures } from "./gates.mjs";
 import { matrixKey, matrixSample } from "./matrix.mjs";
-import { ringOf } from "./radial.mjs";
-import { pathOf } from "./spine-path.mjs";
 import { barePlan, takenPlan, takesBeside, termsOf } from "./terms.mjs";
 
 /**
@@ -21,9 +20,10 @@ import { barePlan, takenPlan, takesBeside, termsOf } from "./terms.mjs";
  * typefaces and icons, and the style its parts are drawn in; `plain` where its
  * figures are drawn without the tiers figure's fill, for its guard; `upright`
  * where they stand no side card, and `ranked` where the blank gate is weighed
- * before the type step, for the terms a plate takes either on (terms.mjs).
+ * before the type step, for the terms a plate takes either on (terms.mjs); `beside` where a summary keeps its place
+ * beside a figure that leaves blank there, for a plate drawn in another composition than tiers (`composePlates`).
  * @typedef {{ model: any, typefaces: any, icons: any, style: import("../strip.mjs").Style,
- *   plain?: boolean, upright?: boolean, ranked?: boolean }} Scene
+ *   plain?: boolean, upright?: boolean, ranked?: boolean, beside?: boolean }} Scene
  */
 
 /**
@@ -146,93 +146,6 @@ const STANDFIRST = Object.freeze({
 
 /** The shares of the body's width a figure may take, widest first. */
 const SHARES = Object.freeze([1, 0.8, 0.65]);
-
-/**
- * The matrix's rule: a view that names no composition, declares no tiers and has at least `parts` parts is drawn as
- * a matrix when its figure in tiers at the full width has at least `routes` route defects, the layout's measure of
- * wiring a reader misreads (`src/layout/measure.mjs`), and a matrix fits the box its plate in tiers keeps. `parts`
- * is the owner's approved plan's of 2026-11-11. `routes` was calibrated on 2026-11-27 on readers' picks: six blind
- * readers, agents and not people, three to a pair, chose between the two drawings of each of the 51 views, in eleven
- * editions of the six published works, that have that many parts and declare no tiers. The rule agrees with the
- * majority on 43 of the 50 pairs that have one, and on 41 when each edition in turn is judged by the number the
- * others pick. Crossings and bends a relation agree on fewer, and are not part of it. The balance gates never choose
- * a matrix.
- */
-const MATRIX_RULE = Object.freeze({ parts: 8, routes: 2 });
-
-/**
- * The radial rule: a view whose author names no composition and declares no tiers is drawn round its centre (`ringOf`),
- * the part related to the most others, when at least `ring` parts stand round it, it relates to at least `centre` of
- * them, no other part relates to more than `second` of them, and at least `drives` times as many of its relations go
- * out from it as come into it. Read from the view's parts and relations alone, the choice is the view's and the same
- * in every language. The owner's delegate set `centre`, `second` and `drives` on 2026-11-27, after three seats and then
- * a fourth reader, agents and not people, judged the radial figures of the views in tiers of five works
- * (docs/research/radial.md): at 60% the test took centres every reader rejected; a second part related to more than
- * half of the others is a second hub, whose chords cross the figure; and a centre that the others write to more than
- * it drives them is a product, not a centre. `ring` keeps a fan of two in tiers: two parts round a centre would stand
- * on either side of it, one line across the plate with its corners blank.
- */
-const RADIAL_RULE = Object.freeze({ ring: 3, centre: 0.75, second: 0.5, drives: 2 });
-
-/**
- * Whether the radial rule draws a view round its centre, from the view's ring (`ringOf`).
- * @param {ReturnType<typeof ringOf>} shape
- */
-function drawnRound(shape) {
-  if (!shape) return false;
-  return (
-    shape.ring.length >= RADIAL_RULE.ring &&
-    shape.share >= RADIAL_RULE.centre &&
-    shape.second <= RADIAL_RULE.second &&
-    shape.out >= RADIAL_RULE.drives * shape.into
-  );
-}
-
-/**
- * The composition the matrix's rule gives a view that declares no tiers: a matrix, or the grid of tiers.
- * @param {import("../../plan/views.mjs").View} view
- * @param {number} routes the route defects of its figure in tiers at the full width
- * @returns {"tiers" | "matrix"}
- */
-const byMatrixRule = (view, routes) =>
-  view.components.length >= MATRIX_RULE.parts && routes >= MATRIX_RULE.routes ? "matrix" : "tiers";
-
-/**
- * The shapes of a view that the radial and the spine's rules read, from its parts and relations and its model's kinds
- * alone, so the same in every language: its ring (`ringOf`) and its main path (`pathOf`), which the spine's rule
- * admits or refuses (spine-path.mjs). Each is read when first asked for and kept, so a view the rules settle before
- * the spine's walks no path.
- * @param {any} model
- * @param {import("../../plan/views.mjs").View} view
- */
-export function shapesOf(model, view) {
-  /** @type {{ ring?: ReturnType<typeof ringOf>, path?: ReturnType<typeof pathOf> }} */
-  const read = {};
-  return {
-    ring: () => (read.ring === undefined ? (read.ring = ringOf(view)) : read.ring),
-    path: () => (read.path === undefined ? (read.path = pathOf(model, view)) : read.path),
-  };
-}
-
-/**
- * The composition a view is drawn in where one of that kind can be drawn: the one its author names; for a view that
- * declares no tiers, by the radial rule a radial figure, else by the spine's rule a spine, else by the matrix's rule a
- * matrix; and the grid of tiers otherwise. The radial and the spine's rules come before the matrix's because they
- * read the view alone, where the matrix's reads the figure in tiers, which differs between languages. The radial rule
- * comes before the spine's because a ring is the more special shape: a part that drives three quarters of the others
- * is the view's centre even where a path runs past it.
- * @param {import("../../plan/views.mjs").View} view
- * @param {number} routes the route defects of its figure in tiers at the full width
- * @param {ReturnType<typeof shapesOf>} shapes
- * @returns {"tiers" | "matrix" | "radial" | "spine"}
- */
-export function compositionOf(view, routes, { ring, path }) {
-  if (view.composition) return view.composition;
-  if (view.tiers) return "tiers";
-  if (drawnRound(ring())) return "radial";
-  if (path()?.admitted) return "spine";
-  return byMatrixRule(view, routes);
-}
 
 /**
  * What a build says of the compositions authors name: each view whose plate could not be drawn in the composition
@@ -379,6 +292,13 @@ export function admitsView(model, view, typefaces, icons, style = HOUSE_STYLE) {
 const weighings = new WeakMap();
 
 /**
+ * Whether a figure misses the blank gate, its largest empty rectangle over its limit.
+ * @param {any} balance the figure's balance
+ */
+const missesBlank = (balance) =>
+  gateFailures(balance).some(({ measure }) => measure === "emptyShare");
+
+/**
  * The best composition of a view within one width and height of the body: the fewest crossings, then the fewest
  * route defects, then the largest step, then the widest wrapping, then layered rows before flatter ones, then the
  * least of the body left blank; or null when none lays it out. A ranked plan weighs, beside the best of each centring
@@ -409,12 +329,10 @@ function bestWithin(scene, view, width, height = BODY.height, cards = {}) {
         height,
       })),
     );
-  const blank = (/** @type {any} */ balance) =>
-    gateFailures(balance).some(({ measure }) => measure === "emptyShare") ? 1 : 0;
   const rankOf = (/** @type {any} */ { one, balance }) => [
     one.layout.measures.crossings,
     one.layout.measures.routes,
-    ...(scene.ranked ? [blank(balance)] : []),
+    ...(scene.ranked ? [missesBlank(balance) ? 1 : 0] : []),
     -one.step,
     -one.limit,
     one.flat ? 1 : 0,
@@ -476,8 +394,27 @@ function standfirstOf(scene, view) {
 }
 
 /**
+ * Whether a view's summary stands above its figure rather than beside it: where the figure beside the summary misses
+ * the blank gate and the figure below it does not, misses no other gate the figure beside passes, wires no worse, and
+ * gains what a reader sees, a type step larger than beside's or, at the same step, strictly better wiring. A plate
+ * that passes the blank gate beside its summary keeps it there, and so does one whose figure would only move its
+ * blank.
+ * @param {{ rank: number[], one: { step: number }, balance: any }} beside the figure beside the summary
+ * @param {{ rank: number[], one: { step: number }, balance: any } | null} above the figure below it, or null where no
+ *   composition lays it out there
+ */
+export function aboveRatherThanBeside(beside, above) {
+  if (!above || !missesBlank(beside.balance) || missesBlank(above.balance)) return false;
+  const missed = gateFailures(beside.balance).map(({ measure }) => measure);
+  if (gateFailures(above.balance).some(({ measure }) => !missed.includes(measure))) return false;
+  if (!wiresNoWorse(above, beside) || above.one.step < beside.one.step) return false;
+  return above.one.step > beside.one.step || !wiresNoWorse(beside, above);
+}
+
+/**
  * The width a view's figure takes and whether its reading is set beside it. A view with a summary gives up a
- * fifth of the body, or more at no cost to its type, or else keeps the width and sets its summary above the
+ * fifth of the body, or more at no cost to its type, unless its figure there misses the blank gate and the summary
+ * above it does better (`aboveRatherThanBeside`); or else keeps the width and sets its summary above the
  * figure when that costs it no wiring, or else keeps the full body and sets its summary in the plate's head where
  * the edition's style says the head holds it (`Style.head`, the edition's measure of its page's head). Where it
  * does not, the plate takes whichever of the summary above a shorter figure and beside a narrower one ranks first
@@ -512,9 +449,14 @@ function widthOf(scene, view, full) {
         : { chosen: full, share: 1, reading: "omitted" };
     }
     const narrow = within(SHARES[2]);
-    return narrow && wiresNoWorse(narrow, full) && narrow.one.step === wide.one.step
-      ? { chosen: narrow, share: SHARES[2], reading: "set" }
-      : { chosen: wide, share: SHARES[1], reading: "set" };
+    const beside =
+      narrow && wiresNoWorse(narrow, full) && narrow.one.step === wide.one.step
+        ? { chosen: narrow, share: SHARES[2], reading: "set" }
+        : { chosen: wide, share: SHARES[1], reading: "set" };
+    // The summary above is laid out only for a figure that misses the blank gate beside it.
+    const above =
+      !scene.beside && missesBlank(beside.chosen.balance) ? standfirstOf(scene, view) : null;
+    return above && aboveRatherThanBeside(beside.chosen, above.chosen) ? above : beside;
   }
   const listed = view.components.some((component) => component.files?.length);
   const reach = reachOf(full.one, scene.typefaces) / BODY.width;
@@ -672,7 +614,8 @@ function tiersOf(scene, view) {
  * fill (src/layout/fill.mjs), takes its side cards and a ranked layout on their terms (`takenPlan`), and records
  * them: the cards it drew as bands, the bands a guard drew plain, its side cards, those a guard or their terms drew
  * upright, the ranked layout, and the justified figure where it took that. The composition is chosen on the bare plan
- * in tiers, with neither, and a plate of another composition takes its box (`barePlan`).
+ * in tiers, with neither, and a plate of another composition takes its box (`barePlan`), planned with its summary
+ * beside where its figure in tiers would leave blank there (`aboveRatherThanBeside`).
  * @param {any} model
  * @param {import("../../plan/views.mjs").View[]} views
  * @param {any} typefaces
@@ -683,15 +626,21 @@ export function composePlates(model, views, typefaces, icons, style = HOUSE_STYL
   const boundaryName = model.repository?.name ?? model.title;
   const scene = { model, typefaces, icons, style };
   return views.map((view, index) => {
-    const tiers = tiersOf(scene, view);
     // The matrix's rule reads the bare plan's figure in tiers, its band where it keeps one: side cards and a ranked
     // layout are the tiers figure's, so a plate drawn in another composition takes the box, and is weighed against the
-    // type step, of its bare plan.
-    const bare = barePlan(tiers);
-    const box = bare.plan;
-    const { routes } = box.full.one.layout.measures;
+    // type step, of its bare plan. A summary set above a figure that leaves blank beside it weighs the figure in tiers
+    // (`aboveRatherThanBeside`), so a view its author or a rule draws otherwise is planned with its summary beside.
     const shapes = shapesOf(model, view);
-    const kind = compositionOf(view, routes, shapes);
+    const chosenIn = (/** @type {Scene} */ planned) => {
+      const tiers = tiersOf(planned, view);
+      const bare = barePlan(tiers);
+      const { routes } = bare.plan.full.one.layout.measures;
+      return { tiers, bare, routes, kind: compositionOf(view, routes, shapes) };
+    };
+    const first = chosenIn(scene);
+    const { tiers, bare, routes, kind } =
+      first.kind === "tiers" ? first : chosenIn({ ...scene, beside: true });
+    const box = bare.plan;
     // A radial figure or a spine its author names is drawn wherever one can be, at any type step; one a rule takes,
     // where it sets its type no smaller than the figure in tiers would.
     const free =

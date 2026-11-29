@@ -9,6 +9,12 @@ remain pre-release contracts and may contain incompatible changes.
 
 ### Changed
 
+- A view's summary stands above its figure, at the full width, where its author and the composition rules leave the
+  view in tiers, the figure beside the summary misses the blank gate, and below it passes the gate, misses no gate the
+  figure beside passes, wires no worse, and is set at a larger type step or, at the same step, with fewer crossings or
+  route defects. On the twelve published editions as pinned on 2026-11-29 four plates move and the plates passing the
+  blank gate go from 35 to 39 of 82; none misses a gate it passed. Three of the four list each part's files in the
+  edition's index only.
 - A matrix is measured as a reader sees it: its rules count for the balance gates as lines, as a tiers figure's wires
   do, so a ruled empty cell, which says that two parts do not relate, divides the largest blank rectangle and the
   holes and is no longer blank; a band crossed only by rules is still a blank band, and the diagonal and the

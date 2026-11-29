@@ -127,7 +127,7 @@ twins have none: their cards are of other widths, and a chord that would pass th
 
 ## What follows for the product, and where it applies
 
-The rule is stated once, beside the matrix rule (`src/poster/compose/plates.mjs`), and reads only the view; the figure
+The rule is stated once, beside the matrix rule (`src/poster/compose/composition.mjs`), and reads only the view; the figure
 (`radial.mjs`) places its cards on an ellipse in the order whose chords cross least, and draws through the grid's
 figure drawing what `free.mjs` sizes and measures. The layout's measure (`src/layout/measure.mjs`) reads a line at any
 slant along its own line by the same spacings, so a radial figure and a tiers figure count crossings and route defects

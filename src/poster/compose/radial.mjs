@@ -19,7 +19,7 @@ import {
 
 /**
  * The radial figure: a view drawn round its centre, the part related to the most others, where the radial rule
- * (`plates.mjs`) takes the view or its author names the composition. The centre stands in the middle of the body; the
+ * (`composition.mjs`) takes the view or its author names the composition. The centre stands in the middle of the body; the
  * other parts stand round it on an ellipse as wide and as tall as the body allows, each the centre relates to joined
  * to it by a straight line at any slant, a spoke. A relation between two parts on the ellipse is a chord: straight
  * where it passes no card, or bent once outward, away from the centre, where it would pass one. The parts are ordered

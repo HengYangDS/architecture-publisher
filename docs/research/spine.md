@@ -175,7 +175,7 @@ leaves no part related to no station, then meets the most of its clauses, then h
 relations between neighbours, decides. The walk takes the parts in the order of their ids, so that a work's languages
 read one path, and reads at most 200,000 partial paths, which no view of the six works or the tests' fixtures comes near
 (the most is 89); a denser view is read only so far. The path is read only for a view the rules before the spine's leave
-open, or one whose author names `spine`. In `compositionOf` (`plates.mjs`) it comes after an author's name and declared
+open, or one whose author names `spine`. In `compositionOf` (`composition.mjs`) it comes after an author's name and declared
 tiers and after the radial rule, since both read the view alone and a ring is the more special shape, and before the
 matrix's rule, which reads the figure in tiers of one language. The figure is drawn by three modules beside
 `radial.mjs`: the fold places the cards in rows and bands and says what each relation is drawn as (`spine-fold.mjs`),

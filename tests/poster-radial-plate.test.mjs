@@ -2,12 +2,8 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { validateModel } from "../src/model/load.mjs";
 import { planViews } from "../src/plan/views.mjs";
-import {
-  composePlates,
-  compositionOf,
-  compositionWarnings,
-  shapesOf,
-} from "../src/poster/compose/plates.mjs";
+import { compositionOf, shapesOf } from "../src/poster/compose/composition.mjs";
+import { composePlates, compositionWarnings } from "../src/poster/compose/plates.mjs";
 import { ringOf, rings } from "../src/poster/compose/radial.mjs";
 import { HOUSE_STYLE } from "../src/poster/tokens.mjs";
 import { insideLength } from "../src/layout/measure.mjs";

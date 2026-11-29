@@ -4,12 +4,8 @@ import test from "node:test";
 import { validateModel } from "../src/model/load.mjs";
 import { planViews } from "../src/plan/views.mjs";
 import { matrices } from "../src/poster/compose/matrix.mjs";
-import {
-  composePlates,
-  compositionOf,
-  compositionWarnings,
-  shapesOf,
-} from "../src/poster/compose/plates.mjs";
+import { compositionOf, shapesOf } from "../src/poster/compose/composition.mjs";
+import { composePlates, compositionWarnings } from "../src/poster/compose/plates.mjs";
 import { HOUSE_STYLE, colorsOf } from "../src/poster/tokens.mjs";
 import { DENSE, denseModel } from "./fixtures/matrix.mjs";
 import { ETHOS_PROOF_PLANE_MODEL, minimalModel } from "./fixtures/models.mjs";

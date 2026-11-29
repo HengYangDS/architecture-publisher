@@ -16,7 +16,7 @@ import { branchesOn } from "./spine-path.mjs";
 import { wireSpine } from "./spine-wires.mjs";
 
 /**
- * The spine: a view whose relations run along one main path (`pathOf`), where the spine's rule (`plates.mjs`) takes the
+ * The spine: a view whose relations run along one main path (`pathOf`), where the spine's rule (`composition.mjs`) takes the
  * view or its author names the composition, drawn as that path folded into two or three rows so that the figure fills
  * its frame. The path's parts are stations, each row read left to right and back (the serpentine), the line turning at
  * the frame's side with an arrowhead under the turn; each relation from a station to the next is drawn as the view's

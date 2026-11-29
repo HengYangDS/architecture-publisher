@@ -2,12 +2,8 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { validateModel } from "../src/model/load.mjs";
 import { planViews } from "../src/plan/views.mjs";
-import {
-  composePlates,
-  compositionOf,
-  compositionWarnings,
-  shapesOf,
-} from "../src/poster/compose/plates.mjs";
+import { compositionOf, shapesOf } from "../src/poster/compose/composition.mjs";
+import { composePlates, compositionWarnings } from "../src/poster/compose/plates.mjs";
 import { pathOf } from "../src/poster/compose/spine-path.mjs";
 import {
   HOUSE_STYLE,

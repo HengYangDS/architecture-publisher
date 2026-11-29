@@ -1,0 +1,214 @@
+{
+  "format": "architecture-publisher.model",
+  "version": 3,
+  "id": "aigw-client",
+  "title": "AIGW Client Projection",
+  "question": "How does AIGW turn one reviewed configuration into guarded client files in every admitted client?",
+  "summary": "Providers, models and client selections live in one configuration, aigw.toml, changed under one lock, and the provider Tokens in one selected store. Each client's files take only AIGW's own settings through one adapter seam, as a guarded, compensated transaction. No request passes through AIGW.",
+  "scope": "The AIGW program as released at v0.13.0: its production Go packages, the command entry point, the team file manifests/team.toml and go.mod.",
+  "limits": [
+    "A component lists only the production files under the paths it claims, and a relation only the files of the packages that import the other component.",
+    "Tests, their inputs and the repository's tools, CI and documentation are outside the scope."
+  ],
+  "locale": "en",
+  "kinds": {
+    "interface": {
+      "category": "frontend",
+      "icon": "square-terminal"
+    },
+    "coordinator": {
+      "category": "backend",
+      "icon": "workflow"
+    },
+    "observer": {
+      "category": "cloud",
+      "icon": "radar"
+    },
+    "registry": {
+      "category": "messagebus",
+      "icon": "list-ordered"
+    },
+    "contract": {
+      "category": "security",
+      "icon": "file-cog"
+    },
+    "boundary": {
+      "category": "security",
+      "icon": "shield-check"
+    },
+    "authority": {
+      "category": "database",
+      "icon": "database"
+    },
+    "client": {
+      "label": "client adapter",
+      "category": "external",
+      "icon": "app-window"
+    }
+  },
+  "components": [
+    {
+      "id": "commands",
+      "label": "Commands",
+      "kind": "interface",
+      "details": {
+        "commands": "setup, use, sync, check, status, provider, model, client, config, self and more",
+        "shape": "one package per command, sharing behaviour only through invocation"
+      }
+    },
+    {
+      "id": "terminal",
+      "label": "Terminal",
+      "kind": "interface",
+      "details": {
+        "renders": "human-readable and JSON output, prompts and errors; imports no use case"
+      }
+    },
+    {
+      "id": "use-cases",
+      "label": "Use cases",
+      "kind": "coordinator",
+      "details": {
+        "returns": "values that several commands share, for Terminal to render"
+      }
+    },
+    {
+      "id": "activation",
+      "label": "Activation",
+      "kind": "coordinator",
+      "details": {
+        "classifies": "the enabled-client scope of an operation"
+      }
+    },
+    {
+      "id": "synchronization",
+      "label": "Synchronization",
+      "kind": "coordinator",
+      "details": {
+        "converges": "client selections and their client files",
+        "follows": "the model that Codex or Hermes chose in its own file, as that client's selection",
+        "commits": "one configuration change, with guarded compensation"
+      }
+    },
+    {
+      "id": "readiness",
+      "label": "Readiness",
+      "kind": "coordinator",
+      "details": {
+        "states": "configured, deferred, degraded, invalid, unavailable",
+        "depth": "the depth that aigw check reached says how much it proved"
+      }
+    },
+    {
+      "id": "diagnostics",
+      "label": "Diagnostics",
+      "kind": "observer",
+      "details": {
+        "observes": "bounded, redacted endpoint and authentication health",
+        "balance": "a provider's optional balance, through bundled probes"
+      }
+    },
+    {
+      "id": "domain",
+      "label": "Domain",
+      "kind": "authority",
+      "details": {
+        "owns": "providers, models, families, recommendations, client selections and the team file",
+        "refuses": "two models of one provider with one label, derived or explicit, ignoring case",
+        "imports": "the standard library only"
+      }
+    }
+  ],
+  "relations": [
+    {
+      "id": "commands-use-cases",
+      "from": "commands",
+      "to": "use-cases",
+      "label": "runs"
+    },
+    {
+      "id": "commands-synchronization",
+      "from": "commands",
+      "to": "synchronization",
+      "label": "previews"
+    },
+    {
+      "id": "commands-activation",
+      "from": "commands",
+      "to": "activation",
+      "label": "scopes"
+    },
+    {
+      "id": "commands-terminal",
+      "from": "commands",
+      "to": "terminal",
+      "label": "renders"
+    },
+    {
+      "id": "use-cases-synchronization",
+      "from": "use-cases",
+      "to": "synchronization",
+      "label": "commits"
+    },
+    {
+      "id": "use-cases-readiness",
+      "from": "use-cases",
+      "to": "readiness",
+      "label": "reports"
+    },
+    {
+      "id": "use-cases-diagnostics",
+      "from": "use-cases",
+      "to": "diagnostics",
+      "label": "probes"
+    },
+    {
+      "id": "activation-readiness",
+      "from": "activation",
+      "to": "readiness",
+      "label": "classifies"
+    },
+    {
+      "id": "readiness-diagnostics",
+      "from": "readiness",
+      "to": "diagnostics",
+      "label": "reads health"
+    },
+    {
+      "id": "synchronization-domain",
+      "from": "synchronization",
+      "to": "domain",
+      "label": "validates"
+    },
+    {
+      "id": "diagnostics-domain",
+      "from": "diagnostics",
+      "to": "domain",
+      "label": "builds probes"
+    },
+    {
+      "id": "terminal-domain",
+      "from": "terminal",
+      "to": "domain",
+      "label": "renders"
+    }
+  ],
+  "views": [
+    {
+      "id": "readiness",
+      "title": "What a command can report",
+      "question": "Where does a command get the state and next action it reports?",
+      "summary": "Activation classifies the enabled-client scope and selects the next action. Readiness reads health from Diagnostics to give a state such as configured or degraded; the depth that aigw check reached says how much was proven. Terminal renders the values from Use cases as human-readable or JSON output.",
+      "members": [
+        "commands",
+        "use-cases",
+        "activation",
+        "readiness",
+        "diagnostics",
+        "synchronization",
+        "terminal",
+        "domain"
+      ]
+    }
+  ]
+}
