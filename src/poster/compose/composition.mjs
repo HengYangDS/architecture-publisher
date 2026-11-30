@@ -49,13 +49,22 @@ function drawnRound(shape) {
 }
 
 /**
- * The composition the matrix's rule gives a view that declares no tiers: a matrix, or the grid of tiers.
+ * Whether the matrix's rule reads a view's figure in tiers: the view names no composition, declares no tiers and has
+ * at least `parts` parts. The radial and the spine's rules come first (`compositionOf`); a view one of them draws is
+ * not read.
+ * @param {import("../../plan/views.mjs").View} view
+ */
+export const readByMatrixRule = (view) =>
+  !view.composition && !view.tiers && view.components.length >= MATRIX_RULE.parts;
+
+/**
+ * The composition the matrix's rule gives a view: a matrix, or the grid of tiers.
  * @param {import("../../plan/views.mjs").View} view
  * @param {number} routes the route defects of its figure in tiers at the full width
  * @returns {"tiers" | "matrix"}
  */
 export const byMatrixRule = (view, routes) =>
-  view.components.length >= MATRIX_RULE.parts && routes >= MATRIX_RULE.routes ? "matrix" : "tiers";
+  readByMatrixRule(view) && routes >= MATRIX_RULE.routes ? "matrix" : "tiers";
 
 /**
  * The shapes of a view that the radial and the spine's rules read, from its parts and relations and its model's kinds

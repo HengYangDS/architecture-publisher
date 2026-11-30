@@ -151,16 +151,16 @@ an undeclared kind is labelled with its id.
 
 <!-- categories: written from src/model/schema.json and src/categories.json by tools/docs/references.mjs; do not edit -->
 
-| Category     | Default icon   | Drawn as                                                                                                                                                                                                                          |
-| ------------ | -------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `person`     | `user`         | Outside the system boundary; Archify's `external` type.                                                                                                                                                                           |
-| `external`   | `box`          | Outside the system boundary; Archify's `external` type; on plates, a lone card at the top or foot of a figure may be drawn as a [band](compositions.md#tiers-and-their-fill), and one at its left or right may stand on its side. |
-| `frontend`   | `app-window`   | Archify's `frontend` type.                                                                                                                                                                                                        |
-| `backend`    | `server`       | Archify's `backend` type; the default.                                                                                                                                                                                            |
-| `database`   | `database`     | Archify's `database` type; on plates, a lone card at the top or foot of a figure may be drawn as a [band](compositions.md#tiers-and-their-fill).                                                                                  |
-| `cloud`      | `cloud`        | Archify's `cloud` type; on plates, a lone card at the top or foot of a figure may be drawn as a [band](compositions.md#tiers-and-their-fill).                                                                                     |
-| `messagebus` | `waypoints`    | Archify's `messagebus` type; on plates, a lone card at the top or foot of a figure may be drawn as a [band](compositions.md#tiers-and-their-fill).                                                                                |
-| `security`   | `shield-check` | Archify's `security` type; on plates, in the palette's accent.                                                                                                                                                                    |
+| Category     | Default icon   | Drawn as                                                       |
+| ------------ | -------------- | -------------------------------------------------------------- |
+| `person`     | `user`         | Outside the system boundary; Archify's `external` type.        |
+| `external`   | `box`          | Outside the system boundary; Archify's `external` type.        |
+| `frontend`   | `app-window`   | Archify's `frontend` type.                                     |
+| `backend`    | `server`       | Archify's `backend` type; the default.                         |
+| `database`   | `database`     | Archify's `database` type.                                     |
+| `cloud`      | `cloud`        | Archify's `cloud` type.                                        |
+| `messagebus` | `waypoints`    | Archify's `messagebus` type.                                   |
+| `security`   | `shield-check` | Archify's `security` type; on plates, in the palette's accent. |
 
 <!-- end of categories -->
 
@@ -544,12 +544,12 @@ may still give up the radial figure or the spine a rule took in one language,
 where it cannot be drawn or would set smaller type, and its record says why. A
 view of at least eight parts that declares no tiers, and that neither rule
 takes or whose plate gives up the figure a rule took, is drawn as a matrix when
-its figure in tiers would tangle, with at least two route defects at the full
-width as the plate would draw it, its [bands](compositions.md#tiers-and-their-fill)
-where it keeps them, and a matrix fits; every other view is drawn in tiers. A
-matrix, a radial figure or a spine that a view names and that cannot be drawn
-in its plate is drawn in tiers, and the build reports
-`plate_composition_unfitted`.
+its figure in tiers would tangle: the figure its plate's composition order
+takes at the full width from the rows the engine draws has at least two route
+defects, and a matrix fits; every other view is drawn in tiers, with no more
+route defects than the rule read. A matrix, a radial figure or a spine that a
+view names and that cannot be drawn in its plate is drawn in tiers, and the
+build reports `plate_composition_unfitted`.
 
 The page names a view's diagram by its title, or by its question when it has
 no title of its own; its plate is headed by its title, or the model's, and

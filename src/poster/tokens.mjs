@@ -20,8 +20,8 @@ export const POSTER = Object.freeze({
    */
   gapBound: 2,
   /**
-   * A justified figure deepens its channels only slightly: a stretched channel
-   * is blank space between rows. Cards never stretch; a figure shorter than its
+   * A figure's channels deepen only slightly toward its band's height: a deepened
+   * channel is blank space between rows. Cards never stretch; a figure shorter than its
    * band is centred in it, and the page fills by what it carries.
    */
   channelBound: 1.35,

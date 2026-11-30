@@ -12,7 +12,7 @@ import { INDIGO, part, platesIn, stripStyle } from "./fixtures/strips.mjs";
 
 /**
  * A work whose command line fans out to two stages, one of which reaches three parts, drawn as one view with a
- * summary: its rows stand uncentred in their left columns, so its ink lies left of its outline's centre.
+ * summary, its tiers as the relations layer them.
  */
 function leftHeavyModel() {
   const parts = [
@@ -55,7 +55,12 @@ function leftHeavyModel() {
           question: "Which parts bring a model in, and which validates every model?",
           summary:
             "The author writes the model by hand, or the command line brings one in: the importer parses a workspace, and the migration converts an earlier model. The loader validates every model.",
-          members: parts.map(([id]) => id),
+          tiers: [
+            ["author"],
+            ["cli"],
+            ["importer", "migration"],
+            ["model", "words", "supplies"],
+          ].map((members, index) => ({ id: `t${index}`, label: `Tier ${index + 1}`, members })),
         },
       ],
     }),
@@ -64,11 +69,14 @@ function leftHeavyModel() {
 
 test("a figure moved to balance its ink keeps its boundary within its plate", async () => {
   const model = leftHeavyModel();
-  // Every part inside the boundary owns one file, so each card carries a strip and is as wide as it.
+  // Every part inside the boundary owns one file, so each card carries a strip and is as wide as it; the command line,
+  // the importer and the loader own far larger files than the rest, so their strips weigh the figure's ink to one side.
   const owned = new Map(
     ["cli", "importer", "migration", "model", "words", "supplies"].map((id, index) => [
       id,
-      part([[`src/${id}.mjs`, 2000 * (index + 1), index % 3]]),
+      part([
+        [`src/${id}.mjs`, ["cli", "importer", "model"].includes(id) ? 40000 : 1000, index % 3],
+      ]),
     ]),
   );
   const {

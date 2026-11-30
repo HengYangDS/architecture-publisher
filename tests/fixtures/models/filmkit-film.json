@@ -1,0 +1,235 @@
+{
+  "format": "architecture-publisher.model",
+  "version": 3,
+  "id": "filmkit",
+  "title": "Film Kit",
+  "question": "How does Film Kit rebuild a film's editions from its tracked sources, and what holds each step to its inputs?",
+  "summary": "A pinned local voice model narrates each edition thought by thought; one soundtrack is assembled at one program level, the captions are timed, the picture is gated and rendered, and four films are packaged: a UHD master and a 1080p film, each with and without captions. Each step records the SHA-256 of what it read, and a later step refuses a record bound to other bytes.",
+  "scope": "The Film Kit engine as released at v0.38.0: the src/filmkit package, with its Python modules, Node tools and watch list, and the pyproject.toml and VERSION that package it.",
+  "limits": [
+    "A component lists only the files under the paths it claims, and a relation only the modules that make its call or run its process.",
+    "A relation shows only a call or process call in the source, not runtime order. Four kinds of call are not drawn, and the web page names them: most reads of Spoken units and of Film and editions; the calls Verification and Review make across the build; Take judgment's calls into Alignment and selection; and the runs of the narration command by Auditions and script edits.",
+    "Tests, the sample film, the OpenSpec specifications and changes, the documentation and the repository's tooling and CI are outside the scope."
+  ],
+  "locale": "en",
+  "kinds": {
+    "command": {
+      "label": "command",
+      "category": "frontend",
+      "icon": "square-terminal"
+    },
+    "contract": {
+      "label": "contract",
+      "category": "backend",
+      "icon": "file-cog"
+    },
+    "check": {
+      "label": "check",
+      "category": "security",
+      "icon": "shield-check"
+    },
+    "narration": {
+      "label": "narration step",
+      "category": "backend",
+      "icon": "mic"
+    },
+    "step": {
+      "label": "production step",
+      "category": "backend",
+      "icon": "workflow"
+    },
+    "adapter": {
+      "label": "adapter",
+      "category": "messagebus",
+      "icon": "plug"
+    },
+    "film": {
+      "label": "the film",
+      "category": "external",
+      "icon": "folder-git-2"
+    },
+    "tool": {
+      "label": "outside tool",
+      "category": "external",
+      "icon": "wrench"
+    },
+    "reviewer": {
+      "label": "reviewer",
+      "category": "person",
+      "icon": "user-check"
+    }
+  },
+  "components": [
+    {
+      "id": "console-command",
+      "label": "Console command",
+      "kind": "command",
+      "details": {
+        "runs": "one verb of a film's build in the film's folder: supply, check, edit, narrate, plan, build, preview, verify, review, deliver or release",
+        "calls": "the owner of what each verb does; plan and build through the build graph",
+        "refuses": "in one line on standard error with status 1; a command that cannot finish exits 2",
+        "retires": "each retired module command, run with python -m, in one line that names its verb"
+      }
+    },
+    {
+      "id": "narration-command",
+      "label": "Narration command",
+      "kind": "command",
+      "details": {
+        "runs": "synthesis, alignment and transcription, each as its own step",
+        "refuses": "before any step while the plan calls the edition's narration not ready, as while the source check is refused, stale for a reason other than a changed source, or stale by a source the narration reads anew or only the check judges"
+      }
+    },
+    {
+      "id": "film-and-editions",
+      "label": "Film and editions",
+      "kind": "contract",
+      "details": {
+        "finds": "the film that FILMKIT_ROOT names, or the nearest content/film.toml",
+        "declares": "file prefix, editions, fonts, player colours, review policy and source manifest, checked before any work",
+        "fixes": "60 fps, 48 kHz, -16.5 LUFS, and a UHD master and a 1080p film, each with and without captions",
+        "languages": "one declaration for each language the engine builds; a film's editions are the languages it names"
+      }
+    },
+    {
+      "id": "word-checks",
+      "label": "Word checks",
+      "kind": "check",
+      "details": {
+        "concepts": "each segment says its declared concepts in approved words, and no counterexample appears",
+        "readings": "each watched Chinese character has a declared reading, and each name a spoken form",
+        "terms": "each declared Latin-script term is spelled alike for the narrator and said like the occurrence a person heard correct",
+        "register": "the words a viewer meets outside the picture, against the formal register, with the Vale the engine pins",
+        "asks": "every question of the film's sources at once with filmkit check, the film-wide node that every heavy or GPU node waits for"
+      }
+    },
+    {
+      "id": "thought-takes",
+      "label": "Thought takes",
+      "kind": "narration",
+      "details": {
+        "narrates": "each thought natively with the pinned voice model, from the cast's seed or retake",
+        "divides": "the segments a narration has to generate among processes of the voice model, one for every 16 GB of the host's memory, at most three",
+        "derives": "each thought's spoken text through its edition's pronunciation contract",
+        "reuses": "a take whose request fingerprint and recording still match",
+        "judges": "whether a take ends naturally"
+      }
+    },
+    {
+      "id": "picture-audits",
+      "label": "Picture audits",
+      "kind": "check",
+      "details": {
+        "runs": "the film's composition headlessly on a canvas stand-in",
+        "measures": "layout, legibility, balance, typography, the space around a label at rest, the label and text traces, motion, and the detail of single lines, strokes and names",
+        "compares": "each uncaptioned frame's paints with the captioned frame's, less its caption paints",
+        "proves": "that the rows a derived uncaptioned picture paints hold caption paints and nothing else",
+        "weighs": "the mass of each scene's lit paints on the uncaptioned stage, drawn as the renderer draws it"
+      }
+    },
+    {
+      "id": "picture-rendering",
+      "label": "Picture rendering",
+      "kind": "step",
+      "details": {
+        "stages": "the picture's data, the composition's script and style, the fonts and one document that inlines them, bound in stage.json with the faces and the language",
+        "reads": "every @font-face rule of the film's stylesheet once, for the audits' text table and the renderer, and refuses by name a rule it cannot hold the canvas to",
+        "renders": "the captioned picture, and the uncaptioned one where it is not derived, with the native renderer only after a passing gate record",
+        "derives": "the uncaptioned picture from the captioned one, for a film that declares software capture and a captioned picture the pinned canvas build drew, by one x264 encode that paints the caption band's rows in the ground",
+        "validates": "each rendered picture's receipt, which must name the engine's canvas package, version and text renderer, its frames, size and cadence, and a keyframe every 2 s; a derived picture against its derivation's receipt",
+        "qualifies": "the renderer by a second render of the captioned stage in another count of spans: the two must state one digest of their drawn frames and compare with no row left out",
+        "scans": "a draft, and each edition's packaged 1080p captioned film, for speech over a still picture; the film's scan decides",
+        "previews": "a stretch of an edition from the narrated build as it stands, judged by the picture gate's own audits and, unless it only audits, drawn at 1080p with its sound",
+        "compares": "each edition's two pictures before packaging: a rendered pair at every frame, which may differ only by its captions and must keep its edge slivers within the bound; a derived pair by the derivation's receipt, decoding no picture"
+      }
+    },
+    {
+      "id": "film-repository",
+      "label": "Film repository",
+      "kind": "film",
+      "details": {
+        "holds": "the declaration, scripts, casts, pronunciation contract, pages, review policy and picture composition"
+      }
+    }
+  ],
+  "relations": [
+    {
+      "id": "narration-command-thought-takes",
+      "from": "narration-command",
+      "to": "thought-takes",
+      "label": "runs synthesis"
+    },
+    {
+      "id": "narration-command-film-and-editions",
+      "from": "narration-command",
+      "to": "film-and-editions",
+      "label": "takes an edition"
+    },
+    {
+      "id": "console-command-film-and-editions",
+      "from": "console-command",
+      "to": "film-and-editions",
+      "label": "takes an edition"
+    },
+    {
+      "id": "film-and-editions-film-repository",
+      "from": "film-and-editions",
+      "to": "film-repository",
+      "label": "reads the declaration"
+    },
+    {
+      "id": "word-checks-film-and-editions",
+      "from": "word-checks",
+      "to": "film-and-editions",
+      "label": "reads scripts, source manifest"
+    },
+    {
+      "id": "word-checks-thought-takes",
+      "from": "word-checks",
+      "to": "thought-takes",
+      "label": "derives spoken thoughts"
+    },
+    {
+      "id": "picture-audits-film-repository",
+      "from": "picture-audits",
+      "to": "film-repository",
+      "label": "runs the composition"
+    },
+    {
+      "id": "picture-rendering-film-repository",
+      "from": "picture-rendering",
+      "to": "film-repository",
+      "label": "inlines the composition"
+    },
+    {
+      "id": "console-command-word-checks",
+      "from": "console-command",
+      "to": "word-checks",
+      "label": "runs filmkit check"
+    },
+    {
+      "id": "console-command-picture-rendering",
+      "from": "console-command",
+      "to": "picture-rendering",
+      "label": "previews"
+    }
+  ],
+  "views": [
+    {
+      "id": "film",
+      "title": "What the engine reads from a film",
+      "question": "Which component reads the film's declaration, and what must hold before narration?",
+      "summary": "The part Film and editions reads the film repository's declaration and checks it before any work. filmkit check runs Word checks on concepts, register, readings and terms at once; while that check is refused, stale for a reason other than a changed source, or stale by a source that narration reads anew or only the check judges, narration is refused before any speech model loads.",
+      "members": [
+        "film-repository",
+        "film-and-editions",
+        "console-command",
+        "narration-command",
+        "word-checks",
+        "thought-takes",
+        "picture-rendering",
+        "picture-audits"
+      ]
+    }
+  ]
+}

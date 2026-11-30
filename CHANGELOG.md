@@ -7,6 +7,21 @@ remain pre-release contracts and may contain incompatible changes.
 
 ## [Unreleased]
 
+### Changed
+
+- **Breaking:** a plate's composition in the manifest no longer records `bands`, `unbanded`, `sides`, `unsided` or
+  `justified`, and the table of categories no longer has `spans`: no card is stretched to fill a plate, so the band
+  across the figure, the card set on its side and the justified figure are withdrawn. It records `moved`, the cards
+  set in a neighbouring row, `bounded` where rows were layered under a narrower limit, and for a plate in tiers whose
+  view the matrix's rule weighed, the route defects the rule read (`tiers.routes`). In the box a plate's reading
+  leaves, a view without declared tiers is also drawn, and its cards' details set, from its rows with a lone card set
+  in a neighbouring row and from rows layered under the limits 4, 3 and 2, with the outline that covers most of the
+  box ranked after the type step, never at a smaller step and never with more crossings or more route defects than the
+  box's own figure; the outline never weighs declared tiers. On the twelve published editions, 34 of 82 plates draw
+  differently and two more no longer need their ranked layout: 10 are set at a larger type step, 5 wire better and
+  none worse; DDWG's Chinese `checks` and Film Kit's English `film`, whose band set a larger step, are set at step 0,
+  the publisher's own English `files` is drawn as a matrix, and cards set their details on 3 plates against 5.
+
 ## [0.24.0] - 2026-11-30
 
 ### Changed

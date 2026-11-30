@@ -148,8 +148,8 @@ and its progress.
 
 Each view becomes rows of cards on one column lattice. On a plate each card is
 as wide as its text and strip within its lattice slot, the cards of one column
-share the widest of those widths, and every card of a row has one height, until
-the plate's fill, below, moves them; the page's diagram cards share one width.
+share the widest of those widths, and every card of a row has one height; the
+page's diagram cards share one width.
 Declared tiers are the rows, in order; a tier wider than a row wraps into
 consecutive rows. Otherwise rows follow the relations: every relation points
 down or stays within one row, and the publisher chooses the rows that skip the
@@ -194,9 +194,12 @@ no text below 14 px. Cards are as large as what they hold and never stretch; a s
 type step, up to 32 px labels and 24 px details. A plate tries every type step and row wrapping, with its rows centred
 over all its cards, over the cards inside the boundary, and uncentred, and with its numbered tier labels in one column
 before the figure or each before the edge its tier starts at. It takes the fewest crossings, then the fewest route
-defects, then the largest step, then the widest wrapping, then the least of the body left blank, or, on
-[its terms](compositions.md#tiers-and-their-fill), a ranked layout; the manifest records its composition. A tier
-wrapped into several rows has its label level with its first row, beside a bracket that spans them all.
+defects, then the largest step, then the widest wrapping, then the least of the body left blank, or, on its terms, a
+ranked layout. In the box that leaves, a view whose rows follow the relations draws
+[its figure from more sets of rows](compositions.md#tiers-and-their-figure): of those with no more crossings and no
+more route defects, the largest step, never smaller than the box's own, then the outline that covers most of the box.
+The manifest records its composition. A tier wrapped into several rows has its label level with its first row, beside
+a bracket that spans them all.
 
 <!-- balance-gates: written from src/poster/compose/gates.mjs and src/poster/balance.mjs by tools/docs/references.mjs; do not edit -->
 
@@ -213,7 +216,7 @@ and every gate run on boxes. It is composed for cards without details, and its c
 it no room, no type step and no wiring, which its composition records. A plate is drawn as the SVG of its shapes and a
 list of text runs, which the edition sets as text.
 
-How a plate's composition is chosen and drawn, in tiers with its fill or as a matrix, a radial figure or a spine, is in
+How a plate's composition is chosen and drawn, in tiers or as a matrix, a radial figure or a spine, is in
 the [compositions reference](compositions.md).
 
 A plate's page is its figure and its view's reading. The figure takes the

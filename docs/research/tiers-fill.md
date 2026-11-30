@@ -14,6 +14,11 @@ their pictures, and the decisions, taken by the owner's delegate, that the later
 itself: each fill enters the product through one of the `compositions` item's Changes, whose design repeats the
 decision as Rests on / Considered / Chosen because / Applies to.
 
+Amended on 2026-11-30: the owner decided that a card is sized by its content only and never stretched to fill, so the
+band, the side card and the justified figure that this page records as shipped were withdrawn, and the plain card
+stands even where the band had set a larger type step. The ranked layout stays. Why, and what a plate draws instead,
+is in [the figure as a whole](figure-as-a-whole.md); what follows here is the record as it stood.
+
 ## Question
 
 A plate whose tiers figure leaves a large blank misses the gate on the largest blank rectangle. Can the publisher fill
@@ -272,7 +277,7 @@ either lever.
 - Plates drawn in tiers only; the page's diagrams and the matrix are not filled. Which categories may span stands once,
   as `spans` in the table of categories (`src/categories.json`), from which the model reference's table is written;
   the share of the neighbouring row stands once, beside the rule (`src/layout/fill.mjs`). The rule's short statement
-  is in the [compositions reference](../reference/compositions.md#tiers-and-their-fill); its detail is here.
+  stood in the compositions reference until the band was withdrawn on 2026-11-30; its detail is here.
 - The band is drawn as a card, in the card's tokens; only its width differs. It spans from the left edge of the
   leftmost other card to the right edge of the rightmost, as those stand after any justified row is spread; its
   name, caption and details keep the width of a card of its column, at the band's left. A lone card that the rest of
@@ -331,8 +336,8 @@ either lever.
 - Both apply to plates drawn in tiers. The side card's two numbers, two cards and half the nearest column, stand once,
   beside its rule (`src/layout/fill.mjs`), the half taken from the band's share; a card may stand on its side where
   its category both may span and lies outside (`spans` and `outside` in `src/categories.json`), which only `external`
-  does; the terms a plate takes either on stand once (`src/poster/compose/terms.mjs`). The short statement is in the
-  [compositions reference](../reference/compositions.md#tiers-and-their-fill).
+  does; the terms a plate takes either on stand once (`src/poster/compose/terms.mjs`). The short statement stood in
+  the compositions reference until the side card was withdrawn on 2026-11-30.
 - A side card is drawn as a card in the card's tokens, at its own width and at the left or right end of the lattice,
   from the top of the figure's first row that is not a band to the foot of its last; its regions are its own, not its
   row's. It stands once the wires are routed: each wire of its relations is cut where it reaches the card, its head

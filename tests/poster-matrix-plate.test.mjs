@@ -106,25 +106,37 @@ test("the rule draws the view whose tiers have two route defects as a matrix, an
     ["one", 1, undefined],
     ["two", 2, "matrix"],
   ])) {
-    // Named tiers, at the full width and with compact cards, the plate is the figure the rule measures.
+    // Named tiers, at the full width, the plate draws no more route defects than the figure the rule reads; here as
+    // many.
     const [tiers] = await platesOf(wiredModel(WIRINGS[wiring], "tiers"));
     assert.deepEqual([tiers.share, tiers.measures.routes], [1, routes], wiring);
     const [ruled] = await platesOf(wiredModel(WIRINGS[wiring]));
     assert.equal(ruled.composition.kind, kind, wiring);
-    // A matrix records the route defects of the figure in tiers that chose it; a plate in tiers records none.
-    assert.deepEqual(ruled.composition.tiers, kind ? { routes } : undefined, wiring);
+    // A plate of a view the rule weighs records the route defects it read, as a matrix or in tiers; a view that names
+    // its composition is not weighed, and its plate records none.
+    assert.deepEqual(ruled.composition.tiers, { routes }, wiring);
     assert.equal(tiers.composition.tiers, undefined);
   }
 });
 
 test("a view the rule takes whose matrix does not fit is drawn in tiers, and the build is not warned", async () => {
-  // Its figure in tiers has two route defects, and no matrix's row head holds its first part's name.
-  const [tiers] = await platesOf(wiredModel(WIRINGS.long, "tiers", {}, LONG));
-  assert.deepEqual([tiers.share, tiers.measures.routes], [1, 2]);
+  // Its figure in tiers at the full width, the rows its engine draws, which the rule reads, has two route defects
+  // (eight crossings and two, measured when this test was written), and no matrix's row head holds its first part's
+  // name. The plate records the rule's reading, and draws no more crossings and no more route defects than it: the
+  // rows the engine layers under a narrower limit cross five wires, but leave four route defects.
   const plates = await platesOf(wiredModel(WIRINGS.long, null, {}, LONG));
   assert.equal(plates[0].composition.kind, undefined);
+  assert.deepEqual(plates[0].composition.tiers, { routes: 2 });
+  assert.ok(plates[0].measures.crossings <= 8 && plates[0].measures.routes <= 2);
   assert.equal(plates[0].unfitted, undefined);
   assert.deepEqual(compositionWarnings(plates), []);
+  // Named, the matrix that does not fit leaves the plate in tiers, and the build is warned.
+  const named = await platesOf(wiredModel(WIRINGS.long, "matrix", {}, LONG));
+  assert.equal(named[0].unfitted, "matrix");
+  assert.deepEqual(
+    compositionWarnings(named).map(({ code }) => code),
+    ["plate_composition_unfitted"],
+  );
 });
 
 test("a matrix is set at the largest type step at which it fits its plate's box", async () => {

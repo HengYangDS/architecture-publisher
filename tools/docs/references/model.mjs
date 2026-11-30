@@ -120,14 +120,6 @@ export async function modelBlocks(root) {
           ...(look.outside ? ["outside the system boundary"] : []),
           `Archify's ${code(look.archify)} type`,
           ...(look.accent ? ["on plates, in the palette's accent"] : []),
-          // The tiers figure's band and side card (src/layout/fill.mjs); their rules are the compositions reference's
-          // to state.
-          ...(look.spans
-            ? [
-                "on plates, a lone card at the top or foot of a figure may be drawn as a [band](compositions.md#tiers-and-their-fill)" +
-                  (look.outside ? ", and one at its left or right may stand on its side" : ""),
-              ]
-            : []),
           ...(name === category.default ? ["the default"] : []),
         ].join("; ");
         return [code(name), code(look.icon), `${drawn[0].toUpperCase()}${drawn.slice(1)}.`];

@@ -7,15 +7,6 @@ import {
   straightArrows,
   straighten,
 } from "./channels.mjs";
-import {
-  bandsOf,
-  fillRows,
-  keepOutsideOut,
-  keptFill,
-  sidesOf,
-  standSides,
-  unbusFill,
-} from "./fill.mjs";
 import { measureLayout } from "./measure.mjs";
 import { placeRows, splitCrossedBuses } from "./placement.mjs";
 import { LABELLED_ROW_LIMIT, ROW_LIMIT, viewRows } from "./rows.mjs";
@@ -35,9 +26,6 @@ import { LABELLED_ROW_LIMIT, ROW_LIMIT, viewRows } from "./rows.mjs";
  *   external: (component: any) => boolean,
  *   centring?: "all" | "inside" | null,
  *   lanes?: boolean,
- *   spans?: (component: any) => boolean,
- *   justify?: boolean,
- *   sides?: boolean,
  *   clearTurns?: boolean,
  *   arrow?: number,
  *   spacing: { column: number, columnSpread?: number, inset: number, stub: number, track: number, bandGap: number,
@@ -62,6 +50,19 @@ const BORROWED_RANK = 1e4;
 const lattices = new WeakMap();
 
 /**
+ * Whether a card of the view lies outside the described system, by its id: asked of the medium once a card, since
+ * placement asks it in its inner loops.
+ * @param {import("../plan/views.mjs").View} view
+ * @param {Metrics} metrics
+ */
+function outsideOf(view, metrics) {
+  const outside = new Set(
+    view.components.filter((component) => metrics.external(component)).map(({ id }) => id),
+  );
+  return (/** @type {string} */ id) => outside.has(id);
+}
+
+/**
  * Placement of one set of rows on the grid: the expensive half of a layout, and
  * the half that does not depend on card height or channel depth, so a
  * composition that tries several card heights pays for it once.
@@ -71,8 +72,7 @@ const lattices = new WeakMap();
  */
 export function placementOf(view, rows, metrics) {
   const { spacing } = metrics;
-  const components = new Map(view.components.map((component) => [component.id, component]));
-  const external = (id) => metrics.external(components.get(id));
+  const external = outsideOf(view, metrics);
   const labelled = rows.some(({ label }) => label);
   const contentWidth = metrics.contentWidth(labelled);
   if (!lattices.has(view)) lattices.set(view, new Map());
@@ -99,19 +99,15 @@ export function placementOf(view, rows, metrics) {
  * @param {import("../plan/views.mjs").View} view
  * @param {Metrics} metrics `lanes` lets a medium that draws its own wires give
  *   up lattice width for a lane beyond the cards on each side, where a long
- *   relation runs when every corridor between them crosses a wire; `spans`, where
- *   the medium draws the tiers figure's band, says whether a part's kind may span
- *   the figure; `sides`, with `spans`, stands a side card where the rule takes one;
- *   `justify` spreads each row across the width (src/layout/fill.mjs)
+ *   relation runs when every corridor between them crosses a wire
  * @param {{ boundaryName?: string | null, rows?: import("./rows.mjs").Row[],
  *   placement?: ReturnType<typeof placementOf> }} [options]
  */
 export function layoutView(view, metrics, options = {}) {
-  const components = new Map(view.components.map((component) => [component.id, component]));
-  const external = (id) => metrics.external(components.get(id));
+  const external = outsideOf(view, metrics);
   const rows = options.rows ?? viewRows(view, ROW_LIMIT, external);
   const placement = options.placement ?? placementOf(view, rows, metrics);
-  const drawn = guarded(view, metrics, rows, placement, options.boundaryName);
+  const drawn = drawLayout(view, metrics, rows, placement, options.boundaryName);
   if (!metrics.lanes || !drawn.measures.crossings || !placement.relations.long.length) return drawn;
   const { spacing } = metrics;
   // A lane keeps twice two wires' separation from the outermost card or
@@ -119,7 +115,13 @@ export function layoutView(view, metrics, options = {}) {
   const lane = spacing.clear + 2 * spacing.separation + spacing.boundaryPad;
   const laned = { ...metrics, spacing: { ...spacing, inset: Math.max(spacing.inset, lane) } };
   try {
-    const around = guarded(view, laned, rows, placementOf(view, rows, laned), options.boundaryName);
+    const around = drawLayout(
+      view,
+      laned,
+      rows,
+      placementOf(view, rows, laned),
+      options.boundaryName,
+    );
     return around.measures.crossings < drawn.measures.crossings ? around : drawn;
   } catch (error) {
     if (error instanceof Refusal) return drawn;
@@ -128,48 +130,17 @@ export function layoutView(view, metrics, options = {}) {
 }
 
 /**
- * One layout of the view's rows on one placement, with the bands and side cards the tiers figure's fill keeps
- * (src/layout/fill.mjs).
+ * One layout of the view's rows on one placement: every card as large as its text, on the lattice.
  * @param {import("../plan/views.mjs").View} view
  * @param {Metrics} metrics
  * @param {import("./rows.mjs").Row[]} rows
  * @param {ReturnType<typeof placementOf>} placement
  * @param {string | null | undefined} boundaryName
  */
-function guarded(view, metrics, rows, placement, boundaryName) {
-  const { spans } = metrics;
-  const components = new Map(view.components.map((component) => [component.id, component]));
-  const spanning = (/** @type {string} */ id) => Boolean(spans?.(components.get(id)));
-  const bands = spans ? bandsOf(placement.order, view.relations, spanning) : [];
-  const kinds = {
-    outside: (/** @type {string} */ id) => metrics.external(components.get(id)),
-    spans: spanning,
-  };
-  const sides =
-    spans && metrics.sides
-      ? sidesOf(placement.order, placement.position, view.relations, kinds, bands)
-      : [];
-  return keptFill(
-    (fill) => drawLayout(view, metrics, rows, placement, boundaryName, fill),
-    { bands, sides },
-    Boolean(metrics.justify),
-  );
-}
-
-/**
- * One layout of the view's rows on one placement, with the cards the band's rule takes drawn as bands and the cards
- * the side card's rule takes standing the figure's height.
- * @param {import("../plan/views.mjs").View} view
- * @param {Metrics} metrics
- * @param {import("./rows.mjs").Row[]} rows
- * @param {ReturnType<typeof placementOf>} placement
- * @param {string | null | undefined} boundaryName
- * @param {{ bands: string[], sides: string[] }} fill
- */
-function drawLayout(view, metrics, rows, placement, boundaryName, { bands, sides }) {
+function drawLayout(view, metrics, rows, placement, boundaryName) {
   const { spacing } = metrics;
   const components = new Map(view.components.map((component) => [component.id, component]));
-  const external = (id) => metrics.external(components.get(id));
+  const external = outsideOf(view, metrics);
   const { labelled, contentWidth } = placement;
   const { width: cardWidth, pitch, interval } = placement;
   const order = placement.order;
@@ -216,31 +187,6 @@ function drawLayout(view, metrics, rows, placement, boundaryName, { bands, sides
       ];
     }),
   );
-  // The fill moves the cards off the lattice before anything is wired to them.
-  const justified = Boolean(metrics.justify);
-  const banded =
-    bands.length || justified
-      ? fillRows({
-          order,
-          box,
-          external,
-          bands,
-          justify: justified,
-          contentWidth,
-          inset: spacing.inset,
-        })
-      : [];
-  // Each side card stands from the top of the first row that is not a band to the foot of the last; a figure whose
-  // other rows are bands has no height for one, and is not drawn with it, so that its guard records it upright.
-  const spanned = order.flatMap((members, index) =>
-    members.length === 1 && banded.includes(members[0]) ? [] : [index],
-  );
-  if (sides.length && spanned.length < 2)
-    refuse(
-      "layout_untidy",
-      "A side card has no rows to stand beside: the figure's other rows are bands.",
-      [{ code: "layout_untidy", path: "", message: sides.join(", ") }],
-    );
   const internal = rows.map((_, index) => order[index].some((id) => !external(id)));
   const first = internal.indexOf(true);
   const last = internal.lastIndexOf(true);
@@ -261,9 +207,6 @@ function drawLayout(view, metrics, rows, placement, boundaryName, { bands, sides
         ) + spacing.boundaryPad,
       ])
     : null;
-  // A fill keeps every outside card outside the boundary, or the figure is not drawn.
-  if (frame && (banded.length || justified))
-    keepOutsideOut(order, [first, last], box, external, frame);
   // A straight arrow stays in its row, so it neither crosses a bus nor takes a channel.
   const straights = straightArrows({
     order,
@@ -273,14 +216,11 @@ function drawLayout(view, metrics, rows, placement, boundaryName, { bands, sides
     spacing,
     label: metrics.label,
   });
-  const classes = unbusFill(
-    splitCrossedBuses(
-      placement.relations,
-      (id) => /** @type {any} */ (box.get(id)).cx,
-      rows.length,
-      new Set(straights.map(({ relation }) => relation)),
-    ),
-    [...banded, ...sides],
+  const classes = splitCrossedBuses(
+    placement.relations,
+    (id) => /** @type {any} */ (box.get(id)).cx,
+    rows.length,
+    new Set(straights.map(({ relation }) => relation)),
   );
   const wiring = buildWires({
     order,
@@ -298,7 +238,6 @@ function drawLayout(view, metrics, rows, placement, boundaryName, { bands, sides
     label: metrics.label,
     straights,
     lanes: metrics.lanes,
-    justified,
   });
   // A one-row view's U wires run in a trailing channel below the row, inside the boundary.
   const trailing = wiring.channels.length === rows.length;
@@ -345,14 +284,9 @@ function drawLayout(view, metrics, rows, placement, boundaryName, { bands, sides
     spacing.rowPad +
     (bounded && last === rows.length - 1 ? spacing.boundaryBottom : 0);
   const cards = new Map(
-    [...box].map(([id, card]) => {
-      const { x, width, content } = /** @type {{ x: number, width: number, content?: number }} */ (
-        card
-      );
+    [...box].map(([id, { x, width }]) => {
       const row = /** @type {number} */ (classes.rowOf.get(id));
-      // A card drawn as a band carries the narrower width its text is set in.
-      const set = content === undefined ? {} : { content };
-      return [id, { x, y: rowTop[row], width, height: rowHeights[row], ...set }];
+      return [id, { x, y: rowTop[row], width, height: rowHeights[row] }];
     }),
   );
 
@@ -428,16 +362,6 @@ function drawLayout(view, metrics, rows, placement, boundaryName, { bands, sides
       row,
     });
   }
-  const [upper, lower] = [spanned[0], /** @type {number} */ (spanned.at(-1))];
-  if (sides.length)
-    standSides(sides, {
-      cards,
-      paths,
-      arrows,
-      top: rowTop[upper],
-      bottom: rowTop[lower] + rowHeights[lower],
-      frame,
-    });
   /** @type {{ x: number, y: number, width: number, height: number, name: string | null } | null} */
   let boundary = null;
   if (frame) {
@@ -468,10 +392,6 @@ function drawLayout(view, metrics, rows, placement, boundaryName, { bands, sides
     arrow: metrics.arrow ?? spacing.arrowStub,
     channels,
     boundary,
-    // The cards drawn as bands and the side cards, for the plate's record and for drawing a side card through the
-    // channels it spans; a figure without any carries none.
-    ...(banded.length ? { bands: banded } : {}),
-    ...(sides.length ? { sides } : {}),
   };
   // Paths are relative to the view; the plan names the view the refusal belongs to.
   const measures = measureLayout(geometry);

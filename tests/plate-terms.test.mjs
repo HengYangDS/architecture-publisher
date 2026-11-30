@@ -3,17 +3,16 @@ import test from "node:test";
 import { validateModel } from "../src/model/load.mjs";
 import { planViews } from "../src/plan/views.mjs";
 import { composePlates } from "../src/poster/compose/plates.mjs";
-import { barePlan, takenPlan, takesBeside, takesRanked } from "../src/poster/compose/terms.mjs";
+import { takenPlan, takesRanked } from "../src/poster/compose/terms.mjs";
 import { minimalModel } from "./fixtures/models.mjs";
 import { HOUSE_TOKENS, icons, part, stripStyle, typefaces } from "./fixtures/strips.mjs";
 
-// The terms on which a plate in tiers takes another drawing of its figure beside its chosen one
-// (src/poster/compose/terms.mjs): the justified figure, its side cards and a ranked layout, each weighed on the plate
-// as it would be published.
+// The terms on which a plate in tiers takes a ranked layout of its figure over the one it ranks by the type step
+// (src/poster/compose/terms.mjs), weighed on the plate as it would be published.
 
 /**
- * A plate as its terms read it: no gate missed, no crossing or route defect, a blank share of 0.1, names at 24 px,
- * no label and no side card, unless said otherwise.
+ * A plate as its terms read it: no gate missed, no crossing or route defect, a blank share of 0.1, names at 24 px and
+ * no label, unless said otherwise.
  * @param {Partial<import("../src/poster/compose/terms.mjs").Published>} [read]
  * @returns {import("../src/poster/compose/terms.mjs").Published}
  */
@@ -24,141 +23,67 @@ const plate = (read = {}) => ({
   blank: 0.1,
   name: 24,
   lines: new Map(),
-  sides: [],
   ...read,
 });
 
 /**
- * A view's plans, by the terms each is asked for (`sided`, `upright`, `sided ranked`, `upright ranked`), each the
- * plate it publishes; a ranked plan not given draws as the plan it ranks. The plan with its side cards took those it
- * publishes, and those given (`took`), in its figures, and its guards drew `unsided` upright. The plans asked for are
- * kept, in order, each once.
+ * A view's plans, by the terms each is asked for (`bare`, `ranked`), each the plate it publishes; a ranked plan not
+ * given draws as the bare plan. The plans asked for are kept, in order, each once.
  * @param {Record<string, import("../src/poster/compose/terms.mjs").Published>} plans
- * @param {{ took?: string[], unsided?: string[] }} [sided]
  */
-function view(plans, { took = [], unsided = [] } = {}) {
+function view(plans) {
   /** @type {string[]} */
   const asked = [];
-  /** @type {Map<string, { name: string, triedSides: boolean, unsided: string[] }>} */
-  const made = new Map();
   const plate = {
-    plan: (/** @type {{ upright?: boolean, ranked?: boolean }} */ { upright, ranked }) => {
-      const name = `${upright ? "upright" : "sided"}${ranked ? " ranked" : ""}`;
-      if (!made.has(name)) {
-        asked.push(name);
-        const drawn = plans[name] ? name : name.replace(" ranked", "");
-        const triedSides = !upright && plans[drawn].sides.length + took.length > 0;
-        made.set(name, { name: drawn, triedSides, unsided: upright ? [] : unsided });
-      }
-      return /** @type {{ name: string, triedSides: boolean, unsided: string[] }} */ (
-        made.get(name)
-      );
+    plan: (/** @type {{ ranked?: boolean }} */ { ranked }) => {
+      const name = ranked ? "ranked" : "bare";
+      if (!asked.includes(name)) asked.push(name);
+      return { name: plans[name] ? name : "bare" };
     },
     read: (/** @type {{ name: string }} */ { name }) => plans[name],
   };
   return {
     asked,
-    bare: () => barePlan(plate).name,
     taken: () => {
-      const { planned, ...rest } = takenPlan(plate);
-      return { planned: planned.name, ...rest };
+      const { planned, ranked } = takenPlan(plate);
+      return { planned: planned.name, ranked };
     },
   };
 }
 
-test("a plate takes a drawing beside its chosen one where it clears a gate and is no worse", () => {
-  const chosen = { misses: ["emptyShare", "holes"], crossings: 1, routes: 0 };
-  assert.equal(takesBeside(chosen, { misses: ["emptyShare"], crossings: 1, routes: 0 }), true);
-  assert.equal(takesBeside(chosen, { misses: [], crossings: 0, routes: 0 }), true);
-  // A crossing or a route defect more, a gate missed that the chosen drawing passes, or no gate cleared, and it is not.
-  assert.equal(takesBeside(chosen, { misses: [], crossings: 2, routes: 0 }), false);
-  assert.equal(takesBeside(chosen, { misses: [], crossings: 1, routes: 1 }), false);
-  assert.equal(takesBeside(chosen, { misses: ["blankBand"], crossings: 0, routes: 0 }), false);
-  assert.equal(takesBeside(chosen, { ...chosen, misses: ["holes", "emptyShare"] }), false);
-});
-
-test("a plate keeps its side cards where they clear a gate the plate with every card upright misses", () => {
-  // The proxy's supervision plate, as measured: its service manager on its side takes the blank from 0.148 to 0.067.
-  const plans = view({
-    sided: plate({ blank: 0.067, sides: ["service-manager"] }),
-    upright: plate({ misses: ["emptyShare"], blank: 0.148 }),
-  });
-  assert.deepEqual(plans.taken(), { planned: "sided", unsided: [], ranked: false });
-  assert.equal(plans.bare(), "upright");
-  // It misses no gate, so it is not ranked.
-  assert.deepEqual(plans.asked, ["sided", "upright"]);
-});
-
-test("a plate stands its cards upright where its side cards clear no gate, and ranks it so", () => {
-  // ETHOS's runtime plate in English, as measured: its native tools on their side take the blank from 0.196 to 0.150,
-  // still over the gate.
-  const plans = view({
-    sided: plate({ misses: ["emptyShare"], blank: 0.15, sides: ["native-tools"] }),
-    upright: plate({ misses: ["emptyShare"], blank: 0.196 }),
-  });
-  assert.deepEqual(plans.taken(), { planned: "upright", unsided: ["native-tools"], ranked: false });
-  assert.deepEqual(plans.asked, ["sided", "upright", "upright ranked"]);
-  // A side card that clears a gate only by missing another is not kept either.
-  const traded = view({
-    sided: plate({ misses: ["holes"], sides: ["store"] }),
-    upright: plate({ misses: ["emptyShare"], blank: 0.2 }),
-  });
-  assert.equal(traded.taken().planned, "upright");
-  // A plate whose figures took no side card is not planned with every card upright: its plan is its bare plan.
-  const none = view({ sided: plate({ misses: ["emptyShare"], blank: 0.2 }) });
-  assert.deepEqual(none.taken(), { planned: "sided", unsided: [], ranked: false });
-  assert.equal(none.bare(), "sided");
-  assert.deepEqual(none.asked, ["sided", "sided ranked"]);
-});
-
-test("a plate that publishes no side card takes its bare plan where any of its figures took one", () => {
-  // Its figure at the full width stands a card on its side, or a guard drew one upright; the plate it would publish
-  // stands none, so it takes the plan with every card upright, and records the cards its guards drew upright.
-  for (const [took, unsided] of /** @type {const} */ ([
-    [["store"], []],
-    [[], ["store"]],
-  ])) {
-    const plans = view(
-      {
-        sided: plate({ misses: ["holes"], blank: 0.12 }),
-        upright: plate({ misses: ["holes", "emptyShare"], blank: 0.16 }),
-      },
-      { took: [...took, ...unsided], unsided: [...unsided] },
-    );
-    assert.deepEqual(plans.taken(), { planned: "upright", unsided, ranked: false });
-    assert.equal(plans.bare(), "upright");
-  }
-});
-
 test("a plate takes its ranked layout where it clears a gate the layout ranked by type step misses", () => {
   // aigw's program plate, as measured: ranked, its blank falls from 0.130 to 0.088 at the same step.
   const plans = view({
-    sided: plate({ misses: ["emptyShare"], blank: 0.13 }),
-    "sided ranked": plate({ blank: 0.088 }),
+    bare: plate({ misses: ["emptyShare"], blank: 0.13 }),
+    ranked: plate({ blank: 0.088 }),
   });
-  assert.deepEqual(plans.taken(), { planned: "sided ranked", unsided: [], ranked: true });
+  assert.deepEqual(plans.taken(), { planned: "ranked", ranked: true });
 });
 
-test("a plate refuses its ranked layout where its blank rises, a label wraps to more lines, its names are smaller or it stands a new side card", () => {
-  const unranked = plate({ misses: ["holes"], blank: 0.1, lines: new Map([["r1", 2]]) });
-  const cleared = { misses: [], blank: 0.1, lines: new Map([["r1", 2]]) };
+test("a plate refuses its ranked layout where it wires worse, trades a gate, its blank rises, a label wraps to more lines or its names are smaller", () => {
+  const unranked = plate({
+    misses: ["emptyShare", "holes"],
+    blank: 0.13,
+    lines: new Map([["r1", 2]]),
+  });
+  const cleared = { misses: ["holes"], blank: 0.1, lines: new Map([["r1", 2]]) };
   assert.equal(takesRanked(unranked, plate(cleared)), true);
+  assert.equal(takesRanked(unranked, plate({ ...cleared, misses: [] })), true);
   for (const [why, ranked] of /** @type {const} */ ([
-    ["its blank rises", { blank: 0.117 }],
+    ["a crossing more", { crossings: 1 }],
+    ["a route defect more", { routes: 1 }],
+    ["a gate missed that the unranked plate passes", { misses: ["blankBand"] }],
+    ["no gate cleared", { misses: ["holes", "emptyShare"] }],
+    ["its blank rises", { blank: 0.131 }],
     ["a label wraps to more lines", { lines: new Map([["r1", 3]]) }],
     ["its names are set smaller", { name: 20 }],
-    ["it stands a side card the unranked plate does not", { sides: ["store"] }],
-    ["it clears no gate", { misses: ["holes"] }],
   ]))
     assert.equal(takesRanked(unranked, plate({ ...cleared, ...ranked })), false, why);
   // aigw's authority plate in Chinese, as measured: it misses no gate, which its ranked layout, its blank risen from
   // 0.108 to 0.117, could only clear, and it is not ranked.
-  const authority = view({
-    sided: plate({ blank: 0.108 }),
-    "sided ranked": plate({ blank: 0.117 }),
-  });
-  assert.deepEqual(authority.taken(), { planned: "sided", unsided: [], ranked: false });
-  assert.deepEqual(authority.asked, ["sided"]);
+  const authority = view({ bare: plate({ blank: 0.108 }), ranked: plate({ blank: 0.117 }) });
+  assert.deepEqual(authority.taken(), { planned: "bare", ranked: false });
+  assert.deepEqual(authority.asked, ["bare"]);
 });
 
 /**

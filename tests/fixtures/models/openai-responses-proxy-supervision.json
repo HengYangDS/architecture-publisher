@@ -1,0 +1,205 @@
+{
+  "format": "architecture-publisher.model",
+  "version": 3,
+  "id": "openai-responses-proxy",
+  "title": "OpenAI Responses Proxy",
+  "question": "How does OpenAI Responses Proxy make a Codex Responses turn portable across third-party providers, and how does it install its own listener and keep it running?",
+  "summary": "A loopback listener rebuilds each Responses request in one closed grammar with store=false, sends it, within one total deadline, to the upstream that its path names, and retries only what the failure class allows. A signed release asset installs through one journaled transaction as an immutable generation; an upgrade hands the listening socket to a successor process, and a watchdog under the native service manager restarts a stopped listener.",
+  "scope": "The OpenAI Responses Proxy product as released at v8.0.1: the openai_responses_proxy package, pyproject.toml and VERSION.",
+  "limits": [
+    "A component lists only the files under the paths it claims, and a relation only the files that import or call the other component.",
+    "A relation shows only an import that carries behaviour, a process call, or a call on an object of the other component that was passed in; imports used only for an exception class, a type, a shared helper or the product's names are not drawn.",
+    "Tests, the repository tools, the OpenSpec specifications and change history, the documents and CI are outside the scope."
+  ],
+  "locale": "en",
+  "kinds": {
+    "client": {
+      "label": "client",
+      "category": "external",
+      "icon": "app-window"
+    },
+    "provider": {
+      "label": "provider",
+      "category": "external",
+      "icon": "cloud"
+    },
+    "host": {
+      "label": "host service",
+      "category": "external",
+      "icon": "monitor-cog"
+    },
+    "endpoint": {
+      "label": "loopback endpoint",
+      "category": "frontend",
+      "icon": "radio-tower"
+    },
+    "interface": {
+      "label": "command line",
+      "category": "frontend",
+      "icon": "square-terminal"
+    },
+    "relay": {
+      "label": "relay step",
+      "category": "backend",
+      "icon": "arrow-right-left"
+    },
+    "transport": {
+      "label": "network transport",
+      "category": "cloud",
+      "icon": "cable"
+    },
+    "grammar": {
+      "label": "request grammar",
+      "category": "security",
+      "icon": "file-check"
+    },
+    "gate": {
+      "label": "admission",
+      "category": "security",
+      "icon": "shield-check"
+    },
+    "observer": {
+      "label": "telemetry",
+      "category": "cloud",
+      "icon": "gauge"
+    },
+    "identity": {
+      "label": "runtime identity",
+      "category": "security",
+      "icon": "fingerprint"
+    },
+    "coordinator": {
+      "label": "lifecycle coordinator",
+      "category": "backend",
+      "icon": "workflow"
+    },
+    "state": {
+      "label": "installed state",
+      "category": "database",
+      "icon": "database"
+    },
+    "supervisor": {
+      "label": "supervision",
+      "category": "backend",
+      "icon": "heart-pulse"
+    },
+    "foundation": {
+      "label": "foundation",
+      "category": "backend",
+      "icon": "package"
+    }
+  },
+  "components": [
+    {
+      "id": "listener",
+      "label": "Loopback listener",
+      "kind": "endpoint",
+      "details": {
+        "binds": "127.0.0.1 on port 8792 unless installed otherwise",
+        "serves": "/healthz, /control/handoff and /<upstream>/responses and models",
+        "starts": "only from a payload whose digests it has verified"
+      }
+    },
+    {
+      "id": "lifecycle-commands",
+      "label": "Lifecycle commands",
+      "kind": "coordinator",
+      "details": {
+        "reads": "status from the selected generation's payload, the service, the listener and any transaction",
+        "changes": "install, reload, rollback, recover and uninstall, one at a time under a lock",
+        "uninstalls": "after it has read the payload generations; an invalid generations/ directory is refused before the service is removed",
+        "resolves": "ssh-keygen and the service-manager tools from fixed system directories, never PATH"
+      }
+    },
+    {
+      "id": "payload-transaction",
+      "label": "Payload transaction",
+      "kind": "state",
+      "details": {
+        "journals": "prepared, materialized, activated, then finalized or rolled back",
+        "recovers": "an interrupted transaction from its journal and the running listener, after a wait of 121 s where a handoff request may still be pending"
+      }
+    },
+    {
+      "id": "native-supervision",
+      "label": "Native supervision",
+      "kind": "supervisor",
+      "details": {
+        "registers": "a launchd agent or a systemd user unit",
+        "stops": "only processes whose executable and private role it proves; at uninstall, on Linux, the watchdogs of every generation in generations/"
+      }
+    },
+    {
+      "id": "watchdog",
+      "label": "Watchdog",
+      "kind": "supervisor",
+      "details": {
+        "checks": "the listener port every 15 s",
+        "starts": "the listener when it finds the port closed, waiting while a transaction is open and not yet activated"
+      }
+    },
+    {
+      "id": "service-manager",
+      "label": "Native service manager",
+      "kind": "host",
+      "details": {
+        "macOS": "launchd, in the GUI login or the Background domain",
+        "Linux": "the systemd user manager"
+      }
+    }
+  ],
+  "relations": [
+    {
+      "id": "lifecycle-commands-payload-transaction",
+      "from": "lifecycle-commands",
+      "to": "payload-transaction",
+      "label": "begins, recovers"
+    },
+    {
+      "id": "lifecycle-commands-native-supervision",
+      "from": "lifecycle-commands",
+      "to": "native-supervision",
+      "label": "registers, removes"
+    },
+    {
+      "id": "native-supervision-service-manager",
+      "from": "native-supervision",
+      "to": "service-manager",
+      "label": "registers the watchdog"
+    },
+    {
+      "id": "service-manager-watchdog",
+      "from": "service-manager",
+      "to": "watchdog",
+      "label": "starts, restarts"
+    },
+    {
+      "id": "watchdog-listener",
+      "from": "watchdog",
+      "to": "listener",
+      "label": "starts the listener role"
+    },
+    {
+      "id": "watchdog-payload-transaction",
+      "from": "watchdog",
+      "to": "payload-transaction",
+      "label": "waits out a transaction"
+    }
+  ],
+  "views": [
+    {
+      "id": "supervision",
+      "title": "Kept running by the operating system",
+      "question": "When does the watchdog start the listener?",
+      "summary": "Called by Lifecycle commands, Native supervision registers the watchdog with the native service manager and removes it on uninstall; the service manager starts and restarts it. When the watchdog finds the port closed, it starts the listener, but it waits while a transaction is open and not yet activated.",
+      "members": [
+        "lifecycle-commands",
+        "native-supervision",
+        "service-manager",
+        "watchdog",
+        "listener",
+        "payload-transaction"
+      ]
+    }
+  ]
+}

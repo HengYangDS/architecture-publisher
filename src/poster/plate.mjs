@@ -1,6 +1,5 @@
-import { bandsOf } from "../layout/fill.mjs";
 import { layoutView, placementOf } from "../layout/grid.mjs";
-import { ROW_LIMIT, viewRows, wrapRows } from "../layout/rows.mjs";
+import { ROW_LIMIT, lonesMoved, viewRows, wrapRows } from "../layout/rows.mjs";
 import { presentation } from "../kinds.mjs";
 import { wordsOf } from "../locale.mjs";
 import { drawFigure } from "./figure.mjs";
@@ -11,21 +10,32 @@ import { POSTER, figureMetrics, figureStyles } from "./tokens.mjs";
 /**
  * One plate: one view's figure in the edition's body. The plate tries every
  * type step and row wrapping, lays each out with cards as large as their text
- * and no larger, justifies the figure into the body and orders the candidates
- * as figures. A body the figure cannot fill is not filled by stretching its
- * cards.
+ * and no larger, deepens the channels between its rows toward the body's height
+ * and orders the candidates as figures. No card is stretched to fill the body:
+ * a card is as large as its content and its type step make it.
  */
 
 /** Row wrappings tried for every view, widest first. */
 const LIMITS = Object.freeze([ROW_LIMIT, 4, 3, 2, 1]);
+/**
+ * The narrower limits the row engine also layers a view's rows under: each wrapping's limit but the row limit itself
+ * and one card a row, which wrapping already reaches.
+ */
+const BOUNDS = Object.freeze(LIMITS.slice(1, -1));
 
 /**
  * Every distinct set of rows a plate tries for a view: its rows wrapped at each
  * limit, and for rows that follow its relations, the flatter rows the row engine
  * draws when a further row costs more, so a chain of single cards can run along
  * a row of a wide plate instead of down a column of its own. Each set keeps the
- * limit and shape that produced it, for the manifest.
- * @returns {Array<{ rows: import("../layout/rows.mjs").Row[], limit: number, flat: boolean }>}
+ * limit and shape that produced it, for the manifest. Rows that follow its
+ * relations are also offered as the engine layers them under each narrower limit
+ * of `BOUNDS`, a card set at another depth rather than a wide row cut (`bounded`),
+ * and every set with its lone cards set in a neighbouring row (`lonesMoved`),
+ * naming the cards it `moved`; these are a plate's further sets, which it lays out
+ * only for the figure it draws in its box (src/poster/compose/rank.mjs).
+ * @returns {Array<{ rows: import("../layout/rows.mjs").Row[], limit: number, flat: boolean,
+ *   moved?: string[], bounded?: boolean }>}
  */
 function wrappingsOf(model, view) {
   if (wrappings.has(view)) return /** @type {any} */ (wrappings.get(view));
@@ -34,39 +44,40 @@ function wrappingsOf(model, view) {
   const outside = (id) => presentation(model, components.get(id)).outside;
   const shapes = view.tiers ? [false] : [false, true];
   const seen = new Set();
+  // A set a moved card reaches is offered once whatever the order of the cards within a row, since placement orders
+  // them; the engine's own sets keep theirs.
+  const unordered = new Set();
+  /** @type {ReturnType<typeof wrappingsOf>} */
   const out = [];
+  const offer = (
+    /** @type {import("../layout/rows.mjs").Row[]} */ rows,
+    /** @type {number} */ limit,
+    /** @type {boolean} */ flat,
+    /** @type {{ moved?: string[], bounded?: boolean }} */ further = {},
+  ) => {
+    const key = JSON.stringify(rows.map(({ members }) => members));
+    const sorted = JSON.stringify(rows.map(({ members }) => members.toSorted()));
+    if (seen.has(key) || (further.moved && unordered.has(sorted))) return;
+    seen.add(key);
+    unordered.add(sorted);
+    out.push({ rows, limit, flat, ...further });
+  };
   for (const flat of shapes) {
     const rows = viewRows(view, ROW_LIMIT, outside, { flat });
-    for (const limit of LIMITS) {
-      const wrapped = wrapRows(rows, limit);
-      const key = JSON.stringify(wrapped.map(({ members }) => members));
-      if (seen.has(key)) continue;
-      seen.add(key);
-      out.push({ rows: wrapped, limit, flat });
-    }
+    for (const limit of LIMITS) offer(wrapRows(rows, limit), limit, flat);
+  }
+  if (!view.tiers) {
+    for (const flat of shapes)
+      for (const limit of BOUNDS)
+        offer(wrapRows(viewRows(view, limit, outside, { flat }), limit), limit, flat, {
+          bounded: true,
+        });
+    for (const { rows, limit, flat, bounded } of [...out])
+      for (const set of lonesMoved(rows, view.relations, limit))
+        offer(set.rows, limit, flat, { moved: set.moved, ...(bounded ? { bounded } : {}) });
   }
   wrappings.set(view, out);
   return out;
-}
-
-/**
- * Whether the tiers figure's band may draw a card of a view: a lone card of the first or last row of one of its
- * wrappings that the band's rule takes (src/layout/fill.mjs). A view with none is drawn alike with the fill and
- * without it.
- * @param {any} model
- * @param {import("../plan/views.mjs").View} view
- */
-export function bandable(model, view) {
-  const components = new Map(view.components.map((component) => [component.id, component]));
-  const spans = (id) => presentation(model, /** @type {any} */ (components.get(id))).spans;
-  return wrappingsOf(model, view).some(
-    ({ rows }) =>
-      bandsOf(
-        rows.map(({ members }) => members),
-        view.relations,
-        spans,
-      ).length > 0,
-  );
 }
 
 /**
@@ -166,16 +177,6 @@ function candidateMetrics(input) {
     external: (component) => presentation(model, component).outside,
     // The poster draws its own wires, so a long relation may run around the cards.
     lanes: true,
-    // The tiers figure's fill (src/layout/fill.mjs): a lone end card whose kind may span is a band, and a lone outside
-    // card of the first or last column may stand on its side, unless the figure is drawn plain or every card upright;
-    // its rows are justified where the plate asks for them.
-    ...(input.plain
-      ? {}
-      : {
-          spans: (component) => presentation(model, component).spans,
-          sides: input.upright !== true,
-        }),
-    justify: input.justify === true,
     arrow: wire.arrow,
     spacing,
   };
@@ -207,11 +208,11 @@ function attempt(input) {
   const broken = brokenText(input, layout);
   if (broken)
     return { rejected: { reason: broken.reason, value: broken.width, bound: broken.room } };
-  const justified = justify(layout, input.field.height, { bound: POSTER.channelBound });
-  if (justified.height > input.field.height + 1)
-    return { rejected: { reason: "too_tall", value: justified.height, bound: input.field.height } };
+  const deepened = justify(layout, input.field.height, { bound: POSTER.channelBound });
+  if (deepened.height > input.field.height + 1)
+    return { rejected: { reason: "too_tall", value: deepened.height, bound: input.field.height } };
   const draw = (offset) =>
-    drawFigure(justified, {
+    drawFigure(deepened, {
       model: input.model,
       view: input.view,
       styles: input.styles,
@@ -269,7 +270,7 @@ function attempt(input) {
   );
   if (outside) return { rejected: { reason: "outside_field" } };
   if (nearText(figure.rects)) return { rejected: { reason: "tier_label_near_text" } };
-  return { made: { rows, layout, justified, figure } };
+  return { made: { rows, layout, deepened, figure } };
 }
 
 /**
@@ -352,14 +353,13 @@ function brokenText(input, layout) {
 }
 
 /**
- * The width a laid-out card's text is set in: its own, or, for a card the fill draws as a band, its column's.
+ * The width a laid-out card's text is set in: its own.
  * @param {any} layout
  * @param {string} id
  * @returns {number}
  */
 function textWidth(layout, id) {
-  const card = layout.cards.get(id);
-  return card?.content ?? card?.width ?? layout.card.width;
+  return layout.cards.get(id)?.width ?? layout.card.width;
 }
 
 /**
@@ -382,12 +382,10 @@ const TOO_WIDE = new Set(["too_wide", "layout_row_too_wide"]);
 
 /**
  * Every composition of one plate, best first: of its parts' compact cards, or with `details` of cards that set
- * what their parts state; at every type step, or at the `steps` given alone; of every wrapping, or of the one the
- * `wrapping` names by its limit and shape. A plate's captions have one form: a composition is laid out with each
- * count beside its kind, and where a card has not the room for that line, or the cards so sized are too wide for
- * the field, it is laid out again with every count under its kind. Its figure takes the tiers figure's band and side
- * cards unless it is drawn `plain`, its side cards unless every card stands `upright`, and with `justify` its rows are
- * justified (src/layout/fill.mjs).
+ * what their parts state; at every type step, or at the `steps` given alone; of every set of rows the engine draws,
+ * or with `further` of the plate's further sets alone (`wrappingsOf`). A plate's captions have one form: a
+ * composition is laid out with each count beside its kind, and where a card has not the room for that line, or the
+ * cards so sized are too wide for the field, it is laid out again with every count under its kind.
  */
 export function platesOf(input, plate) {
   const found = [];
@@ -396,9 +394,10 @@ export function platesOf(input, plate) {
     if (input.steps && !input.steps.includes(index)) continue;
     const styles = figureStyles(step);
     const metrics = figureMetrics(styles);
-    for (const [order, { rows, limit, flat }] of wrappingsOf(input.model, plate.view).entries()) {
-      const { centring, wrapping } = input;
-      if (wrapping && (wrapping.limit !== limit || wrapping.flat !== flat)) continue;
+    for (const [order, wrapping] of wrappingsOf(input.model, plate.view).entries()) {
+      const { rows, limit, flat, moved, bounded } = wrapping;
+      const { centring } = input;
+      if (Boolean(moved || bounded) !== (input.further === true)) continue;
       // Each wrapping is drawn once with channels that take more label rows to
       // turn no wire beside another card than its own, and once without, for a
       // body that cannot hold the taller channels.
@@ -412,7 +411,7 @@ export function platesOf(input, plate) {
             icons: input.icons,
             styles,
             rows,
-            key: `${index}|${order}|${plate.field.width}|${centring}|${clearTurns}|${details}|${caption}|${input.plain ? "plain" : input.upright ? "upright" : "filled"}|${input.justify === true}`,
+            key: `${index}|${order}|${plate.field.width}|${centring}|${clearTurns}|${details}|${caption}`,
             field: plate.field,
             labelColumn: plate.labelColumn,
             tierLabels: input.tierLabels,
@@ -430,9 +429,6 @@ export function platesOf(input, plate) {
                 style: input.style,
                 details,
                 caption,
-                plain: input.plain,
-                upright: input.upright,
-                justify: input.justify,
               }),
               centring,
               clearTurns,
@@ -460,7 +456,15 @@ export function platesOf(input, plate) {
             clearTurns ? 0 : 1,
             offCenter(made.figure.rects, plate.field),
           ],
-          plate: { step: index, limit, flat, details, ...made },
+          plate: {
+            step: index,
+            limit,
+            flat,
+            ...(moved ? { moved } : {}),
+            ...(bounded ? { bounded } : {}),
+            details,
+            ...made,
+          },
         });
       }
     }
@@ -477,7 +481,8 @@ export function platesOf(input, plate) {
   return found.map(({ plate: one }) => one);
 }
 
-const compare = (a, b) => {
+/** The order of two ranks: the first entry that differs decides. */
+export const compare = (/** @type {number[]} */ a, /** @type {number[]} */ b) => {
   for (let index = 0; index < a.length; index += 1) {
     if (a[index] !== b[index]) return a[index] - b[index];
   }

@@ -1,11 +1,10 @@
 import { POSTER } from "./tokens.mjs";
 
 /**
- * Justify one laid-out figure to a field: the rows and cards keep their size,
- * and the channels between them deepen by one shared factor until the figure
- * reaches the field. Stretching the channels widens the band the wires and
- * their labels sit in, which is what justification means; nothing is scaled, so
- * every card, stroke and glyph keeps its size. Whatever the stretch cannot
+ * Set one laid-out figure to a field's height: the rows and cards keep their
+ * size, and the channels between them deepen by one shared factor until the
+ * figure reaches the field, which widens the band the wires and their labels
+ * sit in; nothing is scaled, so every card, stroke and glyph keeps its size. Whatever the stretch cannot
  * reach becomes symmetric padding, so the figure sits centred in its field.
  */
 
@@ -49,18 +48,8 @@ export function justify(layout, target, options = {}) {
     padding,
     y,
     rows: layout.rows.map((row) => ({ ...row, top: y(row.top) })),
-    // Cards keep their height: only the channels between rows change. A side card (src/layout/fill.mjs) spans the
-    // channels between its rows and deepens with them.
-    cards: new Map(
-      [...layout.cards].map(([id, card]) => [
-        id,
-        {
-          ...card,
-          y: y(card.y),
-          ...(layout.sides?.includes(id) ? { height: y(card.y + card.height) - y(card.y) } : {}),
-        },
-      ]),
-    ),
+    // Cards keep their height: only the channels between rows change.
+    cards: new Map([...layout.cards].map(([id, card]) => [id, { ...card, y: y(card.y) }])),
     boundary: layout.boundary
       ? {
           ...layout.boundary,

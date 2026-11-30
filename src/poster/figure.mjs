@@ -43,7 +43,7 @@ const touches = (a, b) =>
  * leave blank. When a label or its bracket in a column would touch a card, a
  * wire, a relation label or the boundary's edge, every label of that column
  * sits in the plate's tier column instead, which nothing else enters.
- * @param {any} layout the justified layout
+ * @param {any} layout the layout, its channels deepened to its field
  * @param {any} input the figure's input, with its tier column
  * @param {{ at: (x: number) => number, down: (y: number) => number,
  *   text: Function, shapes: string[], rects: any[], colors: ReturnType<typeof colorsOf> }} draw
@@ -319,16 +319,14 @@ export function drawFigure(layout, input) {
     if (status && status !== "implemented") rows.add(status);
   shapes.push(cardLift(C));
   // The cards of one row share their top; each row's regions stand at one top across it.
-  /** @type {Map<number | string, Array<{ component: any, width: number }>>} */
+  /** @type {Map<number, Array<{ component: any, width: number }>>} */
   const rowsByTop = new Map();
-  // A side card stands the figure's height (src/layout/fill.mjs), so its regions are its own.
-  const rowKey = (/** @type {string} */ id, /** @type {any} */ card) =>
-    layout.sides?.includes(id) ? id : Math.round(card.y * 100);
+  const rowKey = (/** @type {any} */ card) => Math.round(card.y * 100);
   for (const [id, card] of layout.cards) {
-    const key = rowKey(id, card);
+    const key = rowKey(card);
     rowsByTop.set(key, [
       ...(rowsByTop.get(key) ?? []),
-      { component: components.get(id), width: card.content ?? card.width },
+      { component: components.get(id), width: card.width },
     ]);
   }
   const regionsOf = new Map(
@@ -343,17 +341,16 @@ export function drawFigure(layout, input) {
         x: at(card.x),
         y: down(card.y),
         width: card.width,
-        content: card.content,
         height: card.height,
         model,
         component,
-        text: input.cardText(component, card.content ?? card.width),
+        text: input.cardText(component, card.width),
         styles,
         card: metrics.card,
         icons,
         colors: C,
         lines,
-        row: regionsOf.get(rowKey(id, card)),
+        row: regionsOf.get(rowKey(card)),
       },
       { text, shapes, rects, typefaces },
     );

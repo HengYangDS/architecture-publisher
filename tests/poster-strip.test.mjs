@@ -161,11 +161,16 @@ test("the lines into the hub are twice as heavy, in the oldest dye, each ending 
   assert.ok(heavy.length > 0 && light.length > 0);
   for (const { stroke, dash } of heavy) assert.deepEqual([stroke, dash], [INDIGO.dye.old, null]);
   for (const { stroke } of light) assert.equal(stroke, INDIGO.palette.mid);
-  // The lines into the hub end on the top edge of its card.
+  // The lines into the hub end on an edge of its card: its top, or a side where a part shares its row.
   const hub = outlineOf(plate, "supplies");
   const arrows = arrowsOf(plate.svg);
+  const on = (/** @type {number} */ value, /** @type {number} */ from, /** @type {number} */ to) =>
+    value >= from - 0.11 && value <= to + 0.11;
   const into = arrows.filter(
-    ({ x, y }) => x >= hub.x && x <= hub.x + hub.width && Math.abs(y - hub.y) < 0.11,
+    ({ x, y }) =>
+      (on(x, hub.x, hub.x + hub.width) && Math.abs(y - hub.y) < 0.11) ||
+      (on(y, hub.y, hub.y + hub.height) &&
+        (Math.abs(x - hub.x) < 0.11 || Math.abs(x - hub.x - hub.width) < 0.11)),
   );
   const others = arrows.filter((arrow) => !into.includes(arrow));
   assert.ok(into.length > 0 && others.length > 0);
@@ -316,6 +321,16 @@ test("the parts of a row share one height, and a wire leaves a short part at the
       relations: [
         { id: "t", from: "tall", to: "sink", label: "feeds", files: files(1) },
         { id: "s", from: "short", to: "sink", label: "feeds too", files: files(1) },
+      ],
+      // Declared, the two parts keep their row, and no lone card joins it.
+      views: [
+        {
+          id: "feet",
+          tiers: [
+            { id: "parts", label: "Parts", members: ["tall", "short"] },
+            { id: "sink", label: "Sink", members: ["sink"] },
+          ],
+        },
       ],
     }),
   );

@@ -9,34 +9,35 @@ relations:
 # Compositions reference
 
 The [operations reference](operations.md#layout-and-media) lays a view out in rows and sets its plate; this page says
-how the plate's composition is chosen and drawn: in tiers with its fill, or as a matrix, a radial figure or a spine.
+how the plate's composition is chosen and drawn: in tiers, or as a matrix, a radial figure or a spine.
 
-## Tiers and their fill
+## Tiers and their figure
 
-A plate in tiers fills the blank its rows leave, from the model ([why and how](../research/tiers-fill.md)). A lone card
-of the figure's first or last row whose category may span the figure (the [categories](model.md#kinds) table says
-which), and to which at least half the cards of the row beside it relate, is drawn as a band across the figure in the
-card's tokens, its text at its column's width at its left; each relation from that row enters it straight at its other
-end's column. A card outside the system alone in the figure's first or last column, with no other card within a column
-of it, whose category may span the figure, and to which enough of the figure's cards and of its nearest column relate
-([the numbers](../research/tiers-fill.md#the-side-card-and-the-ranked-layout)), stands on its side: it spans the
-figure's height, and each wire to it ends at its edge; no wire may run through it. Beside a chosen figure that misses a
-balance gate, the publisher draws the same figure with each row of two or more cards spread between its insets; a figure
-with a card on its side keeps its rows. A band or a card on its side is kept only where its figure and its plate wire no
-worse than drawn plain, and no fill may bring an outside card inside the system's boundary.
+A plate in tiers draws every card at the size its content and its type step give it: no card is stretched to fill the
+body, neither as a band across the figure, nor standing the figure's height, nor with its row spread across the width
+([why](../research/figure-as-a-whole.md)). The plate's box, its width and its reading, is chosen on the rows the
+engine draws, as the [operations reference](operations.md#layout-and-media) states, and so is the box's own figure. In
+that box the plate draws the figure of a view whose rows follow its relations from more sets of rows besides: the rows
+the engine layers under a narrower row limit of four, three or two cards, a card set at another depth rather than a
+wide row cut; and each set of rows with a lone card set in the row above or below it, where that row stays within its
+wrapping's limit, at most six sets for one. Of the compositions with no more crossings, no more route defects and no
+smaller type step than the box's own figure, it takes the fewest crossings, then the fewest route defects, then in a
+ranked plan the blank gate passed, then the largest type step, then the outline that covers most of the box (each row
+from its first card to its last and as tall as the row, each channel between two rows at the mean of their spans),
+then the widest wrapping, layered rows before flatter ones, and the least of the body left blank. The outline never
+weighs a view that declares its tiers: its figure is taken as the box's own was, so the type step chooses the wrapping
+of its tiers, and in a ranked plan the blank gate. A plate's cards set their details where the view lays out with
+them at the figure's type step, from the rows its engine draws or its further rows, with no more crossings and no more
+route defects than its figure of compact cards.
 
-The plate takes the justified figure, its cards on their side and a ranked layout each on one set of terms, read on the
-plate as it would be published: with it, the plate passes a balance gate it misses without it, misses none it passes
-without it, and wires no worse. A plate any of whose figures took a card on its side is planned again with every card
-upright, and keeps its cards on their side only where the plate it would publish stands one and takes that plate over
-the upright one. A plate that still misses a gate is planned ranked: among the compositions that wire as well as the
-best, the blank-rectangle gate passed before the larger type step. The ranked layout is weighed against the plate so far
-decided, and is refused besides where it leaves a larger blank rectangle, sets the cards' names smaller, sets any
-relation's label on more lines or stands a card on its side that the other does not. Cards on their side and a ranked
-layout are the tiers figure's: the composition is chosen on the plate with neither, every card upright and unranked, and
-a plate drawn as a matrix, a radial figure or a spine takes its box. The composition records `bands`, the bands drawn
-plain as `unbanded`, `sides`, the cards drawn upright instead as `unsided`, `ranked: true` and `justified: true`, each
-only where it applies.
+A plate that still misses a gate is planned ranked: among the compositions that wire as well as the best, the
+blank-rectangle gate passed before the larger type step. The plate takes the ranked layout on its terms, read on the
+plate as it would be published: with it, the plate passes a gate it misses without it, misses none it passes, wires no
+worse, leaves no larger blank rectangle, sets no card's name smaller and no relation's label on more lines. The ranked
+layout is the tiers figure's: a plate drawn as a matrix, a radial figure or a spine takes the box of its figure in
+tiers unranked. The composition records `moved`, the cards set in a neighbouring row in the order they moved,
+`bounded: true` where the rows were layered under a narrower limit, and `ranked: true`, each only where it applies; a
+plate in tiers whose view the matrix's rule weighed records, as `tiers.routes`, the route defects the rule read.
 
 ## The matrix, the radial figure and the spine
 
@@ -50,14 +51,16 @@ matrix takes the largest type step at which it fits; it draws no line, so it has
 balance counts its heads, its filled cells at their tint and its words as mass and its rules as strokes, as a wire
 counts, so an empty cell is not blank; not its diagonal or brackets. Its
 composition records `kind: "matrix"` and, as `tiers.routes`, the route defects of the full-width tiers figure that
-chose it, with its bands where it keeps them. Its key draws the boundary as a bracket and a planned or retired status
+chose it: the figure the plate's composition order takes at the full width from the rows its engine draws. Its key draws the boundary as a bracket and a planned or retired status
 as a cell edged in its dash, as the matrix draws them.
 
 A radial figure ([why](../research/radial.md)) sets the part related to the most others in the middle and the others
 round it, a part outside the repository beyond the boundary; a centre outside it is not drawn. Its lines run straight
 at any slant, each label on its own line and as far from other lines as the route measure's label clearance. It takes
 the largest step it is drawn at, recording `kind: "radial"`, its `centre` and, as `tiers.step`, its tiers figure's
-step. Where the rule's radial figure cannot be drawn or would set smaller type, the plate falls to the matrix's rule
+step: the figure in tiers the plate would draw in its box, its further rows weighed, so a rule's radial figure or spine
+is never set smaller than that figure. Where the rule's radial figure cannot be drawn or would set smaller type, the
+plate falls to the matrix's rule
 and records `refused` with `kind: "radial"` and `why`: `parts`, `cards`, `boundary`, `lines`, `labels` or `type`.
 
 A spine ([why](../research/spine.md)) folds the view's main path into two or three rows read left to right and back, the

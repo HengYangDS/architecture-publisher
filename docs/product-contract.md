@@ -157,14 +157,14 @@ reader file with their digests and counts, and no longer repeats them.
   no bundled face draws, is refused rather than drawn wrong.
 - On plates each card is as wide as its text and its strip, the cards of one
   lattice column share one width and the cards of a row one height, and all sit
-  on shared row lines; the page's diagram cards share one width. A plate fills
-  the blank its rows leave: a lone card of its first or last row, of a thing
-  outside the code that at least half the row beside it relates to, is drawn as
-  a band across the figure; a lone outside card of its first or last column
-  that enough parts and enough of the nearest column relate to stands the
-  figure's height, and its rows are spread across the width, each where that
-  passes a balance gate it misses; none is kept where it wires worse or would
-  bring an outside part inside the system boundary. Wires are horizontal and
+  on shared row lines; the page's diagram cards share one width. No card is
+  stretched to fill a plate: a card is as large as its content and its type
+  step make it. A plate whose rows follow its relations fills its box by the
+  rows it draws: a lone card set in a neighbouring row, or rows layered under a
+  narrower limit, where that wires better, sets larger type or covers more of
+  the box, never wiring worse or setting type smaller than its box's own
+  figure; how much of the box a figure covers is never weighed for declared
+  tiers. Wires are horizontal and
   vertical only; no segment is shared by two relations, no wire crosses a card
   and no label touches a card, a label, another wire or the system boundary. A layout that cannot meet this is never drawn, and a view no
   layout draws is refused. Crossings the relations force are allowed and

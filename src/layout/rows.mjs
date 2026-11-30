@@ -88,6 +88,81 @@ export function wrapRows(rows, limit) {
   });
 }
 
+/**
+ * The rows with their lone cards set in a neighbouring row: a card alone in its row joins the row above or below it,
+ * where that row then holds no more than `limit` cards, first the one it relates to more, the row it leaves dropped;
+ * one card, then another of what that leaves, fewest moves first, each set of rows once whatever the order of the
+ * cards within a row, since placement orders them, and at most `LONES.sets` sets, each with the cards it `moved`, in
+ * the order they moved; a lone card that another joins stays where it was and is not among them. A lone card shares its row with no
+ * card it relates to, so each of its relations, which ran down or within a row, still does in the row beside. A
+ * figure whose rows differ much in width leaves a bay beside a lone card; set among its neighbours, the card adds no
+ * row and the rows come nearer one width.
+ * @param {Row[]} rows
+ * @param {ReadonlyArray<{ from: string, to: string }>} relations
+ * @param {number} limit
+ * @returns {Array<{ rows: Row[], moved: string[] }>}
+ */
+export function lonesMoved(rows, relations, limit) {
+  /** How many of a row's cards a card relates to, either way. */
+  const relating = (/** @type {string} */ id, /** @type {readonly string[]} */ members) =>
+    members.filter((other) =>
+      relations.some(
+        ({ from, to }) => (from === id && to === other) || (from === other && to === id),
+      ),
+    ).length;
+  /** The rows with the lone card of one row set in another, the emptied row dropped. */
+  const moved = (
+    /** @type {Row[]} */ set,
+    /** @type {number} */ index,
+    /** @type {number} */ target,
+  ) =>
+    set.flatMap((row, at) =>
+      at === index
+        ? []
+        : at === target
+          ? [{ ...row, members: [...row.members, set[index].members[0]] }]
+          : [row],
+    );
+  /** The rows a lone card of one row may join, the one it relates to more first. */
+  const targets = (/** @type {Row[]} */ set, /** @type {number} */ index) => {
+    if (set[index].members.length !== 1) return [];
+    const [id] = set[index].members;
+    return [index - 1, index + 1]
+      .filter((target) => target >= 0 && target < set.length && set[target].members.length < limit)
+      .toSorted((a, b) => relating(id, set[b].members) - relating(id, set[a].members));
+  };
+  const keyOf = (/** @type {Row[]} */ set) =>
+    JSON.stringify(set.map(({ members }) => members.toSorted()));
+  const seen = new Set([keyOf(rows)]);
+  /** @type {Array<{ rows: Row[], moved: string[] }>} */
+  const out = [];
+  for (
+    let queue = [{ rows, moved: /** @type {string[]} */ ([]) }];
+    queue.length && out.length < LONES.sets;
+  ) {
+    /** @type {typeof out} */
+    const next = [];
+    for (const set of queue)
+      for (const index of set.rows.keys())
+        for (const target of targets(set.rows, index)) {
+          const reached = {
+            rows: moved(set.rows, index, target),
+            moved: [...set.moved, set.rows[index].members[0]],
+          };
+          const key = keyOf(reached.rows);
+          if (seen.has(key) || out.length >= LONES.sets) continue;
+          seen.add(key);
+          out.push(reached);
+          next.push(reached);
+        }
+    queue = next;
+  }
+  return out;
+}
+
+/** The most sets of rows `lonesMoved` offers for one set: each is laid out at every type step a plate weighs. */
+const LONES = Object.freeze({ sets: 6 });
+
 /** Relations that close a cycle, found by depth-first search in member order. */
 function backRelations(members, relations) {
   const out = new Map(members.map((id) => [id, []]));
