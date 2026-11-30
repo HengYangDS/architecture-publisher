@@ -7,6 +7,8 @@ remain pre-release contracts and may contain incompatible changes.
 
 ## [Unreleased]
 
+## [0.24.0] - 2026-11-30
+
 ### Changed
 
 - LikeC4's language services move to 1.61.1, so the LikeC4 importer reads what LikeC4 1.61 accepts: a `diff` block, `descriptionFile`, `[[…]]` links, deployment groups, `md:` icons and colours such as `#000000`; LikeC4's shop example imports to the same model as before. The bundled parser grows from 5.3 MB to 8.2 MB, and the package by 1.5 %. The CI's `jdx/mise-action` moves to v5.4.0.
@@ -1692,6 +1694,7 @@ feedback_links=false` turns off; no text of a page is lost, and the edition, its
 [Keep a Changelog]: https://keepachangelog.com/en/1.1.0/
 [Semantic Versioning]: https://semver.org/spec/v2.0.0.html
 [in-toto Statement v1]: https://github.com/in-toto/attestation/blob/main/spec/v1/statement.md
+[0.24.0]: https://github.com/HengYangDS/architecture-publisher/releases/tag/v0.24.0
 [0.23.0]: https://github.com/HengYangDS/architecture-publisher/releases/tag/v0.23.0
 [0.22.0]: https://github.com/HengYangDS/architecture-publisher/releases/tag/v0.22.0
 [0.21.0]: https://github.com/HengYangDS/architecture-publisher/releases/tag/v0.21.0
