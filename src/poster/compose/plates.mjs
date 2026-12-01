@@ -1,6 +1,7 @@
 import { HOUSE, HOUSE_BODY } from "../../house.mjs";
 import { presentation } from "../../kinds.mjs";
 import { wordsOf } from "../../locale.mjs";
+import { mayTrunk } from "../../layout/placement.mjs";
 import { ROW_LIMIT, viewRows } from "../../layout/rows.mjs";
 import { two } from "../../names.mjs";
 import { refuse } from "../../refusal.mjs";
@@ -9,7 +10,13 @@ import { heavyLine, stripKey } from "../strip.mjs";
 import { compare, platesOf } from "../plate.mjs";
 import { HOUSE_STYLE, POSTER, figureStyles, linesOf } from "../tokens.mjs";
 import { matrixOf, radialOf, spineOf } from "./boxed.mjs";
-import { byMatrixRule, compositionOf, readByMatrixRule, shapesOf } from "./composition.mjs";
+import {
+  byMatrixRule,
+  compositionOf,
+  readByMatrixRule,
+  readsTiers,
+  shapesOf,
+} from "./composition.mjs";
 import { balanceOfPlate, gateFailures } from "./gates.mjs";
 import { matrixKey, matrixSample } from "./matrix.mjs";
 import { notesOf } from "./notes.mjs";
@@ -20,9 +27,10 @@ import { takenPlan, termsOf } from "./terms.mjs";
  * What every composition of an edition's plates shares: the model, its typefaces and icons, and the style its parts
  * are drawn in; `ranked` where the blank gate is weighed before the type step, for the terms a plate takes that on
  * (terms.mjs); `beside` where a summary keeps its place beside a figure that leaves blank there, for a plate drawn in
- * another composition than tiers (`composePlates`).
+ * another composition than tiers (`composePlates`); `trunks: false` where no composition runs relations on a trunk
+ * (`platesOf`, plate.mjs).
  * @typedef {{ model: any, typefaces: any, icons: any, style: import("../strip.mjs").Style,
- *   ranked?: boolean, beside?: boolean }} Scene
+ *   ranked?: boolean, beside?: boolean, trunks?: boolean }} Scene
  */
 
 /**
@@ -230,6 +238,7 @@ function inputOf(scene, centring, tierLabels, more) {
     centring,
     tierLabels,
     style,
+    trunks: scene.trunks !== false,
     ...more,
   };
 }
@@ -307,7 +316,7 @@ function bestWithin(scene, view, width, height = BODY.height, cards = {}, over =
   const styled = weighings.get(scene.style);
   if (!styled.has(view)) styled.set(view, new Map());
   const known = styled.get(view);
-  const key = JSON.stringify([width, height, cards.details, cards.steps]);
+  const key = JSON.stringify([width, height, cards.details, cards.steps, scene.trunks !== false]);
   const paper = scene.style.tokens.palette.paper;
   const weigh = (/** @type {any} */ found) => ({
     ...found,
@@ -504,13 +513,15 @@ function withDetails(scene, view, compact) {
 /**
  * A view's plate in tiers in one scene: its best figure at the full width, the width and reading the plate takes
  * (`widthOf`, on the plan's own choice), and the figure it draws in that box (`bestWithin`, over the plan's own
- * choice there), with its cards' details where they fit; a view no composition lays out is refused.
+ * choice there), with its cards' details where they fit. The planner reads the view's composition from that figure
+ * first and refuses a view it cannot lay out there (`composePlates`), so a plan has one, ranked or not.
  * @param {Scene} scene
  * @param {import("../../plan/views.mjs").View} view
  */
 function planOf(scene, view) {
-  const full = bestWithin(scene, view, BODY.width);
-  if (!full) return unfittable(view);
+  const full = /** @type {NonNullable<ReturnType<typeof bestWithin>>} */ (
+    bestWithin(scene, view, BODY.width)
+  );
   const { chosen, share, reading, standfirst, head } = widthOf(scene, view, full);
   const figure = bestWithin(scene, view, chosen.width, chosen.height, {}, chosen);
   return { full, share, reading, standfirst, head, tiers: withDetails(scene, view, figure) };
@@ -546,7 +557,10 @@ function tiersOf(scene, view) {
  * of another composition takes its box, planned with its summary beside where its figure in tiers would leave blank
  * there (`aboveRatherThanBeside`). A plate in tiers then sets its parts' notes where a place holds them with a figure
  * of no smaller type step and no worse wiring (`notesOf`): that figure is drawn, its reading `notes` where they stand
- * beside it, and the plate records where they stand or why it has none.
+ * beside it, and the plate records where they stand or why it has none. A trunk draws a figure in tiers and chooses no
+ * composition: where the rules read the figure in tiers (`readsTiers`), they read the plan without trunks, and a plate
+ * they give another composition than tiers is composed from that plan, its fallback included; a plate in tiers is
+ * planned with trunks wherever its view may take one (`mayTrunk`, placement.mjs).
  * @param {any} model
  * @param {import("../../plan/views.mjs").View[]} views
  * @param {any} typefaces
@@ -559,26 +573,45 @@ export function composePlates(model, views, typefaces, icons, style = HOUSE_STYL
   return views.map((view, index) => {
     // The matrix's rule reads the bare plan's own figure in tiers at the full width, of the rows its engine draws: a
     // ranked layout is the tiers figure's, so a plate drawn in another composition takes the box, and is weighed
-    // against the type step, of its bare plan. A summary set
-    // above a figure that leaves blank beside it weighs the figure in tiers (`aboveRatherThanBeside`), so a view its
-    // author or a rule draws otherwise is planned with its summary beside.
+    // against the type step, of its bare plan. That figure is the same whether the plan sets its summary beside or
+    // not, so the rules read it alone, and a view with none is refused there. A summary set above a figure that leaves
+    // blank beside it weighs the figure in tiers (`aboveRatherThanBeside`), so a view its author or a rule draws
+    // otherwise is planned with its summary beside.
     const shapes = shapesOf(model, view);
-    const chosenIn = (/** @type {Scene} */ planned) => {
-      const tiers = tiersOf(planned, view);
-      const bare = tiers.plan({});
-      const { routes } = bare.full.one.layout.measures;
-      return { tiers, bare, routes, kind: compositionOf(view, routes, shapes) };
+    const kindIn = (/** @type {Scene} */ planned) => {
+      const full = bestWithin(planned, view, BODY.width);
+      if (!full) return unfittable(view);
+      return { full, kind: compositionOf(view, full.one.layout.measures.routes, shapes) };
     };
-    const first = chosenIn(scene);
-    const { tiers, bare, routes, kind } =
-      first.kind === "tiers" ? first : chosenIn({ ...scene, beside: true });
+    const planIn = (/** @type {Scene} */ planned, /** @type {string} */ kind) => {
+      const tiers = tiersOf(kind === "tiers" ? planned : { ...planned, beside: true }, view);
+      return { tiers, bare: tiers.plan({}), kind };
+    };
+    // A trunk chooses no composition: where the plan with trunks draws one, in its figure at the full width or in its
+    // box, and the rules read that figure, they read the plan without trunks, and the plate is composed without them
+    // unless both plans are drawn in tiers.
+    const plain = { ...scene, trunks: false };
+    const base = mayTrunk(view.relations) ? scene : plain;
+    const withTrunks = kindIn(base);
+    /** @type {ReturnType<typeof planIn> | null} */
+    let trunkPlan = null;
+    const decided = () => (trunkPlan ??= planIn(base, withTrunks.kind));
+    const drew =
+      readsTiers(view, withTrunks.kind) &&
+      Boolean(withTrunks.full.one.layout.trunked || decided().bare.tiers.one.layout.trunked);
+    const without = drew ? kindIn(plain).kind : withTrunks.kind;
+    const kept = !drew || (without === "tiers" && withTrunks.kind === "tiers");
+    /** The scene the plate is composed in. */
+    const settled = kept ? base : plain;
+    const { tiers, bare, kind } = kept ? decided() : planIn(plain, without);
+    const { routes } = bare.full.one.layout.measures;
     // A radial figure or a spine its author names is drawn wherever one can be, at any type step; one a rule takes,
     // where it sets its type no smaller than the figure in tiers would.
     const free =
       kind === "radial"
-        ? radialOf(scene, view, bare.tiers, shapes.ring())
+        ? radialOf(settled, view, bare.tiers, shapes.ring())
         : kind === "spine"
-          ? spineOf(scene, view, bare.tiers, shapes.path())
+          ? spineOf(settled, view, bare.tiers, shapes.path())
           : null;
     const refused =
       free &&
@@ -587,7 +620,7 @@ export function composePlates(model, views, typefaces, icons, style = HOUSE_STYL
     // its author names, to tiers, as a named matrix that does not fit.
     const fallback = free && !view.composition ? byMatrixRule(view, routes) : kind;
     const other =
-      free && !refused ? free : fallback === "matrix" ? matrixOf(scene, view, bare.tiers) : null;
+      free && !refused ? free : fallback === "matrix" ? matrixOf(settled, view, bare.tiers) : null;
     // A plate drawn in tiers takes a ranked layout on its terms.
     const { planned: plan, ranked } = other ? { planned: bare, ranked: false } : takenPlan(tiers);
     // A plate in tiers sets its parts' notes where they fit with no cost to its figure (notes.mjs); a plate drawn in
@@ -610,9 +643,9 @@ export function composePlates(model, views, typefaces, icons, style = HOUSE_STYL
           // The figure a box beside or above the notes draws at the plate's type step or a larger one: the best of
           // the rows its engine draws at those steps, then over that figure, as `planOf` draws a plate's own.
           figureIn: (/** @type {number} */ width, /** @type {number} */ height) => {
-            const own = bestWithin({ ...scene, ranked }, view, width, height, { steps: larger });
+            const own = bestWithin({ ...settled, ranked }, view, width, height, { steps: larger });
             return (
-              own && bestWithin({ ...scene, ranked }, view, width, height, { steps: larger }, own)
+              own && bestWithin({ ...settled, ranked }, view, width, height, { steps: larger }, own)
             );
           },
         });
@@ -688,7 +721,7 @@ export function composePlates(model, views, typefaces, icons, style = HOUSE_STYL
       ...(unfitted ? { unfitted } : {}),
       composition: {
         // A matrix records the route defects of the figure in tiers at the full width, which the rule weighs, and so
-        // does a plate in tiers whose view the rule weighed.
+        // does a plate in tiers whose view the rule weighed: the figure of the plan the plate is composed from.
         ...(matrix ? { kind: "matrix", tiers: { routes } } : {}),
         ...(drawn === "tiers" && readByMatrixRule(view) ? { tiers: { routes } } : {}),
         // A radial figure records its centre and the type step of the figure in tiers it is weighed against.

@@ -27,6 +27,7 @@ import { LABELLED_ROW_LIMIT, ROW_LIMIT, viewRows } from "./rows.mjs";
  *   centring?: "all" | "inside" | null,
  *   lanes?: boolean,
  *   clearTurns?: boolean,
+ *   trunked?: boolean,
  *   arrow?: number,
  *   spacing: { column: number, columnSpread?: number, inset: number, stub: number, track: number, bandGap: number,
  *     arrowStub: number, labelGap: number, labelRowGap: number, portSpacing: number, portMargin: number,
@@ -91,6 +92,7 @@ export function placementOf(view, rows, metrics) {
     labelWidth: (relation, maxWidth) => metrics.label(relation, maxWidth).width,
     centring: metrics.centring ?? null,
     lattices: lattices.get(view),
+    trunks: metrics.trunked === true,
   });
   return { ...placement, labelled, contentWidth };
 }
@@ -99,7 +101,9 @@ export function placementOf(view, rows, metrics) {
  * @param {import("../plan/views.mjs").View} view
  * @param {Metrics} metrics `lanes` lets a medium that draws its own wires give
  *   up lattice width for a lane beyond the cards on each side, where a long
- *   relation runs when every corridor between them crosses a wire
+ *   relation runs when every corridor between them crosses a wire; `trunked`
+ *   runs relations that many wires bring into one card on a trunk
+ *   (placement.mjs), and the layout says `trunked` where it draws one
  * @param {{ boundaryName?: string | null, rows?: import("./rows.mjs").Row[],
  *   placement?: ReturnType<typeof placementOf> }} [options]
  */
@@ -407,6 +411,8 @@ function drawLayout(view, metrics, rows, placement, boundaryName) {
     );
   return {
     ...geometry,
+    // A layout that draws a trunk says so: the plate drops a layout laid out for one that draws none (plate.mjs).
+    ...(wiring.wires.some((made) => made.trunk) ? { trunked: true } : {}),
     measures: {
       crossings: measures.crossings,
       bends: measures.bends,

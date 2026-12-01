@@ -9,6 +9,16 @@ remain pre-release contracts and may contain incompatible changes.
 
 ### Changed
 
+- Relations of different labels that converge on one card run on one trunk: where at least three relations that no bus
+  takes enter a card from one side, those from its adjacent row, two or more of one status, share one bar, one stem
+  and one arrowhead into the card, each label on its own branch, all on one label row, and a relation of that status
+  from a row further away joins the trunk where its corridor reaches the card's channel. A trunk whose labels cannot
+  stand clear has no way across. A plate lays each set of rows that gives a trunk out with it and without it, ranks
+  the trunk after the plain wires of the same rows and channels where they wire alike, and drops a layout whose
+  placement split its trunk; the rules that choose a matrix, a radial figure or a spine read the figure without
+  trunks. Of the 82 published plates five draw differently, each with a trunk: four are set at a larger type step and
+  one wires better, none smaller or worse; DDWG's Chinese `checks` and Film Kit's English `film`, set at step 0 once
+  no card was stretched, are set at steps 1 and 2. Planning them takes 1.15 times as long.
 - A plate in tiers sets each part's notes, its name, its details and its paths, numbered on its card by a disc of one
   size in reading order: in one column of three to five modules beside the figure, two columns, or a band of two to
   four columns under it, each tried with every detail and path, then without the paths, then with each part's first

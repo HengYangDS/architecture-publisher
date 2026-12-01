@@ -8,6 +8,18 @@
 
 const owner = (relations) => relations.map(({ id }) => id).join(",");
 
+/**
+ * Whether two marks are one relation's to a reader: drawn for the same relations, or the one a trunk's bar or stem
+ * (`trunk`) and the other a branch of that trunk or its label (`branch`), each tagged with the trunk's name
+ * (channels.mjs).
+ * @param {{ owner: string, trunk?: string, branch?: string }} a
+ * @param {{ owner: string, trunk?: string, branch?: string }} b
+ */
+const kin = (a, b) =>
+  a.owner === b.owner ||
+  (a.trunk !== undefined && a.trunk === b.branch) ||
+  (b.trunk !== undefined && b.trunk === a.branch);
+
 /** Whether a stretch runs at a slant, neither across nor down: only a figure drawn off the grid draws one. */
 export const slanted = (p, q) => Math.abs(q[0] - p[0]) >= 0.5 && Math.abs(q[1] - p[1]) >= 0.5;
 
@@ -68,13 +80,15 @@ export function insideLength(p, q, box) {
  */
 function segmentsOf(paths) {
   const segments = [];
-  for (const { relations, points } of paths) {
+  for (const { relations, points, trunk, branch } of paths) {
     const name = owner(relations);
     for (let index = 1; index < points.length; index += 1) {
       const [a, b] = [points[index - 1], points[index]];
       const [ax, ay, bx, by] = [a[0], a[1], b[0], b[1]];
       segments.push({
         owner: name,
+        trunk,
+        branch,
         relations,
         a,
         b,
@@ -122,8 +136,9 @@ function inLine(a, b) {
  * wires run across and down; a composition that draws its wires at any slant says so with `slanting`, and its wires
  * are held to the same defects along their own lines.
  * @param {{ cards: Map<string, { x: number, y: number, width: number, height: number }>,
- *   paths: Array<{ relations: Array<{ id: string }>, points: number[][] }>,
- *   labels: Array<{ relations: Array<{ id: string }>, x: number, y: number, width: number, height: number }>,
+ *   paths: Array<{ relations: Array<{ id: string }>, points: number[][], trunk?: string, branch?: string }>,
+ *   labels: Array<{ relations: Array<{ id: string }>, x: number, y: number, width: number, height: number,
+ *     branch?: string }>,
  *   arrows?: Array<{ relations: Array<{ id: string }>, x: number, y: number }>,
  *   arrow?: number,
  *   boundary: { x: number, y: number, width: number, height: number } | null }} geometry
@@ -144,7 +159,7 @@ export function measureLayout(geometry, { slanting = false } = {}) {
   for (let i = 0; i < segments.length; i += 1)
     for (let j = i + 1; j < segments.length; j += 1) {
       const [a, b] = [segments[i], segments[j]];
-      if (a.owner === b.owner) continue;
+      if (kin(a, b)) continue;
       if (a.slanted || b.slanted) {
         if (stretchesCross(a.a, a.b, b.a, b.b)) crossings += 1;
         else if (inLine(a, b))
@@ -215,8 +230,9 @@ export function measureLayout(geometry, { slanting = false } = {}) {
           card: card.id,
           message: `a label overlaps ${card.id}`,
         });
+    const mark = { owner: name, branch: label.branch };
     for (const box of segments) {
-      if (box.owner === name) continue;
+      if (kin(box, mark)) continue;
       if (
         box.slanted
           ? insideLength(box.a, box.b, inset(label, 0.5)) > 0
@@ -309,8 +325,10 @@ const staggered = ([a1, a2, b1, b2]) =>
  * run together and labels set against another relation's wire. A layout is
  * chosen without them as it is without crossings.
  * @param {{ cards: Map<string, { x: number, y: number, width: number, height: number }>,
- *   paths: Array<{ relations: Array<{ id: string, from?: string, to?: string }>, points: number[][] }>,
- *   labels: Array<{ relations: Array<{ id: string }>, x: number, y: number, width: number, height: number }>,
+ *   paths: Array<{ relations: Array<{ id: string, from?: string, to?: string }>, points: number[][],
+ *     trunk?: string, branch?: string }>,
+ *   labels: Array<{ relations: Array<{ id: string }>, x: number, y: number, width: number, height: number,
+ *     branch?: string }>,
  *   arrows?: Array<{ relations: Array<{ id: string }>, x: number, y: number }>,
  *   arrow?: number }} geometry `arrow` is the length of one arrowhead
  * @param {ReturnType<typeof segmentsOf>} segments
@@ -337,8 +355,8 @@ function routeDefects(geometry, segments, limit = Infinity) {
     !fan(a, b) &&
     segments.some(
       (c) =>
-        c.owner !== a.owner &&
-        c.owner !== b.owner &&
+        !kin(c, a) &&
+        !kin(c, b) &&
         c.vertical &&
         c.x1 > Math.min(a.x2, b.x2) &&
         c.x1 < Math.max(a.x1, b.x1) &&
@@ -393,9 +411,7 @@ function routeDefects(geometry, segments, limit = Infinity) {
       )[0];
       if (
         !fan(a, b) &&
-        segments.some(
-          (c) => c.owner !== a.owner && c.owner !== b.owner && stretchesCross(p, q, c.a, c.b),
-        )
+        segments.some((c) => !kin(c, a) && !kin(c, b) && stretchesCross(p, q, c.a, c.b))
       )
         return "route_wire_jumps";
     }
@@ -409,7 +425,7 @@ function routeDefects(geometry, segments, limit = Infinity) {
     const a = segments[i];
     for (let j = i + 1; j < segments.length; j += 1) {
       const b = segments[j];
-      if (a.owner === b.owner) continue;
+      if (kin(a, b)) continue;
       if (!a.slanted && !b.slanted && a.vertical !== b.vertical) continue;
       const kind = a.slanted || b.slanted ? slantedBetween(a, b) : between(a, b);
       if (
@@ -471,8 +487,9 @@ function routeDefects(geometry, segments, limit = Infinity) {
       width: label.width + 2 * ROUTE.label,
       height: label.height + 2 * ROUTE.label,
     };
+    const mark = { owner: name, branch: label.branch };
     for (const box of segments) {
-      if (box.owner === name) continue;
+      if (kin(box, mark)) continue;
       if (
         box.slanted
           ? insideLength(box.a, box.b, near) > 0

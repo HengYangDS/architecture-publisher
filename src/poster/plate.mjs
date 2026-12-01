@@ -1,4 +1,5 @@
 import { layoutView, placementOf } from "../layout/grid.mjs";
+import { trunkable } from "../layout/placement.mjs";
 import { ROW_LIMIT, lonesMoved, viewRows, wrapRows } from "../layout/rows.mjs";
 import { presentation } from "../kinds.mjs";
 import { wordsOf } from "../locale.mjs";
@@ -33,15 +34,17 @@ const BOUNDS = Object.freeze(LIMITS.slice(1, -1));
  * of `BOUNDS`, a card set at another depth rather than a wide row cut (`bounded`),
  * and every set with its lone cards set in a neighbouring row (`lonesMoved`),
  * naming the cards it `moved`; these are a plate's further sets, which it lays out
- * only for the figure it draws in its box (src/poster/compose/rank.mjs).
+ * only for the figure it draws in its box (src/poster/compose/rank.mjs). Each set says whether its rows give a
+ * trunk (`trunk`, placement.mjs).
  * @returns {Array<{ rows: import("../layout/rows.mjs").Row[], limit: number, flat: boolean,
- *   moved?: string[], bounded?: boolean }>}
+ *   moved?: string[], bounded?: boolean, trunk: boolean }>}
  */
 function wrappingsOf(model, view) {
   if (wrappings.has(view)) return /** @type {any} */ (wrappings.get(view));
   // The row engine asks about components by id, so the predicate answers by id.
   const components = new Map(view.components.map((component) => [component.id, component]));
   const outside = (id) => presentation(model, components.get(id)).outside;
+  const relations = view.relations.filter(({ from, to }) => from !== to);
   const shapes = view.tiers ? [false] : [false, true];
   const seen = new Set();
   // A set a moved card reaches is offered once whatever the order of the cards within a row, since placement orders
@@ -60,7 +63,11 @@ function wrappingsOf(model, view) {
     if (seen.has(key) || (further.moved && unordered.has(sorted))) return;
     seen.add(key);
     unordered.add(sorted);
-    out.push({ rows, limit, flat, ...further });
+    const trunk = trunkable(
+      rows.map(({ members }) => members),
+      relations,
+    );
+    out.push({ rows, limit, flat, ...further, trunk });
   };
   for (const flat of shapes) {
     const rows = viewRows(view, ROW_LIMIT, outside, { flat });
@@ -128,7 +135,8 @@ function layoutFor(style, view, rows, metrics, key, boundaryName) {
  * how large it really is. Every part is one card, with the regions it has the facts for.
  */
 function candidateMetrics(input) {
-  const { model, view, typefaces, styles, metrics, field, style, details, caption } = input;
+  const { model, view, typefaces, styles, metrics, field, style, details, caption, trunked } =
+    input;
   const { card, wire, spacing } = metrics;
   const words = wordsOf(model.locale);
   const boxes = partBoxes({ model, typefaces, styles, card, style, details, caption });
@@ -175,8 +183,10 @@ function candidateMetrics(input) {
       };
     },
     external: (component) => presentation(model, component).outside,
-    // The poster draws its own wires, so a long relation may run around the cards.
+    // The poster draws its own wires, so a long relation may run around the cards, and the relations that many wires
+    // bring into one card may run on a trunk.
     lanes: true,
+    trunked,
     arrow: wire.arrow,
     spacing,
   };
@@ -385,7 +395,9 @@ const TOO_WIDE = new Set(["too_wide", "layout_row_too_wide"]);
  * what their parts state; at every type step, or at the `steps` given alone; of every set of rows the engine draws,
  * or with `further` of the plate's further sets alone (`wrappingsOf`). A plate's captions have one form: a
  * composition is laid out with each count beside its kind, and where a card has not the room for that line, or the
- * cards so sized are too wide for the field, it is laid out again with every count under its kind.
+ * cards so sized are too wide for the field, it is laid out again with every count under its kind. Unless `trunks`
+ * is false, each set of rows that gives a trunk is laid out with it as well as without; a layout that split its trunk
+ * is the plain figure on a placement costed for a trunk, and is dropped.
  */
 export function platesOf(input, plate) {
   const found = [];
@@ -400,9 +412,13 @@ export function platesOf(input, plate) {
       if (Boolean(moved || bounded) !== (input.further === true)) continue;
       // Each wrapping is drawn once with channels that take more label rows to
       // turn no wire beside another card than its own, and once without, for a
-      // body that cannot hold the taller channels.
+      // body that cannot hold the taller channels; and where its rows give a
+      // trunk, each once with it.
       const seen = new Set();
-      for (const clearTurns of [true, false]) {
+      const trunks = input.trunks !== false && wrapping.trunk ? [false, true] : [false];
+      for (const [clearTurns, trunked] of [true, false].flatMap((turns) =>
+        trunks.map((trunk) => /** @type {const} */ ([turns, trunk])),
+      )) {
         const candidate = (caption) => {
           const fields = {
             model: input.model,
@@ -411,7 +427,7 @@ export function platesOf(input, plate) {
             icons: input.icons,
             styles,
             rows,
-            key: `${index}|${order}|${plate.field.width}|${centring}|${clearTurns}|${details}|${caption}`,
+            key: `${index}|${order}|${plate.field.width}|${centring}|${clearTurns}|${details}|${caption}|${trunked}`,
             field: plate.field,
             labelColumn: plate.labelColumn,
             tierLabels: input.tierLabels,
@@ -429,6 +445,7 @@ export function platesOf(input, plate) {
                 style: input.style,
                 details,
                 caption,
+                trunked,
               }),
               centring,
               clearTurns,
@@ -441,12 +458,13 @@ export function platesOf(input, plate) {
           ? captionsMixed(fitted.fields, fitted.made.layout)
           : TOO_WIDE.has(fitted.rejected?.reason ?? "");
         const { made } = under ? candidate("under") : fitted;
-        if (!made) continue;
+        if (!made || (trunked && !made.layout.trunked)) continue;
         const drawn = JSON.stringify(made.layout.paths);
         if (seen.has(drawn)) continue;
         seen.add(drawn);
         // Each plate is flat: the edition needs its figure, and the manifest
-        // needs the step and wrapping that produced it.
+        // needs the step and wrapping that produced it; it says which channels
+        // it was routed in (`clearTurns`), as its rank reads them.
         found.push({
           rank: [
             made.layout.measures.crossings,
@@ -454,12 +472,14 @@ export function platesOf(input, plate) {
             -index,
             order,
             clearTurns ? 0 : 1,
+            trunked ? 1 : 0,
             offCenter(made.figure.rects, plate.field),
           ],
           plate: {
             step: index,
             limit,
             flat,
+            clearTurns,
             ...(moved ? { moved } : {}),
             ...(bounded ? { bounded } : {}),
             details,
@@ -475,8 +495,9 @@ export function platesOf(input, plate) {
   // the largest type step, because
   // the same figure set larger reads from further away; then the widest rows,
   // layered before flatter ones; then the channels that turn no wire beside
-  // another card than its own, where they wire no worse; then the centroid
-  // nearest the field's centre.
+  // another card than its own, where they wire no worse; then the plain wires
+  // before a trunk that wires as they do; then the centroid nearest the field's
+  // centre.
   found.sort((a, b) => compare(a.rank, b.rank));
   return found.map(({ plate: one }) => one);
 }

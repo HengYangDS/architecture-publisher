@@ -158,9 +158,11 @@ then the fewest rows. The placement of cards
 within their rows is exact: it minimizes a weighted count of crossings, bends
 and unused columns over the whole lattice. Relations run through the channels
 between rows as buses, corridors, lanes beyond the outermost cards and straight
-arrows. A relation that skips rows takes the free column gap, empty cell or lane
-that crosses the fewest wires, then runs shortest, and on plates then leaves the
-most paper beside the cards it passes.
+arrows, and on plates as trunks into a card that many relations enter
+([compositions](compositions.md#tiers-and-their-figure)). A relation that skips
+rows takes the free column gap, empty cell or lane that crosses the fewest
+wires, then runs shortest, and on plates then leaves the most paper beside the
+cards it passes.
 
 The layout never draws an overlap. In tiers a diagonal segment, a segment shared by
 different relations, a wire through a card or a label touching a card, another

@@ -28,13 +28,16 @@ const typeset = await typesetWork(works.grouped);
  * plate drew its figure as a whole: the small work's rows layered under a narrower limit, with a lone card set in a
  * neighbouring row, cover more of their box at the same type step; the keys kept their bytes. They were recorded
  * anew when a plate came to set its parts' notes, its cards compact in the box the notes leave; the keys kept their
+ * bytes. The shapes and the runs of the strips' plate and the group's view were recorded anew when the relations that
+ * many wires bring into one card came to run on a trunk: their four relations into the supplies, each of its own
+ * label, run on one trunk at the same type step and wiring; the cards' plate, the overview and every key kept their
  * bytes. A drawing reports what it draws beside it, and no shape,
  * run or key may differ. The bytes of a PDF and of its images are those of one platform's Typst and fonts, so no
  * digest of them is held here: `archpub compare` of whole editions, before and after, holds them.
  */
 const BEFORE = Object.freeze({
-  "strips/01-architecture.svg": "fe02d3812b21d390021f0b97747585422cffaa782ee8ede577fa0358bdbe0cc1",
-  "strips/01-architecture.runs": "972da320c5490f9157ed5491bbb9ca28c1589bf26ff194951e62a3f40e9f20d9",
+  "strips/01-architecture.svg": "6aded5251d071121f84db440710bc391671dbb3f8cb418df7197cb6a6eca9feb",
+  "strips/01-architecture.runs": "3250f660e9c99640b21a419b51cceda440b81b468f313138b00f18343328b9ec",
   "strips/01-architecture.legend":
     "6dcc1e499f1678301160a7f50b7ada8c8c4e9b678c3390f37dca111a94c57b79",
   "cards/01-architecture.svg": "8b67036fc4713a11c6fc9cfe807c76d10f60bedcf378727dc0f4324fae4095b8",
@@ -44,8 +47,8 @@ const BEFORE = Object.freeze({
   "grouped/01-overview.svg": "57e11a156f1955bf6c59cae049dee010ee78a5c3ec149e3dcfd69db82d9c5149",
   "grouped/01-overview.runs": "bde7f1513c2a0cd1d2c27c9f7174edccfdda7dbe9e260750f248f4cd0dff14ac",
   "grouped/01-overview.legend": "a9337644cd8f3f2a7c1897a5ca8afec6627f333118cde4756eb8e7167e9181d0",
-  "grouped/02-pipeline.svg": "ee3b4d869fe6896a8668ab8d19616501d730047e2ae33bb76d7ef08e40010961",
-  "grouped/02-pipeline.runs": "972da320c5490f9157ed5491bbb9ca28c1589bf26ff194951e62a3f40e9f20d9",
+  "grouped/02-pipeline.svg": "d1ba3f943a49207a75d5b3eca2df8d9c33cc14b39b395a20ddb841dc7799f69d",
+  "grouped/02-pipeline.runs": "3250f660e9c99640b21a419b51cceda440b81b468f313138b00f18343328b9ec",
   "grouped/02-pipeline.legend": "80fc8e22bbd998355f9d48d665224226589751a808b1ccd96e6cbb53359ba991",
 });
 

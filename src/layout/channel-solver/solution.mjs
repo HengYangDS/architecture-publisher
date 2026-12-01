@@ -6,12 +6,17 @@
 export function finish(channel, best, rows, spacing) {
   const combo = new Array(channel.wires.length);
   for (const [i, option] of best.chosen) combo[i] = option;
+  // A trunk's labels stand on its row as one wire's label does.
+  const heightOf = (option, made) =>
+    option.labels
+      ? Math.max(0, ...option.labels.map(({ height }) => height))
+      : (made.label?.height ?? 0);
   const labelHeights = Array.from({ length: rows }, (_, row) =>
     Math.max(
       0,
       ...combo.map((option, i) =>
-        option.row === row && (option.label !== undefined || option.jog)
-          ? (channel.wires[i].label?.height ?? 0)
+        option.row === row && (option.label !== undefined || option.labels || option.jog)
+          ? heightOf(option, channel.wires[i])
           : 0,
       ),
     ),

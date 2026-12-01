@@ -92,6 +92,9 @@ function search(
 ) {
   const wires = channel.wires;
   const choices = wires.map((made) => options(channel, made, spacing));
+  // A wire with no way across leaves the channel none, whatever the others take: a trunk whose labels do not stand
+  // side by side.
+  if (choices.some((list) => !list.length)) return null;
   // What an option puts into a band is its spans there and the x of each of its verticals that crosses the band,
   // whichever label row the option takes. Each such content is named by a number once, before the search, so that
   // an assignment names a band's content by its wires' numbers and makes neither a list nor a key of the spans.
@@ -183,7 +186,8 @@ function search(
         return;
       }
       for (const [position, option] of choices[index].entries()) {
-        const variants = option.label === undefined && !option.jog ? 1 : rows;
+        const variants =
+          option.label === undefined && !option.labels?.length && !option.jog ? 1 : rows;
         for (let row = 0; row < variants; row += 1) {
           const choice = { ...option, row };
           const number = numberOf(index, position, row);

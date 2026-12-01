@@ -9,9 +9,12 @@ import { refuse } from "../refusal.mjs";
 
 /**
  * @typedef {{ width: number, height: number, lines: Array<{ text: string, role: string }> }} LabelBox
- * @typedef {{ id: string | null, x: number, arrow: boolean, wire: Wire, toward: number }} End
+ * @typedef {{ id: string | null, x: number, arrow: boolean, wire: Wire, toward: number, relation?: any,
+ *   label?: LabelBox | null, corridor?: number }} End `relation`, `label`: on a trunk's branch, the relation it
+ *   carries and its label where this channel holds it; `corridor`: where a long relation's branch runs
  * @typedef {{ order: number, channel: number, type: string, relations: any[], label: LabelBox | null,
- *   corridor?: number, top: End[], bottom: End[] }} Wire
+ *   corridor?: number, top: End[], bottom: End[], trunk?: string }} Wire `trunk`: a trunk, whose relations each
+ *   label their own branch, named by its hub, the side of the channel the hub stands on and its status
  * @typedef {{ id: string, x: number, width: number }} Beside
  * @typedef {{ index: number, wires: Wire[], edges?: number[],
  *   beside?: { upper: Beside[], lower: Beside[] } }} Channel
@@ -104,19 +107,36 @@ export function buildWires(input) {
     end(made, "top", top, at(bottom).cx, !down);
     end(made, "bottom", bottom, at(top).cx, down);
   }
+  /** A trunk's branch: the relation it carries, its label where this channel holds it, and a long relation's corridor. */
+  const branch = (made, where, relation, label, corridor) =>
+    Object.assign(made[where].at(-1), {
+      relation,
+      label,
+      ...(corridor === undefined ? {} : { corridor }),
+    });
+  /** Each trunk's wire by its hub, the side of the channel the hub stands on and its status, for the long relations
+   * that join it. */
+  const trunks = new Map();
   for (const bus of classes.buses) {
     const hubRow = classes.rowOf.get(bus.hub);
     const leafRow = classes.rowOf.get(bus.leaves[0]);
     const hubWhere = hubRow < leafRow ? "top" : "bottom";
+    const leafWhere = hubWhere === "top" ? "bottom" : "top";
+    // A trunk carries no label of its own; its list grows by the long relations that join it.
+    const trunk = bus.branches ? `${bus.hub}|${hubWhere}|${bus.relations[0].status ?? ""}` : null;
     const made = wire(Math.min(hubRow, leafRow), {
       type: hubWhere === "top" ? "fan-down" : "fan-up",
-      relations: bus.relations,
-      label: input.label(bus.relations[0]),
+      relations: trunk ? [...bus.relations] : bus.relations,
+      label: trunk ? null : input.label(bus.relations[0]),
+      ...(trunk ? { trunk } : {}),
     });
+    if (trunk) trunks.set(trunk, made);
     const middle = bus.leaves.reduce((sum, id) => sum + at(id).cx, 0) / bus.leaves.length;
     end(made, hubWhere, bus.hub, middle, bus.type === "in");
-    for (const leaf of bus.leaves)
-      end(made, hubWhere === "top" ? "bottom" : "top", leaf, at(bus.hub).cx, bus.type === "out");
+    bus.leaves.forEach((leaf, index) => {
+      end(made, leafWhere, leaf, at(bus.hub).cx, bus.type === "out");
+      if (trunk) branch(made, leafWhere, bus.relations[index], input.label(bus.relations[index]));
+    });
   }
   const straight = new Set(straights.map(({ relation }) => relation));
   for (const relation of classes.sameRow) {
@@ -141,40 +161,41 @@ export function buildWires(input) {
       channels,
       straights,
     });
-    // The label sits in the channel holding the fewest labels so far, the one
-    // nearest the relation's source when several hold as few.
+    // The label sits in the channel holding the fewest labels so far, a trunk
+    // holding one on each labelled branch, the one nearest the relation's
+    // source when several hold as few.
     const passed = Array.from({ length: last - first }, (_, index) => first + index);
-    const labels = (channel) => channels[channel].wires.filter((made) => made.label).length;
+    const labels = (channel) =>
+      channels[channel].wires
+        .flatMap((made) => [made, ...made.top, ...made.bottom])
+        .filter(({ label }) => label).length;
     const labelled = (down ? passed : passed.reverse()).reduce((best, channel) =>
       labels(channel) < labels(best) ? channel : best,
     );
     const labelIn = (channel) => (channel === labelled ? input.label(relation) : null);
-    const head = wire(first, {
-      type: "single",
-      relations: [relation],
-      label: labelIn(first),
-      corridor: x,
-    });
-    end(head, "top", top, x, !down);
-    end(head, "bottom", null, x);
-    for (let channel = first + 1; channel < last - 1; channel += 1) {
-      const pass = wire(channel, {
+    // Into a trunk's hub from the trunk's side, of its status, the relation joins the trunk where its corridor reaches
+    // the hub's channel: a branch of the trunk there, its label on it where that channel holds it.
+    const [hub, where] = down ? [bottom, "bottom"] : [top, "top"];
+    const trunk = trunks.get(`${hub}|${where}|${relation.status ?? ""}`);
+    const joined = trunk && relation.to === hub ? trunk : null;
+    const joinAt = down ? last - 1 : first;
+    // One wire in each channel the relation passes: from its source's card in the first, to its target's in the last.
+    for (let channel = first; channel < last; channel += 1) {
+      if (joined && channel === joinAt) {
+        end(joined, down ? "top" : "bottom", null, x);
+        branch(joined, down ? "top" : "bottom", relation, labelIn(channel), x);
+        joined.relations.push(relation);
+        continue;
+      }
+      const made = wire(channel, {
         type: "single",
         relations: [relation],
         label: labelIn(channel),
         corridor: x,
       });
-      end(pass, "top", null, x);
-      end(pass, "bottom", null, x);
+      end(made, "top", channel === first ? top : null, x, channel === first && !down);
+      end(made, "bottom", channel === last - 1 ? bottom : null, x, channel === last - 1 && down);
     }
-    const tail = wire(last - 1, {
-      type: "single",
-      relations: [relation],
-      label: labelIn(last - 1),
-      corridor: x,
-    });
-    end(tail, "top", null, x);
-    end(tail, "bottom", bottom, x, down);
     passages.push({ relation, x, rows: [first + 1, last - 1] });
   }
   return { channels, wires, sides, straights, passages };
@@ -458,7 +479,7 @@ export function straighten(wires, sides, box, spacing) {
   };
   for (const made of wires)
     for (const point of [...made.top, ...made.bottom])
-      if (!point.id) point.x = /** @type {number} */ (made.corridor);
+      if (!point.id) point.x = /** @type {number} */ (point.corridor ?? made.corridor);
   for (const made of wires.filter(({ type }) => type === "single")) {
     const [p, q] = [made.top[0], made.bottom[0]];
     if (Math.abs(p.x - q.x) < 0.5) continue;
@@ -515,6 +536,17 @@ export function channelGeometry(channel, solution, top, bottom, offset, spacing)
         lines: box.lines,
       });
     }
+    // A trunk's labels, each on its own branch.
+    for (const { leaf, x, width, height, lines } of option.labels ?? [])
+      labels.push({
+        relations: [(made.type === "fan-down" ? made.bottom : made.top)[leaf].relation],
+        x: x - width / 2,
+        y: rowCenter(option.row) - height / 2,
+        width,
+        height,
+        lines,
+        branch: made.trunk,
+      });
     const jog = option.jog
       ? rowCenter(option.row)
       : option.upper.length
@@ -548,12 +580,16 @@ export function channelGeometry(channel, solution, top, bottom, offset, spacing)
       const hub = (down ? made.top : made.bottom)[0];
       const leaves = down ? made.bottom : made.top;
       const xs = [hub.x, ...leaves.map((point) => point.x)];
+      // A trunk's branch, and its label, is its own relation's and its bar and its hub's stem carry them all; each is
+      // tagged with the trunk, by which the measure reads a branch and the bar or stem it leaves as one relation's.
+      const whole = made.trunk ? { trunk: made.trunk } : {};
       paths.push({
         relations,
         points: [
           [hub.x, down ? top : bottom],
           [hub.x, /** @type {number} */ (jog)],
         ],
+        ...whole,
       });
       paths.push({
         relations,
@@ -561,10 +597,11 @@ export function channelGeometry(channel, solution, top, bottom, offset, spacing)
           [Math.min(...xs), /** @type {number} */ (jog)],
           [Math.max(...xs), /** @type {number} */ (jog)],
         ],
+        ...whole,
       });
       for (const point of leaves)
         paths.push({
-          relations,
+          ...(point.relation ? { relations: [point.relation], branch: made.trunk } : { relations }),
           points: [
             [point.x, /** @type {number} */ (jog)],
             [point.x, down ? bottom : top],

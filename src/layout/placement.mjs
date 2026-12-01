@@ -34,15 +34,26 @@ const WEIGHT = Object.freeze({
    */
   rowCentre: 4,
 });
+/**
+ * The fewest relations that no bus takes entering one card from one side for those of them from its adjacent row to
+ * join a trunk (`classifyRelations`). With two, a card that two relations of different labels enter took a trunk and
+ * wired worse than with its two wires; a trunk is for a card that many wires crowd.
+ */
+const TRUNK = 3;
 const bend = (distance) => (distance === 0 ? 0 : distance === 1 ? 2.5 : 5 + 0.6 * distance);
 
 /**
- * Sort a view's relations by how they cross rows.
+ * Sort a view's relations by how they cross rows. Relations between neighbouring rows that share a hub, a row at the
+ * other end, a label, details and a status run on one bus. With `trunks`, a card that at least `TRUNK` relations no
+ * bus takes enter from one side takes those of them from its adjacent row, two or more of one status, on a trunk: a
+ * bus marked `branches`, whose relations differ in label and each label its own branch. Relations from rows further
+ * on that side join it where they reach it (channels.mjs).
  * @param {string[][]} rows component ids per row
  * @param {Array<{ id: string, from: string, to: string, label: string,
  *   details: Array<[string, string[]]>, status: string | null }>} relations
+ * @param {boolean} [trunks]
  */
-function classifyRelations(rows, relations) {
+function classifyRelations(rows, relations, trunks = false) {
   const rowOf = new Map();
   rows.forEach((members, index) => members.forEach((id) => rowOf.set(id, index)));
   const span = (relation) => rowOf.get(relation.to) - rowOf.get(relation.from);
@@ -51,29 +62,69 @@ function classifyRelations(rows, relations) {
   const long = relations.filter((relation) => Math.abs(span(relation)) > 1);
   const buses = [];
   const inBus = new Set();
-  for (const [hubEnd, leafEnd, type] of [
-    ["from", "to", "out"],
-    ["to", "from", "in"],
-  ]) {
-    const groups = new Map();
+  /** The relations between neighbouring rows that no bus takes yet, by hub, the other end's row and `keyOf`. */
+  const groups = (hubEnd, leafEnd, keyOf) => {
+    const grouped = new Map();
     for (const relation of adjacent) {
       if (inBus.has(relation)) continue;
       const key = JSON.stringify([
         relation[hubEnd],
         rowOf.get(relation[leafEnd]),
-        ...labelKey(relation),
+        ...keyOf(relation),
       ]);
-      groups.set(key, [...(groups.get(key) ?? []), relation]);
+      grouped.set(key, [...(grouped.get(key) ?? []), relation]);
     }
-    for (const group of groups.values()) {
+    return [...grouped.values()].filter((group) => {
       const leaves = group.map((relation) => relation[leafEnd]);
-      if (group.length < 2 || new Set(leaves).size !== leaves.length) continue;
-      buses.push({ type, hub: group[0][hubEnd], leaves, relations: group });
-      group.forEach((relation) => inBus.add(relation));
-    }
+      return group.length >= 2 && new Set(leaves).size === leaves.length;
+    });
+  };
+  const join = (type, hubEnd, leafEnd, group, more = {}) => {
+    buses.push({
+      type,
+      hub: group[0][hubEnd],
+      leaves: group.map((relation) => relation[leafEnd]),
+      relations: group,
+      ...more,
+    });
+    group.forEach((relation) => inBus.add(relation));
+  };
+  for (const [hubEnd, leafEnd, type] of [
+    ["from", "to", "out"],
+    ["to", "from", "in"],
+  ])
+    for (const group of groups(hubEnd, leafEnd, labelKey)) join(type, hubEnd, leafEnd, group);
+  if (trunks) {
+    const side = (relation) => `${relation.to}|${Math.sign(-span(relation))}`;
+    const entering = new Map();
+    for (const relation of relations)
+      if (span(relation) && !inBus.has(relation))
+        entering.set(side(relation), (entering.get(side(relation)) ?? 0) + 1);
+    for (const group of groups("to", "from", (relation) => [relation.status ?? ""]))
+      if (entering.get(side(group[0])) >= TRUNK)
+        join("in", "to", "from", group, { branches: true });
   }
   const singles = adjacent.filter((relation) => !inBus.has(relation));
   return { rowOf, adjacent, sameRow, long, buses, singles };
+}
+
+/**
+ * Whether a view's rows give a trunk (`classifyRelations`).
+ * @param {string[][]} rows component ids per row
+ * @param {any[]} relations
+ */
+export function trunkable(rows, relations) {
+  return classifyRelations(rows, relations, true).buses.some((bus) => bus.branches);
+}
+
+/**
+ * Whether any set of a view's rows may give a trunk: some card is entered by at least `TRUNK` relations.
+ * @param {Array<{ from: string, to: string }>} relations
+ */
+export function mayTrunk(relations) {
+  const into = new Map();
+  for (const { from, to } of relations) if (from !== to) into.set(to, (into.get(to) ?? 0) + 1);
+  return [...into.values()].some((count) => count >= TRUNK);
 }
 
 /**
@@ -153,11 +204,13 @@ function placements(count, slots, compact) {
  *   card: { minWidth: number, maxWidth: number, least?: number }, columnGap: number, spread?: number,
  *   inset: number,
  *   clearance: number, labelWidth: (relation: any, maxWidth: number) => number,
- *   centring?: "all" | "inside" | null, lattices?: Map<string, any> }} input
+ *   centring?: "all" | "inside" | null, lattices?: Map<string, any>, trunks?: boolean }} input
  *   `centring` takes a row's centre over all its cards, or over only those inside
  *   the boundary. `lattices` keeps what placement derives from these rows and
  *   relations on each lattice: the row states and pair costs, which no other
  *   input changes, and each placement found, by everything else it depends on.
+ *   `trunks` runs relations that many wires bring into one card on a trunk
+ *   (`classifyRelations`).
  */
 export function placeRows(input) {
   const { rows } = input;
@@ -169,7 +222,7 @@ export function placeRows(input) {
         "Declare more tiers or split the view.",
       [{ code: "layout_row_too_wide", path: `/rows/${wide}`, message: rows[wide].join(", ") }],
     );
-  const relations = classifyRelations(rows, input.relations);
+  const relations = classifyRelations(rows, input.relations, input.trunks === true);
   const minimum = Math.max(1, ...rows.map((members) => members.length));
   /** @type {any} */
   let best = null;
@@ -237,10 +290,12 @@ function columnGap(input, columns, width) {
  * The states of each row on a lattice of `slots` half columns and the cost of
  * each pair of states in neighbouring rows, or null when the rows have too many
  * states and the lattice is `optional`. Neither depends on the cards' width or
- * the field, so placements of the same rows on the same lattice share them.
+ * the field, so placements of the same rows on the same lattice share them. A
+ * pair's costs depend on the wires between its two rows alone, so a lattice
+ * with a trunk shares those of every pair of rows the trunk does not join.
  */
 function latticeOf(input, relations, slots, optional) {
-  const key = JSON.stringify([input.rows, slots]);
+  const key = JSON.stringify([input.rows, slots, input.trunks === true]);
   const known = input.lattices?.get(key);
   if (known !== undefined) return known;
   let states = statesFor(input.rows, slots, false);
@@ -248,15 +303,27 @@ function latticeOf(input, relations, slots, optional) {
   let lattice = null;
   if (withinBudget(states) || !optional) {
     if (!withinBudget(states)) states = statesFor(input.rows, slots, true);
-    const pair = pairCost(relations);
     const pairs = [];
     for (let row = 0; row + 1 < states.length; row += 1) {
-      const upper = states[row];
-      const lower = states[row + 1];
-      const matrix = new Float64Array(upper.length * lower.length);
-      upper.forEach((a, i) =>
-        lower.forEach((b, j) => (matrix[i * lower.length + j] = pair(row, a, b))),
-      );
+      const wires = wiresBetween(relations, row);
+      const named = JSON.stringify([
+        "pairs",
+        input.rows,
+        slots,
+        row,
+        wires.singles.map(({ id }) => id),
+        wires.buses.map((bus) => [bus.type, bus.relations.map(({ id }) => id)]),
+      ]);
+      let matrix = input.lattices?.get(named);
+      if (!matrix) {
+        const pair = pairCost(relations, row, wires);
+        const upper = states[row];
+        const lower = states[row + 1];
+        matrix = new Float64Array(upper.length * lower.length);
+        for (const [i, a] of upper.entries())
+          for (const [j, b] of lower.entries()) matrix[i * lower.length + j] = pair(a, b);
+        input.lattices?.set(named, matrix);
+      }
       pairs.push(matrix);
     }
     lattice = { states, pairs };
@@ -280,6 +347,7 @@ function placeOnLattice(input, relations, columns, optional) {
   const key = JSON.stringify([
     "placement",
     input.rows,
+    input.trunks === true,
     slots,
     input.centring ?? null,
     input.rows.map((members) => members.map((id) => input.external(id))),
@@ -495,17 +563,36 @@ function unaryCost(input, relations, width, pitch, slots) {
   return { cost, rooms };
 }
 
-/** The cost of two neighbouring rows' states: the bends, bus spans and crossings of their wires. */
-function pairCost(relations) {
-  return (row, upper, lower) => {
+/**
+ * The wires between rows `row` and `row + 1`: the single relations between them and the buses whose hub and leaves
+ * stand in them.
+ * @param {ReturnType<typeof classifyRelations>} relations
+ * @param {number} row
+ */
+function wiresBetween(relations, row) {
+  const top = (/** @type {any} */ relation) =>
+    Math.min(relations.rowOf.get(relation.from), relations.rowOf.get(relation.to));
+  return {
+    singles: relations.singles.filter((relation) => top(relation) === row),
+    buses: relations.buses.filter((bus) => top({ from: bus.hub, to: bus.leaves[0] }) === row),
+  };
+}
+
+/**
+ * The cost of the states of rows `row` and `row + 1`: the bends, bus spans and crossings of the wires between them.
+ * @param {ReturnType<typeof classifyRelations>} relations
+ * @param {number} row
+ * @param {ReturnType<typeof wiresBetween>} between
+ */
+function pairCost(relations, row, between) {
+  return (upper, lower) => {
     const at = (id) =>
       relations.rowOf.get(id) === row ? upper.position.get(id) : lower.position.get(id);
     let cost = 0;
     const wires = [];
-    for (const relation of relations.singles) {
+    for (const relation of between.singles) {
       const top = relations.rowOf.get(relation.from) === row ? relation.from : relation.to;
       const bottom = top === relation.from ? relation.to : relation.from;
-      if (relations.rowOf.get(top) !== row || relations.rowOf.get(bottom) !== row + 1) continue;
       cost += bend(Math.abs(at(top) - at(bottom)));
       wires.push({
         group: relation,
@@ -515,10 +602,8 @@ function pairCost(relations) {
         bottomId: bottom,
       });
     }
-    for (const bus of relations.buses) {
+    for (const bus of between.buses) {
       const hubRow = relations.rowOf.get(bus.hub);
-      const leafRow = relations.rowOf.get(bus.leaves[0]);
-      if (Math.min(hubRow, leafRow) !== row) continue;
       const leaves = bus.leaves.map(at);
       cost += WEIGHT.bus * Math.abs(at(bus.hub) - (Math.min(...leaves) + Math.max(...leaves)) / 2);
       for (const leaf of bus.leaves) {

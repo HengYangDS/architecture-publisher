@@ -1,13 +1,13 @@
 import assert from "node:assert/strict";
 import fs from "node:fs/promises";
 import test from "node:test";
-import { headLinesOf } from "../src/edition/head.mjs";
 import { validateModel } from "../src/model/load.mjs";
 import { planViews } from "../src/plan/views.mjs";
 import { admitsView, composePlates } from "../src/poster/compose/plates.mjs";
 import { POSTER, figureMetrics, figureStyles } from "../src/poster/tokens.mjs";
+import { filmPlate } from "./fixtures/film.mjs";
 import { graphModel } from "./fixtures/models.mjs";
-import { HOUSE_TOKENS, icons, part, stripStyle, typefaces } from "./fixtures/strips.mjs";
+import { icons, typefaces } from "./fixtures/strips.mjs";
 
 // No card is stretched to fill its plate: a card is as large as its content and its type step make it. A store the
 // row above reads is a card in its column, not a band across the figure; an outside card of the last column keeps its
@@ -16,18 +16,6 @@ import { HOUSE_TOKENS, icons, part, stripStyle, typefaces } from "./fixtures/str
 
 /** The fill a plate recorded before no card was stretched. */
 const STRETCHED = Object.freeze(["bands", "unbanded", "sides", "unsided", "justified"]);
-
-// The film view's parts as the English edition of Film Kit states them: each one file of its whole bytes, in its newest
-// age band.
-const FILM = {
-  "console-command": [22115, 0],
-  "narration-command": [8093, 0],
-  "film-and-editions": [122573, 0],
-  "word-checks": [129419, 0],
-  "thought-takes": [99940, 0],
-  "picture-audits": [312951, 0],
-  "picture-rendering": [205939, 0],
-};
 
 /** A model's plates, its views planned as the build plans them. */
 async function composedOf(/** @type {any} */ model) {
@@ -208,22 +196,13 @@ test("the matrix's rule reads the figure in tiers with every card a card", async
   }
 });
 
-test("a plate whose band set a larger type step sets the step its plain card allows", async () => {
+test("a plate whose band set a larger type step draws its repository as a card, its step from its wiring", async () => {
   // The film view of the Film Kit's English edition, its strips drawn as its edition draws them: the film repository
   // outside the system, which the parts at the figure's foot write, was drawn as a band at type step 2; drawn as a
-  // card, the figure is set at step 0, as the owner's rule that type never outranks a core rule of the design has it.
-  const read = JSON.parse(
-    await fs.readFile(new URL("./fixtures/models/filmkit-film.json", import.meta.url), "utf8"),
-  );
-  const model = validateModel(read);
-  const parts = new Map(
-    Object.entries(FILM).map(([id, [bytes, band]]) => [id, part([[`${id}/all`, bytes, band]])]),
-  );
-  const style = { ...stripStyle(HOUSE_TOKENS, parts, model), head: headLinesOf };
-  const views = await planViews(model, async (view) =>
-    admitsView(model, view, typefaces, icons, style),
-  );
-  const [plate] = composePlates(model, views, typefaces, icons, style);
+  // card, the figure was set at step 0, as the owner's rule that type never outranks a core rule of the design has it.
+  // The three relations into the repository, each of its own label, now run on one trunk, and the figure is set at
+  // step 2 again, its summary above it (tests/plate-trunk.test.mjs), the repository a card no wider than the others.
+  const plate = await filmPlate();
   assert.deepEqual(
     STRETCHED.filter((key) => key in plate.composition),
     [],
@@ -233,5 +212,4 @@ test("a plate whose band set a larger type step sets the step its plain card all
     ...[...boxes].filter(([id]) => id !== "film-repository").map(([, box]) => box.width),
   );
   assert.ok(boxes.get("film-repository").width <= widest);
-  assert.equal(plate.step, 0);
 });

@@ -1,0 +1,225 @@
+{
+  "format": "architecture-publisher.model",
+  "version": 3,
+  "id": "ethos",
+  "title": "ETHOS",
+  "question": "How does ETHOS turn official intent and fresh facts into proven repository change, and what does it hold every repository to?",
+  "summary": "It compiles an OpenSpec Change, fresh facts and prior Attestations into one TransitionPlan, and admits each effect only on a pass. Every governed repository, ETHOS itself included, keeps to one declared structure.",
+  "scope": "The ETHOS product as released at v0.2.0-beta.12: the src/ethos package, its system declarations and the repository's own .ethos binding.",
+  "limits": [
+    "A component lists only the files under the paths it claims, and a relation only the modules that import the other component.",
+    "Relations show only source imports and process calls, not runtime order or design intent."
+  ],
+  "locale": "en",
+  "kinds": {
+    "surface": {
+      "label": "surface",
+      "category": "frontend",
+      "icon": "square-terminal"
+    },
+    "service": {
+      "label": "ETHOS module",
+      "category": "backend",
+      "icon": "workflow"
+    },
+    "contract": {
+      "label": "contract",
+      "category": "backend",
+      "icon": "file-cog"
+    },
+    "admission": {
+      "label": "admission",
+      "category": "security",
+      "icon": "shield-check"
+    },
+    "store": {
+      "label": "Git-common store",
+      "category": "database",
+      "icon": "database"
+    }
+  },
+  "components": [
+    {
+      "id": "cli",
+      "label": "CLI",
+      "kind": "surface",
+      "details": {
+        "commands": "status, plan, prove, land, publish, adopt, lane, hook, host, attestation, release, mcp",
+        "launcher": "the installed ethos console, which runs each command in the repository's selected runtime"
+      }
+    },
+    {
+      "id": "operation-catalog",
+      "label": "Operation catalog",
+      "kind": "contract",
+      "details": {
+        "declares": "each command's request, operations, effects and authority, once",
+        "runs": "the one implementation a request selects"
+      }
+    },
+    {
+      "id": "mutation-admission",
+      "label": "Mutation decision",
+      "kind": "admission",
+      "details": {
+        "requires": "--authorize, --expect-head and current facts",
+        "names": "the bounded recovery for each gap"
+      }
+    },
+    {
+      "id": "handoff",
+      "label": "Lane handoff",
+      "kind": "service",
+      "details": {
+        "moves": "a Work Lane between hosts as one content-addressed package"
+      }
+    },
+    {
+      "id": "lease",
+      "label": "Lane Lease",
+      "kind": "store",
+      "details": {
+        "binds": "holder, generation and expiry in state.sqlite in the Git common directory"
+      }
+    },
+    {
+      "id": "work-lane",
+      "label": "Work Lane",
+      "kind": "service",
+      "details": {
+        "commands": "lane start, refresh-base, archive-change",
+        "starts": "an owned branch and worktree from the candidate"
+      }
+    },
+    {
+      "id": "retirement",
+      "label": "Lane retirement",
+      "kind": "service",
+      "details": {
+        "retires": "landed, superseded, absorbed or abandoned lanes at their expected head"
+      }
+    },
+    {
+      "id": "landing",
+      "label": "Landing and acceptance",
+      "kind": "service",
+      "details": {
+        "command": "ethos land",
+        "promotes": "a proven lane to candidate, then dev, then main"
+      }
+    },
+    {
+      "id": "git-effects",
+      "label": "Git effect engine",
+      "kind": "service",
+      "details": {
+        "executes": "exact compare-and-swap ref, worktree and merge effects, then attests them"
+      }
+    }
+  ],
+  "relations": [
+    {
+      "id": "cli-operation-catalog",
+      "from": "cli",
+      "to": "operation-catalog",
+      "label": "selects one operation"
+    },
+    {
+      "id": "operation-catalog-landing",
+      "from": "operation-catalog",
+      "to": "landing",
+      "label": "runs land, release accept"
+    },
+    {
+      "id": "operation-catalog-work-lane",
+      "from": "operation-catalog",
+      "to": "work-lane",
+      "label": "runs lane"
+    },
+    {
+      "id": "operation-catalog-retirement",
+      "from": "operation-catalog",
+      "to": "retirement",
+      "label": "runs lane retire"
+    },
+    {
+      "id": "operation-catalog-lease",
+      "from": "operation-catalog",
+      "to": "lease",
+      "label": "runs lane lease, lane handoff"
+    },
+    {
+      "id": "work-lane-lease",
+      "from": "work-lane",
+      "to": "lease",
+      "label": "acquires"
+    },
+    {
+      "id": "work-lane-git-effects",
+      "from": "work-lane",
+      "to": "git-effects",
+      "label": "creates refs, worktrees"
+    },
+    {
+      "id": "lease-handoff",
+      "from": "lease",
+      "to": "handoff",
+      "label": "hands off the lane"
+    },
+    {
+      "id": "handoff-git-effects",
+      "from": "handoff",
+      "to": "git-effects",
+      "label": "installs objects"
+    },
+    {
+      "id": "retirement-lease",
+      "from": "retirement",
+      "to": "lease",
+      "label": "ends the Lease"
+    },
+    {
+      "id": "retirement-git-effects",
+      "from": "retirement",
+      "to": "git-effects",
+      "label": "removes worktree, ref"
+    },
+    {
+      "id": "landing-mutation-admission",
+      "from": "landing",
+      "to": "mutation-admission",
+      "label": "admits land"
+    },
+    {
+      "id": "landing-git-effects",
+      "from": "landing",
+      "to": "git-effects",
+      "label": "moves refs by CAS"
+    },
+    {
+      "id": "mutation-admission-git-effects",
+      "from": "mutation-admission",
+      "to": "git-effects",
+      "label": "admits effects"
+    }
+  ],
+  "views": [
+    {
+      "id": "lanes",
+      "title": "A Work Lane from start to retirement",
+      "question": "Which components start a lane, move it between hosts, land it and retire it?",
+      "summary": "A Work Lane acquires the Lease and creates a branch and worktree; Lane handoff moves it between hosts as one content-addressed package. The Mutation decision admits ethos land; refs move by CAS in Landing and acceptance; Lane retirement ends the Lease.",
+      "members": [
+        "cli",
+        "operation-catalog",
+        "work-lane",
+        "handoff",
+        "retirement",
+        "landing",
+        "mutation-admission",
+        "lease",
+        "git-effects"
+      ]
+    }
+  ]
+}

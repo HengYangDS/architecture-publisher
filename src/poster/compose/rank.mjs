@@ -8,9 +8,10 @@ import { gateFailures } from "./gates.mjs";
 
 /**
  * A composition as a plan weighs it: the figure (its wiring, type step, wrapping and the cards it moved or the bound
- * it layered its rows under), whether it is the best of its centring and tier labels, its balance and its outline.
- * @typedef {{ one: { layout: { measures: { crossings: number, routes: number } }, step: number, limit: number,
- *   flat: boolean, moved?: string[], bounded?: boolean }, first: boolean,
+ * it layered its rows under), whether it is the best of its centring and tier labels, its balance and its outline;
+ * its layout says `trunked` where it draws a trunk (grid.mjs).
+ * @typedef {{ one: { layout: { measures: { crossings: number, routes: number }, trunked?: boolean }, step: number,
+ *   limit: number, flat: boolean, moved?: string[], bounded?: boolean }, first: boolean,
  *   balance: { emptyShare: number, holes: number }, outline: number }} Weighed
  */
 
@@ -72,7 +73,9 @@ export function outlineOf(one, width, height) {
  * plan is ranked, the largest type step, the widest wrapping, layered rows before flatter ones and the least of the
  * body in holes and in its largest blank rectangle. With `over`, the box's own figure, it is the figure drawn in that
  * box: of the compositions the box admits (`admittedOver`), by the same order with the outline that covers most of the
- * box right after the type step.
+ * box right after the type step. Neither order has a term for a trunk: a composition with one and the plain one of the
+ * same rows and channels that wire alike at one type step are told apart by the blank gate, the outline and the blank,
+ * and where those are equal by the plate's order, which sets the plain first (`platesOf`, plate.mjs).
  * @template {Weighed} W
  * @param {W[]} weighed
  * @param {{ ranked?: boolean, over?: Weighed | null }} [as]

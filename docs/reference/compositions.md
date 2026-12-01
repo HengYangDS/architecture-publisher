@@ -39,6 +39,23 @@ tiers unranked. The composition records `moved`, the cards set in a neighbouring
 `bounded: true` where the rows were layered under a narrower limit, and `ranked: true`, each only where it applies; a
 plate in tiers whose view the matrix's rule weighed records, as `tiers.routes`, the route defects the rule read.
 
+A card that many relations enter takes them on a trunk ([why](../research/trunks.md)). Where at least three relations
+that no bus takes enter one card from one side, the relations from its adjacent row, two or more of one status, share
+one bar in the band next to the card, one stem and one arrowhead into it, and each relation's label stands on its own
+branch, all on one label row; a relation of that status from a row further on that side joins the trunk where its
+corridor reaches the card's channel. The card keeps its natural size, every line its one weight, and a tee no dot. To
+the route measure, a branch and its label are one relation's marks with the bar or stem the branch leaves. A trunk has
+no way across its channel where its labels cannot stand side by side, clear of the other branches and at least the
+join apart where the medium sets one (the distance two relations' marks on one row keep), the label gap apart where it
+does not. A plate lays each set of rows that gives a trunk out with it and without it; a layout laid out for a trunk
+that its placement splits draws the plain wires on a placement costed for the trunk, and is dropped. Among a plate's
+compositions of the same rows and channels at one type step, the trunk follows the plain wires where they wire alike;
+otherwise it is weighed as any composition is, for the box, the summary above a figure, a ranked layout and the figure
+in the box. Where the plan with trunks draws one, in its figure at the full width or in its box, the rules that choose
+a matrix, a radial figure or a spine read the plan without trunks, and the plate is composed without trunks unless
+both plans are drawn in tiers; the route defects it records as `tiers.routes` are those of the figure in tiers of the
+plan it is composed from.
+
 Each tier's label carries a capital letter in its ring, in reading order: A, B, C and on, then AA and AB after Z. A
 plate's parts take numbers, on their discs and their notes (below), so that the two never read as one series: a
 drawing sheet marks its zones by letters and its items by numbers. The letters stand on every plate in tiers, with

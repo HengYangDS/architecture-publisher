@@ -62,9 +62,13 @@ function coincident(choice, other) {
 export function compatible(channel, chosen, index, choice, rows, spacing) {
   const wires = channel.wires;
   const near = (a, b, gap) => a.low - gap < b.high && b.low - gap < a.high;
-  const boxOf = (i, option) => {
+  /** The boxes of an option's labels along its row: its one label, or a trunk's on each branch. */
+  const boxesOf = (i, option) => {
+    if (option.labels)
+      return option.labels.map(({ x, width }) => ({ low: x - width / 2, high: x + width / 2 }));
+    if (option.label === undefined) return [];
     const width = /** @type {LabelBox} */ (wires[i].label).width;
-    return { low: option.label - width / 2, high: option.label + width / 2 };
+    return [{ low: option.label - width / 2, high: option.label + width / 2 }];
   };
   const jogOf = (option) => ({ low: option.jog[0], high: option.jog[1] });
   /** Whether a vertical of `option` passes the row of another wire's label beside that label's box. */
@@ -79,26 +83,26 @@ export function compatible(channel, chosen, index, choice, rows, spacing) {
         return true;
     return false;
   };
+  const any = (boxes, other, gap) => boxes.some((box) => near(box, other, gap));
   const mine = labelRow(choice.row, rows);
   for (const [j, other] of chosen) {
     if (coincident(choice, other)) return false;
-    const mineBox = mine && choice.label !== undefined ? boxOf(index, choice) : null;
-    const otherBox =
-      labelRow(other.row, rows) && other.label !== undefined ? boxOf(j, other) : null;
+    const mineBoxes = boxesOf(index, choice);
+    const otherBoxes = boxesOf(j, other);
     if (mine && choice.row === other.row) {
       const mineJog = choice.jog ? jogOf(choice) : null;
       const otherJog = other.jog ? jogOf(other) : null;
-      if (mineBox && otherBox && near(mineBox, otherBox, spacing.labelGap)) return false;
-      if (mineJog && otherBox && near(mineJog, otherBox, spacing.labelClear)) return false;
-      if (otherJog && mineBox && near(otherJog, mineBox, spacing.labelClear)) return false;
+      if (otherBoxes.some((box) => any(mineBoxes, box, spacing.labelGap))) return false;
+      if (mineJog && any(otherBoxes, mineJog, spacing.labelClear)) return false;
+      if (otherJog && any(mineBoxes, otherJog, spacing.labelClear)) return false;
       if (mineJog && otherJog && near(mineJog, otherJog, spacing.separation)) return false;
       if (spacing.join) {
-        const [my, their] = [mineJog ?? mineBox, otherJog ?? otherBox];
-        if (my && their && near(my, their, spacing.join)) return false;
+        const [my, their] = [mineJog ? [mineJog] : mineBoxes, otherJog ? [otherJog] : otherBoxes];
+        if (their.some((box) => any(my, box, spacing.join))) return false;
       }
     }
-    if (otherBox && passesBeside(choice, other.row, otherBox)) return false;
-    if (mineBox && passesBeside(other, choice.row, mineBox)) return false;
+    if (otherBoxes.some((box) => passesBeside(choice, other.row, box))) return false;
+    if (mineBoxes.some((box) => passesBeside(other, choice.row, box))) return false;
   }
   return true;
 }

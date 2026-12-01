@@ -41,11 +41,12 @@ const BORROWED_END = 8;
 
 export function options(channel, made, spacing) {
   const width = made.label?.width ?? 0;
+  const clear = (x, half) =>
+    (channel.edges ?? []).every((edge) => Math.abs(edge - x) > half + spacing.labelClear);
+  // A label, or each of a trunk's, keeps clear of the boundary's edges.
   const clearOfEdges = (option) =>
-    option.label === undefined ||
-    (channel.edges ?? []).every(
-      (edge) => Math.abs(edge - option.label) > width / 2 + spacing.labelClear,
-    );
+    (option.label === undefined || clear(option.label, width / 2)) &&
+    (option.labels ?? []).every((branch) => clear(branch.x, branch.width / 2));
   const own = (ends) => new Set(ends.map(({ id }) => id).filter(Boolean));
   const [tops, bottoms] = [own(made.top), own(made.bottom)];
   const under = (cards, x, mine) =>
@@ -68,9 +69,11 @@ export function options(channel, made, spacing) {
     });
 }
 
+/** A vertical of an option: where it stands, the edge it comes from, where it turns, and whether it holds the label. */
+const vertical = (x, from, turn, own = false) => ({ x, from, turn, own });
+
 function candidates(channel, made, spacing) {
   const label = made.label;
-  const vertical = (x, from, turn, own = false) => ({ x, from, turn, own });
   const offset = (x, middle) => Math.abs(x - middle) / 400;
   if (made.type === "single") {
     const [x1, x2] = [made.top[0].x, made.bottom[0].x];
@@ -131,6 +134,7 @@ function candidates(channel, made, spacing) {
       },
     ];
   }
+  if (made.trunk) return branches(made, spacing);
   if (made.type === "fan-down" || made.type === "fan-up") {
     const down = made.type === "fan-down";
     const hub = (down ? made.top : made.bottom)[0].x;
@@ -220,5 +224,69 @@ function candidates(channel, made, spacing) {
       lower: fromTop ? [span] : [],
       preference: 0.8,
     })),
+  ];
+}
+
+/**
+ * The one way a trunk crosses its channel: its bar in the band between the rows and the hub, into which the hub's
+ * stem turns, and each branch's label on its own vertical, all on one label row. Labels side by side keep the gap two
+ * relations' marks on one row keep, and each keeps clear of the other branches; where they do not, the trunk has no
+ * way across, and its layout gives way to its relations' own wires (plate.mjs).
+ */
+function branches(made, spacing) {
+  const down = made.type === "fan-down";
+  const hub = (down ? made.top : made.bottom)[0];
+  const leaves = down ? made.bottom : made.top;
+  // A solution is frozen and kept, so it holds copies and the branch's place among the leaves, not the relation. A
+  // long relation's branch whose label stands in another channel carries none here.
+  const placed = leaves
+    .flatMap(({ x, label }, leaf) =>
+      label
+        ? [
+            {
+              x,
+              width: label.width,
+              height: label.height,
+              lines: label.lines.map((line) => ({ ...line })),
+              leaf,
+            },
+          ]
+        : [],
+    )
+    .sort((a, b) => a.x - b.x);
+  const gap = Math.max(spacing.labelGap, spacing.join ?? 0);
+  for (let index = 1; index < placed.length; index += 1) {
+    const [a, b] = [placed[index - 1], placed[index]];
+    if (b.x - b.width / 2 - (a.x + a.width / 2) < gap) return [];
+  }
+  for (const label of placed)
+    for (const [leaf, point] of leaves.entries())
+      if (
+        leaf !== label.leaf &&
+        Math.abs(point.x - label.x) <= label.width / 2 + spacing.labelClear
+      )
+        return [];
+  const xs = [hub.x, ...leaves.map((point) => point.x)];
+  const span = {
+    low: Math.min(...xs),
+    high: Math.max(...xs),
+    tops: down ? [hub.x] : leaves.map((point) => point.x),
+    bottoms: down ? leaves.map((point) => point.x) : [hub.x],
+  };
+  const band = down ? "upper" : "lower";
+  return [
+    {
+      name: "branches",
+      labels: placed,
+      verticals: [
+        vertical(hub.x, down ? "top" : "bottom", band),
+        ...leaves.map((point) =>
+          vertical(point.x, down ? "bottom" : "top", band, Boolean(point.label)),
+        ),
+      ],
+      upper: down ? [span] : [],
+      lower: down ? [] : [span],
+      preference: 0.6,
+    },
   ];
 }

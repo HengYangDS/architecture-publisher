@@ -67,6 +67,16 @@ export const byMatrixRule = (view, routes) =>
   readByMatrixRule(view) && routes >= MATRIX_RULE.routes ? "matrix" : "tiers";
 
 /**
+ * Whether the figure in tiers can change the composition a view is drawn in: the matrix's rule reads it
+ * (`readByMatrixRule`), or its author leaves it to the rules and they draw it round its centre or along its path,
+ * where the figure in tiers sets the type step they are weighed against.
+ * @param {import("../../plan/views.mjs").View} view
+ * @param {string} kind the composition the rules gave it
+ */
+export const readsTiers = (view, kind) =>
+  readByMatrixRule(view) || (kind !== "tiers" && !view.composition && !view.tiers);
+
+/**
  * The shapes of a view that the radial and the spine's rules read, from its parts and relations and its model's kinds
  * alone, so the same in every language: its ring (`ringOf`) and its main path (`pathOf`), which the spine's rule
  * admits or refuses (spine-path.mjs). Each is read when first asked for and kept, so a view the rules settle before
