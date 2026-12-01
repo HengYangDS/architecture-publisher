@@ -12,7 +12,12 @@ import { archifyIds } from "../src/map/archify.mjs";
 import { bindSources } from "../src/sources/bind.mjs";
 import { json } from "./fixtures/command-line.mjs";
 import { formatProblems } from "./fixtures/data-format.mjs";
-import { minimalModel, pageModel, temporaryDirectory, writeModel } from "./fixtures/models.mjs";
+import {
+  frontEndsModel,
+  minimalModel,
+  temporaryDirectory,
+  writeModel,
+} from "./fixtures/models.mjs";
 import { groupedWork } from "./fixtures/pinned-face.mjs";
 import { README, repository } from "./fixtures/repository.mjs";
 
@@ -47,10 +52,10 @@ const FIGURE = {
   connections: [{ id: "c1", from: "parts-client", to: "parts-readme" }],
 };
 
-/** The page model with its first component claiming `src/` and its first relation citing a file there. */
+/** The front ends model with its first component claiming `src/` and its first relation citing a file there. */
 function citingModel(extra = {}) {
-  const { components, relations } = pageModel();
-  return pageModel({
+  const { components, relations } = frontEndsModel();
+  return frontEndsModel({
     components: components.map((component, index) =>
       index ? component : { ...component, files: ["src/"] },
     ),

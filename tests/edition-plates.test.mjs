@@ -28,17 +28,29 @@ const BODY = Object.freeze({ width: 2256, height: 1071 });
 
 /**
  * Plan a model's views and compose its edition plates, as the build does: each plate's head measured as the page
- * sets it.
+ * sets it. Where `only` names views, only theirs are composed: a plate is composed from its own view alone, so each
+ * is the plate the whole edition draws but for its page number, which counts from one in the subset.
+ * @param {any} model
+ * @param {string[] | null} [only]
  */
-async function platesOf(model) {
+async function platesOf(model, only = null) {
   const style = { ...HOUSE_STYLE, head: headLinesOf };
-  const views = await planViews(model, async (view) =>
+  const planned = await planViews(model, async (view) =>
     admitsView(model, view, typefaces, icons, style),
   );
+  const views = only ? planned.filter(({ id }) => only.includes(id)) : planned;
   return { views, plates: composePlates(model, views, typefaces, icons, style) };
 }
 
 const loaded = async (file) => (await loadModel(file, { icon: icons.has })).model;
+
+/**
+ * AIGW's model with its views and plates, planned and composed once for the tests that read them.
+ * @type {Promise<{ model: any, views: any[], plates: any[] }> | undefined}
+ */
+let aigw;
+const aigwPlates = () =>
+  (aigw ??= loaded(AIGW_MODEL).then(async (model) => ({ model, ...(await platesOf(model)) })));
 
 /** Every plate's figure reports the components, groups and relations of its view, and no other. */
 function reportsItsView(views, plates) {
@@ -50,13 +62,16 @@ function reportsItsView(views, plates) {
  * The plate of the ETHOS work's proof plane, its views given the summary and its parts longer names. Under their
  * own names the figure wires alike at the full width and at 80 percent of the body, one crossing and no route
  * defect, so the summary is set beside it; 18 characters more to each name widen the cards until the figure has
- * a route defect at 80 percent that it has not at the full width.
+ * a route defect at 80 percent that it has not at the full width. Only the proof view's plate is composed.
  */
 async function proofPlane(summary) {
   const ethos = JSON.parse(await fs.readFile(ETHOS_PROOF_PLANE_MODEL, "utf8"));
   for (const view of ethos.views) view.summary = summary;
   for (const component of ethos.components) component.label += " of one exact HEAD";
-  return (await platesOf(validateModel(ethos))).plates.find(({ views: [id] }) => id === "proof");
+  const {
+    plates: [proof],
+  } = await platesOf(validateModel(ethos), ["proof"]);
+  return proof;
 }
 
 /** The x or y of each numbered tier label a plate draws. */
@@ -76,7 +91,7 @@ test("every figure step is on the type scale, and no size passes 1.8 times its d
 });
 
 test("each edition plate draws its figures alone, within the edition's body", async () => {
-  const { plates } = await platesOf(await loaded(AIGW_MODEL));
+  const { plates } = await aigwPlates();
   assert.ok(plates.length > 0);
   for (const plate of plates) {
     assert.ok(plate.width <= BODY.width, `plate ${plate.page} is ${plate.width} px wide`);
@@ -91,8 +106,7 @@ test("each edition plate draws its figures alone, within the edition's body", as
 });
 
 test("AIGW's plates are the same twice and none crosses a wire or runs one beside a card", async () => {
-  const model = await loaded(AIGW_MODEL);
-  const first = await platesOf(model);
+  const { model, ...first } = await aigwPlates();
   const second = await platesOf(model);
   assert.deepEqual(
     first.plates.map(({ views }) => views),
@@ -104,8 +118,7 @@ test("AIGW's plates are the same twice and none crosses a wire or runs one besid
 });
 
 test("an edition plate names each kind its figure shows in its parts' captions, and its legend names none", async () => {
-  const model = await loaded(AIGW_MODEL);
-  const { views, plates } = await platesOf(model);
+  const { model, views, plates } = await aigwPlates();
   for (const plate of plates) {
     const shown = views
       .filter(({ id }) => plate.views.includes(id))
@@ -158,16 +171,16 @@ test("a narrow view's figure takes 65 percent of the body, and a wide view witho
   // The layout view spans the body; without its summary, it keeps all of it.
   const self = JSON.parse(await fs.readFile(SELF_MODEL, "utf8"));
   for (const view of self.views) delete view.summary;
-  const layout = (await platesOf(validateModel(self))).plates.find(
-    ({ views: [id] }) => id === "layout",
-  );
+  const {
+    plates: [layout],
+  } = await platesOf(validateModel(self), ["layout"]);
   assert.deepEqual([layout?.share, layout?.width, layout?.reading], [1, BODY.width, "none"]);
 });
 
 test("a view with a summary gives up a fifth of the body, or keeps it and sets its summary above", async () => {
   const self = JSON.parse(await fs.readFile(SELF_MODEL, "utf8"));
   for (const view of self.views) view.summary = `What the ${view.id} view shows.`;
-  const plates = (await platesOf(validateModel(self))).plates;
+  const { plates } = await platesOf(validateModel(self), ["layout", "media"]);
   // The layout view is set at the largest type step at the full width and at 80 percent of the body, and three
   // steps smaller at 65 percent, so it gives up a fifth and no more.
   const layout = plates.find(({ views: [id] }) => id === "layout");
@@ -251,7 +264,7 @@ test("tier labels stand before the edge their tier starts at when that leaves le
   // boundary at the boundary's edge and the clients outside it further left:
   // labels in one column leave paper between it and the tiers that start
   // further in, so the plate sets each label before its own tier's edge.
-  const { plates } = await platesOf(await loaded(AIGW_MODEL));
+  const { plates } = await aigwPlates();
   const plate = plates.find(({ views: [id] }) => id === "overview");
   assert.equal(plate?.composition.tierLabels, "edges");
   const numbers = tierNumbers(plate, "x");
@@ -308,7 +321,7 @@ test("a plate lays its rows out uncentred when centring crosses a relation that 
   // to the synchronizer turns across the store's wire to the adapter contract.
   // Placement weighs only the wires between neighbouring rows, so the plate
   // measures the uncentred rows as well and draws those.
-  const { plates } = await platesOf(await loaded(AIGW_MODEL));
+  const { plates } = await aigwPlates();
   const plate = plates.find(({ views }) => views.includes("authority"));
   assert.equal(plate?.composition.centring, null);
   assert.equal(plate?.measures.crossings, 0);

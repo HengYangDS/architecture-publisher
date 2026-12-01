@@ -15,6 +15,12 @@ import { inkLines, readPng } from "./fixtures/png.mjs";
 const WIDTH = 2400;
 const PX = WIDTH / 1600;
 
+/**
+ * The small grouped work whose edition sets each overview, planned and composed once for every text inked.
+ * @type {ReturnType<typeof groupedWork> | undefined}
+ */
+let grouped;
+
 /** A statement of six steps whose first says `text` under the course, and a headed list whose item says `item`. */
 const statement = (text, item) => ({
   claim: "A claim",
@@ -42,16 +48,14 @@ const checked = (stated, locale = "en") =>
     date: "2026-11-10",
   });
 
-/** The same lines with the page's image and the text's region in it, for a closer look at one line. */
+/**
+ * The same lines with the page's image and the text's region in it, for a closer look at one line, and the lines of
+ * the overview that its check hands back as loose.
+ */
 async function inked(stated, said, locale = "en") {
-  const work = await groupedWork();
+  const work = await (grouped ??= groupedWork());
   const model = { ...work.model, locale };
-  const { boxes } = await checkOverview({
-    modelBytes: Buffer.from(JSON.stringify(minimalModel({ overview: stated, locale }))),
-    locale,
-    revision: null,
-    date: "2026-11-10",
-  });
+  const { boxes, loose } = await checked(stated, locale);
   const box = boxes.find(({ text }) => text === said);
   assert.ok(box, `the overview sets no text "${said.slice(0, 30)}…"`);
   const typeset = await typesetWork({ ...work, model }, stated, [WIDTH]);
@@ -63,7 +67,7 @@ async function inked(stated, said, locale = "en") {
     top: Math.floor(box.y * PX) - 2,
     bottom: Math.ceil((box.y + box.h) * PX) + 2,
   };
-  return { image, region, lines: inkLines(image, region), size: box.size };
+  return { image, region, lines: inkLines(image, region), size: box.size, loose };
 }
 
 /**
@@ -178,12 +182,12 @@ test("an English caption whose words do not let it be justified stays flush left
   const text =
     "Each lane holds one branch and one worktree until its change has landed or is given up.";
   const stated = across(9, text);
-  const { image, region, lines, size } = await inked(stated, text);
+  const { image, region, lines, size, loose } = await inked(stated, text);
   assert.ok(lines.length >= 4, `the text set ${lines.length} lines`);
   assert.ok(edges(lines).spread > 12, "the lines end at one edge: the text was justified");
   for (const [index, line] of lines.entries())
     assert.equal(open(image, region, line, size, 0.4), 0, `line ${index + 1} opens a space`);
-  assert.deepEqual((await checked(stated)).loose, []);
+  assert.deepEqual(loose, []);
 });
 
 test("a step's text in Chinese in a wide measure is spread between its characters to one edge", async () => {
@@ -204,12 +208,11 @@ test("in a wide measure a line of Han before a word that does not fit ends at th
   const text =
     "受版本管理的意图只有一处，就是放在仓库里的 OpenSpec；每项正式变更都要先编译成一个 Commitment，之后才会放行改动。";
   const stated = across(5, text);
-  const { lines } = await inked(stated, text, "zh-CN");
+  const { lines, loose } = await inked(stated, text, "zh-CN");
   assert.ok(lines.length >= 3, `the text set ${lines.length} lines`);
   const { spread, short } = edges(lines);
   assert.ok(spread <= 12, `the lines end ${spread} px apart`);
   assert.ok(short > 30, "the last line is set short, not stretched");
-  const { loose } = await checked(stated, "zh-CN");
   assert.deepEqual(loose, [], "no line of the text is named as loose");
 });
 
@@ -269,13 +272,13 @@ test("a line of a narrow note far short of its longest stays as set, and the bui
   // to it they would open a sixth of an em at each place. They stay flush left as set.
   const text = "受版本管理的意图只有一处，即 OpenSpec；每项正式变更都编译成一个 Commitment。";
   const stated = across(9, text);
-  const { image, region, lines, size } = await inked(stated, text, "zh-CN");
+  const { image, region, lines, size, loose } = await inked(stated, text, "zh-CN");
   assert.equal(lines.length, 4, `the text set ${lines.length} lines`);
   assert.ok(edges(lines).spread > 12, "the lines end at one edge: a line was opened to it");
   // The first and the third line hold Han alone: no gap of theirs reaches three tenths of an em.
   for (const index of [0, 2])
     assert.equal(open(image, region, lines[index], size), 0, `line ${index + 1} is pulled apart`);
-  assert.deepEqual((await checked(stated, "zh-CN")).loose, []);
+  assert.deepEqual(loose, []);
 });
 
 test("no line before the last is left to one character where the same lines hold the note otherwise", async () => {
@@ -295,10 +298,10 @@ test("a narrow note whose line cannot reach is named to no author", async (t) =>
   // Two characters before a word that takes a line of its own, under eight ems: both lines stay as they are set.
   const text = "单个 Commitment，限 30 秒";
   const stated = noted(text);
-  const { image, region, lines, size } = await inked(stated, text, "zh-CN");
+  const { image, region, lines, size, loose } = await inked(stated, text, "zh-CN");
   assert.equal(lines.length, 3, `the text set ${lines.length} lines`);
   assert.equal(open(image, region, lines[0], size), 0, "the first line is pulled apart");
-  assert.deepEqual((await checked(stated, "zh-CN")).loose, []);
+  assert.deepEqual(loose, []);
   const file = await writeModel(t, minimalModel({ overview: stated, locale: "zh-CN" }));
   const { warnings } = await checkModel(file, { media: ["edition"] });
   assert.deepEqual(
@@ -315,12 +318,11 @@ test("in a wide measure a line that would open more than three tenths of an em, 
   // they would stand twenty ems apart, and the word's line has no place to open. Both lines stay as they are set,
   // and the check hands them back.
   const stated = across(5, LOOSE);
-  const { image, region, lines, size } = await inked(stated, LOOSE, "zh-CN");
+  const { image, region, lines, size, loose } = await inked(stated, LOOSE, "zh-CN");
   assert.equal(lines.length, 3, `the text set ${lines.length} lines`);
   assert.ok(open(image, region, lines[0], size) <= 1, "the first line is pulled apart");
   const widest = Math.max(...lines.map(({ right }) => right));
   assert.ok(widest - lines[0].right > 30, "the first line is left short of the measure");
-  const { loose } = await checked(stated, "zh-CN");
   assert.deepEqual(
     loose.map(({ text: whole, line }) => [whole, line]),
     [
