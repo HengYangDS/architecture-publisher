@@ -111,45 +111,35 @@ text breaks the same way on every host.
 - **THEN** the label wraps between characters
 - **AND** no line begins with the comma
 
-### Requirement: Cards as large as their text
-
-A card SHALL be as wide as its label, its strip, its caption and its longest
-detail need on one line, within card measures of 16 ems for a label and 24 ems
-for a detail, and as wide as the widest card in its lattice column, and no
-wider; a field too narrow for that width narrows the cards and their text
-wraps. On a plate that sets its counts under their kinds a caption needs the
-wider of its kind with its icon and its count. A band spans the figure;
-its text keeps its lattice column's width.
-
-#### Scenario: A short card in a row of tall ones
-
-- **WHEN** a row holds a card with one detail line beside a card with five
-- **THEN** both cards share the row's height and the short card's spare height
-  lies below its text
-
-#### Scenario: Cards of one column
-
-- **WHEN** one lattice column holds a card with a short label above a card
-  with a long one
-- **THEN** both cards take the longer card's width
-
-#### Scenario: A band's text
-
-- **WHEN** a store at the figure's foot is drawn as a band
-- **THEN** its label, caption and details are set in its lattice column's width at the band's left
-
 ### Requirement: No stretched cards
 
 Every card of a row SHALL be as tall as the row's tallest text, with its label
-first and its details directly beneath. A card SHALL NOT grow to fill its band:
-a figure shorter than its band deepens its channels within their token bound
-and is centred in the rest. A card drawn as a band across the figure is wider
-than its text, as its requirement states, and is no taller than its text needs.
+first and its details directly beneath. A card SHALL NOT grow to fill its box:
+a figure shorter than its box deepens its channels within their token bound
+and is centred in the rest. No card SHALL be drawn larger than its content
+needs at its type step, even where a larger card would set a larger type step.
 
 #### Scenario: A sparse view keeps compact cards
 
 - **WHEN** a view of two rows of three cards is composed on a page of its own
 - **THEN** no card is taller than its row's tallest text needs
+
+#### Scenario: A store the row above reads
+
+- **WHEN** a figure's last row holds one `database` card that three of the four cards of the row above relate to
+- **THEN** it is drawn as a card in its lattice column, no wider than the widest card of the row above
+
+#### Scenario: An outside card beside the figure
+
+- **WHEN** a figure's last column holds one `external` card that two cards relate to
+- **THEN** it is as tall as its row, and every other card shares its row and its height or lies wholly above or
+  below it
+
+#### Scenario: A plain card at a smaller type step
+
+- **WHEN** a figure would be set at type step 2 with its last row's outside card drawn across the figure, and at
+  step 0 with that card drawn as a card
+- **THEN** the plate sets the figure at step 0, the card as a card
 
 ### Requirement: Ink-centred figure
 
@@ -305,10 +295,11 @@ its tier labels in one column or before the edges their tiers start at.
 
 ### Requirement: Plate composition order
 
-Among a plate's candidates the publisher SHALL choose the fewest crossings,
-then the fewest route defects, then the largest type step, then the widest
-wrapping, then layered rows before flatter ones, then the least of the body in
-holes and in the largest blank rectangle.
+A plate's box, its width and its reading, SHALL be chosen among the candidates
+of the rows its engine draws by the fewest crossings, then the fewest route
+defects, then the largest type step, then the widest wrapping, then layered
+rows before flatter ones, then the least of the body in holes and in the
+largest blank rectangle.
 
 #### Scenario: Fewer crossings before larger type
 
@@ -347,25 +338,6 @@ and its summary SHALL stand above the figure or in the plate's head, where eithe
 - **WHEN** a view with a summary spans the whole body and keeps its wiring at
   80 percent
 - **THEN** its plate's figure takes 80 percent of the body's width
-
-### Requirement: Recorded plates
-
-The manifest SHALL record each plate's number, view, figure width, whether its
-reading was set beside it, above it or in its head (the value `omitted`), type
-step, wrapping, row shape and centring; the card it draws as a band, whether it
-draws the justified figure, and a band it took back; its measures: crossings,
-route defects, bends, empty share and rectangle, blank band, hole share and
-centroid; and each balance gate it misses.
-
-#### Scenario: A plate in the manifest
-
-- **WHEN** an edition is built
-- **THEN** its manifest records every plate's composition and measures
-
-#### Scenario: A plate with a band
-
-- **WHEN** a plate draws its last row's store as a band
-- **THEN** its record names that card as its band
 
 ### Requirement: Unfittable views refused
 
@@ -589,9 +561,10 @@ fact: a part that owns no file has no strip and no count.
 
 A plate SHALL be composed for its parts' compact cards, which set no details.
 Its cards SHALL set every detail their parts state exactly when the view can be
-laid out with them in the same width and height at the same type step with no
-more crossings and, at equal crossings, no more route defects. A plate's record
-SHALL say whether its cards set their details.
+laid out with them in the same width and height at the same type step, from the
+rows its engine draws or its further rows, with no more crossings and no more
+route defects than its figure of compact cards. A plate's record SHALL say
+whether its cards set their details.
 
 #### Scenario: A plate with room
 
@@ -604,6 +577,12 @@ SHALL say whether its cards set their details.
 - **WHEN** a view's parts each state four long details that the composition chosen cannot hold at its type step
 - **THEN** no card sets a detail, and the plate has the crossings, the route defects and the type step it has when
   its parts state nothing
+
+#### Scenario: Details in further rows
+
+- **WHEN** a view's figure reaches its type step only in rows layered under a narrower limit, and those rows hold its
+  parts' details at that step with the same wiring
+- **THEN** every card sets its part's details
 
 ### Requirement: A caption that breaks
 
@@ -749,9 +728,10 @@ defects of the full-width tiers figure that chose it.
 ### Requirement: The matrix chosen by the tiers figure's route defects
 
 A view of at least 8 parts that declares no tiers, names no composition and is drawn neither radial nor as a spine
-SHALL be drawn as a matrix when its figure in tiers at the full width, with its band where it has one, has at least
-two route defects and a matrix fits the box its tiers plate keeps; every other such view SHALL be drawn in tiers.
-Neither the balance gates nor the number of parts alone SHALL choose the matrix.
+SHALL be drawn as a matrix when the figure its composition order takes at the full width from its engine's rows,
+every card a card, has at least two route defects and a matrix fits the box its tiers plate keeps; every other such
+view SHALL be drawn in tiers, recording the route defects read. Neither the balance gates nor the number of parts
+alone SHALL choose the matrix.
 
 #### Scenario: A tangled view
 
@@ -762,12 +742,18 @@ Neither the balance gates nor the number of parts alone SHALL choose the matrix.
 #### Scenario: A view with one route defect
 
 - **WHEN** a view of 10 parts with no declared tiers has one route defect in tiers at the full width
-- **THEN** its plate is drawn in tiers
+- **THEN** its plate is drawn in tiers, with no more than one route defect, and records the one it read
 
 #### Scenario: A view with declared tiers
 
 - **WHEN** a view that declares its tiers has three route defects
 - **THEN** its plate is drawn in tiers
+
+#### Scenario: A store many parts read
+
+- **WHEN** seven of a view's eleven parts read one store, and its figure in tiers at the full width has four route
+  defects with the store drawn as a card
+- **THEN** its plate is a matrix
 
 ### Requirement: A composition named by the view's author
 
@@ -809,81 +795,6 @@ figure in it does not fit SHALL be drawn in tiers, and the build SHALL report a 
 
 - **WHEN** a view names `circle`
 - **THEN** the publisher refuses the model and names the field and the values it takes
-
-### Requirement: An outside card drawn as a band
-
-A lone card of a tiers figure's first or last row SHALL be drawn as a band across the whole figure when its kind's
-category is one of the things outside the code that parts use (`external`, `database`, `cloud` or `messagebus`) and
-at least half the cards of its neighbouring row relate to it. Each wire from its neighbouring row SHALL enter the
-band straight, at its other end's column. Every other card SHALL be drawn as a card.
-
-#### Scenario: A store the row above reads
-
-- **WHEN** a figure's last row holds one `database` card, and three of the four cards of the row above relate to it
-- **THEN** it is drawn as a band across the whole figure, and each of the three wires enters it straight at its
-  source's column
-
-#### Scenario: A store few cards use
-
-- **WHEN** a figure's last row holds one `external` card, and one of the four cards of the row above relates to it
-- **THEN** it is drawn as a card
-
-#### Scenario: A lone part of the code
-
-- **WHEN** a figure's last row holds one `backend` card that every card of the row above relates to
-- **THEN** it is drawn as a card
-
-### Requirement: A fill no worse than the plain figure
-
-A tiers figure with a band SHALL be kept only when it has no more crossings and no more route defects than the same
-figure drawn with every card as a card; otherwise the plate SHALL draw that plain figure.
-
-#### Scenario: A band that crosses more wires
-
-- **WHEN** a figure with an eligible card has two crossings drawn with its band and one drawn plain
-- **THEN** the plate draws the plain figure and records the band it took back
-
-### Requirement: A justified figure beside the chosen one
-
-Beside a tiers plate's chosen figure the publisher SHALL draw the same figure, with its rows, order of cards,
-wrapping, type step, centring and tier labels, each row of two or more cards of one side of the boundary spread
-across the width from inset to inset with equal gaps between; a row that mixes outside and inside cards keeps its
-places. The plate SHALL take it only when it passes a balance gate the chosen figure misses, misses none it passes,
-and has no more crossings or route defects.
-
-#### Scenario: A justified figure that clears the blank
-
-- **WHEN** a plate's chosen figure misses the blank-rectangle gate, and the justified figure passes every gate with
-  no more crossings or route defects
-- **THEN** the plate draws the justified figure, its rows' cards in the same order
-
-#### Scenario: A row of a person and a system card
-
-- **WHEN** a row holds a person card and a card inside the boundary
-- **THEN** the justified figure leaves that row's cards in their places
-
-#### Scenario: A justified figure that crosses more wires
-
-- **WHEN** the justified figure would pass the blank-rectangle gate with one crossing more
-- **THEN** the plate draws its chosen figure
-
-### Requirement: No fill encloses an outside card
-
-A band or a justified figure SHALL NOT bring an outside card inside the system's boundary: a figure whose band
-would is drawn with that card as a card, and a justified figure that would is not drawn, so the plate keeps its
-chosen figure.
-
-#### Scenario: A band that would enclose a person
-
-- **WHEN** a figure's last row holds one `database` card that its neighbouring row reads, and a person card stands
-  beside the system's cards in another row
-- **THEN** the store is drawn as a card, and the person stays outside the boundary
-
-#### Scenario: A justified figure that would enclose a person
-
-- **WHEN** spreading a row of the system's cards across the width would widen the boundary over a person card
-  in another row
-- **THEN** the plate draws its chosen figure, and the person stays outside the boundary
 
 ### Requirement: A hub view drawn as a radial figure
 
@@ -1021,40 +932,12 @@ refused and why.
 - **WHEN** a sequence view's spine fits only at a smaller type step than its tiers figure
 - **THEN** its plate is drawn in tiers and its composition records the spine as refused for its type
 
-### Requirement: An outside card set on its side
-
-A lone card of a tiers figure's first or last column SHALL be set on its side to span the figure's height when its
-kind's category is `external`, at least two cards relate to it, at least half the cards of the nearest column relate
-to it, and the figure so drawn passes a balance gate the plain figure misses, misses none it passes, and has no more
-crossings or route defects. Every other card SHALL be drawn as a card.
-
-#### Scenario: A service manager two parts use
-
-- **WHEN** a figure's last column holds one `external` card that two cards relate to, one of them in the nearest
-  column of two, and the plain figure misses the blank-rectangle gate that the figure with the card on its side passes
-- **THEN** the card is set on its side across the figure's height
-
-#### Scenario: An outside card one part uses
-
-- **WHEN** a figure's first column holds one `external` card that one card relates to
-- **THEN** it is drawn as a card
-
-#### Scenario: A store beside the figure
-
-- **WHEN** a figure's last column holds one `database` card that every card of the nearest column relates to
-- **THEN** it is drawn as a card
-
-#### Scenario: A side card that clears no gate
-
-- **WHEN** the figure with the card on its side misses every balance gate that the plain figure misses
-- **THEN** the card is drawn as a card
-
 ### Requirement: A layout ranked by its blank
 
 Among a tiers plate's layouts that wire no worse, the publisher SHALL rank a layout that passes the blank-rectangle
 gate before one with a larger type step, and take it only when it passes a gate the plain choice misses; it SHALL NOT
-take it when its blank share is higher, a card's name is drawn smaller on the page, a relation's label wraps to more
-lines, or it sets a card on its side that the plain choice does not.
+take it when its blank share is higher, a card's name is drawn smaller on the page, or a relation's label wraps to more
+lines.
 
 #### Scenario: A ranked layout that clears the blank
 
@@ -1111,3 +994,138 @@ step, with fewer crossings or as many and fewer route defects. Otherwise the sum
 - **WHEN** a view whose author names a radial figure would, in tiers, leave blank beside its summary and set a larger
   figure below it
 - **THEN** its plate keeps the summary beside the figure, in the box its figure in tiers takes there
+
+### Requirement: The figure in its plate's box
+
+In the box its composition order sets, a plate whose rows follow its relations
+SHALL draw, of its engine's rows and its further rows with no more crossings, no
+more route defects and no smaller type step than the box's own figure, the
+fewest crossings, then route defects, then in a ranked plan the blank gate
+passed, then the largest type step, the outline covering most of the box, the
+widest wrapping, layered rows before flatter ones and the least of the body left
+blank.
+
+#### Scenario: A fuller outline at the same step
+
+- **WHEN** at its type step the rows of six cards of a view that declares no
+  tiers cover half its box and the same rows wrapped at two cover more, with
+  the same wiring
+- **THEN** its plate draws the rows wrapped at two
+
+#### Scenario: A fuller outline at a smaller step
+
+- **WHEN** a view's figure is set at step 3 and a lone card set in another row
+  would cover more of the box at step 2
+- **THEN** its plate draws the figure at step 3
+
+#### Scenario: A crossing traded for route defects
+
+- **WHEN** a box's own figure has three crossings and no route defect, and the
+  same view's rows layered under a narrower limit have one crossing and two
+  route defects
+- **THEN** its plate draws the box's own figure
+
+### Requirement: A figure's outline
+
+A figure's outline SHALL cover each row from the left edge of its first card to
+the right edge of its last and as tall as the row, and each channel between two
+rows at the mean of their spans; the share of its box it covers is weighed to a
+thousandth. The outline SHALL NOT weigh a view that declares its tiers: the
+type step chooses their wrapping, and in a ranked plan the blank gate, as for
+the box's own figure.
+
+#### Scenario: A lone card under a wide row
+
+- **WHEN** two rows 600 px wide and 100 px tall with a channel 50 px deep stand
+  in a box 1000 by 300 px, and another figure has a card 200 px wide under the
+  first row instead
+- **THEN** the first outline covers 0.5 of the box and the second 0.333
+
+#### Scenario: A declared tier
+
+- **WHEN** a view declares one tier of two related cards, and the two set one
+  above the other would cover more of its box
+- **THEN** its plate draws the two in one row
+
+### Requirement: Cards sized by their text
+
+A card SHALL be as wide as its label, its strip, its caption and its longest
+detail need on one line, within card measures of 16 ems for a label and 24 ems
+for a detail, and as wide as the widest card in its lattice column, and no
+wider; a field too narrow for that width narrows the cards and their text
+wraps. On a plate that sets its counts under their kinds a caption needs the
+wider of its kind with its icon and its count.
+
+#### Scenario: A short card in a row of tall ones
+
+- **WHEN** a row holds a card with one detail line beside a card with five
+- **THEN** both cards share the row's height and the short card's spare height
+  lies below its text
+
+#### Scenario: Cards of one column
+
+- **WHEN** one lattice column holds a card with a short label above a card
+  with a long one
+- **THEN** both cards take the longer card's width
+
+### Requirement: Recorded plates and their rows
+
+The manifest SHALL record each plate's number, view, figure width, whether its
+reading was set beside it, above it or in its head (`omitted`), type step,
+wrapping, row shape and centring; the cards it set in a neighbouring row,
+whether its rows were layered under a narrower limit, whether it took a ranked
+layout, and the route defects the matrix's rule read; its measures: crossings,
+route defects, bends, empty share and rectangle, blank band, hole share and
+centroid; and each gate it misses.
+
+#### Scenario: A plate in the manifest
+
+- **WHEN** an edition is built
+- **THEN** its manifest records every plate's composition and measures
+
+#### Scenario: A plate with a moved card
+
+- **WHEN** a plate sets two lone cards in the row beside them
+- **THEN** its record names both cards as moved
+
+#### Scenario: A lone card joined by another
+
+- **WHEN** a plate sets a lone card in the row of another lone card, which
+  stays where it was
+- **THEN** its record names only the card that moved
+
+### Requirement: A lone card set in a neighbouring row
+
+For a view that declares no tiers, the publisher SHALL offer each set of rows a plate tries again with a card alone in
+its row set in the row above or below it, where that row stays within the set's wrapping limit, the row it leaves
+dropped: one card first, the neighbouring row it relates to more first, then another of what that leaves, each set of
+rows once whatever the order of its cards within a row, and at most six sets for one. Every relation SHALL still run
+down or within a row.
+
+#### Scenario: A lone card beside a row of three
+
+- **WHEN** a view's rows are one card, three cards and one card, the first relating to two of the three and two of the
+  three to the last, under a limit of six
+- **THEN** the plate also tries the first card in the row of three, the last card in it, and both
+
+#### Scenario: A row at its limit
+
+- **WHEN** a lone card's neighbouring row already holds as many cards as the wrapping's limit
+- **THEN** the card is not offered in that row
+
+### Requirement: Rows layered under a narrower limit
+
+For a view that declares no tiers, the publisher SHALL offer, besides the rows it layers at the row limit and wraps,
+the rows it layers under each of the narrower limits 4, 3 and 2, layered and flat, each wrapped at its own limit, a
+card set at another depth rather than a wide row cut; its plate SHALL record a figure drawn from them as bounded.
+
+#### Scenario: A wide row layered under three
+
+- **WHEN** a view's rows at the row limit wrap at three to a figure that covers half its box, and layered under a
+  limit of three the same wiring covers three quarters of it at the same type step
+- **THEN** its plate draws the rows layered under three and records them as bounded
+
+#### Scenario: A view with declared tiers
+
+- **WHEN** a view declares its tiers
+- **THEN** its plate tries no rows layered under a narrower limit and moves no lone card
