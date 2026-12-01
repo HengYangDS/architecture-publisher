@@ -7,6 +7,17 @@ remain pre-release contracts and may contain incompatible changes.
 
 ## [Unreleased]
 
+### Changed
+
+- A build and a check warn of each view whose plate, a matrix aside, has its figure at the smallest type step
+  (`plate_type_smallest`), naming the seams its author could split it along: the tiers it declares, else the model's
+  groups that hold some of its parts and not all, each with how many it holds, else saying it has none; a view the
+  publisher generated is named with the advice to declare views. A matrix's step is its cells' size, so a matrix is
+  not warned of. The publisher splits nothing and changes no plate. Of the 82 published plates, the eight drawn in
+  tiers at step 0 are warned of, since none at step 0 is a radial figure or a spine: Architecture Publisher's English
+  and Chinese `overview` with their five tiers, and the six others, whose models declare neither tiers nor groups,
+  with no seam.
+
 ## [0.25.0] - 2026-12-02
 
 ### Changed

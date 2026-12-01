@@ -690,6 +690,10 @@
     "section": "warning",
     "meaning": "In the build's `warnings`: a view names a composition that does not fit the box its plate keeps, so the plate is drawn in tiers; the path is `/views/<id>/composition`."
   },
+  "plate_type_smallest": {
+    "section": "warning",
+    "meaning": "In the `warnings` of a build or check with the edition: a view's plate, other than a matrix, is set at the smallest type step; the message names the seams to split it along, says it has none, or asks for declared views."
+  },
   "repo_unused": {
     "section": "warning",
     "meaning": "In the build's `warnings`: `--repo` is given, but the model claims and cites no file, so none is verified there. The build goes on."

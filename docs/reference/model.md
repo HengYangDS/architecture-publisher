@@ -549,7 +549,18 @@ takes at the full width from the rows the engine draws has at least two route
 defects, and a matrix fits; every other view is drawn in tiers, with no more
 route defects than the rule read. A matrix, a radial figure or a spine that a
 view names and that cannot be drawn in its plate is drawn in tiers, and the
-build reports `plate_composition_unfitted`.
+build reports `plate_composition_unfitted`. Where a view's plate, in tiers, as a
+radial figure or as a spine, has its figure at the smallest type step, the build
+reports `plate_type_smallest` with the seams its author could split the view
+along: the tiers it declares, where it declares more than one, or else the
+groups that hold some of its own parts and not all, each with how many it holds,
+or else that it has none. A view the publisher generated, where the model
+declares no views, is reported with the advice to declare views. The publisher
+splits no view. A radial figure or a spine that a rule takes is drawn only at a
+type step no smaller than the view's figure in tiers would take, so one at the
+smallest step belongs to a view as large. A matrix at its smallest step is not
+reported: its step is its cells' size. A build or a check without the edition
+plans no plates, and so reports none of these.
 
 The page names a view's diagram by its title, or by its question when it has
 no title of its own; its plate is headed by its title, or the model's, and

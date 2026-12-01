@@ -401,7 +401,7 @@ was ready: it moves before `page-figures`, by the same rule.
       restates the source (the commands and their options, the refusal codes, a delivery's files, the versions
       of supplies) is written from the source by a command, so that a document cannot say what the source does
       not.
-- [ ] `compositions`: more than one composition of a view, chosen by the view's shape or named by its author:
+- [x] `compositions`: more than one composition of a view, chosen by the view's shape or named by its author:
       tiers, a matrix, a spine and a radial one. A plate's blank space and balance are improved by that choice
       and no longer only recorded. What a census of a built page still finds untidy and no gate holds, more
       styles or stroke weights on a page than the house allows and one mark drawn in two weights, becomes a gate

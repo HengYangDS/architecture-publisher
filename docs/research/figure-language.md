@@ -250,6 +250,93 @@ composed for compact cards and sets details where it has the room; and the editi
 the parts state has no place on such plates: a carrier that states each part once is still to be designed. Not
 established: the same measures on the other four works and in English, which the Change's acceptance builds.
 
+## How the item ended (2026-12-02)
+
+The queue item `compositions`, named in the table of dimensions above, ends with the Change
+`name-the-seams-of-a-view-set-at-the-smallest-type`, which ticks it in the contract. Fifteen Changes held it.
+The fourteen before the last landed on `dev` from 2026-11-27 to 2026-12-01, in this order:
+`draw-each-mark-in-one-weight`, `draw-a-tangled-view-as-a-matrix`, `fill-the-tiers-figure`,
+`keep-the-boundary-inside-its-plate`, `draw-a-hub-view-as-a-radial-figure`,
+`write-the-gates-and-row-limits-from-their-sources`, `draw-a-sequence-as-a-spine`,
+`stand-an-outside-card-on-its-side-and-rank-by-blank`, `count-matrix-rules-as-ink`, `typeset-every-published-work`,
+`set-the-reading-above-a-blank-figure`, `draw-every-figure-without-stretched-cards`,
+`set-part-notes-and-title-blocks-on-plates` and `draw-converging-relations-on-one-trunk`. Each had an independent
+review whose findings its code or design answers, and each landed through its own lane, which lands a head only once
+the full ETHOS proof of that head passes (`CONTRIBUTING.md`); `dev` is published only at a commit that a proposal
+branch's pipeline has run on GitLab, and GitHub runs on every push but `dev`'s (the development reference,
+"Continuous integration"). The reviews and their answers lie beside each Change's patch under `build/runtime/work/`,
+ignored and local; the item's working record there, `compositions/plan.md`, notes most lanes' proofs and pipelines.
+The last Change's review was answered in the same way before its lane.
+
+The plates counted below are the 82 of the twelve published editions, composed by the engine alone on `dev`
+`f4edc309` in the last Change's census (`build/runtime/work/view-seams-20261201/run/c82/`, ignored and local). What
+each clause became:
+
+- **More than one composition, chosen by the view's shape or named by its author.** A view that declares no tiers and
+  names no composition is drawn round the part that relates to most of the others and drives them, or as a spine
+  where its parts and relations lie mostly along one path, both read from the model alone; otherwise, with eight parts
+  or more, it is drawn as a matrix where its figure in tiers has two route defects or more and a matrix fits
+  (`src/poster/compose/composition.mjs`). A view may name `tiers`, `matrix`, `radial` or `spine` in its field
+  `composition` (`src/model/schema.json`); a named matrix, radial figure or spine that does not fit is drawn in tiers
+  with the warning `plate_composition_unfitted`. The requirements of `poster-composition` state each rule, and
+  `tests/poster-matrix-plate.test.mjs`, `tests/poster-radial-plate.test.mjs` and `tests/poster-spine-plate.test.mjs`
+  hold them; `docs/reference/compositions.md` says when each is taken. The rules are not the tally of 2026-11-11 that
+  "What is not established" names; their pages are [When a view is drawn as a matrix](matrix-choice.md),
+  [Drawing a view round its centre](radial.md) and [Drawing a view as a spine](spine.md). Of the 82 plates, 67 are
+  drawn in tiers, 13 as matrices and 2 radial; none is a spine.
+- **Blank space and balance improved by the choice, and no longer only recorded.** The gates take part in the choice,
+  though a miss still refuses no plate (the requirement "Balance gate"). A radial figure or a spine that a rule takes
+  is drawn only at a type step no smaller than the view's figure in tiers would take
+  (`src/poster/compose/plates.mjs`). In tiers, a layout that passes the blank-rectangle gate is ranked before a larger
+  type step, and taken only where it passes a gate the plain choice misses, leaves no more blank, sets no card's name
+  smaller and wraps no label further (`takesRanked`, `src/poster/compose/terms.mjs`); a summary the head cannot hold
+  stands above or beside the figure by its wiring, the blank gate where the plan weighs it, and its type step
+  (`typeset-every-published-work`); a summary stands above a figure that misses the blank gate beside it where the
+  figure there passes the gate and is set larger or wires better (`aboveRatherThanBeside`, `plates.mjs`); and the
+  figure of a view that declares no tiers takes, after its wiring and type step, the outline that covers most of its
+  box (`outlineOf`, `src/poster/compose/rank.mjs`). A part's notes take the room beside or under a figure where the
+  figure keeps its type step and its wiring. A matrix's rules count as ink to the measures
+  (`count-matrix-rules-as-ink`), the move that centres a figure keeps its boundary inside the plate
+  (`keep-the-boundary-inside-its-plate`), and the operations reference's gates are written from `GATES`
+  (`src/poster/compose/gates.mjs`). The band and the justified figure of `fill-the-tiers-figure` and the side card of
+  `stand-an-outside-card-on-its-side-and-rank-by-blank` went with `draw-every-figure-without-stretched-cards`, which
+  stretches no card ([The figure as a whole](figure-as-a-whole.md)). `tests/poster-balance.test.mjs`,
+  `tests/plate-terms.test.mjs`, `tests/plate-reading-above.test.mjs` and `tests/plate-outline.test.mjs` hold these.
+  On 2026-11-16, 63 of the 82 plates missed at least one gate (above: blank share 59, blank band 28, holes 27, centre
+  1); on `dev` `f4edc309`, 53 do: blank share 44, holes 16, blank band 8, centre 6. Between the two dates the works
+  moved to newer pins and a matrix's rules came to count as ink, so each count is of its date's works and measures.
+- **More styles or stroke weights on a page than the house allows.** Dropped, with its reason, in
+  [Tidiness, built in and measured](tidiness.md): the census's budget counted how many kinds of thing a page sets, not
+  whether it is tidy, and a size or a style is held to being the house's.
+- **One mark drawn in two weights.** A gate since `draw-each-mark-in-one-weight`: every width the edition strokes
+  outside the table of lines is a token of the house named by its mark (`src/house.json`), and
+  `tests/one-weight.test.mjs` refuses a stroke width that holds a number of its own and a Typst mark left to Typst's
+  own width (the requirement of `value-table` "Each mark is stroked at one width the house states").
+
+The item's plan, in its working record, put last the split of a view too large for one plate, to be put to the owner
+when the item ended, as the design of `fill-the-tiers-figure` says among its non-goals. The holder decided on
+2026-12-01, under the owner's delegation of 2026-11-15, that the build splits nothing and warns instead: a build and
+a check name each view whose plate, a matrix aside, has its figure at the smallest type step, with
+`plate_type_smallest` and the seams its model gives it
+(`src/poster/compose/seams.mjs`; the requirement "A view set at the smallest type step named with its seams";
+`tests/plate-seams.test.mjs` and `tests/check-seams.test.mjs`). What is left, and why:
+
+- Eight plates in tiers are set at the smallest type step and warned of: the AIGW client's Chinese `adapters`,
+  Architecture Publisher's English and Chinese `overview`, ETHOS's English `intent`, `proof` and `runtime`, and its
+  Chinese `proof` and `surfaces`. No lever the publisher holds reaches a larger step for them: notes beside or under
+  the figure would set smaller type on seven and wire worse on one (the last Change's design, its context). The two
+  `overview` plates name their five tiers as seams; the six others name none, since their models declare neither
+  tiers nor groups, and no published model declares a group. A split is their authors' work, in the works' models.
+- Three matrices are set at the smallest step and not warned of, DDWG's English `release` and Film Kit's English
+  `narration` and `picture`: a matrix's step is its cells' size, dense by design (the last Change's design,
+  decision 3).
+- The neighbourhood of a view's hub as a seam: the last Change's design (decision 4) names where it would join, after
+  the groups, reading the hub as the radial rule does (`ringOf`, `src/poster/compose/radial.mjs`). The holder left it
+  out on 2026-12-01; no item of the queue holds it.
+- 53 plates still miss a gate, and six miss the centre, where one did on 2026-11-16; a miss is recorded and the plate
+  delivered. No open item of the queue names the balance gates.
+- No published plate is drawn as a spine; only the tests draw one.
+
 ## What is not established
 
 - That the engine can lay out any prototype from a model: every prototype was set by hand from the engine's

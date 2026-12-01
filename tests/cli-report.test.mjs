@@ -166,6 +166,31 @@ test("a check with nothing to attend to marks every fact as passed", () => {
   ]);
 });
 
+test("a view set at the smallest type step is listed under a check's and a build's warnings", () => {
+  const seams = {
+    code: "plate_type_smallest",
+    path: "/views/overview",
+    message:
+      'View overview is set at the smallest type step; its author could split it along its tiers: "Roles", "Stages".',
+  };
+  const listed = ["attention", "/views/overview", seams.message];
+  const checked = reportLines(reportResult("check", { ...TIDY, warnings: [seams] }, "tidy.json"));
+  assert.deepEqual(checked.slice(-3, -1), [["heading", "Warnings"], listed]);
+  const built = {
+    out: "/work/delivery",
+    model: { id: "tidy" },
+    media: ["edition"],
+    views: ["overview"],
+    plates: 1,
+    artifacts: 4,
+    warnings: [seams],
+  };
+  assert.deepEqual(reportLines(reportResult("build", built, "tidy.json")).slice(-3, -1), [
+    ["heading", "Warnings"],
+    listed,
+  ]);
+});
+
 test("a refusal names itself and lists each problem on a line with its path", () => {
   const refusal = new Refusal("model_invalid", "The model has 2 problems.", [
     {
