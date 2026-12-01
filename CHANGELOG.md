@@ -7,6 +7,8 @@ remain pre-release contracts and may contain incompatible changes.
 
 ## [Unreleased]
 
+## [0.25.0] - 2026-12-01
+
 ### Changed
 
 - Relations of different labels that converge on one card run on one trunk: where at least three relations that no bus
@@ -52,7 +54,7 @@ remain pre-release contracts and may contain incompatible changes.
 ### Changed
 
 - LikeC4's language services move to 1.61.1, so the LikeC4 importer reads what LikeC4 1.61 accepts: a `diff` block, `descriptionFile`, `[[…]]` links, deployment groups, `md:` icons and colours such as `#000000`; LikeC4's shop example imports to the same model as before. The bundled parser grows from 5.3 MB to 8.2 MB, and the package by 1.5 %. The CI's `jdx/mise-action` moves to v5.4.0.
-- Lucide 1.83.0 replaces 1.74.0 as the bundled icons: 52 icons are added and 49 redrawn, among them `smartphone`, `cloud-upload`, `file-input` and `sunrise`, so a model that names a redrawn icon draws its new shape; none is removed. The bundled example's mobile app is drawn with the new `smartphone`; no published work names a redrawn icon. The development tools move to their latest releases that are at least a day old: CUE 0.18.0, ESLint 10.16.0, knip 6.49.0, markdownlint-cli2 0.24.2 and `@types/node` 26.6.11. LikeC4's language services stay at 1.60.0, whose bundle the supply guard admits, and the runtime dependencies do not change.
+- Lucide 1.83.0 replaces 1.74.0 as the bundled icons: 52 icons are added and 49 redrawn, among them `smartphone`, `cloud-upload`, `file-input` and `sunrise`, so a model that names a redrawn icon draws its new shape; none is removed. The bundled example's mobile app is drawn with the new `smartphone`; no published work names a redrawn icon. The development tools move to their latest releases that are at least a day old: CUE 0.18.0, ESLint 10.16.0, knip 6.49.0, markdownlint-cli2 0.24.2 and `@types/node` 26.6.11. The runtime dependencies do not change.
 
 ### Fixed
 
@@ -1734,6 +1736,7 @@ feedback_links=false` turns off; no text of a page is lost, and the edition, its
 [Keep a Changelog]: https://keepachangelog.com/en/1.1.0/
 [Semantic Versioning]: https://semver.org/spec/v2.0.0.html
 [in-toto Statement v1]: https://github.com/in-toto/attestation/blob/main/spec/v1/statement.md
+[0.25.0]: https://github.com/HengYangDS/architecture-publisher/releases/tag/v0.25.0
 [0.24.0]: https://github.com/HengYangDS/architecture-publisher/releases/tag/v0.24.0
 [0.23.0]: https://github.com/HengYangDS/architecture-publisher/releases/tag/v0.23.0
 [0.22.0]: https://github.com/HengYangDS/architecture-publisher/releases/tag/v0.22.0
