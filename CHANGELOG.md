@@ -7,7 +7,7 @@ remain pre-release contracts and may contain incompatible changes.
 
 ## [Unreleased]
 
-## [0.25.0] - 2026-12-01
+## [0.25.0] - 2026-12-02
 
 ### Changed
 
