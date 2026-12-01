@@ -32,7 +32,7 @@ lines, stations and arrowheads.
 
 The publisher SHALL read back the glyph box of every text the class sets and
 SHALL refuse a page where text leaves the live area, 48 points from each side
-and 16 points from the top and the bottom, `overview_text_outside`, or lies
+and 16 points from the top and 8 from the bottom, `overview_text_outside`, or lies
 over other text, `overview_text_overlap`, naming both texts.
 
 #### Scenario: Two notes over each other
