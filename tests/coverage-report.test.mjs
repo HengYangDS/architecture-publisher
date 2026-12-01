@@ -261,11 +261,12 @@ test("check prints coverage and currency with --repo and --against", async (t) =
   assert.deepEqual(lines.slice(4, -1), [
     ["attention", "Uncited", "1 relation (b-a)"],
     ["heading", "Plates"],
-    // The two components each claim a file, and their figure leaves the body's width, so it sits beside its reading.
+    // The two components each claim a file, so each has a note, and their figure leaves the body's width to the
+    // reading and the notes, which stand beside it.
     [
       "attention",
       "01",
-      `architecture · figure 65% of the body, beside its reading · misses ${missed(body.plates[0])}`,
+      `architecture · figure 74% of the body, its reading and its parts' notes beside it · misses ${missed(body.plates[0])}`,
     ],
     // The data a build would write, counted: the files the statements name were read at the pin.
     ["heading", "Data"],

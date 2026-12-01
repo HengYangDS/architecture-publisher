@@ -124,9 +124,35 @@ test("a part that owns files is one card: its outline, its name, its strip, its 
   assert.ok(kind.x > strip[0].x && kind.x + kind.width < count.x);
   assert.ok(Math.abs(box.x + box.width - pad - (count.x + count.width)) < 0.2);
   assert.ok(kind.baseline > strip[0].y + strip[0].height);
-  // Its details follow the caption, within the outline.
-  const detail = plate.runs.find(({ text }) => text === "builds: the edition");
-  assert.ok(detail && within(box, detail) && detail.baseline > kind.baseline);
+  // On this plate in tiers its details stand in its note beside the figure, the first, and the card sets none: it
+  // carries the note's number in a disc on its top left corner.
+  const [column] = plate.notes.columns;
+  assert.deepEqual(
+    column.lines.map(({ runs: [run] }) => run.text),
+    ["Delivery builder", "builds: the edition"],
+  );
+  assert.deepEqual(
+    plate.discs.map(({ number, id }) => [number, id]),
+    [[1, "builder"]],
+  );
+  assert.ok(Math.abs(plate.discs[0].x - box.x) < 0.11 && Math.abs(plate.discs[0].y - box.y) < 0.11);
+  assert.ok(!plate.runs.some(({ text }) => text === "builds: the edition"));
+  // Drawn as a spine its author names, the view sets no notes, and the card's details follow its caption, within its
+  // outline.
+  const {
+    plates: [spine],
+  } = await platesIn(
+    stripModel("en", { views: [{ id: "spine", members: [...EVERY], composition: "spine" }] }),
+    stripStyle(),
+  );
+  assert.deepEqual(
+    [spine.composition.kind, spine.composition.notes, spine.composition.details],
+    ["spine", { why: "kind" }, true],
+  );
+  const card = outlineOf(spine, "builder");
+  const caption = spine.runs.find((run) => run.text === "stage" && within(card, run));
+  const detail = spine.runs.find(({ text }) => text === "builds: the edition");
+  assert.ok(caption && detail && within(card, detail) && detail.baseline > caption.baseline);
   // Every part has an outline and its kind's icon, and every part that owns files a strip within it.
   for (const id of EVERY) assert.ok(outlineOf(plate, id), `no outline around ${id}`);
   assert.equal([...plate.svg.matchAll(/<g transform=/gu)].length, EVERY.length);

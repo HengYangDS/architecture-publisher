@@ -107,9 +107,12 @@
   },
   "edition_reading_too_long": {
     "section": "refusal",
-    "meaning": "A view's summary alone, or its paths beside no summary, need more than the body's height beside its figure. A plate's key does not fit two lines of the body. The contents' left half is taller than the body. A part's paragraph in the index is taller than a page's body, or a part of one of its paths between two slashes is wider than the column. The facts under the index pass the page's margin."
+    "meaning": "A view's summary alone, or its paths beside no summary, need more than the body's height beside its figure. A plate's key does not fit two lines of the body, or its title block is wider than the body. The contents' left half is taller than the body. A part's paragraph in the index is taller than a page's body, or a part of one of its paths between two slashes is wider than the column. The facts under the index pass the page's margin."
   },
   "edition_key_too_long": {
+    "with": "edition_reading_too_long"
+  },
+  "edition_title_block_too_long": {
     "with": "edition_reading_too_long"
   },
   "edition_front_too_long": {

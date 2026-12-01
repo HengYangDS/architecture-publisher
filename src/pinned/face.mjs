@@ -73,19 +73,24 @@ export function plateScales({ longest, scale }) {
  * Where a plate's figure stands on its page, in points from the page's top left corner, and the scale of its
  * drawing space: an element at `x` in the drawing space stands at `x / pixelsPerPoint` points right of the
  * frame's left edge. The house class sets a figure at the page's margin: at the body's top and as tall as the
- * body, or, under a summary set above it, as tall as it was composed and standing on the body's bottom. The
- * frame repeats that arithmetic on the body's box the same tokens give, so no typesetting is asked for it.
- * @param {{ width: number, height: number, reading: string }} plate a composed plate: its figure's width and
- *   height in the drawing space, and whether its summary is set above it
+ * body, or, under a summary set above it or over a band of its parts' notes, as tall as it was composed and standing
+ * on the body's bottom or on the height the band takes from it. The frame repeats that arithmetic on the body's box
+ * the same tokens give, so no typesetting is asked for it.
+ * @param {{ width: number, height: number, reading: string,
+ *   notes?: { place: "beside" } | { place: "below", below: number } }} plate a
+ *   composed plate: its figure's width and height in the drawing space, whether its summary is set above it, and
+ *   the height in points a band of its notes takes under it
  * @param {Parameters<typeof bodyOf>[0] & { plate: { pixelsPerPoint: number } }} house the house's tokens
  */
 export function plateFrame(plate, house) {
   const { pixelsPerPoint } = house.plate;
   const body = bodyOf(house);
-  const height = plate.reading === "above" ? plate.height / pixelsPerPoint : body.height;
+  const below = plate.notes?.place === "below" ? plate.notes.below : 0;
+  const whole = plate.reading !== "above" && !below;
+  const height = whole ? body.height : plate.height / pixelsPerPoint;
   return {
     x: body.x,
-    y: plate.reading === "above" ? body.y + body.height - height : body.y,
+    y: whole ? body.y : body.y + body.height - below - height,
     width: plate.width / pixelsPerPoint,
     height,
     pixelsPerPoint,

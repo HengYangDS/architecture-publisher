@@ -1,4 +1,5 @@
 import { HOUSE } from "../house.mjs";
+import { wordsOf } from "../locale.mjs";
 import { OVERVIEW_KEY, filesOf, plateKey, shortRevision, stagedPlate, two } from "../names.mjs";
 import { backOf } from "./back.mjs";
 import { editionWordsOf } from "./words.mjs";
@@ -48,6 +49,45 @@ export function compareNames(one, other, locale) {
 const partKey = (/** @type {string} */ id) => `archpub-part-${id}`;
 
 /**
+ * A plate's title block, which takes the foot's place on its page, as a drawing sheet's (ISO 7200's data fields):
+ * the work's title and release; the plate's number among how many, which is the sheet's, and its title; the date of
+ * the commit the edition is drawn at and that commit, its editors, the language and the license; each a label in the
+ * edition's language, the commit and the editors by the words the colophon and the title page name them by, and its
+ * value, a field the work does not state left out. At its right end the locator: every part that a plate draws once,
+ * under the number of the first plate that draws it, the plate's own number marked and the parts it draws inked.
+ * @param {{ model: any, words: import("./words.mjs").EditionWords, title: string, release: string | null,
+ *   revision: string | null, date: string | null, editors: string[], drawn: string[][], pages: string[],
+ *   index: number }} sheet `pages` the plates' numbers in order, `index` this plate's place among them
+ */
+function sheetOf({ model, words, title, release, revision, date, editors, drawn, pages, index }) {
+  const labels = words.sheet;
+  const cell = (/** @type {string} */ label, /** @type {string | null} */ value) =>
+    value ? [{ label, value }] : [];
+  const seen = new Set();
+  const groups = drawn.map((parts, at) => {
+    const first = parts.filter((id) => !seen.has(id));
+    for (const id of first) seen.add(id);
+    return {
+      number: pages[at],
+      own: at === index,
+      inked: first.map((id) => drawn[index].includes(id)),
+    };
+  });
+  return {
+    cells: [
+      ...cell(labels.title, release ? `${model.title} ${release}` : model.title),
+      ...cell(labels.plate, `${labels.of(pages[index], two(pages.length))} · ${title}`),
+      ...cell(labels.date, date),
+      ...cell(words.commit, revision),
+      ...cell(words.edited, editors.join(words.list)),
+      ...cell(labels.language, model.locale),
+      ...cell(labels.license, model.license ?? null),
+    ],
+    locator: { label: labels.parts, groups },
+  };
+}
+
+/**
  * A file's address in the model's repository browser, or null when the model names none.
  * @param {string | null} browse a URL template with `{revision}` and `{path}`
  * @param {string} revision
@@ -94,8 +134,11 @@ export function editionRecord(input) {
     // Beside a figure that leaves part of the body: the view's summary, and where each component it shows lives,
     // as the model claims it.
     const shown = drawn[index];
+    // A plate with notes sets no such list: notes beside the figure take the reading's place, and a band under it takes
+    // the height the list's column would need, which only the house measures. Its parts' paths stand in its notes
+    // that carry them, and in the index.
     const places =
-      plate.reading === "set"
+      plate.reading === "set" && !plate.notes
         ? shown.flatMap((id) => {
             const component = model.components.find((one) => one.id === id);
             return component?.files?.length
@@ -111,6 +154,22 @@ export function editionRecord(input) {
       figureHeight: plate.height,
       extent: plate.extent,
       summary: ["set", "above"].includes(plate.reading) ? (plate.summary ?? null) : null,
+      // Its parts' notes beside the figure, with the summary at their head, or under it, as the engine set them; and
+      // the discs that number their cards, in the figure's px.
+      notes: plate.notes ?? null,
+      discs: plate.discs ?? [],
+      sheet: sheetOf({
+        model,
+        words,
+        title: plate.title,
+        release,
+        revision: short,
+        date,
+        editors,
+        drawn,
+        pages: plates.map(({ page }) => two(page)),
+        index,
+      }),
       // A figure that keeps the full body and sets no summary above it: the answer stands in the plate's head.
       answer: plate.reading === "omitted" ? (plate.summary ?? null) : null,
       // The lines the engine broke that answer into, measuring the head as the page sets it; none where it does not fit.
@@ -226,7 +285,7 @@ export function editionRecord(input) {
         // The paths past the house's number, counted in the model's language, or none.
         more:
           component.files.length > HOUSE.edition.indexPaths
-            ? words.morePaths(component.files.length - HOUSE.edition.indexPaths)
+            ? wordsOf(model.locale).morePaths(component.files.length - HOUSE.edition.indexPaths)
             : null,
         out: once(
           model.relations

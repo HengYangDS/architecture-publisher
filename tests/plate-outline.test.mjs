@@ -188,10 +188,11 @@ test("a declared tier of two related cards stays one row, though one above the o
   assert.equal(box("a").y, box("b").y);
 });
 
-test("a plate sets its cards' details in its further rows where the rows its engine draws hold none", async () => {
-  // A random graph of eight parts, each stating one to three details. Measured when this test was written: at step 4
-  // the figure sets the lone p5 in the row beside it; no rows the engine draws lay out with the details at that step,
-  // and those rows do, with the same wiring.
+test("a plate sets a lone card in its further rows and its parts' details in notes beside it", async () => {
+  // A random graph of eight parts, each stating one to three details. Measured when this test was written: without
+  // notes, the figure sets its cards' details at step 4 only in the further rows, the lone p5 in the row beside it; no
+  // rows the engine draws lay out with the details at that step, with the same wiring. The notes stand beside the
+  // figure, which keeps p5 there at step 4, and its cards say no detail again.
   const holds = [
     "a long value that the card sets",
     "a second value that wraps in turn",
@@ -222,9 +223,22 @@ test("a plate sets its cards' details in its further rows where the rows its eng
     ),
   );
   assert.deepEqual(
-    [plate.step, plate.composition.moved, plate.composition.details],
-    [4, ["p5"], true],
+    [
+      plate.step,
+      plate.composition.moved,
+      plate.composition.notes.place,
+      plate.composition.notes.shown,
+      plate.composition.details,
+    ],
+    [4, ["p5"], "beside", "all", false],
   );
+  assert.deepEqual([plate.measures.crossings, plate.measures.routes], [0, 0]);
+  assert.deepEqual(plate.composition.notes.before, {
+    step: 4,
+    crossings: 0,
+    routes: 0,
+    details: true,
+  });
 });
 
 test("the browser's action plate sets a lone card in the row of another at its type step", async () => {

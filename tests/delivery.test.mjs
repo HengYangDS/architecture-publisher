@@ -74,12 +74,13 @@ test("a delivery holds the print edition, its images, its figures alone, the pag
   // A title page, the contents, the two plates and the index.
   assert.deepEqual([manifest.edition.file, manifest.edition.pages], ["big-bank.pdf", 5]);
   assert.equal(manifest.page.file, "big-bank.html");
-  // Neither of Big Bank's views has a summary, and both figures span the body.
+  // Neither of Big Bank's views has a summary. The tiered view's figure spans the body; the other view's parts' notes
+  // stand beside its figure in three modules, and the figure takes the nine they leave.
   assert.deepEqual(
     manifest.plates.map(({ share, reading }) => [share, reading]),
     [
       [1, "none"],
-      [1, "none"],
+      [0.743, "notes"],
     ],
   );
   assert.deepEqual(

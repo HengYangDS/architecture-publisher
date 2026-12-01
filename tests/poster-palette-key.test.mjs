@@ -238,13 +238,14 @@ test("the house tokens draw the plates of no style given, pinned by their digest
       .createHash("sha256")
       .update(JSON.stringify(plates.map(({ svg, runs }) => ({ svg, runs }))))
       .digest("hex");
-  // Captured from the engine when a gap in a line became a hole of the lines' clip path: each plate lost its ten
-  // rounded rectangles of the paper's colour, under nine labels and the boundary's name, and gained the clip path
-  // with a hole for each and the group it clips, and no other shape or run moved. A change that means to move no
-  // plate drawn without measured facts leaves this digest as it is. Until then it was 1706e7dd…, the cards that
-  // name their kind, with a patch of paper under every label. Lucide 1.83.0 draws the mobile app's `smartphone`
-  // icon narrower than 1.74.0, whose plates were 4d9add38….
-  const drawn = "01803126bf40b5b96102031aa2c1c0daf503c8f50139d93341d04be1fba0fd7c";
+  // Captured from the engine when each tier's mark became a capital letter in place of its number, which moved
+  // those marks' runs and nothing else; numbered, the plates were 01803126…, captured when a gap in a line became a
+  // hole of the lines' clip path: each plate lost its ten rounded rectangles of the paper's colour, under nine
+  // labels and the boundary's name, and gained the clip path with a hole for each and the group it clips, and no
+  // other shape or run moved. A change that means to move no plate drawn without measured facts leaves this digest
+  // as it is. Until then it was 1706e7dd…, the cards that name their kind, with a patch of paper under every label.
+  // Lucide 1.83.0 draws the mobile app's `smartphone` icon narrower than 1.74.0, whose plates were 4d9add38….
+  const drawn = "da1fd41a1d86d147cb2d4ea82bc89ee5f34bf07a391f0596385e1d276035743b";
   const unnamed = await platesIn(model);
   assert.equal(digest(unnamed.plates), drawn);
   const named = await platesIn(model, { tokens: HOUSE_TOKENS });

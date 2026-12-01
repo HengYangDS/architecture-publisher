@@ -39,6 +39,43 @@ tiers unranked. The composition records `moved`, the cards set in a neighbouring
 `bounded: true` where the rows were layered under a narrower limit, and `ranked: true`, each only where it applies; a
 plate in tiers whose view the matrix's rule weighed records, as `tiers.routes`, the route defects the rule read.
 
+Each tier's label carries a capital letter in its ring, in reading order: A, B, C and on, then AA and AB after Z. A
+plate's parts take numbers, on their discs and their notes (below), so that the two never read as one series: a
+drawing sheet marks its zones by letters and its items by numbers. The letters stand on every plate in tiers, with
+notes or without.
+
+## Part notes
+
+A plate in tiers sets a note for each part it draws that states a detail or claims a path
+([why](../research/part-notes.md)): the part's name in semibold, each detail as its name and text, and the paths the
+part claims on a last smaller line, as many as the line holds and the rest counted. Its card carries a disc of
+one size with the note's number on its top left corner, or on the next corner clockwise where that one would touch a
+line, a label, the frame or another disc, and on its top left corner where none is clear; the numbers run in reading
+order, row by row from the top and left to right, and the discs and the notes are the same parts. The notes stand in
+the first of these places whose notes fit, every line within its column, and whose figure, laid out in the box they
+leave at the plate's type step or a larger one, wires no worse than the plate without them:
+
+1. one column beside the figure, the narrowest of three, four or five of the body's twelve modules, a gutter from it,
+   the view's summary at its head and the last line at the body's foot;
+2. where one column of three modules does not hold them, two such columns, the notes filling the first and flowing
+   into the second;
+3. a band under the figure in two, three or four columns balanced in height, its last line a gutter above the key, the
+   figure keeping its width over it and the summary where the plate without notes sets it.
+
+The places are tried with every detail and path, then without the paths, then with each part's first detail alone; a
+detail is never cut, the last is not tried where the plate without notes sets every detail on its cards, since notes
+say no less than the cards they replace, and a content that sets the same notes as the one before it is not tried
+again. A word, or a stretch of a path between two slashes, wider than its column fails the place, since text is never
+shrunk. Where none is taken, the plate is drawn as it is without notes, its cards setting their details where they
+fit. A plate with notes sets no details on its cards and no list of where its parts live, the paths standing in the
+notes that carry them and in the index; a plate drawn as a matrix, a radial figure or a spine sets no notes. The composition records `notes`: the `place`, its `columns` and, beside the
+figure, `modules`; what the notes hold (`shown`: `all`, `details` or `lead`); their `count` and, as `numbers`, the
+parts in the order the discs and the notes share; the type step and wiring of the plate without them, and whether its
+cards set their details (`before`); each place `tried` before with its reason (`length`, `type`, `wiring`,
+`unmatched` or `order`); and the cards whose disc `moved` off the
+top left corner, or found no clear corner (`touching`). A plate without notes records `why`: `kind`, `none`, or the
+last place's reason. The plate's reading is `notes` where they stand beside the figure.
+
 ## The matrix, the radial figure and the spine
 
 A view drawn as a matrix, a radial figure or a spine ([when](model.md#views)) keeps the box its figure in tiers takes

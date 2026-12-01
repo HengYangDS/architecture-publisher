@@ -5,14 +5,15 @@ import { validateModel } from "../src/model/load.mjs";
 import { wordsOf } from "../src/locale.mjs";
 import { setWidth, spreadOf } from "../src/poster/spread.mjs";
 import { loadTypefaces } from "../src/poster/text.mjs";
-import { HOUSE_STYLE } from "../src/poster/tokens.mjs";
+import { HOUSE_STYLE, POSTER, figureMetrics, figureStyles } from "../src/poster/tokens.mjs";
 import { minimalModel } from "./fixtures/models.mjs";
 import { INDIGO, part, platesIn, stripStyle } from "./fixtures/strips.mjs";
 
-// In a language written without spaces between words, a part's details are set as a justified paragraph is: lines
-// filled by the width Typst sets them in, no last line of one character alone, and every line but a detail's last
-// spread to one measure unless its slack is more than a tenth of an em for each place it opens. Other languages keep
-// their details flush left.
+// In a language written without spaces between words, a part's details are set as a justified paragraph is, on its
+// card and in its note alike (spread.mjs): lines filled by the width Typst sets them in, no last line of one character
+// alone, and every line but a detail's last spread to one measure unless its slack is more than a tenth of an em for
+// each place it opens. Other languages keep their details flush left. The plates here set their parts' notes beside
+// the figure, so their details stand in the notes and their cards set none.
 
 const typefaces = await loadTypefaces();
 
@@ -40,13 +41,19 @@ const strips = () => {
   return { ...style, facts: { ...style.facts, date: null } };
 };
 
-/** The runs of a plate that set part of the given text, top to bottom. */
-const linesOf = (plate, text) =>
-  plate.runs
-    .filter(
-      (run) => run.text.length > 1 && text.includes(run.text.replace(/^[^：:]+[：:]\s?/u, "")),
+/** The lines of a plate's notes, each its one run at its place, top to bottom. */
+const noteRuns = (plate) =>
+  (plate.notes?.columns ?? [])
+    .flatMap((column) =>
+      column.lines.map((line) => ({ ...line.runs[0], x: column.x + line.x, baseline: line.y })),
     )
     .sort((a, b) => a.baseline - b.baseline);
+
+/** The lines of a plate's notes that set part of the given text, top to bottom. */
+const linesOf = (plate, text) =>
+  noteRuns(plate).filter(
+    (run) => run.text.length > 1 && text.includes(run.text.replace(/^[^：:]+[：:]\s?/u, "")),
+  );
 
 test("a justified line opens after each unspaced character and at each space, but not after its last character", () => {
   // Typst 0.15.1 opens this line in eight places: after 存, 放, the colon, the first list mark, 解, 析 and 器, and at
@@ -99,6 +106,7 @@ test("a Chinese plate spreads a part's detail lines to one measure and leaves th
   const {
     plates: [plate],
   } = await platesIn(modelIn("zh-CN", { 编排: [LONG] }), strips());
+  assert.equal(plate.composition.notes.place, "beside");
   const lines = linesOf(plate, `编排：${LONG}`);
   assert.ok(lines.length >= 3, `the detail set ${lines.length} lines`);
   const spread = lines.slice(0, -1);
@@ -110,18 +118,58 @@ test("a Chinese plate spreads a part's detail lines to one measure and leaves th
   assert.equal(new Set(spread.map(({ measure }) => measure)).size, 1);
   assert.equal(new Set(spread.map(({ x }) => x)).size, 1);
   assert.equal(lines.at(-1).measure, undefined);
-  // The part's counts are placed by the width Typst sets them in, so they end at the card's padding, where a measure
-  // as wide as the card within its padding ends too; the CJK face alone measures them wider, and would leave them
-  // short of it.
+  // A spread line ends at the measure its note was broken to, a point inside its column's right edge.
+  const [column] = plate.notes.columns;
+  for (const run of spread)
+    assert.ok(Math.abs(run.x + run.measure - (column.x + column.width - 1)) < 0.01);
+  // The card's counts are placed by the width Typst sets them in, so they end at the card's padding; the CJK face
+  // alone measures them wider, and would leave them short of it. They report that width, which the edition holds
+  // Typst to.
   const counts = plate.runs.find(({ text }) => text === "1 个文件，3 KB");
-  assert.ok(Math.abs(counts.x + typeset(counts) - (spread[0].x + spread[0].measure)) < 0.01);
-  // The counts report the width they are set in, which the edition holds Typst to; the CJK face alone measures
-  // their digits and letters wider.
+  const box = plate.report.parts.find(({ id }) => id === "a").box;
+  const { card } = figureMetrics(figureStyles(POSTER.steps[plate.step]));
+  assert.ok(Math.abs(counts.x + typeset(counts) - (box.x + box.width - card.pad)) < 0.01);
   assert.ok(Math.abs(counts.width - typeset(counts)) < 0.01, `the counts report ${counts.width}`);
   assert.ok(typefaces.measure(counts.text, counts) > counts.width + 1);
-  // Names, captions and relation labels are never spread.
-  for (const run of plate.runs.filter((run) => !lines.includes(run)))
-    assert.equal(run.measure, undefined);
+  // Names, captions and relation labels are never spread, nor a note's name.
+  for (const run of plate.runs) assert.equal(run.measure, undefined);
+  assert.equal(noteRuns(plate)[0].measure, undefined);
+});
+
+test("a Chinese plate that sets no notes spreads its cards' details as its notes would be", async () => {
+  // A ring round one centre, drawn as the radial figure its author names, sets no notes; each card sets its part's
+  // detail on two lines, the first spread to the card's measure.
+  const ring = ["构建图", "脚本", "旁白", "配乐", "画面", "字幕"];
+  const model = validateModel(
+    minimalModel({
+      locale: "zh-CN",
+      components: ring.map((label, index) => ({
+        id: `p${index}`,
+        label,
+        details: { 负责: [LONG.slice(0, 24)] },
+      })),
+      relations: ring
+        .slice(1)
+        .map((_, index) => ({ id: `r${index}`, from: "p0", to: `p${index + 1}`, label: "生成" })),
+      views: [{ id: "ring", members: ring.map((_, index) => `p${index}`), composition: "radial" }],
+    }),
+  );
+  const {
+    plates: [plate],
+  } = await platesIn(model);
+  assert.deepEqual(
+    [plate.composition.kind, plate.composition.notes, plate.composition.details],
+    ["radial", { why: "kind" }, true],
+  );
+  const spread = plate.runs.filter(({ measure }) => measure > 0);
+  assert.deepEqual(
+    spread.map(({ text }) => text.startsWith("负责：")),
+    ring.map(() => true),
+  );
+  for (const run of spread) {
+    const opening = openingOf(run);
+    assert.ok(opening >= 0 && opening <= SPREAD_OPENING, `"${run.text}" opens ${opening} em`);
+  }
 });
 
 test("a Chinese plate drawn without file facts spreads each detail's lines but its last", async () => {
@@ -136,7 +184,7 @@ test("a Chinese plate drawn without file facts spreads each detail's lines but i
   assert.ok(lines.slice(0, -1).every(({ measure }) => measure > 0));
   assert.equal(lines.at(-1).measure, undefined);
   // The second detail takes one line, which is its last.
-  const [record] = plate.runs.filter(({ text }) => text.startsWith("记录："));
+  const [record] = noteRuns(plate).filter(({ text }) => text.startsWith("记录："));
   assert.equal(record.measure, undefined);
 });
 
@@ -144,12 +192,14 @@ test("a mixed line takes all its measure holds as Typst sets it, more than the C
   // Letters are set in Source Sans 3, narrower than the CJK face's own: a line with both is filled by its typeset
   // width, so it ends within a character of its measure and opens little when it is spread.
   const mixed = {
-    存放: ["Archify、LikeC4 解析器、字体与版式字体，以及每一种随附物料各自的许可文本和来源说明"],
+    存放: [
+      "Archify、LikeC4 解析器、Typst 版式与 Source Sans 3 字体，以及每一种随附物料各自的许可文本和来源说明",
+    ],
   };
   const {
     plates: [plate],
   } = await platesIn(modelIn("zh-CN", mixed), strips());
-  const [first] = plate.runs.filter(({ text }) => text.startsWith("存放："));
+  const [first] = noteRuns(plate).filter(({ text }) => text.startsWith("存放："));
   assert.ok(first.measure > 0, `"${first.text}" names no measure`);
   const slack = first.measure - typeset(first);
   assert.ok(slack >= 0 && slack < first.size + 0.01, `the line is ${slack} short of its measure`);
@@ -157,11 +207,12 @@ test("a mixed line takes all its measure holds as Typst sets it, more than the C
     typefaces.measure(first.text, first) > first.measure,
     "the CJK face alone measures it wider than its measure",
   );
-  // Every line of the detail, spread or not, reports the width it is set in, which the edition holds Typst to.
+  // Every line of the detail, spread or not, stands within the measure as Typst sets it. A note's line reports no
+  // width: the house measures it as Typst sets it, and refuses one wider than its column.
   const lines = linesOf(plate, `存放：${mixed.存放[0]}`);
   assert.ok(lines.length >= 2 && lines.at(-1).measure === undefined);
   for (const run of lines)
-    assert.ok(Math.abs(run.width - typeset(run)) < 0.01, `"${run.text}" reports ${run.width}`);
+    assert.ok(typeset(run) <= first.measure + 0.01, `"${run.text}" is set ${typeset(run)} wide`);
 });
 
 test("a list's items break as a paragraph's words do, so a line holds what its measure takes", async () => {
@@ -176,7 +227,7 @@ test("a list's items break as a paragraph's words do, so a line holds what its m
   const {
     plates: [plate],
   } = await platesIn(modelIn("zh-CN", { 操作: items }), strips());
-  const [first] = plate.runs.filter(({ text }) => text.startsWith("操作："));
+  const [first] = noteRuns(plate).filter(({ text }) => text.startsWith("操作："));
   assert.ok(
     first.measure - typeset(first) < first.size + 0.01,
     "the first line ends within a character",
@@ -224,8 +275,8 @@ test("a line broken early before a long word stays flush left", async () => {
   const {
     plates: [plate],
   } = await platesIn(modelIn("zh-CN", early), strips());
-  const first = plate.runs.find(({ text }) => text.startsWith("命令："));
-  const later = plate.runs.filter(({ baseline }) => baseline > first.baseline);
+  const first = noteRuns(plate).find(({ text }) => text.startsWith("命令："));
+  const later = noteRuns(plate).filter(({ baseline }) => baseline > first.baseline);
   assert.equal(first.text, "命令：排成每幅图版、");
   assert.ok(later.some(({ text }) => text.includes("compare-and-swap")));
   assert.equal(first.measure, undefined);
@@ -241,7 +292,7 @@ test("an English plate spreads nothing", async () => {
     const {
       plates: [plate],
     } = await platesIn(modelIn("en", english), style);
-    assert.ok(plate.runs.filter(({ text }) => /narrowest|composes/u.test(text)).length >= 1);
-    assert.ok(plate.runs.every(({ measure }) => measure === undefined));
+    assert.ok(noteRuns(plate).filter(({ text }) => /narrowest|composes/u.test(text)).length >= 1);
+    assert.ok([...plate.runs, ...noteRuns(plate)].every(({ measure }) => measure === undefined));
   }
 });

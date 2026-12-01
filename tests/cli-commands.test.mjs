@@ -178,9 +178,11 @@ test("check, build, accept, publish and import run end to end", async (t) => {
     report[4][2],
     `${components.length} components (${components.join(", ")}) and ${relations.length} relations (${relations.join(", ")})`,
   );
+  // The three parts' notes stand beside the figure in three modules, the summary at their head, and the figure takes
+  // the nine modules they leave.
   assert.match(
     report[6][2],
-    /^architecture · figure (100|80|65)% of the body(, beside its reading)?( · misses [a-zA-Z0-9., ()-]+)?$/u,
+    /^architecture · figure 74% of the body, its reading and its parts' notes beside it( · misses [a-zA-Z0-9., ()-]+)?$/u,
   );
 
   const out = path.join(root, "delivery");
@@ -365,7 +367,11 @@ test("check names each plate's share of the body and a plate that left its readi
   );
   const lines = reportLines((await runCli(["check", model, "--media", "edition"])).output);
   const plate = (page) => lines.find(([, label]) => label === page)[2];
-  assert.match(plate("01"), /^overview · figure (80|65)% of the body, beside its reading/u);
+  // The overview's parts' notes stand beside its figure in three modules, its summary at their head.
+  assert.match(
+    plate("01"),
+    /^overview · figure 74% of the body, its reading and its parts' notes beside it/u,
+  );
   assert.match(plate("02"), /^proof · figure 100% of the body, its reading above the figure/u);
 });
 

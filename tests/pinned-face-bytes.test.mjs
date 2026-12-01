@@ -26,24 +26,26 @@ const typeset = await typesetWork(works.grouped);
  * before the bands, with its form that states no date. The keys were recorded once more when the commit's entry
  * came to say what its bands measure. The shapes and the runs were recorded anew when no card was stretched and each
  * plate drew its figure as a whole: the small work's rows layered under a narrower limit, with a lone card set in a
- * neighbouring row, cover more of their box at the same type step; the keys kept their bytes. A drawing reports what it draws beside it, and no shape,
+ * neighbouring row, cover more of their box at the same type step; the keys kept their bytes. They were recorded
+ * anew when a plate came to set its parts' notes, its cards compact in the box the notes leave; the keys kept their
+ * bytes. A drawing reports what it draws beside it, and no shape,
  * run or key may differ. The bytes of a PDF and of its images are those of one platform's Typst and fonts, so no
  * digest of them is held here: `archpub compare` of whole editions, before and after, holds them.
  */
 const BEFORE = Object.freeze({
-  "strips/01-architecture.svg": "4b92793e601a8d7edd43a690530a43b87265a1820bae4a1fd6d9cce58616905f",
-  "strips/01-architecture.runs": "a91da1ac9f232085c358a72b24bdf97e4af51489842057df7eb9617c17d00b73",
+  "strips/01-architecture.svg": "fe02d3812b21d390021f0b97747585422cffaa782ee8ede577fa0358bdbe0cc1",
+  "strips/01-architecture.runs": "972da320c5490f9157ed5491bbb9ca28c1589bf26ff194951e62a3f40e9f20d9",
   "strips/01-architecture.legend":
     "6dcc1e499f1678301160a7f50b7ada8c8c4e9b678c3390f37dca111a94c57b79",
-  "cards/01-architecture.svg": "d24681937106f1e66f153223329527a2419d84faf1f3f5d60895d718e498b846",
-  "cards/01-architecture.runs": "f2adb635e54e630306d20cc047bec9cc100a2a739b8ca68e8b759f54dbb66bf7",
+  "cards/01-architecture.svg": "8b67036fc4713a11c6fc9cfe807c76d10f60bedcf378727dc0f4324fae4095b8",
+  "cards/01-architecture.runs": "3a2f0bf59409225870e72abcb9cabdf0d5d1b4b9be4aa391bcaa88abcd035d9c",
   "cards/01-architecture.legend":
     "1987865c915ebec6910a993eb4b7cd8a9eb1020d662f8fef0ac3c446cf968ce5",
-  "grouped/01-overview.svg": "2536baa48cd868fa52b412622f27364d7fd2b936bc1adb358aca43ab21b4b634",
-  "grouped/01-overview.runs": "240a4f02f5b8064c6952bd64c77df6f2a4df3a7f4ebb276d5f91dcec275da15e",
+  "grouped/01-overview.svg": "57e11a156f1955bf6c59cae049dee010ee78a5c3ec149e3dcfd69db82d9c5149",
+  "grouped/01-overview.runs": "bde7f1513c2a0cd1d2c27c9f7174edccfdda7dbe9e260750f248f4cd0dff14ac",
   "grouped/01-overview.legend": "a9337644cd8f3f2a7c1897a5ca8afec6627f333118cde4756eb8e7167e9181d0",
-  "grouped/02-pipeline.svg": "ccd7a2782ad8f4fc908f7e539ea22a01879ed3fbb545731c3a2de6af035309f9",
-  "grouped/02-pipeline.runs": "a91da1ac9f232085c358a72b24bdf97e4af51489842057df7eb9617c17d00b73",
+  "grouped/02-pipeline.svg": "ee3b4d869fe6896a8668ab8d19616501d730047e2ae33bb76d7ef08e40010961",
+  "grouped/02-pipeline.runs": "972da320c5490f9157ed5491bbb9ca28c1589bf26ff194951e62a3f40e9f20d9",
   "grouped/02-pipeline.legend": "80fc8e22bbd998355f9d48d665224226589751a808b1ccd96e6cbb53359ba991",
 });
 

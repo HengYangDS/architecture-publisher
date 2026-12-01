@@ -689,6 +689,112 @@
   }
 }
 
+/// A number's disc, centred at x and y: one size on every card and before every note of a plate, its number in the
+/// paper's colour.
+#let _disc(x, y, number, d) = {
+  let r = d.radius * 1pt
+  place(top + left, dx: x - r, dy: y - r, pdf.artifact(circle(radius: r, fill: green)))
+  place(top + left, dx: x - r, dy: y - r, box(width: 2 * r, height: 2 * r, align(center + horizon,
+    text(font: sans, size: d.size * 1pt, weight: "semibold", fill: paper, str(number)))))
+}
+
+/// A plate's part notes as the engine set them (src/poster/compose/notes.mjs), each column at its place in the body.
+/// Beside the figure the view's summary stands at their head across their columns, justified as prose where that takes
+/// no more lines than the engine broke it into, which raises the notes by the lines it saves, and otherwise on the
+/// engine's lines. Each note stands on the engine's lines and baselines an indent in, its number's disc in the indent
+/// on its first line; a line that names a measure is spread to it, as a card's detail is. A line wider than its column
+/// is refused, since text is never shrunk.
+#let _notes(n) = {
+  let body-top = _e.bodyTop * 1pt
+  let set-run(r) = text(font: sans, size: r.size * 1pt, weight: if r.weight >= 600 { "semibold" } else { "regular" },
+    fill: if r.fill == "ink" { ink } else { soft }, hyphenate: false, top-edge: "baseline", bottom-edge: "baseline",
+    r.text)
+  let placed(r) = if "measure" in r { _spread(set-run(r), r.measure * 1pt, r.text) } else { set-run(r) }
+  context {
+    let saved = 0pt
+    if n.place == "beside" and n.summary.lines.len() > 0 {
+      let (size, pitch) = (_view-summary.size, _view-summary.pitch)
+      let (x, y, w) = (margin + n.summary.x * 1pt, body-top + n.summary.first * 1pt, n.summary.width * 1pt)
+      let engine = (n.summary.lines.len() - 1) * pitch
+      let justified = prose(w, n.summary.text, size: size, font: serif, pitch: pitch)
+      if measure(justified).height <= engine + 0.5pt {
+        place(top + left, dx: x, dy: y, justified)
+        saved = calc.max(0pt, engine - measure(justified).height)
+      } else {
+        let set-line = text.with(size: size, font: serif, fill: ink, hyphenate: false, top-edge: "baseline",
+          bottom-edge: "baseline")
+        for (i, line) in n.summary.lines.enumerate() {
+          if measure(set-line(line)).width > w + 0.5pt { panic("edition_text_wider: " + line) }
+          place(top + left, dx: x, dy: y + i * pitch, set-line(line))
+        }
+      }
+    }
+    for column in n.columns {
+      let x = margin + column.x * 1pt
+      for line in column.lines {
+        let body = box(line.runs.map(placed).join())
+        if measure(body).width > (column.width - line.x) * 1pt + 0.5pt {
+          panic("edition_text_wider: " + line.runs.map(r => r.text).join())
+        }
+        place(top + left, dx: x + line.x * 1pt, dy: body-top + line.y * 1pt - saved, body)
+      }
+      for d in column.discs {
+        _disc(x + n.disc.radius * 1pt, body-top + d.y * 1pt - saved - _house.mark.middle * sizes.text, d.number, n.disc)
+      }
+    }
+  }
+}
+
+/// A plate's title block in place of the foot (ISO 7200's data fields, as `sheetOf` in src/edition/record.mjs gives
+/// them): under the foot's rule, on the foot's baseline, each field's label in capitals and its value, a hair rule
+/// between two fields, the work's title a link to the contents. At the right margin the locator: its label, then each
+/// plate's number, this plate's in ink, and under it the parts that plate draws first, a small square each in two rows,
+/// those this plate draws inked. A block wider than the body is refused, since text is never shrunk.
+#let _title-block(p) = {
+  let s = p.sheet
+  hrule(_e.rule * 1pt)
+  let y = _e.foot * 1pt
+  let (gap, between, side, step, group) = (20pt, 5pt, 5pt, 7pt, 9pt)
+  let name(t) = text(size: sizes.small, weight: "semibold", fill: soft, tracking: _tracking, top-edge: "baseline",
+    bottom-edge: "baseline", upper(t))
+  let value(t, own: false) = text(size: sizes.small, weight: if own { "semibold" } else { "regular" },
+    fill: if own { ink } else { soft }, top-edge: "baseline", bottom-edge: "baseline", t)
+  let cell(c) = box[#name(c.label)#h(between)#text(size: sizes.small, fill: ink, top-edge: "baseline", bottom-edge: "baseline", c.value)]
+  let hair(x) = place(top + left, dx: x, dy: _e.rule * 1pt + 6pt, pdf.artifact(line(length: page-height - _e.rule * 1pt - 14pt,
+    angle: 90deg, stroke: _line.hair + rule)))
+  let squares(g) = if g.inked.len() == 0 { 0pt } else { 3pt + calc.ceil(g.inked.len() / 2) * step - (step - side) }
+  context {
+    let widths = s.cells.map(c => measure(cell(c)).width)
+    let numbers = s.locator.groups.map(g => measure(value(g.number, own: g.own)).width)
+    let locator = measure(name(s.locator.label)).width + between + numbers.sum() + s.locator.groups.map(squares).sum() + (s.locator.groups.len() - 1) * group
+    if widths.sum() + gap * s.cells.len() + locator > page-width - 2 * margin {
+      panic("edition_title_block_too_long: " + p.title)
+    }
+    let x = margin
+    for (i, c) in s.cells.enumerate() {
+      if i > 0 { hair(x - gap / 2) }
+      place(top + left, dx: x, dy: y, if i == 0 { link(<archpub-contents>, cell(c)) } else { cell(c) })
+      x += widths.at(i) + gap
+    }
+    let lx = page-width - margin - locator
+    hair(lx - gap / 2)
+    place(top + left, dx: lx, dy: y, name(s.locator.label))
+    let middle = y - _house.mark.middle * sizes.small
+    let gx = lx + measure(name(s.locator.label)).width + between
+    for (i, g) in s.locator.groups.enumerate() {
+      place(top + left, dx: gx, dy: y, value(g.number, own: g.own))
+      let sx = gx + numbers.at(i) + 3pt
+      for (j, on) in g.inked.enumerate() {
+        let (column, row) = (calc.floor(j / 2), calc.rem(j, 2))
+        place(top + left, dx: sx + column * step, dy: middle - step + (step - side) / 2 + row * step,
+          pdf.artifact(rect(width: side, height: side, fill: if on { green } else { none },
+            stroke: if on { none } else { _line.rule + mid })))
+      }
+      gx += numbers.at(i) + squares(g) + group
+    }
+  }
+}
+
 /// One plate: its shapes as an artifact, its runs as text at the engine's positions, its card titles linked to the
 /// files they cite, a run that names a measure spread to it, the whole one figure named by its title and question.
 /// Below a standfirst the figure keeps the
@@ -708,9 +814,15 @@
 #let _plate(p, words) = {
   let body = page-width - 2 * margin
   let width = p.figureWidth * _k
-  let height = if p.standfirst == none { (_e.bodyBottom - _e.bodyTop) * 1pt } else { p.figureHeight * _k }
-  let figure-top = if p.standfirst == none { _e.bodyTop * 1pt } else { _e.bodyBottom * 1pt - height }
-  if width < body - 1pt { _reading(p, words, margin + width + 40pt, body - width - 40pt, height) }
+  // A band of notes under the figure takes the height the engine set it in, a gutter included, from the body's foot.
+  let below = if p.notes != none and p.notes.place == "below" { p.notes.below * 1pt } else { 0pt }
+  let whole = p.standfirst == none and below == 0pt
+  let height = if whole { (_e.bodyBottom - _e.bodyTop) * 1pt } else { p.figureHeight * _k }
+  let figure-top = if whole { _e.bodyTop * 1pt } else { _e.bodyBottom * 1pt - below - height }
+  if p.notes != none { _notes(p.notes) }
+  if width < body - 1pt and (p.notes == none or p.notes.place == "below") {
+    _reading(p, words, margin + width + 40pt, body - width - 40pt, height)
+  }
   if p.standfirst != none { _standfirst(p.standfirst, p.summary) }
   place(top + left, dx: margin, dy: figure-top, figure(alt: p.alt, box(width: width, height: height, {
     let canvas = (width: page-width - _hair, height: page-width - _hair)
@@ -732,6 +844,8 @@
       }
     }
   })))
+  // Each noted card's number, on the corner the engine found clear, as its note's.
+  for d in p.discs { _disc(margin + d.x * _k, figure-top + d.y * _k, d.number, p.notes.disc) }
 }
 
 /// The two halves of a page of rows, the gap between them, and the four columns the facts under the index stand at.
@@ -1174,7 +1288,7 @@
     }
     _plate(p, words)
     _key(p.marks, p.title)
-    edition-foot()
+    _title-block(p)
   }
 
   // The last pages: the index of the parts, and under it what the edition was built from. The mark after the

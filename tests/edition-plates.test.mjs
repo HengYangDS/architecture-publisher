@@ -135,7 +135,7 @@ test("an edition plate names each kind its figure shows in its parts' captions, 
 });
 
 test("a narrow view's figure takes 65 percent of the body, and a wide view without a summary keeps all of it", async () => {
-  // Six tiers of one card each, each claiming its file: a chain as tall as the body and a sixth as wide.
+  // Six tiers of one card each, stating nothing: a chain as tall as the body and a sixth as wide.
   const base = graphModel(
     6,
     Array.from({ length: 5 }, (_, index) => [index + 1, index + 2]),
@@ -152,29 +152,68 @@ test("a narrow view's figure takes 65 percent of the body, and a wide view witho
       ],
     },
   );
-  const chain = validateModel({
+  // The same chain, each part claiming its file.
+  const claimed = {
     ...base,
     components: base.components.map((component) => ({
       ...component,
       files: [`src/${component.id}.mjs`],
     })),
-  });
+  };
+  const chain = validateModel(claimed);
   // Without a file to list or a summary to set, the same chain keeps the body.
   const {
     plates: [bare],
   } = await platesOf(validateModel(base));
   assert.deepEqual([bare.share, bare.reading], [1, "none"]);
+  // With a summary to set and nothing to note, it takes 65 percent of the body, the summary beside it.
   const {
     plates: [narrow],
-  } = await platesOf(chain);
+  } = await platesOf(
+    validateModel({
+      ...base,
+      views: base.views.map((view) => ({ ...view, summary: "What the chain view shows." })),
+    }),
+  );
   assert.deepEqual([narrow.share, narrow.width, narrow.reading], [0.65, 1466, "set"]);
-  // The layout view spans the body; without its summary, it keeps all of it.
+  // Drawn as a spine its author names, the chain with its files sets no notes: without a summary, it takes 65 percent
+  // of the body for the list of its files beside it.
+  const {
+    plates: [spine],
+  } = await platesOf(
+    validateModel({
+      ...claimed,
+      views: claimed.views.map((view) => ({ ...view, composition: "spine" })),
+    }),
+  );
+  assert.deepEqual(
+    [spine.composition.kind, spine.composition.notes, spine.share, spine.width, spine.reading],
+    ["spine", { why: "kind" }, 0.65, 1466, "set"],
+  );
+  // In tiers, with a file to list, each part has a note: the notes stand beside the figure in three modules, in the
+  // reading's place, numbered down the chain, and the figure takes the nine modules they leave.
+  const {
+    plates: [noted],
+  } = await platesOf(chain);
+  assert.deepEqual([noted.share, noted.width, noted.reading], [0.743, 1677, "notes"]);
+  const { place, modules, shown, numbers } = noted.composition.notes;
+  assert.deepEqual(
+    [place, modules, shown, numbers],
+    ["beside", 3, "all", ["c1", "c2", "c3", "c4", "c5", "c6"]],
+  );
+  // The layout view spans the body; without its summary, it keeps all of its width. Beside its parts' notes its
+  // figure wires worse, so they stand in a band of four columns under it.
   const self = JSON.parse(await fs.readFile(SELF_MODEL, "utf8"));
   for (const view of self.views) delete view.summary;
   const {
     plates: [layout],
   } = await platesOf(validateModel(self), ["layout"]);
   assert.deepEqual([layout?.share, layout?.width, layout?.reading], [1, BODY.width, "none"]);
+  const band = layout?.composition.notes;
+  assert.deepEqual(
+    [band?.place, band?.columns, band?.shown, band?.tried],
+    ["below", 4, "all", [{ place: "beside", columns: 1, shown: "all", why: "wiring" }]],
+  );
 });
 
 test("a view with a summary gives up a fifth of the body, or keeps it and sets its summary above", async () => {
@@ -186,10 +225,31 @@ test("a view with a summary gives up a fifth of the body, or keeps it and sets i
   const layout = plates.find(({ views: [id] }) => id === "layout");
   assert.deepEqual([layout?.share, layout?.width, layout?.reading], [0.8, 1805, "set"]);
   assert.equal(layout?.standfirst, undefined);
-  // The media view is set at the largest step at 65 percent as at 80, wiring no worse than at the full width, so
-  // it gives up more of the body at no cost to its type.
+  // Beside its parts' notes its figure wires worse, so they stand in a band of four columns under it, and the
+  // summary keeps its place beside the figure.
+  const band = layout?.composition.notes;
+  assert.deepEqual(
+    [band?.place, band?.columns, band?.shown, band?.tried],
+    ["below", 4, "all", [{ place: "beside", columns: 1, shown: "all", why: "wiring" }]],
+  );
+  // The media view's parts' notes stand beside its figure in three modules, the summary at their head, and the
+  // figure takes the nine modules they leave.
   const media = plates.find(({ views: [id] }) => id === "media");
-  assert.deepEqual([media?.share, media?.width, media?.reading], [0.65, 1466, "set"]);
+  assert.deepEqual([media?.share, media?.width, media?.reading], [0.743, 1677, "notes"]);
+  assert.deepEqual(
+    [media?.composition.notes.place, media?.composition.notes.modules],
+    ["beside", 3],
+  );
+  // Its parts stating nothing and claiming no path, the media view is set at the largest step at 65 percent as at
+  // 80, wiring no worse than at the full width, so it gives up more of the body at no cost to its type.
+  const quiet = validateModel({
+    ...self,
+    components: self.components.map((part) => ({ ...part, details: {}, files: [] })),
+  });
+  const {
+    plates: [plain],
+  } = await platesOf(quiet, ["media"]);
+  assert.deepEqual([plain?.share, plain?.width, plain?.reading], [0.65, 1466, "set"]);
   // The ETHOS proof plane with its longer names has one crossing and no route defect at the full width, a route
   // defect more at 80 percent of the body, and none more at the full width below a one-line summary, so the figure
   // keeps the full width and gives up the top of the body.
@@ -263,13 +323,30 @@ test("tier labels stand before the edge their tier starts at when that leaves le
   // AIGW's overview starts its tiers at different edges, the four inside the
   // boundary at the boundary's edge and the clients outside it further left:
   // labels in one column leave paper between it and the tiers that start
-  // further in, so the plate sets each label before its own tier's edge.
-  const { plates } = await aigwPlates();
-  const plate = plates.find(({ views: [id] }) => id === "overview");
+  // further in, so the plate sets each label before its own tier's edge. Its parts state nothing and claim no path
+  // here, so the plate sets no notes and its figure keeps the body.
+  const aigw = JSON.parse(await fs.readFile(AIGW_MODEL, "utf8"));
+  const quiet = validateModel({
+    ...aigw,
+    components: aigw.components.map((part) => ({ ...part, details: {}, files: [] })),
+  });
+  const {
+    plates: [plate],
+  } = await platesOf(quiet, ["overview"]);
+  assert.deepEqual([plate?.share, plate?.composition.notes], [1, { why: "none" }]);
   assert.equal(plate?.composition.tierLabels, "edges");
   const numbers = tierNumbers(plate, "x");
   assert.ok(numbers.length > 1);
   assert.ok(new Set(numbers).size > 1, "every label stands in one column");
+  // With its parts' notes beside it in three modules, the figure takes the nine they leave, and there its labels
+  // stand in one column.
+  const { plates: noted } = await aigwPlates();
+  const beside = noted.find(({ views: [id] }) => id === "overview");
+  assert.deepEqual(
+    [beside?.reading, beside?.composition.notes.modules, beside?.composition.tierLabels],
+    ["notes", 3, "column"],
+  );
+  assert.equal(new Set(tierNumbers(beside, "x")).size, 1);
 });
 
 test("a wrapped tier's label stands level with its first row beside a bracket over its rows", async () => {

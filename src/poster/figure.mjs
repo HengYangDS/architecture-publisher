@@ -27,11 +27,21 @@ const TIER_GAP = 24;
 /** A tier bracket stands this far before its label's marker and turns in this far at each end. */
 const BRACKET = Object.freeze({ gap: 6, tick: 8 });
 
+/**
+ * A tier's mark: a capital letter in reading order, A to Z and then AA, AB and on, as a drawing sheet marks its
+ * zones; a plate's parts take numbers, as the sheet's items do, so the two never read as one series.
+ * @param {number} index the tier's place in reading order, from 0
+ * @returns {string}
+ */
+export const tierMark = (index) =>
+  (index >= 26 ? tierMark(Math.floor(index / 26) - 1) : "") +
+  String.fromCharCode(65 + (index % 26));
+
 const touches = (a, b) =>
   a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height;
 
 /**
- * Set the tiers' numbered labels before the figure, each centred on the first
+ * Set the tiers' lettered labels before the figure, each centred on the first
  * row of its tier, so each label names the row beside it. A label centred
  * between the rows of a wrapped tier read as one more relation label, so it
  * stands level with the first of them and a bracket before it spans them all.
@@ -143,11 +153,11 @@ function tierLabels(layout, input, draw) {
     shapes.push(
       `<circle cx="${fixed(x + 18)}" cy="${fixed(top + styles.tier.line / 2)}" r="14" fill="none" stroke="${C.muted}" stroke-width="${HOUSE.strokes.tier}"/>`,
     );
-    const digits = String(index + 1);
+    const letter = tierMark(index);
     text(
       "figure",
-      digits,
-      x + 18 - typefaces.measure(digits, styles.note) / 2,
+      letter,
+      x + 18 - typefaces.measure(letter, styles.note) / 2,
       top + (styles.tier.line - styles.note.line) / 2,
       styles.note,
       C.muted,
@@ -221,7 +231,7 @@ export function drawFigure(layout, input) {
     radius: 6,
   }));
 
-  // A tier is named by its numbered label alone. A rule under each row read as
+  // A tier is named by its lettered label alone. A rule under each row read as
   // one more wire, and a full-width tint would cover the field and make every
   // page measure as full, hiding exactly the blank bands this page forbids.
   if (layout.labelled && input.labelColumn)

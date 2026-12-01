@@ -104,7 +104,7 @@ archpub --version | --help [--json]
   in a temporary directory that it removes. It lists the components and
   relations that no planned view draws, the components that claim no file,
   the relations that cite none and the counts of the [data](data.md) a build would write. For each plate it reports its figure's share
-  of the body, whether its reading is set beside it, above it or in its head,
+  of the body, whether its reading is set beside it, alone or with its parts' notes, above it or in its head,
   and the balance gates it misses. With
   `--repo`, it reports the model's [coverage](model.md#coverage) of the
   repository at its revision, and with `--against <revision>` how far the
@@ -192,7 +192,7 @@ that taller figure when the body holds it and it has no more route defects.
 Each view is one plate: a figure laid out for the edition's body, 2256 × 1071 px at two thirds of a point each, with
 no text below 14 px. Cards are as large as what they hold and never stretch; a sparse view is instead set at a larger
 type step, up to 32 px labels and 24 px details. A plate tries every type step and row wrapping, with its rows centred
-over all its cards, over the cards inside the boundary, and uncentred, and with its numbered tier labels in one column
+over all its cards, over the cards inside the boundary, and uncentred, and with its lettered tier labels in one column
 before the figure or each before the edge its tier starts at. It takes the fewest crossings, then the fewest route
 defects, then the largest step, then the widest wrapping, then the least of the body left blank, or, on its terms, a
 ranked layout. In the box that leaves, a view whose rows follow the relations draws
@@ -212,8 +212,10 @@ refused with `plate_unfittable`. Figure text is measured in Source Sans 3, its s
 CJK SC for the characters the first lacks; lines break at spaces but not at no-break spaces, and between Han and Kana
 characters, keeping closing punctuation on the line before. A plate draws each part as [one
 card](model.md#parts-and-palette) in the edition's palette; a card is a box as wide as its widest region, so placement
-and every gate run on boxes. It is composed for cards without details, and its cards set every detail when that costs
-it no room, no type step and no wiring, which its composition records. A plate is drawn as the SVG of its shapes and a
+and every gate run on boxes. It is composed for cards without details. A plate in tiers sets its parts' notes,
+numbered on their cards, beside or under its figure where they fit at no smaller type step and no worse wiring
+([part notes](compositions.md#part-notes)); a plate without notes sets every detail on its cards when that costs it no
+room, no type step and no wiring, which its composition records. A plate is drawn as the SVG of its shapes and a
 list of text runs, which the edition sets as text.
 
 How a plate's composition is chosen and drawn, in tiers or as a matrix, a radial figure or a spine, is in
@@ -248,10 +250,12 @@ digits beside it, some full-width marks at half their width and the faces' own
 pair kerning; should Typst need more lines than the engine reserved, the plate
 sets the engine's lines flush left. A view without a summary gives up only width
 its figure leaves at the full width, at its own step, and only when one of its
-components claims files. Beside the figure, 40 points from it, the plate sets
+components claims files. Where the parts' notes stand beside the figure, the
+summary heads them across their columns, justified where that takes no more
+lines than the engine's, and the reading is `notes`. Otherwise, beside the figure, 40 points from it, the plate sets
 the view's summary, justified like the edition's prose at any width of its
 column, and then where each component it shows lives: its label and the paths it
-claims. When the summary and the paths together are taller than the body, the
+claims, unless the plate's notes carry them. When the summary and the paths together are taller than the body, the
 plate sets the summary alone, without the heading or the paths. A summary taller
 than the body on its own, or paths taller than it beside no summary, is refused
 with `edition_reading_too_long`, since text is never shrunk. `check` and the
@@ -270,7 +274,7 @@ gives, with the house class into
 - one plate per view, headed by its number, title and question and a link back to the overview, its figure
   beside the view's reading when it leaves part of the body or below it, or the answer in its head, when it
   keeps the full width and the answer fits there, with a key of what its figure shows and its cards do
-  not say: the commit the age bands count from, whose date the foot states, the bands, a scale bar, a count of cited
+  not say: the commit the age bands count from, whose date the title block states, the bands, a scale bar, a count of cited
   files, a line into the hub, the boundary, the ground of a part outside it or,
   in a group's view, outside the group, and the statuses, and no kind;
 - an index of the parts by name, each a short paragraph: its kind and its plates' numbers as links, the details
@@ -280,7 +284,15 @@ gives, with the house class into
 
 Every page after the title page shares one frame: a head at the margin, a body
 from 112 to 826 points, the key and a foot of a rule and the work's title,
-release, revision and date, which links back to the contents. The key's baseline
+release, revision and date, which links back to the contents. A plate's foot is
+a drawing sheet's title block on the same baseline: the work's title and release,
+which links back to the contents, the plate's number among how many and its title,
+the commit's date, the commit, the editors, the language and the licence, each under a
+label in the edition's language, a field the work does not state left out; and at
+its right end a locator, every part that a plate draws once as a small square under the
+number of the first plate that draws it, this plate's number set apart and its
+parts' squares inked. A title block wider than the body is refused with
+`edition_title_block_too_long`. The key's baseline
 is at 850 points on every plate, each mark centred on its label's middle; a key
 wider than the body takes a second line, the two about 850 points, and one that
 two lines do not hold is refused with `edition_key_too_long`. Prose is justified
@@ -289,8 +301,9 @@ Source Sans 3 for text, with Noto Sans CJK SC for Han. Each plate's runs are set
 where the engine measured them, with the faces' kerning; in a Chinese edition a
 part's details wrap as a paragraph, a last line of one character taking the unit
 before it, and each line but a detail's last is spread to their measure unless
-its slack is over a tenth of an em for each place it opens. A run Typst sets
-wider, or a summary line above its figure wider than 32 ems, is refused with
+its slack is over a tenth of an em for each place it opens. A plate's notes are set on the
+engine's lines too, each number in a disc of its card's size. A run Typst sets
+wider, a note's line wider than its column, or a summary line above its figure wider than 32 ems, is refused with
 `edition_text_wider`, a title longer than its line with
 `edition_title_too_long`. A card's title links to its component's paragraph in
 the index, whose paths link to the source at the pinned revision where the model's

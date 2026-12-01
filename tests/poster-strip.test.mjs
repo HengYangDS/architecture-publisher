@@ -1,10 +1,11 @@
 import assert from "node:assert/strict";
+import fs from "node:fs/promises";
 import test from "node:test";
 import { hubOf } from "../src/facts/view.mjs";
 import { validateModel } from "../src/model/load.mjs";
 import { admitsView } from "../src/poster/compose/plates.mjs";
 import { TABLE } from "./fixtures/line-tables.mjs";
-import { minimalModel } from "./fixtures/models.mjs";
+import { ETHOS_PROOF_PLANE_MODEL, minimalModel } from "./fixtures/models.mjs";
 import {
   typefaces,
   icons,
@@ -74,7 +75,12 @@ test("a strip is as long as its part's bytes on one scale, the largest part long
   );
   assert.equal(kind?.color, INDIGO.palette.soft);
   assert.ok(plate.runs.some(({ text }) => text === "1 file, < 1 KB"));
-  assert.ok(plate.runs.some(({ text }) => text === "builds: the edition"));
+  // The part's detail stands in its note beside the figure, not on its card.
+  assert.ok(
+    plate.notes.columns
+      .flatMap((/** @type {any} */ column) => column.lines)
+      .some((/** @type {any} */ line) => line.runs[0].text === "builds: the edition"),
+  );
 });
 
 test("every plate of an edition measures its strips on the same scale, whatever its type step", async () => {
@@ -304,17 +310,9 @@ test("the parts of a row share one height, and a wire leaves a short part at the
     minimalModel({
       id: "feet",
       components: [
-        {
-          id: "tall",
-          label: "Tall part",
-          details: {
-            holds: [
-              "the first of many long values that wrap",
-              "a second long value that wraps again",
-              "and a third that wraps once more",
-            ],
-          },
-        },
+        // A part's details stand in its note beside the figure, not on its card; the tall part is tall by its strip
+        // and its counts, which the short one, owning no file, does not draw.
+        { id: "tall", label: "Tall part" },
         { id: "short", label: "Short part" },
         { id: "sink", label: "Sink" },
       ],
@@ -336,18 +334,17 @@ test("the parts of a row share one height, and a wire leaves a short part at the
   );
   const parts = new Map([
     ["tall", part([["src/tall.mjs", 4000, 0]])],
-    ["short", part([["src/short.mjs", 2000, 2]])],
     ["sink", part([["src/sink.mjs", 1000, 1]])],
   ]);
   const {
     plates: [plate],
   } = await platesIn(model, stripStyle(INDIGO, parts));
   const [tall, short] = [outlineOf(plate, "tall"), outlineOf(plate, "short")];
-  const caption = plate.runs.find(({ text }) => text === "1 file, 2 KB");
-  const detail = plate.runs.filter(({ text }) => /wrap|once/u.test(text)).at(-1);
-  // The two parts share a row: the tall one's detail runs well below the short one's caption, and their cards
-  // are as tall as each other, the short one's spare height at its foot.
-  assert.ok(detail.baseline > caption.baseline + 40);
+  const name = plate.runs.find(({ text }) => text === "Short part");
+  const caption = plate.runs.find(({ text }) => text === "1 file, 4 KB");
+  // The two parts share a row: the tall one's counts run well below the short one's name, and their cards are as
+  // tall as each other, the short one's spare height at its foot.
+  assert.ok(caption.baseline > name.baseline + 20);
   assert.deepEqual([short.y, short.height], [tall.y, tall.height]);
   const starts = [...plate.svg.matchAll(/<path d="M([\d.]+),([\d.]+)[^"]*" fill="none"/gu)].map(
     ([, x, y]) => [Number(x), Number(y)],
@@ -355,4 +352,36 @@ test("the parts of a row share one height, and a wire leaves a short part at the
   const under = starts.filter(([x]) => x > short.x && x < short.x + short.width);
   assert.ok(under.length > 0);
   for (const [, y] of under) assert.ok(Math.abs(y - (short.y + short.height)) < 0.11, String(y));
+});
+
+test("on a plate without notes, a card that sets details makes its row as tall as it is for every card", async () => {
+  // The ETHOS proof plane's `proof` view, three of its parts stating a detail: its notes fit no place, so its cards
+  // set the details, and a row that holds one of them is taller than a row of cards without.
+  const raw = JSON.parse(await fs.readFile(ETHOS_PROOF_PLANE_MODEL, "utf8"));
+  const stated = new Set(["native-evidence", "evidence-store", "quality-policy"]);
+  const model = validateModel({
+    ...raw,
+    views: raw.views.filter((view) => view.id === "proof"),
+    components: raw.components.map((component) => ({
+      ...component,
+      details: stated.has(component.id) ? { runs: ["one step"] } : {},
+    })),
+  });
+  const {
+    plates: [plate],
+  } = await platesIn(model);
+  assert.equal(plate.notes, undefined);
+  assert.equal(plate.composition.details, true);
+  /** @type {Map<number, any[]>} */
+  const rows = new Map();
+  for (const one of plate.report.parts) {
+    const y = Math.round(one.box.y);
+    rows.set(y, [...(rows.get(y) ?? []), one]);
+  }
+  const shared = [...rows.values()].filter((row) => row.some(({ id }) => stated.has(id)));
+  const plain = [...rows.values()].filter((row) => !row.some(({ id }) => stated.has(id)));
+  const mixed = shared.filter((row) => row.some(({ id }) => !stated.has(id)));
+  assert.ok(mixed.length > 0 && plain.length > 0);
+  for (const row of shared) assert.equal(new Set(row.map(({ box }) => box.height)).size, 1);
+  assert.ok(mixed[0][0].box.height > plain[0][0].box.height);
 });

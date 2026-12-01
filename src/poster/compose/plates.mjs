@@ -12,6 +12,7 @@ import { matrixOf, radialOf, spineOf } from "./boxed.mjs";
 import { byMatrixRule, compositionOf, readByMatrixRule, shapesOf } from "./composition.mjs";
 import { balanceOfPlate, gateFailures } from "./gates.mjs";
 import { matrixKey, matrixSample } from "./matrix.mjs";
+import { notesOf } from "./notes.mjs";
 import { admittedOver, bestOf, missesBlank, outlineOf, wiresNoWorse } from "./rank.mjs";
 import { takenPlan, termsOf } from "./terms.mjs";
 
@@ -38,7 +39,7 @@ const BODY = Object.freeze({
 
 /**
  * The width of the column that holds a figure's tier labels: the widest label at
- * the largest tier size plus the numbered disc before it, and never more than the
+ * the largest tier size plus the lettered ring before it, and never more than the
  * token's column. A column wide enough for the longest label any model might
  * have leaves a blank strip down the plate beside short labels.
  * @param {any} typefaces
@@ -543,7 +544,9 @@ function tiersOf(scene, view) {
  * along its path in one language and not in another says which and why. A plate in tiers takes a ranked layout on
  * its terms (`takenPlan`) and records it. The composition is chosen on the bare plan in tiers, unranked, and a plate
  * of another composition takes its box, planned with its summary beside where its figure in tiers would leave blank
- * there (`aboveRatherThanBeside`).
+ * there (`aboveRatherThanBeside`). A plate in tiers then sets its parts' notes where a place holds them with a figure
+ * of no smaller type step and no worse wiring (`notesOf`): that figure is drawn, its reading `notes` where they stand
+ * beside it, and the plate records where they stand or why it has none.
  * @param {any} model
  * @param {import("../../plan/views.mjs").View[]} views
  * @param {any} typefaces
@@ -587,7 +590,34 @@ export function composePlates(model, views, typefaces, icons, style = HOUSE_STYL
       free && !refused ? free : fallback === "matrix" ? matrixOf(scene, view, bare.tiers) : null;
     // A plate drawn in tiers takes a ranked layout on its terms.
     const { planned: plan, ranked } = other ? { planned: bare, ranked: false } : takenPlan(tiers);
-    const chosen = other ?? plan.tiers;
+    // A plate in tiers sets its parts' notes where they fit with no cost to its figure (notes.mjs); a plate drawn in
+    // another composition keeps its figure without them.
+    /** The type steps a figure beside or above the notes may take: the plan's, or larger. */
+    const larger = [...POSTER.steps.keys()].filter((step) => step >= plan.tiers.one.step);
+    const noted = other
+      ? { record: { why: "kind" } }
+      : notesOf({
+          typefaces,
+          model,
+          view,
+          planned: {
+            ...plan.tiers,
+            ...plan.tiers.one.layout.measures,
+            step: plan.tiers.one.step,
+            reading: plan.reading,
+            details: plan.tiers.one.details,
+          },
+          // The figure a box beside or above the notes draws at the plate's type step or a larger one: the best of
+          // the rows its engine draws at those steps, then over that figure, as `planOf` draws a plate's own.
+          figureIn: (/** @type {number} */ width, /** @type {number} */ height) => {
+            const own = bestWithin({ ...scene, ranked }, view, width, height, { steps: larger });
+            return (
+              own && bestWithin({ ...scene, ranked }, view, width, height, { steps: larger }, own)
+            );
+          },
+        });
+    const notes = noted.block ?? null;
+    const chosen = other ?? noted.chosen ?? plan.tiers;
     const {
       one,
       matrix,
@@ -602,7 +632,16 @@ export function composePlates(model, views, typefaces, icons, style = HOUSE_STYL
     // A composition the view names and its plate is not drawn in.
     const drawn = matrix ? "matrix" : centre ? "radial" : spine ? "spine" : "tiers";
     const unfitted = view.composition === drawn ? null : view.composition;
-    const { share, reading, standfirst, head } = plan;
+    // Notes beside the figure take the reading's place, the summary at their head; under it, the plate reads as planned.
+    const { share, reading, standfirst, head } =
+      notes?.place === "beside"
+        ? {
+            share: Math.round((width / BODY.width) * 1000) / 1000,
+            reading: "notes",
+            standfirst: null,
+            head: null,
+          }
+        : plan;
     const legend = legendOf(model, view, boundaryName, style, one.figure.lines, {
       matrix: one.figure.matrix,
       spine: Boolean(spine),
@@ -619,6 +658,8 @@ export function composePlates(model, views, typefaces, icons, style = HOUSE_STYL
       ...(standfirst ? { standfirst } : {}),
       ...(head ? { head } : {}),
       summary: view.summary,
+      // The parts' notes, and the discs that number their cards in the figure's px.
+      ...(notes ? { notes, discs: noted.discs } : {}),
       step: one.step,
       svg: [
         `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}">`,
@@ -666,6 +707,8 @@ export function composePlates(model, views, typefaces, icons, style = HOUSE_STYL
         details: one.details,
         // The ranked layout the plate takes on its terms.
         ...(ranked ? { ranked: true } : {}),
+        // Where its parts' notes stand and what they hold, or why it has none; and what each earlier try lacked.
+        notes: noted.record,
         // A radial figure or a spine its author or a rule asked for and the plate does not draw, and why.
         ...(refused ? { refused: { kind, why: refused } } : {}),
       },

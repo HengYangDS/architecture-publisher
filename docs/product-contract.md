@@ -122,10 +122,17 @@ and the data. A plate shows the
 view's title and question and its figure: each component as one card of its
 name, the strip of the files it owns, its kind beside the kind's icon with the
 number and size of its files, and its details where the plate has the room,
-and each relation's label and details. Its key holds what the figure shows and
+and each relation's label and details. A plate in tiers also gives each part
+that states details or claims files a note, numbered on its card, beside or under
+the figure where the notes fit with no smaller type and no worse wiring: the
+part's name, its details and its paths; its cards then set no details. Its key holds what the figure shows and
 no card says, such as the strips' age bands and scale, the boundary and the
 statuses, and lists no kind. A figure that leaves part of the page gives it to the view's
-reading: its summary and where each of its components lives. Its text is text, and each card title links to its
+reading: its summary and where each of its components lives, unless the plate sets notes. Its foot is a drawing
+sheet's title block: the work, the plate among how many, the commit's date, the commit, the editors, the language
+and the licence, and a locator of every part that a plate draws under the plate that first draws it, this plate's
+parts inked.
+Its text is text, and each card title links to its
 component's first file when the model names a browsable repository. The edition
 conforms to PDF/A-3a and PDF/UA-1 and carries the model it was built from. It
 prints the model digest and the number of files read among its facts, but no

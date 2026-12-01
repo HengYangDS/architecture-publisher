@@ -9,6 +9,17 @@ remain pre-release contracts and may contain incompatible changes.
 
 ### Changed
 
+- A plate in tiers sets each part's notes, its name, its details and its paths, numbered on its card by a disc of one
+  size in reading order: in one column of three to five modules beside the figure, two columns, or a band of two to
+  four columns under it, each tried with every detail and path, then without the paths, then with each part's first
+  detail, the first whose notes fit their column and whose figure keeps its type step and wiring taken. A plate with
+  notes sets no details on its cards and no list of where its parts live; a matrix, a radial figure or a spine sets no
+  notes. A note's details are spread in Chinese as a card's are, and tiers carry capital letters, A, B, C and on,
+  where they were numbered, so that they never read as one series with the parts' numbers. The manifest records
+  `notes` and the reading `notes`. Every plate's foot is a drawing sheet's title block, its labels in the edition's
+  language, with a locator of the parts the plates draw under the plate that first draws each; one wider than the body
+  is refused with `edition_title_block_too_long`. On the twelve published editions 29 of 82 plates take notes, 24
+  beside the figure and 5 under it; none is set smaller or wires worse.
 - **Breaking:** a plate's composition in the manifest no longer records `bands`, `unbanded`, `sides`, `unsided` or
   `justified`, and the table of categories no longer has `spans`: no card is stretched to fill a plate, so the band
   across the figure, the card set on its side and the justified figure are withdrawn. It records `moved`, the cards

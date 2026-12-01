@@ -148,6 +148,7 @@ const READING = Object.freeze({
   set: ", beside its reading",
   above: ", its reading above the figure",
   omitted: ", its reading in its head",
+  notes: ", its reading and its parts' notes beside it",
   none: "",
 });
 

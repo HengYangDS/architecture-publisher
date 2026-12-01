@@ -1,0 +1,302 @@
+{
+  "format": "architecture-publisher.model",
+  "version": 3,
+  "id": "aigw-client",
+  "title": "AIGW Client Projection",
+  "question": "How does AIGW turn one reviewed configuration into guarded client files in every admitted client?",
+  "summary": "Providers, models and client selections live in one configuration, aigw.toml, changed under one lock, and the provider Tokens in one selected store. Each client's files take only AIGW's own settings through one adapter seam, as a guarded, compensated transaction. No request passes through AIGW.",
+  "scope": "The AIGW program as released at v0.13.0: its production Go packages, the command entry point, the team file manifests/team.toml and go.mod.",
+  "limits": [
+    "A component lists only the production files under the paths it claims, and a relation only the files of the packages that import the other component.",
+    "Tests, their inputs and the repository's tools, CI and documentation are outside the scope."
+  ],
+  "locale": "en",
+  "kinds": {
+    "interface": {
+      "category": "frontend",
+      "icon": "square-terminal"
+    },
+    "coordinator": {
+      "category": "backend",
+      "icon": "workflow"
+    },
+    "observer": {
+      "category": "cloud",
+      "icon": "radar"
+    },
+    "registry": {
+      "category": "messagebus",
+      "icon": "list-ordered"
+    },
+    "contract": {
+      "category": "security",
+      "icon": "file-cog"
+    },
+    "boundary": {
+      "category": "security",
+      "icon": "shield-check"
+    },
+    "authority": {
+      "category": "database",
+      "icon": "database"
+    },
+    "client": {
+      "label": "client adapter",
+      "category": "external",
+      "icon": "app-window"
+    }
+  },
+  "editors": [
+    {
+      "name": "Yang HENG"
+    }
+  ],
+  "license": "MIT",
+  "components": [
+    {
+      "id": "commands",
+      "label": "Commands",
+      "kind": "interface",
+      "details": {
+        "commands": "setup, use, sync, check, status, provider, model, client, config, self and more",
+        "shape": "one package per command, sharing behaviour only through invocation"
+      },
+      "files": ["internal/cli/"]
+    },
+    {
+      "id": "credential-helper",
+      "label": "Credential helper",
+      "kind": "interface",
+      "details": {
+        "command": "aigw credential",
+        "serves": "the Token of a client's provider on demand, on standard output, where it never writes a diagnostic"
+      },
+      "files": ["internal/cli/credential/"]
+    },
+    {
+      "id": "synchronization",
+      "label": "Synchronization",
+      "kind": "coordinator",
+      "details": {
+        "converges": "client selections and their client files",
+        "follows": "the model that Codex or Hermes chose in its own file, as that client's selection",
+        "commits": "one configuration change, with guarded compensation"
+      },
+      "files": ["internal/app/synchronization/"]
+    },
+    {
+      "id": "credentials",
+      "label": "Credential store",
+      "kind": "authority",
+      "details": {
+        "owns": "provider Tokens in one selected backend: native keyring or an owner-only file",
+        "asked": "once by each command about a provider's Token and about its balance credentials, and again only after that command stores or removes that credential"
+      },
+      "files": ["internal/secret/"]
+    },
+    {
+      "id": "configuration-store",
+      "label": "Configuration store",
+      "kind": "authority",
+      "details": {
+        "owns": "aigw.toml under one lock, its backup and its verified snapshot",
+        "reads, writes": "team files, the configuration's form without clients"
+      },
+      "files": ["internal/store/"]
+    },
+    {
+      "id": "domain",
+      "label": "Domain",
+      "kind": "authority",
+      "details": {
+        "owns": "providers, models, families, recommendations, client selections and the team file",
+        "refuses": "two models of one provider with one label, derived or explicit, ignoring case",
+        "imports": "the standard library only"
+      },
+      "files": ["internal/domain/", "manifests/", "go.mod"]
+    },
+    {
+      "id": "platform",
+      "label": "Platform",
+      "kind": "boundary",
+      "details": {
+        "owns": "AIGW's own paths, guarded file writes and their compensation, bounded child processes"
+      },
+      "files": ["internal/platform/"]
+    }
+  ],
+  "relations": [
+    {
+      "id": "commands-synchronization",
+      "from": "commands",
+      "to": "synchronization",
+      "label": "previews",
+      "files": [
+        "internal/cli/invocation/adopted.go",
+        "internal/cli/invocation/catalog.go",
+        "internal/cli/invocation/closest.go",
+        "internal/cli/invocation/completion.go",
+        "internal/cli/invocation/context.go",
+        "internal/cli/invocation/failure.go",
+        "internal/cli/invocation/flag.go",
+        "internal/cli/invocation/followed.go",
+        "internal/cli/invocation/models.go",
+        "internal/cli/invocation/output.go",
+        "internal/cli/invocation/preview.go",
+        "internal/cli/invocation/protocol.go",
+        "internal/cli/invocation/readiness.go",
+        "internal/cli/invocation/stopped.go"
+      ]
+    },
+    {
+      "id": "commands-credential-helper",
+      "from": "commands",
+      "to": "credential-helper",
+      "label": "registers",
+      "files": ["internal/cli/app.go"]
+    },
+    {
+      "id": "credential-helper-credentials",
+      "from": "credential-helper",
+      "to": "credentials",
+      "label": "reads one Token",
+      "files": ["internal/cli/credential/credential.go"]
+    },
+    {
+      "id": "credential-helper-configuration-store",
+      "from": "credential-helper",
+      "to": "configuration-store",
+      "label": "reads providers and clients",
+      "files": ["internal/cli/credential/credential.go"]
+    },
+    {
+      "id": "synchronization-configuration-store",
+      "from": "synchronization",
+      "to": "configuration-store",
+      "label": "persists",
+      "files": [
+        "internal/app/synchronization/adoptions.go",
+        "internal/app/synchronization/follow.go",
+        "internal/app/synchronization/preview.go",
+        "internal/app/synchronization/record.go",
+        "internal/app/synchronization/selection.go",
+        "internal/app/synchronization/setup.go",
+        "internal/app/synchronization/stops.go",
+        "internal/app/synchronization/synchronizer.go",
+        "internal/app/synchronization/transaction.go"
+      ]
+    },
+    {
+      "id": "synchronization-credentials",
+      "from": "synchronization",
+      "to": "credentials",
+      "label": "checks the Token reader",
+      "files": [
+        "internal/app/synchronization/adoptions.go",
+        "internal/app/synchronization/follow.go",
+        "internal/app/synchronization/preview.go",
+        "internal/app/synchronization/record.go",
+        "internal/app/synchronization/selection.go",
+        "internal/app/synchronization/setup.go",
+        "internal/app/synchronization/stops.go",
+        "internal/app/synchronization/synchronizer.go",
+        "internal/app/synchronization/transaction.go"
+      ]
+    },
+    {
+      "id": "synchronization-domain",
+      "from": "synchronization",
+      "to": "domain",
+      "label": "validates",
+      "files": [
+        "internal/app/synchronization/adoptions.go",
+        "internal/app/synchronization/follow.go",
+        "internal/app/synchronization/preview.go",
+        "internal/app/synchronization/record.go",
+        "internal/app/synchronization/selection.go",
+        "internal/app/synchronization/setup.go",
+        "internal/app/synchronization/stops.go",
+        "internal/app/synchronization/synchronizer.go",
+        "internal/app/synchronization/transaction.go"
+      ]
+    },
+    {
+      "id": "configuration-store-domain",
+      "from": "configuration-store",
+      "to": "domain",
+      "label": "encodes",
+      "files": [
+        "internal/store/checkpoint.go",
+        "internal/store/credential_view.go",
+        "internal/store/file.go",
+        "internal/store/manifest.go",
+        "internal/store/store.go",
+        "internal/store/store_errors.go"
+      ]
+    },
+    {
+      "id": "configuration-store-platform",
+      "from": "configuration-store",
+      "to": "platform",
+      "label": "locks, writes",
+      "files": [
+        "internal/store/checkpoint.go",
+        "internal/store/credential_view.go",
+        "internal/store/file.go",
+        "internal/store/manifest.go",
+        "internal/store/store.go",
+        "internal/store/store_errors.go"
+      ]
+    },
+    {
+      "id": "credentials-platform",
+      "from": "credentials",
+      "to": "platform",
+      "label": "writes owner-only files",
+      "files": [
+        "internal/secret/command.go",
+        "internal/secret/diagnostic.go",
+        "internal/secret/entrypoint.go",
+        "internal/secret/env.go",
+        "internal/secret/file.go",
+        "internal/secret/file_store.go",
+        "internal/secret/file_transaction.go",
+        "internal/secret/keyring.go",
+        "internal/secret/memory.go",
+        "internal/secret/native/deadline.go",
+        "internal/secret/native/keychain_darwin.go",
+        "internal/secret/native/keychain_darwin_nocgo.go",
+        "internal/secret/native/keychain_list_darwin.go",
+        "internal/secret/native/listing.go",
+        "internal/secret/native/provider_darwin.go",
+        "internal/secret/native/provider_linux.go",
+        "internal/secret/native/provider_other.go",
+        "internal/secret/native/subprocess.go",
+        "internal/secret/program.go",
+        "internal/secret/recovery.go",
+        "internal/secret/replacement.go",
+        "internal/secret/scoped.go",
+        "internal/secret/selection.go",
+        "internal/secret/store.go",
+        "internal/secret/unobserved.go"
+      ]
+    }
+  ],
+  "views": [
+    {
+      "id": "authority",
+      "title": "Who owns which state",
+      "question": "Which owners hold the configuration, the Tokens and AIGW's own paths, and who reads them?",
+      "summary": "The configuration store owns aigw.toml under one lock and the credential store the provider Tokens; Platform owns AIGW's own paths. The credential helper reads the providers and clients, then the Token that a client file's fingerprint names.",
+      "members": [
+        "commands",
+        "credential-helper",
+        "synchronization",
+        "configuration-store",
+        "credentials",
+        "domain",
+        "platform"
+      ]
+    }
+  ]
+}
