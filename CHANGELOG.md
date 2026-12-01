@@ -22,6 +22,10 @@ remain pre-release contracts and may contain incompatible changes.
   none worse; DDWG's Chinese `checks` and Film Kit's English `film`, whose band set a larger step, are set at step 0,
   the publisher's own English `files` is drawn as a matrix, and cards set their details on 3 plates against 5.
 
+### Security
+
+- cross-spawn 7.1.2 replaces 7.0.6 among the development tools (GHSA-ghv9-86vm-4v8m, command injection when a batch file is spawned on Windows); OpenSpec 2.2.0 pins 7.0.6, so the repository overrides it. The published package does not carry cross-spawn.
+
 ## [0.24.0] - 2026-11-30
 
 ### Changed
