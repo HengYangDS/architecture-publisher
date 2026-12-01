@@ -72,15 +72,17 @@ passed the same tests on both.
    - Applies to: `tests/edition-plates.test.mjs` and `tests/overview-justified.test.mjs`.
 3. No branch of `src/` left unreached by the whole suite.
    - Rests on: `src/` branch coverage stood at 95.23 % against the 95 % threshold in the proof of 2026-12-01: 8,539
-     of 8,966 branches reached, so 427 unreached where 5 % of 8,966 allows 448, 21 to spare. V8's raw coverage of the
-     measurement above shows eight branches of `src/` that the six measured files reached on `dev`'s tree and do not
-     reach on this Change's. Other test files reach six of them. The two left are arms in
-     `src/poster/compose/plates.mjs`: the reading omitted when a head is given (line 440), and the break when a
-     narrower share fails (line 467).
+     of 8,966 branches reached, so 427 unreached where 5 % of 8,966 allows 448, 21 to spare. c8's report over the
+     measurement's raw coverage, one report for each tree's six files, shows no statement of `src/` that `dev`'s
+     tree reached and this Change's does not, and three branch arms: `src/poster/compose/spine-fold.mjs` lines 111
+     and 538 and `src/poster/compose/spine.mjs` line 201, which other test files reach. A first comparison, which
+     matched each arm to the innermost block holding its start, had counted eight, since V8 splits a function's
+     blocks differently between runs; the two arms of `src/poster/compose/plates.mjs` it named (lines 440 and 467)
+     are taken on both trees, as their statements' counts show.
    - Considered: keeping the page model where those arms are reached, which keeps the cost this Change removes.
-   - Chosen because: the full proof's coverage report says whether the suite reaches the two arms; an arm it leaves
-     unreached is reached again by a test written for it, not by the old fixture.
-   - Applies to: every file this Change touches, and the proof's coverage (task 3.3).
+   - Chosen because: no part of `src/` that the six files reached is lost to the suite; the proof's coverage gate
+     holds the thresholds as it does for every Change.
+   - Applies to: every file this Change touches (task 3.3).
 4. The heavy files measured under one ticket, on `dev`'s tree and on this Change's.
    - Rests on: the host's rule that a test file which starts a build or a render runs under a ticket; eight of the ten
      slowest files are on the heavy list.

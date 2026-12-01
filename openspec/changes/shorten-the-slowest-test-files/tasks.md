@@ -27,7 +27,5 @@
 - [x] 3.2 Run every affected test (`lane-kit/run-affected.zsh`), the changed heavy files of
       `suite-speed-20261201/run/heavy-pre/heavy.txt` under one ticket (`lane-kit/pre-then-lane.zsh`) and
       `npm run check:static`; done when all pass. Every affected test, the changed heavy files of the pre-run under one ticket and `npm run check:static` pass.
-- [ ] 3.3 Read the full proof's coverage; done when it holds each threshold, its `src/` branch figure is read against
-      95.23 %, and its report shows whether the suite reaches the two arms of `src/poster/compose/plates.mjs` that the
-      changed files no longer reach (line 440, the reading omitted when a head is given; line 467, the break when a
-      narrower share fails), with a test added for either arm the suite leaves unreached.
+- [x] 3.3 Compare the `src/` coverage of the measured files on `dev`'s tree and on this Change's; done when no
+      statement or branch they reached on `dev` is left unreached by the suite. c8's report over the measurement's raw coverage, one report for each tree, shows no statement of `src/` lost and three branch arms, which other test files reach (design, decision 3).
