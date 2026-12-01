@@ -22,18 +22,41 @@ const frozen = (value) => {
 export const HOUSE = frozen(JSON.parse(fs.readFileSync(HOUSE_FILE, "utf8")));
 
 /**
- * The body's box of a page set by the tokens given, in points from the page's top left corner: from the page's
- * margin to the margin across, from the body's top to its bottom down. The house class sets a plate's figure in it.
- * It follows from the page and the edition, so no token states it.
- * @param {{ page: { width: number, margin: number }, edition: { bodyTop: number, bodyBottom: number } }} house
+ * The frame of the page the given tokens state, in points from the page's top left corner: the page's width and
+ * height; the body's box, from the margin to the margin across and from the body's top to its bottom down, where the
+ * house class sets a plate's figure; and the baselines of the key and of the foot and the rule over the foot. The
+ * body's bottom and each line of the foot stand at the distance above the page's bottom edge that the edition states,
+ * so on a page of another size they move with that edge. It follows from the page and the edition, so no token
+ * states it.
+ * @param {{ page: { width: number, height: number, margin: number },
+ *   edition: { bodyTop: number, fromBottom: { body: number, key: number, rule: number, foot: number } } }} house
  */
-export const bodyOf = ({ page, edition }) =>
-  Object.freeze({
+export const frameOf = ({ page, edition }) => {
+  const up = (/** @type {number} */ distance) => page.height - distance;
+  const body = Object.freeze({
     x: page.margin,
     y: edition.bodyTop,
     width: page.width - 2 * page.margin,
-    height: edition.bodyBottom - edition.bodyTop,
+    height: up(edition.fromBottom.body) - edition.bodyTop,
   });
+  return Object.freeze({
+    width: page.width,
+    height: page.height,
+    body,
+    key: up(edition.fromBottom.key),
+    rule: up(edition.fromBottom.rule),
+    foot: up(edition.fromBottom.foot),
+  });
+};
+
+/**
+ * The body's box of the page the given tokens state (`frameOf`).
+ * @param {Parameters<typeof frameOf>[0]} house
+ */
+export const bodyOf = (house) => frameOf(house).body;
+
+/** The frame of the house's page. */
+export const HOUSE_FRAME = frameOf(HOUSE);
 
 /** The body's box of the house's page. */
-export const HOUSE_BODY = bodyOf(HOUSE);
+export const HOUSE_BODY = HOUSE_FRAME.body;

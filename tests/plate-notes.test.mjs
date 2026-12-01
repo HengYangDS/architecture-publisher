@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
-import { HOUSE, HOUSE_BODY } from "../src/house.mjs";
+import { HOUSE, HOUSE_BODY, HOUSE_FRAME } from "../src/house.mjs";
 import { loadModel, validateModel } from "../src/model/load.mjs";
 import { planViews } from "../src/plan/views.mjs";
 import { admitsView, composePlates } from "../src/poster/compose/plates.mjs";
@@ -353,7 +353,7 @@ test("a band under the figure balances its columns and keeps a gutter above the 
   const view = viewOf(7, LONG.slice(0, 2));
   const parts = notedParts(view, "all");
   const band = setBelow(typefaces, MODEL, parts, { count: 3, shown: "all" });
-  const lowest = HOUSE.edition.key - HOUSE.edition.bodyTop - GRID.gutter;
+  const lowest = HOUSE_FRAME.key - HOUSE_BODY.y - GRID.gutter;
   const lasts = band.columns.map((/** @type {any} */ column) => column.lines.at(-1).y);
   assert.equal(Math.max(...lasts), lowest);
   const firsts = new Set(band.columns.map((/** @type {any} */ column) => column.lines[0].y));

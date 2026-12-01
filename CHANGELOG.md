@@ -9,6 +9,13 @@ remain pre-release contracts and may contain incompatible changes.
 
 ### Changed
 
+- Every position on a page follows from the page's size, which the house tokens state once: the tokens give where the
+  body ends and where the key's line, the rule over the foot and the foot's line stand by their distances above the
+  page's bottom edge (`edition.fromBottom`), in place of the positions `edition.bodyBottom`, `edition.key`,
+  `edition.rule` and `edition.foot`; the body, the key, the foot and the area in which the overview's text is checked
+  are derived from them, so that the frame of a page of another size needs only its size stated, and the cover's bands
+  and byline are measured from the page's right and bottom edges. No page, image or plate changes; a delivery's
+  manifest records new digests of the class's inputs (`edition.house`, `overview.house`).
 - A build and a check warn of each view whose plate, a matrix aside, has its figure at the smallest type step
   (`plate_type_smallest`), naming the seams its author could split it along: the tiers it declares, else the model's
   groups that hold some of its parts and not all, each with how many it holds, else saying it has none; a view the

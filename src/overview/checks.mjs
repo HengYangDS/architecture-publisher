@@ -1,16 +1,24 @@
 import { HOUSE } from "../house.mjs";
 import { refuse } from "../refusal.mjs";
 
+/** How near the overview's text may come to the page's top and bottom edges, in points: the check's own bounds. */
+const EDGES = Object.freeze({ top: 16, bottom: 8 });
+
 /**
- * The area the overview's text must stay within, in points: across, between the page's margins, which the house
- * states; down, within the check's own bounds.
+ * The area the overview's text must stay within on the page the given tokens state, in points: across, between the
+ * page's margins; down, from the check's bound under the page's top edge to its bound over the bottom edge.
+ * @param {{ page: { width: number, height: number, margin: number } }} house
  */
-const LIVE_AREA = Object.freeze({
-  left: HOUSE.page.margin,
-  right: HOUSE.page.width - HOUSE.page.margin,
-  top: 16,
-  bottom: 892,
-});
+export const liveAreaOf = ({ page }) =>
+  Object.freeze({
+    left: page.margin,
+    right: page.width - page.margin,
+    top: EDGES.top,
+    bottom: page.height - EDGES.bottom,
+  });
+
+/** The area of the house's page. */
+const LIVE_AREA = liveAreaOf(HOUSE);
 
 /** How far two text boxes may touch before they count as overlapping, in points. */
 const TOLERANCE = 0.25;

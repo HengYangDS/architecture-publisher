@@ -1,4 +1,4 @@
-import { HOUSE, HOUSE_BODY } from "../../house.mjs";
+import { HOUSE, HOUSE_BODY, HOUSE_FRAME } from "../../house.mjs";
 import { wordsOf, writtenUnspaced } from "../../locale.mjs";
 import { compare } from "../plate.mjs";
 import { spreadOf } from "../spread.mjs";
@@ -71,7 +71,7 @@ const TYPE = Object.freeze({
 const SPACE = Object.freeze({
   first: HOUSE.summary.pitch,
   beside: HOUSE_BODY.height - 4,
-  below: HOUSE.edition.key - HOUSE.edition.bodyTop - GRID.gutter,
+  below: HOUSE_FRAME.key - HOUSE_BODY.y - GRID.gutter,
   afterSummary: HOUSE.summary.pitch + 8,
   between: 4,
   indent: 24,

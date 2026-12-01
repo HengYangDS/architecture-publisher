@@ -344,8 +344,8 @@ test("a plate's frame is where the house class sets its figure, under a summary 
     "  let width = p.figureWidth * _k",
     '  let below = if p.notes != none and p.notes.place == "below" { p.notes.below * 1pt } else { 0pt }',
     "  let whole = p.standfirst == none and below == 0pt",
-    "  let height = if whole { (_e.bodyBottom - _e.bodyTop) * 1pt } else { p.figureHeight * _k }",
-    "  let figure-top = if whole { _e.bodyTop * 1pt } else { _e.bodyBottom * 1pt - below - height }",
+    "  let height = if whole { _frame.body-bottom - _e.bodyTop * 1pt } else { p.figureHeight * _k }",
+    "  let figure-top = if whole { _e.bodyTop * 1pt } else { _frame.body-bottom - below - height }",
     "  place(top + left, dx: margin, dy: figure-top, figure(alt: p.alt, box(width: width, height: height, {",
   ])
     assert.equal(typ.includes(`\n${line}\n`), true, line);

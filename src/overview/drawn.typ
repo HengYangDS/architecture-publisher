@@ -15,7 +15,7 @@
 #let _left = margin
 #let _width = page-width - 2 * margin
 // The lowest a block may reach: clear of the rule above the foot.
-#let _limit = (_house.edition.rule - 16) * 1pt
+#let _limit = _frame.rule - 16pt
 #let _gutter = 48pt
 /// The fewest items of a list that may stand in two columns.
 #let _list-columns = 6

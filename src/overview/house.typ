@@ -1,7 +1,7 @@
 // Architecture Publisher house class for overview pages.
 //
 // The drawing of an overview (`drawn.typ`) imports this file, applies `overview`, and sets its page with the
-// primitives below on one 1600 by 900 point page. Every text primitive records its box as `<archpub-box>` metadata so that the publisher can
+// primitives below on one page of the size the house tokens state. Every text primitive records its box as `<archpub-box>` metadata so that the publisher can
 // check the typeset page; sizes and colours come only from the house tokens, `house.json`, staged beside this class.
 
 // The names this class shares with the publisher, and the house tokens, which the poster engine reads too.
@@ -31,6 +31,14 @@
 #let page-width = _house.page.width * 1pt
 #let page-height = _house.page.height * 1pt
 #let margin = _house.page.margin * 1pt
+// The frame's lines down a page that its size moves: the body's bottom, the key's baseline, the rule over the foot and
+// the foot's baseline, each at the distance above the page's bottom edge that the edition states.
+#let _frame = (
+  body-bottom: page-height - _house.edition.fromBottom.body * 1pt,
+  key: page-height - _house.edition.fromBottom.key * 1pt,
+  rule: page-height - _house.edition.fromBottom.rule * 1pt,
+  foot: page-height - _house.edition.fromBottom.foot * 1pt,
+)
 
 #let _model = json(_shared.files.model)
 #let _inputs = sys.inputs
@@ -448,19 +456,19 @@
 /// The edition's foot: a rule, the work's title, release, revision and date linked to the contents, and the folio.
 #let edition-foot() = {
   let words = json(_shared.files.edition).words
-  hrule(_house.edition.rule * 1pt)
-  tx(margin, _house.edition.foot * 1pt, link(<archpub-contents>, words.foot), size: "small", fill: soft)
-  context txr(page-width - margin, _house.edition.foot * 1pt, 300pt, counter(page).display(), size: "small", fill: soft)
+  hrule(_frame.rule)
+  tx(margin, _frame.foot, link(<archpub-contents>, words.foot), size: "small", fill: soft)
+  context txr(page-width - margin, _frame.foot, 300pt, counter(page).display(), size: "small", fill: soft)
 }
 
 /// The imprint across the foot of the page; in the print edition, the edition's foot.
 #let imprint(note) = if _in-edition { edition-foot() } else {
   let rev = _inputs.at("revision", default: "")
   let date = _inputs.at("date", default: "")
-  hrule(_house.edition.rule * 1pt)
+  hrule(_frame.rule)
   let built = "As built from " + _model.title + " at " + rev.slice(0, calc.min(7, rev.len())) + (if date != "" { ", " + date } else { "" }) + ". "
-  tx(margin, _house.edition.foot * 1pt, built + note, size: "small", fill: soft)
-  txr(page-width - margin, _house.edition.foot * 1pt, 300pt, "Architecture Publisher", size: "small", fill: soft)
+  tx(margin, _frame.foot, built + note, size: "small", fill: soft)
+  txr(page-width - margin, _frame.foot, 300pt, "Architecture Publisher", size: "small", fill: soft)
 }
 
 /// Apply the page: `#show: overview`.
@@ -614,7 +622,7 @@
     if height > pitch + 0.5pt or items.any(item => measure(set-key(item)).width > body + 0.5pt) {
       panic("edition_key_too_long: " + title)
     }
-    place(top + left, dx: margin, dy: _e.key * 1pt - height / 2, lines)
+    place(top + left, dx: margin, dy: _frame.key - height / 2, lines)
   }
 }
 
@@ -752,15 +760,15 @@
 /// those this plate draws inked. A block wider than the body is refused, since text is never shrunk.
 #let _title-block(p) = {
   let s = p.sheet
-  hrule(_e.rule * 1pt)
-  let y = _e.foot * 1pt
+  hrule(_frame.rule)
+  let y = _frame.foot
   let (gap, between, side, step, group) = (20pt, 5pt, 5pt, 7pt, 9pt)
   let name(t) = text(size: sizes.small, weight: "semibold", fill: soft, tracking: _tracking, top-edge: "baseline",
     bottom-edge: "baseline", upper(t))
   let value(t, own: false) = text(size: sizes.small, weight: if own { "semibold" } else { "regular" },
     fill: if own { ink } else { soft }, top-edge: "baseline", bottom-edge: "baseline", t)
   let cell(c) = box[#name(c.label)#h(between)#text(size: sizes.small, fill: ink, top-edge: "baseline", bottom-edge: "baseline", c.value)]
-  let hair(x) = place(top + left, dx: x, dy: _e.rule * 1pt + 6pt, pdf.artifact(line(length: page-height - _e.rule * 1pt - 14pt,
+  let hair(x) = place(top + left, dx: x, dy: _frame.rule + 6pt, pdf.artifact(line(length: page-height - _frame.rule - 14pt,
     angle: 90deg, stroke: _line.hair + rule)))
   let squares(g) = if g.inked.len() == 0 { 0pt } else { 3pt + calc.ceil(g.inked.len() / 2) * step - (step - side) }
   context {
@@ -817,8 +825,8 @@
   // A band of notes under the figure takes the height the engine set it in, a gutter included, from the body's foot.
   let below = if p.notes != none and p.notes.place == "below" { p.notes.below * 1pt } else { 0pt }
   let whole = p.standfirst == none and below == 0pt
-  let height = if whole { (_e.bodyBottom - _e.bodyTop) * 1pt } else { p.figureHeight * _k }
-  let figure-top = if whole { _e.bodyTop * 1pt } else { _e.bodyBottom * 1pt - below - height }
+  let height = if whole { _frame.body-bottom - _e.bodyTop * 1pt } else { p.figureHeight * _k }
+  let figure-top = if whole { _e.bodyTop * 1pt } else { _frame.body-bottom - below - height }
   if p.notes != none { _notes(p.notes) }
   if width < body - 1pt and (p.notes == none or p.notes.place == "below") {
     _reading(p, words, margin + width + 40pt, body - width - 40pt, height)
@@ -858,7 +866,7 @@
 #let _number = (size: "head", font: serif, fill: green)
 
 /// The height of a page's body, between the rule under its head and the rule over its key.
-#let _body = (_e.bodyBottom - _e.bodyTop) * 1pt
+#let _body = _frame.body-bottom - _e.bodyTop * 1pt
 /// Whether a height fits a page's body, a hundredth of a point of rounding allowed.
 #let _fits(height) = height <= _body + 0.01pt
 /// From a row's number to its title.
@@ -1126,13 +1134,13 @@
 /// an address is as long as it is. Facts that the line cannot hold are refused. The line states no acceptance: an
 /// edition is typeset before anyone accepts it.
 #let _closing(facts) = context {
-  hrule(_e.bodyBottom * 1pt)
+  hrule(_frame.body-bottom)
   let (gap, end) = (20pt, margin)
   for (k, fact) in facts.enumerate() {
     let x = calc.max(margin + k * (_quarter + _gap), end)
     let value = x + measure(text(size: sizes.small, fact.label)).width + 10pt
-    tx(x, _e.key * 1pt, fact.label, size: "small", fill: soft)
-    tx(value, _e.key * 1pt, if fact.url == none { fact.value } else { link(fact.url, fact.value) })
+    tx(x, _frame.key, fact.label, size: "small", fill: soft)
+    tx(value, _frame.key, if fact.url == none { fact.value } else { link(fact.url, fact.value) })
     end = value + measure(text(size: sizes.text, fact.value)).width + gap
   }
   if end - gap > page-width - margin {
@@ -1192,29 +1200,38 @@
   // Title page: the name and question on the left, the summary as a standfirst on the right, the byline below.
   [#heading(outlined: false, bookmarked: true, r.title) <archpub-cover>]
   tx(margin, _baseline.label, _caps(words.edition), size: "small", weight: "semibold", fill: soft)
-  _band(margin, 96pt, 900pt, 640pt, {
+  // The bands stand from under the label down to a gap above the byline's rule: the summary's at its measure against
+  // the right margin, the title's across the rest of the body, a gap from it. The byline's rule stands at a fixed
+  // distance above the page's bottom edge, its lines under it, so the page's size moves the bands' foot and the byline.
+  let (band-top, band-gap, summary-width) = (96pt, 44pt, 560pt)
+  let title-width = page-width - 2 * margin - band-gap - summary-width
+  let byline-rule = page-height - 140pt
+  _band(margin, band-top, title-width, byline-rule - 24pt - band-top, {
     set text(top-edge: "baseline", bottom-edge: "baseline")
     line(length: 72pt, stroke: _line.cover + green)
     // The title's first baseline sits a cap height and a gap below the rule.
     v(_e.cover * 0.72pt + 40pt)
     let cover-text(body) = text(font: display, size: _e.cover * 1pt, par(leading: _e.cover * 1.08pt, body))
     context {
-      let lines = _cover-lines(r.title, 900pt, _e.cover * 1pt, cover-text)
-      if lines == none { block(width: 900pt, move(dx: -7pt, cover-text(r.title))) } else {
+      let lines = _cover-lines(r.title, title-width, _e.cover * 1pt, cover-text)
+      if lines == none { block(width: title-width, move(dx: -7pt, cover-text(r.title))) } else {
         [#metadata(lines) <archpub-cover-lines>]
-        block(width: 900pt, move(dx: -7pt, cover-text(lines.join(linebreak()))))
+        block(width: title-width, move(dx: -7pt, cover-text(lines.join(linebreak()))))
       }
     }
     v(84pt)
-    block(width: 860pt, text(font: serif, size: sizes.title, fill: soft, par(leading: 44pt, r.question)))
+    block(width: title-width - 40pt, text(font: serif, size: sizes.title, fill: soft, par(leading: 44pt, r.question)))
   })
-  if r.summary != none { _band(992pt, 96pt, 560pt, 640pt, prose(560pt, r.summary, .._summary)) }
-  hrule(760pt)
+  if r.summary != none {
+    _band(page-width - margin - summary-width, band-top, summary-width, byline-rule - 24pt - band-top,
+      prose(summary-width, r.summary, .._summary))
+  }
+  hrule(byline-rule)
   for (i, fact) in r.byline.enumerate() {
     let x = margin + i * 504pt
-    tx(x, 796pt, _caps(fact.label), size: "small", weight: "semibold", fill: soft)
-    tx(x, 822pt, fact.value, size: "head")
-    if fact.note != none { tx(x, 846pt, fact.note, size: "small", fill: soft) }
+    tx(x, byline-rule + 36pt, _caps(fact.label), size: "small", weight: "semibold", fill: soft)
+    tx(x, byline-rule + 62pt, fact.value, size: "head")
+    if fact.note != none { tx(x, byline-rule + 86pt, fact.note, size: "small", fill: soft) }
   }
 
   // Contents: the overview's entry and the notes in the left half of the first page, the plates' rows beside and

@@ -1,12 +1,14 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { validateModel } from "../src/model/load.mjs";
-import { HOUSE } from "../src/house.mjs";
+import { HOUSE, HOUSE_BODY, HOUSE_FRAME } from "../src/house.mjs";
 import { SET, evalEdition, plateOf, recordOf } from "./fixtures/edition-typeset.mjs";
 import { minimalModel } from "./fixtures/models.mjs";
 import { recordFacts } from "./fixtures/record-facts.mjs";
 
-const { bodyTop, bodyBottom, key, indexRows } = HOUSE.edition;
+const { indexRows } = HOUSE.edition;
+const { key } = HOUSE_FRAME;
+const [bodyTop, bodyBottom] = [HOUSE_BODY.y, HOUSE_BODY.y + HOUSE_BODY.height];
 const MARGIN = HOUSE.page.margin;
 /** The index sets one column in each half of the page, a line a twentieth of the body high; its facts stand at four. */
 const HALF = (HOUSE.page.width - 2 * MARGIN - 56) / 2;
@@ -223,7 +225,6 @@ test("a fact wider than its column moves the facts after it, and none runs into 
   const plates = [plateOf(1, ["a", "b"])];
   const facts = recordFacts({ read: 3, date: "2026-11-06" });
   const set = await evalEdition(t, { model, plates, facts }, SET);
-  const key = HOUSE.edition.key;
   const closing = set.boxes
     .filter((box) => box.page === set.pages && Math.abs(box.b - key) < 0.5)
     .sort((a, b) => a.x - b.x);

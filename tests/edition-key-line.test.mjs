@@ -4,7 +4,7 @@ import { editionRecord } from "../src/edition/record.mjs";
 import { typesetEdition } from "../src/edition/typeset.mjs";
 import { loadIcons } from "../src/icons.mjs";
 import { validateModel } from "../src/model/load.mjs";
-import { HOUSE } from "../src/house.mjs";
+import { HOUSE, HOUSE_BODY, HOUSE_FRAME } from "../src/house.mjs";
 import { minimalModel } from "./fixtures/models.mjs";
 import { readPng } from "./fixtures/png.mjs";
 import { recordFacts } from "./fixtures/record-facts.mjs";
@@ -14,6 +14,8 @@ import { recordFacts } from "./fixtures/record-facts.mjs";
 
 const icons = await loadIcons();
 const PX = 2400 / HOUSE.page.width;
+/** The body's bottom on the house's page, in points. */
+const BODY_BOTTOM = HOUSE_BODY.y + HOUSE_BODY.height;
 const BLANK =
   '<svg xmlns="http://www.w3.org/2000/svg" width="2256" height="1071" viewBox="0 0 2256 1071"></svg>';
 
@@ -136,10 +138,7 @@ function runsOf({ width }, [top, bottom], inked) {
 /** The key's line of a page picture: its runs of ink between the body's foot and the foot's rule. */
 function keyOf(image) {
   const { width, channels, pixels } = image;
-  const [top, bottom] = [
-    Math.round(HOUSE.edition.bodyBottom * PX) + 2,
-    Math.round(HOUSE.edition.rule * PX) - 4,
-  ];
+  const [top, bottom] = [Math.round(BODY_BOTTOM * PX) + 2, Math.round(HOUSE_FRAME.rule * PX) - 4];
   const paper = pixels[(top * width + 8) * channels];
   return runsOf(
     image,
@@ -154,7 +153,7 @@ function keyOf(image) {
  */
 function footOf(image) {
   const { width, height, channels, pixels } = image;
-  const top = Math.round(HOUSE.edition.rule * PX) + 4;
+  const top = Math.round(HOUSE_FRAME.rule * PX) + 4;
   const paper = pixels[(top * width + 8) * channels];
   const words = runsOf(
     image,
@@ -259,7 +258,7 @@ const red = (color) => Number.parseInt(color.slice(1, 3), 16);
  */
 function darknessFrom(image, [x, y], [dx, dy], steps, color) {
   const { width, channels, pixels } = image;
-  const paper = pixels[(Math.round(HOUSE.edition.bodyBottom * PX) + 2) * width * channels];
+  const paper = pixels[(Math.round(BODY_BOTTOM * PX) + 2) * width * channels];
   return Array.from({ length: steps }, (_, step) => {
     const pixel = pixels[((y + step * dy) * width + x + step * dx) * channels];
     return Math.min(1, Math.max(0, (paper - pixel) / (paper - red(color))));
@@ -319,11 +318,10 @@ test("the key sets a count as a figure at the plate's size, a hub line at the pl
   );
 });
 
-test("a key's text stands on the baseline at 850 points, whether its marks are icons or strips", async () => {
+test("a key's text stands on the frame's key line, whether its marks are icons or strips", async () => {
   const strips = keyOf(await pageOf(STRIPS));
   const cards = keyOf(await pageOf(CARDS));
-  const baseline = Math.round(HOUSE.edition.key * PX);
-  assert.equal(HOUSE.edition.key, 850);
+  const baseline = Math.round(HOUSE_FRAME.key * PX);
   // The ink of HHHH ends on the row above the baseline.
   assert.ok(
     Math.abs(strips[1].bottom - (baseline - 1)) <= 1,
@@ -340,10 +338,7 @@ test("a key's text stands on the baseline at 850 points, whether its marks are i
  */
 function linesOf(image) {
   const { width, channels, pixels } = image;
-  const [top, bottom] = [
-    Math.round(HOUSE.edition.bodyBottom * PX) + 2,
-    Math.round(HOUSE.edition.rule * PX) - 4,
-  ];
+  const [top, bottom] = [Math.round(BODY_BOTTOM * PX) + 2, Math.round(HOUSE_FRAME.rule * PX) - 4];
   const paper = pixels[(top * width + 8) * channels];
   const inked = (x, y) => Math.abs(pixels[(y * width + x) * channels] - paper) > 24;
   const lines = [];
@@ -385,7 +380,7 @@ test("a key longer than the body is wide breaks between entries onto a second li
   assert.equal(lines.length, 2, `the key's ink stands on ${lines.length} lines`);
   // The lines stand 16 points apart, 8 above the key's line and 8 below it; the ink of H ends on the row above its
   // baseline.
-  const baselines = [HOUSE.edition.key - 8, HOUSE.edition.key + 8].map((y) => Math.round(y * PX));
+  const baselines = [HOUSE_FRAME.key - 8, HOUSE_FRAME.key + 8].map((y) => Math.round(y * PX));
   for (const [index, line] of lines.entries())
     assert.ok(
       Math.abs(line.bottom - (baselines[index] - 1)) <= 1,

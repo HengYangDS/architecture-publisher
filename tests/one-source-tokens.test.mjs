@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { HOUSE, HOUSE_BODY } from "../src/house.mjs";
+import { HOUSE, HOUSE_BODY, HOUSE_FRAME } from "../src/house.mjs";
 import { SHARED } from "../src/names.mjs";
 import fs from "node:fs/promises";
 import path from "node:path";
@@ -12,8 +12,8 @@ import { code, escaped, modules, root } from "./fixtures/source.mjs";
  * the shipped source, or the reference writer for the document text kept beside the values it describes. The searches of the names and labels the class shares stand in `tests/one-source.test.mjs`.
  */
 
-/** The tokens, and what follows from them: the body's box as `body`. */
-const DERIVED = Object.freeze({ ...HOUSE, body: HOUSE_BODY });
+/** The tokens, and what follows from them: the body's box as `body`, and the page's frame as `frame`. */
+const DERIVED = Object.freeze({ ...HOUSE, body: HOUSE_BODY, frame: HOUSE_FRAME });
 
 /**
  * The values the class and the engine set their pages by, which they read from the house tokens or derive from
@@ -25,8 +25,9 @@ const DERIVED = Object.freeze({ ...HOUSE, body: HOUSE_BODY });
  * stroke's width has no form here: `tests/one-weight.test.mjs` refuses a number in a width in every form.
  */
 const MEASURES = Object.freeze({
-  "edition.rule": ["length", "script"],
-  "edition.foot": ["length", "script"],
+  "frame.key": ["length", "script"],
+  "frame.rule": ["length", "script"],
+  "frame.foot": ["length", "script"],
   "text.pitch": ["named"],
   "text.leading": ["length", "script"],
   "baselines.label": ["length", "baseline"],
@@ -141,6 +142,9 @@ const REACHED = Object.freeze({
   },
   plate: { by: ["(?:HOUSE|house|_house)\\.plate"] },
   edition: { by: ["(?:HOUSE|house|_house)\\.edition", "_e"] },
+  "edition.fromBottom": {
+    by: ["(?:HOUSE|house|_house)\\.edition\\.fromBottom", "_e\\.fromBottom"],
+  },
   "edition.answer": { by: ["(?:HOUSE|house|_house)\\.edition\\.answer", "_e\\.answer"] },
 });
 
@@ -220,10 +224,11 @@ test("every key of the house tokens has a reader: the shipped source, or the ref
 test("a measure written again is found in its forms, and another measure of its number or a comment is not", () => {
   const found = (text, file = "src/scratch.typ") =>
     measureRepetitions([{ file, code: code(text) }]);
-  const { edition, text, baselines, summary, mark, weights } = HOUSE;
+  const { text, baselines, summary, mark, weights } = HOUSE;
+  const frame = HOUSE_FRAME;
   const repeats = (file, ...keys) => keys.map((key) => `${file} repeats ${key}`);
   const typst = (...keys) => repeats("src/scratch.typ", ...keys);
-  assert.deepEqual(found(`hrule(${edition.rule}pt)`), typst("edition.rule"));
+  assert.deepEqual(found(`hrule(${frame.rule}pt)`), typst("frame.rule"));
   assert.deepEqual(
     found(`set par(leading: ${text.leading}pt, spacing: ${text.leading}pt)`),
     typst("text.leading"),
@@ -250,7 +255,11 @@ test("a measure written again is found in its forms, and another measure of its 
     found(`let size = ${summary.size}pt\nprose(w, s, pitch: ${summary.pitch}pt)`),
     typst("summary.size", "summary.pitch"),
   );
-  assert.deepEqual(found(`// at ${edition.foot}pt\ntx(margin, _house.edition.foot * 1pt, x)`), []);
+  assert.deepEqual(found(`// at ${frame.foot}pt\ntx(margin, _frame.foot, x)`), []);
+  assert.deepEqual(
+    found(`const KEY = ${frame.key};`, "src/scratch.mjs"),
+    repeats("src/scratch.mjs", "frame.key"),
+  );
   assert.deepEqual(found(`seg(a, b, w: 1${weights.ring}pt)\nv(${baselines.title}.5pt)`), []);
   assert.deepEqual(
     found(`const MARK = { middle: ${mark.middle} };`, "src/scratch.mjs"),
@@ -333,8 +342,9 @@ test("a key is read by its table's handle, taken apart from it, or named in quot
 
 test("the values the class sets its pages by are those it has always set them by", () => {
   assert.deepEqual(Object.fromEntries(Object.keys(MEASURES).map((key) => [key, token(key)])), {
-    "edition.rule": 866,
-    "edition.foot": 886,
+    "frame.key": 850,
+    "frame.rule": 866,
+    "frame.foot": 886,
     "text.pitch": 16,
     "text.leading": 6.6,
     "baselines.label": 64,

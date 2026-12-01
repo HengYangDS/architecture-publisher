@@ -3,13 +3,13 @@ import test from "node:test";
 import { editionWordsOf } from "../src/edition/words.mjs";
 import { LOCALES } from "../src/locale.mjs";
 import { validateModel } from "../src/model/load.mjs";
-import { HOUSE } from "../src/house.mjs";
+import { HOUSE, HOUSE_BODY } from "../src/house.mjs";
 import { SET, evalEdition, plateOf, recordOf } from "./fixtures/edition-typeset.mjs";
 import { minimalModel } from "./fixtures/models.mjs";
 import { everyBlock } from "./fixtures/overview-statements.mjs";
 
-const { bodyTop, bodyBottom, contentsRows } = HOUSE.edition;
-const BODY = bodyBottom - bodyTop;
+const { contentsRows } = HOUSE.edition;
+const { y: bodyTop, height: BODY } = HOUSE_BODY;
 const MARGIN = HOUSE.page.margin;
 /** A page of rows has two halves, a gap of 56 points between them. */
 const HALF = (HOUSE.page.width - 2 * MARGIN - 56) / 2;

@@ -340,6 +340,9 @@ nothing from it, was ready: it moves before `page-figures`, by the same rule.
 On 2026-11-27 `page-figures` still waited for that release, and `compositions`, which needs nothing from it,
 was ready: it moves before `page-figures`, by the same rule.
 
+On 2026-12-02 `page-figures` still waited for that release, and `portrait-edition`, which needs nothing from it,
+was ready: it moves before `page-figures`, by the same rule.
+
 - [x] `carrier`: this queue and its test, the roles named without a kind of holder, and a README that claims no
       more than the check proves.
 - [x] `command-line`: commands, help and status output built on established libraries, for readers at a terminal
@@ -406,17 +409,17 @@ was ready: it moves before `page-figures`, by the same rule.
       and no longer only recorded. What a census of a built page still finds untidy and no gate holds, more
       styles or stroke weights on a page than the house allows and one mark drawn in two weights, becomes a gate
       or is dropped with its reason.
-- [ ] `page-figures`: the page's diagrams are laid out by the publisher. A diagram file of a guide states parts and
-      relations and no position, size, row or column; the publisher lays out each kind of diagram and refuses a
-      file that places anything. The published works' diagram files lose the positions they hold. A diagram
-      file states no repository and no pin either: the publisher fills them from the model, and the works'
-      files lose that block.
 - [ ] `portrait-edition`: the edition for one reader, as a booklet read on a screen: the overview recomposed for
       the tall page from the same statement, then one page a view, its figure laid out anew for that page and under
       it the reading and a table with a row for each part the figure draws, and the index. It carries the words a
       speaker would say beside the landscape edition's figures, and nothing that another carrier could not hold.
       With it the name "print edition" leaves the product's words and documents: an edition is landscape or
       portrait, and both are made for a screen.
+- [ ] `page-figures`: the page's diagrams are laid out by the publisher. A diagram file of a guide states parts and
+      relations and no position, size, row or column; the publisher lays out each kind of diagram and refuses a
+      file that places anything. The published works' diagram files lose the positions they hold. A diagram
+      file states no repository and no pin either: the publisher fills them from the model, and the works'
+      files lose that block.
 - [ ] `page`: the page in a browser for a reader who questions and checks. It shares the work's question and
       claim, its terms, its pin and the plates' numbers with the editions, gives each view and part a stable
       address, and is checked against the model for them; then it is measured against what Archify offers, and

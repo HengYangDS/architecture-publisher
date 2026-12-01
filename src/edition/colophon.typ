@@ -6,7 +6,7 @@
 // lower, set cluster by cluster along the arc; the name crosses the centre straight, in a band between two rules, and is
 // shaped like any other text, so every script keeps its form. The mark states only those three facts; the slip beside
 // it states the rest.
-#import "house.typ": _baseline, _house, _line, _shared, _text, hrule, ink, margin, page-height, page-width, paper, rule, sans, serif, sizes, soft, tx
+#import "house.typ": _baseline, _frame, _house, _line, _shared, _text, hrule, ink, margin, page-height, page-width, paper, rule, sans, serif, sizes, soft, tx
 
 #let r = json(_shared.files.colophon)
 #let _e = _house.edition
@@ -125,7 +125,7 @@
 #tx(margin, 112pt, r.words.colophon, size: "title", font: serif)
 
 // The mark stands in the left of the body and the slip in the contents' column beside it, both centred on the body.
-#let _middle = (_e.bodyTop + _e.bodyBottom) / 2 * 1pt
+#let _middle = (_e.bodyTop * 1pt + _frame.body-bottom) / 2
 #place(top + left, dx: 120pt, dy: _middle - mark-size / 2, figure(kind: image, numbering: none, outlined: false,
   alt: r.mark.alt, mark(r.mark)))
 
@@ -149,5 +149,5 @@
 })
 #place(left + horizon, dx: _e.column * 1pt, dy: _middle - page-height / 2, _slip)
 
-#hrule(_e.rule * 1pt)
-#tx(margin, _e.foot * 1pt, r.foot, size: "small", fill: soft)
+#hrule(_frame.rule)
+#tx(margin, _frame.foot, r.foot, size: "small", fill: soft)
