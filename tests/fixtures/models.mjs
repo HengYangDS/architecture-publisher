@@ -43,7 +43,8 @@ export function minimalModel(extra = {}) {
  * A small model that fills one balanced page: a shop's two front ends behind
  * one gateway, the services it routes to, a queue and its worker, the store
  * they write and the payment provider outside. A model of a few components
- * cannot fill a 16:9 page, so builds and commands that need a delivery use this.
+ * cannot fill a 16:9 page; a test that needs a delivery and not a filled plate
+ * takes `frontEndsModel`.
  */
 export function pageModel(extra = {}) {
   const relation = ([from, to, label], index) => ({ id: `r${index + 1}`, from, to, label });
@@ -133,6 +134,25 @@ export function pageModel(extra = {}) {
       ["queue", "worker", "delivers"],
       ["worker", "db", "writes"],
     ].map(relation),
+    ...extra,
+  });
+}
+
+/**
+ * The page model's customer and the two front ends the customer uses, with those two relations. It cannot fill a
+ * page, so its one plate records the balance gates it misses; a test that needs a delivery and not a filled plate
+ * builds it, since a view of few cards asks Archify few questions.
+ */
+export function frontEndsModel(extra = {}) {
+  const { kinds, components, relations } = pageModel();
+  const parts = ["client", "web", "mobile"];
+  return pageModel({
+    question: "How does a customer reach the shop?",
+    summary: "A customer reaches the shop through the web front end or the mobile app.",
+    scope: "A small shop's customer and its two front ends.",
+    kinds: { person: kinds.person, frontend: kinds.frontend },
+    components: components.filter(({ id }) => parts.includes(id)),
+    relations: relations.filter(({ id }) => ["r1", "r2"].includes(id)),
     ...extra,
   });
 }

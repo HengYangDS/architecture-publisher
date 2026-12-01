@@ -8,8 +8,8 @@ import { runCli } from "../src/cli/run.mjs";
 import { json } from "./fixtures/command-line.mjs";
 import {
   ETHOS_PROOF_PLANE_MODEL,
+  frontEndsModel,
   minimalModel,
-  pageModel,
   temporaryDirectory,
   writeModel,
 } from "./fixtures/models.mjs";
@@ -22,7 +22,7 @@ const SHOP = fileURLToPath(new URL("../examples/likec4-shop/", import.meta.url))
 
 test("a checkout that the model gives nothing to read is named in a warning", async (t) => {
   const { root } = await repository(t);
-  const model = await writeModel(t, pageModel());
+  const model = await writeModel(t, frontEndsModel());
   const checked = await json(["check", model, "--repo", root, "--media", "edition"]);
   assert.equal(checked.exitCode, 0);
   assert.deepEqual(
@@ -126,7 +126,7 @@ test("a failure that is not a refusal exits with status 3 and a JSON body", asyn
 
 test("check, build, accept, publish and import run end to end", async (t) => {
   const root = await temporaryDirectory(t, "archpub-cli-");
-  const model = await writeModel(t, pageModel());
+  const model = await writeModel(t, frontEndsModel());
   const checked = await json(["check", model]);
   assert.equal(checked.exitCode, 0);
   assert.equal(checked.body.ok, true);

@@ -8,6 +8,7 @@ import { acceptDelivery, publishDelivery } from "../src/delivery.mjs";
 import { formatProblems } from "./fixtures/data-format.mjs";
 import {
   BIG_BANK_MODEL,
+  frontEndsModel,
   minimalModel,
   pageModel,
   temporaryDirectory,
@@ -154,8 +155,9 @@ test("a delivery holds the print edition, its images, its figures alone, the pag
 });
 
 test("a model of five views delivers five plates and five page diagrams", async (t) => {
-  // Each view draws the whole page model, so each plate holds the same cards.
-  const members = pageModel().components.map(({ id }) => id);
+  // Each view draws the whole model, so each plate holds the same cards. The model has few cards, so each view asks
+  // Archify few questions.
+  const members = frontEndsModel().components.map(({ id }) => id);
   const ids = ["first", "second", "third", "fourth", "fifth"];
   const views = ids.map((id, index) => ({
     id,
@@ -164,7 +166,9 @@ test("a model of five views delivers five plates and five page diagrams", async 
     members,
   }));
   const out = path.join(await workspace(t), "five");
-  const built = await buildDelivery(await writeModel(t, pageModel({ views })), out, { png: [240] });
+  const built = await buildDelivery(await writeModel(t, frontEndsModel({ views })), out, {
+    png: [240],
+  });
   assert.deepEqual(built.views, ids);
   const manifest = await readJson(path.join(out, "manifest.json"));
   assert.deepEqual(
@@ -266,7 +270,7 @@ test("files verified against the checkout are recorded and cited on the page at 
 test("acceptance and publication require an unchanged delivery", async (t) => {
   const root = await workspace(t);
   const out = path.join(root, "delivery");
-  await buildDelivery(await writeModel(t, pageModel()), out, { png: [240] });
+  await buildDelivery(await writeModel(t, frontEndsModel()), out, { png: [240] });
   await assert.rejects(acceptDelivery(out, { reviewer: " " }), {
     code: "acceptance_reviewer_missing",
   });
@@ -339,7 +343,7 @@ test("deliveries need their own manifest, acceptance and plain files", async (t)
     code: "delivery_manifest_invalid",
   });
   const out = path.join(root, "delivery");
-  await buildDelivery(await writeModel(t, pageModel()), out, { png: [240] });
+  await buildDelivery(await writeModel(t, frontEndsModel()), out, { png: [240] });
   await fs.writeFile(
     path.join(out, "acceptance.json"),
     JSON.stringify({ manifest: "0".repeat(64) }),
