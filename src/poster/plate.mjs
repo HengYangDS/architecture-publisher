@@ -1,6 +1,7 @@
+import { lanePitch, laneReserve } from "../layout/corridors.mjs";
 import { layoutView, placementOf } from "../layout/grid.mjs";
 import { trunkable } from "../layout/placement.mjs";
-import { ROW_LIMIT, lonesMoved, viewRows, wrapRows } from "../layout/rows.mjs";
+import { ROW_LIMIT, lonesMoved, outsideApart, viewRows, wrapRows } from "../layout/rows.mjs";
 import { presentation } from "../kinds.mjs";
 import { wordsOf } from "../locale.mjs";
 import { drawFigure } from "./figure.mjs";
@@ -18,11 +19,6 @@ import { POSTER, figureMetrics, figureStyles } from "./tokens.mjs";
 
 /** Row wrappings tried for every view, widest first. */
 const LIMITS = Object.freeze([ROW_LIMIT, 4, 3, 2, 1]);
-/**
- * The narrower limits the row engine also layers a view's rows under: each wrapping's limit but the row limit itself
- * and one card a row, which wrapping already reaches.
- */
-const BOUNDS = Object.freeze(LIMITS.slice(1, -1));
 
 /**
  * Every distinct set of rows a plate tries for a view: its rows wrapped at each
@@ -31,16 +27,37 @@ const BOUNDS = Object.freeze(LIMITS.slice(1, -1));
  * a row of a wide plate instead of down a column of its own. Each set keeps the
  * limit and shape that produced it, for the manifest. Rows that follow its
  * relations are also offered as the engine layers them under each narrower limit
- * of `BOUNDS`, a card set at another depth rather than a wide row cut (`bounded`),
- * and every set with its lone cards set in a neighbouring row (`lonesMoved`),
+ * but one card a row, which wrapping already reaches, a card set at another depth rather than a wide row cut
+ * (`bounded`), and every set with its lone cards set in a neighbouring row (`lonesMoved`),
  * naming the cards it `moved`; these are a plate's further sets, which it lays out
  * only for the figure it draws in its box (src/poster/compose/rank.mjs). Each set says whether its rows give a
- * trunk (`trunk`, placement.mjs).
+ * trunk (`trunk`, placement.mjs). `limits` are the wrappings a frame tries, widest first: the plate's own, or a
+ * narrow frame's, whose widest is the most cards its width holds a row (portrait-figure.mjs), and whose further sets
+ * also set its parts outside the system in rows of their own (`outsideApart`).
+ * @param {any} model
+ * @param {import("../plan/views.mjs").View} view
+ * @param {readonly number[]} [limits]
  * @returns {Array<{ rows: import("../layout/rows.mjs").Row[], limit: number, flat: boolean,
  *   moved?: string[], bounded?: boolean, trunk: boolean }>}
  */
-function wrappingsOf(model, view) {
-  if (wrappings.has(view)) return /** @type {any} */ (wrappings.get(view));
+function wrappingsOf(model, view, limits = LIMITS) {
+  if (!wrappings.has(view)) wrappings.set(view, new Map());
+  const known = wrappings.get(view);
+  const key = limits.join(",");
+  if (!known.has(key)) known.set(key, wrappingsUnder(model, view, limits));
+  return known.get(key);
+}
+
+/**
+ * The sets of rows of `wrappingsOf` under one list of limits, derived once.
+ * @param {any} model
+ * @param {import("../plan/views.mjs").View} view
+ * @param {readonly number[]} limits
+ * @returns {ReturnType<typeof wrappingsOf>}
+ */
+function wrappingsUnder(model, view, limits) {
+  const [widest] = limits;
+  const bounds = limits.slice(1).filter((limit) => limit > 1);
   // The row engine asks about components by id, so the predicate answers by id.
   const components = new Map(view.components.map((component) => [component.id, component]));
   const outside = (id) => presentation(model, components.get(id)).outside;
@@ -70,20 +87,25 @@ function wrappingsOf(model, view) {
     out.push({ rows, limit, flat, ...further, trunk });
   };
   for (const flat of shapes) {
-    const rows = viewRows(view, ROW_LIMIT, outside, { flat });
-    for (const limit of LIMITS) offer(wrapRows(rows, limit), limit, flat);
+    const rows = viewRows(view, widest, outside, { flat });
+    for (const limit of limits) offer(wrapRows(rows, limit), limit, flat);
   }
   if (!view.tiers) {
     for (const flat of shapes)
-      for (const limit of BOUNDS)
+      for (const limit of bounds)
         offer(wrapRows(viewRows(view, limit, outside, { flat }), limit), limit, flat, {
           bounded: true,
         });
     for (const { rows, limit, flat, bounded } of [...out])
       for (const set of lonesMoved(rows, view.relations, limit))
         offer(set.rows, limit, flat, { moved: set.moved, ...(bounded ? { bounded } : {}) });
+    // A narrow frame's sets also set its parts outside the system apart from those inside (`outsideApart`).
+    if (limits !== LIMITS)
+      for (const { rows, limit, flat, bounded } of [...out]) {
+        const set = outsideApart(rows, relations, outside);
+        if (set) offer(set.rows, limit, flat, { moved: set.moved, ...(bounded ? { bounded } : {}) });
+      }
   }
-  wrappings.set(view, out);
   return out;
 }
 
@@ -137,20 +159,24 @@ function layoutFor(style, view, rows, metrics, key, boundaryName) {
 function candidateMetrics(input) {
   const { model, view, typefaces, styles, metrics, field, style, details, caption, trunked } =
     input;
-  const { card, wire, spacing } = metrics;
+  const { card, wire } = metrics;
+  const narrow = input.portrait ? narrowOf(input) : null;
+  const spacing = narrow ? narrow.spacing : metrics.spacing;
   const words = wordsOf(model.locale);
   const boxes = partBoxes({ model, typefaces, styles, card, style, details, caption });
+  // A narrow frame's card is as wide as its column at least (`column`, portrait-figure.mjs).
+  const minWidth = input.portrait ? input.portrait.column(metrics) : card.minimumWidth;
   return {
     // The field already excludes the tier-label column, so it is the content width.
     contentWidth: () => field.width,
     card: {
-      minWidth: card.minimumWidth,
+      minWidth,
       least: boxes.least(view.components),
       // No box is wider than the view's widest box at its natural width.
       maxWidth: Math.min(
         card.maximumWidth,
         field.width - 2 * spacing.inset,
-        Math.max(card.minimumWidth, ...view.components.map(boxes.width)),
+        Math.max(minWidth, ...view.components.map(boxes.width)),
       ),
       natural: boxes.width,
       height: boxes.height,
@@ -189,6 +215,42 @@ function candidateMetrics(input) {
     trunked,
     arrow: wire.arrow,
     spacing,
+    ...(narrow ? { sideLanes: narrow.tracks, gaps: input.portrait.gaps, heading: narrow.heading } : {}),
+  };
+}
+
+/**
+ * What a narrow frame asks of a layout beyond the plate's (portrait-figure.mjs): lanes at each side of the figure for
+ * the relations that pass a row, as many a side as run through one channel, since a lane serves one relation over all
+ * the channels it runs through and a relation takes the side nearer its cards, and at most the frame's `tracks` a
+ * side, each one separation
+ * further out than the last, the first twice two wires' separation beyond the outermost card or the boundary; the
+ * inset that keeps them inside the field (`laneReserve`); a heading's band above the first row of each labelled
+ * tier, a tier label's line and the paper of a label row above and below it; and its channels' bands, whose tracks
+ * keep a lane's pitch apart and whose turns keep a row turn's clearance from a card they do not connect (`bandClear`):
+ * its columns stand straight over one another, so a wire that turns toward a lane or a gap turns over a card, and
+ * the wires that leave one card's foot together run together across its narrow column.
+ * @param {{ rows: import("../layout/rows.mjs").Row[], view: any, styles: any, metrics: any,
+ *   portrait: { tracks: number } }} input
+ */
+function narrowOf({ rows, view, styles, metrics, portrait }) {
+  const { spacing } = metrics;
+  const rowOf = new Map(rows.flatMap(({ members }, index) => members.map((id) => [id, index])));
+  const spans = view.relations
+    .map(({ from, to }) => [rowOf.get(from), rowOf.get(to)].sort((a, b) => a - b))
+    .filter(([a, b]) => b - a > 1);
+  const through = rows.map((_, channel) => spans.filter(([a, b]) => a <= channel && channel < b).length);
+  const tracks = Math.min(portrait.tracks, Math.max(0, ...through));
+  const heading = rows.some(({ label }) => label) ? styles.tier.line + 2 * spacing.labelRowGap : 0;
+  return {
+    spacing: {
+      ...spacing,
+      inset: laneReserve(spacing, tracks),
+      track: Math.max(spacing.track, lanePitch(spacing)),
+      bandClear: spacing.turnClear,
+    },
+    tracks,
+    heading,
   };
 }
 
@@ -218,7 +280,12 @@ function attempt(input) {
   const broken = brokenText(input, layout);
   if (broken)
     return { rejected: { reason: broken.reason, value: broken.width, bound: broken.room } };
-  const deepened = justify(layout, input.field.height, { bound: POSTER.channelBound });
+  // A narrow frame's card sets its name on at most the frame's lines.
+  const long = input.portrait ? longName(input, layout) : null;
+  if (long) return { rejected: { reason: "name_lines", value: long } };
+  // A narrow frame's figure takes the height its width leaves it up to its own bound (`stretch`).
+  const bound = input.portrait?.stretch ?? POSTER.channelBound;
+  const deepened = justify(layout, input.field.height, { bound });
   if (deepened.height > input.field.height + 1)
     return { rejected: { reason: "too_tall", value: deepened.height, bound: input.field.height } };
   const draw = (offset) =>
@@ -236,6 +303,7 @@ function attempt(input) {
       style: input.style,
       cardText: input.metrics.cardText,
       cardRow: input.metrics.cardRow,
+      ...(input.portrait ? { headings: true } : {}),
     });
   // The layout centres the span of its cards. A figure whose single-card rows
   // stand off the middle of its wide rows, or whose wires run down one side, is
@@ -363,6 +431,21 @@ function brokenText(input, layout) {
 }
 
 /**
+ * The most lines a part's name takes in a laid-out narrow figure where that is more than its frame's `nameLines`,
+ * or 0.
+ * @param {any} input
+ * @param {any} layout the layout, with every box's width
+ */
+function longName(input, layout) {
+  const most = Math.max(
+    ...input.view.components.map(
+      (component) => input.metrics.cardText(component, textWidth(layout, component.id)).name.length,
+    ),
+  );
+  return most > input.portrait.nameLines ? most : 0;
+}
+
+/**
  * The width a laid-out card's text is set in: its own.
  * @param {any} layout
  * @param {string} id
@@ -397,7 +480,11 @@ const TOO_WIDE = new Set(["too_wide", "layout_row_too_wide"]);
  * composition is laid out with each count beside its kind, and where a card has not the room for that line, or the
  * cards so sized are too wide for the field, it is laid out again with every count under its kind. Unless `trunks`
  * is false, each set of rows that gives a trunk is laid out with it as well as without; a layout that split its trunk
- * is the plain figure on a placement costed for a trunk, and is dropped.
+ * is the plain figure on a placement costed for a trunk, and is dropped. A narrow frame (`portrait`: its `limits`,
+ * the lanes a side holds, `tracks`, the lines a card's name takes, `nameLines`, and how far its channels may deepen
+ * toward the frame's height, `stretch`) lays out its own sets of rows, with lanes at the figure's sides and its tiers'
+ * labels as headings (`narrowOf`). `refused`, where given, is told the
+ * reason each candidate was rejected for.
  */
 export function platesOf(input, plate) {
   const found = [];
@@ -406,7 +493,11 @@ export function platesOf(input, plate) {
     if (input.steps && !input.steps.includes(index)) continue;
     const styles = figureStyles(step);
     const metrics = figureMetrics(styles);
-    for (const [order, wrapping] of wrappingsOf(input.model, plate.view).entries()) {
+    for (const [order, wrapping] of wrappingsOf(
+      input.model,
+      plate.view,
+      input.portrait?.limits,
+    ).entries()) {
       const { rows, limit, flat, moved, bounded } = wrapping;
       const { centring } = input;
       if (Boolean(moved || bounded) !== (input.further === true)) continue;
@@ -427,13 +518,16 @@ export function platesOf(input, plate) {
             icons: input.icons,
             styles,
             rows,
-            key: `${index}|${order}|${plate.field.width}|${centring}|${clearTurns}|${details}|${caption}|${trunked}`,
+            key: `${index}|${order}|${plate.field.width}|${centring}|${clearTurns}|${details}|${caption}|${trunked}${
+              input.portrait ? `|${input.portrait.key}` : ""
+            }`,
             field: plate.field,
             labelColumn: plate.labelColumn,
             tierLabels: input.tierLabels,
             boundaryName: input.boundaryName,
             figureMetrics: metrics,
             style: input.style,
+            ...(input.portrait ? { portrait: input.portrait } : {}),
             metrics: {
               ...candidateMetrics({
                 model: input.model,
@@ -446,6 +540,8 @@ export function platesOf(input, plate) {
                 details,
                 caption,
                 trunked,
+                rows,
+                portrait: input.portrait,
               }),
               centring,
               clearTurns,
@@ -457,7 +553,10 @@ export function platesOf(input, plate) {
         const under = fitted.made
           ? captionsMixed(fitted.fields, fitted.made.layout)
           : TOO_WIDE.has(fitted.rejected?.reason ?? "");
-        const { made } = under ? candidate("under") : fitted;
+        const tried = under ? candidate("under") : fitted;
+        // A caller that asks why candidates were rejected is told each reason (`refused`).
+        if (tried.rejected) input.refused?.(tried.rejected.reason, rows, index);
+        const { made } = tried;
         if (!made || (trunked && !made.layout.trunked)) continue;
         const drawn = JSON.stringify(made.layout.paths);
         if (seen.has(drawn)) continue;

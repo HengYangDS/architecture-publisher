@@ -160,6 +160,33 @@ export function lonesMoved(rows, relations, limit) {
   return out;
 }
 
+/**
+ * The rows with each part outside the system that shares a row with parts inside it set in a row of its own beside
+ * that row, so one boundary holds the parts inside without a column beside them for the parts outside: below it where
+ * more of the row's relations with them run into them, else above it. A narrow figure has no spare column for that;
+ * a tall one has rows to spare. Null where no row mixes them.
+ * @param {Row[]} rows
+ * @param {ReadonlyArray<{ from: string, to: string }>} relations
+ * @param {(id: string) => boolean} outside
+ * @returns {{ rows: Row[], moved: string[] } | null}
+ */
+export function outsideApart(rows, relations, outside) {
+  /** @type {string[]} */
+  const moved = [];
+  const apart = rows.flatMap((row) => {
+    const out = row.members.filter(outside);
+    if (!out.length || out.length === row.members.length) return [row];
+    moved.push(...out);
+    const inside = row.members.filter((id) => !outside(id));
+    const into = relations.filter(({ from, to }) => out.includes(to) && inside.includes(from)).length;
+    const from = relations.filter(({ from: source, to }) => out.includes(source) && inside.includes(to)).length;
+    const own = { ...row, members: inside };
+    const theirs = { id: `${row.id}-outside`, label: null, members: out };
+    return into >= from ? [own, theirs] : [theirs, own];
+  });
+  return moved.length ? { rows: apart, moved } : null;
+}
+
 /** The most sets of rows `lonesMoved` offers for one set: each is laid out at every type step a plate weighs. */
 const LONES = Object.freeze({ sets: 6 });
 

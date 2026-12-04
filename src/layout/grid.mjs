@@ -28,6 +28,9 @@ import { LABELLED_ROW_LIMIT, ROW_LIMIT, viewRows } from "./rows.mjs";
  *   lanes?: boolean,
  *   clearTurns?: boolean,
  *   trunked?: boolean,
+ *   sideLanes?: number,
+ *   gaps?: "pitch" | "all",
+ *   heading?: number,
  *   arrow?: number,
  *   spacing: { column: number, columnSpread?: number, inset: number, stub: number, track: number, bandGap: number,
  *     arrowStub: number, labelGap: number, labelRowGap: number, portSpacing: number, portMargin: number,
@@ -112,7 +115,14 @@ export function layoutView(view, metrics, options = {}) {
   const rows = options.rows ?? viewRows(view, ROW_LIMIT, external);
   const placement = options.placement ?? placementOf(view, rows, metrics);
   const drawn = drawLayout(view, metrics, rows, placement, options.boundaryName);
-  if (!metrics.lanes || !drawn.measures.crossings || !placement.relations.long.length) return drawn;
+  // A narrow figure keeps its lanes at its sides from the first (`sideLanes`), so there is no wider inset to try.
+  if (
+    !metrics.lanes ||
+    metrics.sideLanes !== undefined ||
+    !drawn.measures.crossings ||
+    !placement.relations.long.length
+  )
+    return drawn;
   const { spacing } = metrics;
   // A lane keeps twice two wires' separation from the outermost card or
   // boundary and its clearance from the content's edge.
@@ -242,6 +252,7 @@ function drawLayout(view, metrics, rows, placement, boundaryName) {
     label: metrics.label,
     straights,
     lanes: metrics.lanes,
+    ...(metrics.sideLanes !== undefined ? { sideLanes: metrics.sideLanes, gaps: metrics.gaps } : {}),
   });
   // A one-row view's U wires run in a trailing channel below the row, inside the boundary.
   const trailing = wiring.channels.length === rows.length;
@@ -251,6 +262,9 @@ function drawLayout(view, metrics, rows, placement, boundaryName) {
     channel.edges =
       frame && ((channel.index >= first && channel.index < last) || trailing) ? frame : [];
     channel.beside = { upper: cardsOf(channel.index), lower: cardsOf(channel.index + 1) };
+    // In a narrow figure a label stands within the field, clear of its edges: its lanes run close to them.
+    if (metrics.sideLanes !== undefined)
+      channel.within = [spacing.clear, contentWidth - spacing.clear];
   }
   spreadPorts(wiring.sides, box, spacing, spacing.portSpacing);
   straighten(wiring.wires, wiring.sides, box, spacing);
@@ -266,16 +280,18 @@ function drawLayout(view, metrics, rows, placement, boundaryName) {
     ),
   );
 
-  // Rows and channels from top to bottom; the boundary edge adds its padding to the channel it crosses.
+  // Rows and channels from top to bottom; the boundary edge adds its padding to the channel it crosses, and in a
+  // narrow figure a tier's heading its band above the tier's first row (`heading`).
   const head = bounded ? spacing.boundaryPad + spacing.boundaryHead : 0;
+  const headed = (/** @type {number} */ index) => (metrics.heading && rows[index].label ? metrics.heading : 0);
   const rowTop = [];
   const offsets = [];
-  let cursor = spacing.rowPad + (bounded && first === 0 ? head : 0);
+  let cursor = spacing.rowPad + (bounded && first === 0 ? head : 0) + headed(0);
   for (let index = 0; index < rows.length; index += 1) {
     rowTop[index] = cursor;
     if (index < rows.length - 1) {
       const above = bounded && index === last ? spacing.boundaryBottom + 8 : 0;
-      const below = bounded && index + 1 === first ? head + 8 : 0;
+      const below = (bounded && index + 1 === first ? head + 8 : 0) + headed(index + 1);
       offsets.push(above);
       cursor += rowHeights[index] + above + solutions[index].height + below;
     }
@@ -369,7 +385,8 @@ function drawLayout(view, metrics, rows, placement, boundaryName) {
   /** @type {{ x: number, y: number, width: number, height: number, name: string | null } | null} */
   let boundary = null;
   if (frame) {
-    const y = rowTop[first] - head;
+    // A tier's heading above the first row inside stands inside the boundary, under its name.
+    const y = rowTop[first] - head - headed(first);
     boundary = {
       x: frame[0],
       y,
@@ -388,6 +405,7 @@ function drawLayout(view, metrics, rows, placement, boundaryName) {
       members: order[index],
       top: rowTop[index],
       height: rowHeights[index],
+      ...(headed(index) ? { heading: headed(index) } : {}),
     })),
     cards,
     paths,

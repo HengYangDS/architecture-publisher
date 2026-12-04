@@ -24,7 +24,7 @@ import { JOINED, TINT, drawMatrix } from "./matrix-draw.mjs";
  */
 
 /** The prototype's own measures, which the house's tokens do not state. */
-const MATRIX = Object.freeze({
+export const MATRIX = Object.freeze({
   /**
    * A cell is at most this many times as wide as it is tall, or as tall as it is wide. Its words are set across it,
    * so a column may be as wide as two rows are tall: the sixteen parts of a dense view fit at the densest step.
@@ -41,7 +41,7 @@ const MATRIX = Object.freeze({
 });
 
 /** The side of the key's sample cell: a count's line and the paper around it, on the baseline grid. */
-const KEY_SIDE =
+export const KEY_SIDE =
   Math.ceil((figureStyles(POSTER.steps[0]).count.line + 2 * MATRIX.inset) / POSTER.grid.baseline) *
   POSTER.grid.baseline;
 
@@ -84,6 +84,28 @@ const phraseEnd = (/** @type {Atom} */ unit, /** @type {Atom | undefined} */ nex
   Boolean(next?.gap) || /\p{P}$/u.test(unit.text);
 
 /**
+ * The phrases of a text: its atoms joined up to each place a line may end at a word's or a phrase's end
+ * (`phraseEnd`), as `setLines` prefers to end a line; a word in a language written with spaces, a run of characters
+ * up to its punctuation in one written without them.
+ * @param {string} text
+ * @returns {string[]}
+ */
+export function phrasesOf(text) {
+  const units = atoms(text);
+  /** @type {string[]} */
+  const out = [];
+  let phrase = "";
+  for (const [at, unit] of units.entries()) {
+    phrase += unit.text;
+    if (at === units.length - 1 || phraseEnd(unit, units[at + 1])) {
+      out.push(phrase);
+      phrase = "";
+    }
+  }
+  return out;
+}
+
+/**
  * A text set on lines within a width as a part's details are set in a language written without spaces
  * (`detailParagraph`): filled line by line, broken between the atoms its writing system allows a break between and
  * never inside one, and a last line of one character, an orphan, takes the unit before it from the line above. A
@@ -100,7 +122,7 @@ const phraseEnd = (/** @type {Atom} */ unit, /** @type {Atom | undefined} */ nex
  * @param {number} [tail]
  * @returns {string[] | null}
  */
-function setLines(typefaces, text, width, style, most, tail = 0) {
+export function setLines(typefaces, text, width, style, most, tail = 0) {
   const units = atoms(text);
   const wide = (/** @type {Atom[]} */ line) => typefaces.measure(joined(line), style);
   const room = (/** @type {Atom[]} */ line, /** @type {boolean} */ last) =>
@@ -145,14 +167,14 @@ function setLines(typefaces, text, width, style, most, tail = 0) {
  * @param {TextStyle} style
  * @returns {number}
  */
-const widest = (typefaces, lines, style) =>
+export const widest = (typefaces, lines, style) =>
   Math.max(0, ...lines.map((line) => typefaces.measure(line, style)));
 
 /**
  * The relations of each ordered pair of the view's parts, by `<from> <to>`: the cell they share.
  * @param {import("../../plan/views.mjs").View} view
  */
-function pairsOf(view) {
+export function pairsOf(view) {
   /** @type {Map<string, any[]>} */
   const pairs = new Map();
   for (const relation of view.relations) {
@@ -163,7 +185,7 @@ function pairsOf(view) {
 }
 
 /** The label a cell sets for its relations: each label once, in the relations' order. */
-const labelOf = (relations) =>
+export const labelOf = (relations) =>
   [...new Set(relations.map(({ label }) => label).filter(Boolean))].join(BETWEEN_LABELS);
 
 /**
@@ -172,7 +194,7 @@ const labelOf = (relations) =>
  * @param {Map<string, any[]>} pairs
  * @param {Map<string, number>} order each part's place on both axes
  */
-function saidOnce(pairs, order) {
+export function saidOnce(pairs, order) {
   /** @type {Array<{ axis: "rows" | "columns", at: number, keys: string[], label: string }>} */
   const lines = [];
   for (const axis of /** @type {const} */ (["columns", "rows"])) {
@@ -256,10 +278,11 @@ function cellSize({ field, left, top, count, least }) {
  * Each cell's mark within a cell of one size: its relations, the files they cite, and its label's lines, none where
  * a head says the label; or null when a label does not fit.
  * @param {{ typefaces: any, styles: Styles, metrics: Metrics, pairs: Map<string, ViewRelation[]>,
- *   said: { covered: Set<string> }, counted: (relations: ViewRelation[]) => number, cell: Cell }} matrix
+ *   said: { covered: Set<string> }, counted: (relations: ViewRelation[]) => number, cell: Cell,
+ *   most?: number }} matrix `most`: the lines a label may take, the matrix's own unless given
  * @returns {Map<string, Mark> | null}
  */
-function marksOf({ typefaces, styles, metrics, pairs, said, counted, cell }) {
+export function marksOf({ typefaces, styles, metrics, pairs, said, counted, cell, most = MATRIX.labelLines }) {
   const inner = cell.width - 2 * metrics.wire.labelPadX;
   /** @type {Map<string, Mark>} */
   const marks = new Map();
@@ -271,7 +294,7 @@ function marksOf({ typefaces, styles, metrics, pairs, said, counted, cell }) {
       : 0;
     const text = said.covered.has(key) ? "" : labelOf(relations);
     const lines = text
-      ? setLines(typefaces, text, inner, styles.edge, MATRIX.labelLines, tail)
+      ? setLines(typefaces, text, inner, styles.edge, most, tail)
       : [];
     if (!lines || tail > inner) return null;
     const height = lines.length ? lines.length * styles.edge.line : figures ? styles.count.line : 0;
@@ -285,7 +308,7 @@ function marksOf({ typefaces, styles, metrics, pairs, said, counted, cell }) {
  * The runs of parts inside the repository along the matrix's order, each its first and last place.
  * @param {boolean[]} outside
  */
-function insideRuns(outside) {
+export function insideRuns(outside) {
   /** @type {Array<[number, number]>} */
   const runs = [];
   outside.forEach((out, index) => {

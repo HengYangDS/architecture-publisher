@@ -39,10 +39,45 @@ function slides(channel, made, low, high, own, spacing) {
  */
 const BORROWED_END = 8;
 
+/**
+ * What a label set beside its wire's vertical costs over one the vertical runs through: more than an option of
+ * another shape (at most 1.4), so a label stands on its line wherever it can.
+ */
+const BESIDE = 2;
+
+/**
+ * In a narrow figure (`within`), each option whose label stands on one of its verticals also stands it beside that
+ * vertical, on either side, `labelClear` from it: next to a side lane or the boundary's edge there is no room for a
+ * label centred on its line, and the line beside it is still its own.
+ * @param {any[]} found
+ * @param {any} made
+ * @param {any} spacing
+ */
+function besideOf(found, made, spacing) {
+  const width = made.label?.width ?? 0;
+  return found.flatMap((option) =>
+    option.label === undefined || option.jog || option.labels
+      ? [option]
+      : [
+          option,
+          ...[-1, 1].map((side) => ({
+            ...option,
+            name: `${option.name}-beside`,
+            label: option.label + side * (width / 2 + spacing.labelClear),
+            preference: option.preference + BESIDE,
+          })),
+        ],
+  );
+}
+
 export function options(channel, made, spacing) {
   const width = made.label?.width ?? 0;
+  // A narrow figure's channel names the span its labels stand within (`within`, grid.mjs).
+  const [low, high] = channel.within ?? [-Infinity, Infinity];
   const clear = (x, half) =>
-    (channel.edges ?? []).every((edge) => Math.abs(edge - x) > half + spacing.labelClear);
+    (channel.edges ?? []).every((edge) => Math.abs(edge - x) > half + spacing.labelClear) &&
+    x - half >= low &&
+    x + half <= high;
   // A label, or each of a trunk's, keeps clear of the boundary's edges.
   const clearOfEdges = (option) =>
     (option.label === undefined || clear(option.label, width / 2)) &&
@@ -61,7 +96,8 @@ export function options(channel, made, spacing) {
     (vertical.from === "top" &&
       vertical.turn === "lower" &&
       under(channel.beside?.lower ?? [], vertical.x, bottoms));
-  return candidates(channel, made, spacing)
+  const found = candidates(channel, made, spacing);
+  return (channel.within ? besideOf(found, made, spacing) : found)
     .filter(clearOfEdges)
     .map((option) => {
       const ends = option.verticals.filter(borrowed).length;

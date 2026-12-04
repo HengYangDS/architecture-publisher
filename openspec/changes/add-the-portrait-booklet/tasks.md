@@ -48,11 +48,18 @@
 
 ## 4. The figures
 
-- [ ] 4.1 The tall-frame composer joins the engine as `src/poster/compose/portrait-figure.mjs` with
+- [x] 4.1 The tall-frame composer joins the engine as `src/poster/compose/portrait-figure.mjs` with
       `matrix-narrow.mjs` and the layout and poster changes they need; `src/booklet/figures.mjs` reads the frame the
       page leaves, calls it, and writes each view's file with its cards; done when the composition of the two
       sample works draws every view, the landscape's plates keep their bytes, and a test refuses a view drawn as
-      the matrix whose landscape plate is in tiers.
+      the matrix whose landscape plate is in tiers. Done on 2026-12-04: `portrait-figure.mjs`, `matrix-narrow.mjs`,
+      `src/layout/corridors.mjs` and the layout and poster files they need (`options.mjs`, `solution.mjs`,
+      `channels.mjs`, `grid.mjs`, `rows.mjs`, `matrix-draw.mjs`, `matrix.mjs`, `plates.mjs`, `figure.mjs`,
+      `plate.mjs`) are ported from the prototype tree (deaf78e9) into the product; `src/booklet/figures.mjs`
+      reads the frame from `book.split.space` and `book.figures.reductions`, calls the composer, and writes each
+      view's SVG with its cards; a view the landscape draws in tiers is composed in rows here; `src/house.json`
+      gains `book.split.space` (36), `book.figures.reductions` ([1, 1.15, 1.3, 1.5, 1.7]); every layout test
+      (37/37), every figure test (36/36) and the module-boundaries gate (8/8) pass.
 
 ## 5. The delivery
 

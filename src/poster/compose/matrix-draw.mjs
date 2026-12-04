@@ -23,20 +23,33 @@ export const JOINED = "\u00A0";
 
 /**
  * Where a planned matrix's cells stand: the left of each column and the top of each row, from the first, and the
- * right and the bottom of the last.
+ * right and the bottom of the last, and each column's width and each row's height: the cell's, or in a narrow matrix
+ * the column's and the row's own (`columnWidths`, `rowHeights`, matrix-narrow.mjs).
  * @param {any} planned
  */
 function gridOf(planned) {
   const { cell, parts } = planned;
   const left = planned.x + planned.left;
   const top = planned.y + planned.top;
+  /** @type {number[] | undefined} */
+  const heights = planned.rowHeights;
+  /** @type {number[] | undefined} */
+  const widths = planned.columnWidths;
+  const sum = (/** @type {number[]} */ list, /** @type {number} */ index) =>
+    list.slice(0, index).reduce((total, one) => total + one, 0);
+  const rowY = (/** @type {number} */ index) =>
+    heights ? top + sum(heights, index) : top + index * cell.height;
+  const columnX = (/** @type {number} */ index) =>
+    widths ? left + sum(widths, index) : left + index * cell.width;
   return {
     left,
     top,
-    right: left + parts.length * cell.width,
-    bottom: top + parts.length * cell.height,
-    columnX: (/** @type {number} */ index) => left + index * cell.width,
-    rowY: (/** @type {number} */ index) => top + index * cell.height,
+    right: columnX(parts.length),
+    bottom: rowY(parts.length),
+    columnX,
+    rowY,
+    columnWidth: (/** @type {number} */ index) => widths?.[index] ?? cell.width,
+    rowHeight: (/** @type {number} */ index) => heights?.[index] ?? cell.height,
   };
 }
 
@@ -70,37 +83,40 @@ function drawCells(planned, grid, draw) {
     const look = lineLook(relations, hub, lines, C);
     for (const row of look.rows) rows.add(row);
     if (figures) rows.add("citations");
-    const at = grid.columnX(/** @type {number} */ (order.get(relations[0].to)));
-    const top = grid.rowY(/** @type {number} */ (order.get(relations[0].from)));
+    const row = /** @type {number} */ (order.get(relations[0].from));
+    const column = /** @type {number} */ (order.get(relations[0].to));
+    const at = grid.columnX(column);
+    const top = grid.rowY(row);
+    const [across, tall] = [grid.columnWidth(column), grid.rowHeight(row)];
     shapes.push(
-      `<rect x="${fixed(at)}" y="${fixed(top)}" width="${cell.width}" height="${cell.height}" ` +
+      `<rect x="${fixed(at)}" y="${fixed(top)}" width="${across}" height="${tall}" ` +
         `fill="${look.color}" fill-opacity="${TINT}"/>`,
     );
     rects.push({
       x: at,
       y: top,
-      width: cell.width,
-      height: cell.height,
+      width: across,
+      height: tall,
       kind: "mass",
       weight: TINT * darkness(look.color, C.paper),
     });
     if (look.dash) {
       const weight = lines.stroke(false);
       shapes.push(
-        `<rect x="${fixed(at + weight / 2)}" y="${fixed(top + weight / 2)}" width="${fixed(cell.width - weight)}" ` +
-          `height="${fixed(cell.height - weight)}" fill="none" stroke="${look.color}" stroke-width="${weight}" ` +
+        `<rect x="${fixed(at + weight / 2)}" y="${fixed(top + weight / 2)}" width="${fixed(across - weight)}" ` +
+          `height="${fixed(tall - weight)}" fill="none" stroke="${look.color}" stroke-width="${weight}" ` +
           `stroke-dasharray="${look.dash}"/>`,
       );
     }
-    const box = { x: fixed(at), y: fixed(top), width: cell.width, height: cell.height };
+    const box = { x: fixed(at), y: fixed(top), width: across, height: tall };
     paths.push({ relations: relations.map(named), points: corners(box) });
     if (set.length) labels.push({ relations: relations.map(({ id }) => id), box });
-    let line = top + (cell.height - height) / 2;
+    let line = top + (tall - height) / 2;
     if (!set.length && figures)
       text(
         "labels",
         figures,
-        at + (cell.width - typefaces.measure(figures, styles.count)) / 2,
+        at + (across - typefaces.measure(figures, styles.count)) / 2,
         line,
         styles.count,
         look.color,
@@ -110,7 +126,7 @@ function drawCells(planned, grid, draw) {
       const space = last ? typefaces.measure(JOINED, styles.edge) : 0;
       const after = last ? space + typefaces.measure(figures, styles.count) : 0;
       const wide = typefaces.measure(written, styles.edge);
-      const start = at + (cell.width - wide - after) / 2;
+      const start = at + (across - wide - after) / 2;
       text("labels", written, start, line, styles.edge, C.ink);
       // The count stands on the label's baseline.
       if (last)
@@ -169,16 +185,25 @@ function drawRules(planned, grid, { shapes, rects, colors: C }) {
       ...ink,
     });
   }
+  // Where columns or rows differ in size, the diagonal runs corner to corner through each cell where a part meets
+  // itself.
+  const uneven = planned.columnWidths || planned.rowHeights;
   path(
-    `M${fixed(grid.left)},${fixed(grid.top)} L${fixed(grid.right)},${fixed(grid.bottom)}`,
+    uneven
+      ? planned.parts
+          .map((_, index) => `${index ? "L" : "M"}${fixed(grid.columnX(index))},${fixed(grid.rowY(index))}`)
+          .concat(`L${fixed(grid.right)},${fixed(grid.bottom)}`)
+          .join(" ")
+      : `M${fixed(grid.left)},${fixed(grid.top)} L${fixed(grid.right)},${fixed(grid.bottom)}`,
     HOUSE.strokes.diagonal,
   );
 }
 
 /**
- * Draw the compact cards that head the rows, each its card, its kind's icon, its name and its strip on one line;
- * the kinds' names in the column before them, each at the first row of its run; and the labels the rows say once
- * in the column after them. Every line of a row stands on the baseline of its part's name.
+ * Draw the compact cards that head the rows, each its card, its kind's icon, its name and its strip on one line, or
+ * in a narrow matrix its number, its kind's icon and its name, with its strip under the name (`numbers`,
+ * matrix-narrow.mjs); the kinds' names in the column before them, each at the first row of its run; and the labels
+ * the rows say once in the column after them. Every line of a row stands on the baseline of its part's name.
  * @param {any} planned
  * @param {ReturnType<typeof gridOf>} grid
  * @param {{ model: any, icons: any }} scene
@@ -190,26 +215,30 @@ function drawHeads(planned, grid, { model, icons }, draw) {
   const { text, shapes, typefaces, rows, lines, colors: C } = draw;
   shapes.push(cardLift(C));
   const x = planned.x + planned.bracket + planned.kindWidth + planned.gap;
-  const inset = (cell.height - heads.height) / 2;
   const labelled = x + heads.width + planned.gap;
+  // A narrow matrix's head opens with its part's number, which its column carries.
+  const number = heads.numbers ? heads.number : 0;
   /** @type {Array<{ relations: string[], box: { x: number, y: number, width: number, height: number } }>} */
   const labels = [];
   const drawn = parts.map((component, index) => {
-    const y = grid.rowY(index) + inset;
+    // A narrow matrix's head is as tall as its own name's lines (`heights`); a matrix's heads are all one height.
+    const tall = heads.heights?.[index] ?? heads.height;
+    const y = grid.rowY(index) + (grid.rowHeight(index) - tall) / 2;
     if (component.status && component.status !== "implemented") rows.add(component.status);
-    const part = { x, y, width: heads.width, height: heads.height, model, component, card };
+    const part = { x, y, width: heads.width, height: tall, model, component, card };
     const { look, hue } = drawCard({ ...part, colors: C, lines }, card.detailGap, draw);
     const left = x + card.pad;
     const top = y + card.detailGap;
     const size = styles.name.size;
     const middle = typefaces.baseline(top, styles.name) - MARK.middle * size;
-    shapes.push(iconMarkup(icons, look.icon, left, middle - size / 2, size, hue));
+    shapes.push(iconMarkup(icons, look.icon, left + number, middle - size / 2, size, hue));
     const ink = component.status === "retired" ? C.muted : C.ink;
+    if (heads.numbers) text("cards", heads.numbers[index], left, top, styles.name, ink);
     heads.names[index].forEach((line, at) =>
       text(
         "cards",
         line,
-        left + heads.icon,
+        left + number + heads.icon,
         top + at * styles.name.line,
         styles.name,
         ink,
@@ -217,7 +246,16 @@ function drawHeads(planned, grid, { model, icons }, draw) {
       ),
     );
     const strip = heads.strips[index];
-    if (strip) {
+    if (heads.numbers) {
+      // A narrow head sets its strip under its name and, where it names its kind, the kind under the strip.
+      const under = top + heads.names[index].length * styles.name.line + card.detailGap;
+      if (strip) drawSegments({ x: left + number + heads.icon, y: under, strip, colors: C }, draw);
+      const band = Math.max(0, ...heads.strips.map((one) => one?.thickness ?? 0));
+      if (heads.kinds) {
+        const kindTop = under + (band ? band + card.detailGap : 0);
+        text("figure", heads.kinds[index], left + number + heads.icon, kindTop, styles.detail, C.muted);
+      }
+    } else if (strip) {
       const across = left + heads.icon + heads.nameWidth + card.pad;
       drawSegments({ x: across, y: middle - strip.thickness / 2, strip, colors: C }, draw);
     }
@@ -244,7 +282,7 @@ function drawHeads(planned, grid, { model, icons }, draw) {
     return {
       id: component.id,
       ...(component.group ? { group: true } : {}),
-      box: { x: fixed(x), y: fixed(y), width: heads.width, height: heads.height },
+      box: { x: fixed(x), y: fixed(y), width: heads.width, height: tall },
     };
   });
   return { parts: drawn, labels };
@@ -262,7 +300,7 @@ function drawColumnHeads(planned, grid, draw) {
   const { text, typefaces, colors: C } = draw;
   const said = grid.top - planned.below - planned.labelLines * styles.edge.line;
   const centred = (index, line, style) =>
-    grid.columnX(index) + (cell.width - typefaces.measure(line, style)) / 2;
+    grid.columnX(index) + (grid.columnWidth(index) - typefaces.measure(line, style)) / 2;
   planned.names.forEach((name, index) => {
     let top = said - name.length * styles.name.line;
     for (const line of name)
@@ -294,7 +332,7 @@ function drawColumnHeads(planned, grid, draw) {
       box: {
         x: fixed(grid.columnX(index)),
         y: fixed(said),
-        width: cell.width,
+        width: grid.columnWidth(index),
         height: lines.length * styles.edge.line,
       },
     });
