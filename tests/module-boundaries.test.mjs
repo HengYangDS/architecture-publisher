@@ -37,6 +37,7 @@ const ALLOWED = Object.freeze({
     "supply",
   ],
   overview: ["breaks", "environment", "house", "names", "overview", "refusal", "supply"],
+  booklet: ["booklet", "edition", "facts", "locale", "names", "refusal"],
   edition: ["edition", "environment", "house", "locale", "names", "overview", "refusal", "supply"],
   importers: ["locale", "model", "refusal", "supply"],
   style: ["model", "refusal"],

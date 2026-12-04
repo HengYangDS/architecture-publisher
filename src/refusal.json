@@ -95,6 +95,10 @@
     "section": "refusal",
     "meaning": "The print edition needs Typst {typst} on the path; checked before anything is written."
   },
+  "booklet_figure_cards_mismatch": {
+    "section": "refusal",
+    "meaning": "A view's figure draws no card for a part the view holds, so the page's entry would point at a card that is not there."
+  },
   "edition_typst_version": {
     "with": "edition_typst_missing"
   },

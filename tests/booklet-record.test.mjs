@@ -1,0 +1,185 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import { bookletRecord } from "../src/booklet/record.mjs";
+import { bookletWordsOf } from "../src/booklet/words.mjs";
+import { LOCALES } from "../src/locale.mjs";
+
+/**
+ * The record the booklet's class sets its pages from: what each view first shows, what a later view only names, the
+ * parts by kind, and the words each language prints. The figures are composed apart and handed in as their cards, so
+ * the record can refuse a view whose figure draws no card for a part the view holds.
+ */
+
+/** A work of two views and three parts: one part first shown by the first view, one by the second, one by neither. */
+const MODEL = Object.freeze({
+  id: "booklet-sample",
+  title: "A booklet's sample",
+  question: "What does the booklet set on a view's page?",
+  summary:
+    "Two views: the first shows two parts, the second shows one and names the first's two again.",
+  locale: "en",
+  editors: [{ name: "Yang HENG" }],
+  license: "CC BY 4.0",
+  repository: { name: "sample", url: "https://example.com/sample", revision: "abcdef0123456789" },
+  scope: ["the sample's own parts"],
+  limits: ["nothing outside the sample"],
+  kinds: { store: { label: "Store" }, edge: { label: "Edge" } },
+  components: [
+    {
+      id: "ledger",
+      label: "Ledger",
+      kind: "store",
+      details: { "the rows it keeps": "one a commit", "how it is read": "by key" },
+      files: ["src/ledger.mjs"],
+    },
+    {
+      id: "gate",
+      label: "Gate",
+      kind: "edge",
+      details: { "what it admits": "a signed request" },
+      files: [],
+    },
+    { id: "index", label: "Index", kind: "store", details: {}, files: ["src/index.mjs"] },
+  ],
+  relations: [
+    { from: "gate", to: "ledger", label: "writes" },
+    { from: "ledger", to: "index", label: null },
+  ],
+  views: [
+    {
+      id: "writing",
+      title: "Writing",
+      question: "How does a request reach the ledger?",
+      summary: "A gate admits it.",
+      members: ["gate", "ledger"],
+    },
+    {
+      id: "reading",
+      title: "Reading",
+      question: "How is a row found again?",
+      summary: "Through the index.",
+      tiers: [{ members: ["index", "ledger"] }],
+    },
+  ],
+});
+
+const VIEWS = MODEL.views;
+const DATA = { pin: {}, publisher: { name: "Architecture Publisher", version: "0.0.0" } };
+
+/** A figure's cards for every view's members but the ones named, which the record must refuse. */
+const figuresFor = (members = {}) =>
+  new Map(
+    VIEWS.map((view) => {
+      const ids = view.members ?? view.tiers.flatMap((tier) => tier.members);
+      const drawn = ids.filter((id) => !(members[view.id] ?? []).includes(id));
+      return [
+        view.id,
+        {
+          file: `figures/${view.id}.svg`,
+          width: 800,
+          height: 400,
+          reduction: 1,
+          kind: "rows",
+          cards: drawn.map((id, at) => ({ id, x: 0, y: at * 40, w: 200, h: 40 })),
+        },
+      ];
+    }),
+  );
+
+const record = (figures = figuresFor()) =>
+  bookletRecord({ model: MODEL, data: DATA, figures, views: VIEWS, publisher: DATA.publisher });
+
+test("each view is numbered, titled and questioned, and the parts it first shows carry their kind and details", () => {
+  const { views } = record();
+  assert.deepEqual(
+    views.map(({ number, title, question }) => ({ number, title, question })),
+    [
+      { number: "01", title: "Writing", question: "How does a request reach the ledger?" },
+      { number: "02", title: "Reading", question: "How is a row found again?" },
+    ],
+  );
+  assert.deepEqual(
+    views[0].shown.map(({ id, label, kind, details }) => ({ id, label, kind, details })),
+    [
+      {
+        id: "gate",
+        label: "Gate",
+        kind: "Edge",
+        details: [["what it admits", "a signed request"]],
+      },
+      {
+        id: "ledger",
+        label: "Ledger",
+        kind: "Store",
+        details: [
+          ["the rows it keeps", "one a commit"],
+          ["how it is read", "by key"],
+        ],
+      },
+    ],
+  );
+});
+
+test("a part shown on an earlier page is only named on a later one, with the page that describes it", () => {
+  const { views } = record();
+  assert.deepEqual(
+    views[1].shown.map(({ id }) => id),
+    ["index"],
+  );
+  assert.deepEqual(
+    views[1].alsoOn.map(({ id, label, page }) => ({ id, label, page })),
+    [{ id: "ledger", label: "Ledger", page: "01" }],
+  );
+});
+
+test("the parts chapter holds every kind that has a part, each part once, with its relations and pages", () => {
+  const { kinds } = record();
+  assert.deepEqual(
+    kinds.map(({ id, label, parts }) => ({ id, label, parts: parts.map((part) => part.id) })),
+    [
+      { id: "store", label: "Store", parts: ["ledger", "index"] },
+      { id: "edge", label: "Edge", parts: ["gate"] },
+    ],
+  );
+  const ledger = kinds[0].parts[0];
+  assert.deepEqual(ledger.uses, [{ id: "index", label: "Index", what: null }]);
+  assert.deepEqual(ledger.usedBy, [{ id: "gate", label: "Gate", what: "writes" }]);
+  assert.deepEqual(ledger.views, ["writing", "reading"]);
+  assert.deepEqual(ledger.files, ["src/ledger.mjs"]);
+});
+
+test("the other carriers of the work are named in the language the page speaks", () => {
+  assert.deepEqual(record().files, {
+    "Landscape edition": "booklet-sample.pdf",
+    Page: "booklet-sample.html",
+    Data: "booklet-sample.json",
+  });
+});
+
+test("every language the product writes has the booklet's words, and a page of one prints its own", () => {
+  for (const locale of LOCALES) {
+    const words = bookletWordsOf(locale);
+    for (const key of [
+      "parts",
+      "partsLead",
+      "shown",
+      "trimmed",
+      "othersOne",
+      "othersMany",
+      "marks",
+      "zoom",
+      "landscape",
+    ])
+      assert.equal(typeof words[key], "string", `${locale} has no ${key}`);
+  }
+  assert.equal(bookletWordsOf("zh-CN").parts, "部件");
+  assert.equal(bookletWordsOf("en").parts, "Parts");
+  assert.match(bookletWordsOf("zh-CN").trimmed, /%r/u);
+});
+
+test("a figure that draws no card for a part the view holds is refused", () => {
+  assert.throws(
+    () => record(figuresFor({ reading: ["index"] })),
+    (error) => error.code === "booklet_figure_cards_mismatch",
+  );
+});

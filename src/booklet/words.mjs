@@ -1,0 +1,205 @@
+import { editionWordsOf } from "../edition/words.mjs";
+import { keyedByLanguage } from "../locale.mjs";
+
+/**
+ * The words the portrait booklet sets itself, in each language a model may be read in. The booklet prints the
+ * edition's words wherever the two carriers say the same thing — its name, the contents, the overview, the scope and
+ * its limits, the page and the data — and this table holds only what the booklet alone prints: the view page's
+ * labels and hints, the figure's key, the parts chapter, and the note on reading.
+ *
+ * `parts` names the entities the edition's index calls components. The accepted Chinese sample page sets 部件, and
+ * those bytes are the acceptance, so the simplified Chinese keeps 部件; the other languages keep the word their
+ * edition uses, so that one reader meets one name for one thing.
+ * @typedef {{
+ *   before: string, beforeLead: string, parts: string, partsLead: string,
+ *   shown: string, trimmed: string, othersOne: string, othersMany: string,
+ *   otherCarriers: string, marks: string, back: string, zoom: string,
+ *   uses: string, usedBy: string, relation: string, hub: string,
+ *   planned: string, retired: string, boundary: string, outsidePart: string, cited: string,
+ *   cardStrip: string, cardName: string, cardKind: string, cardCount: string,
+ *   builtFrom: string, matrix: string, licence: string, colon: string, landscape: string,
+ * }} BookletWords
+ */
+
+/** @type {Readonly<Record<string, Readonly<BookletWords>>>} */
+const WORDS = Object.freeze({
+  en: Object.freeze({
+    before: "Before you read",
+    beforeLead: "What this booklet draws, what it leaves out, and how to read its figures",
+    parts: "Parts",
+    partsLead:
+      "Each part once: what it does, what it relates to, its files, and the pages it stands on",
+    shown: "New parts on this page",
+    trimmed: "further details on pages %r",
+    othersOne: "the other %n on page %r",
+    othersMany: "the other %n on pages %r",
+    otherCarriers: "The same work in other forms",
+    marks: "Reading a figure",
+    back: "In the overview:",
+    zoom: "Tap a part's card in a figure to open its entry at the back; tap the work's name at the top of a page to return to the contents, and a page's step to return to the overview.",
+    uses: "uses",
+    usedBy: "used by",
+    relation: "calls or starts",
+    hub: "into the page's central part, drawn heavier",
+    planned: "planned",
+    retired: "retired",
+    boundary: "the edge of the described repository",
+    outsidePart: "a part outside the repository",
+    cited: "the number beside a line: how many files the relation cites",
+    cardStrip:
+      "strip: its length is the size of the files the part owns; its colours, how long before the commit each file last changed",
+    cardName: "name",
+    cardKind: "kind",
+    cardCount: "files and their size",
+    builtFrom: "Built from",
+    matrix:
+      "matrix: each row is a part that acts, the numbers heading the columns are the parts it acts on, and a cell says what the relation does",
+    licence: "Licence",
+    colon: ": ",
+    landscape: "Landscape edition",
+  }),
+  "zh-CN": Object.freeze({
+    before: "读之前",
+    beforeLead: "这本册子画了什么、没画什么，图怎么读",
+    parts: "部件",
+    partsLead: "每个部件一条：说明、关系、文件，和它出现的页",
+    shown: "本页新见部件",
+    trimmed: "各部件其余细节见第 %r 页",
+    othersOne: "其余 %n 个见第 %r 页",
+    othersMany: "其余 %n 个见第 %r 页",
+    otherCarriers: "同一作品的其他形式",
+    marks: "图怎么读",
+    back: "总览：",
+    zoom: "点图里的部件卡片，翻到它在册末的说明；点每页顶上的作品名，回到目录；点页码旁的步骤名，回到总览。",
+    uses: "调用",
+    usedBy: "被调用",
+    relation: "调用或启动",
+    hub: "进入本页中心部件的调用，画得更粗",
+    planned: "计划中",
+    retired: "已退役",
+    boundary: "所述仓库的边界",
+    outsidePart: "仓库外的部件",
+    cited: "线旁的数字：这条关系引用了几个文件",
+    cardStrip: "条带：长度是部件拥有的文件大小，颜色是每个文件最后改动距提交多久",
+    cardName: "名称",
+    cardKind: "类别",
+    cardCount: "文件数和大小",
+    builtFrom: "依据",
+    matrix: "矩阵：每行是发起关系的部件，列头的编号是它作用到的部件，格子里写这条关系做什么",
+    licence: "许可证",
+    colon: "：",
+    landscape: "横版图册",
+  }),
+  "zh-TW": Object.freeze({
+    before: "讀之前",
+    beforeLead: "這本冊子畫了什麼、沒畫什麼，圖怎麼讀",
+    parts: "元件",
+    partsLead: "每個元件一條：說明、關係、檔案，和它出現的頁",
+    shown: "本頁新見元件",
+    trimmed: "各元件其餘細節見第 %r 頁",
+    othersOne: "其餘 %n 個見第 %r 頁",
+    othersMany: "其餘 %n 個見第 %r 頁",
+    otherCarriers: "同一作品的其他形式",
+    marks: "圖怎麼讀",
+    back: "總覽：",
+    zoom: "點圖裡的元件卡片，翻到它在冊末的說明；點每頁頂上的作品名，回到目錄；點頁碼旁的步驟名，回到總覽。",
+    uses: "呼叫",
+    usedBy: "被呼叫",
+    relation: "呼叫或啟動",
+    hub: "進入本頁中心元件的呼叫，畫得更粗",
+    planned: "計畫中",
+    retired: "已退役",
+    boundary: "所述儲存庫的邊界",
+    outsidePart: "儲存庫外的元件",
+    cited: "線旁的數字：這條關係引用了幾個檔案",
+    cardStrip: "條帶：長度是元件擁有的檔案大小，顏色是每個檔案最後改動距提交多久",
+    cardName: "名稱",
+    cardKind: "類別",
+    cardCount: "檔案數和大小",
+    builtFrom: "依據",
+    matrix: "矩陣：每列是發起關係的元件，欄首的編號是它作用到的元件，格子裡寫這條關係做什麼",
+    licence: "授權條款",
+    colon: "：",
+    landscape: "橫版圖冊",
+  }),
+  es: Object.freeze({
+    before: "Antes de leer",
+    beforeLead: "Qué dibuja este cuaderno, qué deja fuera y cómo leer sus figuras",
+    parts: "Componentes",
+    partsLead:
+      "Cada componente una vez: qué hace, con qué se relaciona, sus archivos y las páginas donde aparece",
+    shown: "Componentes nuevos en esta página",
+    trimmed: "más detalles en las páginas %r",
+    othersOne: "el otro %n, en la página %r",
+    othersMany: "los otros %n, en las páginas %r",
+    otherCarriers: "La misma obra en otros formatos",
+    marks: "Cómo leer una figura",
+    back: "En el panorama:",
+    zoom: "Toca la tarjeta de un componente en una figura para abrir su ficha al final; toca el nombre de la obra arriba en cada página para volver al contenido, y el paso de una página para volver al panorama.",
+    uses: "usa",
+    usedBy: "usado por",
+    relation: "llama o inicia",
+    hub: "hacia el componente central de la página, trazada con más grosor",
+    planned: "previsto",
+    retired: "retirado",
+    boundary: "el borde del repositorio descrito",
+    outsidePart: "un componente fuera del repositorio",
+    cited: "el número junto a una línea: cuántos archivos cita la relación",
+    cardStrip:
+      "franja: su longitud es el tamaño de los archivos del componente; sus colores, cuánto antes del commit cambió cada archivo",
+    cardName: "nombre",
+    cardKind: "tipo",
+    cardCount: "archivos y su tamaño",
+    builtFrom: "A partir de",
+    matrix:
+      "matriz: cada fila es un componente que actúa, los números que encabezan las columnas son los componentes sobre los que actúa, y una celda dice qué hace la relación",
+    licence: "Licencia",
+    colon: ": ",
+    landscape: "Edición apaisada",
+  }),
+  ko: Object.freeze({
+    before: "읽기 전에",
+    beforeLead: "이 책자가 무엇을 그리고 무엇을 빼는지, 그림을 읽는 법",
+    parts: "구성 요소",
+    partsLead: "구성 요소마다 한 번: 하는 일, 관계, 파일, 그리고 나오는 쪽",
+    shown: "이 쪽에 처음 나오는 구성 요소",
+    trimmed: "세부 사항은 %r쪽 참조",
+    othersOne: "나머지 %n개는 %r쪽",
+    othersMany: "나머지 %n개는 %r쪽",
+    otherCarriers: "같은 작품의 다른 형태",
+    marks: "그림 읽는 법",
+    back: "개요에서:",
+    zoom: "그림에서 구성 요소 카드를 눌러 책자 끝의 설명으로 가고, 각 쪽 위의 작품 이름을 눌러 목차로, 쪽의 단계 이름을 눌러 개요로 돌아갑니다.",
+    uses: "사용",
+    usedBy: "사용됨",
+    relation: "호출 또는 시작",
+    hub: "이 쪽 중심 구성 요소로 들어오는 호출, 더 굵게 그림",
+    planned: "계획",
+    retired: "폐기",
+    boundary: "설명한 저장소의 경계",
+    outsidePart: "저장소 밖의 구성 요소",
+    cited: "선 옆의 숫자: 이 관계가 인용한 파일 수",
+    cardStrip:
+      "띠: 길이는 구성 요소가 가진 파일 크기, 색은 각 파일이 커밋 전 얼마나 오래전에 바뀌었는지",
+    cardName: "이름",
+    cardKind: "종류",
+    cardCount: "파일 수와 크기",
+    builtFrom: "근거",
+    matrix:
+      "행렬: 각 행은 관계를 시작하는 구성 요소, 열 머리의 번호는 그 관계가 향하는 구성 요소, 칸은 관계가 하는 일",
+    licence: "라이선스",
+    colon: ": ",
+    landscape: "가로판",
+  }),
+});
+
+keyedByLanguage("booklet words", WORDS);
+
+/**
+ * The booklet's words for a language: the edition's words, which the booklet shares, with the booklet's own written
+ * over them. A language the table does not hold is a fault at import, not a fallback.
+ * @param {string} locale
+ * @returns {Readonly<BookletWords & ReturnType<typeof editionWordsOf>>}
+ */
+export const bookletWordsOf = (locale) =>
+  Object.freeze({ ...editionWordsOf(locale), ...WORDS[locale] });
