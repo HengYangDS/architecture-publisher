@@ -32,5 +32,6 @@ export async function digestTree(root, skip = new Set()) {
     }
   };
   await walk(root);
-  return out.sort((a, b) => (a.path < b.path ? -1 : a.path > b.path ? 1 : 0));
+  // Each entry is visited once, so two paths are never equal: the order needs no arm for that case.
+  return out.sort((a, b) => (a.path < b.path ? -1 : 1));
 }
