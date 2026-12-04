@@ -36,8 +36,15 @@
       two-view work, reads the views' and parts' pages from the document, and holds that each view stands on one page,
       that every part it first shows stands on that page, and that the trimmed hint's range is the pages its parts
       stand on.
-- [ ] 3.3 Links and outline: contents rows, running line, cards, hint ranges, parts' names; done when a test
-      walks each link's target page in the built PDF and the outline lists the same pages.
+- [x] 3.3 Links and outline: contents rows, running line, cards, hint ranges, parts' names; done when a test
+      walks each link's target page in the built PDF and the outline lists the same pages. Done on 2026-12-04:
+      `tests/booklet-links.test.mjs` reads the built PDF's own structure — its page tree, name tree, link
+      annotations and outline — beside the pages the document's labels stand on, and holds that every named
+      destination lands on its label's page, every link resolves inside the book, each contents row links to the
+      page its view stands on, each card for a part a view only names and each trimmed page's hint lead to the
+      page that part stands on, the parts chapter names each view on its page, and the outline's item pages equal
+      the bookmarked headings' pages in order. `readPdfStructure` joins `tests/fixtures/pdf.mjs`, and the work's
+      staging moved to `tests/fixtures/booklet-work.mjs` for both page tests.
 
 ## 4. The figures
 
