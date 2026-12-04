@@ -25,24 +25,31 @@ acceptance path — the delivery's existing manifest and checks own those.
   model normalizer, the composition rules and the delivery writer through their existing interfaces.
 - **Every size in the house's `book` group.** The prototype's accepted sizes were values in the class; they move
   to `src/house.json` `book.sizes` (title 34/44, question 17/26, answer 24/34, answerSmall 22/32, entry 15/24,
-  entryLabel 14/20, viewNumber 12/16, beside the existing cover, reading, caption, table, detail, running). The
-  class reads them once; no page sets a number by hand. Alternative — a booklet-only token file — rejected: the
-  house already owns the portrait page frame (`book.page`), and two token owners would drift.
+  entryLabel 14/20, viewNumber 12/16, beside the cover, reading, caption, table, detail and running sizes its pages
+  read). The whole `book` group is new, so no other medium reads it and none of their bytes move. The class reads
+  the table whole; no page sets a number by hand. Alternative — a booklet-only token file — rejected: the house
+  owns the portrait page frame (`book.page`) beside the landscape's, and two token owners would drift.
 - **The page's adaptation is measured, not authored.** The class measures the head, the answer and each entry at
   its column width, and picks the first way that leaves the figure at least 280 pt: every detail at the entry
   role; then the first n details of each part, n falling; then the first detail at the small roles. A view is one
   page; the remainder is a sentence with the parts' chapter's page range. Alternatives considered: a second page
   (refused by the owner, ASKS 150); names without details on dense pages (the words would have no work, ASKS
   148–149); fixed truncation by character count (cuts mid-sentence).
-- **Figures from the same composition rules, composed per page.** `src/booklet/figures.mjs` calls the existing
-  engine with the frame the page leaves, three cards a row at most, lanes at the sides, and the landscape's own
-  choice of form; the result is staged as one PNG per view with each card's box, as the landscape stages plates.
-  Alternative — cutting the landscape's plate figure — refused by the owner (ASKS 143, 146).
+- **Figures from the same composition rules, composed per page.** The tall-frame composer is the engine's, beside
+  the landscape's: `src/poster/compose/portrait-figure.mjs` and `matrix-narrow.mjs`, with the layout and poster
+  changes they need. `src/booklet/figures.mjs` is the medium's own small part: it reads the frame the page leaves,
+  calls the composer, and writes each view's file with its cards. Alternative — cutting the landscape's plate
+  figure — refused by the owner (ASKS 143, 146).
+- **The booklet's own words in `src/booklet/words.mjs`.** One table keyed by language, holding only what the
+  booklet alone prints, and spreading the edition's words under it where both carriers say the same thing (the
+  contents, the overview, the scope, the page, the data). Alternative — a second copy of the edition's words —
+  rejected: one reader would meet two wordings, and the table would drift.
 - **The medium stays out of the default.** `--media` accepts `booklet`; the default remains `edition,page`, so an
   existing delivery's bytes, manifest and checks do not move. Alternative — deliver the booklet by default —
   rejected: every existing consumer's manifest would change in one release.
-- **One class file, staged.** `renderers/house/booklet.typ` is the class; the build stages it with the record and
-  the house tokens beside the figures, as the edition stages its class. No second template copy.
+- **One class file, staged.** `src/booklet/booklet.typ` is the class, beside the module that stages it, as the
+  edition's colophon page stands in `src/edition/`. The build stages it with the record and the house tokens beside
+  the figures. No second template copy.
 
 ## Risks / Trade-offs
 
@@ -58,7 +65,8 @@ acceptance path — the delivery's existing manifest and checks own those.
 ## Migration Plan
 
 The prototype's files are adapted, not copied: the record builder joins `src/booklet/record.mjs`, the class
-`renderers/house/booklet.typ`, the figure composition `src/booklet/figures.mjs`. The work directory's prototype
+`src/booklet/booklet.typ`, the words `src/booklet/words.mjs`, the engine's composer
+`src/poster/compose/portrait-figure.mjs`, and the medium's adapter `src/booklet/figures.mjs`. The work directory's prototype
 stays as captured evidence and is retired through its own item once the product delivers the same pages
 (byte comparison of the accepted samples is the acceptance). Rollback: remove the medium from `--media` and the
 delivery writer — no other medium's bytes change.

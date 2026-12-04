@@ -2,24 +2,27 @@
 
 ## 1. Tokens and words
 
-- [ ] 1.1 Add the booklet's sizes to the house's `book.sizes` — cover, coverQuestion, title, question, answer,
-      answerSmall, entry, entryLabel, viewNumber, caption, table, detail, running — and to the `book` unit's
-      table; done when the edition and the page build byte for byte as before and the table states each size once.
-- [ ] 1.2 Add the booklet's own words to the words table in every locale — 架构图册, 目录, 读之前, 总览, 部件,
-      本页新见部件, 其余 %n 个见第 %r 页, 各部件其余细节见第 %r 页, the key's lines and the reading note — done
-      when a zh-CN and an en table each hold every key and a test refuses a locale missing one.
+- [ ] 1.1 Add the house's `book` group — its page, `split`, the sizes cover, coverQuestion, title, reading,
+      question, answer, answerSmall, entry, entryLabel, viewNumber, caption, table, detail, running, the figures'
+      reductions and the rules — done when the group's first reader is the booklet's class and the edition and the
+      page build byte for byte as before. The block is drafted; it lands with 3.1, whose class reads it whole.
+- [x] 1.2 Add the booklet's own words in every language — 读之前, 部件, 本页新见部件, 其余 %n 个见第 %r 页,
+      各部件其余细节见第 %r 页, the key's lines and the reading note — into `src/booklet/words.mjs`, which spreads
+      the edition's words under them; done when every language holds every key and a test refuses one that does
+      not. Done on 2026-12-04: `tests/booklet-record.test.mjs` walks every locale, and the table is keyed by
+      `keyedByLanguage` at import.
 
 ## 2. The record
 
-- [ ] 2.1 Build `src/booklet/record.mjs`: from the normalized model, the booklet's record — the cover's facts,
+- [x] 2.1 Build `src/booklet/record.mjs`: from the normalized model, the booklet's record — the cover's facts,
       the contents, the overview claim, each view with its number, title, question, summary, figure and the parts
       it first shows (name, kind, details), the parts by kind with their views, relations and files; done when
-      `tests/booklet-record.test.mjs` passes on the two sample works and refuses a view whose shown parts are not
-      its figure's cards.
+      `tests/booklet-record.test.mjs` passes and refuses a view whose shown parts are not its figure's cards. Done
+      on 2026-12-04: six tests pass, and the two sample works' records are compared in 6.1.
 
 ## 3. The class
 
-- [ ] 3.1 Set `renderers/house/booklet.typ`: the page 900 × 1273 from the tokens, the cover, the contents with
+- [ ] 3.1 Set `src/booklet/booklet.typ`: the page 900 × 1273 from the tokens, the cover, the contents with
       the one key, the overview, the view page's order (number, title, question, figure, answer, rule, label and
       hints, entries in two measured columns), the parts by kind; every size read from `book.sizes` once.
 - [ ] 3.2 The page's adaptation as designed: measure the head, the answer and each entry; take the first way that
@@ -31,10 +34,11 @@
 
 ## 4. The figures
 
-- [ ] 4.1 `src/booklet/figures.mjs`: compose each view's figure for the frame the page leaves, three cards a row
-      at most, lanes at the sides, the landscape's own choice of form, and write its PNG and card boxes; done when
-      the composition of the two sample works draws every view, and a test refuses a view drawn as the matrix
-      whose landscape plate is in tiers.
+- [ ] 4.1 The tall-frame composer joins the engine as `src/poster/compose/portrait-figure.mjs` with
+      `matrix-narrow.mjs` and the layout and poster changes they need; `src/booklet/figures.mjs` reads the frame the
+      page leaves, calls it, and writes each view's file with its cards; done when the composition of the two
+      sample works draws every view, the landscape's plates keep their bytes, and a test refuses a view drawn as
+      the matrix whose landscape plate is in tiers.
 
 ## 5. The delivery
 
@@ -57,4 +61,4 @@
 
 - [ ] 7.1 The product contract's Outputs section and the references (`data.md`, `command-line.md`, `compositions.md`,
       `operations.md`) name the booklet, its file and its medium; done when `node tools/docs/references.mjs
-      --check` and the Markdown check pass.
+    --check` and the Markdown check pass.
