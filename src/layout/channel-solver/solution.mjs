@@ -66,7 +66,9 @@ export function finish(channel, best, rows, spacing) {
       const made = channel.wires[i];
       const own = new Set([...made.top, ...made.bottom].map(({ id }) => id).filter(Boolean));
       const beside = (cards, x) =>
-        cards.some((card) => !own.has(card.id) && x > card.x + 0.5 && x < card.x + card.width - 0.5);
+        cards.some(
+          (card) => !own.has(card.id) && x > card.x + 0.5 && x < card.x + card.width - 0.5,
+        );
       for (const { x, turn: band } of option.verticals) {
         if (band !== "upper" && band !== "lower") continue;
         const offset = ((band === "upper" ? upperTrack : lowerTrack).get(i) ?? 0) * spacing.track;
@@ -96,7 +98,9 @@ export function finish(channel, best, rows, spacing) {
     spacing.minChannel,
     end + spacing.bandGap + spacing.arrowStub,
     rowsHeight ? rowsTop + toBelow : 0,
-    ...overLower.map(({ band, offset }) => (band === "upper" ? upperTop : lowerTop) + offset + bandClear),
+    ...overLower.map(
+      ({ band, offset }) => (band === "upper" ? upperTop : lowerTop) + offset + bandClear,
+    ),
   );
   return {
     combo,

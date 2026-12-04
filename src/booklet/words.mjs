@@ -216,7 +216,7 @@ keyedByLanguage("booklet words", WORDS);
  * The booklet's words for a language: the edition's words, which the booklet shares, with the booklet's own written
  * over them. A language the table does not hold is a fault at import, not a fallback.
  * @param {string} locale
- * @returns {Readonly<BookletWords & ReturnType<typeof editionWordsOf>>}
+ * @returns {Readonly<BookletWords & Omit<ReturnType<typeof editionWordsOf>, keyof BookletWords>>}
  */
 export const bookletWordsOf = (locale) =>
   Object.freeze({ ...editionWordsOf(locale), ...WORDS[locale] });

@@ -1,3 +1,4 @@
+import fs from "node:fs/promises";
 import { guideSummary } from "./map/guide.mjs";
 import {
   DEFAULT_WIDTH,
@@ -18,6 +19,14 @@ export const DELIVERY_FORMAT = "architecture-publisher.delivery";
 export const DELIVERY_VERSION = 9;
 /** The widths the edition's images are rendered at by default: the one whose image is named without its width. */
 export const PNG_WIDTHS = Object.freeze([DEFAULT_WIDTH]);
+
+/** The publisher's own version, recorded in every manifest. */
+export async function publisherVersion() {
+  const manifest = JSON.parse(
+    await fs.readFile(new URL("../package.json", import.meta.url), "utf8"),
+  );
+  return manifest.version;
+}
 
 /**
  * The overview's page as an image at each width.

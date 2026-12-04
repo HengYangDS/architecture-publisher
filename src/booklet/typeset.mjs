@@ -74,11 +74,10 @@ export async function typesetBooklet({
           : view.components.filter((part) => !part.context).map((part) => part.id),
       })),
     };
-    const figures = await composeBookletFigures(
-      { model, typefaces, icons, style },
-      views,
-      { outDir: figureDir, landscape },
-    );
+    const figures = await composeBookletFigures({ model, typefaces, icons, style }, views, {
+      outDir: figureDir,
+      landscape,
+    });
     const record = bookletRecord({
       model: rawModel,
       data: { pin },
@@ -104,11 +103,14 @@ export async function typesetBooklet({
     await fs.writeFile(path.join(root, "booklet.json"), JSON.stringify(record));
     const roots = [root, await fs.realpath(root)];
     const common = [
-      "--root", root,
+      "--root",
+      root,
       "--ignore-system-fonts",
       "--ignore-embedded-fonts",
-      "--font-path", house.root,
-      "--font-path", path.join(fonts.root, CJK),
+      "--font-path",
+      house.root,
+      "--font-path",
+      path.join(fonts.root, CJK),
       ...(time === null ? [] : ["--creation-timestamp", String(time)]),
     ];
     const env = childEnvironment({ TYPST_PACKAGE_PATH: out, TYPST_PACKAGE_CACHE_PATH: out });
@@ -116,12 +118,16 @@ export async function typesetBooklet({
     const pdfFile = path.join(out, "booklet.pdf");
     let result;
     try {
-      result = await run(typst, ["compile", ...common, "--pdf-standard", "a-3a,ua-1", entry, pdfFile], {
-        cwd: root,
-        env,
-        maxBuffer: 64 * 1024 * 1024,
-        timeout: 600_000,
-      });
+      result = await run(
+        typst,
+        ["compile", ...common, "--pdf-standard", "a-3a,ua-1", entry, pdfFile],
+        {
+          cwd: root,
+          env,
+          maxBuffer: 64 * 1024 * 1024,
+          timeout: 600_000,
+        },
+      );
     } catch (error) {
       const failure = /** @type {any} */ (error);
       if (typeof failure.stderr !== "string") throw error;
@@ -136,7 +142,15 @@ export async function typesetBooklet({
     // Query the page count using the shared end label that the house class sets.
     const pagesResult = await run(
       typst,
-      ["eval", `query(<${SHARED.labels.end}>).first().location().page()`, "--in", entry, ...common, "--format", "json"],
+      [
+        "eval",
+        `query(<${SHARED.labels.end}>).first().location().page()`,
+        "--in",
+        entry,
+        ...common,
+        "--format",
+        "json",
+      ],
       { cwd: root, env, maxBuffer: 1024 * 1024, timeout: 60_000 },
     ).catch(() => ({ stdout: "0" }));
     const pages = JSON.parse(pagesResult.stdout) ?? 0;

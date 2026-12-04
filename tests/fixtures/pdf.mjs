@@ -153,7 +153,7 @@ export function readPdfStructure(pdf) {
   const outlines = [...objects].find(([, body]) => /\/Type\s*\/Outlines/u.test(body));
   const first = outlines ? /\/First\s+(\d+) 0 R/u.exec(outlines[1]) : null;
   let item = first ? Number(first[1]) : null;
-  while (item != null) {
+  while (item !== null) {
     const body = objects.get(item) ?? "";
     const named = /\/Dest\s*\(([^)]*)\)/u.exec(body);
     const destination = /\/Dest\s+(\d+) 0 R/u.exec(body) ?? /\/Dest\s*\[\s*(\d+) 0 R/u.exec(body);

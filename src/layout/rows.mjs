@@ -178,8 +178,12 @@ export function outsideApart(rows, relations, outside) {
     if (!out.length || out.length === row.members.length) return [row];
     moved.push(...out);
     const inside = row.members.filter((id) => !outside(id));
-    const into = relations.filter(({ from, to }) => out.includes(to) && inside.includes(from)).length;
-    const from = relations.filter(({ from: source, to }) => out.includes(source) && inside.includes(to)).length;
+    const into = relations.filter(
+      ({ from, to }) => out.includes(to) && inside.includes(from),
+    ).length;
+    const from = relations.filter(
+      ({ from: source, to }) => out.includes(source) && inside.includes(to),
+    ).length;
     const own = { ...row, members: inside };
     const theirs = { id: `${row.id}-outside`, label: null, members: out };
     return into >= from ? [own, theirs] : [theirs, own];

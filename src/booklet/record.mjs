@@ -82,7 +82,7 @@ function overviewOf(overview, byId, locale) {
  * The record of one work's booklet.
  * @param {{ model: any, data: any, figures: Map<string, { file: string, width: number, height: number,
  *   cards: Array<{ id: string, x: number, y: number, w: number, h: number }> } | null>,
- *   views: Array<{ id: string }>, publisher: { name: string, version: string } }} input
+ *   views: readonly { id: string }[], publisher: { name: string, version: string } }} input
  */
 export function bookletRecord({ model, data, figures, views, publisher }) {
   const locale = model.locale ?? "en";

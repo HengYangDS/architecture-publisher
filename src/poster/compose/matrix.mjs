@@ -194,7 +194,7 @@ export const labelOf = (relations) =>
  * @param {Map<string, any[]>} pairs
  * @param {Map<string, number>} order each part's place on both axes
  */
-export function saidOnce(pairs, order) {
+function saidOnce(pairs, order) {
   /** @type {Array<{ axis: "rows" | "columns", at: number, keys: string[], label: string }>} */
   const lines = [];
   for (const axis of /** @type {const} */ (["columns", "rows"])) {
@@ -282,7 +282,16 @@ function cellSize({ field, left, top, count, least }) {
  *   most?: number }} matrix `most`: the lines a label may take, the matrix's own unless given
  * @returns {Map<string, Mark> | null}
  */
-export function marksOf({ typefaces, styles, metrics, pairs, said, counted, cell, most = MATRIX.labelLines }) {
+export function marksOf({
+  typefaces,
+  styles,
+  metrics,
+  pairs,
+  said,
+  counted,
+  cell,
+  most = MATRIX.labelLines,
+}) {
   const inner = cell.width - 2 * metrics.wire.labelPadX;
   /** @type {Map<string, Mark>} */
   const marks = new Map();
@@ -293,9 +302,7 @@ export function marksOf({ typefaces, styles, metrics, pairs, said, counted, cell
       ? typefaces.measure(JOINED, styles.edge) + typefaces.measure(figures, styles.count)
       : 0;
     const text = said.covered.has(key) ? "" : labelOf(relations);
-    const lines = text
-      ? setLines(typefaces, text, inner, styles.edge, most, tail)
-      : [];
+    const lines = text ? setLines(typefaces, text, inner, styles.edge, most, tail) : [];
     if (!lines || tail > inner) return null;
     const height = lines.length ? lines.length * styles.edge.line : figures ? styles.count.line : 0;
     if (height + 2 * metrics.wire.labelPadY > cell.height) return null;

@@ -5,6 +5,7 @@ import { ROUTE } from "./measure.mjs";
  * Corridors: where a relation that passes rows runs past them, in a figure of the full width or in a narrow one
  * (channels.mjs builds the wires that use them).
  * @typedef {import("./channels.mjs").Channel} Channel
+ * @typedef {import("./channels.mjs").Wire} Wire
  */
 
 /**

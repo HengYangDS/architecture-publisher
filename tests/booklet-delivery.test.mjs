@@ -45,7 +45,10 @@ test("a default delivery (no --media flag) includes no booklet and the manifest 
   assert.deepEqual(result.media, ["edition", "page"]);
   const manifest = await readJson(path.join(out, "manifest.json"));
   assert.deepEqual(manifest.media, ["edition", "page"]);
-  assert.ok(!("booklet" in manifest) || manifest.booklet === null, "default delivery should not have a booklet");
+  assert.ok(
+    !("booklet" in manifest) || manifest.booklet === null,
+    "default delivery should not have a booklet",
+  );
   // No booklet PDF in the directory.
   const files = await fs.readdir(out);
   assert.ok(!files.some((f) => f.endsWith("-booklet.pdf")), "no booklet PDF in a default delivery");

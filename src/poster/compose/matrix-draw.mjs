@@ -71,7 +71,7 @@ const corners = ({ x, y, width, height }) => [
  * @param {any} draw
  */
 function drawCells(planned, grid, draw) {
-  const { styles, parts, cell } = planned;
+  const { styles, parts } = planned;
   const { text, shapes, rects, typefaces, rows, lines, colors: C } = draw;
   const order = new Map(parts.map((part, index) => [part.id, index]));
   const hub = planned.seen ? planned.seen.hub : null;
@@ -191,7 +191,10 @@ function drawRules(planned, grid, { shapes, rects, colors: C }) {
   path(
     uneven
       ? planned.parts
-          .map((_, index) => `${index ? "L" : "M"}${fixed(grid.columnX(index))},${fixed(grid.rowY(index))}`)
+          .map(
+            (_, index) =>
+              `${index ? "L" : "M"}${fixed(grid.columnX(index))},${fixed(grid.rowY(index))}`,
+          )
           .concat(`L${fixed(grid.right)},${fixed(grid.bottom)}`)
           .join(" ")
       : `M${fixed(grid.left)},${fixed(grid.top)} L${fixed(grid.right)},${fixed(grid.bottom)}`,
@@ -210,7 +213,7 @@ function drawRules(planned, grid, { shapes, rects, colors: C }) {
  * @param {any} draw
  */
 function drawHeads(planned, grid, { model, icons }, draw) {
-  const { styles, metrics, parts, heads, cell } = planned;
+  const { styles, metrics, parts, heads } = planned;
   const { card } = metrics;
   const { text, shapes, typefaces, rows, lines, colors: C } = draw;
   shapes.push(cardLift(C));
@@ -253,7 +256,14 @@ function drawHeads(planned, grid, { model, icons }, draw) {
       const band = Math.max(0, ...heads.strips.map((one) => one?.thickness ?? 0));
       if (heads.kinds) {
         const kindTop = under + (band ? band + card.detailGap : 0);
-        text("figure", heads.kinds[index], left + number + heads.icon, kindTop, styles.detail, C.muted);
+        text(
+          "figure",
+          heads.kinds[index],
+          left + number + heads.icon,
+          kindTop,
+          styles.detail,
+          C.muted,
+        );
       }
     } else if (strip) {
       const across = left + heads.icon + heads.nameWidth + card.pad;
@@ -296,7 +306,7 @@ function drawHeads(planned, grid, { model, icons }, draw) {
  * @param {any} draw
  */
 function drawColumnHeads(planned, grid, draw) {
-  const { styles, parts, cell } = planned;
+  const { styles, parts } = planned;
   const { text, typefaces, colors: C } = draw;
   const said = grid.top - planned.below - planned.labelLines * styles.edge.line;
   const centred = (index, line, style) =>

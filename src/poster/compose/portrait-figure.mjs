@@ -46,8 +46,7 @@ const STRIP_GRID = 8;
  * limit, as many times as the frame holds it, and at least one.
  * @param {number} width
  */
-export const rowLimitFor = (width) =>
-  Math.max(1, Math.floor((ROW_LIMIT * width) / HOUSE_BODY.width));
+const rowLimitFor = (width) => Math.max(1, Math.floor((ROW_LIMIT * width) / HOUSE_BODY.width));
 
 /**
  * The width of a column of a narrow frame at one step, in px: the frame less the lanes at both sides and the gaps
@@ -56,7 +55,7 @@ export const rowLimitFor = (width) =>
  * @param {number} limit
  * @param {ReturnType<typeof figureMetrics>} metrics
  */
-export const columnFor = (frame, limit, { spacing }) =>
+const columnFor = (frame, limit, { spacing }) =>
   Math.floor(
     (frame - 2 * laneReserve(spacing, PORTRAIT.tracks) - (limit - 1) * spacing.column) / limit,
   );
@@ -67,7 +66,7 @@ export const columnFor = (frame, limit, { spacing }) =>
  * @param {number} frame the frame's width in px
  * @param {number} limit
  */
-export function stripLength(frame, limit) {
+function stripLength(frame, limit) {
   const metrics = figureMetrics(figureStyles(/** @type {any} */ (POSTER.steps.at(-1))));
   const inner = columnFor(frame, limit, metrics) - 2 * metrics.card.pad;
   return Math.floor(inner / STRIP_GRID) * STRIP_GRID;
@@ -216,9 +215,9 @@ export function composePortraitFigure(scene, view, { width, height, kind, stretc
   const limit = rowLimitFor(width);
   const narrow = { ...scene, style: narrowStyle(scene.style, stripLength(frame.width, limit)) };
   const shapes = shapesOf(scene.model, view);
-  /** @type {ReturnType<typeof rowsFigure> | null} */
-  let rows = null;
-  const inRows = () => (rows ??= rowsFigure(narrow, view, frame, limit, depth));
+  /** @type {{ rows: ReturnType<typeof rowsFigure> | null }} */
+  const drawnRows = { rows: null };
+  const inRows = () => (drawnRows.rows ??= rowsFigure(narrow, view, frame, limit, depth));
   // The route defects of the frame's figure in rows; rows it cannot wire weigh as more than any.
   const routes = () => inRows().best?.layout.measures.routes ?? Infinity;
   const asked = kind ?? compositionOf(view, routes(), shapes);
@@ -272,6 +271,6 @@ export function composePortraitFigure(scene, view, { width, height, kind, stretc
     // How much of the frame's height the figure as drawn takes.
     fill: Math.round((extent.height / frame.height) * 100) / 100,
     ...(one.rows ? { rows: one.rows.map(({ members }) => members.length) } : {}),
-    ...(rows ? { largest: rows.largest } : {}),
+    ...(drawnRows.rows ? { largest: drawnRows.rows.largest } : {}),
   };
 }

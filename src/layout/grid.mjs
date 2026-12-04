@@ -252,7 +252,9 @@ function drawLayout(view, metrics, rows, placement, boundaryName) {
     label: metrics.label,
     straights,
     lanes: metrics.lanes,
-    ...(metrics.sideLanes !== undefined ? { sideLanes: metrics.sideLanes, gaps: metrics.gaps } : {}),
+    ...(metrics.sideLanes !== undefined
+      ? { sideLanes: metrics.sideLanes, gaps: metrics.gaps }
+      : {}),
   });
   // A one-row view's U wires run in a trailing channel below the row, inside the boundary.
   const trailing = wiring.channels.length === rows.length;
@@ -283,7 +285,8 @@ function drawLayout(view, metrics, rows, placement, boundaryName) {
   // Rows and channels from top to bottom; the boundary edge adds its padding to the channel it crosses, and in a
   // narrow figure a tier's heading its band above the tier's first row (`heading`).
   const head = bounded ? spacing.boundaryPad + spacing.boundaryHead : 0;
-  const headed = (/** @type {number} */ index) => (metrics.heading && rows[index].label ? metrics.heading : 0);
+  const headed = (/** @type {number} */ index) =>
+    metrics.heading && rows[index].label ? metrics.heading : 0;
   const rowTop = [];
   const offsets = [];
   let cursor = spacing.rowPad + (bounded && first === 0 ? head : 0) + headed(0);

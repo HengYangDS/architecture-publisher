@@ -164,9 +164,10 @@ function plan(scene, view, field, index, stretch) {
   const corner = wordsOf(model.locale).matrix.corner;
   const pairs = pairsOf(view);
   const gap = card.pad;
-  for (const [under, ems] of [false, true].flatMap((one) =>
-    NARROW.measures.map((each) => [one, each]),
-  )) {
+  const steps = [false, true].flatMap((one) =>
+    NARROW.measures.map((each) => /** @type {[boolean, number]} */ ([one, each])),
+  );
+  for (const [under, ems] of steps) {
     const measure = ems * styles.name.size;
     const heads = headsOf(scene, parts, styles, card, measure, under);
     if (!heads) continue;

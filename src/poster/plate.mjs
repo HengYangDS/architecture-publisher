@@ -60,7 +60,10 @@ function wrappingsUnder(model, view, limits) {
   const bounds = limits.slice(1).filter((limit) => limit > 1);
   // The row engine asks about components by id, so the predicate answers by id.
   const components = new Map(view.components.map((component) => [component.id, component]));
-  const outside = (id) => presentation(model, components.get(id)).outside;
+  const outside = (id) => {
+    const component = components.get(id);
+    return component === undefined ? false : presentation(model, component).outside;
+  };
   const relations = view.relations.filter(({ from, to }) => from !== to);
   const shapes = view.tiers ? [false] : [false, true];
   const seen = new Set();
@@ -103,7 +106,8 @@ function wrappingsUnder(model, view, limits) {
     if (limits !== LIMITS)
       for (const { rows, limit, flat, bounded } of [...out]) {
         const set = outsideApart(rows, relations, outside);
-        if (set) offer(set.rows, limit, flat, { moved: set.moved, ...(bounded ? { bounded } : {}) });
+        if (set)
+          offer(set.rows, limit, flat, { moved: set.moved, ...(bounded ? { bounded } : {}) });
       }
   }
   return out;
@@ -215,7 +219,9 @@ function candidateMetrics(input) {
     trunked,
     arrow: wire.arrow,
     spacing,
-    ...(narrow ? { sideLanes: narrow.tracks, gaps: input.portrait.gaps, heading: narrow.heading } : {}),
+    ...(narrow
+      ? { sideLanes: narrow.tracks, gaps: input.portrait.gaps, heading: narrow.heading }
+      : {}),
   };
 }
 
@@ -237,9 +243,15 @@ function narrowOf({ rows, view, styles, metrics, portrait }) {
   const { spacing } = metrics;
   const rowOf = new Map(rows.flatMap(({ members }, index) => members.map((id) => [id, index])));
   const spans = view.relations
-    .map(({ from, to }) => [rowOf.get(from), rowOf.get(to)].sort((a, b) => a - b))
+    .flatMap(({ from, to }) => {
+      const a = rowOf.get(from);
+      const b = rowOf.get(to);
+      return a === undefined || b === undefined ? [] : [[a, b].sort((p, q) => p - q)];
+    })
     .filter(([a, b]) => b - a > 1);
-  const through = rows.map((_, channel) => spans.filter(([a, b]) => a <= channel && channel < b).length);
+  const through = rows.map(
+    (_, channel) => spans.filter(([a, b]) => a <= channel && channel < b).length,
+  );
   const tracks = Math.min(portrait.tracks, Math.max(0, ...through));
   const heading = rows.some(({ label }) => label) ? styles.tier.line + 2 * spacing.labelRowGap : 0;
   return {

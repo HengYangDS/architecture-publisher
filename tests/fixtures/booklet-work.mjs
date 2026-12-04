@@ -12,7 +12,7 @@ import { bookletRecord } from "../../src/booklet/record.mjs";
  */
 
 const run = promisify(execFile);
-export const root = path.resolve(import.meta.dirname, "../..");
+const root = path.resolve(import.meta.dirname, "../..");
 
 const DETAIL =
   "the rows it keeps and how they are read, in a sentence long enough to wrap twice in its column";
@@ -30,7 +30,7 @@ const part = (id, label) => ({
 });
 
 /** A work of two views: the first shows seven parts, more than a page's entries hold; the second shows two. */
-export const MODEL = Object.freeze({
+const MODEL = Object.freeze({
   id: "booklet-page",
   title: "A booklet's page",
   question: "What does one view's page set?",

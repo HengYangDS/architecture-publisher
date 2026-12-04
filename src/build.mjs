@@ -6,6 +6,7 @@ import {
   overviewSummary,
   plateSummary,
   PNG_WIDTHS,
+  publisherVersion,
   viewSummary,
 } from "./manifest.mjs";
 import { digestTree } from "./digest.mjs";
@@ -72,9 +73,7 @@ function buildOptions(options = {}) {
   const quality = options.quality ?? "showcase";
   if (requested && (!requested.length || requested.some((name) => !MEDIA.includes(name))))
     refuse("build_media_invalid", `Media must be one or more of ${MEDIA.join(", ")}.`);
-  const media = requested
-    ? MEDIA.filter((name) => requested.includes(name))
-    : [...DEFAULT_MEDIA];
+  const media = requested ? MEDIA.filter((name) => requested.includes(name)) : [...DEFAULT_MEDIA];
   if (
     !png.length ||
     png.some((width) => !Number.isInteger(width) || width < 1 || width > MAXIMUM_WIDTH)
@@ -91,14 +90,6 @@ function buildOptions(options = {}) {
     png,
     quality: /** @type {"showcase" | "standard"} */ (quality),
   };
-}
-
-/** The publisher's own version, recorded in every manifest. */
-async function publisherVersion() {
-  const manifest = JSON.parse(
-    await fs.readFile(new URL("../package.json", import.meta.url), "utf8"),
-  );
-  return manifest.version;
 }
 
 /** Every text a poster can draw, with its JSON path, so missing glyphs are refused up front. */
@@ -322,7 +313,11 @@ async function preparing(modelPath, options, listener, deliver, begunPage) {
   // can hold them, and its head measured as the edition's page sets it.
   listener("planning views");
   const planning = { ...chosen, head: headLinesOf };
-  const { style, views, plates: composed } = await withStripLength(planning, async (drawn) => {
+  const {
+    style,
+    views,
+    plates: composed,
+  } = await withStripLength(planning, async (drawn) => {
     const planned = await planViews(model, async (view) =>
       admitsView(model, view, typefaces, icons, drawn),
     );
@@ -347,7 +342,9 @@ async function preparing(modelPath, options, listener, deliver, begunPage) {
   // The booklet draws each view in the form its landscape plate has, so it needs the plates laid out; they are
   // delivered with the edition alone.
   const landscape = new Map(
-    composed.flatMap((plate) => plate.views.map((view) => [view, plate.composition?.kind ?? "tiers"])),
+    composed.flatMap((plate) =>
+      plate.views.map((view) => [view, plate.composition?.kind ?? "tiers"]),
+    ),
   );
   const plates = printed ? composed : [];
   warnings.push(
