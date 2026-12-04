@@ -146,6 +146,14 @@ const REACHED = Object.freeze({
     by: ["(?:HOUSE|house|_house)\\.edition\\.fromBottom", "_e\\.fromBottom"],
   },
   "edition.answer": { by: ["(?:HOUSE|house|_house)\\.edition\\.answer", "_e\\.answer"] },
+  // The portrait booklet's own group: its class takes the tokens from the house class and reads the page, the split
+  // and the rules by name; the sizes it reads whole, one role at a time, its numbers read once.
+  book: { by: ["(?:HOUSE|house|_house)\\.book", "\\bbook"] },
+  "book.page": { by: ["(?:HOUSE|house|_house)\\.book\\.page", "\\bbook\\.page"] },
+  "book.split": { by: ["(?:HOUSE|house|_house)\\.book\\.split", "\\bbook\\.split"] },
+  "book.sizes": { whole: true },
+  "book.sizes.*": { whole: true },
+  "book.rules": { by: ["(?:HOUSE|house|_house)\\.book\\.rules", "\\bbook\\.rules"] },
 });
 
 /**

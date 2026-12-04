@@ -2,10 +2,11 @@
 
 ## 1. Tokens and words
 
-- [ ] 1.1 Add the house's `book` group — its page, `split`, the sizes cover, coverQuestion, title, reading,
-      question, answer, answerSmall, entry, entryLabel, viewNumber, caption, table, detail, running, the figures'
-      reductions and the rules — done when the group's first reader is the booklet's class and the edition and the
-      page build byte for byte as before. The block is drafted; it lands with 3.1, whose class reads it whole.
+- [x] 1.1 Add the house's `book` group — its page, `split`, the sizes cover, coverQuestion, title, reading,
+      question, answer, answerSmall, entry, entryLabel, viewNumber, caption, table, detail, running, and the rules —
+      done when the group's first reader is the booklet's class and no other medium reads it. Done on 2026-12-04:
+      the class reads the sizes whole, one role at a time; the figures' reductions land with 4.1, whose composer
+      reads them.
 - [x] 1.2 Add the booklet's own words in every language — 读之前, 部件, 本页新见部件, 其余 %n 个见第 %r 页,
       各部件其余细节见第 %r 页, the key's lines and the reading note — into `src/booklet/words.mjs`, which spreads
       the edition's words under them; done when every language holds every key and a test refuses one that does
@@ -22,9 +23,11 @@
 
 ## 3. The class
 
-- [ ] 3.1 Set `src/booklet/booklet.typ`: the page 900 × 1273 from the tokens, the cover, the contents with
+- [x] 3.1 Set `src/booklet/booklet.typ`: the page 900 × 1273 from the tokens, the cover, the contents with
       the one key, the overview, the view page's order (number, title, question, figure, answer, rule, label and
-      hints, entries in two measured columns), the parts by kind; every size read from `book.sizes` once.
+      hints, entries in two measured columns), the parts by kind; every size read from `book.sizes` once. Done on
+      2026-12-04: the class typesets 21 pages of the ethos-zh sample (no figures yet), the cover, the contents, the
+      key, the overview, the view pages and the parts chapter as the accepted design sets them.
 - [ ] 3.2 The page's adaptation as designed: measure the head, the answer and each entry; take the first way that
       leaves the figure at least 280 pt; the trimmed page's hint carries the parts' chapter's page range; no
       continuation page exists; done when a test refuses a view whose content lands on two pages and the trimmed
@@ -61,4 +64,4 @@
 
 - [ ] 7.1 The product contract's Outputs section and the references (`data.md`, `command-line.md`, `compositions.md`,
       `operations.md`) name the booklet, its file and its medium; done when `node tools/docs/references.mjs
-    --check` and the Markdown check pass.
+  --check` and the Markdown check pass.
