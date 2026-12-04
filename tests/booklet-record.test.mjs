@@ -236,6 +236,7 @@ test("the overview's statement is drawn down the page: labels resolved, tracks s
       lines: [
         { label: "traces", from: "r1", to: ["call", "done"] },
         { label: "books", from: "left", to: ["answer"] },
+        { label: "strays", from: "left", to: ["elsewhere"] },
       ],
       spurs: [{ at: "left", label: "beside the ledger" }],
       passes: [{ label: "after", after: "done" }],
@@ -277,6 +278,8 @@ test("the overview's statement is drawn down the page: labels resolved, tracks s
     assert.deepEqual(drawn.course.steps[1].lines, [
       { label: "traces", from: "Index", to: ["Gate", "Done"] },
       { label: "books", from: "Ledger", to: ["answer"] },
+      // A line that ends where the course names nothing prints the name as the course gives it.
+      { label: "strays", from: "Ledger", to: ["elsewhere"] },
     ]);
     assert.deepEqual(drawn.course.steps[1].spurs, [{ at: "left", label: "beside the ledger" }]);
     assert.deepEqual(drawn.course.steps[2].passes, [{ label: "after", after: "Done" }]);

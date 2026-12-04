@@ -5,10 +5,12 @@ import path from "node:path";
 import test from "node:test";
 import { composeBookletFigures, figureFrame } from "../src/booklet/figures.mjs";
 import { HOUSE } from "../src/house.mjs";
+import { validateModel } from "../src/model/load.mjs";
 import { planViews } from "../src/plan/views.mjs";
 import { composePlates } from "../src/poster/compose/plates.mjs";
 import { HOUSE_STYLE } from "../src/poster/tokens.mjs";
 import { DENSE, denseModel } from "./fixtures/matrix.mjs";
+import { minimalModel } from "./fixtures/models.mjs";
 import { icons, typefaces } from "./fixtures/strips.mjs";
 
 /**
@@ -76,6 +78,44 @@ test("a view the landscape draws as a matrix is drawn as one", async () => {
   const { figures, landscape } = await figuresOf("matrix");
   assert.equal(landscape.get("dense"), "matrix");
   assert.equal(figures.get("dense")?.kind, "matrix");
+});
+
+test("a view the frame cannot hold at any reduction keeps no figure, and no file is written for it", async () => {
+  const ids = Array.from({ length: 16 }, (_, at) => `p${at}`);
+  const model = validateModel(
+    minimalModel({
+      id: "crowded",
+      title: "Crowded",
+      kinds: { stage: { label: "stage", category: "backend", icon: "server" } },
+      components: ids.map((id) => ({
+        id,
+        label: `${id} ${"a long label that keeps a card wide ".repeat(2).trim()}`,
+        kind: "stage",
+      })),
+      relations: ids.slice(1).map((id, at) => ({
+        id: `r${at}`,
+        from: ids[at],
+        to: id,
+        label: "calls the next one in a long chain of parts",
+      })),
+      views: [{ id: "crowded", members: ids }],
+    }),
+  );
+  const views = await planViews(model, async () => ({ fits: true, width: 1, height: 1 }));
+  const plates = composePlates(model, views, typefaces, icons);
+  const landscape = new Map(plates.map((plate) => [plate.views[0], "tiers"]));
+  const outDir = await fs.mkdtemp(path.join(os.tmpdir(), "archpub-booklet-figures-"));
+  try {
+    const figures = await composeBookletFigures(
+      { model, typefaces, icons, style: HOUSE_STYLE },
+      views,
+      { outDir, landscape },
+    );
+    assert.equal(figures.get("crowded"), null, "the view is held as refused, and not as a figure");
+    assert.deepEqual(await fs.readdir(outDir), [], "no figure is written for a view that has none");
+  } finally {
+    await fs.rm(outDir, { recursive: true, force: true });
+  }
 });
 
 test("each figure fills the frame at its reduction, is written whole, and carries a card for every part", async () => {
