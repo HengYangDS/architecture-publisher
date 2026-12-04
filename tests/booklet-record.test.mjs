@@ -177,6 +177,36 @@ test("every language the product writes has the booklet's words, and a page of o
   assert.match(bookletWordsOf("zh-CN").trimmed, /%r/u);
 });
 
+test("a detail stated as a list of texts is set as one text, joined as the language joins a detail's values", () => {
+  const model = {
+    ...MODEL,
+    components: MODEL.components.map((component) =>
+      component.id === "ledger"
+        ? { ...component, details: { ...component.details, "the stores it holds": ["one", "two"] } }
+        : component,
+    ),
+  };
+  const of = (locale) =>
+    bookletRecord({
+      model: { ...model, locale },
+      data: DATA,
+      figures: figuresFor(),
+      views: VIEWS,
+      publisher: DATA.publisher,
+    });
+  for (const [locale, comma] of [
+    ["en", ", "],
+    ["zh-CN", "、"],
+  ]) {
+    const { views, kinds } = of(locale);
+    const atPage = views[0].shown.find(({ id }) => id === "ledger").details;
+    const atParts = kinds[0].parts.find(({ id }) => id === "ledger").details;
+    assert.deepEqual(atPage, atParts);
+    assert.equal(atParts.at(-1)[1], `one${comma}two`);
+    assert.ok(atParts.every(([, value]) => typeof value === "string"));
+  }
+});
+
 test("a figure that draws no card for a part the view holds is refused", () => {
   assert.throws(
     () => record(figuresFor({ reading: ["index"] })),

@@ -392,6 +392,9 @@ const RESULT = Object.freeze({
             ...(result.media.includes("page")
               ? [passed("Page", filesOf(result.model.id).page)]
               : []),
+            ...(result.media.includes("booklet")
+              ? [passed("Booklet", filesOf(result.model.id).booklet)]
+              : []),
             passed("Files", count(result.artifacts, "file")),
             passed("Directory", near(result.out)),
           ],

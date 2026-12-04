@@ -41,7 +41,7 @@ const TABLE = fileURLToPath(SHARED_FILE);
 /** The bundled face that sets Han characters on the overview as on the posters. */
 export const CJK = "noto-sans-cjk-sc";
 
-/** @typedef {"overview" | "edition" | "colophon"} Medium */
+/** @typedef {"overview" | "edition" | "colophon" | "booklet"} Medium */
 
 /**
  * Typst's version, or a refusal naming the version the overview needs.

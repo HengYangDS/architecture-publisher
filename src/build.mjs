@@ -1,4 +1,3 @@
-import { createHash } from "node:crypto";
 import fs from "node:fs/promises";
 import path from "node:path";
 import {
@@ -9,6 +8,7 @@ import {
   PNG_WIDTHS,
   viewSummary,
 } from "./manifest.mjs";
+import { digestTree } from "./digest.mjs";
 import { guideOf, pinnedEdition, requireDeliveryNames } from "./projection.mjs";
 import { editionFacts } from "./facts/edition.mjs";
 import { loadIcons } from "./icons.mjs";
@@ -18,6 +18,7 @@ import { asAuthored } from "./map/guide-figures.mjs";
 import { guidePage, guideSummary } from "./map/guide.mjs";
 import { loadModel } from "./model/load.mjs";
 import { FIGURES, IMAGES, MANIFEST, TYPST_VERSION, filesOf, two } from "./names.mjs";
+import { typesetBooklet } from "./booklet/typeset.mjs";
 import { headLinesOf } from "./edition/head.mjs";
 import { editionRecord } from "./edition/record.mjs";
 import { editionWordsOf } from "./edition/words.mjs";
@@ -41,13 +42,14 @@ import { editionStyle } from "./style.mjs";
 import { verifySupply } from "./supply.mjs";
 
 export { DELIVERY_FORMAT, PNG_WIDTHS } from "./manifest.mjs";
-/** The media a delivery may carry: the print edition with its images, and the interactive page. */
-const MEDIA = Object.freeze(["edition", "page"]);
+/** The media a delivery may carry: the print edition with its images, the interactive page and the portrait booklet. */
+const MEDIA = Object.freeze(["edition", "page", "booklet"]);
+/** The media a build delivers unless it names its own: the booklet is opt-in. */
+const DEFAULT_MEDIA = Object.freeze(["edition", "page"]);
 /** The quality profiles a build may hold its media to. */
 const QUALITIES = Object.freeze(["showcase", "standard"]);
 /** The widest the edition's images may be rendered. */
 const MAXIMUM_WIDTH = 6000;
-const sha256 = (bytes) => createHash("sha256").update(bytes).digest("hex");
 
 /**
  * What a build produces and the quality it holds it to: the media to deliver,
@@ -70,7 +72,9 @@ function buildOptions(options = {}) {
   const quality = options.quality ?? "showcase";
   if (requested && (!requested.length || requested.some((name) => !MEDIA.includes(name))))
     refuse("build_media_invalid", `Media must be one or more of ${MEDIA.join(", ")}.`);
-  const media = requested ? MEDIA.filter((name) => requested.includes(name)) : [...MEDIA];
+  const media = requested
+    ? MEDIA.filter((name) => requested.includes(name))
+    : [...DEFAULT_MEDIA];
   if (
     !png.length ||
     png.some((width) => !Number.isInteger(width) || width < 1 || width > MAXIMUM_WIDTH)
@@ -265,8 +269,10 @@ async function preparing(modelPath, options, listener, deliver, begunPage) {
   requireDeliveryNames(model.id);
   const { media } = options;
   const printed = media.includes("edition");
-  // The edition is typeset by the pinned Typst; the page needs none.
+  const booklet = media.includes("booklet");
+  // The edition and the booklet are typeset by the pinned Typst; the page needs none.
   if (printed) await typstVersion("typst", "edition");
+  if (booklet) await typstVersion("typst", "booklet");
   requireGlyphs(typefaces, drawnTexts(model));
   listener("verifying files");
   const binding = bindSources(model, options.repo);
@@ -316,7 +322,7 @@ async function preparing(modelPath, options, listener, deliver, begunPage) {
   // can hold them, and its head measured as the edition's page sets it.
   listener("planning views");
   const planning = { ...chosen, head: headLinesOf };
-  const { style, views, plates } = await withStripLength(planning, async (drawn) => {
+  const { style, views, plates: composed } = await withStripLength(planning, async (drawn) => {
     const planned = await planViews(model, async (view) =>
       admitsView(model, view, typefaces, icons, drawn),
     );
@@ -330,7 +336,7 @@ async function preparing(modelPath, options, listener, deliver, begunPage) {
       begunPage.stop = new AbortController();
       begunPage.work = (await begun(pageOf(planned, begunPage.stop.signal))).work;
     }
-    if (!printed) return { style: drawn, views: planned, plates: [] };
+    if (!printed && !booklet) return { style: drawn, views: planned, plates: [] };
     listener("laying out the plates");
     return {
       style: drawn,
@@ -338,6 +344,12 @@ async function preparing(modelPath, options, listener, deliver, begunPage) {
       plates: composePlates(model, planned, typefaces, icons, drawn),
     };
   });
+  // The booklet draws each view in the form its landscape plate has, so it needs the plates laid out; they are
+  // delivered with the edition alone.
+  const landscape = new Map(
+    composed.flatMap((plate) => plate.views.map((view) => [view, plate.composition?.kind ?? "tiers"])),
+  );
+  const plates = printed ? composed : [];
   warnings.push(
     ...lineWarnings(plates, style),
     ...compositionWarnings(plates),
@@ -380,6 +392,7 @@ async function preparing(modelPath, options, listener, deliver, begunPage) {
     media,
     views,
     plates,
+    landscape,
     page,
     overview,
     commit,
@@ -470,24 +483,7 @@ async function exists(file) {
   }
 }
 
-/** Digest records of every regular file under a directory, sorted by relative path. */
-export async function digestTree(root, skip = new Set()) {
-  const out = [];
-  const walk = async (directory) => {
-    for (const entry of await fs.readdir(directory, { withFileTypes: true })) {
-      const full = path.join(directory, entry.name);
-      const relative = path.relative(root, full).split(path.sep).join("/");
-      if (skip.has(relative)) continue;
-      if (entry.isDirectory()) await walk(full);
-      else if (entry.isFile()) {
-        const bytes = await fs.readFile(full);
-        out.push({ path: relative, bytes: bytes.length, sha256: sha256(bytes) });
-      } else refuse("delivery_entry_invalid", `${relative} is neither a file nor a directory.`);
-    }
-  };
-  await walk(root);
-  return out.sort((a, b) => (a.path < b.path ? -1 : a.path > b.path ? 1 : 0));
-}
+export { digestTree };
 
 /**
  * Build a delivery into `out`, which must not exist. Output is staged beside it
@@ -558,6 +554,24 @@ export async function buildDelivery(modelPath, out, options = {}, listener = () 
       for (const { file, bytes } of edition.figures)
         await fs.writeFile(path.join(staging, file), bytes);
     }
+    // The booklet is typeset from the same plan and the plates' forms, and delivers no image of the edition.
+    const bookleted = prepared.media.includes("booklet");
+    if (bookleted) listener("typesetting the booklet");
+    const booklet = !bookleted
+      ? null
+      : await typesetBooklet({
+          model,
+          modelBytes: prepared.loaded.content,
+          views: prepared.views,
+          landscape: prepared.landscape,
+          publisher: prepared.publisher,
+          icons: prepared.icons,
+          typefaces: prepared.typefaces,
+          style: prepared.style,
+          pin: { release: prepared.commit?.release ?? null, date: prepared.commit?.date ?? null },
+          time: dated.time,
+        });
+    if (booklet) await fs.writeFile(path.join(staging, files.booklet), booklet.pdf);
     // The page was started once its views were planned, beside the plates' layout and the edition's typesetting.
     prepared.page = await prepared.pageWork;
     if (prepared.page) listener("delivering the page");
@@ -581,6 +595,7 @@ export async function buildDelivery(modelPath, out, options = {}, listener = () 
       prepared,
       chosen,
       edition,
+      booklet,
       page,
       dated,
       publisher: prepared.publisher,

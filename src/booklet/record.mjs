@@ -87,6 +87,7 @@ function overviewOf(overview, byId, locale) {
 export function bookletRecord({ model, data, figures, views, publisher }) {
   const locale = model.locale ?? "en";
   const words = wordsOf(locale);
+  const own = bookletWordsOf(locale);
   const measures = words.measures;
   const band = measures["file-age-band"];
   const days = BANDS.spans.map((span) => span / 86400);
@@ -115,6 +116,13 @@ export function bookletRecord({ model, data, figures, views, publisher }) {
   }
   // A part is described once, on the first view that shows it; a later view names it with that view's number.
   const kindLabel = (/** @type {string} */ id) => model.kinds?.[id]?.label ?? id;
+  // The raw model states a detail's value as one text or as a list of texts, and the class sets one text for each, so a
+  // list is joined as the language joins the values of a detail (`detailText` in locale.mjs).
+  const detailsOf = (/** @type {Record<string, string | string[]> | undefined} */ details) =>
+    Object.entries(details ?? {}).map(([name, value]) => [
+      name,
+      Array.isArray(value) ? value.join(words.comma) : value,
+    ]);
   const firstOf = new Map();
   for (const [id, members] of membersOf)
     for (const part of members) if (!firstOf.has(part)) firstOf.set(part, id);
@@ -123,7 +131,13 @@ export function bookletRecord({ model, data, figures, views, publisher }) {
     const stated = model.views.find((one) => one.id === view.id) ?? view;
     const members = new Set(membersOf.get(view.id));
     const step = model.overview?.course?.steps.find((one) => one.view === view.id);
-    const figure = figures.get(view.id) ?? null;
+    const figure =
+      (figures.get(view.id) && {
+        ...figures.get(view.id),
+        // A figure is an image in a tagged PDF, so it carries its alt text: the view's title and question.
+        alt: own.figure(stated.title, stated.question),
+      }) ??
+      null;
     // The view's relations in the order its figure reads, top to bottom and left to right by the cards they leave and
     // reach, so the table under the figure says them in the order the figure shows them; the model's order where a view
     // has no figure.
@@ -159,7 +173,7 @@ export function bookletRecord({ model, data, figures, views, publisher }) {
           id: component.id,
           label: component.label,
           kind: kindLabel(component.kind),
-          details: Object.entries(component.details ?? {}),
+          details: detailsOf(component.details),
         })),
       alsoOn: [...members]
         .filter((part) => firstOf.get(part) !== view.id)
@@ -182,7 +196,7 @@ export function bookletRecord({ model, data, figures, views, publisher }) {
         .map((component) => ({
           id: component.id,
           label: component.label,
-          details: Object.entries(component.details ?? {}),
+          details: detailsOf(component.details),
           files: component.files ?? [],
           uses: model.relations
             .filter((relation) => relation.from === component.id)
@@ -207,7 +221,7 @@ export function bookletRecord({ model, data, figures, views, publisher }) {
   return {
     locale,
     unspaced: ["zh-CN", "zh-TW"].includes(locale),
-    words: bookletWordsOf(locale),
+    words: own,
     key: {
       ages: [band.newest(days[0]), band.middle(days[0], days[1]), band.oldest(days[1])],
       since: measures["pin-date"](null),

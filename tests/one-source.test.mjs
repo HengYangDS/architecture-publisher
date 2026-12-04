@@ -223,6 +223,7 @@ test("the names a delivery's files take are the ones it has always delivered", (
   assert.deepEqual(NAMES.filesOf("work"), {
     edition: "work.pdf",
     page: "work.html",
+    booklet: "work-booklet.pdf",
     data: "work.json",
     reader: "work.md",
   });

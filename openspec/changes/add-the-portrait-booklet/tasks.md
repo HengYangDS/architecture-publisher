@@ -57,29 +57,58 @@
       `channels.mjs`, `grid.mjs`, `rows.mjs`, `matrix-draw.mjs`, `matrix.mjs`, `plates.mjs`, `figure.mjs`,
       `plate.mjs`) are ported from the prototype tree (deaf78e9) into the product; `src/booklet/figures.mjs`
       reads the frame from `book.split.space` and `book.figures.reductions`, calls the composer, and writes each
-      view's SVG with its cards; a view the landscape draws in tiers is composed in rows here; `src/house.json`
-      gains `book.split.space` (36), `book.figures.reductions` ([1, 1.15, 1.3, 1.5, 1.7]); every layout test
-      (37/37), every figure test (36/36) and the module-boundaries gate (8/8) pass.
+      view's SVG with its cards; a view the landscape draws in tiers is composed in rows here (ASKS 143, 146);
+      `src/house.json` gains `book.split.space` (36) and `book.figures.reductions` ([1, 1.15, 1.3, 1.5, 1.7]);
+      `tests/booklet-figures.test.mjs` holds that a tiers view is drawn in rows not as a matrix, that a matrix
+      view is drawn as one, and that each figure fills the frame at its reduction with a card for every part.
 
 ## 5. The delivery
 
-- [ ] 5.1 `--media booklet` in the command line, the build's dispatch, the staged output and the manifest
+- [x] 5.1 `--media booklet` in the command line, the build's dispatch, the staged output and the manifest
       records; done when `--media booklet` writes `<model id>-booklet.pdf` alone, the default writes neither it
-      nor changes any other file's digest, and the refusal codes keep their names.
-- [ ] 5.2 Determinism: two builds of one model in one checkout equal byte for byte; done when a test compares
-      their digests and the booklet's compile reads no environment or clock.
+      nor changes any other file's digest, and the refusal codes keep their names. Done on 2026-12-04: the aigw
+      smoke build writes `aigw-client-projection-booklet.pdf` alone (7 pages, recorded under `booklet` in the
+      manifest with `media: ["booklet"]`); a default build writes no booklet and its 14 other files' digests are
+      identical to the pre-change source's build of the same model under one `SOURCE_DATE_EPOCH`
+      (`build/runtime/work/booklet-default-bytes/verify.mjs`); `tests/booklet-delivery.test.mjs` holds both
+      deliveries, `tests/cli-commands.test.mjs` refuses `--media booklet,video` as `build_media_invalid`, and
+      the refusal registry, one-source, module-boundaries, delivery-files, booklet-record, booklet-page,
+      booklet-links and booklet-figures gates all pass. The record joins a detail's list of values with the
+      locale's separator, the class's figure carries alt text (PDF/UA-1) and the running line's name is text,
+      not a link (PDF/UA-1 forbids links in artifacts); the booklet's pages are counted through the shared end
+      label the class now sets.
+- [x] 5.2 Determinism: two builds of one model in one checkout equal byte for byte; done when a test compares
+      their digests and the booklet's compile reads no environment or clock. Done on 2026-12-04: the third test
+      in `tests/booklet-delivery.test.mjs` builds the aigw model twice with `--media booklet` under one
+      `SOURCE_DATE_EPOCH`, the second in `Pacific/Auckland`, and asserts the PDF bytes and the manifest bytes are
+      equal. The class passes `--creation-timestamp` from the build's planned time, reads no wall clock and no
+      `TZ`, so both builds are identical.
 
 ## 6. The samples
 
-- [ ] 6.1 Build ETHOS zh and Film Kit zh as booklets from the census input and compare the pages with the
+- [x] 6.1 Build ETHOS zh and Film Kit zh as booklets from the census input and compare the pages with the
       accepted sample pages; each view one page, the trimmed pages' hints, the figure at its floor on dense pages;
       done when the delivered pages equal the sample's measuring columns, spread-lines and page ends within the
-      samples' own limits.
+      samples' own limits. Done on 2026-12-04: both booklets built from the census input's models through the
+      product's `--media booklet` (ETHOS zh 21 pages, Film Kit zh 18 pages, both 900 × 1273, no warnings); the
+      accepted v6 samples' own measures — page-ends per page, spread-lines at 0.20 em, and the word stream in
+      column order — are equal page for page, the only word differences being this Change's own: the key's line
+      no longer names the removed running-line link and `↳` is `↘` (Source Sans 3 keeps the glyph). Film Kit zh
+      is built from the census input's copy of the model (f9ab7e84, 66948 bytes; the committed publications copy
+      still reads a94c1eed and its wording opens one line past the limit), so the sample it answers is the one
+      the owner accepted. The end label, first written as a literal `[]` on the last page, is fixed
+      (`#[#metadata(none) #label(...)]`).
 - [ ] 6.2 `npm run check` green on the lane's head; done when the output reads 0 failures and the coverage floor
       holds in every dimension.
 
 ## 7. The documents
 
-- [ ] 7.1 The product contract's Outputs section and the references (`data.md`, `command-line.md`, `compositions.md`,
+- [x] 7.1 The product contract's Outputs section and the references (`data.md`, `command-line.md`, `compositions.md`,
       `operations.md`) name the booklet, its file and its medium; done when `node tools/docs/references.mjs
 --check` and the Markdown check pass.
+      Done on 2026-12-04: the contract's Outputs names `<model id>-booklet.pdf` and `--media booklet`;
+      `operations.md` states the medium in its `--media` entry, the delivery table's generated row and the manifest's
+      prose; `command-line.md`'s progress list names typesetting the booklet; `compositions.md` gains "The booklet's
+      figures" from the adapter's own rules; `references.mjs --write` regenerates `operations.md` and `refusals.md`
+      from the changed `delivery.json` and `refusal.json`; `references.mjs --check` passes, and Prettier and
+      markdownlint hold the changed documents.

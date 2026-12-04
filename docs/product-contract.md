@@ -95,9 +95,9 @@ A delivery holds the print edition as `<model id>.pdf`; the interactive page as
 one standalone `<model id>.html`; in `images/`, the overview's page as
 `00-overview.png` and each plate's page as `NN-<view>.png`, at 3840 px or the
 widths the caller names; in `figures/`, each plate's figure and key alone as
-`NN-<view>.png`, on a transparent ground, and `NN-<view>.svg`; and `manifest.json`. A build may deliver either medium
-alone. The [operations reference](reference/operations.md#the-delivery) lists
-the manifest fields.
+`NN-<view>.png`, on a transparent ground, and `NN-<view>.svg`; and `manifest.json`. With `--media booklet`, the
+portrait booklet as `<model id>-booklet.pdf` instead. A build may deliver any medium alone. The
+[operations reference](reference/operations.md#the-delivery) lists the manifest fields.
 
 Every delivery, whichever media it carries, also holds `model.json`, the model
 the build read, byte for byte; `<model id>.json`, the pinned edition as data:
@@ -378,7 +378,7 @@ was ready: it moves before `page-figures`, by the same rule.
 - [x] `performance`: a build, the suite and a pipeline take the time their work needs and no more. Each cause a
       profile shows is removed with every delivered byte unchanged, one cause to a commit, measured before and
       after under like conditions and recorded whether it is kept or taken back; the suite runs as wide as its
-      machine allows; the two media of a build are made side by side where a measurement shows a gain; and what
+      machine allows; the media of a build are made side by side where a measurement shows a gain; and what
       would bring a cost back is refused by a test that counts work, where a bound in
       seconds would fail for the host's reasons. The item ends when the largest cause that a profile of a build
       and of the suite still shows holds under a tenth of its time, or lies in another product and is reported

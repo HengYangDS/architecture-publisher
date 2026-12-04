@@ -5,10 +5,9 @@
 ### Requirement: Media
 
 `archpub build` and `archpub check` SHALL accept `--media` with any of `edition`, `page` and `booklet`, by default
-`edition` and `page`; `--png` with comma-separated widths from 1 to 6000 px, by default 3840, for the edition's
-images; and `--quality` with `showcase`, the default, or `standard`, for the page. A build SHALL compose only the
-media it delivers, and SHALL refuse an option outside these values with `build_media_invalid`,
-`build_png_invalid` or `build_quality_invalid` before reading the model.
+`edition` and `page`; `--png` with widths from 1 to 6000 px, by default 3840; and `--quality` with `showcase` or
+`standard`. A build SHALL compose only the media it delivers, and SHALL refuse an option outside these values before
+reading the model.
 
 #### Scenario: The edition alone
 

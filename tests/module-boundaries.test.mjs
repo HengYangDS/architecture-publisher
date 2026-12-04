@@ -16,6 +16,7 @@ const ALLOWED = Object.freeze({
   breaks: [],
   house: [],
   names: [],
+  digest: ["refusal"],
   supply: ["refusal"],
   icons: ["supply"],
   kinds: ["icons", "locale"],
@@ -40,13 +41,16 @@ const ALLOWED = Object.freeze({
   booklet: [
     "booklet",
     "edition",
+    "environment",
     "facts",
     "house",
     "layout",
     "locale",
     "names",
+    "overview",
     "poster",
     "refusal",
+    "supply",
   ],
   edition: ["edition", "environment", "house", "locale", "names", "overview", "refusal", "supply"],
   importers: ["locale", "model", "refusal", "supply"],
@@ -66,6 +70,8 @@ const ALLOWED = Object.freeze({
     "sources",
   ],
   build: [
+    "booklet",
+    "digest",
     "edition",
     "facts",
     "icons",
@@ -82,7 +88,7 @@ const ALLOWED = Object.freeze({
     "style",
     "supply",
   ],
-  delivery: ["build", "edition", "environment", "names", "refusal"],
+  delivery: ["build", "digest", "edition", "environment", "names", "refusal"],
   cli: ["build", "cli", "delivery", "importers", "names", "refusal"],
 });
 

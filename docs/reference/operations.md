@@ -113,9 +113,11 @@ archpub --version | --help [--json]
 - `build` does the same and writes a new delivery directory. `--out` must not
   exist; the delivery is staged beside it and renamed into place only when
   every artifact is written, so a refused build leaves nothing behind.
-- `--media` names the media to deliver, `edition`, the print edition with its images and figures alone, and `page`;
-  by default both. A build composes only what it delivers, so `--media edition` runs no Archify and `--media page`
-  needs no Typst; a guide the model names is read for either. `--png` names the widths of the edition's images,
+- `--media` names the media to deliver: `edition`, the print edition with its images and figures alone; `page`; and
+  `booklet`, the portrait booklet, which is delivered only when named. By default a build delivers `edition` and
+  `page`. A build composes only what it delivers, so `--media edition` runs no Archify, `--media page` needs no
+  Typst, and `--media booklet` runs no Archify and delivers no image of the edition; a guide the model names is
+  read for any of them. `--png` names the widths of the edition's images,
   comma-separated, from 1 to 6000 px, by default 3840. `--quality` is `showcase`, the default, or
   `standard`, which delivers a draft instead of refusing a page diagram that
   misses its checks. An invalid value is refused before the model is read.
@@ -458,6 +460,7 @@ now bundled); Archify's own guidance keeps a page to four native diagrams.
 | ------------------------------- | --------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
 | `<model id>.pdf`                | unless excluded                                     | The print edition.                                                                                          |
 | `<model id>.html`               | unless excluded                                     | The standalone interactive page.                                                                            |
+| `<model id>-booklet.pdf`        | with --media booklet                                | The portrait booklet.                                                                                       |
 | `images/00-overview.png`        | with the edition, when the model states an overview | The overview's page at 3840 px wide.                                                                        |
 | `images/NN-<view>.png`          | with the edition, for each plate                    | Plate `NN`'s page at 3840 px wide, numbered from 01 in reading order.                                       |
 | `images/<name>-<width>.png`     | with the edition, at each other width `--png` names | The overview's or a plate's page at that width.                                                             |
@@ -481,7 +484,8 @@ steps and accent, and where it draws strips the age bands' spans in seconds, the
 largest part is drawn at, in `sources` the binding's state and the count of the files it recorded, the digest of each
 bundled supply, each view with its tiers, members and plate number, the edition's file, page count, Typst version,
 house class digest, release, date and what dated it, each plate with its number, views, share of the body, reading,
-images, figure files, composition, measures and the gates it misses, the page's file, quality profile and gates, a guide's draft
+images, figure files, composition, measures and the gates it misses, with the booklet its file, page count, Typst
+version and house class digest, the page's file, quality profile and gates, a guide's draft
 path and digest, each file it names, its writing level and whether its sources were verified, each view diagram's
 width, height, rows, sides, re-sided connections, pinned labels, whether its preview stands beside its steps,
 candidate count and Archify route measures, the files the page withholds, with the overview its statement's digest,

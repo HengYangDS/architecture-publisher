@@ -1,6 +1,7 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import { HOUSE } from "../house.mjs";
+import { FIGURES } from "../names.mjs";
 import { composePortraitFigure } from "../poster/compose/portrait-figure.mjs";
 
 /**
@@ -69,7 +70,7 @@ export async function composeBookletFigures(scene, views, { outDir, landscape })
     const { svg, width, height, kind: form, cards } = last.refused ? first : last;
     await fs.writeFile(path.join(outDir, `${view.id}.svg`), svg);
     figures.set(view.id, {
-      file: `figures/${view.id}.svg`,
+      file: `${FIGURES}/${view.id}.svg`,
       width,
       height,
       reduction: factor,

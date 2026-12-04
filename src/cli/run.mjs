@@ -125,7 +125,7 @@ function commands({ version: current, write, action, listener }) {
       .option("--repo <checkout>", "resolve and verify the model's files in this Git checkout")
       .option(
         "--media <list>",
-        `${does.media} these media, separated by commas: edition (the print edition with its images) and page; both by default`,
+        `${does.media} these media, separated by commas: edition (the print edition with its images), page and booklet (the portrait booklet); edition and page by default`,
         list,
       )
       .option(

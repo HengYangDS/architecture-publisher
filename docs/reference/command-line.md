@@ -213,7 +213,7 @@ each was built.
 `archpub skill` prints the Skill as it is written, with no frame. A `check` or a
 `build` whose standard error is a terminal draws the step it is at there:
 reading the model, verifying files, planning views, laying out the plates,
-preparing the page, typesetting the edition and delivering the page. With
+preparing the page, typesetting the edition, typesetting the booklet and delivering the page. With
 `--json`, or when standard error is a pipe or a file, it draws none, and
 standard output holds the same bytes either way.
 

@@ -9,7 +9,7 @@
 // pages from the booklet's record (`record.mjs`) and places nothing by hand. The tokens are the house class's, read
 // there beside the shared table and the model, so that one page of this house reads them and this file takes them from
 // it as the colophon page does.
-#import "house.typ": _house, green, ink, paper, rule, soft
+#import "house.typ": _house, _shared, green, ink, paper, rule, soft
 
 #let _record = json(sys.inputs.at("record", default: "booklet.json"))
 #let _w = _record.words
@@ -76,14 +76,16 @@
   box(width: 0pt, height: 0pt)
 })
 
-/// The running line at the head of every page but the cover: the folio and the work's name (a link to the contents),
+/// The running line at the head of every page but the cover: the folio and the work's name,
 /// both at the page's outer edge — the left of an even page, the right of an odd one — so the edge between two facing
-/// pages stays quiet; the hairline under it.
+/// pages stays quiet; the hairline under it. The name is text, not a link to the contents: a page's header is an
+/// artifact in a tagged PDF, and PDF/UA-1 holds that artifacts carry no links (2026-12-04). The contents stays
+/// reachable from the outline.
 #let running = context {
   let n = here().page()
   if n > 1 {
     set text(font: sans, size: roles.running.size, fill: soft, top-edge: .8em, bottom-edge: -.2em)
-    let name = link(<contents>)[#_record.work.title]
+    let name = _record.work.title
     let folio = text(fill: ink)[#n]
     if calc.even(n) { align(left)[#folio#h(14pt)#name] } else { align(right)[#name#h(14pt)#folio] }
     v(6pt)
@@ -160,7 +162,7 @@
   }))
   #line(length: 100%, stroke: hair + rule)
   #row(<before>, "", _w.before, _w.beforeLead)
-  #row(<overview>, "", _w.overview, _record.overview.claim)
+  #if _record.overview != none { row(<overview>, "", _w.overview, _record.overview.claim) }
   #for vw in _record.views { row(label("view-" + vw.id), vw.number, vw.title, vw.question) }
   #row(<parts>, "", _w.parts, _w.partsLead)
 ]
@@ -274,7 +276,7 @@
     let pass = b.pass
     if pass != none and pass.after == st.id { v(2pt); in-role("caption", face: sans, fill: accent, justify: false)[↓ #pass.label] }
     let aside = b.aside
-    if aside != none and aside.from == st.id { v(2pt); in-role("caption", face: sans, fill: accent, justify: false)[↳ #aside.label] }
+    if aside != none and aside.from == st.id { v(2pt); in-role("caption", face: sans, fill: accent, justify: false)[↘ #aside.label] }
   }
   if b.at("text", default: none) != none { v(5pt); in-role("reading")[#b.text] }
 })
@@ -476,7 +478,7 @@
       let fig-w = nat-w * s
       let dx = (block-width - fig-w) / 2
       block(width: 100%, height: figh, above: 0pt, below: 0pt, breakable: false, {
-        place(left + top, dx: dx, image(f.file, width: fig-w, height: figh))
+        place(left + top, dx: dx, image(f.file, width: fig-w, height: figh, alt: f.at("alt", default: none)))
         for c in f.cards {
           place(left + top, dx: dx + c.x * 1pt / r * s, dy: c.y * 1pt / r * s,
             link(if vw.shown.any(p => p.id == c.id) { label("here-" + c.id) } else { label("part-" + c.id) },
@@ -546,6 +548,8 @@
 #cover()
 #contents()
 #before()
-#overview-chapter()
+#if _record.overview != none { overview-chapter() }
 #for vw in _record.views { view-page(vw) }
 #parts()
+// The mark after the last page is the booklet's end, which the publisher reads the number of pages from.
+#[#metadata(none) #label(_shared.labels.end)]

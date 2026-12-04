@@ -17,6 +17,13 @@
       "called": "its page"
     },
     {
+      "role": "booklet",
+      "name": "{id}-booklet.pdf",
+      "when": "with --media booklet",
+      "holds": "The portrait booklet.",
+      "called": "its booklet"
+    },
+    {
       "role": "overviewImage",
       "name": "images/00-overview.png",
       "when": "with the edition, when the model states an overview",

@@ -42,6 +42,7 @@ test("a checkout that the model gives nothing to read is named in a warning", as
 test("build options outside their range are refused before anything is read", async () => {
   for (const [args, code] of [
     [["--media", "posters,video"], "build_media_invalid"],
+    [["--media", "booklet,video"], "build_media_invalid"],
     [["--png", "0"], "build_png_invalid"],
     [["--png", "6001"], "build_png_invalid"],
     [["--quality", "draft"], "build_quality_invalid"],

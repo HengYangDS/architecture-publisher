@@ -103,6 +103,20 @@
     "section": "refusal",
     "meaning": "A view's words need more of its one page than the body leaves, even in the last way the page adapts, so the figure would stand under its least height or the words would run past the body. The view's title, question, answer or parts have to be shortened; the booklet sets no continuation page."
   },
+  "booklet_typst_missing": {
+    "section": "refusal",
+    "meaning": "The portrait booklet needs Typst {typst} on the path; checked before anything is written."
+  },
+  "booklet_typst_version": {
+    "with": "booklet_typst_missing"
+  },
+  "booklet_typst_warning": {
+    "section": "refusal",
+    "meaning": "Typst warned or failed while setting the portrait booklet."
+  },
+  "booklet_typst_error": {
+    "with": "booklet_typst_warning"
+  },
   "edition_typst_version": {
     "with": "edition_typst_missing"
   },
