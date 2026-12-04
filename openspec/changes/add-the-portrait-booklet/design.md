@@ -50,6 +50,9 @@ acceptance path — the delivery's existing manifest and checks own those.
 - **One class file, staged.** `src/booklet/booklet.typ` is the class, beside the module that stages it, as the
   edition's colophon page stands in `src/edition/`. The build stages it with the record and the house tokens beside
   the figures. No second template copy.
+- **Rests on:** `docs/research/text-page-layout.md` for the portrait page's form and the words it carries, and
+  `docs/research/edition-carriers-committee-2026-11-18.md` for the carrier's job beside the landscape edition and
+  the page.
 
 ## Risks / Trade-offs
 

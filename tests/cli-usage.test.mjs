@@ -186,11 +186,11 @@ test("the help words every command as a sentence and every option as a fragment,
   const check = await options(["check"]);
   assert.equal(
     build.get("--media <list>").words,
-    "deliver these media, separated by commas: edition (the print edition with its images) and page; both by default",
+    "deliver these media, separated by commas: edition (the print edition with its images), page and booklet (the portrait booklet); edition and page by default",
   );
   assert.equal(
     check.get("--media <list>").words,
-    "check these media, separated by commas: edition (the print edition with its images) and page; both by default",
+    "check these media, separated by commas: edition (the print edition with its images), page and booklet (the portrait booklet); edition and page by default",
   );
   assert.equal(
     build.get("--png <widths>").words,

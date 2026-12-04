@@ -48,3 +48,5 @@ New: `src/booklet/` (the record, the class and the tall-frame figure composition
 house's renderer, the booklet's words, and the `book` token group in `src/house.json`. Changed: the command
 line's media option and the build's medium dispatch, the delivery writer, the manifest's media records, tests and
 the product contract's Outputs section. No dependency changes.
+
+Queue: `portrait-edition`.

@@ -150,9 +150,14 @@ const REACHED = Object.freeze({
   // and the rules by name; the sizes it reads whole, one role at a time, its numbers read once.
   book: { by: ["(?:HOUSE|house|_house)\\.book", "\\bbook"] },
   "book.page": { by: ["(?:HOUSE|house|_house)\\.book\\.page", "\\bbook\\.page"] },
-  "book.split": { by: ["(?:HOUSE|house|_house)\\.book\\.split", "\\bbook\\.split"] },
+  "book.split": {
+    by: ["(?:HOUSE|house|_house)\\.book\\.split", "\\bbook\\.split", "\\bsplit"],
+  },
   "book.sizes": { whole: true },
   "book.sizes.*": { whole: true },
+  "book.figures": {
+    by: ["(?:HOUSE|house|_house)\\.book\\.figures", "\\bbook\\.figures"],
+  },
   "book.rules": { by: ["(?:HOUSE|house|_house)\\.book\\.rules", "\\bbook\\.rules"] },
 });
 

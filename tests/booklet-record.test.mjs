@@ -171,6 +171,9 @@ test("every language the product writes has the booklet's words, and a page of o
       "landscape",
     ])
       assert.equal(typeof words[key], "string", `${locale} has no ${key}`);
+    const alt = words.figure("A view", "Its question");
+    assert.match(alt, /A view/u, locale);
+    assert.match(alt, /Its question/u, locale);
   }
   assert.equal(bookletWordsOf("zh-CN").parts, "部件");
   assert.equal(bookletWordsOf("en").parts, "Parts");
@@ -212,4 +215,85 @@ test("a figure that draws no card for a part the view holds is refused", () => {
     () => record(figuresFor({ reading: ["index"] })),
     (error) => error.code === "booklet_figure_cards_mismatch",
   );
+});
+
+test("the overview's statement is drawn down the page: labels resolved, tracks spelled, each point's marks on its step", () => {
+  const overview = {
+    claim: "One call, answered.",
+    lead: "A small course.",
+    course: {
+      steps: [
+        { id: "call", part: "gate", text: "calls in" },
+        {
+          id: "answer",
+          stations: [
+            { id: "left", part: "ledger" },
+            { id: "right", label: "Right", branches: [{ id: "r1", part: "index" }] },
+          ],
+        },
+        { id: "done", label: "Done" },
+      ],
+      lines: [{ label: "traces", from: "r1", to: ["call", "done"] }],
+      spurs: [{ at: "left", label: "beside the ledger" }],
+      passes: [{ label: "after", after: "done" }],
+      parallel: [
+        { from: "call", to: "answer", tracks: ["one", "two"] },
+        { from: "answer", to: "done", tracks: 2 },
+      ],
+      text: "The course in words.",
+    },
+    blocks: [
+      {
+        title: "The call",
+        stations: [{ part: "gate" }, { label: "Named" }],
+        pass: { label: "on" },
+        aside: { label: "note" },
+      },
+      { title: "The answer" },
+    ],
+  };
+  for (const [locale, spelled] of [
+    ["en", "2 tracks"],
+    ["zh-CN", "2 条并行"],
+  ]) {
+    const { overview: drawn } = bookletRecord({
+      model: { ...MODEL, locale, overview },
+      data: DATA,
+      figures: figuresFor(),
+      views: VIEWS,
+      publisher: DATA.publisher,
+    });
+    assert.deepEqual(
+      drawn.course.steps.map(({ id, label }) => [id, label]),
+      [
+        ["call", "Gate"],
+        ["answer", "answer"],
+        ["done", "Done"],
+      ],
+    );
+    assert.deepEqual(drawn.course.steps[1].lines, [
+      { label: "traces", from: "Index", to: ["Gate", "Done"] },
+    ]);
+    assert.deepEqual(drawn.course.steps[1].spurs, [{ at: "left", label: "beside the ledger" }]);
+    assert.deepEqual(drawn.course.steps[2].passes, [{ label: "after", after: "Done" }]);
+    assert.deepEqual(drawn.course.steps[0].tracks, ["one · two"]);
+    assert.deepEqual(drawn.course.steps[1].tracks, [spelled]);
+    assert.deepEqual(
+      drawn.course.steps.map(({ within }) => within),
+      [true, true, false],
+    );
+    assert.equal(drawn.course.text, "The course in words.");
+    assert.deepEqual(drawn.blocks[0], {
+      title: "The call",
+      stations: [{ part: "gate", label: "Gate" }, { label: "Named" }],
+      pass: { label: "on" },
+      aside: { label: "note" },
+    });
+    assert.deepEqual(drawn.blocks[1], {
+      title: "The answer",
+      stations: [],
+      pass: null,
+      aside: null,
+    });
+  }
 });
