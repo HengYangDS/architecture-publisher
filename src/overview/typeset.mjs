@@ -195,7 +195,7 @@ export function typstProblems(stderr, roots = [], medium = "overview") {
       line: Number(match[2]),
     }));
     const own = places.filter(({ file }) => !file.startsWith(`${STAGED}/`)).at(-1) ?? places[0];
-    const code = /((?:overview|edition)_[a-z_]+): /u.exec(message)?.[1];
+    const code = /((?:overview|edition|booklet)_[a-z_]+): /u.exec(message)?.[1];
     return {
       // A class's own refusal names its code; the registry test holds every one the Typst classes raise.
       code: /** @type {import("../refusal.mjs").Code} */ (

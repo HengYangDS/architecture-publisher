@@ -28,10 +28,14 @@
       hints, entries in two measured columns), the parts by kind; every size read from `book.sizes` once. Done on
       2026-12-04: the class typesets 21 pages of the ethos-zh sample (no figures yet), the cover, the contents, the
       key, the overview, the view pages and the parts chapter as the accepted design sets them.
-- [ ] 3.2 The page's adaptation as designed: measure the head, the answer and each entry; take the first way that
+- [x] 3.2 The page's adaptation as designed: measure the head, the answer and each entry; take the first way that
       leaves the figure at least 280 pt; the trimmed page's hint carries the parts' chapter's page range; no
       continuation page exists; done when a test refuses a view whose content lands on two pages and the trimmed
-      hint's range equals the located pages.
+      hint's range equals the located pages. Done on 2026-12-04: the class refuses a view the last way still
+      overflows (`booklet_view_overflow`, registered in `src/refusal.json`); `tests/booklet-page.test.mjs` typesets a
+      two-view work, reads the views' and parts' pages from the document, and holds that each view stands on one page,
+      that every part it first shows stands on that page, and that the trimmed hint's range is the pages its parts
+      stand on.
 - [ ] 3.3 Links and outline: contents rows, running line, cards, hint ranges, parts' names; done when a test
       walks each link's target page in the built PDF and the outline lists the same pages.
 
@@ -64,4 +68,4 @@
 
 - [ ] 7.1 The product contract's Outputs section and the references (`data.md`, `command-line.md`, `compositions.md`,
       `operations.md`) name the booklet, its file and its medium; done when `node tools/docs/references.mjs
-  --check` and the Markdown check pass.
+--check` and the Markdown check pass.

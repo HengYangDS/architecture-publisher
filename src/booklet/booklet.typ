@@ -379,6 +379,9 @@
   let lo = calc.min(..pgs)
   let hi = calc.max(..pgs)
   let range = if lo == hi { str(lo) } else { str(lo) + "–" + str(hi) }
+  // The range as the page prints it, and the pages it was read from, which a build reads back to check that the hint
+  // names the pages the parts stand on.
+  [#metadata((view: vw.number, from: lo, to: hi, range: range)) <booklet-trimmed>]
   h(12pt)
   link(label("part-" + ids.first()), text(font: sans, size: roles.caption.size, fill: soft, top-edge: .8em, bottom-edge: -.2em)[#_w.trimmed.replace("%r", range)])
 }
@@ -444,12 +447,19 @@
       let ah = if vw.summary != none { measure(block(width: block-width, view-body(vw, size: w.a.size, pitch: w.a.pitch))).height } else { 0pt }
       (..w, hs: hs, ah: ah, room: body-height - head-h - ah - eh - 2 * sp-l)
     }
+    let least = if f == none { 0pt } else { plate-min }
     let pick = none
     for w in ways {
       if pick == none {
         let t = try(w)
-        if t.room >= plate-min or w == ways.last() { pick = t }
+        if t.room >= least or w == ways.last() { pick = t }
       }
+    }
+    // A view is one page (ASKS 150): the class sets no continuation page. A view whose words leave the figure under
+    // plate-min even in the last way — or, with no figure, leave the body's content taller than the body — is refused,
+    // and the view's own statements have to be shortened.
+    if pick.room < least - 0.5pt {
+      panic("booklet_view_overflow: view " + vw.number + " " + vw.title + " leaves the page " + str(int(calc.round((least - pick.room).pt()))) + "pt short of the room it needs")
     }
     let target = calc.min(ceiling, calc.max(plate-min, pick.room))
     let nat-h = if f != none { f.height * 1pt / f.at("reduction", default: 1) } else { 0pt }

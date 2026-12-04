@@ -99,6 +99,10 @@
     "section": "refusal",
     "meaning": "A view's figure draws no card for a part the view holds, so the page's entry would point at a card that is not there."
   },
+  "booklet_view_overflow": {
+    "section": "refusal",
+    "meaning": "A view's words need more of its one page than the body leaves, even in the last way the page adapts, so the figure would stand under its least height or the words would run past the body. The view's title, question, answer or parts have to be shortened; the booklet sets no continuation page."
+  },
   "edition_typst_version": {
     "with": "edition_typst_missing"
   },
