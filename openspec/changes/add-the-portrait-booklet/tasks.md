@@ -98,8 +98,12 @@
       still reads a94c1eed and its wording opens one line past the limit), so the sample it answers is the one
       the owner accepted. The end label, first written as a literal `[]` on the last page, is fixed
       (`#[#metadata(none) #label(...)]`).
-- [ ] 6.2 `npm run check` green on the lane's head; done when the output reads 0 failures and the coverage floor
-      holds in every dimension.
+- [x] 6.2 `npm run check` green on the lane's head; done when the output reads 0 failures and the coverage floor
+      holds in every dimension. Done on 2026-12-04: head `30ac20d`, 929 tests with 0 failures; coverage
+      statements 99.34%, branches 95.02%, functions 99.57%, lines 99.34%; `check:package` packed and passed.
+      The runs before it (`bdaaf116`, `52f278ed`, `b0b7bd09`) stopped on their own failures and the last two
+      raised the branch floor with the tests they named (the overview's statement, a station's own label, a
+      view no reduction holds, a line naming an unlisted stop); their logs stay in `build/runtime/work/`.
 
 ## 7. The documents
 
