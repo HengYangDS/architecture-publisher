@@ -298,7 +298,26 @@ form inherited per view (4.1), and the sample comparison's floor (6.1).
       each above the foot, left by the smaller entries. Spread at LIMIT 0.20: ETHOS none; Film Kit p12 0.22 em and
       p13 0.26 em, both in the parts chapter. The wide word space before `compare-and-swap` on ETHOS p6 is outside
       what that measure counts. Left for the holder's reading.
-- [ ] 8.12 `npm run check` green with coverage, and the ETHOS proof before landing.
+- [x] 8.12 `npm run check` green with coverage, and the ETHOS proof before landing. Done on 2026-12-07 on head
+      `cec97b7b` under one host ticket (queued 04:53:07Z, released about 05:00:30Z, real 414.48 s, user 931.77 s, sys
+      60.71 s): 946 tests, 944 passed, 0 failed, 2 skipped; coverage statements 99.34%, branches 95.01%, functions
+      99.57%, lines 99.34% (the floor is 95% in each); `check:package` packed and passed. The run before it on
+      `410e2529` held 944 tests with 0 failures and fell short of the branch floor at 94.92%, so two behaviours the
+      2026-12-06 rules brought in were covered: a work that states none of the optional facts (no limits, licence,
+      editors or repository, a kind named by its id, a relation to a part the kinds do not hold), and a part's
+      description of 1,900 characters, which no column the notes may take holds, so the notes are left out with the
+      length as why. `composeBookletFigures` composes its first frame before the loop now, so no branch tests a
+      figure that cannot be null.
+      The tests of the edition and the booklet were brought to the rules the holder read on 2026-12-05 and 06: a
+      tiers plate's notes beside the figure in 0.743 of the body and the reading `notes` (the proof plane's plates at
+      step 3 with two rows or three, the readiness view at step 1, the matrix keeping the whole body where its tiers
+      plate carries notes), the film view's summary at the notes' head, and the booklet's bands as the class sets them
+      (head, statement, figure, answer, foot), its cards linking into the parts chapter, its answer's role read against
+      the answer tokens, and the bank's plates re-pinned at `f303c9bd…`.
+      Known gap left with the holder's reading: the balance gates measure the figure alone, so a plate whose notes fill
+      the right column reads that column as blank paper. The film view's plate records `emptyShare` 0.142 against the
+      0.12 limit and a 136 pt blank band against 96 with its notes beside it. Recorded, not refused, and not repaired
+      here: a gate measured over the figure and its notes is a change to the gates, not to this Change.
 
 ## 9. The landscape edition after the owner's words of 2026-12-05
 
