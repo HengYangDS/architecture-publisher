@@ -68,6 +68,12 @@ export const runsOver = (xml, limit = 0.2) => {
 export const boxesOf = async (pdf) => {
   const { stdout } = await run("pdftotext", ["-bbox", pdf, "-"], {
     maxBuffer: 256 * 1024 * 1024,
+    env: {
+      ...process.env,
+      PATH: [process.env.PATH, "/opt/homebrew/bin", "/usr/local/bin"]
+        .filter(Boolean)
+        .join(":"),
+    },
   });
   return stdout;
 };
