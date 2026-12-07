@@ -70,9 +70,7 @@ export const boxesOf = async (pdf) => {
     maxBuffer: 256 * 1024 * 1024,
     env: {
       ...process.env,
-      PATH: [process.env.PATH, "/opt/homebrew/bin", "/usr/local/bin"]
-        .filter(Boolean)
-        .join(":"),
+      PATH: [process.env.PATH, "/opt/homebrew/bin", "/usr/local/bin"].filter(Boolean).join(":"),
     },
   });
   return stdout;
