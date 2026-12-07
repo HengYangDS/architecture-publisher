@@ -58,20 +58,30 @@ test("the design of a queue item's Change names a research page the repository h
   assert.deepEqual(queueProblems(queue, [{ name: "m", item: "maintenance" }], held), []);
 });
 
-/** The files this checkout changes against dev, or nothing where no dev is known, as in a hosted job. */
-function changedAgainstDev() {
+/**
+ * The files this checkout changes against the candidate branch, or dev where no candidate ref is known, or nothing
+ * where neither is. A Work Lane starts from the candidate, so the merge base with it is the branch point; a hosted job
+ * that checks a released head has no candidate ref and falls back to dev.
+ */
+function changedAgainstBase() {
   const git = (/** @type {string[]} */ ...args) =>
     execFileSync("git", args, { cwd: root, encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] });
   try {
-    const dev = ["refs/heads/dev", "refs/remotes/origin/dev"].find((ref) => {
+    const bases = [
+      "refs/heads/candidate/dev",
+      "refs/remotes/origin/candidate/dev",
+      "refs/heads/dev",
+      "refs/remotes/origin/dev",
+    ];
+    const base = bases.find((ref) => {
       try {
         return git("rev-parse", "--verify", "--quiet", ref);
       } catch {
         return false;
       }
     });
-    if (!dev) return [];
-    const committed = git("diff", "--name-only", `${dev}...HEAD`).split("\n");
+    if (!base) return [];
+    const committed = git("diff", "--name-only", `${base}...HEAD`).split("\n");
     const working = git("status", "--porcelain")
       .split("\n")
       .map((line) => line.slice(3));
@@ -88,7 +98,7 @@ test("the contract holds a queue, and every active Change names an item in its o
   assert.ok(!held.some(({ id }) => id === "maintenance"), "maintenance is no queue item");
   const directory = path.join(root, "openspec/changes");
   const entries = await fs.readdir(directory, { withFileTypes: true }).catch(() => []);
-  const changed = changedAgainstDev();
+  const changed = changedAgainstBase();
   const pages = (await fs.readdir(path.join(root, "docs/research")))
     .filter((name) => name.endsWith(".md") && name !== "README.md")
     .sort();

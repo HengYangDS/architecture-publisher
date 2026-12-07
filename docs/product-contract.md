@@ -260,8 +260,9 @@ edition comes out, and no page of it is placed by hand.
 The product is built in the order below, one item at a time. Every Change's proposal ends with the item it serves,
 as `Queue: <item>`, or with `Queue: maintenance` when it changes no product behaviour;
 `tests/evolution-queue.test.mjs` refuses a Change that names no item, an item not listed here, or an item that an
-unfinished one precedes, and, where a `dev` ref is known, a maintenance Change that changes the layout, plate,
-page, overview or edition source. The design of a Change that names an item names the page of
+unfinished one precedes, and a maintenance Change that changes the layout, plate, page, overview or edition source.
+It compares this checkout against the candidate branch, which is the commit a Work Lane starts from, and against
+`dev` where no candidate ref is known, as in a hosted job that checks a released head. The design of a Change that names an item names the page of
 [research](research/README.md) it rests on, and the same test refuses one that names none. A new direction joins
 the list by a commit that says what it moves back.
 
