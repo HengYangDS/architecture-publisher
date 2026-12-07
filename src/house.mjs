@@ -22,6 +22,21 @@ const frozen = (value) => {
 export const HOUSE = frozen(JSON.parse(fs.readFileSync(HOUSE_FILE, "utf8")));
 
 /**
+ * The house tokens as staged for one medium: the supply's file, with its palette, figure colours and dye replaced by
+ * the work's resolved palette when it names one, so the class sets every page in the palette the work chose. The
+ * edition's page and the portrait booklet both stage their tokens here, so one palette reaches every medium.
+ * @param {Buffer} supplied the house tokens as supplied
+ * @param {{ palette: object, figure: object, dye: object } | null | undefined} tokens
+ * @returns {Buffer}
+ */
+export const stagedTokens = (supplied, tokens) => {
+  if (!tokens) return supplied;
+  const house = JSON.parse(supplied.toString("utf8"));
+  const { palette, figure, dye } = tokens;
+  return Buffer.from(`${JSON.stringify({ ...house, palette, figure, dye }, null, 2)}\n`);
+};
+
+/**
  * The frame of the page the given tokens state, in points from the page's top left corner: the page's width and
  * height; the body's box, from the margin to the margin across and from the body's top to its bottom down, where the
  * house class sets a plate's figure; and the baselines of the key and of the foot and the rule over the foot. The

@@ -132,12 +132,13 @@ test("ten plates' contents fit one page, and eleven or seventeen continue on a s
   );
 });
 
-test("card titles link to their parts in the index, whose paths link to the source, and the edition names its editors and carries its model", async () => {
+test("card titles link to their parts in the index, no page states a source path, and the edition names its editors and carries its model", async () => {
   const typeset = await edition([plate(1), plate(2)]);
-  // The index links each path a part claims to the source at the pin, once; the plates link to the index.
+  // The edition states no source path (the holder, 2026-12-05): no link reaches a file or folder at the pin. The
+  // model's own `browse` template carries `{revision}` unfilled and is no such link.
   assert.equal(
-    countIn(typeset.pdf, /https:\/\/github\.com\/o\/minimal\/blob\/a{40}\/src\/a\.mjs/gu) >= 1,
-    true,
+    countIn(typeset.pdf, /https:\/\/github\.com\/o\/minimal\/(blob|tree)\/a{40}\//gu),
+    0,
   );
   const { text } = readPdf(typeset.pdf);
   assert.match(text, /Yang HENG/u);
@@ -177,7 +178,7 @@ test("without a checkout the foot names the title and revision and no date, and 
   assert.equal(unpinned.byline[0].note, null);
 });
 
-test("a narrowed plate sets its view's summary and where each component lives, and a summary taller than the body is refused", async () => {
+test("a narrowed plate sets its view's summary beside its figure, and a summary taller than the body is refused", async () => {
   const summary = "Alpha calls Beta, and Beta answers it.";
   const narrowed = (text) => plate(1, { share: 0.65, width: 1466, reading: "set", summary: text });
   const record = editionRecord({
@@ -192,11 +193,8 @@ test("a narrowed plate sets its view's summary and where each component lives, a
     time: null,
   });
   const [set] = record.plates;
-  assert.deepEqual(
-    [set.figureWidth, set.summary, set.places],
-    [1466, summary, [{ label: "Alpha", files: ["src/a.mjs"] }]],
-  );
-  assert.equal(record.words.places, "Files");
+  assert.deepEqual([set.figureWidth, set.summary], [1466, summary]);
+  assert.ok(!("places" in set), "the reading lists where a part lives");
   assert.equal((await edition([narrowed(summary)])).pages, 4);
   await assert.rejects(
     edition([narrowed("A sentence of the summary, at its length. ".repeat(48).trim())]),
@@ -206,7 +204,7 @@ test("a narrowed plate sets its view's summary and where each component lives, a
   );
 });
 
-test("a reading whose paths do not fit beside its summary sets the summary alone, and paths beside no summary are refused", async () => {
+test("a reading is its view's summary alone: a part's files never stand beside the figure", async () => {
   const narrowed = plate(1, {
     share: 0.65,
     width: 1466,
@@ -218,14 +216,7 @@ test("a reading whose paths do not fit beside its summary sets the summary alone
   });
   const [alone] = (await edition([narrowed], {}, many)).png;
   const [bare] = (await edition([narrowed], {}, modelWith({}))).png;
-  assert.ok(
-    alone.bytes.equals(bare.bytes),
-    "the plate set paths that do not fit beside its summary",
-  );
-  await assert.rejects(
-    edition([{ ...narrowed, summary: undefined }], {}, many),
-    (error) => error.code === "edition_reading_too_long",
-  );
+  assert.ok(alone.bytes.equals(bare.bytes), "the plate set a part's files beside its summary");
 });
 
 test("a summary above its figure is set in its lines at the claim column, and the figure below it", async () => {
@@ -249,8 +240,8 @@ test("a summary above its figure is set in its lines at the claim column, and th
   });
   const [set] = record.plates;
   assert.deepEqual(
-    [set.standfirst, set.summary, set.places, set.figureHeight],
-    [lines, lines.join(" "), [], 1071 - 96],
+    [set.standfirst, set.summary, set.figureHeight],
+    [lines, lines.join(" "), 1071 - 96],
   );
   const typeset = await edition([above]);
   assert.equal(typeset.pages, 4);

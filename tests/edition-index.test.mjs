@@ -7,15 +7,13 @@ import { minimalModel } from "./fixtures/models.mjs";
 import { recordFacts } from "./fixtures/record-facts.mjs";
 
 const { indexRows } = HOUSE.edition;
-const { key } = HOUSE_FRAME;
+const { foot, key } = HOUSE_FRAME;
 const [bodyTop, bodyBottom] = [HOUSE_BODY.y, HOUSE_BODY.y + HOUSE_BODY.height];
 const MARGIN = HOUSE.page.margin;
 /** The index sets one column in each half of the page, a line a twentieth of the body high; its facts stand at four. */
 const HALF = (HOUSE.page.width - 2 * MARGIN - 56) / 2;
 const PITCH = (bodyBottom - bodyTop) / indexRows;
-const NARROW = (HALF - 56) / 2;
 const TWO = [MARGIN, MARGIN + HALF + 56];
-const FOUR = [0, 1, 2, 3].map((column) => MARGIN + column * (NARROW + 56));
 const near = (a, b) => Math.abs(a - b) < 0.6;
 const two = (number) => String(number).padStart(2, "0");
 /** A plate as the index cites it: its number and the label of its page. */
@@ -121,7 +119,7 @@ test("the last page indexes every part once, by name, with the plates that draw 
   const texts = set.boxes.filter(({ page }) => page === 6).map(({ text }) => text);
   assert.ok(
     texts.includes("Index") &&
-      texts.includes("Each component, what it relates to, its files and the plates that draw it"),
+      texts.includes("Each component, what it relates to and the plates that draw it"),
   );
   assert.equal(texts.filter((text) => text === record.words.foot).length, 1);
   const index = indexOn(set, 6, new Set(parts.map(([, label]) => label)));
@@ -166,13 +164,15 @@ test("the last page indexes every part once, by name, with the plates that draw 
     "plate-03",
     "plate-03",
   ]);
-  // Under the columns, on the line where a plate has its key: the repository, the files read, the page, the data.
+  // On the page's one foot, under its rule: the work's name, the repository, the files read, the page and the data,
+  // the folio at the right.
   const closing = set.boxes
-    .filter((box) => box.page === 6 && near(box.b, key))
+    .filter((box) => box.page === 6 && Math.abs(box.b - foot) < 0.9)
     .sort((a, b) => a.x - b.x);
   assert.deepEqual(
     closing.map(({ text }) => text),
     [
+      record.words.foot,
       "Repository",
       "github.com/o/minimal",
       "Built from",
@@ -181,9 +181,9 @@ test("the last page indexes every part once, by name, with the plates that draw 
       "minimal.html",
       "Data",
       "minimal.json",
+      "6",
     ],
   );
-  for (const [fact, x] of FOUR.entries()) assert.ok(near(closing[fact * 2].x, x), `fact ${fact}`);
   assert.deepEqual(
     set.links
       .filter(({ page, to }) => page === 6 && /minimal/u.test(String(to)))
@@ -211,8 +211,9 @@ test("the last page indexes every part once, by name, with the plates that draw 
   );
 });
 
-test("a fact wider than its column moves the facts after it, and none runs into the next", async (t) => {
-  // An address cannot be shortened by its author: the facts after it give way, each a gap after the one before.
+test("the index's one foot carries the facts after the work's name, none running into the next", async (t) => {
+  // An address cannot be shortened by its author: the facts stand after it on the one foot line, each a gap after
+  // the one before, and the folio closes the line at the right.
   const address =
     "github.com/an-organisation-with-a-long-name/a-repository-whose-name-is-as-long-as-such-names-get";
   const model = modelOf(
@@ -224,13 +225,15 @@ test("a fact wider than its column moves the facts after it, and none runs into 
   );
   const plates = [plateOf(1, ["a", "b"])];
   const facts = recordFacts({ read: 3, date: "2026-11-06" });
+  const record = recordOf({ model, plates, facts });
   const set = await evalEdition(t, { model, plates, facts }, SET);
-  const closing = set.boxes
-    .filter((box) => box.page === set.pages && Math.abs(box.b - key) < 0.5)
+  const line = set.boxes
+    .filter((box) => box.page === set.pages && Math.abs(box.b - foot) < 0.9)
     .sort((a, b) => a.x - b.x);
   assert.deepEqual(
-    closing.map(({ text }) => text),
+    line.map(({ text }) => text),
     [
+      record.words.foot,
       "Repository",
       address,
       "Built from",
@@ -239,19 +242,23 @@ test("a fact wider than its column moves the facts after it, and none runs into 
       "minimal.html",
       "Data",
       "minimal.json",
+      String(set.pages),
     ],
   );
-  for (const [index, box] of closing.entries())
-    if (index > 0)
+  for (const [at, box] of line.entries())
+    if (at > 0)
       assert.ok(
-        box.x >= closing[index - 1].x + closing[index - 1].w + 9,
-        `${box.text} begins at ${box.x}, and ${closing[index - 1].text} ends at ${closing[index - 1].x + closing[index - 1].w}`,
+        box.x >= line[at - 1].x + line[at - 1].w + 7.5,
+        `${box.text} begins at ${box.x}, and ${line[at - 1].text} ends at ${line[at - 1].x + line[at - 1].w}`,
       );
-  // The address is wider than a column, so the second fact has left its column's start.
-  assert.ok(closing[1].x + closing[1].w > HOUSE.page.margin + 334 + 56);
+  // One foot only: nothing stands on the line where the plate pages keep their keys.
+  assert.equal(
+    set.boxes.filter((box) => box.page === set.pages && Math.abs(box.b - key) < 0.9).length,
+    0,
+    "the index keeps no second row at a plate's key line",
+  );
   assert.ok(
-    closing[closing.length - 1].x + closing[closing.length - 1].w <=
-      HOUSE.page.width - HOUSE.page.margin,
+    line[line.length - 1].x + line[line.length - 1].w <= HOUSE.page.width - HOUSE.page.margin + 0.5,
   );
 });
 

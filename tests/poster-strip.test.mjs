@@ -354,34 +354,31 @@ test("the parts of a row share one height, and a wire leaves a short part at the
   for (const [, y] of under) assert.ok(Math.abs(y - (short.y + short.height)) < 0.11, String(y));
 });
 
-test("on a plate without notes, a card that sets details makes its row as tall as it is for every card", async () => {
-  // The ETHOS proof plane's `proof` view, three of its parts stating a detail: its notes fit no place, so its cards
-  // set the details, and a row that holds one of them is taller than a row of cards without.
+test("a plate whose notes carry its parts' details sets its cards without them", async () => {
+  // The ETHOS proof plane's `proof` view, every part stating a detail: the notes' column beside the figure carries
+  // them (the holder, 2026-12-06: the parts' descriptions stand beside the figure), so the cards are set compact and
+  // no row grows for a detail.
   const raw = JSON.parse(await fs.readFile(ETHOS_PROOF_PLANE_MODEL, "utf8"));
-  const stated = new Set(["native-evidence", "evidence-store", "quality-policy"]);
   const model = validateModel({
     ...raw,
     views: raw.views.filter((view) => view.id === "proof"),
     components: raw.components.map((component) => ({
       ...component,
-      details: stated.has(component.id) ? { runs: ["one step"] } : {},
+      details: { runs: "one step" },
     })),
   });
   const {
     plates: [plate],
   } = await platesIn(model);
-  assert.equal(plate.notes, undefined);
-  assert.equal(plate.composition.details, true);
+  assert.ok(plate.notes, "the plate carries no notes record");
+  assert.equal(plate.notes.place, "beside");
+  assert.equal(plate.composition.details, false);
+  assert.equal(plate.composition.notes.why, undefined);
   /** @type {Map<number, any[]>} */
   const rows = new Map();
   for (const one of plate.report.parts) {
     const y = Math.round(one.box.y);
     rows.set(y, [...(rows.get(y) ?? []), one]);
   }
-  const shared = [...rows.values()].filter((row) => row.some(({ id }) => stated.has(id)));
-  const plain = [...rows.values()].filter((row) => !row.some(({ id }) => stated.has(id)));
-  const mixed = shared.filter((row) => row.some(({ id }) => !stated.has(id)));
-  assert.ok(mixed.length > 0 && plain.length > 0);
-  for (const row of shared) assert.equal(new Set(row.map(({ box }) => box.height)).size, 1);
-  assert.ok(mixed[0][0].box.height > plain[0][0].box.height);
+  for (const row of rows.values()) assert.equal(new Set(row.map(({ box }) => box.height)).size, 1);
 });

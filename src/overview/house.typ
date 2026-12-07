@@ -453,12 +453,27 @@
   if read-from != none { txr(page-width - margin, 50pt, 420pt, read-from, fill: soft) }
 }
 
-/// The edition's foot: a rule, the work's title, release, revision and date linked to the contents, and the folio.
-#let edition-foot() = {
+/// The edition's foot: a rule, the work's title, release, revision and date linked to the contents, then, where the
+/// index gives them, what the edition rests on — its repository, the files it was built from, the page and the data —
+/// and the folio. One line at the foot's size and colour; facts the line cannot hold are refused, since text is never
+/// shrunk. The line states no acceptance: an edition is typeset before anyone accepts it.
+#let edition-foot(facts: ()) = context {
   let words = json(_shared.files.edition).words
   hrule(_frame.rule)
   tx(margin, _frame.foot, link(<archpub-contents>, words.foot), size: "small", fill: soft)
-  context txr(page-width - margin, _frame.foot, 300pt, counter(page).display(), size: "small", fill: soft)
+  let at = margin + measure(text(size: sizes.small, words.foot)).width
+  for fact in facts {
+    at += 28pt
+    tx(at, _frame.foot, fact.label, size: "small", fill: soft)
+    at += measure(text(size: sizes.small, fact.label)).width + 8pt
+    tx(at, _frame.foot, if fact.url == none { fact.value } else { link(fact.url, fact.value) },
+      size: "small", fill: soft)
+    at += measure(text(size: sizes.small, fact.value)).width
+  }
+  if at > page-width - margin - 60pt {
+    panic("edition_closing_too_long: the facts at the foot pass the folio")
+  }
+  txr(page-width - margin, _frame.foot, 300pt, counter(page).display(), size: "small", fill: soft)
 }
 
 /// The imprint across the foot of the page; in the print edition, the edition's foot.
@@ -626,41 +641,19 @@
   }
 }
 
-/// A plate's reading in the width its figure leaves: the view's summary, justified as prose at any width, then where
-/// each component it shows lives. When that is taller than the body the summary is
-/// set alone, without the heading or the paths. A summary, or paths beside none, taller than the body is refused,
-/// since text is never shrunk.
-#let _reading(p, words, x, w, height) = {
+/// A plate's reading in the width its figure leaves: the view's summary, justified as prose at any width. A summary
+/// taller than the body is refused, since text is never shrunk.
+#let _reading(p, x, w, height) = {
   let (size, pitch) = (_view-summary.size, _view-summary.pitch)
-  let reading-column(with-places) = block(width: w, {
+  let reading-column() = block(width: w, {
     set block(spacing: 0pt)
-    if p.summary != none {
-      prose(w, p.summary, size: size, font: serif, pitch: pitch)
-      if with-places { v(40pt) }
-    }
-    if with-places and p.places.len() > 0 {
-      _label(words.places)
-      v(20pt)
-      for entry in p.places {
-        block(width: w, {
-          set par(leading: 6pt, justify: false)
-          text(size: 14pt, weight: "semibold", font: sans, fill: ink, entry.label)
-          linebreak()
-          text(size: 13pt, font: sans, fill: soft, entry.files.join(", "))
-        })
-        v(14pt)
-      }
-    }
+    if p.summary != none { prose(w, p.summary, size: size, font: serif, pitch: pitch) }
   })
   context {
     let limit = height - pitch
-    let whole = reading-column(true)
-    let chosen = if measure(whole).height <= limit { whole } else {
-      let alone = reading-column(false)
-      if p.summary == none or measure(alone).height > limit { panic("edition_reading_too_long: " + p.title) }
-      alone
-    }
-    place(top + left, dx: x, dy: _e.bodyTop * 1pt + pitch, chosen)
+    let whole = reading-column()
+    if p.summary == none or measure(whole).height > limit { panic("edition_reading_too_long: " + p.title) }
+    place(top + left, dx: x, dy: _e.bodyTop * 1pt + pitch, whole)
   }
 }
 
@@ -707,11 +700,11 @@
 }
 
 /// A plate's part notes as the engine set them (src/poster/compose/notes.mjs), each column at its place in the body.
-/// Beside the figure the view's summary stands at their head across their columns, justified as prose where that takes
-/// no more lines than the engine broke it into, which raises the notes by the lines it saves, and otherwise on the
-/// engine's lines. Each note stands on the engine's lines and baselines an indent in, its number's disc in the indent
-/// on its first line; a line that names a measure is spread to it, as a card's detail is. A line wider than its column
-/// is refused, since text is never shrunk.
+/// A plate's part notes as the engine set them (src/poster/compose/notes.mjs), in one column at its place in the body.
+/// The view's summary stands at their head, justified as prose where that takes no more lines than the engine broke it
+/// into, which raises the notes by the lines it saves, and otherwise on the engine's lines. Each note stands on the
+/// engine's lines and baselines an indent in, its number's disc in the indent on its first line; a line that names a
+/// measure is spread to it, as a card's detail is. A line wider than its column is refused, since text is never shrunk.
 #let _notes(n) = {
   let body-top = _e.bodyTop * 1pt
   let set-run(r) = text(font: sans, size: r.size * 1pt, weight: if r.weight >= 600 { "semibold" } else { "regular" },
@@ -720,7 +713,7 @@
   let placed(r) = if "measure" in r { _spread(set-run(r), r.measure * 1pt, r.text) } else { set-run(r) }
   context {
     let saved = 0pt
-    if n.place == "beside" and n.summary.lines.len() > 0 {
+    if n.summary.lines.len() > 0 {
       let (size, pitch) = (_view-summary.size, _view-summary.pitch)
       let (x, y, w) = (margin + n.summary.x * 1pt, body-top + n.summary.first * 1pt, n.summary.width * 1pt)
       let engine = (n.summary.lines.len() - 1) * pitch
@@ -819,17 +812,15 @@
 /// cuts it off. It shows as many of the figure's px as it is wide in points at the figure's scale, so the figure
 /// keeps its size and its place, in the PDF too.
 #let _hair = 0.01pt
-#let _plate(p, words) = {
+#let _plate(p) = {
   let body = page-width - 2 * margin
   let width = p.figureWidth * _k
-  // A band of notes under the figure takes the height the engine set it in, a gutter included, from the body's foot.
-  let below = if p.notes != none and p.notes.place == "below" { p.notes.below * 1pt } else { 0pt }
-  let whole = p.standfirst == none and below == 0pt
+  let whole = p.standfirst == none
   let height = if whole { _frame.body-bottom - _e.bodyTop * 1pt } else { p.figureHeight * _k }
-  let figure-top = if whole { _e.bodyTop * 1pt } else { _frame.body-bottom - below - height }
+  let figure-top = if whole { _e.bodyTop * 1pt } else { _frame.body-bottom - height }
   if p.notes != none { _notes(p.notes) }
-  if width < body - 1pt and (p.notes == none or p.notes.place == "below") {
-    _reading(p, words, margin + width + 40pt, body - width - 40pt, height)
+  if width < body - 1pt and p.notes == none {
+    _reading(p, margin + width + 40pt, body - width - 40pt, height)
   }
   if p.standfirst != none { _standfirst(p.standfirst, p.summary) }
   place(top + left, dx: margin, dy: figure-top, figure(alt: p.alt, box(width: width, height: height, {
@@ -1051,24 +1042,13 @@
   let term = calc.min(_half / 4, named.fold(16pt, (w, n) =>
     calc.max(w, measure(text(size: sizes.text, weight: "semibold", n)).width)) + 14pt)
   let w = _half - term
-  // A detail is prose, justified where it wraps, as every text of more than one line; relations and paths are runs of
-  // names, set flush left. Each row is as tall as the taller of its text and its term, each measured as it is set:
-  // a long detail's name wraps in its column.
+  // A detail is prose, justified where it wraps, as every text of more than one line; relations are runs of names,
+  // set flush left. Each row is as tall as the taller of its text and its term, each measured as it is set: a long
+  // detail's name wraps in its column.
   let term-style(t) = _style(_size("text"), sans, if t in ("→", "←") { "regular" } else { "semibold" },
     if t in ("→", "←") { soft } else { ink }, "normal")
   let tall(row) = calc.max(measure(wrapped(row.body, w, row.style, spread: row.spread)).height,
     if row.term == none { 0pt } else { measure(wrapped(row.term, term - 14pt, term-style(row.term))).height })
-  // A path stands whole on its line; one wider than the column breaks after its slashes, and a part of it between
-  // two slashes still wider than the column is refused.
-  let path(f) = {
-    let set-path(body) = if f.url == none { body } else { link(f.url, body) }
-    if measure(text(size: sizes.small, f.path)).width <= w { return box(set-path(f.path)) }
-    let parts = f.path.split("/")
-    if parts.any(one => measure(text(size: sizes.small, one + "/")).width > w) {
-      panic("edition_index_too_long: a part of the path " + f.path + " between two slashes is wider than the index's column")
-    }
-    set-path(parts.join("/" + sym.zws))
-  }
   // The other part's name is a link, set in the colour of a plate's number, which is one too.
   let related(list) = list.map(one => [#text(fill: soft, one.label) #link(label(one.key),
     text(fill: _number.fill, one.other))]).join("  ·  ")
@@ -1084,11 +1064,6 @@
     if part.out.len() > 0 { rows.push((term: "→", body: related(part.out), style: plain, spread: false)) }
     if part.at("in").len() > 0 {
       rows.push((term: "←", body: related(part.at("in")), style: plain, spread: false))
-    }
-    if part.files.len() > 0 {
-      // A line breaks between two paths.
-      rows.push((term: none, body: (part.files.map(path)
-        + if part.more == none { () } else { (box(part.more),) }).join("    "), style: small, spread: false))
     }
     let first = pitch / 2 + 6pt
     let b = first + (lines - 1) * more + line + 4pt
@@ -1127,25 +1102,6 @@
         fill: if row.style == small { soft } else { ink }, spread: row.spread)
     }
   }, between: _line.hair)
-}
-
-/// What the edition rests on, under a rule across the last page of the index, on the line where a plate has its
-/// key. Each fact begins at its column, or a gap after the fact before it where that one is wider than its column:
-/// an address is as long as it is. Facts that the line cannot hold are refused. The line states no acceptance: an
-/// edition is typeset before anyone accepts it.
-#let _closing(facts) = context {
-  hrule(_frame.body-bottom)
-  let (gap, end) = (20pt, margin)
-  for (k, fact) in facts.enumerate() {
-    let x = calc.max(margin + k * (_quarter + _gap), end)
-    let value = x + measure(text(size: sizes.small, fact.label)).width + 10pt
-    tx(x, _frame.key, fact.label, size: "small", fill: soft)
-    tx(value, _frame.key, if fact.url == none { fact.value } else { link(fact.url, fact.value) })
-    end = value + measure(text(size: sizes.text, fact.value)).width + gap
-  }
-  if end - gap > page-width - margin {
-    panic("edition_closing_too_long: the facts under the index pass the page's margin")
-  }
 }
 
 /// The lines of a cover title that holds Han, Kana or Hangul and is wider than its column, or none for a title that
@@ -1303,7 +1259,7 @@
         _record(x, _baseline.title - ascent, w, height + ascent + descent, p.answer, size, _baseline.title)
       }
     }
-    _plate(p, words)
+    _plate(p)
     _key(p.marks, p.title)
     _title-block(p)
   }
@@ -1313,8 +1269,7 @@
   pagebreak()
   [#heading(outlined: false, bookmarked: true, words.index) <archpub-index>]
   _index(r)
-  _closing(r.closing)
-  edition-foot()
+  edition-foot(facts: r.closing)
   [#metadata(none) #label(_shared.labels.end)]
 }
 

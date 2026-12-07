@@ -333,11 +333,8 @@ async function preparing(modelPath, options, listener, deliver, begunPage) {
     }
     if (!printed && !booklet) return { style: drawn, views: planned, plates: [] };
     listener("laying out the plates");
-    return {
-      style: drawn,
-      views: planned,
-      plates: composePlates(model, planned, typefaces, icons, drawn),
-    };
+    const laid = composePlates(model, planned, typefaces, icons, drawn);
+    return { style: drawn, views: planned, plates: laid };
   });
   // The booklet draws each view in the form its landscape plate has, so it needs the plates laid out; they are
   // delivered with the edition alone.
@@ -560,7 +557,6 @@ export async function buildDelivery(modelPath, out, options = {}, listener = () 
           model,
           modelBytes: prepared.loaded.content,
           views: prepared.views,
-          landscape: prepared.landscape,
           publisher: prepared.publisher,
           icons: prepared.icons,
           typefaces: prepared.typefaces,

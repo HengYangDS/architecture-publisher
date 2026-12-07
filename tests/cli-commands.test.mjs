@@ -355,8 +355,9 @@ test("check, build, accept, publish and import run end to end", async (t) => {
 });
 
 test("check names each plate's share of the body and a plate that left its reading out", async (t) => {
-  // The ETHOS proof plane with longer names would wire worse at 80 percent of the body, with a route defect it has
-  // not at the full width, so its summary finds no room beside it. Under its own names it wires alike at both.
+  // The ETHOS proof plane with longer names still sets its parts' notes beside the figure: the figure keeps 74 percent
+  // of the body and the summary stands at the notes' head (the holder, 2026-12-06: the descriptions shortened carry
+  // the notes beside the figure).
   const ethos = JSON.parse(await fs.readFile(ETHOS_PROOF_PLANE_MODEL, "utf8"));
   for (const component of ethos.components) component.label += " of one exact HEAD";
   for (const view of ethos.views) view.summary = `What the ${view.id} view shows.`;
@@ -364,7 +365,7 @@ test("check names each plate's share of the body and a plate that left its readi
   const checked = await json(["check", model, "--media", "edition"]);
   assert.deepEqual(
     checked.body.plates.map(({ views: [id], share, reading }) => [id, share, reading]).slice(1),
-    [["proof", 1, "above"]],
+    [["proof", 0.743, "notes"]],
   );
   const lines = reportLines((await runCli(["check", model, "--media", "edition"])).output);
   const plate = (page) => lines.find(([, label]) => label === page)[2];
@@ -373,7 +374,10 @@ test("check names each plate's share of the body and a plate that left its readi
     plate("01"),
     /^overview · figure 74% of the body, its reading and its parts' notes beside it/u,
   );
-  assert.match(plate("02"), /^proof · figure 100% of the body, its reading above the figure/u);
+  assert.match(
+    plate("02"),
+    /^proof · figure 74% of the body, its reading and its parts' notes beside it/u,
+  );
 });
 
 test("scaffold guide writes a starting guide and says where", async (t) => {

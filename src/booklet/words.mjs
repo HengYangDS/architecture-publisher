@@ -1,5 +1,5 @@
 import { editionWordsOf } from "../edition/words.mjs";
-import { keyedByLanguage } from "../locale.mjs";
+import { keyedByLanguage, wordsOf } from "../locale.mjs";
 
 /**
  * The words the portrait booklet sets itself, in each language a model may be read in. The booklet prints the
@@ -12,15 +12,21 @@ import { keyedByLanguage } from "../locale.mjs";
  * edition uses, so that one reader meets one name for one thing.
  * @typedef {{
  *   before: string, beforeLead: string, parts: string, partsLead: string,
- *   shown: string, trimmed: string, othersOne: string, othersMany: string,
+ *   shown: string, trimmed: string,
  *   otherCarriers: string, marks: string, back: string, zoom: string,
  *   figure: (title: string, question: string) => string,
  *   uses: string, usedBy: string, relation: string, hub: string,
  *   planned: string, retired: string, boundary: string, outsidePart: string, cited: string,
  *   cardStrip: string, cardName: string, cardKind: string, cardCount: string,
  *   builtFrom: string, editedBy: string, publisher: string, matrix: string, license: string,
- *   colon: string, landscape: string,
+ *   landscape: string,
+ *   viewPlace: string, partsPlace: string,
  * }} BookletWords
+ */
+
+/**
+ * The two places are templates that cross into Typst as plain text: `%n` is the view's number, `%t` the number of
+ * views, and `%r` the pages of the parts chapter. A function would not survive the record's JSON.
  */
 
 /** @type {Readonly<Record<string, Readonly<BookletWords>>>} */
@@ -29,12 +35,9 @@ const WORDS = Object.freeze({
     before: "Before you read",
     beforeLead: "What this booklet draws, what it leaves out, and how to read its figures",
     parts: "Parts",
-    partsLead:
-      "Each part once: what it does, what it relates to, its files, and the pages it stands on",
-    shown: "New parts on this page",
+    partsLead: "Each part once: what it does, what it relates to, and the pages it stands on",
+    shown: "The parts of this view",
     trimmed: "further details on pages %r",
-    othersOne: "the other %n on page %r",
-    othersMany: "the other %n on pages %r",
     otherCarriers: "The same work in other forms",
     marks: "Reading a figure",
     back: "In the overview:",
@@ -60,18 +63,17 @@ const WORDS = Object.freeze({
     editedBy: "Edited by",
     publisher: "Published with",
     license: "Licence",
-    colon: ": ",
     landscape: "Landscape edition",
+    viewPlace: "View %n/%t",
+    partsPlace: "Parts %r",
   }),
   "zh-CN": Object.freeze({
     before: "读之前",
     beforeLead: "这本册子画了什么、没画什么，图怎么读",
     parts: "部件",
-    partsLead: "每个部件一条：说明、关系、文件，和它出现的页",
-    shown: "本页新见部件",
+    partsLead: "每个部件一条：说明、关系，和它出现的页",
+    shown: "本视图的部件",
     trimmed: "各部件其余细节见第 %r 页",
-    othersOne: "其余 %n 个见第 %r 页",
-    othersMany: "其余 %n 个见第 %r 页",
     otherCarriers: "同一作品的其他形式",
     marks: "图怎么读",
     back: "总览：",
@@ -95,18 +97,17 @@ const WORDS = Object.freeze({
     editedBy: "编辑",
     publisher: "出版工具",
     license: "许可证",
-    colon: "：",
     landscape: "横版图册",
+    viewPlace: "视图 %n/%t",
+    partsPlace: "部件 %r",
   }),
   "zh-TW": Object.freeze({
     before: "讀之前",
     beforeLead: "這本冊子畫了什麼、沒畫什麼，圖怎麼讀",
     parts: "元件",
-    partsLead: "每個元件一條：說明、關係、檔案，和它出現的頁",
-    shown: "本頁新見元件",
+    partsLead: "每個元件一條：說明、關係，和它出現的頁",
+    shown: "本視圖的元件",
     trimmed: "各元件其餘細節見第 %r 頁",
-    othersOne: "其餘 %n 個見第 %r 頁",
-    othersMany: "其餘 %n 個見第 %r 頁",
     otherCarriers: "同一作品的其他形式",
     marks: "圖怎麼讀",
     back: "總覽：",
@@ -130,19 +131,18 @@ const WORDS = Object.freeze({
     editedBy: "編輯",
     publisher: "出版工具",
     license: "授權條款",
-    colon: "：",
     landscape: "橫版圖冊",
+    viewPlace: "視圖 %n/%t",
+    partsPlace: "元件 %r",
   }),
   es: Object.freeze({
     before: "Antes de leer",
     beforeLead: "Qué dibuja este cuaderno, qué deja fuera y cómo leer sus figuras",
     parts: "Componentes",
     partsLead:
-      "Cada componente una vez: qué hace, con qué se relaciona, sus archivos y las páginas donde aparece",
-    shown: "Componentes nuevos en esta página",
+      "Cada componente una vez: qué hace, con qué se relaciona y las páginas donde aparece",
+    shown: "Las partes de esta vista",
     trimmed: "más detalles en las páginas %r",
-    othersOne: "el otro %n, en la página %r",
-    othersMany: "los otros %n, en las páginas %r",
     otherCarriers: "La misma obra en otros formatos",
     marks: "Cómo leer una figura",
     back: "En el panorama:",
@@ -168,18 +168,17 @@ const WORDS = Object.freeze({
     editedBy: "Edición de",
     publisher: "Publicado con",
     license: "Licencia",
-    colon: ": ",
     landscape: "Edición apaisada",
+    viewPlace: "Vista %n/%t",
+    partsPlace: "Componentes %r",
   }),
   ko: Object.freeze({
     before: "읽기 전에",
     beforeLead: "이 책자가 무엇을 그리고 무엇을 빼는지, 그림을 읽는 법",
     parts: "구성 요소",
-    partsLead: "구성 요소마다 한 번: 하는 일, 관계, 파일, 그리고 나오는 쪽",
-    shown: "이 쪽에 처음 나오는 구성 요소",
+    partsLead: "구성 요소마다 한 번: 하는 일, 관계, 그리고 나오는 쪽",
+    shown: "이 보기의 구성 요소",
     trimmed: "세부 사항은 %r쪽 참조",
-    othersOne: "나머지 %n개는 %r쪽",
-    othersMany: "나머지 %n개는 %r쪽",
     otherCarriers: "같은 작품의 다른 형태",
     marks: "그림 읽는 법",
     back: "개요에서:",
@@ -205,8 +204,9 @@ const WORDS = Object.freeze({
     editedBy: "편집",
     publisher: "출판 도구",
     license: "라이선스",
-    colon: ": ",
     landscape: "가로판",
+    viewPlace: "보기 %n/%t",
+    partsPlace: "구성 요소 %r",
   }),
 });
 
@@ -216,7 +216,12 @@ keyedByLanguage("booklet words", WORDS);
  * The booklet's words for a language: the edition's words, which the booklet shares, with the booklet's own written
  * over them. A language the table does not hold is a fault at import, not a fallback.
  * @param {string} locale
- * @returns {Readonly<BookletWords & Omit<ReturnType<typeof editionWordsOf>, keyof BookletWords>>}
+ * @returns {Readonly<BookletWords & { colon: string } & Omit<ReturnType<typeof editionWordsOf>, keyof BookletWords | "colon">>}
  */
 export const bookletWordsOf = (locale) =>
-  Object.freeze({ ...editionWordsOf(locale), ...WORDS[locale] });
+  Object.freeze({
+    ...editionWordsOf(locale),
+    // The entry's separator belongs to the language, so it is read from src/locale.mjs rather than stated here.
+    colon: wordsOf(locale).colon,
+    ...WORDS[locale],
+  });

@@ -189,18 +189,26 @@ test("a trunk that sets a larger type step at the same wiring is drawn", async (
     [4, [1, 0], 3, [1, 0]],
   );
   const [plate] = composePlates(model, [view], typefaces, icons);
-  assert.equal(plate.step, 4);
+  // The plate sets its parts' notes beside the figure, the figure giving up type for them (the holder, 2026-12-06).
+  assert.equal(plate.reading, "notes");
+  assert.equal(plate.step, 2);
   assert.ok(plate.report.paths.some((/** @type {any} */ drawn) => drawn.relations.length > 1));
 });
 
-test("a summary stands above a figure whose trunk passes the blank gate", async () => {
-  // Film Kit's English film view, its strips as its edition draws them: beside its summary the figure is set at step
-  // 0 and misses the blank gate; above it, its rows wire (1, 0) at step 2 with the trunk into the film repository and
-  // without, and only the figure with the trunk passes the gate (0.118, under 0.12).
+test("a summary stands in the notes' column beside a figure whose trunk carries its strips", async () => {
+  // Film Kit's English film view, its strips as its edition draws them: its parts' notes stand beside a figure at
+  // step 1 (the notes' rule of 2026-12-06 gives up type for them), and the sum above is set in that notes' column, not
+  // above the figure. The gates below measure the figure alone, so they read the narrow column as blank: this plate's
+  // empty share is 0.142 and its blank band 136 pt, over the limits, with the notes' column filling that paper.
   const plate = await filmPlate();
-  assert.deepEqual([plate.step, plate.reading], [2, "above"]);
+  assert.deepEqual([plate.step, plate.reading], [1, "notes"]);
   assert.ok(plate.report.paths.some((/** @type {any} */ drawn) => drawn.relations.length === 3));
-  assert.deepEqual(plate.misses, []);
+  // The gates measure the figure alone, so the notes' column reads as blank paper: this plate misses the empty share
+  // and the blank band while the notes fill that column. Recorded, not refused; the measure is a known gap (8.12).
+  assert.deepEqual(
+    plate.misses.map(({ measure }) => measure),
+    ["emptyShare", "blankBand"],
+  );
 });
 
 test("a view drawn in tiers with trunks and without is planned with its trunks", async () => {

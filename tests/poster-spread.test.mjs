@@ -172,20 +172,24 @@ test("a Chinese plate that sets no notes spreads its cards' details as its notes
   }
 });
 
-test("a Chinese plate drawn without file facts spreads each detail's lines but its last", async () => {
+test("a Chinese plate drawn without file facts runs a note's details on, spreading every line but the last", async () => {
   const {
     plates: [plate],
   } = await platesIn(
     modelIn("zh-CN", { 编排: [LONG], 记录: ["每幅图版没有通过的平衡门禁"] }),
     HOUSE_STYLE,
   );
-  const lines = linesOf(plate, `编排：${LONG}`);
+  // The two details run on as one paragraph, the language's semicolon between them, so the second starts where the
+  // first ends rather than on a line of its own.
+  const lines = noteRuns(plate).filter(({ weight }) => weight === 400);
+  assert.equal(
+    lines.map(({ text }) => text).join(""),
+    `编排：${LONG}；记录：每幅图版没有通过的平衡门禁`,
+  );
   assert.ok(lines.length >= 3);
   assert.ok(lines.slice(0, -1).every(({ measure }) => measure > 0));
   assert.equal(lines.at(-1).measure, undefined);
-  // The second detail takes one line, which is its last.
-  const [record] = noteRuns(plate).filter(({ text }) => text.startsWith("记录："));
-  assert.equal(record.measure, undefined);
+  assert.ok(!lines.some(({ text }) => text.startsWith("记录：")));
 });
 
 test("a mixed line takes all its measure holds as Typst sets it, more than the CJK face alone would allow", async () => {

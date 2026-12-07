@@ -28,6 +28,78 @@ step or wires worse; three are set larger and two wire better. The other 38 keep
 beside or above the notes would set smaller type. Every plate's foot is a title block; planning takes 1.15 times the
 CPU time of the Change before it.
 
+On 2026-12-05 the owner narrowed the design, and the code now stands so: no page of the edition states a source path,
+so a note is its part's name and details alone and the index's paragraphs name no file; the notes have one place, a
+column beside the figure at the body's right, with the view's summary at its head (the paradigm of `r-05.png`, the
+owner's words); the index's facts share the edition's one foot with the work's name and the folio, set as every other
+page sets its foot, instead of standing in a row of four columns of their own. The census below measured the earlier
+design, which tried a band under the figure and notes carrying paths; it stays as the record of that design.
+
+On 2026-12-06 the same reading settled what a note holds on the sample works, and the holder settled it twice. The
+sample works' details are long enough that a column beside the figure cannot hold every one of them as separate
+lines (Film Kit's first view: 2,368 characters across nine parts). The first settlement, made in the morning, had a
+note hold the part's first detail alone, as `r-05.png` sets a part's description; it stood for a few hours and is
+recorded here only as the state the holder's decision replaced.
+
+The holder then chose the second of the three ways put to him and said why: 「选 2 可以。文字描述精简些，言简意赅，
+不就解决了么」, and when the first detail alone was read back to him, 「不是说只取第一句，而是每句描述变短」. So two
+rules stand.
+
+- **The figure beside the notes may give up type and one wiring defect.** Beside the column it is laid out with any
+  type step its engine offers (`steps` in `src/poster/compose/plates.mjs`), and it wires within one crossing or route
+  defect of the plate's own (`wiresWithin` in `src/poster/compose/rank.mjs`, `WIRING_SLACK` in `notes.mjs`); the
+  record says what it gave (`gave`). This replaced the rule that kept the plate's step and wiring, under which the
+  figure beside the notes was offered only its step or a larger one, so a smaller step had never been on offer in a
+  build.
+- **A note runs its part's details on as one paragraph.** Each detail follows the one before it with the language's
+  semicolon between, as a step of the explainer already reads a part's details (`detailsText` in `src/locale.mjs`,
+  `detailsParagraph` in `src/poster/text.mjs`); the note's lines are set and spread as one paragraph, not one line
+  per detail. It drops nothing: every detail the part states stands.
+
+The holder's second direction was carried into the sample text: Film Kit's 131 details were rewritten shorter, keeping
+every fact, from 46 characters on average to 24, and its six view summaries with them. Measured with the engine alone
+(`probe-lines.mjs`), the rewrite is what lets five of the six views hold every detail: picture and overview at five
+modules (38 and 37 lines), film at five (33), narration at five (32), sound at four (30), acceptance at three (36). A
+note's line has room for 23 characters in a three-module column and 47 in five; the one-line floor — every detail held
+to a single line and every summary to one — is the count of parts plus two, so overview (9 parts) and film (8) exceed
+the column's 40 lines even then and can only be set in a widened column.
+
+The edition builds, read on 2026-12-06 (`out-edition-20261206g` before the rewrite and the run-on notes,
+`out-edition-20261206i` after both):
+
+| Plate                                               | Before (`g`)                                   | After (`i`)                               |
+| --------------------------------------------------- | ---------------------------------------------- | ----------------------------------------- |
+| Film Kit                                            |                                                |                                           |
+| overview                                            | first detail alone, 3 modules, 2 steps         | first detail alone, 3 modules, 2 steps    |
+| film                                                | first detail alone, 3 modules, 1 step          | every detail, 5 modules, 2 steps, 1 route |
+| narration                                           | none (matrix)                                  | none (matrix)                             |
+| sound                                               | first detail alone, 3 modules, 1 step          | every detail, 4 modules, 1 step           |
+| picture                                             | none (type)                                    | none (type)                               |
+| acceptance                                          | first detail alone, 3 modules, 1 step, 1 route | every detail, 3 modules, 1 step, 1 route  |
+| ETHOS                                               |                                                |                                           |
+| overview, status, intent, commits, peers, structure | every detail, 3 modules                        | every detail, 3 modules                   |
+| admission                                           | every detail, 3 modules, 1 route               | every detail, 3 modules, 1 route          |
+| lanes                                               | every detail, 3 modules, 1 step                | every detail, 3 modules, 1 step           |
+| proof, runtime, surfaces                            | none (type or wiring)                          | none (type or wiring)                     |
+
+- **What the rewrite bought.** Film Kit's film, sound and acceptance plates now set every detail; before, they set
+  each part's first alone. Sound's column widened to four modules, film's to five, so film's figure gives two steps.
+- **What it could not buy.** Film Kit's overview still sets each part's first detail alone: every detail holds a
+  five-module column (37 lines), but the figure left 1,074 px wide does not wire within one defect of the plate's
+  own at any step, and the engine prefers the lead note in the narrow column to a figure that wires worse. An
+  experiment that cut two parts' details (四 of 画面渲染's six, three of 画面门禁's five) let it hold at four
+  modules, and the figure still refused for wiring. Film Kit's picture refuses every content for the figure's type at
+  its smallest step, and narration is set as a matrix, which takes no notes — both are the figure's or the form's
+  limit, not the text's.
+- **What the run-on form changed on its own.** ETHOS's text was not rewritten, and its eight plates hold the same
+  content as before at the same widths: the run-on form shortens the column only where a part states several short
+  details. The proof plane refuses notes for its figure's type and keeps its summary above the figure at the full
+  body width (`plate-reading-above.test.mjs`).
+
+Whether the works' own descriptions are rewritten at their sources (`architecture-publications/publications/<work>/
+<locale>/model.json`) is the holder's decision: the sample text above is a copy under `build/runtime/work/` and the
+published models still carry the longer descriptions.
+
 ## What was read or measured
 
 - The committee on a plate's elements of 2026-11-30, read directly: a part's details are 1.5 to 22.4 times as long as
@@ -151,10 +223,11 @@ while the host's load stood near 15 and above; only the ratio of the two trees i
 
 ## What follows for the product, and where it applies
 
-- Plates drawn in tiers; a matrix, a radial figure or a spine keeps its figure without notes. The places, their order
-  and the notes' type stand once (`src/poster/compose/notes.mjs`); the title block's words in each language stand in
-  the edition's words (`src/edition/words.mjs`), the count of further paths in the words the figure and the edition
-  share (`src/locale.mjs`); the short statement is in the
+- Plates drawn in tiers; a matrix, a radial figure or a spine keeps its figure without notes. The one place, its
+  modules and the notes' type stand once (`src/poster/compose/notes.mjs`); the title block's words in each language
+  stand in the edition's words (`src/edition/words.mjs`). A note holds its part's details and no path, since no page
+  states one (the owner, 2026-12-05); the index's paragraphs and the reading's column state none either, and a figure
+  no longer gives up width for a list of files. The short statement is in the
   [compositions reference](../reference/compositions.md#part-notes) and the
   [operations reference](../reference/operations.md).
 - A note's details are set as a card's are: in Chinese, every line but a detail's last is spread to one measure

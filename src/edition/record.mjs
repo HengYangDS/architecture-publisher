@@ -1,5 +1,3 @@
-import { HOUSE } from "../house.mjs";
-import { wordsOf } from "../locale.mjs";
 import { OVERVIEW_KEY, filesOf, plateKey, shortRevision, stagedPlate, two } from "../names.mjs";
 import { backOf } from "./back.mjs";
 import { editionWordsOf } from "./words.mjs";
@@ -88,18 +86,6 @@ function sheetOf({ model, words, title, release, revision, date, editors, drawn,
 }
 
 /**
- * A file's address in the model's repository browser, or null when the model names none.
- * @param {string | null} browse a URL template with `{revision}` and `{path}`
- * @param {string} revision
- * @param {string | undefined} file
- */
-function linkOf(browse, revision, file) {
-  if (!browse || !file) return null;
-  const encoded = file.split("/").map(encodeURIComponent).join("/");
-  return browse.split("{revision}").join(revision).split("{path}").join(encoded);
-}
-
-/**
  * The edition's record.
  * @param {{
  *   model: any, plates: any[], icons: any,
@@ -131,21 +117,6 @@ export function editionRecord(input) {
   ];
   const plateRecords = plates.map((plate, index) => {
     const number = two(plate.page);
-    // Beside a figure that leaves part of the body: the view's summary, and where each component it shows lives,
-    // as the model claims it.
-    const shown = drawn[index];
-    // A plate with notes sets no such list: notes beside the figure take the reading's place, and a band under it takes
-    // the height the list's column would need, which only the house measures. Its parts' paths stand in its notes
-    // that carry them, and in the index.
-    const places =
-      plate.reading === "set" && !plate.notes
-        ? shown.flatMap((id) => {
-            const component = model.components.find((one) => one.id === id);
-            return component?.files?.length
-              ? [{ label: component.label, files: component.files }]
-              : [];
-          })
-        : [];
     return {
       key: plateKey(plate.page),
       number,
@@ -176,7 +147,6 @@ export function editionRecord(input) {
       answerLines: plate.reading === "omitted" ? (plate.head?.lines ?? null) : null,
       // Above a figure that keeps the full width: the summary alone, and the lines the engine broke it into.
       standfirst: plate.reading === "above" ? plate.standfirst.lines : null,
-      places,
       file: stagedPlate(plate.page),
       title: plate.title,
       question: plate.question,
@@ -199,21 +169,10 @@ export function editionRecord(input) {
     };
   });
   /**
-   * The paths a component claims, a file or a folder each (the model refuses a pattern), each a link to the source
-   * at the pin where the model's repository has an address to browse. The index lists the house's `indexPaths` at
-   * most and counts the rest, which the reader file and the data hold.
+   * The reading note about the page's name: the name is one word of it, which the class never breaks. Every
+   * language names the page once.
    */
-  const claimsOf = (/** @type {any} */ component) =>
-    component.files.map((/** @type {string} */ file) => ({
-      path: file,
-      url: repository ? linkOf(repository.browse, repository.revision, file) : null,
-    }));
-  const linked = model.components.some((/** @type {any} */ component) =>
-    claimsOf(component).some(({ url }) => url),
-  );
-  // The reading note about the page's name: the name is one word of it, which the class never breaks. Every
-  // language names the page once.
-  const note = words.readingNote(linked, input.page).split(input.page);
+  const note = words.readingNote(input.page).split(input.page);
   if (note.length !== 2) throw new Error("The reading note names the page once.");
   const [before, after] = note;
   const { data } = filesOf(model.id);
@@ -270,8 +229,8 @@ export function editionRecord(input) {
         }
       : null,
     // The index: every part once, by name, as a paragraph: its kind, the details the model states, the parts it
-    // reaches and those that reach it by the relations' labels, each by the key of its paragraph, the paths it
-    // claims, and the plates that draw it, each by its number and its page's label.
+    // reaches and those that reach it by the relations' labels, each by the key of its paragraph, and the plates that
+    // draw it, each by its number and its page's label. No entry lists a source path (the holder, 2026-12-05).
     index: model.components
       .map((component) => ({
         key: partKey(component.id),
@@ -281,12 +240,6 @@ export function editionRecord(input) {
           name,
           text: values.join(words.list),
         })),
-        files: claimsOf(component).slice(0, HOUSE.edition.indexPaths),
-        // The paths past the house's number, counted in the model's language, or none.
-        more:
-          component.files.length > HOUSE.edition.indexPaths
-            ? wordsOf(model.locale).morePaths(component.files.length - HOUSE.edition.indexPaths)
-            : null,
         out: once(
           model.relations
             .filter(({ from }) => from === component.id)
@@ -331,7 +284,6 @@ export function editionRecord(input) {
       plateCount: words.plateCount(plates.length),
       index: words.index,
       indexLead: words.indexLead,
-      places: words.places,
       attached: words.attached,
       foot: short ? words.foot(model.title, release, short, date) : model.title,
     },

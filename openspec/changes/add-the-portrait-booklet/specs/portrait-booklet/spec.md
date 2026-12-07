@@ -9,7 +9,7 @@ screen, read top to bottom, a figure-led page whose words say what the figure ca
 
 ### Requirement: The booklet's pages
 
-The booklet SHALL set every page at 900 × 1273 points, in the order: a cover of the work's name, question and
+The booklet SHALL set every page at 900 × 1272 points, in the order: a cover of the work's name, question and
 summary with the byline; the contents with the booklet's one key; the overview; one page a view; and the parts as
 back matter by kind.
 
@@ -21,57 +21,107 @@ back matter by kind.
 
 ### Requirement: The words of a view page
 
-A view page SHALL set, from the top: the view's number, its title and its question; the figure; the answer at the
-house's display role, justified across the block; a rule; the label of the parts this page first shows and the
-line naming where the other parts' entries stand; and each such part as its name, its kind and its details in one
-justified paragraph, in two columns of equal width.
+A view page SHALL set, from the top: the head; the view's number, its title and its question; the answer at the
+house's answer role, justified across the block; the figure, flush under the answer; a rule; the label of the
+view's parts; the entries of every part the view holds, in two columns of equal height; and the foot. Each entry
+SHALL stand as the part's number, its name at the house's entry name role, its kind and its details, the name set
+larger than its details.
 
 #### Scenario: A part's details stand under the rule
 
-- **WHEN** a view page's figure first shows eight parts, each with details
-- **THEN** each part's name, kind and details stand below the rule, in either column
-- **AND** the details are one paragraph whose terms are set apart from their values
+- **WHEN** a view page's figure shows eight parts, two of them shown on an earlier page, each with details
+- **THEN** each of the eight parts' number, name, kind and details stand below the rule, in either column
+- **AND** both columns set the same form and the same term width
+- **AND** the part's number is the number its card carries in the figure
+- **AND** no line points to another page for a part this page draws
 
-### Requirement: One view, one page
+### Requirement: An entry lists no source files
 
-A view SHALL stand on one page. Where the figure and every part's details cannot fit the page at the entry role
-with the figure at its least height, the page SHALL carry each part's first details and a line that names the page
-range of the parts' chapter, and SHALL not continue any part's entry on a second page.
+A part's entry SHALL NOT list the part's source files: what the part is is said in its kind and its details,
+and where it stands in the work by the views that show it.
 
-#### Scenario: A page of long details
+#### Scenario: A part whose model names source files
 
-- **WHEN** a view's first-shown parts hold more details than four times the page's entry area
-- **THEN** its page holds the figure, the answer and each part's first details
-- **AND** a line names the parts' chapter's page range and links to it
-- **AND** the work holds no page that continues the view's entries
+- **WHEN** a view page shows a part whose model names the files it owns
+- **THEN** the entry prints the part's number, name, kind and details, and no file path
 
-### Requirement: The figure gives way to the words
+### Requirement: The figure stands in the band the words leave
 
-A view page's figure SHALL take the height its head and words leave, no less than 280 and no more than 400
-points, or 560 when the page first shows at most two parts, and SHALL keep the form the landscape edition draws
-for that view.
-
-#### Scenario: A dense view
-
-- **WHEN** a view page first shows nine parts with details
-- **THEN** its figure is no taller than 400 points
+A view page's figure SHALL be composed for the room the statement and the entries leave, at the measure its
+volume asks for among the house's declared measures, and SHALL stand at its natural height, flush under the answer:
+never scaled up, never cut, never centred in the room. Where the figure and the page's material cannot both
+stand, the page SHALL give up material in the order the composition brief declares, and its record SHALL name what
+it gave up.
 
 #### Scenario: A light view
 
-- **WHEN** a view page first shows two parts
-- **THEN** its figure may be drawn up to 560 points tall
+- **WHEN** a view page shows one part, whose figure is 120 points tall at every measure
+- **THEN** the figure stands under the answer at the page's gap, at 120 points
+- **AND** the rule and the entries follow the figure at the page's gaps
+- **AND** the paper the page does not use stands above the foot, and no block is padded to reach it
+
+#### Scenario: The form of a figure
+
+- **WHEN** a view page's figure is composed for a view that declares no composition
+- **THEN** the figure is drawn in rows
+- **AND** a view that declares a matrix is drawn as the narrow matrix
+- **AND** the page's record names the form drawn
+
+#### Scenario: A dense view
+
+- **WHEN** a view page's material and its figure cannot both stand at the figure's natural height
+- **THEN** the page gives up its material from the tail of the declared order
+- **AND** the page's record names what it gave up
+
+### Requirement: A view no measure holds keeps its figure
+
+A view that no measure holds SHALL be composed in a frame the house's declared factors enlarge, and the page
+SHALL draw the figure at the block's width, smaller than composed: many parts make the figure smaller, and no
+page loses its figure. This is the one case in which a page draws its figure smaller than composed.
+
+#### Scenario: A view of many parts
+
+- **WHEN** a view's cards fit only in a frame wider than the band
+- **THEN** the figure is composed in a frame enlarged by a declared factor, until every card fits
+- **AND** the page draws it at the block's width, with every card
+
+### Requirement: The head and the foot
+
+Every booklet page SHALL set a head of the work's name inward and the folio outward, and a foot of the release and
+date at the left and the section with the page's place in it at the right. No fact SHALL be printed in both.
+
+#### Scenario: A view page's folio
+
+- **WHEN** a view page is the third of eleven views in a work released as 0.2.0 on 2026-12-04
+- **THEN** its head carries the work's name and the page's folio
+- **AND** its foot carries the release and the date at the left and the view's place among the views at the right
+- **AND** the folio stands in the head alone
+
+### Requirement: One view, one page
+
+A view SHALL stand on one page. Where the figure and the page's material cannot both stand at the figure's natural
+height in the band the words leave, the page SHALL give up material in the order the composition brief declares, and
+SHALL not continue any part's entry on a second page. The last step of that order leaves each part's first detail and
+a line that names the page range of the parts' chapter.
+
+#### Scenario: A page of long details
+
+- **WHEN** a view's parts hold more details than four times the page's entry area
+- **THEN** its page holds the figure, the answer and each part's first details
+- **AND** a line names the parts' chapter's page range and links to it
+- **AND** the work holds no page that continues the view's entries
 
 ### Requirement: The booklet's own words and links
 
 Every word the booklet prints beyond the work's own SHALL come from the edition's words table, and its links
 SHALL join the contents rows to their pages, the running line to the contents, a view's cards to their entries,
-the hint lines to the pages or parts they name, and the parts' names to their pages.
+the trimmed hint to the pages it names, and the parts' names to their pages.
 
 #### Scenario: A Chinese edition's labels
 
 - **WHEN** a work is delivered as a booklet in zh-CN
-- **THEN** the parts' label and the hint lines are set in the words table's Chinese
-- **AND** each hint line's page range opens the page it names
+- **THEN** the parts' label and the trimmed hint are set in the words table's Chinese
+- **AND** the hint's page range opens the page it names
 
 ### Requirement: The booklet in a delivery
 

@@ -245,7 +245,9 @@ test("the house tokens draw the plates of no style given, pinned by their digest
   // other shape or run moved. A change that means to move no plate drawn without measured facts leaves this digest
   // as it is. Until then it was 1706e7dd…, the cards that name their kind, with a patch of paper under every label.
   // Lucide 1.83.0 draws the mobile app's `smartphone` icon narrower than 1.74.0, whose plates were 4d9add38….
-  const drawn = "da1fd41a1d86d147cb2d4ea82bc89ee5f34bf07a391f0596385e1d276035743b";
+  // Moved on 2026-12-07 by the notes' rule of 2026-12-06: the bank's automatic view sets its parts' notes beside a
+  // figure at step 1 in 0.743 of the body, where it stood without them at the full width. Until then it was da1fd41a….
+  const drawn = "f303c9bd89433d1e742669056beba0c21aa1ea403fa90bad63a0fa33b73a6d7d";
   const unnamed = await platesIn(model);
   assert.equal(digest(unnamed.plates), drawn);
   const named = await platesIn(model, { tokens: HOUSE_TOKENS });

@@ -45,7 +45,6 @@ export function keyedByLanguage(name, table) {
  *   question: (title: string) => string,
  *   colon: string, comma: string, semicolon: string, stop: string, between: string,
  *   files: (count: number, size: string) => string, ownsNoFiles: string,
- *   morePaths: (count: number) => string,
  *   matrix: Readonly<{ corner: string }>,
  *   spine: Readonly<{ path: string }>,
  *   measures: Readonly<MeasureWords>,
@@ -91,7 +90,6 @@ const WORDS = Object.freeze({
     between: " ",
     files: (count, size) => `${count} ${count === 1 ? "file" : "files"}, ${size}`,
     ownsNoFiles: "owns no files",
-    morePaths: (count) => `and ${count} more`,
     matrix: Object.freeze({ corner: "from ↓ to →" }),
     spine: Object.freeze({ path: "main path" }),
     measures: Object.freeze({
@@ -128,7 +126,6 @@ const WORDS = Object.freeze({
     between: "",
     files: (count, size) => `${count} 个文件，${size}`,
     ownsNoFiles: "没有所属文件",
-    morePaths: (count) => `另有 ${count} 个`,
     matrix: Object.freeze({ corner: "从 ↓ 到 →" }),
     spine: Object.freeze({ path: "主线" }),
     measures: Object.freeze({
@@ -164,7 +161,6 @@ const WORDS = Object.freeze({
     between: "",
     files: (count, size) => `${count} 個檔案，${size}`,
     ownsNoFiles: "沒有所屬檔案",
-    morePaths: (count) => `另有 ${count} 個`,
     matrix: Object.freeze({ corner: "從 ↓ 到 →" }),
     spine: Object.freeze({ path: "主線" }),
     measures: Object.freeze({
@@ -200,7 +196,6 @@ const WORDS = Object.freeze({
     between: " ",
     files: (count, size) => `${count} ${count === 1 ? "archivo" : "archivos"}, ${size}`,
     ownsNoFiles: "no posee archivos",
-    morePaths: (count) => `y ${count} más`,
     matrix: Object.freeze({ corner: "de ↓ a →" }),
     spine: Object.freeze({ path: "recorrido principal" }),
     measures: Object.freeze({
@@ -237,7 +232,6 @@ const WORDS = Object.freeze({
     between: " ",
     files: (count, size) => `파일 ${count}개, ${size}`,
     ownsNoFiles: "소유한 파일 없음",
-    morePaths: (count) => `외 ${count}개`,
     matrix: Object.freeze({ corner: "↓에서 →로" }),
     spine: Object.freeze({ path: "주 경로" }),
     measures: Object.freeze({
@@ -289,6 +283,15 @@ export const measureWordsOf = (locale) => wordsOf(locale).measures;
  */
 export const detailText = (words, name, values) =>
   `${name}${words.colon}${values.join(words.comma)}`;
+
+/**
+ * A part's named details read as one run: each as a reader reads it (`detailText`), the language's semicolon between
+ * two. An explainer's step and a plate's note set a part's details so.
+ * @param {Readonly<Words>} words
+ * @param {ReadonlyArray<readonly [string, readonly string[]]>} details
+ */
+export const detailsText = (words, details) =>
+  details.map(([name, values]) => detailText(words, name, values)).join(words.semicolon);
 
 /**
  * The pieces a detail is set in when it wraps: its name and first value, then

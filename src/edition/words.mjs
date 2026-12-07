@@ -13,7 +13,7 @@ import { DEFAULT_LOCALE, keyedByLanguage } from "../locale.mjs";
  * @typedef {{
  *   edition: string, contents: string, overview: string, scope: string, limits: string,
  *   plateCount: (count: number) => string,
- *   reading: string, readingNote: (links: boolean, page: string) => string,
+ *   reading: string, readingNote: (page: string) => string,
  *   index: string, indexLead: string, page: string, data: string,
  *   subject: string, repository: string, read: string, readValue: (files: number) => string,
  *   writtenFrom: (files: number) => string,
@@ -21,7 +21,7 @@ import { DEFAULT_LOCALE, keyedByLanguage } from "../locale.mjs";
  *   published: string, standards: string,
  *   foot: (title: string, release: string | null, revision: string, date: string | null) => string,
  *   plate: (number: string, title: string, question: string) => string,
- *   places: string, list: string,
+ *   list: string,
  *   colophon: string, accepted: string, reviewer: string, acceptedAt: string, object: string, commit: string,
  *   manifest: string, signingKey: string, unsigned: string, note: string, colophonScope: string,
  *   colophonNote: (record: string, signature: string | null) => string,
@@ -46,10 +46,10 @@ const WORDS = Object.freeze({
     limits: "What it leaves out",
     reading: "Reading this edition",
     plateCount: (count) => `${count} ${count === 1 ? "plate" : "plates"}`,
-    readingNote: (links, page) =>
-      `Each plate answers the question under its title. A card's title links to its component in the index at the end, which gives its kind, details and relations${links ? ", links its files to the source" : ""} and names the plates that draw it. The page ${page} gives sources for the claims.`,
+    readingNote: (page) =>
+      `Each plate answers the question under its title. A card's title links to its component in the index at the end, which gives its kind, details and relations and names the plates that draw it. The page ${page} gives sources for the claims.`,
     index: "Index",
-    indexLead: "Each component, what it relates to, its files and the plates that draw it",
+    indexLead: "Each component, what it relates to and the plates that draw it",
     page: "Page",
     data: "Data",
     subject: "Subject",
@@ -66,7 +66,6 @@ const WORDS = Object.freeze({
     foot: (title, release, revision, date) =>
       `${title}${release ? ` ${release}` : ""} at ${revision}${date ? ` · ${date}` : ""}`,
     plate: (number, title, question) => `Plate ${number}: ${title}. ${question}`,
-    places: "Files",
     list: ", ",
     colophon: "Acceptance record",
     accepted: "Accepted",
@@ -100,10 +99,10 @@ const WORDS = Object.freeze({
     limits: "未涵盖",
     reading: "阅读说明",
     plateCount: (count) => `共 ${count} 幅图版`,
-    readingNote: (links, page) =>
-      `每幅图版回答其标题下方的问题。卡片标题链接到册末索引中的该组件；索引按名称写出每个组件的类别、说明和关系${links ? "，文件链接到源码" : ""}，并列出其所在图版。陈述的出处见网页 ${page}。`,
+    readingNote: (page) =>
+      `每幅图版回答其标题下方的问题。卡片标题链接到册末索引中的该组件；索引按名称写出每个组件的类别、说明和关系，并列出其所在图版。陈述的出处见网页 ${page}。`,
     index: "索引",
-    indexLead: "每个组件的说明、关系、文件及其所在图版",
+    indexLead: "每个组件的说明、关系及其所在图版",
     page: "网页",
     data: "数据",
     subject: "对象",
@@ -119,7 +118,6 @@ const WORDS = Object.freeze({
     foot: (title, release, revision, date) =>
       `${title}${release ? ` ${release}` : ""}，提交 ${revision}${date ? ` · ${date}` : ""}`,
     plate: (number, title, question) => `图版 ${number}：${title}。${question}`,
-    places: "文件位置",
     list: "、",
     colophon: "验收记录",
     accepted: "验收",
@@ -152,10 +150,10 @@ const WORDS = Object.freeze({
     limits: "未涵蓋",
     reading: "閱讀說明",
     plateCount: (count) => `共 ${count} 幅圖版`,
-    readingNote: (links, page) =>
-      `每幅圖版回答其標題下方的問題。卡片標題連結到冊末索引中的該元件；索引依名稱寫出每個元件的類別、說明和關係${links ? "，檔案連結到原始碼" : ""}，並列出其所在圖版。陳述的出處見網頁 ${page}。`,
+    readingNote: (page) =>
+      `每幅圖版回答其標題下方的問題。卡片標題連結到冊末索引中的該元件；索引依名稱寫出每個元件的類別、說明和關係，並列出其所在圖版。陳述的出處見網頁 ${page}。`,
     index: "索引",
-    indexLead: "每個元件的說明、關係、檔案及其所在圖版",
+    indexLead: "每個元件的說明、關係及其所在圖版",
     page: "網頁",
     data: "資料",
     subject: "對象",
@@ -171,7 +169,6 @@ const WORDS = Object.freeze({
     foot: (title, release, revision, date) =>
       `${title}${release ? ` ${release}` : ""}，提交 ${revision}${date ? ` · ${date}` : ""}`,
     plate: (number, title, question) => `圖版 ${number}：${title}。${question}`,
-    places: "檔案位置",
     list: "、",
     colophon: "驗收記錄",
     accepted: "驗收",
@@ -204,10 +201,10 @@ const WORDS = Object.freeze({
     limits: "Lo que no abarca",
     reading: "Cómo leer esta edición",
     plateCount: (count) => `${count} ${count === 1 ? "lámina" : "láminas"}`,
-    readingNote: (links, page) =>
-      `Cada lámina responde a la pregunta bajo su título. El título de cada tarjeta enlaza con su componente en el índice final, que indica el tipo, los detalles y las relaciones de cada componente${links ? ", enlaza sus archivos con el código fuente" : ""} y nombra las láminas que lo dibujan. La página ${page} indica las fuentes de las afirmaciones.`,
+    readingNote: (page) =>
+      `Cada lámina responde a la pregunta bajo su título. El título de cada tarjeta enlaza con su componente en el índice final, que indica el tipo, los detalles y las relaciones de cada componente y nombra las láminas que lo dibujan. La página ${page} indica las fuentes de las afirmaciones.`,
     index: "Índice",
-    indexLead: "Cada componente, sus relaciones, sus archivos y las láminas que lo dibujan",
+    indexLead: "Cada componente, sus relaciones y las láminas que lo dibujan",
     page: "Página",
     data: "Datos",
     subject: "Objeto",
@@ -224,7 +221,6 @@ const WORDS = Object.freeze({
     foot: (title, release, revision, date) =>
       `${title}${release ? ` ${release}` : ""} en ${revision}${date ? ` · ${date}` : ""}`,
     plate: (number, title, question) => `Lámina ${number}: ${title}. ${question}`,
-    places: "Ubicación",
     list: ", ",
     colophon: "Registro de aceptación",
     accepted: "Aceptado",
@@ -258,10 +254,10 @@ const WORDS = Object.freeze({
     limits: "다루지 않는 것",
     reading: "이 판을 읽는 법",
     plateCount: (count) => `도판 ${count}점`,
-    readingNote: (links, page) =>
-      `각 도판은 제목 아래의 질문에 답합니다. 카드 제목은 끝에 있는 색인의 해당 구성 요소로 연결됩니다. 색인은 구성 요소마다 종류, 세부 사항, 관계를 적고${links ? " 파일을 소스로 연결하며" : ""} 그것을 그린 도판을 함께 싣습니다. 웹 페이지 ${page}에 주장의 출처가 있습니다.`,
+    readingNote: (page) =>
+      `각 도판은 제목 아래의 질문에 답합니다. 카드 제목은 끝에 있는 색인의 해당 구성 요소로 연결됩니다. 색인은 구성 요소마다 종류, 세부 사항, 관계를 적고 그것을 그린 도판을 함께 싣습니다. 웹 페이지 ${page}에 주장의 출처가 있습니다.`,
     index: "색인",
-    indexLead: "구성 요소별 세부 사항, 관계, 파일과 그것을 그린 도판",
+    indexLead: "구성 요소별 세부 사항, 관계와 그것을 그린 도판",
     page: "웹 페이지",
     data: "데이터",
     subject: "대상",
@@ -277,7 +273,6 @@ const WORDS = Object.freeze({
     foot: (title, release, revision, date) =>
       `${title}${release ? ` ${release}` : ""}, 커밋 ${revision}${date ? ` · ${date}` : ""}`,
     plate: (number, title, question) => `도판 ${number}: ${title}. ${question}`,
-    places: "파일 위치",
     list: ", ",
     colophon: "승인 기록",
     accepted: "승인",

@@ -35,7 +35,7 @@ const HEADING = Object.freeze({ ring: 18, text: 42 });
  * @param {number} index the tier's place in reading order, from 0
  * @returns {string}
  */
-export const tierMark = (index) =>
+const tierMark = (index) =>
   (index >= 26 ? tierMark(Math.floor(index / 26) - 1) : "") +
   String.fromCharCode(65 + (index % 26));
 

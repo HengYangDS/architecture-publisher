@@ -7,7 +7,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { promisify } from "node:util";
 import { childEnvironment } from "../environment.mjs";
-import { HOUSE_FILE } from "../house.mjs";
+import { HOUSE_FILE, stagedTokens } from "../house.mjs";
 import { SHARED, SHARED_FILE, TYPST_VERSION } from "../names.mjs";
 import { refuse } from "../refusal.mjs";
 import { verifySupply } from "../supply.mjs";
@@ -60,19 +60,6 @@ export async function typstVersion(typst = "typst", medium = "overview") {
   if (version !== TYPST_VERSION)
     refuse(`${medium}_typst_version`, `${needed}; the path has ${version}.`);
   return version;
-}
-
-/**
- * The house tokens as staged for one edition: the supply's file, with its palette, figure colours and dye replaced
- * by the edition's resolved palette when it names one, so the class sets every page in the palette the model chose.
- * @param {Buffer} supplied the house tokens as supplied
- * @param {{ palette: object, figure: object, dye: object } | null | undefined} tokens
- */
-function stagedTokens(supplied, tokens) {
-  if (!tokens) return supplied;
-  const house = JSON.parse(supplied.toString("utf8"));
-  const { palette, figure, dye } = tokens;
-  return Buffer.from(`${JSON.stringify({ ...house, palette, figure, dye }, null, 2)}\n`);
 }
 
 /**

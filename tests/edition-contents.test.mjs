@@ -318,16 +318,16 @@ test("a left half set too tall for the page is refused", async (t) => {
 
 test("the reading note names the index, and the page in a browser by the word the index's facts use", () => {
   assert.equal(
-    editionWordsOf("en").readingNote(true, "minimal.html"),
-    "Each plate answers the question under its title. A card's title links to its component in the index at the end, which gives its kind, details and relations, links its files to the source and names the plates that draw it. The page minimal.html gives sources for the claims.",
+    editionWordsOf("en").readingNote("minimal.html"),
+    "Each plate answers the question under its title. A card's title links to its component in the index at the end, which gives its kind, details and relations and names the plates that draw it. The page minimal.html gives sources for the claims.",
   );
   assert.equal(
-    editionWordsOf("zh-CN").readingNote(true, "minimal.html"),
-    "每幅图版回答其标题下方的问题。卡片标题链接到册末索引中的该组件；索引按名称写出每个组件的类别、说明和关系，文件链接到源码，并列出其所在图版。陈述的出处见网页 minimal.html。",
+    editionWordsOf("zh-CN").readingNote("minimal.html"),
+    "每幅图版回答其标题下方的问题。卡片标题链接到册末索引中的该组件；索引按名称写出每个组件的类别、说明和关系，并列出其所在图版。陈述的出处见网页 minimal.html。",
   );
   for (const locale of LOCALES) {
     const words = editionWordsOf(locale);
-    const note = words.readingNote(false, "minimal.html").toLowerCase();
+    const note = words.readingNote("minimal.html").toLowerCase();
     // The word that labels the page under the index stands directly before the page's name.
     assert.ok(note.includes(`${words.page.toLowerCase()} minimal.html`), `${locale}: ${note}`);
     // The record states the note about the page's name, which is one word of it.

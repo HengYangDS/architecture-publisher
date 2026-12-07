@@ -3,7 +3,7 @@ import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { SPACE } from "../breaks.mjs";
-import { DEFAULT_LOCALE, detailText, sentences, wordsOf } from "../locale.mjs";
+import { DEFAULT_LOCALE, detailsText, sentences, wordsOf } from "../locale.mjs";
 import { refuse } from "../refusal.mjs";
 import { archifyIds, keptAnswer, runArchify, viewCaption } from "./archify.mjs";
 import { chooseDiagram } from "./choice.mjs";
@@ -106,11 +106,7 @@ export function explainerDraft(
   // component without details names the file it is cited from instead, so its
   // step never shows a citation mark alone.
   const stepText = (component) => {
-    const details = text(
-      component.details
-        .map(([name, values]) => detailText(words, name, values))
-        .join(words.semicolon),
-    );
+    const details = text(detailsText(words, component.details));
     const file = sourceOf(component);
     if (!file) return details;
     const link = `source:${sourceId(file)}`;

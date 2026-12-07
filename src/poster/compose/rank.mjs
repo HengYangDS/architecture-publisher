@@ -29,6 +29,19 @@ export const wiresNoWorse = (
 ) => compare(a.rank.slice(0, 2), b.rank.slice(0, 2)) <= 0;
 
 /**
+ * Whether a composition wires within `slack` of another: each of its crossings and route defects at most the other's
+ * plus the slack, and the two together at most the other's sum plus the slack. A plate's notes are weighed this way
+ * with a slack of one, so a figure may cost them one crossing or route defect and no more (notes.mjs).
+ * @param {{ rank: number[] }} a
+ * @param {{ rank: number[] }} b
+ * @param {number} slack
+ */
+export const wiresWithin = (a, b, slack) =>
+  a.rank[0] <= b.rank[0] + slack &&
+  a.rank[1] <= b.rank[1] + slack &&
+  a.rank[0] + a.rank[1] <= b.rank[0] + b.rank[1] + slack;
+
+/**
  * Whether a composition may be the figure drawn in a box whose own figure is `over`: at that figure's type step or a
  * larger one, with no more crossings and no more route defects, so that no figure trades a crossing for route defects
  * that the matrix's rule did not read.

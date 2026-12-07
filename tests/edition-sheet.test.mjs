@@ -1,7 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { editionWordsOf } from "../src/edition/words.mjs";
-import { HOUSE } from "../src/house.mjs";
 import { validateModel } from "../src/model/load.mjs";
 import { plateOf, recordOf } from "./fixtures/edition-typeset.mjs";
 import { minimalModel } from "./fixtures/models.mjs";
@@ -83,8 +82,10 @@ test("the locator holds every part that a plate draws once under the first plate
   );
 });
 
-test("a plate with notes sets no list of where each part lives", () => {
-  const claiming = validateModel(
+test("a plate with notes records them, and no page states where a part lives", () => {
+  // The owner's words of 2026-12-05: no source location on a booklet page. The record carries the notes the engine
+  // set and no list of paths.
+  const model = validateModel(
     minimalModel({
       components: [
         { id: "a", label: "A", files: ["src/a/"] },
@@ -93,36 +94,18 @@ test("a plate with notes sets no list of where each part lives", () => {
     }),
   );
   const set = { ...plateOf(1, ["a", "b"]), reading: "set", share: 0.8, summary: "A calls B." };
-  const notes = { place: "below", shown: "all", columns: [], below: 120 };
-  assert.equal(recordOf({ model: claiming, plates: [set] }).plates[0].places.length, 2);
-  const noted = recordOf({ model: claiming, plates: [{ ...set, notes }] }).plates[0];
-  assert.deepEqual(noted.places, []);
+  const notes = {
+    place: "beside",
+    shown: "details",
+    modules: 4,
+    columns: [],
+    summary: { x: 0, width: 0, text: "A calls B.", lines: [], first: 0 },
+    figure: 0,
+  };
+  const plain = recordOf({ model, plates: [set] }).plates[0];
+  assert.equal(plain.notes, null);
+  assert.ok(!("places" in plain));
+  const noted = recordOf({ model, plates: [{ ...set, notes }] }).plates[0];
   assert.equal(noted.notes, notes);
-  // A band of notes without paths takes the height the list would need, which only the house measures: the paths
-  // stand in the index.
-  const lead = { ...notes, shown: "lead" };
-  assert.deepEqual(
-    recordOf({ model: claiming, plates: [{ ...set, notes: lead }] }).plates[0].places,
-    [],
-  );
-});
-
-test("a part's paths past the house's number are counted in the work's language", () => {
-  // The index lists a part's first paths and counts the rest in the words its notes use (src/locale.mjs); the English
-  // count is asserted with the index's paragraph (tests/edition-index-paragraph.test.mjs).
-  const model = validateModel(
-    minimalModel({
-      locale: "zh-CN",
-      components: [
-        {
-          id: "a",
-          label: "Alpha",
-          files: Array.from({ length: HOUSE.edition.indexPaths + 6 }, (_, at) => `src/p${at}.mjs`),
-        },
-      ],
-      relations: [],
-    }),
-  );
-  const [part] = recordOf({ model, plates: [plateOf(1, ["a"])] }).index;
-  assert.deepEqual([part.files.length, part.more], [HOUSE.edition.indexPaths, "另有 6 个"]);
+  assert.ok(!("places" in noted));
 });

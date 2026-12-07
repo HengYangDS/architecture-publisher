@@ -1,0 +1,61 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import { HOUSE } from "../src/house.mjs";
+
+/**
+ * The portrait booklet's tokens (`book` in `src/house.json`): every vertical pitch and every band of the page stands
+ * on the grid, the sizes the composition brief of 2026-12-04 declares are the ones the house holds, and the figure's
+ * tokens are the disc's size and the steps its frame rises by. The booklet's class reads them whole; no other medium
+ * reads them.
+ */
+
+const { book } = HOUSE;
+
+/** The roles whose pitch the grid does not divide, by name. */
+const offGrid = (sizes, grid) =>
+  Object.entries(sizes)
+    .filter(([, role]) => role.pitch % grid !== 0)
+    .map(([name]) => name);
+
+test("every pitch of the booklet's sizes stands on the grid", () => {
+  assert.equal(book.grid, 2);
+  assert.deepEqual(offGrid(book.sizes, book.grid), []);
+});
+
+test("a pitch that the grid does not divide is found, and one it divides is not", () => {
+  const caption = { size: 13, pitch: 19.5 };
+  assert.deepEqual(offGrid({ ...book.sizes, caption }, book.grid), ["caption"]);
+  assert.deepEqual(offGrid({ odd: { size: 11, pitch: 17 } }, book.grid), ["odd"]);
+  assert.deepEqual(offGrid({ even: { size: 11, pitch: 16 } }, book.grid), []);
+});
+
+test("the page's bands stand on the grid", () => {
+  const { side, head, foot } = book.page;
+  for (const [name, value] of Object.entries({ side, head, foot }))
+    assert.equal(value % book.grid, 0, `${name} ${value} is off the ${book.grid} pt grid`);
+});
+
+test("the answer is set at 20/30, and 18/28 on a page that drops details", () => {
+  assert.deepEqual(book.sizes.answer, { size: 20, pitch: 30 });
+  assert.deepEqual(book.sizes.answerSmall, { size: 18, pitch: 28 });
+});
+
+test("the foot has a role of its own beside the running line", () => {
+  assert.deepEqual(book.sizes.foot, { size: 11, pitch: 16 });
+  assert.deepEqual(book.sizes.running, { size: 11, pitch: 16 });
+});
+
+test("an entry's term column is capped at six characters", () => {
+  assert.equal(book.terms.widest, 6);
+});
+
+test("the figure fills the block's width, so its tokens are the disc's size and the steps a short frame rises by", () => {
+  // A page sets its figure at the block's width at the height the drawing asks (the holder, 2026-12-05:
+  // 「图先撑满宽度，高度跟着等比」), so the figure needs no ladder of measures: a view the frame's height refuses is
+  // composed again in a frame raised by one of the declared steps, and an SVG cropped to its drawing.
+  assert.deepEqual(book.figures.disc, { radius: 8, size: 9.5 });
+  const { enlarge } = book.figures;
+  assert.ok(enlarge.length > 0 && enlarge[0] > 1, "no step raises the frame");
+  for (let at = 1; at < enlarge.length; at++)
+    assert.ok(enlarge[at] > enlarge[at - 1], `step ${at} does not raise the frame further`);
+});

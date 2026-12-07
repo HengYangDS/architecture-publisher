@@ -3,7 +3,7 @@ import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { SPACE, atoms, joined, orphan } from "../breaks.mjs";
 import { HOUSE } from "../house.mjs";
-import { detailPieces, detailText } from "../locale.mjs";
+import { detailPieces, detailsText } from "../locale.mjs";
 import { kerningOf } from "./kerning.mjs";
 import { refuse } from "../refusal.mjs";
 import { verifySupply } from "../supply.mjs";
@@ -305,14 +305,16 @@ function createTypefaces(chains, kerning) {
   }
 
   /**
-   * Wrap one named detail of a language written without spaces between words as a paragraph: wherever its script
-   * allows a break, inside a list item as between two, each line filled by the width Typst sets it in. An orphan
-   * does not make a line: a last line of one character takes the unit before it from the line above where the two
-   * fit the measure, which two that were the whole of the line above never do.
+   * Wrap named details of a language written without spaces between words as one paragraph, each after the one
+   * before it with the language's semicolon between: wherever its script allows a break, inside a list item as
+   * between two, each line filled by the width Typst sets it in. An orphan does not make a line: a last line of one
+   * character takes the unit before it from the line above where the two fit the measure, which two that were the
+   * whole of the line above never do. One detail is a paragraph of one.
    * @param {import("../locale.mjs").Words} words
+   * @param {ReadonlyArray<readonly [string, readonly string[]]>} details
    */
-  function detailParagraph(words, name, values, width, style) {
-    const text = detailText(words, name, values);
+  function detailsParagraph(words, details, width, style) {
+    const text = detailsText(words, details);
     const lines = lay(breakable(text, width, style, typesetWidth), width, style, typesetWidth);
     const last = lines.at(-1);
     const above = lines.at(-2);
@@ -322,6 +324,13 @@ function createTypefaces(chains, kerning) {
     }
     return lines.map(joined);
   }
+
+  /**
+   * Wrap one named detail of a language written without spaces between words as a paragraph (`detailsParagraph`).
+   * @param {import("../locale.mjs").Words} words
+   */
+  const detailParagraph = (words, name, values, width, style) =>
+    detailsParagraph(words, [[name, values]], width, style);
 
   /** Top of a line box to its alphabetic baseline. */
   const baseline = (top, style) => top + (style.line - style.size) / 2 + style.size * 0.88;
@@ -333,6 +342,7 @@ function createTypefaces(chains, kerning) {
     wrap,
     detailLines,
     detailParagraph,
+    detailsParagraph,
     baseline,
   });
 }

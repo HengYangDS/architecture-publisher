@@ -385,16 +385,6 @@ export function extentOf(one, typefaces) {
   return { x: left, y: top, width: right - left, height: bottom - top };
 }
 
-/** How far a composition's figure reaches across the body: its rectangles and its text. */
-function reachOf(one, typefaces) {
-  const right = [
-    ...one.figure.rects.map((rect) => rect.x + rect.width),
-    ...one.figure.runs.map((run) => run.x + setWidth(run, typefaces)),
-  ];
-  const left = [...one.figure.rects, ...one.figure.runs].map((item) => item.x);
-  return Math.max(...right) - Math.min(...left);
-}
-
 /**
  * A view's summary above its figure: its lines within the house's measure, and the figure at the full width below
  * them, in the body's height less theirs; or null where no composition lays the figure out there.
@@ -438,8 +428,8 @@ export function aboveRatherThanBeside(beside, above) {
  * by the figure's own order (`bestWithin`: crossings, route defects, the blank gate where the plan weighs it, then
  * the larger type step), at whatever cost to its wiring, since a summary is never shrunk or left out; a summary
  * taller than the body beside its figure is refused as any is; where no composition lays either out, the plate
- * keeps the full body and its head refuses the summary. A view without one
- * gives up only width its figure leaves, and only when one of its components claims files to list.
+ * keeps the full body and its head refuses the summary. A view without one keeps the full body: no page states a
+ * source path, so nothing stands beside its figure for the figure to give way to.
  * @param {Scene} scene
  * @param {import("../../plan/views.mjs").View} view
  * @param {any} full the best composition at the full width
@@ -475,16 +465,7 @@ function widthOf(scene, view, full) {
       !scene.beside && missesBlank(beside.chosen.balance) ? standfirstOf(scene, view) : null;
     return above && aboveRatherThanBeside(beside.chosen, above.chosen) ? above : beside;
   }
-  const listed = view.components.some((component) => component.files?.length);
-  const reach = reachOf(full.one, scene.typefaces) / BODY.width;
-  let result = { chosen: full, share: 1, reading: "none" };
-  for (const share of SHARES.slice(1)) {
-    if (!listed || reach > share) break;
-    const candidate = within(share);
-    if (!candidate || !wiresNoWorse(candidate, full) || candidate.one.step !== full.one.step) break;
-    result = { chosen: candidate, share, reading: "set" };
-  }
-  return result;
+  return { chosen: full, share: 1, reading: "none" };
 }
 
 /**
@@ -556,8 +537,9 @@ function tiersOf(scene, view) {
  * its terms (`takenPlan`) and records it. The composition is chosen on the bare plan in tiers, unranked, and a plate
  * of another composition takes its box, planned with its summary beside where its figure in tiers would leave blank
  * there (`aboveRatherThanBeside`). A plate in tiers then sets its parts' notes where a place holds them with a figure
- * of no smaller type step and no worse wiring (`notesOf`): that figure is drawn, its reading `notes` where they stand
- * beside it, and the plate records where they stand or why it has none. A trunk draws a figure in tiers and chooses no
+ * of any type step its engine offers and within one wiring defect of the plate's own (`notesOf`): that figure is
+ * drawn, its reading `notes` where they stand beside it, and the plate records where they stand, what the figure gave
+ * up, or why it has none. A trunk draws a figure in tiers and chooses no
  * composition: where the rules read the figure in tiers (`readsTiers`), they read the plan without trunks, and a plate
  * they give another composition than tiers is composed from that plan, its fallback included; a plate in tiers is
  * planned with trunks wherever its view may take one (`mayTrunk`, placement.mjs).
@@ -623,10 +605,10 @@ export function composePlates(model, views, typefaces, icons, style = HOUSE_STYL
       free && !refused ? free : fallback === "matrix" ? matrixOf(settled, view, bare.tiers) : null;
     // A plate drawn in tiers takes a ranked layout on its terms.
     const { planned: plan, ranked } = other ? { planned: bare, ranked: false } : takenPlan(tiers);
-    // A plate in tiers sets its parts' notes where they fit with no cost to its figure (notes.mjs); a plate drawn in
-    // another composition keeps its figure without them.
-    /** The type steps a figure beside or above the notes may take: the plan's, or larger. */
-    const larger = [...POSTER.steps.keys()].filter((step) => step >= plan.tiers.one.step);
+    // A plate in tiers sets its parts' notes where they fit, the figure giving up type and at most one wiring defect
+    // for them (notes.mjs); a plate drawn in another composition keeps its figure without them.
+    /** The type steps a figure beside the notes may take: every step its engine offers. */
+    const steps = [...POSTER.steps.keys()];
     const noted = other
       ? { record: { why: "kind" } }
       : notesOf({
@@ -640,12 +622,17 @@ export function composePlates(model, views, typefaces, icons, style = HOUSE_STYL
             reading: plan.reading,
             details: plan.tiers.one.details,
           },
-          // The figure a box beside or above the notes draws at the plate's type step or a larger one: the best of
-          // the rows its engine draws at those steps, then over that figure, as `planOf` draws a plate's own.
-          figureIn: (/** @type {number} */ width, /** @type {number} */ height) => {
-            const own = bestWithin({ ...settled, ranked }, view, width, height, { steps: larger });
+          // The figure a box beside the notes draws at any of the steps its engine offers: the best of the rows its
+          // engine draws at those steps, then over that figure, as `planOf` draws a plate's own. Its cards are asked
+          // for as the notes ask: without their details, which the notes carry.
+          figureIn: (/** @type {number} */ width, /** @type {number} */ height, cards = {}) => {
+            const own = bestWithin({ ...settled, ranked }, view, width, height, {
+              steps,
+              ...cards,
+            });
             return (
-              own && bestWithin({ ...settled, ranked }, view, width, height, { steps: larger }, own)
+              own &&
+              bestWithin({ ...settled, ranked }, view, width, height, { steps, ...cards }, own)
             );
           },
         });
@@ -665,16 +652,16 @@ export function composePlates(model, views, typefaces, icons, style = HOUSE_STYL
     // A composition the view names and its plate is not drawn in.
     const drawn = matrix ? "matrix" : centre ? "radial" : spine ? "spine" : "tiers";
     const unfitted = view.composition === drawn ? null : view.composition;
-    // Notes beside the figure take the reading's place, the summary at their head; under it, the plate reads as planned.
-    const { share, reading, standfirst, head } =
-      notes?.place === "beside"
-        ? {
-            share: Math.round((width / BODY.width) * 1000) / 1000,
-            reading: "notes",
-            standfirst: null,
-            head: null,
-          }
-        : plan;
+    // The notes take the reading's place, the summary at their head: the figure keeps its column and they the body's
+    // right (notes.mjs).
+    const { share, reading, standfirst, head } = notes
+      ? {
+          share: Math.round((width / BODY.width) * 1000) / 1000,
+          reading: "notes",
+          standfirst: null,
+          head: null,
+        }
+      : plan;
     const legend = legendOf(model, view, boundaryName, style, one.figure.lines, {
       matrix: one.figure.matrix,
       spine: Boolean(spine),

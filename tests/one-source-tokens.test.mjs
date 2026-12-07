@@ -153,12 +153,24 @@ const REACHED = Object.freeze({
   "book.split": {
     by: ["(?:HOUSE|house|_house)\\.book\\.split", "\\bbook\\.split", "\\bsplit"],
   },
+  "book.gaps": { by: ["\\bgap"] },
   "book.sizes": { whole: true },
   "book.sizes.*": { whole: true },
   "book.figures": {
     by: ["(?:HOUSE|house|_house)\\.book\\.figures", "\\bbook\\.figures"],
   },
   "book.rules": { by: ["(?:HOUSE|house|_house)\\.book\\.rules", "\\bbook\\.rules"] },
+  "book.grid": { by: ["(?:HOUSE|house|_house)\\.book\\.grid", "\\bbook\\.grid"] },
+  "book.terms": { by: ["(?:HOUSE|house|_house)\\.book\\.terms", "\\bbook\\.terms"] },
+  "book.terms.widest": {
+    by: ["(?:HOUSE|house|_house)\\.book\\.terms\\.widest", "\\bbook\\.terms\\.widest"],
+  },
+  "book.figures.disc": {
+    by: ["(?:HOUSE|house|_house)\\.book\\.figures\\.disc", "\\bbook\\.figures\\.disc"],
+  },
+  "book.answer": {
+    by: ["(?:HOUSE|house|_house)\\.book\\.answer", "\\bbook\\.answer"],
+  },
 });
 
 /**

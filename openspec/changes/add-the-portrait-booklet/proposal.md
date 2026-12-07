@@ -12,7 +12,7 @@ directory, outside every product path, test and delivery.
 
 - A new medium, `booklet`, that `archpub build` and `archpub check` accept in `--media` beside `edition` and
   `page`; it stays out of the default so that an existing delivery's bytes and manifest do not change.
-- The delivery gains `<model id>-booklet.pdf`, typeset by the bundled Typst with the booklet class: 900 × 1273 pt
+- The delivery gains `<model id>-booklet.pdf`, typeset by the bundled Typst with the booklet class: 900 × 1272 pt
   pages (1:√2), a cover, the contents with the booklet's one key, the overview, one page a view, and the parts as
   back matter.
 - The words of a view page as the owner accepted them: the view number, title and question; the figure; the

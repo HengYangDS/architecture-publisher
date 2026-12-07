@@ -6,7 +6,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { promisify } from "node:util";
 import { childEnvironment } from "../environment.mjs";
-import { HOUSE_FILE } from "../house.mjs";
+import { HOUSE_FILE, stagedTokens } from "../house.mjs";
 import { FIGURES, SHARED, SHARED_FILE } from "../names.mjs";
 import { CJK, typstProblems, typstVersion } from "../overview/typeset.mjs";
 import { refuse } from "../refusal.mjs";
@@ -29,19 +29,17 @@ const TABLE = fileURLToPath(SHARED_FILE);
 
 /**
  * Compose the figures and typeset the portrait booklet.
- * @param {{ model: any, modelBytes: Buffer, views: readonly any[], landscape: ReadonlyMap<string, string>,
+ * @param {{ model: any, modelBytes: Buffer, views: readonly any[],
  *   publisher: string, icons: any, typefaces: any, style: any,
  *   pin: { release: string | null, date: string | null }, time: number | null }} input
  *   `model` is the normalized model (for figure composition); `modelBytes` is the model file as
- *   read (for the record, which takes the raw JSON); `landscape` names the composition each view's
- *   landscape plate is drawn in; `time` is the time the booklet is dated by, in seconds, or none.
+ *   read (for the record, which takes the raw JSON); `time` is the time the booklet is dated by, in seconds, or none.
  * @returns {Promise<{ pdf: Buffer, pages: number, typst: string, house: string }>}
  */
 export async function typesetBooklet({
   model,
   modelBytes,
   views,
-  landscape,
   publisher,
   icons,
   typefaces,
@@ -76,7 +74,6 @@ export async function typesetBooklet({
     };
     const figures = await composeBookletFigures({ model, typefaces, icons, style }, views, {
       outDir: figureDir,
-      landscape,
     });
     const record = bookletRecord({
       model: rawModel,
@@ -86,7 +83,8 @@ export async function typesetBooklet({
       publisher: { name: "Architecture Publisher", version: publisher },
     });
     // Stage the files the class needs: house.typ, booklet.typ, shared.json, house.json, model.json, booklet.json.
-    const tokenBytes = await fs.readFile(HOUSE_FILE);
+    // The tokens stage the work's resolved palette, as the edition stages its own: one palette reaches every medium.
+    const tokenBytes = stagedTokens(await fs.readFile(HOUSE_FILE), style?.tokens ?? null);
     const houseDigest = sha256(
       Buffer.concat([
         await fs.readFile(BOOKLET_CLASS),

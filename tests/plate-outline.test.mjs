@@ -230,7 +230,7 @@ test("a plate sets a lone card in its further rows and its parts' details in not
       plate.composition.notes.shown,
       plate.composition.details,
     ],
-    [4, ["p5"], "beside", "all", false],
+    [4, ["p5"], "beside", "details", false],
   );
   assert.deepEqual([plate.measures.crossings, plate.measures.routes], [0, 0]);
   assert.deepEqual(plate.composition.notes.before, {

@@ -328,24 +328,15 @@ test("a plate's frame is where the house class sets its figure, under a summary 
     height: 634,
     pixelsPerPoint: 1.5,
   });
-  // Over a band of its parts' notes, the figure keeps the height it was composed in and stands on the band.
-  assert.deepEqual(
-    plateFrame(
-      { width: 2256, height: 711, reading: "none", notes: { place: "below", below: 240 } },
-      house,
-    ),
-    { x: 48, y: 826 - 240 - 474, width: 1504, height: 474, pixelsPerPoint: 1.5 },
-  );
   // The frame repeats the house class's arithmetic: these are the lines it repeats.
   const typ = await fs.readFile(new URL("../src/overview/house.typ", import.meta.url), "utf8");
   for (const line of [
     "#let _k = 1pt / _house.plate.pixelsPerPoint",
     "#let margin = _house.page.margin * 1pt",
     "  let width = p.figureWidth * _k",
-    '  let below = if p.notes != none and p.notes.place == "below" { p.notes.below * 1pt } else { 0pt }',
-    "  let whole = p.standfirst == none and below == 0pt",
+    "  let whole = p.standfirst == none",
     "  let height = if whole { _frame.body-bottom - _e.bodyTop * 1pt } else { p.figureHeight * _k }",
-    "  let figure-top = if whole { _e.bodyTop * 1pt } else { _frame.body-bottom - below - height }",
+    "  let figure-top = if whole { _e.bodyTop * 1pt } else { _frame.body-bottom - height }",
     "  place(top + left, dx: margin, dy: figure-top, figure(alt: p.alt, box(width: width, height: height, {",
   ])
     assert.equal(typ.includes(`\n${line}\n`), true, line);

@@ -103,17 +103,18 @@ test("every language sets every word of the print edition in its own words", () 
   assert.equal(editionWordsOf("xx"), english);
 });
 
-test("every language leaves out what the edition does not know: links, a release and a date", () => {
+test("every language leaves out what the edition does not know: a release and a date", () => {
   for (const locale of LOCALES) {
     const words = editionWordsOf(locale);
     const sets = [
-      words.readingNote(false, "Ω.html"),
+      words.readingNote("Ω.html"),
       words.readValue(1),
       words.foot("Title", null, "abc1234", null),
     ];
     for (const text of sets) assert.doesNotMatch(text, /null|undefined/u, `${locale}: ${text}`);
+    // The reading note names the page that gives the sources, and no file: no page of the edition states one.
+    assert.match(sets[0], /Ω\.html/u, locale);
     // Each optional part adds text where it is known and nothing where it is not.
-    assert.ok(words.readingNote(true, "Ω.html").length > sets[0].length, locale);
     for (const files of [1, 2]) assert.match(words.readValue(files), new RegExp(`${files}`, "u"));
     const full = words.foot("Title", "v1.2.0", "abc1234", "2026-11-07");
     assert.match(full, /v1\.2\.0[\s\S]*abc1234[\s\S]*2026-11-07/u, locale);

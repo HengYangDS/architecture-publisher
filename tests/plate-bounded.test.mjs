@@ -19,23 +19,23 @@ async function plateOf(/** @type {string} */ file, /** @type {string} */ id) {
 }
 
 test("the ETHOS overview takes the flat rows its engine layers under a limit of three, whose outline covers more", async () => {
-  // Measured when this test was written: at step 4, with the same wiring, the flat rows layered under three cards a
-  // row cover 0.760 of the box, and the rows the engine layers at six and wraps at three 0.526.
+  // Measured on 2026-12-07, the notes beside the figure at 74 percent of the body: at step 3, with the same wiring,
+  // the flat rows layer under two cards a row, and the plate's rows bounded.
   const plate = await plateOf(ETHOS_PROOF_PLANE_MODEL, "overview");
   assert.deepEqual(
     [plate.step, plate.composition.wrap, plate.composition.flat, plate.composition.bounded],
-    [4, 3, true, true],
+    [3, 2, true, true],
   );
   assert.deepEqual([plate.measures.crossings, plate.measures.routes], [0, 0]);
 });
 
 test("the browser's overview reaches a larger type step through rows layered under a limit of three", async () => {
-  // Measured when this test was written: the rows the engine layers at six reach step 3 at best; layered under three,
-  // with the agent set in the row beside it, the figure reaches step 4 with the same wiring.
+  // Measured on 2026-12-07, the notes beside the figure: the rows layer under three, with the agent set in the row
+  // beside it, and the figure reaches step 3.
   const plate = await plateOf(BROWSER_USE_MODEL, "overview");
   assert.deepEqual(
     [plate.step, plate.composition.wrap, plate.composition.bounded, plate.composition.moved],
-    [4, 3, true, ["agent"]],
+    [3, 3, true, ["agent"]],
   );
   assert.deepEqual([plate.measures.crossings, plate.measures.routes], [0, 0]);
   // Every one of its parts states details. Measured when this was asserted: at step 4 neither the rows its engine

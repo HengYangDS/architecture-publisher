@@ -1,16 +1,20 @@
 import assert from "node:assert/strict";
+import fs from "node:fs/promises";
+import path from "node:path";
 import test from "node:test";
 import { bookletRecord } from "../src/booklet/record.mjs";
 import { bookletWordsOf } from "../src/booklet/words.mjs";
-import { LOCALES } from "../src/locale.mjs";
+import { numberCards } from "../src/booklet/numbers.mjs";
+import { LOCALES, wordsOf } from "../src/locale.mjs";
+import { code, root } from "./fixtures/source.mjs";
 
 /**
- * The record the booklet's class sets its pages from: what each view first shows, what a later view only names, the
- * parts by kind, and the words each language prints. The figures are composed apart and handed in as their cards, so
- * the record can refuse a view whose figure draws no card for a part the view holds.
+ * The record the booklet's class sets its pages from: the parts each view holds, the parts by kind, and the words each
+ * language prints. The figures are composed apart and handed in as their cards, so the record can refuse a view whose
+ * figure draws no card for a part the view holds.
  */
 
-/** A work of two views and three parts: one part first shown by the first view, one by the second, one by neither. */
+/** A work of two views and three parts: the second view holds one part of its own and one the first also holds. */
 const MODEL = Object.freeze({
   id: "booklet-sample",
   title: "A booklet's sample",
@@ -72,15 +76,16 @@ const figuresFor = (members = {}) =>
     VIEWS.map((view) => {
       const ids = view.members ?? view.tiers.flatMap((tier) => tier.members);
       const drawn = ids.filter((id) => !(members[view.id] ?? []).includes(id));
+      const cards = drawn.map((id, at) => ({ id, x: 0, y: at * 40, w: 200, h: 40 }));
+      const nums = numberCards(cards);
       return [
         view.id,
         {
           file: `figures/${view.id}.svg`,
           width: 800,
           height: 400,
-          reduction: 1,
           kind: "rows",
-          cards: drawn.map((id, at) => ({ id, x: 0, y: at * 40, w: 200, h: 40 })),
+          cards: cards.map((card) => ({ ...card, number: nums.get(card.id) })),
         },
       ];
     }),
@@ -89,7 +94,7 @@ const figuresFor = (members = {}) =>
 const record = (figures = figuresFor()) =>
   bookletRecord({ model: MODEL, data: DATA, figures, views: VIEWS, publisher: DATA.publisher });
 
-test("each view is numbered, titled and questioned, and the parts it first shows carry their kind and details", () => {
+test("each view is numbered, titled and questioned, and the parts it holds carry their kind and details", () => {
   const { views } = record();
   assert.deepEqual(
     views.map(({ number, title, question }) => ({ number, title, question })),
@@ -120,15 +125,67 @@ test("each view is numbered, titled and questioned, and the parts it first shows
   );
 });
 
-test("a part shown on an earlier page is only named on a later one, with the page that describes it", () => {
+test("a view's page sets every part the view holds, a part a page shows earlier included, with its details again", () => {
+  // The page stands on what its own figure shows (the holder, 2026-12-05): a later view sets the ledger it shares with
+  // the first, rather than point back at the page that first showed it.
   const { views } = record();
   assert.deepEqual(
     views[1].shown.map(({ id }) => id),
-    ["index"],
+    ["index", "ledger"],
   );
   assert.deepEqual(
-    views[1].alsoOn.map(({ id, label, page }) => ({ id, label, page })),
-    [{ id: "ledger", label: "Ledger", page: "01" }],
+    views[1].shown.find(({ id }) => id === "ledger").details,
+    views[0].shown.find(({ id }) => id === "ledger").details,
+  );
+  assert.ok(
+    views.every((view) => !Object.hasOwn(view, "alsoOn")),
+    "a view still names parts it does not set",
+  );
+});
+
+test("a part a page shows carries the number of its card, which follows the figure's reading order, and no source path", () => {
+  const card = (id, x, y) => ({ id, x, y, w: 200, h: 40 });
+  const figures = figuresFor();
+  const withNums = (cards) => {
+    const nums = numberCards(cards);
+    return cards.map((c) => ({ ...c, number: nums.get(c.id) }));
+  };
+  figures.set("writing", {
+    ...figures.get("writing"),
+    cards: withNums([card("gate", 0, 40), card("ledger", 0, 0)]),
+  });
+  figures.set("reading", {
+    ...figures.get("reading"),
+    cards: withNums([card("index", 300, 0), card("ledger", 0, 0)]),
+  });
+  const { views } = record(figures);
+  const numbered = (list) => list.map(({ id, number }) => [id, number]);
+  // Rows run top to bottom, and left to right within a row; the series covers every card of the figure.
+  assert.deepEqual(numbered(views[0].figure.cards), [
+    ["gate", 2],
+    ["ledger", 1],
+  ]);
+  assert.deepEqual(numbered(views[0].shown), [
+    ["ledger", 1],
+    ["gate", 2],
+  ]);
+  assert.deepEqual(numbered(views[1].shown), [
+    ["ledger", 1],
+    ["index", 2],
+  ]);
+  assert.ok(
+    views[0].shown.every((one) => !Object.hasOwn(one, "files")),
+    "a shown entry carries the source paths of its part",
+  );
+});
+
+test("a view without a figure numbers no part", () => {
+  const figures = figuresFor();
+  figures.set("writing", null);
+  const { views } = record(figures);
+  assert.deepEqual(
+    views[0].shown.map(({ number }) => number),
+    [null, null],
   );
 });
 
@@ -145,7 +202,9 @@ test("the parts chapter holds every kind that has a part, each part once, with i
   assert.deepEqual(ledger.uses, [{ id: "index", label: "Index", what: null }]);
   assert.deepEqual(ledger.usedBy, [{ id: "gate", label: "Gate", what: "writes" }]);
   assert.deepEqual(ledger.views, ["writing", "reading"]);
-  assert.deepEqual(ledger.files, ["src/ledger.mjs"]);
+  // A part's entry names what it does, what it relates to and where it stands, never the files its code lives in: a
+  // source path on the page is a fact of the repository, not of the part the reader came for.
+  assert.ok(!Object.hasOwn(ledger, "files"), "the entry carries its part's source paths");
 });
 
 test("the other carriers of the work are named in the language the page speaks", () => {
@@ -159,17 +218,7 @@ test("the other carriers of the work are named in the language the page speaks",
 test("every language the product writes has the booklet's words, and a page of one prints its own", () => {
   for (const locale of LOCALES) {
     const words = bookletWordsOf(locale);
-    for (const key of [
-      "parts",
-      "partsLead",
-      "shown",
-      "trimmed",
-      "othersOne",
-      "othersMany",
-      "marks",
-      "zoom",
-      "landscape",
-    ])
+    for (const key of ["parts", "partsLead", "shown", "trimmed", "marks", "zoom", "landscape"])
       assert.equal(typeof words[key], "string", `${locale} has no ${key}`);
     const alt = words.figure("A view", "Its question");
     assert.match(alt, /A view/u, locale);
@@ -303,4 +352,71 @@ test("the overview's statement is drawn down the page: labels resolved, tracks s
       aside: null,
     });
   }
+});
+
+test("the chapter sets an entry for a part that names no kind and for a plan group node, and every card names one", () => {
+  const model = {
+    ...MODEL,
+    components: MODEL.components.map((component) =>
+      component.id === "index" ? { ...component, kind: undefined } : component,
+    ),
+    groups: [{ id: "pair", label: "Pair", members: ["gate", "ledger"] }],
+    views: [
+      ...MODEL.views,
+      {
+        id: "paired",
+        title: "Paired",
+        question: "How do the pair work?",
+        summary: "Together.",
+        members: ["pair"],
+      },
+    ],
+  };
+  const figures = figuresFor();
+  figures.set("paired", {
+    file: "figures/paired.svg",
+    width: 800,
+    height: 400,
+    kind: "rows",
+    cards: [{ id: "pair", x: 0, y: 0, w: 200, h: 40, number: 1 }],
+  });
+  const built = bookletRecord({
+    model,
+    data: DATA,
+    figures,
+    views: model.views,
+    publisher: DATA.publisher,
+  });
+  assert.deepEqual(
+    built.kinds.map(({ id, label, parts }) => [id, label, parts.map((part) => part.id)]),
+    [
+      ["store", "Store", ["ledger"]],
+      ["edge", "Edge", ["gate"]],
+      ["component", "component", ["index"]],
+      ["group", "group", ["pair"]],
+    ],
+  );
+  // The group node is a part the page sets: its label, and the parts it holds as its one detail.
+  const paired = built.views.find((view) => view.id === "paired");
+  assert.deepEqual(
+    { label: paired.shown[0].label, kind: paired.shown[0].kind, details: paired.shown[0].details },
+    { label: "Pair", kind: "group", details: [["includes", "Gate, Ledger"]] },
+  );
+  // Every card names a part the chapter sets: no card points at an entry that is not there.
+  const entered = new Set(built.kinds.flatMap((kind) => kind.parts.map((part) => part.id)));
+  for (const view of built.views)
+    for (const card of view.figure?.cards ?? [])
+      assert.ok(entered.has(card.id), `the card ${card.id} names a part with no entry`);
+});
+
+test("the booklet's table states no separator, and the entry reads the language's", async () => {
+  // A separator belongs to a language, not to the booklet: the record's words take it from its owner, src/locale.mjs.
+  const wordsFile = code(await fs.readFile(path.join(root, "src/booklet/words.mjs"), "utf8"));
+  assert.doesNotMatch(wordsFile, /^\s*colon:\s*["']/mu, "the booklet's table states a separator");
+  for (const locale of LOCALES)
+    assert.equal(
+      bookletWordsOf(locale).colon,
+      wordsOf(locale).colon,
+      `${locale} sets the wrong separator`,
+    );
 });

@@ -81,7 +81,7 @@ function overviewOf(overview, byId, locale) {
 /**
  * The record of one work's booklet.
  * @param {{ model: any, data: any, figures: Map<string, { file: string, width: number, height: number,
- *   cards: Array<{ id: string, x: number, y: number, w: number, h: number }> } | null>,
+ *   cards: Array<{ id: string, x: number, y: number, w: number, h: number, number: number }> } | null>,
  *   views: readonly { id: string }[], publisher: { name: string, version: string } }} input
  */
 export function bookletRecord({ model, data, figures, views, publisher }) {
@@ -92,6 +92,21 @@ export function bookletRecord({ model, data, figures, views, publisher }) {
   const band = measures["file-age-band"];
   const days = BANDS.spans.map((span) => span / 86400);
   const byId = new Map(model.components.map((component) => [component.id, component]));
+  // A group the plan draws as a node is a part the chapter must describe too: its label, and the parts it holds.
+  const groupById = new Map(
+    (model.groups ?? []).map((group) => [
+      group.id,
+      {
+        id: group.id,
+        label: group.label,
+        kind: null,
+        group: true,
+        details: { [words.includes]: (group.members ?? []).map((id) => byId.get(id)?.label ?? id) },
+        files: [],
+      },
+    ]),
+  );
+  const partById = new Map([...groupById, ...byId]);
   const viewsOf = new Map();
   const membersOf = new Map(
     views.map((view) => {
@@ -114,8 +129,18 @@ export function bookletRecord({ model, data, figures, views, publisher }) {
         `The figure of view ${id} draws no card for ${missing.join(", ")}, which the view holds.`,
       );
   }
-  // A part is described once, on the first view that shows it; a later view names it with that view's number.
-  const kindLabel = (/** @type {string} */ id) => model.kinds?.[id]?.label ?? id;
+  // A part is described on every view page that shows it, and once in the parts chapter.
+  // A part that names no kind carries the model's word for a component, and a group node the word for a group.
+  const kindLabel = (/** @type {any} */ component) =>
+    component.group ? words.group : (model.kinds?.[component.kind]?.label ?? words.component);
+  // Every card of a view's figure carries its number (set by figures.mjs, as the number on its disc): one series
+  // in the figure's reading order. A view without a figure numbers no part.
+  const numberOn = new Map(
+    [...figures.entries()].map(([id, figure]) => [
+      id,
+      figure ? new Map(figure.cards.map((card) => [card.id, card.number])) : null,
+    ]),
+  );
   // The raw model states a detail's value as one text or as a list of texts, and the class sets one text for each, so a
   // list is joined as the language joins the values of a detail (`detailText` in locale.mjs).
   const detailsOf = (/** @type {Record<string, string | string[]> | undefined} */ details) =>
@@ -123,10 +148,6 @@ export function bookletRecord({ model, data, figures, views, publisher }) {
       name,
       Array.isArray(value) ? value.join(words.comma) : value,
     ]);
-  const firstOf = new Map();
-  for (const [id, members] of membersOf)
-    for (const part of members) if (!firstOf.has(part)) firstOf.set(part, id);
-  const numberOf = new Map(views.map((view, at) => [view.id, two(at + 1)]));
   const shown = views.map((view, at) => {
     const stated = model.views.find((one) => one.id === view.id) ?? view;
     const members = new Set(membersOf.get(view.id));
@@ -149,8 +170,8 @@ export function bookletRecord({ model, data, figures, views, publisher }) {
       .filter((relation) => members.has(relation.from) && members.has(relation.to))
       .sort((a, b) => before(a.from, b.from) || before(a.to, b.to))
       .map((relation) => ({
-        from: { id: relation.from, label: byId.get(relation.from)?.label ?? relation.from },
-        to: { id: relation.to, label: byId.get(relation.to)?.label ?? relation.to },
+        from: { id: relation.from, label: partById.get(relation.from)?.label ?? relation.from },
+        to: { id: relation.to, label: partById.get(relation.to)?.label ?? relation.to },
         what: relation.label ?? null,
       }));
     return {
@@ -162,60 +183,62 @@ export function bookletRecord({ model, data, figures, views, publisher }) {
       step: step ? { id: step.id, label: step.label } : null,
       figure,
       relations,
-      // The parts whose details this page carries (first shown here, in the figure's reading order where the figure
-      // states one) and the parts it names only, with the page that describes them.
+      // The parts this page sets: every part the view holds, in the figure's reading order where the figure states
+      // one, so the page stands on what its own figure shows and a light view has less paper to itself.
       shown: [...members]
-        .filter((part) => firstOf.get(part) === view.id)
         .sort((a, b) => place(a)[0] - place(b)[0] || place(a)[1] - place(b)[1])
-        .map((part) => byId.get(part))
+        .map((part) => partById.get(part))
         .filter(Boolean)
         .map((component) => ({
           id: component.id,
           label: component.label,
-          kind: kindLabel(component.kind),
+          kind: kindLabel(component),
+          number: numberOn.get(view.id)?.get(component.id) ?? null,
           details: detailsOf(component.details),
-        })),
-      alsoOn: [...members]
-        .filter((part) => firstOf.get(part) !== view.id)
-        .sort((a, b) => place(a)[0] - place(b)[0] || place(a)[1] - place(b)[1])
-        .map((part) => ({
-          id: part,
-          label: byId.get(part)?.label ?? part,
-          page: numberOf.get(firstOf.get(part)) ?? null,
         })),
     };
   });
   // A kind without a label is named by its id, as the product's normalized model names it (`model/normalize.mjs`);
   // the built record reads that model instead of repeating its defaults.
-  const kinds = Object.entries(model.kinds ?? {})
+  const entryOf = (/** @type {any} */ component) => ({
+    id: component.id,
+    label: component.label,
+    details: detailsOf(component.details),
+    uses: model.relations
+      .filter((relation) => relation.from === component.id)
+      .map((relation) => ({
+        id: relation.to,
+        label: partById.get(relation.to)?.label ?? relation.to,
+        what: relation.label,
+      })),
+    usedBy: model.relations
+      .filter((relation) => relation.to === component.id)
+      .map((relation) => ({
+        id: relation.from,
+        label: partById.get(relation.from)?.label ?? relation.from,
+        what: relation.label,
+      })),
+    views: viewsOf.get(component.id) ?? [],
+  });
+  // Every part a card can name gets an entry: the model's kinds in their declared order, the parts that name no
+  // kind, and the plan's group nodes — so no card points at a part the chapter does not set.
+  const kindGroups = Object.entries(model.kinds ?? {})
     .map(([id, kind]) => ({
       id,
       label: kind.label ?? id,
-      parts: model.components
-        .filter((component) => component.kind === id)
-        .map((component) => ({
-          id: component.id,
-          label: component.label,
-          details: detailsOf(component.details),
-          files: component.files ?? [],
-          uses: model.relations
-            .filter((relation) => relation.from === component.id)
-            .map((relation) => ({
-              id: relation.to,
-              label: byId.get(relation.to)?.label ?? relation.to,
-              what: relation.label,
-            })),
-          usedBy: model.relations
-            .filter((relation) => relation.to === component.id)
-            .map((relation) => ({
-              id: relation.from,
-              label: byId.get(relation.from)?.label ?? relation.from,
-              what: relation.label,
-            })),
-          views: viewsOf.get(component.id) ?? [],
-        })),
+      parts: model.components.filter((component) => component.kind === id).map(entryOf),
     }))
     .filter((kind) => kind.parts.length);
+  const unkinded = model.components.filter((component) => !model.kinds?.[component.kind]);
+  const kinds = [
+    ...kindGroups,
+    ...(unkinded.length
+      ? [{ id: "component", label: words.component, parts: unkinded.map(entryOf) }]
+      : []),
+    ...(groupById.size
+      ? [{ id: "group", label: words.group, parts: [...groupById.values()].map(entryOf) }]
+      : []),
+  ];
   const pin = data.pin ?? {};
   const files = filesOf(model.id);
   return {
@@ -250,7 +273,7 @@ export function bookletRecord({ model, data, figures, views, publisher }) {
       [bookletWordsOf(locale).page]: files.page,
       [bookletWordsOf(locale).data]: files.data,
     },
-    overview: overviewOf(model.overview, byId, locale),
+    overview: overviewOf(model.overview, partById, locale),
     views: shown,
     kinds,
   };

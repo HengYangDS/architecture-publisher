@@ -92,10 +92,12 @@ const READINESS = {
   domain: [140756, 1],
 };
 
-test("the readiness view of the AIGW client edition sets its summary above a figure four steps larger", async () => {
+test("the readiness view of the AIGW client edition sets its notes beside the figure", async () => {
+  // With the notes' rule of 2026-12-06 the figure gives up type and one defect for the notes, so they stand beside it
+  // in 74 percent of the body, the summary at their head, rather than above a figure four steps larger.
   const plate = await plateOf("aigw-client-readiness.json", READINESS);
-  assert.deepEqual([plate.reading, plate.share, plate.step, plate.misses], ["above", 1, 4, []]);
-  assert.ok(plate.standfirst.lines.length > 1);
+  assert.deepEqual([plate.reading, plate.share, plate.step, plate.misses], ["notes", 0.743, 1, []]);
+  assert.ok(plate.notes, "the plate carries no notes record");
 });
 
 test("a view its author names in another composition keeps its summary beside a figure that leaves blank", async () => {

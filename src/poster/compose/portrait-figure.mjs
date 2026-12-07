@@ -113,6 +113,10 @@ function rowsFigure(scene, view, frame, limit, depth) {
     tierLabels: "column",
     style: scene.style,
     portrait,
+    // The portrait page's cards carry what their parts state: every detail a part has stands in its card, so a card is
+    // as tall as its name and its details, and the figure fills the page's height (the holder, 2026-12-05: the page
+    // gives more room down the page, so the part's description belongs in the component).
+    details: true,
     refused: (/** @type {string} */ reason) => (reasons[reason] = (reasons[reason] ?? 0) + 1),
   };
   const plate = { view, field: { x: 0, y: 0, ...frame }, labelColumn: null };
@@ -197,13 +201,13 @@ function svgOf(figure, frame, typefaces) {
 
 /**
  * Compose a view's figure for a tall frame. `width` and `height` are the frame's, in pt; `kind` the composition the
- * view's landscape plate is drawn in, so that a view is drawn alike on both carriers, or, where not given, the one
- * the composition rules read from the view and the frame's own figure in rows (`compositionOf`); a view in tiers the
- * matrix's rule reads is drawn as the narrow matrix where the frame's rows wire it as heavily (`byMatrixRule`). A matrix
- * or a radial figure that does not fit the frame leaves the view to its rows, as a landscape plate keeps its tiers. It
- * hands back the figure's SVG, filling the frame, the frame's size, the type step, the composition drawn and each
- * card's box, all in pt, for a link on each card; with the figure's wiring, its natural size at that step and its
- * rows. A view no figure fits is refused with the reasons its candidates gave.
+ * caller asks for — the view's declared composition, or the one the composition rules read from the view and the
+ * frame's own figure in rows when it is not given (`compositionOf`); a view in tiers the matrix's rule reads is drawn
+ * as the narrow matrix where the frame's rows wire it as heavily (`byMatrixRule`); an explicit `rows` is drawn in rows
+ * whatever the rule reads. A matrix or a radial figure that does not fit the frame leaves the view to its rows, as a
+ * landscape plate keeps its tiers. It hands back the figure's SVG, filling the frame, the frame's size, the type step,
+ * the composition drawn and each card's box, all in pt, for a link on each card; with the figure's wiring, its natural
+ * size at that step and its rows. A view no figure fits is refused with the reasons its candidates gave.
  * @param {{ model: any, typefaces: any, icons: any, style: import("../strip.mjs").Style }} scene
  * @param {import("../../plan/views.mjs").View} view
  * @param {{ width: number, height: number, kind?: string, stretch?: number }} frame
@@ -233,7 +237,9 @@ export function composePortraitFigure(scene, view, { width, height, kind, stretc
         : null;
   const one = other ?? inRows().best;
   if (!one) return { refused: "unfittable", kind: wanted, reasons: inRows().reasons };
-  const drawn = other ? wanted : "tiers";
+  // The form the figure is drawn in, as the record names it: the rows figure of the tall frame is rows, not the
+  // landscape's tiers (the page's own form, 2026-12-04).
+  const drawn = other ? wanted : "rows";
   const extent = extentOf(one, scene.typefaces);
   const natural = one.natural ?? {
     width: extent.width,
@@ -268,6 +274,14 @@ export function composePortraitFigure(scene, view, { width, height, kind, stretc
         }
       : {}),
     natural: { width: pt(natural.width), height: pt(natural.height) },
+    // The drawing's own box inside the frame, in pt: what a caller crops the SVG to when the frame leaves room the
+    // figure does not use.
+    extent: {
+      x: pt(extent.x),
+      y: pt(extent.y),
+      width: pt(extent.width),
+      height: pt(extent.height),
+    },
     // How much of the frame's height the figure as drawn takes.
     fill: Math.round((extent.height / frame.height) * 100) / 100,
     ...(one.rows ? { rows: one.rows.map(({ members }) => members.length) } : {}),

@@ -163,18 +163,23 @@ async function proofView(composition) {
   return platesOf(validateModel(ethos));
 }
 
-test("a matrix keeps the box of its tiers plate and the reading set beside its figure or above it", async () => {
+test("a matrix keeps the box of its tiers plate, and a tiers plate's notes do not narrow it", async () => {
   const summary = "The parts call one another.";
-  for (const [reading, plates] of /** @type {const} */ ([
-    ["set", (composition) => platesOf(wiredModel(WIRINGS.two, composition, { summary }))],
-    ["above", proofView],
-  ])) {
-    const [tiers] = await plates("tiers");
-    const [matrix] = await plates("matrix");
-    assert.deepEqual([tiers.reading, matrix.composition.kind], [reading, "matrix"]);
-    for (const field of ["width", "height", "share", "reading", "standfirst", "summary"])
-      assert.deepEqual(matrix[field], tiers[field], `${reading}: ${field}`);
-  }
+  const [setTiers] = await platesOf(wiredModel(WIRINGS.two, "tiers", { summary }));
+  const [setMatrix] = await platesOf(wiredModel(WIRINGS.two, "matrix", { summary }));
+  assert.deepEqual([setTiers.reading, setMatrix.composition.kind], ["set", "matrix"]);
+  for (const field of ["width", "height", "share", "reading", "standfirst", "summary"])
+    assert.deepEqual(setMatrix[field], setTiers[field], `set: ${field}`);
+  // A tiers plate's parts' notes stand beside its figure and take a column from it (notes.mjs); the matrix has none, so
+  // it keeps the whole body and the same view drawn as a matrix is not narrowed with it.
+  const [notesTiers] = await proofView("tiers");
+  const [notesMatrix] = await proofView("matrix");
+  assert.equal(notesTiers.reading, "notes");
+  assert.equal(notesMatrix.share, 1, `the matrix's share is ${notesMatrix.share}`);
+  assert.ok(
+    notesMatrix.width > notesTiers.width,
+    `the matrix is ${notesMatrix.width} px, the notes' figure ${notesTiers.width}`,
+  );
 });
 
 test("a matrix plate's key draws the boundary as its bracket and a status as a cell edged in its pattern", async () => {

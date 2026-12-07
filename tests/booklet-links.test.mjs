@@ -8,9 +8,9 @@ import { readPdfStructure } from "./fixtures/pdf.mjs";
 /**
  * The booklet's links and its outline, read from the built PDF itself: every named destination lands on the page its
  * label stands on, every link resolves to a page of the book, the contents rows lead to the views they name, a
- * view's page leads nowhere but its own page, the contents, the overview and the parts chapter, each trimmed page's
- * hint leads to the page its range starts on, the parts chapter names each view on the page the view stands on, and
- * the outline lists the pages the bookmarked headings stand on, in the order the document sets them.
+ * view's page leads nowhere but its own page, the contents, the overview and the parts chapter (its cards to the pages
+ * their parts' entries stand on), the parts chapter names each view on the page the view stands on, and the outline
+ * lists the pages the bookmarked headings stand on, in the order the document sets them.
  */
 
 test("every link lands on the page its target stands on, and the outline lists the same pages", async () => {
@@ -89,15 +89,14 @@ test("every link lands on the page its target stands on, and the outline lists t
       );
     }
 
-    // A view's page leads nowhere but its own page (its cards' and entries' anchors), the contents its running line
-    // names, the overview its step came from, its figure's cards for parts it only names, and — for a trimmed page —
-    // the parts chapter's first page of its range. Each card for a part it only names lands on the page that part
-    // stands on; never does a link lead to another view's page or to an entry's page.
+    // A view's page leads nowhere but its own page (its anchors), the contents its running line names, the overview
+    // its step came from, and the parts chapter, through its cards: the chapter is the one place a view's parts are
+    // listed (the holder, 2026-12-05: the list under the figure repeated what the figure shows), so each card leads
+    // to the page its part's entry stands on, and no card leads to another view's page.
     const parts = facts.pages.parts;
     for (const view of record.views) {
       const page = facts.pages[`view-${view.id}`];
       const allowed = new Set([page, facts.pages.contents, facts.pages.overview]);
-      const hint = facts.trimmed.find((one) => one.page === page);
       const into = [];
       for (const link of book.links.filter((one) => one.page === page && one.kind !== "uri")) {
         if (link.target >= parts) into.push(link.target);
@@ -107,14 +106,13 @@ test("every link lands on the page its target stands on, and the outline lists t
             `the link on view page ${page} leads to page ${link.target}, which is neither its own page, the contents, the overview, nor the parts on page ${parts}`,
           );
       }
-      const named = (view.figure?.cards ?? [])
-        .filter((card) => !view.shown.some((one) => one.id === card.id))
-        .map((card) => facts.parts[card.id]);
-      const expected = hint ? [...named, hint.from] : named;
+      const expected = (view.figure?.cards ?? [])
+        .map((card) => facts.parts[card.id])
+        .filter((target) => target !== undefined);
       assert.deepEqual(
         into.sort((a, b) => a - b),
         expected.sort((a, b) => a - b),
-        `view page ${page} links into the parts chapter at ${into.join(", ")}, and the parts it only names and its hint stand at ${expected.join(", ")}`,
+        `view page ${page} links into the parts chapter at ${into.join(", ")}, and its cards' entries stand on ${expected.join(", ")}`,
       );
     }
 

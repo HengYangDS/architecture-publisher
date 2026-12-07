@@ -4,7 +4,7 @@ import path from "node:path";
 import test from "node:test";
 import { buildDelivery } from "../src/build.mjs";
 import { filesOf } from "../src/names.mjs";
-import { AIGW_MODEL, temporaryDirectory } from "./fixtures/models.mjs";
+import { AIGW_MODEL, temporaryDirectory, writeModel } from "./fixtures/models.mjs";
 
 // The queue item `add-the-portrait-booklet` / task 5.1: the booklet is a separate opt-in medium that writes the
 // booklet PDF alongside the page and the data, leaves the edition and other media unchanged, and records the booklet
@@ -84,4 +84,41 @@ test("two booklet builds of one model are equal byte for byte, in another time z
     (await read("first", "manifest.json")).equals(await read("second", "manifest.json")),
     "the manifests differ",
   );
+});
+
+test("the palette a work resolves is the one the booklet stages, and it draws the pages in it", async (t) => {
+  const root = await workspace(t);
+  const base = JSON.parse(await fs.readFile(AIGW_MODEL, "utf8"));
+  const saved = process.env.SOURCE_DATE_EPOCH;
+  // One date source makes the two builds comparable: the palette is then what differs between them.
+  process.env.SOURCE_DATE_EPOCH = "1793918078";
+  try {
+    const built = [];
+    for (const palette of ["indigo", "patina"]) {
+      const out = path.join(root, palette);
+      await buildDelivery(await writeModel(t, { ...base, edition: { palette } }), out, {
+        media: ["booklet"],
+      });
+      const manifest = await readJson(path.join(out, "manifest.json"));
+      built.push({
+        palette,
+        house: manifest.booklet.house,
+        pdf: await fs.readFile(path.join(out, manifest.booklet.file)),
+      });
+    }
+    // The digest covers the staged tokens, so two palettes must stage different bytes.
+    assert.notEqual(
+      built[0].house,
+      built[1].house,
+      `the ${built[0].palette} and ${built[1].palette} booklets stage the same tokens`,
+    );
+    // And the class reads them: one palette's pages are not the other's bytes.
+    assert.ok(
+      !built[0].pdf.equals(built[1].pdf),
+      `the ${built[0].palette} and ${built[1].palette} booklets draw the same pages`,
+    );
+  } finally {
+    if (saved === undefined) delete process.env.SOURCE_DATE_EPOCH;
+    else process.env.SOURCE_DATE_EPOCH = saved;
+  }
 });

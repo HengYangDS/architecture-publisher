@@ -1,19 +1,18 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { validateModel } from "../src/model/load.mjs";
-import { HOUSE } from "../src/house.mjs";
 import { SET, evalEdition, plateOf, recordOf } from "./fixtures/edition-typeset.mjs";
 import { minimalModel } from "./fixtures/models.mjs";
 import { recordFacts } from "./fixtures/record-facts.mjs";
 
 // The queue item `parts-index` (the owner's choice of 2026-11-25 18:06, option 3a): each part of the index is a short
-// paragraph of what it is, what it relates to and the files it claims, which a part's name on a plate links to. The
-// index's order, pages and pitch are `edition-index.test.mjs`'s.
+// paragraph of what it is and what it relates to, which a part's name on a plate links to. No paragraph states a source
+// path (the holder, 2026-12-05). The index's order, pages and pitch are `edition-index.test.mjs`'s.
 
 /** A plate as the index cites it: its number and the label of its page. */
 const drawnOn = (number) => ({ number, key: `plate-${number}` });
 
-test("a part's paragraph states its kind, details, relations and paths; a part's name on a plate leads to it", async (t) => {
+test("a part's paragraph states its kind, details and relations; a part's name on a plate leads to it", async (t) => {
   // The queue item `parts-index` (the owner's choice of 2026-11-25 18:06, option 3a): a reader learns about a part
   // one link away from the plate, in the index, without a page of its own.
   const model = validateModel(
@@ -47,33 +46,12 @@ test("a part's paragraph states its kind, details, relations and paths; a part's
       { name: "owns", text: "the orders" },
       { name: "refuses", text: "a second writer" },
     ],
-    files: [
-      { path: "src/a/", url: `https://github.com/o/minimal/blob/${"a".repeat(40)}/src/a/` },
-      { path: "src/a.mjs", url: `https://github.com/o/minimal/blob/${"a".repeat(40)}/src/a.mjs` },
-    ],
-    more: null,
     out: [{ label: "calls", key: "archpub-part-b", other: "Beta" }],
     in: [],
     plates: [drawnOn("01")],
   });
   assert.deepEqual(record.index[1].in, [{ label: "calls", key: "archpub-part-a", other: "Alpha" }]);
   assert.deepEqual(record.plates[0].parts, { a: "archpub-part-a", b: "archpub-part-b" });
-  // A part's paths past the house's number are counted, not listed: the reader file and the data hold them all.
-  const many = validateModel(
-    minimalModel({
-      components: [
-        {
-          id: "a",
-          label: "Alpha",
-          files: Array.from({ length: HOUSE.edition.indexPaths + 6 }, (_, at) => `src/p${at}.mjs`),
-        },
-      ],
-      relations: [],
-    }),
-  );
-  const [crowded] = recordOf({ model: many, plates: [plateOf(1, ["a"])] }).index;
-  assert.equal(crowded.files.length, HOUSE.edition.indexPaths);
-  assert.equal(crowded.more, "and 6 more");
   const set = await evalEdition(t, { model, plates, facts: recordFacts({ read: 2 }) }, SET);
   const page = set.pages;
   const texts = set.boxes.filter((box) => box.page === page).map(({ text }) => text);
@@ -103,9 +81,12 @@ test("a part's paragraph states its kind, details, relations and paths; a part's
     onIndex.includes("archpub-part-a") && onIndex.includes("archpub-part-b"),
     onIndex.join(" "),
   );
-  assert.deepEqual(
-    onIndex.filter((to) => to.startsWith("https://github.com/o/minimal/blob/")).length,
-    2,
+  // No path is set, though the model names a repository: the index states no source location. The repository's own
+  // address stands at the foot, which is not a path.
+  assert.equal(
+    onIndex.filter((to) => /\/minimal\/(blob|tree)\//u.test(to)).length,
+    0,
+    onIndex.join(" "),
   );
   // The paragraph's first detail stands under its name at the text's pitch below the head line.
   const alpha = set.boxes.find((box) => box.page === page && box.text === "Alpha");
@@ -116,15 +97,14 @@ test("a part's paragraph states its kind, details, relations and paths; a part's
   );
 });
 
-test("a paragraph's rows never overprint: a long detail name, an overlong path, alike relations", async (t) => {
+test("a paragraph's rows never overprint: a long detail name, alike relations", async (t) => {
   // The independent review of the Change (2026-11-25): a detail name that wraps in its column overprinted the next
-  // row, a path wider than the column ran past it, and two alike relations were listed twice.
+  // row, and two alike relations were listed twice.
   const long = "a rather long detail name of sixty four characters in total....";
-  const deep = `src/${"averyverylongdirectoryname/".repeat(8)}`;
   const model = validateModel(
     minimalModel({
       components: [
-        { id: "a", label: "Alpha", details: { [long]: "first", short: "second" }, files: [deep] },
+        { id: "a", label: "Alpha", details: { [long]: "first", short: "second" } },
         { id: "b", label: "Beta" },
       ],
       relations: [
@@ -151,12 +131,6 @@ test("a paragraph's rows never overprint: a long detail name, an overlong path, 
     next.y >= named.y + named.h - 1,
     `the next row stands below the long name: ${next.y} < ${named.y + named.h}`,
   );
-  // The path, wider than the column, may break after each of its slashes, and nowhere else: a break opportunity
-  // (U+200B) follows every slash. Its height cannot tell a broken path from one that runs past the column.
-  const [path] = on.filter(
-    (box) => box.size === HOUSE.sizes.small && box.text.includes("averyverylong"),
-  );
-  assert.equal(path.text, deep.split("/").join("/\u200b"));
   const relations = on.filter((box) => box.text.includes("calls"));
   assert.ok(
     relations.every((box) => box.text.split("calls").length === 2),
@@ -164,7 +138,7 @@ test("a paragraph's rows never overprint: a long detail name, an overlong path, 
   );
 });
 
-test("a part of a path wider than the column, and a paragraph taller than a page, are refused", async (t) => {
+test("a paragraph taller than a page is refused", async (t) => {
   const refused = (/** @type {any} */ extra) =>
     evalEdition(
       t,
@@ -175,10 +149,6 @@ test("a part of a path wider than the column, and a paragraph taller than a page
       },
       SET,
     );
-  await assert.rejects(
-    refused({ components: [{ id: "a", label: "Alpha", files: [`src/${"x".repeat(160)}.mjs`] }] }),
-    (error) => /edition_index_too_long: a part of the path/u.test(error.stderr),
-  );
   const details = Object.fromEntries(
     Array.from({ length: 60 }, (_, at) => [`detail ${at}`, `value ${at}`]),
   );
@@ -187,27 +157,18 @@ test("a part of a path wider than the column, and a paragraph taller than a page
   );
 });
 
-test("without a repository no path links; a part without a kind or files has neither; every plate's part has a paragraph", () => {
+test("a part without a kind has none; every plate's part has a paragraph", () => {
   const model = validateModel(
     minimalModel({
       components: [
-        { id: "a", label: "Alpha", files: ["src/a.mjs"] },
+        { id: "a", label: "Alpha" },
         { id: "b", label: "Beta" },
       ],
       relations: [],
     }),
   );
   const record = recordOf({ model, plates: [plateOf(1, ["a", "b"])] });
-  assert.deepEqual(record.index[0].files, [{ path: "src/a.mjs", url: null }]);
-  assert.deepEqual(
-    [record.index[1].kind, record.index[1].files, record.index[1].more],
-    [null, [], null],
-  );
-  assert.ok(
-    !`${record.words.readingNote.before}${record.words.readingNote.after}`.includes(
-      "links its files",
-    ),
-  );
+  assert.deepEqual([record.index[0].kind, record.index[0].out, record.index[0].in], [null, [], []]);
   const keys = new Set(record.index.map(({ key }) => key));
   for (const plate of record.plates)
     for (const key of Object.values(plate.parts)) assert.ok(keys.has(key), key);

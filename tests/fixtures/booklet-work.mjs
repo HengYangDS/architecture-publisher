@@ -4,6 +4,7 @@ import os from "node:os";
 import path from "node:path";
 import { promisify } from "node:util";
 import { bookletRecord } from "../../src/booklet/record.mjs";
+import { numberCards } from "../../src/booklet/numbers.mjs";
 
 /**
  * A booklet's work as the tests stage it: two views, the first showing seven parts and the second two, each view's
@@ -70,38 +71,98 @@ const MODEL = Object.freeze({
   },
 });
 
-/** The figures' cards for every part each view holds; the record refuses a figure that leaves one out. */
-const figuresFor = () =>
+/** The same two views in Chinese: the page's lines are full-width, so the justification's gaps can be measured. */
+const ZH_DETAIL = "这一条记录说明部件读入、核对并写回的全部过程，以及在每条路径上留下的痕迹";
+const zhPart = (id) => ({
+  id,
+  label: id,
+  kind: "store",
+  details: {
+    读入什么: ZH_DETAIL,
+    如何核对: ZH_DETAIL,
+    何时写回: ZH_DETAIL,
+    拒绝什么: ZH_DETAIL,
+  },
+  files: [`src/${id}.mjs`],
+});
+
+export const ZH_MODEL = Object.freeze({
+  id: "booklet-page-zh",
+  title: "纵版书页的中文试件",
+  question: "一个视图的一页放什么？",
+  summary: "每个视图一页。",
+  locale: "zh-CN",
+  editors: [{ name: "Yang HENG" }],
+  license: "CC BY 4.0",
+  repository: { name: "sample", url: "https://example.com/sample", revision: "abcdef0123456789" },
+  kinds: { store: { label: "存储" } },
+  components: ["one", "two", "three", "four", "five", "six", "seven"].map(zhPart),
+  relations: [
+    { from: "one", to: "two", label: "写入" },
+    { from: "three", to: "four", label: null },
+  ],
+  views: [
+    {
+      id: "reading",
+      title: "读入",
+      question: "一行怎样回到眼前？",
+      summary: "经由索引，一次一行。",
+      members: ["one", "two", "three", "four", "five", "six", "seven"],
+    },
+    {
+      id: "writing",
+      title: "写回",
+      question: "一行怎样写进去？",
+      summary: "经由闸门。",
+      members: ["one", "three"],
+    },
+  ],
+  overview: {
+    claim: "这部作品的一句话",
+    lead: "两个视图，七个部件。",
+    course: { steps: [{ id: "s1", label: "先读", view: "reading" }] },
+  },
+});
+
+/** The figures' cards for every part each view holds, numbered as the composer numbers them; the record refuses a
+ * figure that leaves one out. */
+const figuresFor = (model) =>
   new Map(
-    MODEL.views.map((view) => [
-      view.id,
-      {
-        file: `figures/${view.id}.svg`,
-        width: 800,
-        height: 600,
-        cards: view.members.map((id, at) => ({ id, x: 40, y: at * 70, w: 240, h: 60 })),
-      },
-    ]),
+    model.views.map((view) => {
+      const cards = view.members.map((id, at) => ({ id, x: 40, y: at * 70, w: 240, h: 60 }));
+      const numbers = numberCards(cards);
+      return [
+        view.id,
+        {
+          file: `figures/${view.id}.svg`,
+          width: 800,
+          height: 600,
+          cards: cards.map((card) => ({ ...card, number: numbers.get(card.id) })),
+        },
+      ];
+    }),
   );
 
-const SVG =
-  '<svg xmlns="http://www.w3.org/2000/svg" width="800" height="600"><rect x="40" y="40" width="720" height="520" fill="#e8e8e8" stroke="#333"/></svg>';
+/** A figure's file at its own declared size: a view whose figure is short leaves its band's slack visible. */
+const svgOf = (width, height) =>
+  `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}">` +
+  `<rect x="40" y="40" width="${width - 80}" height="${height - 80}" fill="#e8e8e8" stroke="#333"/></svg>`;
 
 /** The booklet's record, with a change applied to it: each call builds its own, and no word of it is frozen deep. */
-export const recordOf = (change = (record) => record) => {
-  const model = structuredClone(MODEL);
+export const recordOf = (change = (record) => record, model = MODEL) => {
+  const one = structuredClone(model);
   const record = bookletRecord({
-    model,
+    model: one,
     data: { pin: {} },
-    figures: figuresFor(),
-    views: model.views,
+    figures: figuresFor(one),
+    views: one.views,
     publisher: { name: "Architecture Publisher", version: "0.0.0" },
   });
   return change(record);
 };
 
 /** A directory the class is staged in, as a build stages it: the class, the house tokens and the record. */
-export async function stage(record) {
+export async function stage(record, model = MODEL) {
   const dir = await fs.mkdtemp(path.join(os.tmpdir(), "archpub-booklet-"));
   for (const [from, to] of [
     ["src/booklet/booklet.typ", "booklet.typ"],
@@ -112,8 +173,12 @@ export async function stage(record) {
     await fs.copyFile(path.join(root, from), path.join(dir, to));
   await fs.mkdir(path.join(dir, "figures"));
   for (const view of record.views)
-    if (view.figure) await fs.writeFile(path.join(dir, view.figure.file), SVG);
-  await fs.writeFile(path.join(dir, "model.json"), JSON.stringify(MODEL));
+    if (view.figure)
+      await fs.writeFile(
+        path.join(dir, view.figure.file),
+        svgOf(view.figure.width, view.figure.height),
+      );
+  await fs.writeFile(path.join(dir, "model.json"), JSON.stringify(model));
   await fs.writeFile(path.join(dir, "booklet.json"), JSON.stringify(record));
   return dir;
 }

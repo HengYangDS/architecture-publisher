@@ -1,5 +1,5 @@
 // Architecture Publisher: the portrait booklet, the accepted design of 2026-12-02 (v6.1; ASKS 139–150; the text
-// committee of 2026-12-04). A page of the rethinking-work book's proportion, 1:√2, 900 × 1273 pt: one page a screen on
+// committee of 2026-12-04). A page of the rethinking-work book's proportion, 1:√2, 900 × 1272 pt: one page a screen on
 // a tablet held upright, two side by side on a computer. A view page reads from the top: number, title (34/44),
 // question (17/26); the figure, as tall as the words leave; the answer at the display size (24/34); a rule; the parts
 // the figure first shows, each as its name, its kind and its details in one justified paragraph (15/24), in two
@@ -30,21 +30,24 @@
 #let foot = book.page.foot * 1pt
 #let block-width = page-width - 2 * side
 #let body-height = page-height - head - foot
-// Named spacing — the view page's vertical rhythm; every gap in a view page uses one of these (committee 2026-12-04).
-#let sp-s  = 8pt    // number → title; entry name → kind
-#let sp-m  = 14pt   // title → question
-#let sp-l  = 24pt   // question → figure; figure → answer
-#let sp-r  = 20pt   // answer → rule
-#let sp-rb = 16pt   // rule → the parts' label
-#let sp-xl = 30pt   // kept for the other pages
-// Figure height clamp: the 2026-11-18 reference page's proportion (about a third of the body) to the tallest the block
-// leaves; a page that first shows at most two parts gives the room to its figure.
-#let plate-min = 280pt
-#let plate-max = 400pt
-#let gapless = book.split.gap * 1pt
-#let hair = book.rules.hair * 1pt
 // A length in points: the product the class scales a token's number by, so that no width holds a number of its own.
 #let _k = 1pt
+// Named spacing — the view page's vertical rhythm, read from the house's `book.gaps` (committee 2026-12-04); every
+// gap in a view page is one of these, and none is written again here.
+#let gap = book.gaps
+#let sp-s  = gap.s * _k   // number → title; entry name → kind
+#let sp-m  = gap.m * _k   // title → question
+#let sp-l  = gap.l * _k   // question → answer; answer → figure
+// The vertical grid, read from the tokens: every pitch in book.sizes is a multiple of it. Not named grid, which would hide Typst's own grid function.
+#let snap = book.grid * 1pt
+// The answer's own block: tinted paper, an accent edge at its left and its inset, read from the house's `book.answer`
+// (the holder, 2026-12-05: 「为何不能加个块装底色」; the rethinking-work book sets a passage so).
+#let answer-tint = rgb(book.answer.tint)
+#let answer-edge = book.answer.edge * _k
+#let answer-inset = book.answer.inset * _k
+#let answer-lift = book.answer.lift * _k
+#let gapless = book.split.gap * 1pt
+#let hair = book.rules.hair * 1pt
 // Every role of the house's `book.sizes`, read once: the sizes the pages set their text in, by name.
 #let roles = (
   book.sizes
@@ -84,18 +87,52 @@
 #let running = context {
   let n = here().page()
   if n > 1 {
+    [#metadata(("head", n, here().position().y.pt())) <booklet-band>]
     set text(font: sans, size: roles.running.size, fill: soft, top-edge: .8em, bottom-edge: -.2em)
     let name = _record.work.title
+    context [#metadata(n) <booklet-folio>]
     let folio = text(fill: ink)[#n]
     if calc.even(n) { align(left)[#folio#h(14pt)#name] } else { align(right)[#name#h(14pt)#folio] }
     v(6pt)
     line(length: 100%, stroke: hair + rule)
   }
 }
+/// The foot of every page but the cover: the release and date at the left, the section and the page's place in it at
+/// the right. The folio stands in the head alone, the release in the foot alone.
+#let page-foot() = context {
+  let n = here().page()
+  if n == 1 { return }
+  let w = _record.work
+  let stamp = if w.release != none or w.date != none {
+    (if w.release != none { w.release } else { "" }) + (if w.date != none { " · " + w.date } else { "" })
+  } else { none }
+  let vw = _record.views.find(v => locate(label("view-" + v.id)).page() == n)
+  let parts-from = locate(<parts>).page()
+  let place = if vw != none {
+    _w.viewPlace.replace("%n", vw.number).replace("%t", str(_record.views.len()))
+  } else if n >= parts-from {
+    let hi = locate(label(_shared.labels.end)).page()
+    let range = if parts-from == hi { str(hi) } else { str(parts-from) + "–" + str(hi) }
+    _w.partsPlace.replace("%r", range)
+  } else { none }
+  [#metadata(("foot", n, here().position().y.pt())) <booklet-band>]
+  v(5pt)
+  line(length: 100%, stroke: hair + rule)
+  v(4pt)
+  grid(columns: (1fr, auto), align: (left + horizon, right + horizon),
+    box({
+      context [#metadata((page: n, text: stamp, x: here().position().x.pt())) <booklet-foot>]
+      if stamp != none { text(font: sans, size: roles.foot.size, fill: soft)[#stamp] }
+    }),
+    box({
+      context [#metadata((page: n, text: place, x: here().position().x.pt())) <booklet-foot>]
+      if place != none { text(font: sans, size: roles.foot.size, fill: soft)[#place] }
+    }))
+}
 
 #set document(title: _record.work.title)
 #set page(width: page-width, height: page-height, fill: paper,
-  margin: (x: side, top: head, bottom: foot), header: running, header-ascent: 30pt)
+  margin: (x: side, top: head, bottom: foot), header: running, header-ascent: 30pt, footer: page-foot())
 #set text(font: serif, fill: ink, lang: lang)
 #show heading: it => it.body
 #show link: set text(fill: accent)
@@ -126,7 +163,7 @@
     label-line(name), in-role("running", face: sans, justify: false, hyphenate: false)[#value])
   v(6pt)
 }
-#let cover() = page(header: none)[
+#let cover() = page(header: none, footer: none)[
   #let w = _record.work
   #label-line(_w.edition)
   #v(1fr)
@@ -135,8 +172,11 @@
   #titled("cover", in-role("cover", face: display, justify: false, hyphenate: false)[#w.title])
   #v(40pt)
   #block(width: text-measure, in-role("coverQuestion", face: display, fill: accent, justify: false, hyphenate: false)[#w.question])
-  #v(28pt)
-  #in-role("reading")[#w.summary]
+  #if w.summary != none and w.summary != "" {
+    v(28pt)
+    context [#metadata((here().page(), here().position().y.pt())) <booklet-cover>]
+    in-role("reading")[#w.summary]
+  }
   #v(1.618fr)
   #line(length: 100%, stroke: _house.weights.rule * _k + rule)
   #v(20pt)
@@ -154,7 +194,7 @@
   #let row(target, number, name, lead) = link(target, block(width: 100%, breakable: false, above: 0pt, below: 0pt, {
     set text(fill: ink)
     grid(columns: (56pt, 1fr, auto), column-gutter: (0pt, 24pt), inset: (y: 8pt), align: (left + top, left + top, right + top),
-      in-role("reading", face: display, fill: accent, justify: false)[#text(size: 22pt)[#number]],
+      in-role("reading", face: display, fill: accent, justify: false)[#text(size: roles.contentsNumber.size)[#number]],
       [#in-role("reading", weight: "bold", justify: false, hyphenate: false)[#name]
        #if lead != none { v(3pt); in-role("caption", face: sans, fill: soft, justify: false)[#lead] }],
       in-role("reading", face: sans, fill: soft, justify: false)[#context locate(target).page()])
@@ -172,11 +212,11 @@
   let dye = _house.dye
   box(width: 260pt, height: 74pt, fill: rgb(_house.figure.card), stroke: _house.strokes.card * _k + rgb(_house.figure.cardStroke), radius: 3pt)[
     #place(left + top, dy: 10pt, rect(width: 4pt, height: 54pt, fill: accent))
-    #place(left + top, dx: 16pt, dy: 10pt, text(font: sans, size: 16pt, weight: "bold", fill: ink)[#_w.cardName])
+    #place(left + top, dx: 16pt, dy: 10pt, text(font: sans, size: roles.keyCard.size, weight: "bold", fill: ink)[#_w.cardName])
     #place(left + top, dx: 16pt, dy: 34pt, stack(dir: ltr,
       rect(width: 30pt, height: 7pt, fill: rgb(dye.new)), rect(width: 50pt, height: 7pt, fill: rgb(dye.mid)), rect(width: 70pt, height: 7pt, fill: rgb(dye.old))))
-    #place(left + top, dx: 16pt, dy: 50pt, text(font: sans, size: 12pt, fill: soft)[#_w.cardKind])
-    #place(right + top, dx: -12pt, dy: 50pt, text(font: sans, size: 12pt, fill: soft)[#_w.cardCount])
+    #place(left + top, dx: 16pt, dy: 50pt, text(font: sans, size: roles.keyMeta.size, fill: soft)[#_w.cardKind])
+    #place(right + top, dx: -12pt, dy: 50pt, text(font: sans, size: roles.keyMeta.size, fill: soft)[#_w.cardCount])
   ]
 }
 #let key-line(stroke, words, arrow: true) = grid(columns: (110pt, 1fr), column-gutter: 16pt, align: horizon,
@@ -328,183 +368,119 @@
     par(justify: false, leading: roles.question.pitch - roles.question.size,
       text(font: sans, size: roles.question.size, weight: "regular", fill: soft, top-edge: .8em, bottom-edge: -.2em)[#vw.question#if vw.step != none [#h(.6em)#link(<overview>, text(size: roles.running.size, fill: soft, hyphenate: false)[↖ #_w.back #vw.step.label])]]))
 }
-/// One part a view page first shows, as the 11-18 page sets it: the name in the semibold and the kind beside it,
-/// then the details as one justified paragraph, each term in the semibold and its value after the full-width
-/// colon (committee 2026-12-04: the parts' details come back to the view page; ASKS 145, 149).
-#let shown-entry-body(p, size: roles.entry.size, pitch: roles.entry.pitch, n: none) = block(above: 0pt, below: 14pt, {
-  par(justify: false, leading: 6pt,
-    text(font: sans, size: size, top-edge: .8em, bottom-edge: -.2em)[
-      #text(weight: "semibold")[#p.label]#h(8pt)#text(weight: "regular", size: roles.caption.size, fill: soft)[#p.kind]])
-  let ds = if n == none { p.details } else { p.details.slice(0, calc.min(n, p.details.len())) }
-  if ds.len() > 0 {
-    block(above: 4pt, below: 0pt,
-      par(justify: true, leading: pitch - size,
-        text(font: serif, size: size, top-edge: .8em, bottom-edge: -.2em)[
-          #for (i, d) in ds.enumerate() {
-            if i > 0 [；]
-            text(weight: "semibold")[#d.at(0)]
-            _w.colon
-            d.at(1)
-          }]))
-  }
-})
-#let shown-entry(p, size: roles.entry.size, pitch: roles.entry.pitch, n: none) = [
-  #shown-entry-body(p, size: size, pitch: pitch, n: n)
-  #label("here-" + p.id)
-]
-/// The parts this page first shows, set in two columns balanced by measured height — a 5+4, never a 7+1
-/// (committee 2026-12-04). A view is exactly one page (ASKS 150): the entries either all fit, or the page carries
-/// them without details and points to the parts' chapter.
-#let balanced-grid(parts, hs, entry, gutter: 40pt) = {
-  if parts.len() == 1 {
-    entry(parts.first())
-  } else {
-    let total = hs.fold(0pt, (a, h) => a + h)
-    let acc = 0pt
-    let best = total
-    let bestj = 1
-    for i in range(1, parts.len()) {
-      acc += hs.at(i - 1)
-      let d = calc.max(acc, total - acc)
-      if d < best { best = d; bestj = i }
-    }
-    grid(columns: (1fr, 1fr), column-gutter: gutter, align: top,
-      block(for p in parts.slice(0, bestj) { entry(p) }),
-      block(for p in parts.slice(bestj) { entry(p) }))
-  }
+// 5. A view's page, read from the top as one page in four bands (the page's own form, 2026-12-05): the head the page
+// sets (the work's name inward, the folio outward); the statement — the number, the title, the question and the answer
+// at the house's answer role; the figure, set at the block's width with its height the drawing's; and the foot the
+// page sets. The parts' chapter is the one place a view's parts are listed, so the page carries no list of its own
+// (the holder, 2026-12-05: the list under the figure repeated what the figure shows). The answer closes on the block's
+// foot, the paper the page does not use standing between the figure and the answer. Every band begins on the 2 pt
+// grid: each measured block is rounded up to it, and every gap is a token, so the positions hold without a nudge. A
+// view is one page (ASKS 150).
+/// A length rounded up to the page's 2 pt grid.
+#let on-grid(h) = calc.ceil(h.pt() / snap.pt()) * snap
+/// A band's mark, for the tests that read the page back: which view, which band, the page, where it begins, and
+/// whatever the band adds — for the figure's band, how tall the drawing stands in it and how far down it starts.
+#let band-mark(vw, name, extra: (:)) = context {
+  [#metadata((view: vw, band: name, page: here().page(), top: here().position().y.pt(), ..extra)) <booklet-band>]
 }
-/// The line that tells a page whose entries carry only their first details where the rest stands: the parts'
-/// chapter, the range a link to the first of them (ASKS 150: a view is one page).
-#let trimmed-hint(vw) = context {
-  let ids = vw.shown.map(p => p.id)
-  let pgs = ids.map(i => locate(label("part-" + i)).page())
-  let lo = calc.min(..pgs)
-  let hi = calc.max(..pgs)
-  let range = if lo == hi { str(lo) } else { str(lo) + "–" + str(hi) }
-  // The range as the page prints it, and the pages it was read from, which a build reads back to check that the hint
-  // names the pages the parts stand on.
-  [#metadata((view: vw.number, from: lo, to: hi, range: range)) <booklet-trimmed>]
-  h(12pt)
-  link(label("part-" + ids.first()), text(font: sans, size: roles.caption.size, fill: soft, top-edge: .8em, bottom-edge: -.2em)[#_w.trimmed.replace("%r", range)])
-}
-/// The quiet line under the rule: the label, then — when the figure holds parts whose details stand on other
-/// pages — the count and the page range, the range a link to the first of them (committee 2026-12-04).
-#let others-hint(vw) = context {
-  let shown-ids = vw.shown.map(p => p.id)
-  let others = if vw.figure != none { vw.figure.cards.filter(c => not shown-ids.contains(c.id)) } else { () }
-  if others.len() > 0 {
-    let pgs = others.map(o => locate(label("here-" + o.id)).page())
-    let lo = calc.min(..pgs)
-    let hi = calc.max(..pgs)
-    let tpl = if lo == hi { _w.othersOne } else { _w.othersMany }
-    let range = if lo == hi { str(lo) } else { str(lo) + "–" + str(hi) }
-    h(12pt)
-    link(label("here-" + others.first().id), text(font: sans, size: roles.caption.size, fill: soft, top-edge: .8em, bottom-edge: -.2em)[#tpl.replace("%n", str(others.len())).replace("%r", range)])
-  }
-}
-/// The answer under the figure: one paragraph at the house's answer role, justified across the block
-/// (the 11-18 page's large answer; committee 2026-12-04). A page whose figure and words cannot hold it at the
-/// large role sets it at the small one before anything flows.
+/// The answer: one passage on tinted paper, an accent edge at its left, justified across the block less the block's
+/// inset (the holder, 2026-12-05: 「为何不能加个块装底色」; the rethinking-work book sets a passage apart). It follows
+/// the figure, and a page whose figure needs the room sets it at the small role before its drawing shrinks.
 #let view-body(vw, size: roles.answer.size, pitch: roles.answer.pitch) = {
   if vw.summary != none {
-    block(above: 0pt, below: 0pt,
-      par(justify: true, leading: pitch - size,
-        text(font: serif, size: size, top-edge: .8em, bottom-edge: -.2em)[#vw.summary]))
+    block(width: 100%, fill: answer-tint, radius: 0pt, stroke: (left: answer-edge + accent),
+      inset: (x: answer-inset, y: answer-lift), above: 0pt, below: 0pt,
+      par(justify: true, leading: pitch - size, linebreaks: "optimized", justification-limits: limits,
+        text(font: serif, size: size, lang: lang, costs: (hyphenation: 40%, runt: 150%))[#vw.summary]))
   }
-}
-// The figure's height is what the head and the words leave, clamped to [plate-min, ceiling]: the committee's
-// stretch order of 2026-12-04 — the figure gives way first (400 → 280), then the answer and the entries drop to
-// the small roles, and only what still does not fit flows to a continuation page.
-#let balanced-h(hs) = {
-  let total = hs.fold(0pt, (a, h) => a + h)
-  let acc = 0pt
-  let best = total
-  for i in range(1, hs.len()) {
-    acc += hs.at(i - 1)
-    let d = calc.max(acc, total - acc)
-    if d < best { best = d }
-  }
-  best
 }
 #let view-page(vw) = {
   pagebreak(weak: true)
   context {
     let head-c = view-head(vw, titled("view-" + vw.id, title-text(number: vw.number)[#vw.title]))
-    let head-h = measure(block(width: block-width, head-c)).height
+    // Every block a band sets is rounded up to the grid, so that the band after it begins on the grid.
+    let head-h = on-grid(measure(block(width: block-width, head-c)).height)
     let f = vw.figure
-    // A page that first shows at most two parts gives the room to its figure; a dense page keeps the 11-18 proportion.
-    let ceiling = if vw.shown.len() <= 2 { 560pt } else { plate-max }
-    let label-h = roles.entryLabel.pitch + 10pt
-    let colw = (block-width - 40pt) / 2
-    // A view is one page (ASKS 150). The ways to set its words, in order: every detail at the reading sizes; then the
-    // first n details of each part, n falling, at the same sizes (the rest stand in the parts' chapter, one tap away);
-    // then the first detail at the small sizes. The first way that leaves the figure at least plate-min is taken.
-    let maxn = vw.shown.fold(0, (a, p) => calc.max(a, p.details.len()))
-    let ways = range(maxn, 0, step: -1).map(n => (n: n, a: roles.answer, e: roles.entry))
-    ways.push((n: 1, a: roles.answerSmall, e: roles.detail))
-    if maxn == 0 { ways = ((n: 0, a: roles.answer, e: roles.entry),) }
+    let nat-h = if f != none { f.height * 1pt } else { 0pt }
+    let nat-w = if f != none { f.width * 1pt } else { 0pt }
+    // A view is one page (ASKS 150). Its plate is the figure at the block's width, its height the drawing's, and the
+    // answer under it; the parts' chapter is the one place a view's parts are listed (the holder, 2026-12-05: the
+    // list under the figure repeated what the figure shows). The answer takes the house's answer role, and the small
+    // role where the figure needs the room its lines take.
+    let ways = ((a: roles.answer, form: "reading"), (a: roles.answerSmall, form: "small"))
     let try(w) = {
-      let hs = vw.shown.map(p => measure(block(width: colw, shown-entry-body(p, size: w.e.size, pitch: w.e.pitch, n: w.n))).height + 14pt)
-      let eh = if vw.shown.len() > 0 { sp-r + hair + sp-rb + label-h + balanced-h(hs) } else { 0pt }
-      let ah = if vw.summary != none { measure(block(width: block-width, view-body(vw, size: w.a.size, pitch: w.a.pitch))).height } else { 0pt }
-      (..w, hs: hs, ah: ah, room: body-height - head-h - ah - eh - 2 * sp-l)
+      let ah = if vw.summary != none { on-grid(measure(block(width: block-width, view-body(vw, size: w.a.size, pitch: w.a.pitch))).height) } else { 0pt }
+      (..w, ah: ah, room: body-height - head-h - ah - sp-l - sp-m)
     }
-    let least = if f == none { 0pt } else { plate-min }
-    let pick = none
-    for w in ways {
-      if pick == none {
-        let t = try(w)
-        if t.room >= least or w == ways.last() { pick = t }
-      }
-    }
-    // A view is one page (ASKS 150): the class sets no continuation page. A view whose words leave the figure under
-    // plate-min even in the last way — or, with no figure, leave the body's content taller than the body — is refused,
+    // The figure's height at the block's width: the drawing scaled up to fill the block across.
+    let need = if f == none { 0pt } else { nat-h * (block-width / nat-w) }
+    let tried = ways.map(try)
+    let fitting = tried.filter(t => t.room >= need)
+    let pick = if fitting.len() > 0 { fitting.first() } else { tried.last() }
+    // A view is one page (ASKS 150): the class sets no continuation page. A view whose words leave no room for the
+    // figure even in the last way — or, with no figure, leave the body's content taller than the body — is refused,
     // and the view's own statements have to be shortened.
-    if pick.room < least - 0.5pt {
-      panic("booklet_view_overflow: view " + vw.number + " " + vw.title + " leaves the page " + str(int(calc.round((least - pick.room).pt()))) + "pt short of the room it needs")
+    if pick.room < 0pt {
+      panic("booklet_view_overflow: view " + vw.number + " " + vw.title + " leaves the page " + str(int(calc.round((0pt - pick.room).pt()))) + "pt short of the room it needs")
     }
-    let target = calc.min(ceiling, calc.max(plate-min, pick.room))
-    let nat-h = if f != none { f.height * 1pt / f.at("reduction", default: 1) } else { 0pt }
-    let nat-w = if f != none { f.width * 1pt / f.at("reduction", default: 1) } else { 0pt }
+    // The figure fills the block's width; its height follows the drawing, so a page that cannot hold the drawing at
+    // its own height shrinks it proportionally as the last resort — the words have already given all they can. A view
+    // the composer refuses keeps no figure, and takes no band either: its answer follows the statement at once.
     let s = if f != none {
-      let sh = target / nat-h
-      calc.min(sh, if nat-w * sh > block-width { block-width / nat-w } else { sh })
+      let sw = block-width / nat-w
+      if need <= pick.room { sw } else { calc.min(sw, pick.room / nat-h) }
     } else { 0 }
     let figh = nat-h * s
-    head-c
+    // The paper the page does not put into its plate stands between the figure and the answer, so the answer's last
+    // line closes on the block's foot: the page reads from the statement down to one bottom edge, and the slack is
+    // one interval rather than a pool under the foot.
+    let spare = pick.room - figh
+    // The form this page took — the role its answer was set in — named for the tests.
+    [#metadata((view: vw.number, form: if vw.shown.len() == 0 { "none" } else { pick.form }, size: pick.a.size.pt())) <booklet-form>]
+    // The statement band: the number, the title and the question. The figure stands right under the question, the
+    // page's leading statement, and the answer follows the figure on tinted paper (the holder, 2026-12-05).
+    band-mark(vw.number, "statement")
+    block(width: block-width, height: head-h, above: 0pt, below: 0pt, head-c)
     v(sp-l)
+    // The figure's band: the drawing at the block's width, its height its own. A view the composer refuses keeps no
+    // band: its answer follows the statement at once.
     if f != none {
-      let r = f.at("reduction", default: 1)
+      band-mark(vw.number, "figure", extra: (drawn: figh.pt(), offset: 0, height: figh.pt()))
       let fig-w = nat-w * s
       let dx = (block-width - fig-w) / 2
       block(width: 100%, height: figh, above: 0pt, below: 0pt, breakable: false, {
-        place(left + top, dx: dx, image(f.file, width: fig-w, height: figh, alt: f.at("alt", default: none)))
+        place(left + top, dx: dx, dy: 0pt, image(f.file, width: fig-w, height: figh, alt: f.at("alt", default: none)))
         for c in f.cards {
-          place(left + top, dx: dx + c.x * 1pt / r * s, dy: c.y * 1pt / r * s,
-            link(if vw.shown.any(p => p.id == c.id) { label("here-" + c.id) } else { label("part-" + c.id) },
-              box(width: c.w * 1pt / r * s, height: c.h * 1pt / r * s)))
+          // A card links to its part's entry in the chapter, and stands unlinked where the chapter has none, rather
+          // than point at a label the document does not set.
+          let target = if _record.kinds.any(k => k.parts.any(p => p.id == c.id)) {
+            label("part-" + c.id)
+          } else { none }
+          let card = box(width: c.w * 1pt * s, height: c.h * 1pt * s)
+          place(left + top, dx: dx + c.x * 1pt * s, dy: c.y * 1pt * s,
+            if target != none { link(target, card) } else { card })
         }
       })
     }
-    v(sp-l)
-    view-body(vw, size: pick.a.size, pitch: pick.a.pitch)
-    if vw.shown.len() > 0 {
-      block(above: sp-r, below: sp-rb, line(length: 100%, stroke: hair + rule))
-      block(above: 0pt, below: 10pt, {
-        text(font: sans, size: roles.entryLabel.size, weight: "semibold", top-edge: .8em, bottom-edge: -.2em)[#_w.shown]
-        if vw.figure != none { others-hint(vw) }
-        if pick.n < maxn { trimmed-hint(vw) }
-      })
-      balanced-grid(vw.shown, pick.hs, p => shown-entry(p, size: pick.e.size, pitch: pick.e.pitch, n: pick.n))
+    // The answer's band: the view's words on tinted paper, closing on the block's foot under the figure.
+    if vw.summary != none {
+      v(sp-m + spare)
+      band-mark(vw.number, "answer", extra: (height: pick.ah.pt()))
+      block(width: 100%, height: pick.ah, above: 0pt, below: 0pt, view-body(vw, size: pick.a.size, pitch: pick.a.pitch))
     }
   }
 }
 
 // 6. The parts: a reference in two columns across the block, entries flowing from column to column and page to page at
 // one spacing; a kind's heading and a part's name stay with what follows them; one term column for the whole book.
+/// A relation's target part, linked to its entry in the chapter, or its words plain where the chapter lists no such
+/// part (a model may cite a part its kinds do not hold), rather than point at a label the document does not set.
+#let part-link(id, body) = {
+  if _record.kinds.any(k => k.parts.any(p => p.id == id)) { link(label("part-" + id), body) } else { body }
+}
 #let part-entry(p, term) = block(breakable: false, width: 100%, above: 0pt, below: 18pt, {
   block(above: 0pt, below: 5pt, grid(columns: (1fr, auto), column-gutter: 8pt,
-    [#in-role("caption", face: sans, weight: "bold", justify: false)[#text(size: 14pt)[#p.label]] #label("part-" + p.id)],
+    [#in-role("caption", face: sans, weight: "bold", justify: false)[#text(size: roles.entryLabel.size)[#p.label]] #label("part-" + p.id)],
     in-role("running", face: sans, justify: false)[#for (i, id) in p.views.enumerate() {
       let vw = _record.views.find(one => one.id == id)
       if vw != none { if i > 0 [ · ]; link(label("view-" + id))[#vw.number] }
@@ -516,13 +492,11 @@
         in-role("caption", face: sans)[#value])).flatten())
     v(6pt)
     let relate(arrow, items) = for r in items {
-      in-role("running", face: sans, fill: soft, justify: false)[#arrow #link(label("part-" + r.id))[#r.label] #r.what]
+      in-role("running", face: sans, fill: soft, justify: false)[#arrow #part-link(r.id, [#r.label]) #r.what]
       v(2pt)
     }
     relate("→", p.uses)
     relate("←", p.usedBy)
-    // A path is one unbreakable token; lines break only between paths.
-    if p.files.len() > 0 { v(3pt); in-role("running", face: sans, fill: soft, justify: false)[#p.files.map(f => box(text(hyphenate: false, f))).join([   ])] }
   })
 })
 #let parts() = {
@@ -534,7 +508,7 @@
     let names = _record.kinds.map(k => k.parts.map(p => p.details.map(d => d.at(0)))).flatten()
     let widest = names.fold(0pt, (w, n) =>
       calc.max(w, measure(in-role("caption", face: sans, weight: "bold", justify: false, hyphenate: false)[#n]).width))
-    let term = calc.min(widest, 5 * roles.caption.size)
+    let term = calc.min(widest, book.terms.widest * roles.caption.size)
     columns(2, gutter: 32pt, {
       for k in _record.kinds {
         let heading = if _record.unspaced { k.label } else { upper(k.label.clusters().first()) + k.label.clusters().slice(1).join() }
@@ -544,6 +518,11 @@
     })
   }
 }
+
+// Prose sets its quotations in corner brackets: the model's words reach the page with Western curly quotes, and the
+// page sets them as a Chinese book does (the holder, 2026-12-05: 「用「名词」这种」). One rule sets every page.
+#show "“": "「"
+#show "”": "」"
 
 #cover()
 #contents()
