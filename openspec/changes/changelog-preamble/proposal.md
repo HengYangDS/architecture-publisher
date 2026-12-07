@@ -35,3 +35,5 @@ changes, so `.openspec.yaml` sets `skip_specs: true`.
 
 Out of scope: the format version the repository follows (the paradigm owns it), the released
 entries, and every other governed repository's preamble.
+
+Queue: `maintenance`.

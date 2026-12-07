@@ -7,8 +7,8 @@ Every command here is light.
       decisions 1 and 2). Done when the ETHOS 0.2.0-beta.14 checker
       `ethos.repository.release.changelog.preamble_errors` reads this file without an error.
 - [ ] 1.2 Remove the two link reference definitions at the file's end, which the inline sentence
-      leaves unused, so Markdownlint's MD053 finds nothing (design decision 2). Done when `ethos
-      prove --host --execute --gate markdown-lint` passes.
+      leaves unused, so Markdownlint's MD053 finds nothing (design decision 2). Done when the
+      `markdown-lint` gate passes.
 - [ ] 1.3 Confirm no released entry changed: the diff shows changes in the preamble and the removal
       of the two definitions only (design decision 3).
 
