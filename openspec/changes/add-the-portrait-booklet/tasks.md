@@ -26,7 +26,7 @@
 - [x] 3.1 Set `src/booklet/booklet.typ`: the page 900 × 1272 from the tokens, the cover, the contents with
       the one key, the overview, the view page's order (number, title, question, figure, answer, rule, label and
       hints, entries in two measured columns), the parts by kind; every size read from `book.sizes` once. Done on
-      2026-12-04: the class typesets 21 pages of the ethos-zh sample (no figures yet), the cover, the contents, the
+      2026-12-04: the class typesets 21 pages of the ETHOS zh sample (no figures yet), the cover, the contents, the
       key, the overview, the view pages and the parts chapter as the accepted design sets them.
 - [x] 3.2 The page's adaptation as designed: measure the head, the answer and each entry; take the first way that
       leaves the figure at least 280 pt; the trimmed page's hint carries the parts' chapter's page range; no

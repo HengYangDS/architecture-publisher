@@ -37,7 +37,7 @@ larger than its details.
 
 ### Requirement: An entry lists no source files
 
-A part's entry SHALL NOT list the part's source files: what the part is is said in its kind and its details,
+A part's entry SHALL NOT list the part's source files: what the part is stands in its kind and its details,
 and where it stands in the work by the views that show it.
 
 #### Scenario: A part whose model names source files
