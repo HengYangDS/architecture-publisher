@@ -2,7 +2,8 @@
 
 All notable changes to this project are documented in this file.
 
-The format is based on [Keep a Changelog], and this project adheres to [Semantic Versioning]. Versions below `1.0.0`
+The format follows [Keep a Changelog](https://keepachangelog.com/), and versions follow
+[Semantic Versioning](https://semver.org/). Versions below `1.0.0`
 remain pre-release contracts and may contain incompatible changes.
 
 ## [Unreleased]
@@ -1751,8 +1752,8 @@ feedback_links=false` turns off; no text of a page is lost, and the edition, its
 - Closed filename, SVG reference, raster worker, font, renderer notice, and protected-branch integrity boundaries found
   during initial qualification.
 
-[Keep a Changelog]: https://keepachangelog.com/en/1.1.0/
-[Semantic Versioning]: https://semver.org/spec/v2.0.0.html
+[Keep a Changelog]: https://keepachangelog.com/
+[Semantic Versioning]: https://semver.org/
 [in-toto Statement v1]: https://github.com/in-toto/attestation/blob/main/spec/v1/statement.md
 [0.25.0]: https://github.com/HengYangDS/architecture-publisher/releases/tag/v0.25.0
 [0.24.0]: https://github.com/HengYangDS/architecture-publisher/releases/tag/v0.24.0
