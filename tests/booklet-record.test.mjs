@@ -420,3 +420,51 @@ test("the booklet's table states no separator, and the entry reads the language'
       `${locale} sets the wrong separator`,
     );
 });
+
+test("a work that states none of the optional facts sets none, and names a kind and a missing part by id", () => {
+  // The least a model states: no limits, licence, editors or repository, a kind without a label, and a relation to a
+  // part the kinds do not hold. The record prints what the model gives and nothing invented.
+  const bare = {
+    id: "bare",
+    title: "A bare work",
+    locale: "en",
+    kinds: { store: {} },
+    components: [{ id: "ledger", label: "Ledger", kind: "store", files: [] }],
+    relations: [{ from: "ledger", to: "ghost", label: "reads" }],
+    views: [
+      { id: "one", title: "One", question: "What?", summary: "One view.", members: ["ledger"] },
+    ],
+    overview: { course: { steps: [{ id: "s1", view: "one" }] } },
+  };
+  const views = bare.views;
+  const figures = new Map([
+    [
+      "one",
+      {
+        file: "figures/one.svg",
+        width: 800,
+        height: 400,
+        kind: "rows",
+        cards: [{ id: "ledger", x: 0, y: 0, w: 200, h: 40, number: 1 }],
+      },
+    ],
+  ]);
+  const drawn = bookletRecord({
+    model: bare,
+    data: { pin: {}, publisher: DATA.publisher },
+    figures,
+    views,
+    publisher: DATA.publisher,
+  });
+  assert.equal(drawn.work.license, null);
+  assert.equal(drawn.work.repository, null);
+  assert.equal(drawn.work.url, null);
+  assert.deepEqual(drawn.work.limits, []);
+  assert.deepEqual(drawn.work.editors, []);
+  assert.equal(drawn.key.boundary, "A bare work");
+  assert.equal(drawn.kinds[0].label, "store");
+  assert.deepEqual(
+    drawn.kinds[0].parts[0].uses.map(({ id, label, what }) => ({ id, label, what })),
+    [{ id: "ghost", label: "ghost", what: "reads" }],
+  );
+});

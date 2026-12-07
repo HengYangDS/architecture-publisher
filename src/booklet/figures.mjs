@@ -87,19 +87,23 @@ export async function composeBookletFigures(scene, views, { outDir }) {
     // that leaves most of the block empty, so the frame is raised until the view is composed; the SVG is then cropped
     // to the drawing's own box (the composer's `extent`), and the page scales that box to the block's width.
     const composeWidth = Math.round(frame.width - disc.radius);
-    /** @type {ReturnType<typeof composePortraitFigure> | null} */
-    let first = null;
-    for (const factor of [1, ...(enlarge ?? [])]) {
-      first = composePortraitFigure(scene, view, {
+    const factors = [1, ...(enlarge ?? [])];
+    let composed = composePortraitFigure(scene, view, {
+      width: composeWidth,
+      height: Math.round(frame.height * factors[0]),
+      kind,
+      stretch: 1,
+    });
+    for (const factor of factors.slice(1)) {
+      if (!refusedAt(composed)) break;
+      composed = composePortraitFigure(scene, view, {
         width: composeWidth,
         height: Math.round(frame.height * factor),
         kind,
         stretch: 1,
       });
-      if (!refusedAt(first)) break;
     }
-    const composed = first;
-    if (composed === null || refusedAt(composed)) {
+    if (refusedAt(composed)) {
       figures.set(view.id, null);
       continue;
     }

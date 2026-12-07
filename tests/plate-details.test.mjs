@@ -127,3 +127,17 @@ test("details that run on widen the notes' column, and details too long even for
   assert.deepEqual(bare.composition.notes, { why: "none" });
   assert.equal(bare.composition.details, false);
 });
+
+test("a part's description too long for the notes' column at any width leaves the notes out", async () => {
+  // One detail of 1900 characters needs more lines than the body in the widest column the notes may take, so the
+  // notes are left out and the record names the length as why; the figure keeps the full body.
+  const long = "A detail the notes' column cannot hold at any width. ".repeat(40).slice(0, 1900);
+  const model = await proofStating({ runs: long });
+  const {
+    plates: [plate],
+  } = await platesIn(model);
+  assert.equal(plate.notes, undefined);
+  assert.equal(plate.composition.notes.why, "length");
+  assert.ok(plate.composition.notes.tried.length > 0, "the record names no attempt");
+  assert.equal(plate.share, 1);
+});
