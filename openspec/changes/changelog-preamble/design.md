@@ -15,7 +15,7 @@ changelog preamble links no versioned format page" for the obligation.
 - The preamble carries the sentence ETHOS declares, so the report names no `changelog-preamble` gap.
 - The preamble keeps the repository's own statements about what the file records and about versions
   below `1.0.0`.
-- Every reference-style link definition for the two conventions names the unversioned site.
+- The file carries no reference-style definition left unused by the change.
 
 **Non-Goals:**
 
@@ -31,16 +31,22 @@ The preamble says "The format is based on [Keep a Changelog], and this project a
 Versioning]." The check compares the declared sentence as words, so a paraphrase does not satisfy
 it. The sentence becomes the declared one and the surrounding sentences stay.
 
-### 2. This file uses reference-style links; their definitions carry the version
+### 2. The declared sentence uses inline links, and the old definitions go
 
-The opening sentence names the two conventions through references, and the definitions at the file's
-end hold the addresses, versioned until now. Both definitions point at the unversioned sites. The
-check reads the preamble's opening, and a versioned address anywhere in the file would still tell a
-reader the format version the paradigm owns.
+The opening sentence used to name the two conventions through reference-style links, with their
+definitions at the file's end. `preamble_errors` compares the declared sentence as words, but it
+reads a reference-style link as no link at all: a preamble written that way reports
+`release_changelog_preamble_sentence_missing` (measured on 2026-12-08 against 0.2.0-beta.14's
+checker). So the declared sentence goes in with inline links, exactly as ETHOS declares it.
 
-Alternative considered: turn the preamble's two references into inline links and leave the
-definitions alone. Rejected because the definitions would keep the version and any other reference
-to them would inherit it.
+That leaves the two definitions at the file's end unused. Markdownlint's MD053 refuses an unused
+link reference definition, so both definitions are removed in the same commit. Alternative
+considered: keep the definitions and point them at the unversioned sites. Rejected because the
+sentence would still have to carry inline links, and the definitions would then be exactly the
+unused ones MD053 refuses.
+
+Alternative considered: keep reference-style links and accept the gap. Rejected because the change
+exists to close the gap.
 
 ### 3. Leave released entries as written
 
