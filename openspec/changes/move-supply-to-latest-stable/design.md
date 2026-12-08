@@ -47,5 +47,5 @@ manifest or notices that differ from the locked packages rather than rewriting t
 
 ## Migration Plan
 
-The Change lands on `dev` in its own lane after the portrait booklet's, refreshed onto it. Rollback is the revert of
+The Change lands on `dev` in its own lane, refreshed onto `dev` if it moves first. Rollback is the revert of
 its commits; no stored state changes.

@@ -20,13 +20,15 @@
 
 - [x] 2.1 Record the move under `Unreleased` in `CHANGELOG.md`. Done when `npm run check:static` passes. It passes
       after the review's wording fixes; `npm run check` passed on 4ba57341 under a host ticket.
-- [ ] 2.2 Measure 1.1, 1.3 and 1.5 again on the lane's base after its refresh. Done when the counts in 1.1, 1.3 and
-      1.5 are the refreshed lane's.
-- [ ] 2.3 Run `mise run bootstrap` and `mise run check` on the refreshed lane, under a host ticket. Done when both
-      pass.
+- [x] 2.2 Measure 1.1, 1.3 and 1.5 on the lane's base as it stands before landing. Done when the counts in 1.1, 1.3
+      and 1.5 are that base's. The base is `dev` 60108ca4, on which they were measured; archpub's portrait booklet
+      lands after this Change.
+- [x] 2.3 Install from the moved lock and run `mise run check` on the lane under a host ticket. Done when the
+      installed tree matches the lock and the check passes. `npm ls --all` passes with 376 installed entries equal to
+      the lock; the check passed on 4ba57341, and later commits change only this Change's documents.
 
 ## Workflow follow-up
 
-- The lane is refreshed onto `dev` after the portrait booklet lands there, before 2.2 and 2.3.
+- If `dev` moves before this Change lands, the lane is refreshed onto it and 2.2 and 2.3 run again.
 - The full ETHOS proof runs on the archived head under one host ticket, and the hosted runs on both Forges qualify
   the proposal before it lands; archpub publishes `dev`.
