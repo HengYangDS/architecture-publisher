@@ -11,6 +11,7 @@ of 8 December among them.
   stable release, and `mise.lock` pins its conda packages for each declared platform.
 - The test that reads a PDF through `pdftotext` is skipped with the reason named when the program is not found,
   instead of failing with a spawn error; the fixture looks for it once, on the same search path it runs it from.
+- knip's dead-code check lists `pdftotext` among the binaries mise supplies, beside `cue`, `mise` and `taplo`.
 - `CHANGELOG.md` records the change.
 
 Out of scope: the booklet's own layout and the portrait booklet's Change; any other supply move, which stays with

@@ -5,6 +5,8 @@
 - [ ] 1.2 Skip the booklet spread test with its reason when `pdftotext` is not found. Done when the test runs and
       passes with Poppler installed, and reports a skip naming the program when it is absent.
 - [ ] 1.3 Record the change under `Unreleased` in `CHANGELOG.md`. Done when `npm run check:static` passes.
+- [ ] 1.4 List `pdftotext` in knip's `ignoreBinaries` beside the other tools mise supplies. Done when
+      `npm run check:dead-code` passes.
 
 ## 2. Checks
 
