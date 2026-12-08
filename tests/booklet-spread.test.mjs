@@ -3,7 +3,7 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import test from "node:test";
 import { ZH_MODEL, flags, recordOf, stage, typeset } from "./fixtures/booklet-work.mjs";
-import { boxesOf, runsOf, runsOver } from "./fixtures/spread.mjs";
+import { boxesOf, pdftotextMissing, runsOf, runsOver } from "./fixtures/spread.mjs";
 
 /**
  * The measure the accepted samples answer: a page's justified Chinese lines open no wider than the samples' own
@@ -33,27 +33,31 @@ test("the measure reports the run a page opened past the limit, and leaves the o
   assert.ok(Math.abs(over[0].gap - 0.3) < 0.001, `the gap reads ${over[0].gap}, not 0.30 em`);
 });
 
-test("a Chinese booklet's justified lines open no wider than the samples' 0.20 em", async () => {
-  const dir = await stage(
-    recordOf((one) => one, ZH_MODEL),
-    ZH_MODEL,
-  );
-  try {
-    const pdf = path.join(dir, "booklet.pdf");
-    await typeset(dir, ["compile", ...flags(dir), path.join(dir, "booklet.typ"), pdf]);
-    const xml = await boxesOf(pdf);
-    const runs = runsOf(xml);
-    assert.ok(
-      runs.length >= 4,
-      `the page states ${runs.length} full-width runs, so the measure has nothing to read`,
+test(
+  "a Chinese booklet's justified lines open no wider than the samples' 0.20 em",
+  { skip: pdftotextMissing },
+  async () => {
+    const dir = await stage(
+      recordOf((one) => one, ZH_MODEL),
+      ZH_MODEL,
     );
-    const over = runsOver(xml, LIMIT);
-    assert.deepEqual(
-      over.map(({ page, gap, word }) => `p${page} ${gap.toFixed(2)} em ${word}`),
-      [],
-      "a justified line opens past the samples' limit",
-    );
-  } finally {
-    await fs.rm(dir, { recursive: true, force: true });
-  }
-});
+    try {
+      const pdf = path.join(dir, "booklet.pdf");
+      await typeset(dir, ["compile", ...flags(dir), path.join(dir, "booklet.typ"), pdf]);
+      const xml = await boxesOf(pdf);
+      const runs = runsOf(xml);
+      assert.ok(
+        runs.length >= 4,
+        `the page states ${runs.length} full-width runs, so the measure has nothing to read`,
+      );
+      const over = runsOver(xml, LIMIT);
+      assert.deepEqual(
+        over.map(({ page, gap, word }) => `p${page} ${gap.toFixed(2)} em ${word}`),
+        [],
+        "a justified line opens past the samples' limit",
+      );
+    } finally {
+      await fs.rm(dir, { recursive: true, force: true });
+    }
+  },
+);

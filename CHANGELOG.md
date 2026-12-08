@@ -26,6 +26,13 @@ remain pre-release contracts and may contain incompatible changes.
   and Chinese `overview` with their five tiers, and the six others, whose models declare neither tiers nor groups,
   with no seam.
 
+### Fixed
+
+- The check of a Chinese booklet's justified lines reads its PDF through Poppler's `pdftotext`, which the hosted
+  Linux and macOS runners did not have, so the check failed there. The mise configuration now installs Poppler
+  26.12.0 from conda-forge on every runner, and where `pdftotext` is still not found the check is skipped with a
+  reason that names the program.
+
 ## [0.25.0] - 2026-12-02
 
 ### Changed

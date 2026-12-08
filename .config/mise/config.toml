@@ -23,6 +23,8 @@ PLAYWRIGHT_BROWSERS_PATH = "{{ get_env(name='PLAYWRIGHT_BROWSERS_PATH', default=
 
 [tools]
 cue = "0.18.0"
+# The booklet tests read built PDFs through Poppler's pdftotext; every runner installs it from here.
+"conda:poppler" = "26.12.0"
 typst = "0.15.1"
 "npm:npm" = "12.2.3"
 node = "26.13.1"

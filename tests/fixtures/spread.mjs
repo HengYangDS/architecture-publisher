@@ -1,4 +1,4 @@
-import { execFile } from "node:child_process";
+import { execFile, spawnSync } from "node:child_process";
 import { promisify } from "node:util";
 
 /**
@@ -10,6 +10,19 @@ import { promisify } from "node:util";
  */
 
 const run = promisify(execFile);
+/** Where pdftotext is looked for: the path mise sets, then Homebrew's two prefixes. */
+const searchPath = [process.env.PATH, "/opt/homebrew/bin", "/usr/local/bin"]
+  .filter(Boolean)
+  .join(":");
+
+/**
+ * Why a test that reads a PDF through pdftotext cannot run here, or `false` when Poppler's pdftotext is found.
+ * mise installs Poppler on every runner; a skip names the missing program instead of passing silently.
+ */
+export const pdftotextMissing =
+  spawnSync("pdftotext", ["-v"], { env: { ...process.env, PATH: searchPath } }).error === undefined
+    ? false
+    : "pdftotext (Poppler) is not installed; `mise install` supplies it";
 const HAN = /[㐀-鿿]/u;
 const FULL = /[\u3400-\u9fff\u3000-\u303f\uff00-\uffef\u201c\u201d\u2018\u2019]/u;
 
@@ -68,10 +81,7 @@ export const runsOver = (xml, limit = 0.2) => {
 export const boxesOf = async (pdf) => {
   const { stdout } = await run("pdftotext", ["-bbox", pdf, "-"], {
     maxBuffer: 256 * 1024 * 1024,
-    env: {
-      ...process.env,
-      PATH: [process.env.PATH, "/opt/homebrew/bin", "/usr/local/bin"].filter(Boolean).join(":"),
-    },
+    env: { ...process.env, PATH: searchPath },
   });
   return stdout;
 };
