@@ -27,7 +27,7 @@ cue = "0.18.0"
 "conda:poppler" = "26.12.0"
 typst = "0.15.1"
 "npm:npm" = "12.2.3"
-node = "26.13.1"
+node = "26.14.0"
 
 # The ETHOS release declaration as published with v0.2.0-beta.12.
 [tools."http:ethos"]

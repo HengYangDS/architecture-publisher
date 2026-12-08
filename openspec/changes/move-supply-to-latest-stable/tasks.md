@@ -1,0 +1,30 @@
+## 1. The moves
+
+- [x] 1.1 Move the six npm pins and the `minimatch` override and re-resolve the lock with
+      `npm install --package-lock-only` and `npm update --package-lock-only`. Done when the lock diff holds version
+      moves and arrivals only, every `resolved` URL is on `registry.npmjs.org` and every entry keeps its integrity. On
+      `dev` 60108ca4: 84 moves and one arrival (`globster`), none removed; `devEngines` names Node 26.14.0.
+- [x] 1.2 Move Node with `mise upgrade --bump node`. Done when mise's pin and lock name Node 26.14.0 and
+      `mise lock --check` passes. Both hold; the lock stays at version 3.
+- [x] 1.3 Name Lucide 1.88.0 in the icon policy and write the icon supply with `node tools/supply/icons.mjs --write`.
+      Done when `node tools/supply/icons.mjs --check` verifies it and the added, removed and redrawn icons are
+      counted here. Verified: 2453 icons become 2506, 53 added, none removed, 540 redrawn.
+- [x] 1.4 Write the LikeC4 parser's supply with `node tools/supply/likec4.mjs --write`. Done when `--check` verifies
+      it and the packages whose versions moved are named here. Verified: fast-equals 6.4.3, immer 11.2.14 and
+      tinyrainbow 3.2.1.
+- [x] 1.5 Pin the digest of the bundled example's plates that Lucide 1.88.0 redraws. Done when
+      `tests/poster-palette-key.test.mjs` passes and its comment names the redrawn icons and the earlier digest.
+      `aff5650c…` replaces `f303c9bd…` for the bank's `app-window` and `database`; the file's 8 tests pass.
+
+## 2. Record and checks
+
+- [ ] 2.1 Record the move under `Unreleased` in `CHANGELOG.md`. Done when `npm run check:static` passes.
+- [ ] 2.2 Refresh the lane onto `dev` after the portrait booklet lands, and measure 1.1, 1.3 and 1.5 again on it.
+      Done when the lane's base is that `dev` and the counts here are the refreshed lane's.
+- [ ] 2.3 Run `mise run bootstrap` and `mise run check` on the refreshed lane, under a host ticket. Done when both
+      pass.
+
+## Workflow follow-up
+
+- The full ETHOS proof runs on the archived head under one host ticket, and the hosted runs on both Forges qualify
+  the proposal before it lands; archpub publishes `dev`.

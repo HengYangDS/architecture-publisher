@@ -25,6 +25,14 @@ remain pre-release contracts and may contain incompatible changes.
   tiers at step 0 are warned of, since none at step 0 is a radial figure or a spine: Architecture Publisher's English
   and Chinese `overview` with their five tiers, and the six others, whose models declare neither tiers nor groups,
   with no seam.
+- Lucide 1.88.0 replaces 1.83.0 as the bundled icons: 53 icons are added and 540 redrawn, and none is removed, so a
+  model that names a redrawn icon draws its new shape. The bundled example's plates are drawn anew for its `app-window`
+  and `database`. Of the published works, AIGW, ETHOS, OpenAI Responses Proxy and the Data Department Work Guidelines
+  name redrawn icons (`app-window`, `book-open-text`, `cloud`, `database`, `door-open`, `radar`) and draw them anew
+  once pinned to a release that holds this change. The development tools move to their latest releases that are at
+  least a day old: Node 26.14.0, the OpenSpec CLI 2.3.0, globals 17.15.0, knip 6.53.0, `playwright-core` 1.65.2 and
+  Prettier 3.10.2, with `minimatch` at 11.0.10; the LikeC4 parser bundles fast-equals 6.4.3, immer 11.2.14 and
+  tinyrainbow 3.2.1. The runtime dependencies do not change.
 
 ### Fixed
 
