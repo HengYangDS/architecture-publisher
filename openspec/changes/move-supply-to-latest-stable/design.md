@@ -12,7 +12,7 @@ manifest or notices that differ from the locked packages rather than rewriting t
 **Goals:**
 
 - Every third-party pin and every locked package at its latest stable release at least 24 hours old when the
-  resolvers run, except the holds the proposal names.
+  resolvers run, except the holds and the publishers' declared versions the proposal names.
 - The icon and parser supplies, the pinned digest and the record stating the moved supply.
 
 **Non-Goals:**
@@ -39,7 +39,7 @@ manifest or notices that differ from the locked packages rather than rewriting t
 ## Risks / Trade-offs
 
 - [A redrawn icon changes a published work's plate] → the published works are pinned to a released publisher; the
-  next release's notes name the redrawn icons, and the record names them here.
+  next release's notes name the redrawn icons, and `CHANGELOG.md` names those the published works use.
 - [knip, Prettier or the OpenSpec CLI finds what the earlier releases did not] → `npm run check` runs all of them;
   a finding is answered in this Change or stops it.
 - [Playwright 1.65.2 needs another browser build] → the hosted jobs install Chromium through

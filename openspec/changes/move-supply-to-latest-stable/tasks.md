@@ -18,13 +18,15 @@
 
 ## 2. Record and checks
 
-- [ ] 2.1 Record the move under `Unreleased` in `CHANGELOG.md`. Done when `npm run check:static` passes.
-- [ ] 2.2 Refresh the lane onto `dev` after the portrait booklet lands, and measure 1.1, 1.3 and 1.5 again on it.
-      Done when the lane's base is that `dev` and the counts here are the refreshed lane's.
+- [x] 2.1 Record the move under `Unreleased` in `CHANGELOG.md`. Done when `npm run check:static` passes. It passes
+      after the review's wording fixes; `npm run check` passed on 4ba57341 under a host ticket.
+- [ ] 2.2 Measure 1.1, 1.3 and 1.5 again on the lane's base after its refresh. Done when the counts in 1.1, 1.3 and
+      1.5 are the refreshed lane's.
 - [ ] 2.3 Run `mise run bootstrap` and `mise run check` on the refreshed lane, under a host ticket. Done when both
       pass.
 
 ## Workflow follow-up
 
+- The lane is refreshed onto `dev` after the portrait booklet lands there, before 2.2 and 2.3.
 - The full ETHOS proof runs on the archived head under one host ticket, and the hosted runs on both Forges qualify
   the proposal before it lands; archpub publishes `dev`.
