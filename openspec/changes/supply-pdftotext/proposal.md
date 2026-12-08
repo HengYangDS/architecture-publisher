@@ -31,3 +31,5 @@ None. The booklet's behavior is unchanged; this supplies a test tool and names a
 
 - mise installs one more tool (Poppler from conda-forge) where it installs the repository's tools.
 - The booklet spread test runs on every runner that installs from the lock, and states why when it cannot.
+
+Queue: `maintenance`.
