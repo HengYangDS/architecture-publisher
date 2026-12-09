@@ -10,6 +10,8 @@ remain pre-release contracts and may contain incompatible changes.
 
 ### Changed
 
+- ETHOS 0.2.0-beta.14 replaces 0.2.0-beta.12 for linux-arm64, linux-x64 and macos-arm64; no other tool or
+  platform of the lock changes.
 - Every position on a page follows from the page's size, which the house tokens state once: the tokens give where the
   body ends and where the key's line, the rule over the foot and the foot's line stand by their distances above the
   page's bottom edge (`edition.fromBottom`), in place of the positions `edition.bodyBottom`, `edition.key`,
