@@ -141,6 +141,10 @@ const REACHED = Object.freeze({
     documents: { by: ["row"], keys: ["answers", "page"] },
   },
   plate: { by: ["(?:HOUSE|house|_house)\\.plate"] },
+  // The page styles' names are data, as a palette's are: the schema lists them, the model checks one against the list
+  // and the record names the one it read. A style's entry is its declarations, merged over the register's values.
+  styles: { whole: true },
+  "styles.*": { whole: true },
   edition: { by: ["(?:HOUSE|house|_house)\\.edition", "_e"] },
   "edition.fromBottom": {
     by: ["(?:HOUSE|house|_house)\\.edition\\.fromBottom", "_e\\.fromBottom"],

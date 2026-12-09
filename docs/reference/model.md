@@ -84,7 +84,7 @@ kinds, details and views.
 | `coverage`   | no       | The repository paths the model describes and those it leaves out.                                                                          |
 | `overview`   | no       | The overview: what one page after the contents says, as blocks without positions, which the publisher lays out.                            |
 | `guide`      | no       | The guide: an Archify explainer draft, named by its path from the model, which the page delivers in place of the one the publisher writes. |
-| `edition`    | no       | The print edition's palette.                                                                                                               |
+| `edition`    | no       | The print edition's palette and page style.                                                                                                |
 | `$schema`    | no       | The schema an editor checks the model against; the publisher ignores it.                                                                   |
 
 <!-- end of fields -->

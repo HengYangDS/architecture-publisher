@@ -51,7 +51,7 @@ test("the published schema states a palette of the model's own as the house read
   const schema = await readJson(new URL("../src/model/schema.json", import.meta.url));
   const { edition } = schema.properties;
   assert.equal(edition.additionalProperties, false);
-  assert.deepEqual(Object.keys(edition.properties), ["palette"]);
+  assert.deepEqual(Object.keys(edition.properties), ["palette", "style"]);
   const [, custom] = edition.properties.palette.oneOf;
   assert.deepEqual(custom.required, ["ground", "ink", "dye"]);
   assert.deepEqual(Object.keys(custom.properties), ["ground", "ink", "dye", "accent"]);
@@ -59,10 +59,10 @@ test("the published schema states a palette of the model's own as the house read
 });
 
 test("a model names its palette, and an edition it leaves out is null", () => {
-  assert.deepEqual(editionOf({ palette: "persimmon" }), { palette: "persimmon" });
-  assert.deepEqual(editionOf({}), { palette: null });
+  assert.deepEqual(editionOf({ palette: "persimmon" }), { palette: "persimmon", style: null });
+  assert.deepEqual(editionOf({}), { palette: null, style: null });
   const model = validateModel(minimalModel());
-  assert.deepEqual(model.edition, { palette: null });
+  assert.deepEqual(model.edition, { palette: null, style: null });
   assert.ok(Object.isFrozen(model) && Object.isFrozen(model.edition));
 });
 
@@ -222,7 +222,7 @@ test("an edition's shape, palette name and colours are checked before its rules"
     "model_field_unknown /edition/palettes: is not a model field; did you mean palette?",
   ]);
   assert.deepEqual(refusalOf({ style: "cards" }), [
-    "model_field_unknown /edition/style: is not a model field",
+    "model_style_unknown /edition/style: must be one of register",
   ]);
   const unknown =
     "model_palette_unknown /edition/palette: must be one of indigo, persimmon, soot, patina, or an object of ground, ink, dye and accent";
@@ -252,7 +252,7 @@ test("an edition's shape, palette name and colours are checked before its rules"
 
 test("a model may name its edition's palette", () => {
   const model = validateModel(minimalModel({ edition: { palette: "soot" } }));
-  assert.deepEqual(model.edition, { palette: "soot" });
+  assert.deepEqual(model.edition, { palette: "soot", style: null });
   assert.deepEqual(problemsOf(minimalModel({ edition: { marks: "woven", palettes: "indigo" } })), [
     "model_field_retired /edition/marks",
     "model_field_unknown /edition/palettes",

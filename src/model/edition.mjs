@@ -26,7 +26,9 @@ const OLDEST = DYES - 1;
 
 /** The built-in palettes, in the house's order. */
 export const PALETTES = Object.freeze(Object.keys(HOUSE.palettes));
-const NO_EDITION = Object.freeze({ palette: null });
+/** The house's page styles, in the house's order; the first is the style of an edition that names none. */
+const STYLES = Object.freeze(Object.keys(HOUSE.styles));
+const NO_EDITION = Object.freeze({ palette: null, style: null });
 /**
  * The fields an edition once took and no longer takes, each with what its refusal says: `marks` chose between a
  * strip and a card for every part, which are now one part.
@@ -305,8 +307,19 @@ export function readEdition(value, problems) {
     taken = Object.fromEntries(Object.entries(given).filter(([field]) => !(field in RETIRED)));
   }
   if (!problems.fields(taken, "/edition", FIELDS.edition)) return NO_EDITION;
-  const edition = /** @type {{ palette?: unknown }} */ (taken);
-  return Object.freeze({ palette: readPalette(edition.palette, problems) });
+  const edition = /** @type {{ palette?: unknown, style?: unknown }} */ (taken);
+  return Object.freeze({
+    palette: readPalette(edition.palette, problems),
+    style: readStyle(edition.style, problems),
+  });
+}
+
+/** A model's page style: one of the house's styles, or null when it names none. */
+function readStyle(value, problems) {
+  if (value === undefined) return null;
+  if (typeof value === "string" && STYLES.includes(value)) return value;
+  problems.add("model_style_unknown", "/edition/style", `must be one of ${STYLES.join(", ")}`);
+  return null;
 }
 
 /** A palette's tokens mixed from its roles, named as the 0.12 house names them. */

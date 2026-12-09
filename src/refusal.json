@@ -620,6 +620,11 @@
     "carriedBy": ["model_invalid"],
     "meaning": "A custom palette does not hold the `dye` colours the model reference requires, or a colour breaks one of the palette's measured rules; the message gives the measure and its bound."
   },
+  "model_style_unknown": {
+    "section": "problem",
+    "carriedBy": ["model_invalid"],
+    "meaning": "`edition.style` is not the name of a page style of the house; the message lists them."
+  },
   "claim_unmatched": {
     "section": "problem",
     "carriedBy": ["files_unresolved"],

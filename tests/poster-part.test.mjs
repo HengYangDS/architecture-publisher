@@ -243,12 +243,15 @@ test("a model that names edition.marks is refused, by the field's name", async (
         return true;
       },
     );
-  // The published schema takes a palette and nothing else.
+  // The published schema takes a palette and a page style, and nothing else.
   const schema = JSON.parse(
     await fs.readFile(new URL("../src/model/schema.json", import.meta.url), "utf8"),
   );
-  assert.deepEqual(Object.keys(schema.properties.edition.properties), ["palette"]);
-  assert.deepEqual(validateModel(minimalModel({ edition: {} })).edition, { palette: null });
+  assert.deepEqual(Object.keys(schema.properties.edition.properties), ["palette", "style"]);
+  assert.deepEqual(validateModel(minimalModel({ edition: {} })).edition, {
+    palette: null,
+    style: null,
+  });
 });
 
 test("a card narrower than its kind and its count on one line sets the count under the kind", () => {

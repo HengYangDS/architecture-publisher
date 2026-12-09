@@ -30,6 +30,11 @@ export async function modelBlocks(root) {
       members: (/** @type {any} */ table) => Object.keys(table.palettes),
     },
     {
+      at: "/properties/edition/properties/style",
+      from: "src/house.json",
+      members: (/** @type {any} */ table) => Object.keys(table.styles),
+    },
+    {
       at: "/properties/locale",
       from: "src/locales.json",
       members: (/** @type {any} */ table) => table.languages,

@@ -26,7 +26,7 @@ test("a minimal model normalizes with defaults", () => {
     kind: null,
   });
   assert.equal(model.views, null);
-  assert.deepEqual(model.edition, { palette: null });
+  assert.deepEqual(model.edition, { palette: null, style: null });
   assert.ok(Object.isFrozen(model.components[0]));
 });
 

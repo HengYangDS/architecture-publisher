@@ -491,7 +491,7 @@
       ]
     },
     "edition": {
-      "description": "The print edition's palette.",
+      "description": "The print edition's palette and page style.",
       "type": "object",
       "additionalProperties": false,
       "properties": {
@@ -529,6 +529,11 @@
               }
             }
           ]
+        },
+        "style": {
+          "description": "A page style of the house; the first is the style of an edition that names none.",
+          "type": "string",
+          "enum": ["register"]
         }
       }
     },

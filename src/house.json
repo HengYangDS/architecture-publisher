@@ -222,5 +222,8 @@
     "indexRows": 20,
     "back": 24,
     "answer": { "after": 48, "lines": 3, "least": 8 }
+  },
+  "styles": {
+    "register": {}
   }
 }
