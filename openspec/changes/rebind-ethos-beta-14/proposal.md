@@ -36,3 +36,5 @@ None. `openspec/specs` holds no requirement about the tool supply, the locked re
 `.config/mise/config.toml`, `.config/mise/mise.lock`, `CHANGELOG.md`, and `build/evidence/` for the host-ticket
 lines. No product behaviour, delivery byte, pipeline or published work changes. `tasks.md` is the sole progress
 ledger.
+
+Queue: `maintenance`.
