@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import fs from "node:fs/promises";
 import test from "node:test";
-import { headLinesOf } from "../src/edition/head.mjs";
+import { headLinesOf } from "../src/plates/head.mjs";
 import { validateModel } from "../src/model/load.mjs";
 import { planViews } from "../src/plan/views.mjs";
 import { GATES } from "../src/poster/compose/gates.mjs";
@@ -57,7 +57,7 @@ test("a summary stands above a figure that misses the blank gate beside it only 
 
 /**
  * The plate of a fixture model's one view, each part one file of its whole bytes in its newest age band, as its
- * edition states them, and the plate's head measured as the edition measures it.
+ * edition states them, and the plate's head measured as the plates measures it.
  * @param {string} name the fixture model's file in tests/fixtures/models
  * @param {Record<string, [number, number]>} sizes each part's bytes and age band
  * @param {{ composition?: string }} [named] a composition its author names
@@ -93,15 +93,18 @@ const READINESS = {
 };
 
 test("the readiness view of the AIGW client edition sets its notes beside the figure", async () => {
-  // With the notes' rule of 2026-12-06 the figure gives up type and one defect for the notes, so they stand beside it
-  // in 74 percent of the body, the summary at their head, rather than above a figure four steps larger.
+  // At the house's one share of the body the notes stand beside the figure, its summary at their head, rather than
+  // above a figure larger still; at seven tenths the plate stands just over the blank gate, which it reports.
   const plate = await plateOf("aigw-client-readiness.json", READINESS);
-  assert.deepEqual([plate.reading, plate.share, plate.step, plate.misses], ["notes", 0.743, 1, []]);
+  assert.deepEqual(
+    [plate.reading, plate.share, plate.step, plate.misses],
+    ["notes", 0.7, 3, [{ limit: 0.12, measure: "emptyShare", value: 0.122 }]],
+  );
   assert.ok(plate.notes, "the plate carries no notes record");
 });
 
 test("a view its author names in another composition keeps its summary beside a figure that leaves blank", async () => {
   // The readiness view, which in tiers takes its summary above, set beside when its author names a radial figure.
   const plate = await plateOf("aigw-client-readiness.json", READINESS, { composition: "radial" });
-  assert.deepEqual([plate.reading, plate.share, plate.composition.kind], ["set", 0.8, "radial"]);
+  assert.deepEqual([plate.reading, plate.share, plate.composition.kind], ["set", 0.7, "radial"]);
 });

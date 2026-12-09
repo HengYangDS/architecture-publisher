@@ -52,7 +52,7 @@ const chain = (extra) =>
   );
 
 test("a view in tiers at the smallest type step is named with its tiers, by their labels", async () => {
-  // One tier declared in the view, one by a group's id, which the edition names by the group's label; a quotation
+  // One tier declared in the view, one by a group's id, which the plates names by the group's label; a quotation
   // mark in a label is escaped.
   const model = chain({
     groups: [{ id: "back", label: 'The "back" end', members: ["c", "d"] }],

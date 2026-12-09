@@ -2,7 +2,7 @@ import fs from "node:fs/promises";
 import { createHash } from "node:crypto";
 import { LOCALES } from "../locale.mjs";
 import { refuse } from "../refusal.mjs";
-import { readEdition } from "./edition.mjs";
+import { readPalette } from "./palette.mjs";
 import { unknownField } from "./nearest-name.mjs";
 import { normalize } from "./normalize.mjs";
 import { readOverview } from "./overview.mjs";
@@ -31,8 +31,8 @@ import {
 } from "./vocabulary.mjs";
 
 export { CATEGORIES, DEFAULT_CATEGORY, ID, MODEL_FORMAT, MODEL_VERSION, TEXT };
-/** The earlier versions of the model `archpub migrate` converts: 1 cites a source catalog; 2 names its editors in a free-text attribution. */
-export const EARLIER_VERSIONS = Object.freeze({ catalog: 1, attribution: 2 });
+/** The earlier versions of the model `archpub migrate` converts: 1 cites a source catalog; 2 names its editors in a free-text attribution; 3 states its palette under `edition`. */
+export const EARLIER_VERSIONS = Object.freeze({ catalog: 1, attribution: 2, palette: 3 });
 const MAXIMUM_MODEL_BYTES = 4 * 1024 * 1024;
 
 /** The fields of the model's objects and the fewest items of its lists, as the schema states them. */
@@ -377,7 +377,7 @@ export function validateModel(model, options = {}) {
       "/guide",
       "must be a relative path to a .archify.md draft within the model's directory",
     );
-  const edition = readEdition(value.edition, problems);
+  const palette = readPalette(value.palette, problems);
   const views =
     value.views === undefined ? null : checkViews(problems, value.views, componentIds, groupIds);
   // Tiers are resolved in the same pass, so a tier overlap is reported with
@@ -389,7 +389,7 @@ export function validateModel(model, options = {}) {
   }));
   if (problems.items.length) refuse("model_invalid", "The model is invalid.", problems.items);
   const parts = { kinds, components, relations, groups, views: resolved ?? null };
-  return Object.freeze({ ...normalize(value, parts), edition });
+  return Object.freeze({ ...normalize(value, parts), palette });
 }
 
 function checkViews(problems, value, componentIds, groupIds) {

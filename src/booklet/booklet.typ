@@ -9,7 +9,7 @@
 // pages from the booklet's record (`record.mjs`) and places nothing by hand. The tokens are the house class's, read
 // there beside the shared table and the model, so that one page of this house reads them and this file takes them from
 // it as the colophon page does.
-#import "house.typ": _house, _shared, green, ink, paper, rule, soft
+#import "house.typ": _house, _shared, corner-quotes, green, ink, paper, rule, soft
 
 #let _record = json(sys.inputs.at("record", default: "booklet.json"))
 #let _w = _record.words
@@ -40,9 +40,12 @@
 #let sp-l  = gap.l * _k   // question → answer; answer → figure
 // The vertical grid, read from the tokens: every pitch in book.sizes is a multiple of it. Not named grid, which would hide Typst's own grid function.
 #let snap = book.grid * 1pt
+
+/// A length rounded up to the page's 2 pt grid.
+#let on-grid(h) = calc.ceil(h.pt() / snap.pt()) * snap
 // The answer's own block: tinted paper, an accent edge at its left and its inset, read from the house's `book.answer`
 // (the holder, 2026-12-05: 「为何不能加个块装底色」; the rethinking-work book sets a passage so).
-#let answer-tint = rgb(book.answer.tint)
+#let answer-tint = rgb(_house.figure.tint)
 #let answer-edge = book.answer.edge * _k
 #let answer-inset = book.answer.inset * _k
 #let answer-lift = book.answer.lift * _k
@@ -56,7 +59,7 @@
     .to-dict()
 )
 // The cover sets its question and answer in the house's measure; every page's body text runs the block's full width.
-#let text-measure = _house.edition.measure * roles.reading.size
+#let text-measure = _house.plates.measure * roles.reading.size
 #let lang = if _record.unspaced { "zh" } else { "en" }
 
 /// How far justification may open or close a line: the house's limits (`_limits` of `overview/house.typ`).
@@ -171,7 +174,7 @@
   #v(36pt)
   #titled("cover", in-role("cover", face: display, justify: false, hyphenate: false)[#w.title])
   #v(40pt)
-  #block(width: text-measure, in-role("coverQuestion", face: display, fill: accent, justify: false, hyphenate: false)[#w.question])
+  #block(width: text-measure, in-role("coverQuestion", face: display, fill: accent, justify: true, hyphenate: false)[#w.question])
   #if w.summary != none and w.summary != "" {
     v(28pt)
     context [#metadata((here().page(), here().position().y.pt())) <booklet-cover>]
@@ -208,15 +211,14 @@
 ]
 
 // 3. Before reading: what the booklet covers and leaves out, and how to read a figure — the booklet's only key.
+// A page draws no measured facts: its cards carry a name, a kind and their details, so the key shows those and the
+// lines, and explains no strip, no age and no count of cited files (the holder, 2026-12-08).
 #let key-card() = {
-  let dye = _house.dye
   box(width: 260pt, height: 74pt, fill: rgb(_house.figure.card), stroke: _house.strokes.card * _k + rgb(_house.figure.cardStroke), radius: 3pt)[
     #place(left + top, dy: 10pt, rect(width: 4pt, height: 54pt, fill: accent))
     #place(left + top, dx: 16pt, dy: 10pt, text(font: sans, size: roles.keyCard.size, weight: "bold", fill: ink)[#_w.cardName])
-    #place(left + top, dx: 16pt, dy: 34pt, stack(dir: ltr,
-      rect(width: 30pt, height: 7pt, fill: rgb(dye.new)), rect(width: 50pt, height: 7pt, fill: rgb(dye.mid)), rect(width: 70pt, height: 7pt, fill: rgb(dye.old))))
+    #place(left + top, dx: 16pt, dy: 34pt, text(font: sans, size: roles.keyMeta.size, fill: soft)[#_w.cardDetails])
     #place(left + top, dx: 16pt, dy: 50pt, text(font: sans, size: roles.keyMeta.size, fill: soft)[#_w.cardKind])
-    #place(right + top, dx: -12pt, dy: 50pt, text(font: sans, size: roles.keyMeta.size, fill: soft)[#_w.cardCount])
   ]
 }
 #let key-line(stroke, words, arrow: true) = grid(columns: (110pt, 1fr), column-gutter: 16pt, align: horizon,
@@ -245,17 +247,7 @@
   #let relation = _house.lines.rows.relation
   #let boundary = _house.lines.rows.boundary
   #grid(columns: (1fr, 1fr), column-gutter: 32pt,
-    [#key-card()
-     #v(10pt)
-     #in-role("caption", face: sans)[#_w.cardStrip]
-     #v(12pt)
-     #let dye = _house.dye
-     #set text(font: sans, size: roles.caption.size, fill: ink)
-     #grid(columns: 7, column-gutter: 6pt, align: horizon,
-       text(fill: soft)[#_record.key.since],
-       ..range(3).map(i => (
-         rect(width: 22pt, height: 9pt, fill: rgb((dye.new, dye.mid, dye.old).at(i))),
-         pad(right: 8pt)[#_record.key.ages.at(i)])).flatten())],
+    [#key-card()],
     [#key-line(relation.stroke * _k + ink, _w.relation)
      #v(4pt)
      #key-line(relation.stroke * row.factor * _k + ink, _w.hub)
@@ -269,8 +261,6 @@
      #grid(columns: (110pt, 1fr), column-gutter: 16pt, align: horizon,
        box(width: 100pt, height: 22pt, fill: rgb(_house.figure.outside), stroke: _house.strokes.card * _k + rgb(_house.figure.outsideStroke), radius: 3pt),
        in-role("caption", face: sans, justify: false)[#_w.outsidePart])
-     #v(6pt)
-     #in-role("caption", face: sans, justify: false)[3 #h(6pt) #_w.cited]
      // The matrix's own line, where the work draws a figure as one.
      #if _record.views.any(vw => vw.figure != none and vw.figure.at("kind", default: none) == "matrix") {
        v(10pt)
@@ -323,35 +313,54 @@
 #let overview-chapter() = {
   pagebreak(weak: true)
   let o = _record.overview
-  titled("overview", title-text(o.claim))
-  v(16pt)
-  in-role("reading")[#o.lead]
-  v(30pt)
-  for (i, s) in o.course.steps.enumerate() {
-    block(breakable: true, width: 100%, above: 0pt, below: 26pt, [
-      #in-role("reading", justify: false)[#text(weight: "bold", fill: accent)[#str(i + 1)]#h(12pt)#text(weight: "bold")[#s.label] #to-view(s.at("view", default: none))]
-      #if s.at("note", default: none) != none { v(4pt); in-role("caption", face: sans, fill: soft)[#s.note] }
-      #if s.at("text", default: none) != none { v(6pt); in-role("reading")[#s.text] }
-      #for st in s.stations {
-        v(5pt)
-        if "branches" in st {
-          block(stroke: (left: _house.weights.stem * _k + accent), inset: (left: 14pt, top: 2pt, bottom: 2pt),
-            stack(spacing: 6pt, ..st.branches.map(b => overview-station(b))))
-        } else { overview-station(st) }
+  let f = _record.at("overviewFigure", default: none)
+  let head-c = titled("overview", title-text(o.claim))
+  context {
+    let head = block(width: block-width, head-c)
+    let head-h = on-grid(measure(head).height)
+    // The overview is one page, in both media: the same claim, lead, course and blocks the landscape sets, and the
+    // page's own arrangement of them — the figure at the block's width, the steps under it, the blocks in two
+    // columns. A page that cannot hold them at that size sets the whole of it smaller, as a landscape plate shrinks
+    // its figure, rather than continue on a second page (the holder, 2026-12-08).
+    let content = block(width: block-width, {
+      in-role("reading")[#o.lead]
+      v(18pt)
+      if f != none {
+        let nat-w = f.width * 1pt
+        let nat-h = f.height * 1pt
+        let s = block-width / nat-w
+        let fig-w = nat-w * s
+        let figh = nat-h * s
+        block(width: 100%, height: figh, above: 0pt, below: 0pt, breakable: false,
+          place(left + top, dx: (block-width - fig-w) / 2, dy: 0pt,
+            image(f.file, width: fig-w, height: figh, alt: f.at("alt", default: none))))
+        v(22pt)
       }
-      #for t in s.tracks { v(4pt); in-role("caption", face: sans, fill: accent, justify: false)[‖ #t] }
-      #for p in s.passes { v(4pt); in-role("caption", face: sans, fill: accent, justify: false)[↓ #p.label] }
-      #for sp in s.spurs { v(4pt); in-role("caption", face: sans, fill: soft, justify: false)[⤷ #text(weight: "bold", fill: ink)[#sp.label] #sp.at("note", default: "")] }
-      #for l in s.lines { v(4pt); in-role("caption", face: sans, fill: soft)[→ #l.to.join(_w.list)#_w.colon#l.label] }
-    ])
-  }
-  // The course's own text closes the course, before the statement's further blocks.
-  if o.course.text != none { in-role("reading", fill: soft)[#o.course.text]; v(26pt) }
-  if o.blocks.len() > 0 {
-    v(6pt)
-    line(length: 100%, stroke: book.rules.rule * _k + rule)
-    v(18pt)
-    for b in o.blocks { overview-block(b) }
+      for (i, s) in o.course.steps.enumerate() {
+        block(breakable: false, width: 100%, above: 0pt, below: 10pt, [
+          #in-role("reading", justify: false)[#text(weight: "bold", fill: accent)[#str(i + 1)]#h(12pt)#text(weight: "bold")[#s.label] #to-view(s.at("view", default: none))]
+          #if s.at("note", default: none) != none { v(2pt); in-role("caption", face: sans, fill: soft)[#s.note] }
+        ])
+      }
+      if o.blocks.len() > 0 {
+        v(10pt)
+        line(length: 100%, stroke: book.rules.rule * _k + rule)
+        v(14pt)
+        columns(2, gutter: 24pt, {
+          for b in o.blocks { overview-block(b) }
+          none
+        })
+      }
+    })
+    let h = measure(content).height
+    let room = body-height - head-h - 16pt
+    head
+    v(16pt)
+    if h > room and room > 0pt {
+      scale(content, 100% * (room / h), reflow: true, origin: top + left)
+    } else {
+      content
+    }
   }
 }
 
@@ -376,8 +385,6 @@
 // foot, the paper the page does not use standing between the figure and the answer. Every band begins on the 2 pt
 // grid: each measured block is rounded up to it, and every gap is a token, so the positions hold without a nudge. A
 // view is one page (ASKS 150).
-/// A length rounded up to the page's 2 pt grid.
-#let on-grid(h) = calc.ceil(h.pt() / snap.pt()) * snap
 /// A band's mark, for the tests that read the page back: which view, which band, the page, where it begins, and
 /// whatever the band adds — for the figure's band, how tall the drawing stands in it and how far down it starts.
 #let band-mark(vw, name, extra: (:)) = context {
@@ -519,10 +526,8 @@
   }
 }
 
-// Prose sets its quotations in corner brackets: the model's words reach the page with Western curly quotes, and the
-// page sets them as a Chinese book does (the holder, 2026-12-05: 「用「名词」这种」). One rule sets every page.
-#show "“": "「"
-#show "”": "」"
+// Prose sets its quotations in corner brackets, by the one rule the house class states for every presentation.
+#show: corner-quotes
 
 #cover()
 #contents()

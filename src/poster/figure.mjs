@@ -10,7 +10,7 @@ import { POSTER, colorsOf, fixed, linesOf } from "./tokens.mjs";
  * rectangle each element fills, as mass or as a stroke and with its darkness.
  * The balance gate measures those rectangles, so a card counts as filled across
  * its whole surface, as a reader sees it, and a wire is a line, not a wall.
- * Beside them it reports what it drew, for the edition's data: each part with
+ * Beside them it reports what it drew, for the plates' data: each part with
  * the rectangle it set, each path stroked with its relations, and each
  * relation label with its box, in the order drawn and the numbers the SVG writes.
  */
@@ -246,7 +246,7 @@ function tierHeadings(layout, input, draw) {
  *   cardRow?: (cards: Array<{ component: any, width: number }>) => any, headings?: boolean }} input
  *   `offset` moves the figure across its field; its tier labels follow their rows. `headings` sets a narrow
  *   figure's tier labels as headings above their rows (`tierHeadings`).
- *   `style` holds the tokens the figure is drawn in and the edition's measured facts.
+ *   `style` holds the tokens the figure is drawn in and the plates' measured facts.
  */
 export function drawFigure(layout, input) {
   const { model, view, styles, metrics, icons, typefaces, field } = input;
@@ -265,7 +265,7 @@ export function drawFigure(layout, input) {
   const text = (layer, value, x, top, style, color, component = null, set = null) => {
     // Runs carry the top of the line box, so the renderer and the balance
     // measure place the same line from the same number. A card's title names
-    // its component, so the edition can link it to the files it cites; a line
+    // its component, so the plates can link it to the files it cites; a line
     // of details names the measure it is spread to, or the width it is set in.
     runs.push({
       layer,
@@ -301,7 +301,94 @@ export function drawFigure(layout, input) {
   /** Where the lines' group opens: it is opened once every hole is known and closed after the last arrowhead. */
   const broken = shapes.length;
 
-  const boundary = layout.boundary;
+  // The boundary's bands are taken from the cards as drawn: a composer may set a card taller than the layout
+  // measured, and the edge follows the frames a reader sees. The region is every inside card's frame with one padding
+  // clear of it; a card outside stands beyond it, and the first tier may open a notch (see below).
+  const boundaryIn = layout.boundary;
+  const boundary = boundaryIn
+    ? (() => {
+        const outside = new Set(boundaryIn.outside ?? []);
+        const pad = metrics.spacing.boundaryPad;
+        /** A row's frame around its inside cards, one padding clear of them. */
+        const frameOf = (cards) => ({
+          left: Math.min(...cards.map((card) => card.x)) - pad,
+          right: Math.max(...cards.map((card) => card.x + card.width)) + pad,
+          cardTop: Math.min(...cards.map((card) => card.y)),
+          cardBottom: Math.max(...cards.map((card) => card.y + card.height)),
+          cards,
+        });
+        const insideOf = (row) =>
+          row.members
+            .filter((id) => !outside.has(id))
+            .map((id) => layout.cards.get(id))
+            .filter(Boolean);
+        // The region covers every inside card as drawn, whatever the rows report: a trunked or wrapped figure may
+        // draw a card on a row the layout does not list, and a frame taken from the rows cut those cards in two.
+        const all = [...layout.cards.entries()]
+          .filter(([id]) => !outside.has(id))
+          .map(([, card]) => card);
+        if (!all.length) return boundaryIn;
+        const region = frameOf(all);
+        let rows = (layout.rows ?? [])
+          .map((row) => {
+            const inside = insideOf(row);
+            return inside.length ? frameOf(inside) : null;
+          })
+          .filter(Boolean);
+        // A composer that reports no rows (a spine's free layout) has no tier to open a notch: the frame is the region.
+        if (!rows.length) rows = [region];
+        // The region is every inside card's frame with one padding: a contour that stepped at every row bit into the
+        // middle of a figure and read as stacked frames, and a foot tier narrower than the region hung below it as a
+        // second box, so only the first tier may open a notch (the holder, 2026-12-08).
+        // The edge steps with the tiers on its right, one step per tier that ends further out than the one above, and
+        // holds one straight line down the left, where the boundary's name stands. A plain rectangle said nothing
+        // about the figure it encloses (the holder, 2026-12-08: 虚线框仍是规矩的矩形); a step on the left would cut
+        // away the corner the name stands in, and a step at the foot read as a second box appended below.
+        const tiers = [];
+        for (const row of rows) {
+          const right = row.right;
+          const last = tiers.at(-1);
+          if (last && Math.abs(last.right - right) < 0.5) {
+            last.cardBottom = row.cardBottom;
+            last.cards = [...last.cards, ...row.cards];
+          } else {
+            tiers.push({
+              left: region.left,
+              right,
+              cardTop: row.cardTop,
+              cardBottom: row.cardBottom,
+              cards: [...row.cards],
+            });
+          }
+        }
+        // The foot closes square on the region's own edge, whatever the last tier's width.
+        if (tiers.length) tiers.at(-1).right = region.right;
+        const bands = tiers.map((row, index) => ({
+          ...row,
+          top:
+            index === 0
+              ? Math.max(
+                  0,
+                  Math.min(boundaryIn.y, row.cardTop - pad - metrics.spacing.boundaryHead),
+                )
+              : (tiers[index - 1].cardBottom + row.cardTop) / 2,
+          bottom:
+            index === tiers.length - 1
+              ? row.cardBottom + metrics.spacing.boundaryBottom
+              : (row.cardBottom + tiers[index + 1].cardTop) / 2,
+        }));
+        const x = Math.min(...bands.map((band) => band.left));
+        const y = Math.min(...bands.map((band) => band.top));
+        return {
+          ...boundaryIn,
+          bands,
+          x,
+          y,
+          width: Math.max(...bands.map((band) => band.right)) - x,
+          height: Math.max(...bands.map((band) => band.bottom)) - y,
+        };
+      })()
+    : null;
   /** @type {{ x: number, y: number, width: number, height: number } | null} */
   let frame = null;
   /** @type {{ x: number, y: number, width: number, height: number } | null} */
@@ -342,12 +429,49 @@ export function drawFigure(layout, input) {
     };
     // The name starts on the text edge of a card at the boundary's left edge, so it and the names of the cards
     // under it share one left edge at every type step; its tab reaches 12 px before it.
+    // The name stands on the boundary's left edge, over the cards there, whichever tier that edge belongs to: a
+    // notch tier indented from it must not carry the name away from the cards it belongs with.
     let tabX = at(boundary.x + metrics.spacing.boundaryPad + metrics.card.pad - 12);
     while (crossings.some((x) => at(x) > tabX - 12 && at(x) < tabX + tabWidth + 12)) tabX += 12;
-    shapes.push(
-      `<rect x="${fixed(at(boundary.x))}" y="${fixed(down(boundary.y))}" width="${fixed(boundary.width)}" ` +
-        `height="${fixed(boundary.height)}" rx="18" fill="none" stroke="${C.boundary}" stroke-width="${edge.stroke}" stroke-dasharray="${edge.dash}"/>`,
-    );
+    // The boundary is the region around the parts inside: a card outside stands beyond it, and no rule runs on a
+    // card's own border (the holder, 2026-12-08). Its dash and stroke are the line table's own (`lines.boundary()`);
+    // a region that opens a notch is drawn as a path, one that steps nowhere as a rounded rect.
+    const outline = (bounds) => {
+      const bands = bounds.bands ?? [bounds];
+      const points = [
+        [bands[0].left, bands[0].top],
+        [bands[0].right, bands[0].top],
+      ];
+      bands.forEach((band, index) => {
+        points.push([band.right, band.bottom]);
+        if (index < bands.length - 1) points.push([bands[index + 1].right, band.bottom]);
+      });
+      const last = bands.at(-1);
+      points.push([last.left, last.bottom]);
+      for (let index = bands.length - 1; index > 0; index -= 1) {
+        points.push([bands[index].left, bands[index - 1].bottom]);
+        points.push([bands[index - 1].left, bands[index - 1].bottom]);
+      }
+      return (
+        points
+          .map(([x, y], index) => `${index ? "L" : "M"}${fixed(at(x))},${fixed(down(y))}`)
+          .join(" ") + " Z"
+      );
+    };
+    if (boundary.bands.length === 1) {
+      // A region that steps nowhere is drawn rounded, as the page's own frame always has been.
+      const band = boundary.bands[0];
+      shapes.push(
+        `<rect x="${fixed(at(band.left))}" y="${fixed(down(band.top))}" width="${fixed(band.right - band.left)}" ` +
+          `height="${fixed(band.bottom - band.top)}" rx="18" fill="none" stroke="${C.boundary}" ` +
+          `stroke-width="${edge.stroke}" stroke-dasharray="${edge.dash}"/>`,
+      );
+    } else {
+      shapes.push(
+        `<path d="${outline(boundary)}" fill="none" stroke="${C.boundary}" stroke-width="${edge.stroke}" ` +
+          `stroke-dasharray="${edge.dash}" stroke-linejoin="round"/>`,
+      );
+    }
     gaps.push({ x: tabX, y: down(boundary.y) - 14, width: tabWidth, height: 28, radius: 7 });
     text("figure", boundary.name, tabX + 12, down(boundary.y) - 13, styles.boundary, C.ink);
     rects.push({ x: tabX, y: down(boundary.y) - 14, width: tabWidth, height: 28, ...MASS });

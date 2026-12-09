@@ -7,7 +7,7 @@ import { filesOf } from "../src/names.mjs";
 import { AIGW_MODEL, temporaryDirectory, writeModel } from "./fixtures/models.mjs";
 
 // The queue item `add-the-portrait-booklet` / task 5.1: the booklet is a separate opt-in medium that writes the
-// booklet PDF alongside the page and the data, leaves the edition and other media unchanged, and records the booklet
+// booklet PDF alongside the page and the data, leaves the plates and other media unchanged, and records the booklet
 // under `booklet` in the manifest only when it was requested.
 
 const workspace = (t) => temporaryDirectory(t, "archpub-booklet-delivery-");
@@ -23,11 +23,14 @@ test("a booklet-only delivery holds the booklet PDF and no edition images, and t
   // The booklet's file is named <id>-booklet.pdf as the delivery table declares.
   const { booklet: bookletFile } = filesOf(manifest.model.id);
   assert.ok(bookletFile.endsWith("-booklet.pdf"), `${bookletFile} should end with -booklet.pdf`);
-  assert.ok(manifest.booklet, "manifest.booklet should be present");
-  assert.equal(manifest.booklet.file, bookletFile);
-  assert.ok(manifest.booklet.pages > 0, `pages should be positive, got ${manifest.booklet.pages}`);
-  assert.equal(typeof manifest.booklet.typst, "string");
-  assert.equal(typeof manifest.booklet.house, "string");
+  assert.ok(manifest.presentations.booklet, "manifest.presentations.booklet should be present");
+  assert.equal(manifest.presentations.booklet.file, bookletFile);
+  assert.ok(
+    manifest.presentations.booklet.pages > 0,
+    `pages should be positive, got ${manifest.presentations.booklet.pages}`,
+  );
+  assert.equal(typeof manifest.presentations.booklet.typst, "string");
+  assert.equal(typeof manifest.presentations.booklet.house, "string");
   // The PDF is on disk.
   const stat = await fs.stat(path.join(out, bookletFile));
   assert.ok(stat.size > 0, "booklet PDF should not be empty");
@@ -42,11 +45,11 @@ test("a default delivery (no --media flag) includes no booklet and the manifest 
   const root = await workspace(t);
   const out = path.join(root, "default");
   const result = await buildDelivery(AIGW_MODEL, out);
-  assert.deepEqual(result.media, ["edition", "page"]);
+  assert.deepEqual(result.media, ["plates", "page"]);
   const manifest = await readJson(path.join(out, "manifest.json"));
-  assert.deepEqual(manifest.media, ["edition", "page"]);
+  assert.deepEqual(manifest.media, ["plates", "page"]);
   assert.ok(
-    !("booklet" in manifest) || manifest.booklet === null,
+    !("booklet" in manifest) || manifest.presentations.booklet === null,
     "default delivery should not have a booklet",
   );
   // No booklet PDF in the directory.
@@ -96,14 +99,14 @@ test("the palette a work resolves is the one the booklet stages, and it draws th
     const built = [];
     for (const palette of ["indigo", "patina"]) {
       const out = path.join(root, palette);
-      await buildDelivery(await writeModel(t, { ...base, edition: { palette } }), out, {
+      await buildDelivery(await writeModel(t, { ...base, palette }), out, {
         media: ["booklet"],
       });
       const manifest = await readJson(path.join(out, "manifest.json"));
       built.push({
         palette,
-        house: manifest.booklet.house,
-        pdf: await fs.readFile(path.join(out, manifest.booklet.file)),
+        house: manifest.presentations.booklet.house,
+        pdf: await fs.readFile(path.join(out, manifest.presentations.booklet.file)),
       });
     }
     // The digest covers the staged tokens, so two palettes must stage different bytes.

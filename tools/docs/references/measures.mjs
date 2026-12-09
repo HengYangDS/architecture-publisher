@@ -1,5 +1,5 @@
 // The blocks references.mjs writes from measures the code states as constants of its own modules, which no table
-// holds: the lengths an edition may draw its largest part at (src/poster/strip.mjs), the spans of the age bands every
+// holds: the lengths the plates may draw its largest part at (src/poster/strip.mjs), the spans of the age bands every
 // edition sorts its files into (src/facts/ages.mjs), the image widths the trials of the line values measured at
 // (tests/fixtures/line-tables.mjs), the balance gates a plate is measured against (src/poster/compose/gates.mjs) with
 // the side of the square a hole is counted in (src/poster/balance.mjs), and the most cards a row holds
@@ -28,7 +28,7 @@ const percent = (/** @type {number} */ share) => `${Math.round(share * 1000) / 1
 /**
  * The spans of the age bands every edition sorts its files into, in whole days, newest first. They are the definition
  * of the property `file-age-band`, stated once by the module that sorts a file by them and read from it by the facts'
- * catalogue and the edition's record; a table would serve the writer alone, so the writer imports the module too.
+ * catalogue and the plates' record; a table would serve the writer alone, so the writer imports the module too.
  * @param {string} root
  */
 export const ageSpans = async (root) =>
@@ -49,7 +49,7 @@ const spoken = (/** @type {number} */ days) => {
 export async function measuresBlocks(root) {
   // The lengths, longest first, stand beside the code that tries them in turn; the drawing's modules change only under
   // an item of the evolution queue (tests/fixtures/evolution-queue.mjs), so the writer imports the drawing's constant
-  // rather than move it into a table. The sentence names the lengths an edition falls back to, so it needs one.
+  // rather than move it into a table. The sentence names the lengths the plates falls back to, so it needs one.
   const [longest, ...shorter] = numbers(
     STRIP,
     await exported(root, STRIP, "STRIP_LENGTHS"),
@@ -62,11 +62,12 @@ export async function measuresBlocks(root) {
   // The sentence names a middle band, as a plate's key does, so it is written for three bands, of two spans. Each
   // bound is said in the words its whole days give; a month has no fixed number of days.
   const spans = await ageSpans(root);
-  if (spans.length !== 2)
-    throw new Error(
-      `references_bands_unnamed: ${AGES} gives ${spans.length + 1} age bands; the sentence names three`,
-    );
-  const [newest, middle] = spans.map(spoken);
+  if (!spans.length) throw new Error(`references_bands_unnamed: ${AGES} states no spans of BANDS`);
+  const bounds = spans.map(spoken);
+  // Each band after the newest is named from the bound before it, so a band added to BANDS is named without an edit.
+  const bands = bounds.map((span, index) =>
+    index ? `over ${bounds[index - 1]} and within ${span}` : `changed within ${span}`,
+  );
 
   // The widths are the trials': the tests that measure the line values at them are their only other reader and no
   // plate is drawn at them, so the writer imports the fixture that states them rather than a table beside it. The
@@ -80,8 +81,8 @@ export async function measuresBlocks(root) {
 
   // The gates stand beside the code that measures a plate against them, with the pages they were calibrated on, and the
   // hole's side beside the measure that counts holes; both are the drawing's, so the writer imports them as it does the
-  // strip's lengths. In the house's tokens they would serve the writer alone, and an edition's manifest records the
-  // tokens' digest, so every edition's bytes would change. The sentence says each gate, in the order the gates state
+  // strip's lengths. In the house's tokens they would serve the writer alone, and the plates' manifest records the
+  // tokens' digest, so every plates' bytes would change. The sentence says each gate, in the order the gates state
   // them, by a clause of its own; a gate it has no clause for stops it.
   const gates = await exported(root, GATES, "GATES");
   const hole = number(BALANCE, await exported(root, BALANCE, "HOLE"), "HOLE");
@@ -133,14 +134,14 @@ export async function measuresBlocks(root) {
       name: "strip-lengths",
       source: STRIP,
       text: () =>
-        `The largest part is ${longest} px long; a strip is never shortened to fit its column, so an edition one of whose views cannot hold its strips draws them all at ${fallback}.`,
+        `The largest part is ${longest} px long; a strip is never shortened to fit its column, so the plates one of whose views cannot hold its strips draws them all at ${fallback}.`,
     },
     {
       file: "docs/reference/model.md",
       name: "age-bands",
       source: AGES,
       text: () =>
-        `Every edition sorts its files into the same three age bands, counted back from the pin's commit: changed within ${newest}, over ${newest} and within ${middle}, and earlier; the key names the middle band by both bounds.`,
+        `Every edition sorts its files into the same ${counted(bands.length + 1)} age bands, counted back from the pin's commit: ${bands.join(", ")}, and earlier; the key names each middle band by both bounds.`,
     },
     {
       file: "docs/reference/lines.md",

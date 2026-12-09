@@ -6,7 +6,7 @@ import { minimalModel, writeModel } from "./fixtures/models.mjs";
 import { groupedWork, typesetWork } from "./fixtures/pinned-face.mjs";
 import { inkLines, readPng } from "./fixtures/png.mjs";
 
-// A text of the overview that takes more than one line is justified, as the edition's prose is: its lines end at one
+// A text of the overview that takes more than one line is justified, as the plates' prose is: its lines end at one
 // edge and its last line is set short. The owner asked for justified paragraphs on 2026-11-07, 2026-11-12 and
 // 2026-11-13, and again on 2026-11-18 on seeing an overview whose notes were set ragged. A name, a heading and a
 // term are labels and stay as they are set.
@@ -303,7 +303,7 @@ test("a narrow note whose line cannot reach is named to no author", async (t) =>
   assert.equal(open(image, region, lines[0], size), 0, "the first line is pulled apart");
   assert.deepEqual(loose, []);
   const file = await writeModel(t, minimalModel({ overview: stated, locale: "zh-CN" }));
-  const { warnings } = await checkModel(file, { media: ["edition"] });
+  const { warnings } = await checkModel(file, { media: ["plates"] });
   assert.deepEqual(
     warnings.filter(({ code }) => code === "overview_line_loose"),
     [],
@@ -336,7 +336,7 @@ test("in a wide measure a line that would open more than three tenths of an em, 
 
 test("a check names each line of a wide text that is not spread", async (t) => {
   const file = await writeModel(t, minimalModel({ overview: across(5, LOOSE), locale: "zh-CN" }));
-  const checked = await checkModel(file, { media: ["edition"] });
+  const checked = await checkModel(file, { media: ["plates"] });
   const named = checked.warnings.filter(({ code }) => code === "overview_line_loose");
   assert.deepEqual(
     named.map(({ path }) => path),

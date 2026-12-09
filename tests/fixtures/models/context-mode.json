@@ -1,6 +1,6 @@
 {
   "format": "architecture-publisher.model",
-  "version": 3,
+  "version": 4,
   "id": "context-mode",
   "title": "context-mode",
   "question": "How does context-mode keep bulky tool output out of an agent's context window while keeping it retrievable?",

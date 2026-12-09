@@ -10,34 +10,32 @@ import { POSTER } from "../tokens.mjs";
  * plate, its name and its details run on, in one column at the body's right with the view's summary above it, and a numbered
  * disc on its card's corner that the note repeats. The figure keeps the body's width less that column, as the holder's
  * paradigm of 2026-12-05 sets the two (r-05: the figure left, the words at the upper right). The column is the
- * narrowest of three to five modules that holds the summary and the notes at the body's height; where it holds them
+ * share of the body the house leaves it, three tenths; where it holds the summary and the notes at the body's height
  * beside a figure that keeps the plate's type step and its wiring, the notes are taken, and where the descriptions
  * need more, the figure gives up type — any step its engine offers — and at most one crossing or route defect (the
  * holder, 2026-12-06: the second of the three ways); where even that does not hold them, the record says why each
  * try failed. The record also says what the figure gave up where it gave anything. No note states a source path: a
- * page of the edition states none (the holder, 2026-12-05). A plate drawn as a matrix, a radial figure or a spine
+ * page of the plates states none (the holder, 2026-12-05). A plate drawn as a matrix, a radial figure or a spine
  * keeps its figure without notes.
  */
 
-/** The body's grid: twelve modules with the house's gutter between two, which stands between figure and notes too. */
-const GRID = Object.freeze({ modules: 12, gutter: 40 });
-const MODULE = (HOUSE_BODY.width - (GRID.modules - 1) * GRID.gutter) / GRID.modules;
+/**
+ * The body's split as the house declares it: the figure's share of the body's width, the gutter between figure and
+ * reading, and the reading's column, which takes what the two leave. One ratio on every plate, page after page
+ * (the holder, 2026-12-08: 把横向的比例和位置固定好; 70:30 on 2026-12-08).
+ */
+const { gutter: splitGutter, figure: figureShare } = HOUSE.plates.grid;
+/** The width in points of the figure's box and of the reading's column, the gutter standing between them. */
+const FIGURE = HOUSE_BODY.width * figureShare;
+const COLUMN = HOUSE_BODY.width - FIGURE - splitGutter;
 
 /**
- * The width in points of `count` modules of the grid and the gutters between them.
- * @param {number} count
+ * Where a plate's notes stand: one column at the body's right, the figure keeping its share of the body's width
+ * (the holder's paradigm of 2026-12-05: the figure left, the words at the upper right). A column that cannot hold a
+ * view's notes at any size the house allows takes none, and the record says so.
+ * @type {ReadonlyArray<{ place: "beside", columns: number }>}
  */
-export const spanOf = (count) => count * MODULE + (count - 1) * GRID.gutter;
-
-/**
- * Where a plate's notes stand: one column at the body's right, the narrowest of three to five modules that holds the
- * view's summary and the notes, the figure keeping the modules left (the holder's paradigm of 2026-12-05: the figure
- * left, the words at the upper right).
- * @type {ReadonlyArray<{ place: "beside", columns: number, modules: readonly number[] }>}
- */
-const PLACES = Object.freeze([
-  Object.freeze({ place: "beside", columns: 1, modules: Object.freeze([3, 4, 5]) }),
-]);
+const PLACES = Object.freeze([Object.freeze({ place: "beside", columns: 1 })]);
 
 /**
  * What a note holds, fullest first: every detail its part states, run on; then the part's first detail alone, whole.
@@ -49,16 +47,45 @@ const SHOWN = Object.freeze(["details", "lead"]);
  * The notes' type in points: the summary as the plate's reading sets it, each note's name in the text size's
  * semibold, its details at the text size.
  */
-const TYPE = Object.freeze({
-  summary: Object.freeze({
-    size: HOUSE.summary.size,
-    weight: 400,
-    line: HOUSE.summary.pitch,
-    face: "serif",
-  }),
-  head: Object.freeze({ size: HOUSE.sizes.text, weight: 700, line: HOUSE.text.pitch }),
-  body: Object.freeze({ size: HOUSE.sizes.text, weight: 400, line: HOUSE.text.pitch }),
-});
+/**
+ * The sizes a note may take, from the house's text size down to the least the house states for it, a step at a time:
+ * a column that cannot hold a long description at the text size sets it a step smaller rather than giving the
+ * description up (the holder, 2026-12-08: 字体允许一定的弹性空间). Both ends and the step are the house's, so a page
+ * of another size changes them in one place.
+ */
+const NOTE_SIZES = Object.freeze(
+  (() => {
+    const { least, step } = HOUSE.plates.notes;
+    const sizes = [];
+    for (let size = HOUSE.sizes.text; size >= least - 1e-9; size -= step)
+      sizes.push(Math.round(size * 100) / 100);
+    return sizes;
+  })(),
+);
+
+/**
+ * The notes' type at one size: the text size's own styles, or the same styles at a smaller size, with the leading
+ * kept.
+ * @param {number} size
+ */
+function notesType(size) {
+  const share = size / HOUSE.sizes.text;
+  const leading = HOUSE.text.leading * share;
+  return Object.freeze({
+    size,
+    summary: Object.freeze({
+      size: HOUSE.summary.size,
+      weight: 400,
+      line: HOUSE.summary.pitch,
+      face: "serif",
+    }),
+    head: Object.freeze({ size, weight: 700, line: size + leading }),
+    body: Object.freeze({ size, weight: 400, line: size + leading }),
+  });
+}
+
+/** The notes' type at the house's text size, which every plate tries first. */
+const TYPE = notesType(HOUSE.sizes.text);
 
 /**
  * The notes' spacing in points, each baseline from the body's top: a column's first, a summary's pitch below it as
@@ -94,6 +121,14 @@ const WIRING_SLACK = 1;
 export const notedParts = (view) => view.components.filter((component) => component.details.length);
 
 /**
+ * Whether a view's notes were tried and given up, which a shorter strip can mend: a note whose lines overflow the
+ * reading column, or a figure that leaves no room for them, may fit once the strips take less of the body. A view
+ * whose parts carry no notes, and one whose notes stand, is not refused.
+ * @param {{ why?: string } | undefined} record
+ */
+export const notesRefused = (record) => Boolean(record?.why) && record.why !== "none";
+
+/**
  * The lines of one note in a column `width` points wide, each its runs: the name in ink, the details in the soft ink.
  * The details run on as one paragraph, the language's semicolon between two, spread as a card's details are
  * (spread.mjs): in a language written without spaces between words, every line but the last names the measure it is
@@ -105,9 +140,12 @@ export const notedParts = (view) => view.components.filter((component) => compon
  * @param {number} width
  * @param {string} shown
  */
-function noteLines(typefaces, model, component, width, shown) {
+function noteLines(typefaces, model, component, width, shown, type) {
   const words = wordsOf(model.locale);
-  const inner = width - SPACE.indent - 1;
+  // The column is the reading's width; a note's text keeps the house's measure within it, so a wide column does not
+  // run a note's words the whole of it (the holder, 2026-12-05: 右面组件文字占的宽度过宽).
+  const inner =
+    Math.min(width, HOUSE.plates.measure * type.body.size + SPACE.indent) - SPACE.indent - 1;
   const line = (
     /** @type {string} */ text,
     /** @type {any} */ style,
@@ -132,25 +170,25 @@ function noteLines(typefaces, model, component, width, shown) {
     /** @type {any} */ style,
     widthOf = typefaces.measure,
   ) => texts.every((text) => widthOf(text, style) <= inner);
-  const names = typefaces.wrap(component.label, inner, TYPE.head);
-  const lines = names.map((/** @type {string} */ text) => line(text, TYPE.head, "ink"));
+  const names = typefaces.wrap(component.label, inner, type.head);
+  const lines = names.map((/** @type {string} */ text) => line(text, type.head, "ink"));
   // A note's details run on as one paragraph, the language's semicolon between two, as a step of the explainer reads
   // them (`detailsText`): a part that states many short details takes the lines their text needs, not a line each
   // (the holder, 2026-12-06: every description shorter, and none left off).
   const stated = shown === "lead" ? component.details.slice(0, 1) : component.details;
   const details = [
     unspaced
-      ? typefaces.detailsParagraph(words, stated, inner, TYPE.body)
-      : typefaces.wrap(detailsText(words, stated), inner, TYPE.body),
+      ? typefaces.detailsParagraph(words, stated, inner, type.body)
+      : typefaces.wrap(detailsText(words, stated), inner, type.body),
   ];
-  const spread = spreadOf(details, inner, TYPE.body, typefaces.typesetWidth, unspaced);
+  const spread = spreadOf(details, inner, type.body, typefaces.typesetWidth, unspaced);
   details
     .flat()
     .forEach((/** @type {string} */ text, /** @type {number} */ index) =>
-      lines.push(line(text, TYPE.body, "soft", spread[index])),
+      lines.push(line(text, type.body, "soft", spread[index])),
     );
-  return fits(names, TYPE.head) &&
-    fits(details.flat(), TYPE.body, unspaced ? typefaces.typesetWidth : typefaces.measure)
+  return fits(names, type.head) &&
+    fits(details.flat(), type.body, unspaced ? typefaces.typesetWidth : typefaces.measure)
     ? lines
     : null;
 }
@@ -164,10 +202,10 @@ function noteLines(typefaces, model, component, width, shown) {
  * @param {number} width
  * @param {string} shown
  */
-function notesIn(typefaces, model, parts, width, shown) {
+function notesIn(typefaces, model, parts, width, shown, type) {
   const notes = parts.map((component) => ({
     id: component.id,
-    lines: noteLines(typefaces, model, component, width, shown),
+    lines: noteLines(typefaces, model, component, width, shown, type),
   }));
   return notes.every(({ lines }) => lines)
     ? /** @type {Array<{ id: string, lines: any[] }>} */ (notes)
@@ -181,8 +219,8 @@ function notesIn(typefaces, model, parts, width, shown) {
  * @param {Array<{ id: string, lines: any[] }>} notes
  * @param {{ x: number, width: number, top: number }} column
  */
-function flowed(notes, column) {
-  const pitch = TYPE.body.line;
+function flowed(notes, column, type) {
+  const pitch = type.body.line;
   const lines = /** @type {any[]} */ ([]);
   const discs = /** @type {any[]} */ ([]);
   let y = column.top;
@@ -193,38 +231,49 @@ function flowed(notes, column) {
     note.forEach((one, at) => lines.push({ ...one, x: SPACE.indent, y: y + at * pitch }));
     y += height + pitch + SPACE.between;
   }
-  return { ...column, lines, discs };
+  // The parts stand at the body's bottom right, the reading alone at its top: the block's last baseline closes on the
+  // foot, and the paper the summary leaves stands between the two (the holder, 2026-12-08: 组件清单靠右下). The loop
+  // leaves `y` a pitch and a gap past the last baseline, so both come off before the block is moved down.
+  const end = y - SPACE.between - pitch;
+  const shift = Math.max(0, SPACE.beside - end);
+  if (shift > 0) {
+    for (const line of lines) line.y += shift;
+    for (const disc of discs) disc.y += shift;
+  }
+  return { ...column, top: column.top + shift, lines, discs };
 }
 
 /**
- * A view's summary and its parts' notes beside its figure, in one column of `modules` modules at the body's right:
- * the summary across it, within the house's measure, its first baseline a summary's pitch below the body's top, and
- * under it the notes down the column; or null where the column does not hold them, or a line of a note is wider than
- * it. The figure takes the modules left, a gutter from the notes.
+ * A view's summary and its parts' notes beside its figure, in the reading's column at the body's right: the summary
+ * across it, within the house's measure, its first baseline a summary's pitch below the body's top, and under it the
+ * notes down the column; or null where the column does not hold them, or a line of a note is wider than it. The figure
+ * takes its share of the body, a gutter from the notes.
  * @param {any} typefaces
  * @param {any} model
  * @param {import("../../plan/views.mjs").View} view
  * @param {any[]} parts the noted parts in their order
- * @param {{ modules: number, shown: string }} at
+ * @param {{ shown: string, size?: number }} at
  */
-export function setBeside(typefaces, model, view, parts, { modules, shown }) {
-  const width = spanOf(modules);
+export function setBeside(typefaces, model, view, parts, { shown, size = HOUSE.sizes.text }) {
+  const type = notesType(size);
+  const width = COLUMN;
   const x = HOUSE_BODY.width - width;
-  const measure = Math.min(width, HOUSE.edition.measure * TYPE.summary.size) - 1;
-  const summary = view.summary ? typefaces.wrap(view.summary, measure, TYPE.summary) : [];
+  const measure = Math.min(width, HOUSE.plates.measure * type.summary.size) - 1;
+  const summary = view.summary ? typefaces.wrap(view.summary, measure, type.summary) : [];
   const top = summary.length
-    ? SPACE.first + (summary.length - 1) * TYPE.summary.line + SPACE.afterSummary
+    ? SPACE.first + (summary.length - 1) * type.summary.line + SPACE.afterSummary
     : SPACE.first;
-  const notes = notesIn(typefaces, model, parts, width, shown);
-  const column = notes && flowed(notes, { x, width, top });
+  const notes = notesIn(typefaces, model, parts, width, shown, type);
+  const column = notes && flowed(notes, { x, width, top }, type);
   return (
     column && {
       place: "beside",
       shown,
-      modules,
+      size,
+      type,
       columns: [column],
       summary: { x, width, text: view.summary, lines: summary, first: SPACE.first },
-      figure: spanOf(GRID.modules - modules),
+      figure: FIGURE,
     }
   );
 }
@@ -341,9 +390,15 @@ export function notesOf({ typefaces, model, view, planned, figureIn }) {
     previous = content;
     const at = PLACES[0];
     const attempt = { place: at.place, columns: at.columns, shown };
-    const set = at.modules
-      .map((modules) => setBeside(typefaces, model, view, parts, { modules, shown }))
-      .find(Boolean);
+    // The notes take the house's text size first, then each smaller size the type allows, a step at a time: a
+    // description too long for the column at one size is set a step smaller rather than left off the plate (the
+    // holder, 2026-12-08: 字体允许一定的弹性空间). The widest module count that holds the notes at a size wins, and
+    // the step is recorded with what was taken.
+    const fits = NOTE_SIZES.map((size) => ({
+      size,
+      set: setBeside(typefaces, model, view, parts, { shown, size }),
+    })).find(({ set }) => set);
+    const set = fits?.set;
     const box = set && {
       width: Math.round(set.figure * px),
       height: Math.round(HOUSE_BODY.height * px),
@@ -377,7 +432,7 @@ export function notesOf({ typefaces, model, view, planned, figureIn }) {
     }
     const ordered = numbers.order.map((id) => parts.find((part) => part.id === id));
     // Set again in the order of the cards' numbers, the notes keep the column their figure was laid out beside.
-    const block = setBeside(typefaces, model, view, ordered, { modules: set.modules, shown });
+    const block = setBeside(typefaces, model, view, ordered, { shown, size: set.size });
     if (!block) {
       tried.push({ ...attempt, why: "order" });
       continue;
@@ -389,7 +444,8 @@ export function notesOf({ typefaces, model, view, planned, figureIn }) {
       discs: numbers.discs,
       record: {
         ...attempt,
-        modules: set.modules,
+        share: figureShare,
+        ...(set.size < HOUSE.sizes.text ? { size: set.size } : {}),
         count: parts.length,
         numbers: numbers.order,
         before,

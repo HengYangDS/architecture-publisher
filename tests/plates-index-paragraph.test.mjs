@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { validateModel } from "../src/model/load.mjs";
-import { SET, evalEdition, plateOf, recordOf } from "./fixtures/edition-typeset.mjs";
+import { SET, evalPlates, plateOf, recordOf } from "./fixtures/plates-typeset.mjs";
 import { minimalModel } from "./fixtures/models.mjs";
 import { recordFacts } from "./fixtures/record-facts.mjs";
 
@@ -52,7 +52,7 @@ test("a part's paragraph states its kind, details and relations; a part's name o
   });
   assert.deepEqual(record.index[1].in, [{ label: "calls", key: "archpub-part-a", other: "Alpha" }]);
   assert.deepEqual(record.plates[0].parts, { a: "archpub-part-a", b: "archpub-part-b" });
-  const set = await evalEdition(t, { model, plates, facts: recordFacts({ read: 2 }) }, SET);
+  const set = await evalPlates(t, { model, plates, facts: recordFacts({ read: 2 }) }, SET);
   const page = set.pages;
   const texts = set.boxes.filter((box) => box.page === page).map(({ text }) => text);
   for (const said of [
@@ -122,7 +122,7 @@ test("a paragraph's rows never overprint: a long detail name, alike relations", 
   const record = recordOf({ model, plates, facts: recordFacts({ read: 1 }) });
   assert.deepEqual(record.index[0].out, [{ label: "calls", key: "archpub-part-b", other: "Beta" }]);
   assert.equal(record.index[1].in.length, 1);
-  const set = await evalEdition(t, { model, plates, facts: recordFacts({ read: 1 }) }, SET);
+  const set = await evalPlates(t, { model, plates, facts: recordFacts({ read: 1 }) }, SET);
   const on = set.boxes.filter((box) => box.page === set.pages);
   const named = on.find((box) => box.text === long);
   const next = on.find((box) => box.text === "short");
@@ -140,7 +140,7 @@ test("a paragraph's rows never overprint: a long detail name, alike relations", 
 
 test("a paragraph taller than a page is refused", async (t) => {
   const refused = (/** @type {any} */ extra) =>
-    evalEdition(
+    evalPlates(
       t,
       {
         model: validateModel(minimalModel({ ...extra, relations: [] })),
@@ -153,7 +153,7 @@ test("a paragraph taller than a page is refused", async (t) => {
     Array.from({ length: 60 }, (_, at) => [`detail ${at}`, `value ${at}`]),
   );
   await assert.rejects(refused({ components: [{ id: "a", label: "Alpha", details }] }), (error) =>
-    /edition_index_too_long: a part's paragraph/u.test(error.stderr),
+    /plates_index_too_long: a part's paragraph/u.test(error.stderr),
   );
 });
 
@@ -185,7 +185,7 @@ test("a Chinese part's paragraph is set in its language", async (t) => {
       relations: [{ id: "ab", from: "a", to: "b", label: "供读取" }],
     }),
   );
-  const set = await evalEdition(t, { model, plates: [plateOf(1, ["a", "b"])] }, SET);
+  const set = await evalPlates(t, { model, plates: [plateOf(1, ["a", "b"])] }, SET);
   const texts = set.boxes.filter((box) => box.page === set.pages).map(({ text }) => text);
   for (const said of ["配置存储", "管理", "配置文件、它的锁和备份", "同步器"])
     assert.ok(texts.includes(said), `${said}: ${texts.join(" | ")}`);

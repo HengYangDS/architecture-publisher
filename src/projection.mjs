@@ -31,7 +31,7 @@ import { DELIVERY_FORMAT, DELIVERY_VERSION, overviewImages, plateSummary } from 
 /**
  * The pinned edition of one build: what the build holds, handed as values to the unit that writes the data and the
  * reader file, and held to the model and to itself before anything is written. A check gathers it to report its
- * counts; a build gathers it again when the edition is typeset, with each plate's page, and writes it.
+ * counts; a build gathers it again when the plates is typeset, with each plate's page, and writes it.
  */
 
 /** What a refusal calls each file of a delivery whose name is fixed or the model's id, by role: the table's. */
@@ -41,7 +41,7 @@ const CALLED = new Map(
 
 /**
  * Refuse a model whose id would name two files of its delivery alike: a file named by the id, such as its data
- * `<model id>.json` or its print edition `<model id>.pdf`, that takes the name of a file the delivery names itself.
+ * `<model id>.json` or its plates `<model id>.pdf`, that takes the name of a file the delivery names itself.
  * @param {string} id the model's id
  */
 export function requireDeliveryNames(id) {
@@ -157,7 +157,7 @@ function pageProjections(page, views) {
  *   what the build prepared: the model as read and validated, the binding, the layer of facts, the plan, the plates
  *   as drawn, the style's record, the media, the overview when one is set, the page when one is prepared, the
  *   guide, and the publisher's version
- * @param {readonly number[]} widths the widths the edition's images are rendered at
+ * @param {readonly number[]} widths the widths the plates' images are rendered at
  * @param {ReadonlyArray<{ number: number, page: number }> | null} [platePages] each plate's page in the PDF
  */
 export function pinnedEdition(held, widths, platePages = null) {

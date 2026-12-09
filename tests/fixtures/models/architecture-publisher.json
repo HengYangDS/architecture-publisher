@@ -1,6 +1,6 @@
 {
   "format": "architecture-publisher.model",
-  "version": 3,
+  "version": 4,
   "id": "architecture-publisher",
   "title": "Architecture Publisher",
   "question": "How does Architecture Publisher turn an architecture model into posters and a page?",

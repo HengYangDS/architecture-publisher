@@ -72,6 +72,10 @@ const refusedAt = (figure) => figure.refused !== undefined;
  *   cards: Array<{ id: string, x: number, y: number, w: number, h: number, number: number }> } | null>>}
  */
 export async function composeBookletFigures(scene, views, { outDir }) {
+  // A page draws no measured facts: a card's strip of file ages and a relation's count of cited files are read at a
+  // plate's scale, and at a page's they stand as specks beside the wire and under the card (the holder, 2026-12-08:
+  // 线旁的数字和文件条是噪声).
+  const pageScene = { ...scene, style: { ...scene.style, facts: undefined } };
   const frame = figureFrame();
   const { enlarge, disc } = HOUSE.book.figures;
   await fs.mkdir(outDir, { recursive: true });
@@ -88,7 +92,7 @@ export async function composeBookletFigures(scene, views, { outDir }) {
     // to the drawing's own box (the composer's `extent`), and the page scales that box to the block's width.
     const composeWidth = Math.round(frame.width - disc.radius);
     const factors = [1, ...(enlarge ?? [])];
-    let composed = composePortraitFigure(scene, view, {
+    let composed = composePortraitFigure(pageScene, view, {
       width: composeWidth,
       height: Math.round(frame.height * factors[0]),
       kind,
@@ -96,7 +100,7 @@ export async function composeBookletFigures(scene, views, { outDir }) {
     });
     for (const factor of factors.slice(1)) {
       if (!refusedAt(composed)) break;
-      composed = composePortraitFigure(scene, view, {
+      composed = composePortraitFigure(pageScene, view, {
         width: composeWidth,
         height: Math.round(frame.height * factor),
         kind,

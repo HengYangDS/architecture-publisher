@@ -2,11 +2,11 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { validateModel } from "../src/model/load.mjs";
 import { HOUSE, HOUSE_BODY, HOUSE_FRAME } from "../src/house.mjs";
-import { SET, evalEdition, plateOf, recordOf } from "./fixtures/edition-typeset.mjs";
+import { SET, evalPlates, plateOf, recordOf } from "./fixtures/plates-typeset.mjs";
 import { minimalModel } from "./fixtures/models.mjs";
 import { recordFacts } from "./fixtures/record-facts.mjs";
 
-const { indexRows } = HOUSE.edition;
+const { indexRows } = HOUSE.plates;
 const { foot, key } = HOUSE_FRAME;
 const [bodyTop, bodyBottom] = [HOUSE_BODY.y, HOUSE_BODY.y + HOUSE_BODY.height];
 const MARGIN = HOUSE.page.margin;
@@ -113,7 +113,7 @@ test("the last page indexes every part once, by name, with the plates that draw 
       { label: "Zeta", plates: ["03"].map(drawnOn) },
     ],
   );
-  const set = await evalEdition(t, { model, plates, facts }, SET);
+  const set = await evalPlates(t, { model, plates, facts }, SET);
   // Title page, contents, three plates, the index.
   assert.equal(set.pages, 6);
   const texts = set.boxes.filter(({ page }) => page === 6).map(({ text }) => text);
@@ -226,7 +226,7 @@ test("the index's one foot carries the facts after the work's name, none running
   const plates = [plateOf(1, ["a", "b"])];
   const facts = recordFacts({ read: 3, date: "2026-11-06" });
   const record = recordOf({ model, plates, facts });
-  const set = await evalEdition(t, { model, plates, facts }, SET);
+  const set = await evalPlates(t, { model, plates, facts }, SET);
   const line = set.boxes
     .filter((box) => box.page === set.pages && Math.abs(box.b - foot) < 0.9)
     .sort((a, b) => a.x - b.x);
@@ -269,7 +269,7 @@ test("a part on more plates than fit beside its name sets them in lines of equal
   const plates = Array.from({ length: 28 }, (_, index) =>
     plateOf(index + 1, index < 3 ? ["p0", "p1"] : ["p0"]),
   );
-  const set = await evalEdition(t, { model, plates }, SET);
+  const set = await evalPlates(t, { model, plates }, SET);
   const index = indexOn(set, set.pages, new Set(parts.map(([, label]) => label)));
   assert.equal(index.length, 30);
   const [first, second] = index;
@@ -299,7 +299,7 @@ test("an index sets twenty lines a half at one pitch, in order, and a long one t
   const labels = (count) => new Set(named(count).map(([, label]) => label));
   const inOrder = (count) => named(count).map(([, label]) => label);
   // 26 parts: twenty in the left column and six in the right, which keeps the pitch and is not filled.
-  const short = await evalEdition(t, { model: modelOf(named(26), { relations: [] }) }, SET);
+  const short = await evalPlates(t, { model: modelOf(named(26), { relations: [] }) }, SET);
   assert.equal(short.pages, 3);
   const one = indexOn(short, 3, labels(26));
   assert.deepEqual(columns(one), [20, 6]);
@@ -318,7 +318,7 @@ test("an index sets twenty lines a half at one pitch, in order, and a long one t
   ]);
 
   // 42 parts: forty on the first page and two at the top of a second, which is not filled.
-  const wide = await evalEdition(t, { model: modelOf(named(42), { relations: [] }) }, SET);
+  const wide = await evalPlates(t, { model: modelOf(named(42), { relations: [] }) }, SET);
   assert.equal(wide.pages, 4);
   const two42 = [3, 4].map((page) => indexOn(wide, page, labels(42)));
   assert.deepEqual(two42.map(columns), [
@@ -338,7 +338,7 @@ test("an index sets twenty lines a half at one pitch, in order, and a long one t
   ]);
 
   // 120 parts take three pages of forty, each with its title and foot; the facts close the last page alone.
-  const long = await evalEdition(t, { model: modelOf(named(120), { relations: [] }) }, SET);
+  const long = await evalPlates(t, { model: modelOf(named(120), { relations: [] }) }, SET);
   assert.equal(long.pages, 5);
   const pages = [3, 4, 5].map((page) => indexOn(long, page, labels(120)));
   assert.deepEqual(
@@ -372,8 +372,8 @@ test("a part whose plates take more lines than a page holds is refused", async (
     ["b", "Beta"],
   ];
   const plates = Array.from({ length: 60 }, (_, index) => plateOf(index + 1, ["a"]));
-  await assert.rejects(evalEdition(t, { model: modelOf(parts), plates }, SET), (error) =>
-    /edition_index_too_long/u.test(error.stderr),
+  await assert.rejects(evalPlates(t, { model: modelOf(parts), plates }, SET), (error) =>
+    /plates_index_too_long/u.test(error.stderr),
   );
 });
 
@@ -386,7 +386,7 @@ test("facts that the line under the index cannot hold are refused", async (t) =>
     ],
     { repository: { name: "minimal", url: `https://${address}.git`, revision: "a".repeat(40) } },
   );
-  await assert.rejects(evalEdition(t, { model, plates: [plateOf(1, ["a", "b"])] }, SET), (error) =>
-    /edition_closing_too_long/u.test(error.stderr),
+  await assert.rejects(evalPlates(t, { model, plates: [plateOf(1, ["a", "b"])] }, SET), (error) =>
+    /plates_closing_too_long/u.test(error.stderr),
   );
 });

@@ -65,6 +65,7 @@
     "outsideMark": "#7b857c",
     "boundary": "#8c877a",
     "retired": "#8c968d",
+    "tint": "#e5e4de",
     "shadow": "#2b2a24"
   },
   "strokes": {
@@ -75,9 +76,10 @@
     "diagonal": 0.6
   },
   "dye": {
-    "new": "#b9c9bb",
-    "mid": "#617465",
-    "old": "#324f3e"
+    "newest": "#b9c9bb",
+    "newer": "#8c9e8f",
+    "older": "#617465",
+    "oldest": "#324f3e"
   },
   "seal": {
     "cinnabar": "#a93d31",
@@ -93,7 +95,7 @@
       "colours": "Indigo blues on a warm white, with a brown accent.",
       "ground": "#f6f5f1",
       "ink": "#25282c",
-      "dye": ["#b7d8db", "#7099ae", "#334965"],
+      "dye": ["#b7d8db", "#7099ae", "#507089", "#334965"],
       "accent": "#7a5534"
     },
     "persimmon": {
@@ -101,7 +103,7 @@
       "colours": "Persimmon-tannin browns, with a slate blue accent.",
       "ground": "#f6f4ef",
       "ink": "#2b2622",
-      "dye": ["#e0d2bd", "#af9279", "#6c4d3c"],
+      "dye": ["#e0d2bd", "#b8a48d", "#947761", "#6c4d3c"],
       "accent": "#3e5873"
     },
     "soot": {
@@ -109,7 +111,7 @@
       "colours": "The greys of pine-soot ink, with a warm grey accent.",
       "ground": "#f5f5f3",
       "ink": "#232527",
-      "dye": ["#d5d8da", "#8f9296", "#3a3d41"],
+      "dye": ["#d5d8da", "#9ea1a4", "#6a6d71", "#3a3d41"],
       "accent": "#66625a"
     },
     "patina": {
@@ -117,7 +119,7 @@
       "colours": "The green that grows on bronze, with a brown accent.",
       "ground": "#f3f3ec",
       "ink": "#192724",
-      "dye": ["#bcd2b7", "#699d81", "#1a655d"],
+      "dye": ["#bcd2b7", "#8aad8d", "#508a74", "#1a655d"],
       "accent": "#754d36"
     }
   },
@@ -208,11 +210,13 @@
       "enlarge": [1.25, 1.5, 1.75, 2, 2.5],
       "disc": { "radius": 8, "size": 9.5 }
     },
-    "answer": { "tint": "#ebe7dc", "edge": 2.4, "inset": 18, "lift": 12 },
+    "answer": { "edge": 2.4, "inset": 18, "lift": 12 },
     "rules": { "hair": 0.5, "rule": 1.2 }
   },
-  "edition": {
+  "plates": {
     "cover": 120,
+    "notes": { "least": 10, "step": 0.5 },
+    "grid": { "gutter": 40, "figure": 0.7 },
     "claim": 124,
     "column": 680,
     "bodyTop": 112,

@@ -170,7 +170,7 @@ export function bindingOf(model, verified = true) {
   };
 }
 
-/** Every fact of the layer for a model and its planned views: the edition's, then each view's. */
+/** Every fact of the layer for a model and its planned views: the plates', then each view's. */
 function layerFacts(model, binding, views) {
   const facts = editionFacts(model, binding, binding.state === "verified" ? COMMIT : null);
   return [...facts.all(), ...views.flatMap((view) => facts.view(view).all())];
@@ -313,7 +313,7 @@ export async function shopBuild(locale = "en", { verified = true, typeset = true
       plates: platesOf(model, views, typeset),
       facts: layerFacts(model, binding, views),
       catalogue: CATALOGUE,
-      media: ["edition", "page"],
+      media: ["plates", "page"],
     },
   };
 }

@@ -62,30 +62,30 @@ kinds, details and views.
 
 <!-- fields: written from src/model/schema.json by tools/docs/references.mjs; do not edit -->
 
-| Field        | Required | Meaning                                                                                                                                    |
-| ------------ | -------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
-| `format`     | yes      | The kind of file: an Architecture Publisher model.                                                                                         |
-| `version`    | yes      | `archpub migrate` converts a model of an earlier version.                                                                                  |
-| `id`         | yes      | The model's id; it names the delivery's files and the directory `archpub publish` copies them to.                                          |
-| `locale`     | no       | The language the model is written in; the publisher sets its own words in it. One of `en`, `zh-CN`, `zh-TW`, `es`, `ko`; `en` by default.  |
-| `title`      | yes      | The edition's title, and the title of any view without its own.                                                                            |
-| `question`   | yes      | The question the model answers, and that of any view without its own: on the edition's title page and at the head of the page.             |
-| `summary`    | no       | A short answer under the question on the title page, and the page's conclusion.                                                            |
-| `editors`    | no       | Who edited the model: the edition's authors. At least one.                                                                                 |
-| `license`    | no       | The licence of the model and its editions, as an SPDX licence expression such as `MIT`.                                                    |
-| `scope`      | no       | What the model covers and leaves out, beside the edition's contents and in the page's scope.                                               |
-| `limits`     | no       | Known limits of the description, printed with the scope.                                                                                   |
-| `repository` | no       | The repository the model describes, pinned at one commit.                                                                                  |
-| `kinds`      | no       | The catalog of kinds, keyed by a kind's id.                                                                                                |
-| `components` | yes      | The parts the model describes, those of the categories `person` and `external` among them. At least one.                                   |
-| `relations`  | yes      | The relations between components. May be empty.                                                                                            |
-| `groups`     | no       | Named sets of components.                                                                                                                  |
-| `views`      | no       | The views, each one plate of the edition and one panel of the page. At least one.                                                          |
-| `coverage`   | no       | The repository paths the model describes and those it leaves out.                                                                          |
-| `overview`   | no       | The overview: what one page after the contents says, as blocks without positions, which the publisher lays out.                            |
-| `guide`      | no       | The guide: an Archify explainer draft, named by its path from the model, which the page delivers in place of the one the publisher writes. |
-| `edition`    | no       | The print edition's palette.                                                                                                               |
-| `$schema`    | no       | The schema an editor checks the model against; the publisher ignores it.                                                                   |
+| Field        | Required | Meaning                                                                                                                                                                          |
+| ------------ | -------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `format`     | yes      | The kind of file: an Architecture Publisher model.                                                                                                                               |
+| `version`    | yes      | `archpub migrate` converts a model of an earlier version.                                                                                                                        |
+| `id`         | yes      | The model's id; it names the delivery's files and the directory `archpub publish` copies them to.                                                                                |
+| `locale`     | no       | The language the model is written in; the publisher sets its own words in it. One of `en`, `zh-CN`, `zh-TW`, `es`, `ko`; `en` by default.                                        |
+| `title`      | yes      | The plates' title, and the title of any view without its own.                                                                                                                    |
+| `question`   | yes      | The question the model answers, and that of any view without its own: on the plates' title page and at the head of the page.                                                     |
+| `summary`    | no       | A short answer under the question on the title page, and the page's conclusion.                                                                                                  |
+| `editors`    | no       | Who edited the model: the plates' authors. At least one.                                                                                                                         |
+| `license`    | no       | The licence of the model and its plates, as an SPDX licence expression such as `MIT`.                                                                                            |
+| `scope`      | no       | What the model covers and leaves out, beside the plates' contents and in the page's scope.                                                                                       |
+| `limits`     | no       | Known limits of the description, printed with the scope.                                                                                                                         |
+| `repository` | no       | The repository the model describes, pinned at one commit.                                                                                                                        |
+| `kinds`      | no       | The catalog of kinds, keyed by a kind's id.                                                                                                                                      |
+| `components` | yes      | The parts the model describes, those of the categories `person` and `external` among them. At least one.                                                                         |
+| `relations`  | yes      | The relations between components. May be empty.                                                                                                                                  |
+| `groups`     | no       | Named sets of components.                                                                                                                                                        |
+| `views`      | no       | The views, each one plate of the plates and one panel of the page. At least one.                                                                                                 |
+| `coverage`   | no       | The repository paths the model describes and those it leaves out.                                                                                                                |
+| `overview`   | no       | The overview: what one page after the contents says, as blocks without positions, which the publisher lays out.                                                                  |
+| `guide`      | no       | The guide: an Archify explainer draft, named by its path from the model, which the page delivers in place of the one the publisher writes.                                       |
+| `palette`    | no       | The palette every presentation draws in: a built-in palette, or the model's own, which must pass the publisher's contrast, chroma, lightness and hue rules. `indigo` by default. |
+| `$schema`    | no       | The schema an editor checks the model against; the publisher ignores it.                                                                                                         |
 
 <!-- end of fields -->
 
@@ -352,7 +352,7 @@ long, and every strip has the same thickness.
 
 <!-- strip-lengths: written from src/poster/strip.mjs by tools/docs/references.mjs; do not edit -->
 
-The largest part is 320 px long; a strip is never shortened to fit its column, so an edition one of whose views cannot hold its strips draws them all at 208 px.
+The largest part is 320 px long; a strip is never shortened to fit its column, so the plates one of whose views cannot hold its strips draws them all at 208 px.
 
 <!-- end of strip-lengths -->
 
@@ -362,7 +362,7 @@ apart joins a neighbour of its band.
 
 <!-- age-bands: written from src/facts/ages.mjs by tools/docs/references.mjs; do not edit -->
 
-Every edition sorts its files into the same three age bands, counted back from the pin's commit: changed within a week, over a week and within 90 days, and earlier; the key names the middle band by both bounds.
+Every edition sorts its files into the same four age bands, counted back from the pin's commit: changed within a week, over a week and within 30 days, over 30 days and within 90 days, and earlier; the key names each middle band by both bounds.
 
 <!-- end of age-bands -->
 
@@ -402,7 +402,7 @@ named for the dye or pigment its colours come from:
 
 <!-- colours: written from src/model/schema.json by tools/docs/references.mjs; do not edit -->
 
-A palette of your own names a ground, an ink, three dye steps, one per age band, from new to old and an optional accent:
+A palette of your own names a ground, an ink, four dye steps, one per age band, from new to old and an optional accent:
 
 <!-- end of colours -->
 

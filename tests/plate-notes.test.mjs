@@ -1,18 +1,11 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
-import { HOUSE } from "../src/house.mjs";
+import { HOUSE, HOUSE_BODY } from "../src/house.mjs";
 import { loadModel, validateModel } from "../src/model/load.mjs";
 import { planViews } from "../src/plan/views.mjs";
 import { admitsView, composePlates } from "../src/poster/compose/plates.mjs";
-import {
-  DISC,
-  cardNumbers,
-  notedParts,
-  notesOf,
-  setBeside,
-  spanOf,
-} from "../src/poster/compose/notes.mjs";
+import { DISC, cardNumbers, notedParts, notesOf, setBeside } from "../src/poster/compose/notes.mjs";
 import { compare } from "../src/poster/plate.mjs";
 import { minimalModel } from "./fixtures/models.mjs";
 import { icons, typefaces } from "./fixtures/strips.mjs";
@@ -21,7 +14,7 @@ import { icons, typefaces } from "./fixtures/strips.mjs";
 // and its details, in one column at the body's right with the view's summary at their head, and a numbered disc on its
 // card that the note repeats, numbered in reading order. The figure keeps the body's width less that column. A note
 // holds every detail its part states, then the part's first detail alone; it never states a source path (the holder,
-// 2026-12-05: no page of the edition states one). A plate whose notes or figure do not fit the column takes none, and
+// 2026-12-05: no page of the plates states one). A plate whose notes or figure do not fit the column takes none, and
 // its record says why each content failed.
 
 const AUTHORITY = fileURLToPath(
@@ -46,7 +39,7 @@ const viewOf = (/** @type {number} */ count, /** @type {any} */ details) => ({
 });
 
 const LONG = Object.freeze([
-  ["owns", ["the composition of every plate of the edition, from its rows to its routes"]],
+  ["owns", ["the composition of every plate of the plates, from its rows to its routes"]],
   ["reads", ["the model, the facts measured at the pin and the value table of the house"]],
   ["writes", ["the shapes and the runs of text of each plate, and what its figure drew"]],
 ]);
@@ -91,7 +84,7 @@ const triedOf = (/** @type {any} */ record) =>
       `${place}${columns ?? ""} ${shown} ${why}`,
   );
 
-test("a view's notes stand in the narrowest column beside its figure that holds them, numbered in reading order", async () => {
+test("a view's notes stand in the reading's one column beside its figure, numbered in reading order", async () => {
   const { model } = await loadModel(AUTHORITY, { icon: icons.has });
   const {
     views: [view],
@@ -102,16 +95,12 @@ test("a view's notes stand in the narrowest column beside its figure that holds 
   assert.equal(record.place, "beside");
   assert.equal(record.columns, 1);
   assert.equal(record.shown, "details");
-  assert.equal(plate.notes.columns[0].width, spanOf(record.modules));
-  // A column a module narrower does not hold them.
-  if (record.modules > 3)
-    assert.equal(
-      setBeside(typefaces, model, view, notedParts(view), {
-        modules: record.modules - 1,
-        shown: "details",
-      }),
-      null,
-    );
+  // The column is the body's width less the figure's share and the gutter between them, the house's one split.
+  assert.equal(record.share, HOUSE.plates.grid.figure);
+  assert.equal(
+    plate.notes.columns[0].width,
+    HOUSE_BODY.width - HOUSE_BODY.width * HOUSE.plates.grid.figure - HOUSE.plates.grid.gutter,
+  );
   // Every part that states a detail has one note and one disc, in reading order: row by row from the top, left to
   // right in a row.
   const read = plate.report.parts
@@ -145,7 +134,7 @@ test("a view's notes stand in the narrowest column beside its figure that holds 
 test("a note is its part's name and its details, and a lead note its first detail alone", () => {
   const view = viewOf(1, LONG);
   const parts = notedParts(view);
-  const [note] = setBeside(typefaces, MODEL, view, parts, { modules: 5, shown: "details" }).columns;
+  const [note] = setBeside(typefaces, MODEL, view, parts, { shown: "details" }).columns;
   const sizes = note.lines.map((/** @type {any} */ line) => line.runs[0].size);
   assert.equal(note.lines[0].runs[0].text, "Part 0");
   assert.equal(note.lines[0].runs[0].weight, 700);
@@ -161,13 +150,13 @@ test("a note is its part's name and its details, and a lead note its first detai
     details.some((text) => LONG.slice(1).some(([name]) => text.includes(`; ${name}:`))),
     "no detail runs on from the one before it",
   );
-  const [lead] = setBeside(typefaces, MODEL, view, parts, { modules: 5, shown: "lead" }).columns;
+  const [lead] = setBeside(typefaces, MODEL, view, parts, { shown: "lead" }).columns;
   assert.deepEqual(
     lead.lines
       .map((/** @type {any} */ line) => line.runs[0].text)
       .slice(1)
       .join(" "),
-    "owns: the composition of every plate of the edition, from its rows to its routes",
+    "owns: the composition of every plate of the plates, from its rows to its routes",
   );
   // A part that states no detail has no note, whether it claims a path or none.
   const filed = viewOf(2, []);

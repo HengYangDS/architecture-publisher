@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import fs from "node:fs/promises";
 import test from "node:test";
-import { PALETTES, resolvePalette } from "../src/model/edition.mjs";
+import { PALETTES, resolvePalette } from "../src/model/palette.mjs";
 import { validateModel } from "../src/model/load.mjs";
 import { minimalModel, problemsOf } from "./fixtures/models.mjs";
 
@@ -12,7 +12,7 @@ const HOUSE = await readJson(new URL("../src/house.json", import.meta.url));
 const GREYS = Object.freeze({
   ground: "#ffffff",
   ink: "#000000",
-  dye: Object.freeze(["#d0d0d0", "#a0a0a0", "#606060"]),
+  dye: Object.freeze(["#d8d8d8", "#b0b0b0", "#888888", "#5c5c5c"]),
 });
 
 /** A built-in palette's roles, without its names and the reference's sentence on it, as a model would give them. */
@@ -22,12 +22,12 @@ const rolesOf = (id) => {
   return roles;
 };
 
-const editionOf = (edition) => validateModel(minimalModel({ edition })).edition;
+const paletteOf = (spec) => validateModel(minimalModel({ palette: spec })).palette;
 
-/** The refusal of a model with this edition, as `code path: message` lines. */
-function refusalOf(edition) {
+/** The refusal of a model with this palette, as `code path: message` lines. */
+function refusalOf(palette) {
   try {
-    validateModel(minimalModel({ edition }));
+    validateModel(minimalModel({ palette }));
   } catch (error) {
     assert.equal(error.code, "model_invalid");
     return error.problems.map(({ code, path, message }) => `${code} ${path}: ${message}`);
@@ -35,7 +35,7 @@ function refusalOf(edition) {
   assert.fail("the model was accepted");
 }
 
-test("an edition chooses from the house's palettes, in its order", () => {
+test("the plates chooses from the house's palettes, in its order", () => {
   assert.deepEqual(PALETTES, Object.keys(HOUSE.palettes));
   assert.ok(Object.isFrozen(PALETTES));
   // Each built-in is named for the dye or pigment it comes from, in Chinese and in English, and its English name is
@@ -49,39 +49,38 @@ test("an edition chooses from the house's palettes, in its order", () => {
 
 test("the published schema states a palette of the model's own as the house reads it", async () => {
   const schema = await readJson(new URL("../src/model/schema.json", import.meta.url));
-  const { edition } = schema.properties;
-  assert.equal(edition.additionalProperties, false);
-  assert.deepEqual(Object.keys(edition.properties), ["palette"]);
-  const [, custom] = edition.properties.palette.oneOf;
+  const { palette } = schema.properties;
+  assert.deepEqual(palette.enum ?? [], []);
+  const [, custom] = palette.oneOf;
   assert.deepEqual(custom.required, ["ground", "ink", "dye"]);
   assert.deepEqual(Object.keys(custom.properties), ["ground", "ink", "dye", "accent"]);
   assert.equal(custom.additionalProperties, false);
 });
 
-test("a model names its palette, and an edition it leaves out is null", () => {
-  assert.deepEqual(editionOf({ palette: "persimmon" }), { palette: "persimmon" });
-  assert.deepEqual(editionOf({}), { palette: null });
+test("a model names its palette, and the plates it leaves out is null", () => {
+  assert.equal(paletteOf("persimmon"), "persimmon");
   const model = validateModel(minimalModel());
-  assert.deepEqual(model.edition, { palette: null });
-  assert.ok(Object.isFrozen(model) && Object.isFrozen(model.edition));
+  assert.equal(model.palette, null);
+  assert.ok(Object.isFrozen(model));
 });
 
 test("a custom palette is kept as given, in lower case", () => {
-  const palette = editionOf({
-    palette: { ground: "#FFFFFF", ink: "#000000", dye: ["#D0D0D0", "#a0a0a0", "#606060"] },
-  }).palette;
+  const palette = paletteOf({
+    ground: "#FFFFFF",
+    ink: "#000000",
+    dye: ["#D8D8D8", "#b0b0b0", "#888888", "#5c5c5c"],
+  });
   assert.deepEqual(palette, GREYS);
   assert.equal("accent" in palette, false);
   assert.ok(Object.isFrozen(palette) && Object.isFrozen(palette.dye));
-  assert.deepEqual(editionOf({ palette: { ...GREYS, accent: "#3E5873" } }).palette, {
+  assert.deepEqual(paletteOf({ ...GREYS, accent: "#3E5873" }), {
     ...GREYS,
     accent: "#3e5873",
   });
 });
 
 test("every built-in palette passes the rules a custom palette must meet", () => {
-  for (const id of PALETTES)
-    assert.deepEqual(editionOf({ palette: rolesOf(id) }).palette, rolesOf(id));
+  for (const id of PALETTES) assert.deepEqual(paletteOf(rolesOf(id)), rolesOf(id));
 });
 
 test("every built-in palette derives its tokens from its roles, as a custom one does", () => {
@@ -89,7 +88,7 @@ test("every built-in palette derives its tokens from its roles, as a custom one 
     const named = resolvePalette(id);
     assert.equal(named.name, id);
     assert.deepEqual(named.names, HOUSE.palettes[id].name);
-    assert.deepEqual(named.roles, { accent: rolesOf(id).dye[2], ...rolesOf(id) });
+    assert.deepEqual(named.roles, { accent: rolesOf(id).dye.at(-1), ...rolesOf(id) });
     // Key order too: the class reads these tokens from a staged copy of the house file.
     assert.equal(
       JSON.stringify(named.tokens),
@@ -100,8 +99,8 @@ test("every built-in palette derives its tokens from its roles, as a custom one 
   }
   // The 0.12 house colours stay the plates' own default, but no model can name them.
   assert.notDeepEqual(resolvePalette("patina").tokens.palette, HOUSE.palette);
-  assert.deepEqual(problemsOf(minimalModel({ edition: { palette: "forest" } })), [
-    "model_palette_unknown /edition/palette",
+  assert.deepEqual(problemsOf(minimalModel({ palette: "forest" })), [
+    "model_palette_unknown /palette",
   ]);
 });
 
@@ -115,7 +114,7 @@ test("no palette resolves to indigo, whose other tokens mix its ink into its gro
   assert.deepEqual(indigo.tokens.palette, {
     paper: roles.ground,
     ink: roles.ink,
-    green: roles.dye[2],
+    green: roles.dye.at(-1),
     mid: "#656769",
     soft: "#4f5154",
     rule: "#c5c5c3",
@@ -129,10 +128,20 @@ test("no palette resolves to indigo, whose other tokens mix its ink into its gro
     outsideMark: "#797b7c",
     boundary: "#7f8182",
     retired: "#8c8d8e",
+    tint: "#e6e5e2",
     shadow: roles.ink,
   });
-  assert.deepEqual(indigo.tokens.dye, { new: roles.dye[0], mid: roles.dye[1], old: roles.dye[2] });
-  for (const group of ["palette", "figure", "dye"])
+  assert.deepEqual(indigo.tokens.dye, {
+    newest: roles.dye[0],
+    newer: roles.dye[1],
+    older: roles.dye[2],
+    oldest: roles.dye[3],
+  });
+  assert.deepEqual(
+    Object.keys(indigo.tokens.figure).toSorted(),
+    Object.keys(HOUSE.figure).toSorted(),
+  );
+  for (const group of ["palette", "dye"])
     assert.deepEqual(Object.keys(indigo.tokens[group]), Object.keys(HOUSE[group]), group);
 });
 
@@ -140,8 +149,8 @@ test("a custom palette resolves its roles, its accent defaulting to its oldest d
   const custom = resolvePalette({ ...GREYS, ground: "#FFFFFF" });
   assert.equal(custom.name, "custom");
   assert.equal(custom.names, null);
-  assert.deepEqual(custom.roles, { ...GREYS, accent: "#606060" });
-  assert.equal(custom.tokens.palette.ochre, "#606060");
+  assert.deepEqual(custom.roles, { ...GREYS, accent: "#5c5c5c" });
+  assert.equal(custom.tokens.palette.ochre, "#5c5c5c");
   assert.equal(custom.tokens.palette.paper, "#ffffff");
   // A grey's OKLab lightness is the cube root of its linear light: 0.34 is 0.0393, sRGB 56.
   assert.equal(custom.tokens.palette.mid, "#383838");
@@ -151,28 +160,32 @@ test("a custom palette resolves its roles, its accent defaulting to its oldest d
 });
 
 test("a custom palette is refused at the role that breaks a rule, with its measure and bound", () => {
-  const refused = (change) => refusalOf({ palette: { ...GREYS, ...change } });
-  const at = (role, message) => `model_palette_rejected /edition/palette/${role}: ${message}`;
+  const refused = (change) => refusalOf({ ...GREYS, ...change });
+  const at = (role, message) => `model_palette_rejected /palette/${role}: ${message}`;
   assert.deepEqual(refused({ ink: "#8a8a8a" }), [
     at("ink", "has contrast 3.45 against the ground; the bound is 7"),
   ]);
   assert.deepEqual(refused({ ink: "#1a2a5a" }), [at("ink", "has chroma 0.089; the bound is 0.05")]);
   assert.deepEqual(refused({ ground: "#e0e0e0" }), [
     at("ground", "has lightness 0.907; the bound is 0.92"),
-    at("dye/0", "has lightness 0.049 below the ground; the bound is 0.07"),
+    at("dye/0", "has lightness 0.024 below the ground; the bound is 0.07"),
   ]);
   assert.deepEqual(refused({ ground: "#fdf2e4" }), [
     at("ground", "has chroma 0.022; the bound is 0.02"),
   ]);
-  assert.deepEqual(refused({ dye: ["#d0d0d0", "#a0a0a0", "#c00000"] }), [
+  assert.deepEqual(refused({ dye: ["#d8d8d8", "#b0b0b0", "#c00000", "#3a3a3a"] }), [
     at("dye/2", "has chroma 0.208; the bound is 0.08"),
   ]);
-  assert.deepEqual(refused({ dye: ["#d0d0d0", "#c0c0c0", "#606060"] }), [
-    at("dye/1", "has lightness 0.050 below dye 0; the bound is 0.12"),
+  assert.deepEqual(refused({ dye: ["#d8d8d8", "#d0d0d0", "#888888", "#5c5c5c"] }), [
+    at("dye/1", "has lightness 0.025 below dye 0; the bound is 0.12"),
   ]);
-  assert.deepEqual(refused({ dye: ["#e0e0e0", "#b8b8b8", "#909090"] }), [
-    at("dye/2", "has contrast 3.19 against the ground; the bound is 4.5"),
-  ]);
+  // From a white ground four steps that clear every lightness bound end dark enough to read: the oldest dye's
+  // contrast is checked among the refusals of a ramp whose steps sit close under the ground.
+  assert.ok(
+    refused({ dye: ["#e8e8e6", "#c1c1bf", "#9c9b99", "#787775"] }).includes(
+      at("dye/3", "has contrast 4.47 against the ground; the bound is 4.5"),
+    ),
+  );
   assert.deepEqual(refused({ accent: "#a0a0a0" }), [
     at("accent", "has contrast 2.61 against the ground; the bound is 4.5"),
   ]);
@@ -185,76 +198,73 @@ test("a custom palette is refused at the role that breaks a rule, with its measu
 });
 
 test("dye steps of any colour turn through at most 60 degrees of hue, measured the short way round", () => {
-  const dyed = (dye) => ({ palette: { ...GREYS, dye } });
-  // Pale blue, olive and green read as three colours, not one colour aging.
-  assert.deepEqual(refusalOf(dyed(["#bcd7dc", "#a69866", "#386652"])), [
-    "model_palette_rejected /edition/palette/dye: has hue spread 116° among the steps above chroma 0.02; the bound is 60°",
+  const dyed = (dye) => ({ ...GREYS, dye });
+  // Pale blue, two olives and a green read as several colours, not one colour aging.
+  assert.deepEqual(refusalOf(dyed(["#b4d5d8", "#aea581", "#887d54", "#38624c"])), [
+    "model_palette_rejected /palette/dye: has hue spread 108° among the steps above chroma 0.02; the bound is 60°",
   ]);
   // A near-grey step has no hue to speak of, so a warm grey may lead into blues.
-  assert.deepEqual(editionOf(dyed(["#d6d2cc", "#7099ae", "#334965"])).palette.dye, [
-    "#d6d2cc",
-    "#7099ae",
-    "#334965",
+  assert.deepEqual(paletteOf(dyed(["#d6d0c6", "#89afbb", "#5e879b", "#465c7a"])).dye, [
+    "#d6d0c6",
+    "#89afbb",
+    "#5e879b",
+    "#465c7a",
   ]);
   // Rose at 355 degrees and brown at 35 are 40 degrees apart across red, not 320.
-  assert.deepEqual(editionOf(dyed(["#e2c5cf", "#a87062", "#673e36"])).palette.dye, [
-    "#e2c5cf",
-    "#a87062",
-    "#673e36",
+  assert.deepEqual(paletteOf(dyed(["#e3c9ce", "#c59c9b", "#a17468", "#794f44"])).dye, [
+    "#e3c9ce",
+    "#c59c9b",
+    "#a17468",
+    "#794f44",
   ]);
 });
 
 test("a measure that rounds onto its bound is shown one step past it", () => {
-  const refused = (change) => refusalOf({ palette: { ...GREYS, ...change } });
+  const refused = (change) => refusalOf({ ...GREYS, ...change });
   // Contrast 6.9987 rounds to 7.00, and chroma 0.12008 to 0.120: neither shows as passing.
   assert.deepEqual(refused({ ink: "#3d5f5f" }), [
-    "model_palette_rejected /edition/palette/ink: has contrast 6.99 against the ground; the bound is 7",
+    "model_palette_rejected /palette/ink: has contrast 6.99 against the ground; the bound is 7",
   ]);
   assert.deepEqual(refused({ accent: "#003675" }), [
-    "model_palette_rejected /edition/palette/accent: has chroma 0.121; the bound is 0.12",
+    "model_palette_rejected /palette/accent: has chroma 0.121; the bound is 0.12",
   ]);
 });
 
-test("an edition's shape, palette name and colours are checked before its rules", () => {
-  // `marks` once chose between two ways of drawing a part: it is refused by name, whatever it holds.
-  assert.deepEqual(refusalOf({ marks: "loom", palettes: "indigo" }), [
-    "model_field_retired /edition/marks: is no longer a model field: every part is drawn as one card, with its strip where it owns files; remove it",
-    "model_field_unknown /edition/palettes: is not a model field; did you mean palette?",
-  ]);
-  assert.deepEqual(refusalOf({ style: "cards" }), [
-    "model_field_unknown /edition/style: is not a model field",
+test("the palette's shape, name and colours are checked before its rules", () => {
+  // A field the palette does not take is refused by name, whatever it holds.
+  assert.deepEqual(refusalOf({ tone: 1 }), [
+    "model_field_required /palette/ground: is required",
+    "model_field_required /palette/ink: is required",
+    "model_field_required /palette/dye: is required",
+    "model_field_unknown /palette/tone: is not a model field",
   ]);
   const unknown =
-    "model_palette_unknown /edition/palette: must be one of indigo, persimmon, soot, patina, or an object of ground, ink, dye and accent";
-  assert.deepEqual(refusalOf({ palette: "sakura" }), [unknown]);
-  assert.deepEqual(refusalOf({ palette: null }), [unknown]);
-  assert.deepEqual(refusalOf("cards"), ["model_object_required /edition: must be an object"]);
-  assert.deepEqual(
-    refusalOf({ palette: { ink: "black", dye: ["#ffffff", "#000000"], accent: "#12345" } }),
-    [
-      "model_field_required /edition/palette/ground: is required",
-      "model_palette_rejected /edition/palette/dye: must list three colours, from new to old",
-      "model_color_invalid /edition/palette/ink: must be a #rrggbb colour",
-      "model_color_invalid /edition/palette/accent: must be a #rrggbb colour",
-    ],
-  );
-  assert.deepEqual(refusalOf({ palette: { ground: "#ffffff", ink: "#000000" } }), [
-    "model_field_required /edition/palette/dye: is required",
+    "model_palette_unknown /palette: must be one of indigo, persimmon, soot, patina, or an object of ground, ink, dye and accent";
+  assert.deepEqual(refusalOf("sakura"), [unknown]);
+  assert.deepEqual(refusalOf("cards"), [unknown]);
+  assert.deepEqual(refusalOf({ ink: "black", dye: ["#ffffff", "#000000"], accent: "#12345" }), [
+    "model_field_required /palette/ground: is required",
+    "model_palette_rejected /palette/dye: must list 4 colours, from new to old",
+    "model_color_invalid /palette/ink: must be a #rrggbb colour",
+    "model_color_invalid /palette/accent: must be a #rrggbb colour",
+  ]);
+  assert.deepEqual(refusalOf({ ground: "#ffffff", ink: "#000000" }), [
+    "model_field_required /palette/dye: is required",
   ]);
   assert.deepEqual(
-    refusalOf({ palette: { ...GREYS, dye: ["#d0d0d0", ["#a0a0a0"], "#606060"], tone: 1 } }),
+    refusalOf({ ...GREYS, dye: ["#d8d8d8", ["#a0a0a0"], "#888888", "#5c5c5c"], tone: 1 }),
     [
-      "model_field_unknown /edition/palette/tone: is not a model field",
-      "model_color_invalid /edition/palette/dye/1: must be a #rrggbb colour",
+      "model_field_unknown /palette/tone: is not a model field",
+      "model_color_invalid /palette/dye/1: must be a #rrggbb colour",
     ],
   );
 });
 
-test("a model may name its edition's palette", () => {
-  const model = validateModel(minimalModel({ edition: { palette: "soot" } }));
-  assert.deepEqual(model.edition, { palette: "soot" });
-  assert.deepEqual(problemsOf(minimalModel({ edition: { marks: "woven", palettes: "indigo" } })), [
-    "model_field_retired /edition/marks",
-    "model_field_unknown /edition/palettes",
+test("a model may name its palette", () => {
+  const model = validateModel(minimalModel({ palette: "soot" }));
+  assert.equal(model.palette, "soot");
+  assert.deepEqual(problemsOf(minimalModel({ marks: "woven", palettes: "indigo" })), [
+    "model_field_unknown /marks",
+    "model_field_unknown /palettes",
   ]);
 });

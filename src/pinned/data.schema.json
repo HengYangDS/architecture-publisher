@@ -51,7 +51,7 @@
           "type": "string"
         },
         "locale": { "description": "The language the model is written in.", "type": "string" },
-        "title": { "description": "The edition's title.", "type": "string" },
+        "title": { "description": "The plates' title.", "type": "string" },
         "question": { "description": "The question the model answers.", "type": "string" },
         "summary": { "description": "The short answer to it.", "type": "string" },
         "scope": { "description": "What the model covers and leaves out.", "type": "string" },
@@ -74,7 +74,7 @@
           }
         },
         "license": {
-          "description": "The licence of the model and its editions, as an SPDX expression.",
+          "description": "The licence of the model and its plates, as an SPDX expression.",
           "type": "string"
         },
         "coverage": {
@@ -274,7 +274,7 @@
       "$ref": "#/$defs/guide"
     },
     "overview": {
-      "description": "When the model states an overview and the edition is built, the overview's page, drawn from the model's statement in Typst rather than by the publisher's drawing.",
+      "description": "When the model states an overview and the plates is built, the overview's page, drawn from the model's statement in Typst rather than by the publisher's drawing.",
       "type": "object",
       "additionalProperties": false,
       "required": ["statement", "images", "face"],
@@ -387,7 +387,7 @@
           "type": "string"
         },
         "of": {
-          "description": "Its subject, the edition, a part, a group, a relation or a view by its id, or a file by its path with the part that owns it.",
+          "description": "Its subject, the plates, a part, a group, a relation or a view by its id, or a file by its path with the part that owns it.",
           "type": "object",
           "additionalProperties": false,
           "required": ["kind"],
@@ -630,7 +630,7 @@
           "items": { "type": "string" }
         },
         "page": {
-          "description": "Its page in the PDF, counted from 1. Only a build that typesets the edition knows it; a check reports the record without it.",
+          "description": "Its page in the PDF, counted from 1. Only a build that typesets the plates knows it; a check reports the record without it.",
           "type": "integer"
         },
         "images": {
@@ -668,7 +668,7 @@
           }
         },
         "scales": {
-          "description": "The scales its strips are drawn on, an empty list where the edition draws none, each as the property drawn with its unit, the value of the edition's largest part and the length in px that value is drawn at.",
+          "description": "The scales its strips are drawn on, an empty list where the plates draws none, each as the property drawn with its unit, the value of the plates' largest part and the length in px that value is drawn at.",
           "type": "array",
           "items": {
             "type": "object",
@@ -681,7 +681,7 @@
               },
               "unit": { "description": "Its unit.", "type": "string" },
               "value": {
-                "description": "The value of the edition's largest part.",
+                "description": "The value of the plates' largest part.",
                 "type": "number"
               },
               "length": {

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { validateModel } from "../src/model/load.mjs";
-import { SET, evalEdition, plateOf } from "./fixtures/edition-typeset.mjs";
+import { SET, evalPlates, plateOf } from "./fixtures/plates-typeset.mjs";
 import { minimalModel } from "./fixtures/models.mjs";
 import { everyBlock } from "./fixtures/overview-statements.mjs";
 
@@ -19,7 +19,7 @@ const model = validateModel(
 );
 
 test("the cover and the overview state the commit and its date once", async (t) => {
-  const set = await evalEdition(t, { model, plates: [plateOf(1)] }, SET);
+  const set = await evalPlates(t, { model, plates: [plateOf(1)] }, SET);
   const stating = (page, fact) =>
     set.boxes
       .filter((box) => box.page === page && String(box.text).includes(fact))

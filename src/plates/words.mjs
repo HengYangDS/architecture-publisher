@@ -1,8 +1,8 @@
 /**
- * The words the print edition sets itself, in each language a model may be read in: the edition's name, the
+ * The words the plates sets itself, in each language a model may be read in: the plates' name, the
  * contents and the plates a page of them lists, its reading note, the index and the labels of the facts under it,
  * and its foot; and on the colophon page of an accepted delivery the word on the mark's rim and the labels of the
- * acceptance's facts. Everything else in the edition is the model's own text or a fact the publisher records. The
+ * acceptance's facts. Everything else in the plates is the model's own text or a fact the publisher records. The
  * reading note calls the page in a browser by `page`, the word that labels it under the index, and the colophon's
  * note names the acceptance record and its signature by the names it is given.
  */
@@ -26,17 +26,17 @@ import { DEFAULT_LOCALE, keyedByLanguage } from "../locale.mjs";
  *   manifest: string, signingKey: string, unsigned: string, note: string, colophonScope: string,
  *   colophonNote: (record: string, signature: string | null) => string,
  *   sheet: Readonly<SheetWords>,
- * }} EditionWords
+ * }} PlatesWords
  * @typedef {{
  *   title: string, plate: string, date: string, language: string, license: string, parts: string,
  *   of: (one: string, all: string) => string,
  * }} SheetWords
- *   The labels of a plate's title block that the edition has no word for elsewhere: the work, the plate, the date of
+ *   The labels of a plate's title block that the plates has no word for elsewhere: the work, the plate, the date of
  *   the commit it is drawn at, the language and the license, and its locator's label; `of` is a plate's number among
  *   how many, the sheet's number. The commit and the editors are labelled by `commit` and `edited`.
  */
 
-/** @type {Readonly<Record<string, Readonly<EditionWords>>>} */
+/** @type {Readonly<Record<string, Readonly<PlatesWords>>>} */
 const WORDS = Object.freeze({
   en: Object.freeze({
     edition: "Architecture edition",
@@ -299,13 +299,13 @@ const WORDS = Object.freeze({
     }),
   }),
 });
-keyedByLanguage("print edition's words", WORDS);
+keyedByLanguage("print plates' words", WORDS);
 
 /**
- * The edition's words in a model's language; an unknown or absent language reads as English.
+ * The plates' words in a model's language; an unknown or absent language reads as English.
  * @param {string | null | undefined} locale
- * @returns {Readonly<EditionWords>}
+ * @returns {Readonly<PlatesWords>}
  */
-export function editionWordsOf(locale) {
+export function platesWordsOf(locale) {
   return WORDS[locale ?? DEFAULT_LOCALE] ?? WORDS[DEFAULT_LOCALE];
 }

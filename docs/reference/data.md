@@ -23,7 +23,7 @@ bytes of all three.
 
 <!-- taken: written from src/delivery.json by tools/docs/references.mjs; do not edit -->
 
-A model whose id is `model`, `manifest`, `acceptance` or `colophon` would give two files of its delivery one name: `model.json` would be both its data and the model the build read, `manifest.json` would be both its data and the manifest, `acceptance.json` would be both its data and the record an acceptance writes and `colophon.pdf` would be both its print edition and the colophon page an acceptance writes.
+A model whose id is `model`, `manifest`, `acceptance` or `colophon` would give two files of its delivery one name: `model.json` would be both its data and the model the build read, `manifest.json` would be both its data and the manifest, `acceptance.json` would be both its data and the record an acceptance writes and `colophon.pdf` would be both its plates and the colophon page an acceptance writes.
 
 <!-- end of taken -->
 
@@ -54,7 +54,7 @@ The pinned edition as data, `<model id>.json` at the top of a delivery: what the
 | `facts`      | Every fact the build holds, in the order the layer of facts hands them over.                                                                                                                                                                                            |
 | `evidence`   | Every path the work rests on, once, in path order.                                                                                                                                                                                                                      |
 | `guide`      | The guide's record, when the model names a guide.                                                                                                                                                                                                                       |
-| `overview`   | When the model states an overview and the edition is built, the overview's page, drawn from the model's statement in Typst rather than by the publisher's drawing: `statement`, `images` (`width` and `file`) and `face` (`false`).                                     |
+| `overview`   | When the model states an overview and the plates is built, the overview's page, drawn from the model's statement in Typst rather than by the publisher's drawing: `statement`, `images` (`width` and `file`) and `face` (`false`).                                      |
 | `plates`     | Each plate's record, by number; an empty list when no edition is built.                                                                                                                                                                                                 |
 | `media`      | The media the build delivers.                                                                                                                                                                                                                                           |
 
@@ -119,14 +119,14 @@ A statement that no view selects stands in `statements` and in no view's lists.
 
 A fact of `facts`: one value of one property the catalogue lists, of one subject.
 
-| Key        | Holds                                                                                                                                                 |
-| ---------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `property` | The property, one the data's `catalogue` lists.                                                                                                       |
-| `of`       | Its subject, the edition, a part, a group, a relation or a view by its id, or a file by its path with the part that owns it: `kind`, `id` and `part`. |
-| `value`    | Its value, in its unit: a number, a text, a list, or null where the build found none, as a release at a pin no release is tagged at.                  |
-| `unit`     | Its unit, the one the catalogue gives the property.                                                                                                   |
-| `origin`   | Whether the publisher measured the value or the model's author stated it: `measured` or `stated`.                                                     |
-| `from`     | For a measured value, what it was measured from, the checkout at the pin or the model alone: `pin` or `model`.                                        |
+| Key        | Holds                                                                                                                                                |
+| ---------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `property` | The property, one the data's `catalogue` lists.                                                                                                      |
+| `of`       | Its subject, the plates, a part, a group, a relation or a view by its id, or a file by its path with the part that owns it: `kind`, `id` and `part`. |
+| `value`    | Its value, in its unit: a number, a text, a list, or null where the build found none, as a release at a pin no release is tagged at.                 |
+| `unit`     | Its unit, the one the catalogue gives the property.                                                                                                  |
+| `origin`   | Whether the publisher measured the value or the model's author stated it: `measured` or `stated`.                                                    |
+| `from`     | For a measured value, what it was measured from, the checkout at the pin or the model alone: `pin` or `model`.                                       |
 
 <!-- end of fact -->
 
@@ -177,16 +177,16 @@ The model and the guide gain no field for the table: it is gathered from what th
 
 A plate of `plates`, as the drawing reports it.
 
-| Key       | Holds                                                                                                                                                                                                                                                    |
-| --------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `number`  | The plate's number, counted from 1 in reading order.                                                                                                                                                                                                     |
-| `views`   | The ids of the views it draws.                                                                                                                                                                                                                           |
-| `page`    | Its page in the PDF, counted from 1. Only a build that typesets the edition knows it; a check reports the record without it.                                                                                                                             |
-| `images`  | Its page's images at each width: `width` and `file`.                                                                                                                                                                                                     |
-| `figures` | The two files of its figure set alone, each with its format, the file's extension: `format` and `file`.                                                                                                                                                  |
-| `frame`   | Where the figure stands on its page, in points from the page's top left corner, and the scale of its drawing space in pixels per point: `x`, `y`, `width`, `height` and `pixelsPerPoint`.                                                                |
-| `scales`  | The scales its strips are drawn on, an empty list where the edition draws none, each as the property drawn with its unit, the value of the edition's largest part and the length in px that value is drawn at: `property`, `unit`, `value` and `length`. |
-| `face`    | What the plate drew, by id.                                                                                                                                                                                                                              |
+| Key       | Holds                                                                                                                                                                                                                                                 |
+| --------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `number`  | The plate's number, counted from 1 in reading order.                                                                                                                                                                                                  |
+| `views`   | The ids of the views it draws.                                                                                                                                                                                                                        |
+| `page`    | Its page in the PDF, counted from 1. Only a build that typesets the plates knows it; a check reports the record without it.                                                                                                                           |
+| `images`  | Its page's images at each width: `width` and `file`.                                                                                                                                                                                                  |
+| `figures` | The two files of its figure set alone, each with its format, the file's extension: `format` and `file`.                                                                                                                                               |
+| `frame`   | Where the figure stands on its page, in points from the page's top left corner, and the scale of its drawing space in pixels per point: `x`, `y`, `width`, `height` and `pixelsPerPoint`.                                                             |
+| `scales`  | The scales its strips are drawn on, an empty list where the plates draws none, each as the property drawn with its unit, the value of the plates' largest part and the length in px that value is drawn at: `property`, `unit`, `value` and `length`. |
+| `face`    | What the plate drew, by id.                                                                                                                                                                                                                           |
 
 <!-- end of plate -->
 

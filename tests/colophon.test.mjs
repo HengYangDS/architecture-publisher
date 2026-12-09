@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import path from "node:path";
 import test from "node:test";
-import { typesetColophon } from "../src/edition/colophon.mjs";
-import { editionWordsOf } from "../src/edition/words.mjs";
+import { typesetColophon } from "../src/plates/colophon.mjs";
+import { platesWordsOf } from "../src/plates/words.mjs";
 import { LOCALES } from "../src/locale.mjs";
 import { ACCEPTANCE, SIGNATURE } from "../src/names.mjs";
 import { temporaryDirectory } from "./fixtures/models.mjs";
@@ -34,7 +34,7 @@ const metadataOf = (pdf) => Buffer.from(readPdf(pdf).text, "latin1").toString("u
 /** Whether the name, as Typst measured it, lies within the band: no wider than it and no taller than its room. */
 const inBand = ({ fit }) => fit.width <= fit.bandWidth && fit.height <= fit.bandHeight;
 
-test("the colophon page sets a Latin, a Han, a Hangul, a Cyrillic and a long name inside the band in English and Chinese editions", async () => {
+test("the colophon page sets a Latin, a Han, a Hangul, a Cyrillic and a long name inside the band in English and Chinese plates", async () => {
   const names = [
     "Yang HENG",
     "衡阳",
@@ -102,7 +102,7 @@ test("the acceptance slip names the reviewer, the time, the subject, the commit,
     ],
   );
   assert.equal(chinese.scope, "验收记录写明谁在何时验收了哪些字节，并不证明架构正确。");
-  // The page names the files published with the edition, the signature among them only when there is one.
+  // The page names the files published with the plates, the signature among them only when there is one.
   assert.equal(
     chinese.note,
     "随本图册出版的验收记录（acceptance.json 与 acceptance.sig）载有本页与清单的 SHA-256，可用 archpub verify 核验。",
@@ -169,7 +169,7 @@ test("a name no house face draws is refused and names its characters; a seal nam
 
 test("every language names the record's files on the page, and the signature only when there is one", () => {
   for (const locale of LOCALES) {
-    const words = editionWordsOf(locale);
+    const words = platesWordsOf(locale);
     for (const signed of [true, false]) {
       const note = words.colophonNote(ACCEPTANCE, signed ? SIGNATURE : null);
       assert.match(note, /acceptance\.json/u, locale);

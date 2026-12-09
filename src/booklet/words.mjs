@@ -1,13 +1,13 @@
-import { editionWordsOf } from "../edition/words.mjs";
+import { platesWordsOf } from "../plates/words.mjs";
 import { keyedByLanguage, wordsOf } from "../locale.mjs";
 
 /**
  * The words the portrait booklet sets itself, in each language a model may be read in. The booklet prints the
- * edition's words wherever the two carriers say the same thing — its name, the contents, the overview, the scope and
+ * plates' words wherever the two carriers say the same thing — its name, the contents, the overview, the scope and
  * its limits, the page and the data — and this table holds only what the booklet alone prints: the view page's
  * labels and hints, the figure's key, the parts chapter, and the note on reading.
  *
- * `parts` names the entities the edition's index calls components. The accepted Chinese sample page sets 部件, and
+ * `parts` names the entities the plates' index calls components. The accepted Chinese sample page sets 部件, and
  * those bytes are the acceptance, so the simplified Chinese keeps 部件; the other languages keep the word their
  * edition uses, so that one reader meets one name for one thing.
  * @typedef {{
@@ -17,7 +17,7 @@ import { keyedByLanguage, wordsOf } from "../locale.mjs";
  *   figure: (title: string, question: string) => string,
  *   uses: string, usedBy: string, relation: string, hub: string,
  *   planned: string, retired: string, boundary: string, outsidePart: string, cited: string,
- *   cardStrip: string, cardName: string, cardKind: string, cardCount: string,
+ *   cardStrip: string, cardName: string, cardDetails: string, cardKind: string, cardCount: string,
  *   builtFrom: string, editedBy: string, publisher: string, matrix: string, license: string,
  *   landscape: string,
  *   viewPlace: string, partsPlace: string,
@@ -55,6 +55,7 @@ const WORDS = Object.freeze({
     cardStrip:
       "strip: its length is the size of the files the part owns; its colours, how long before the commit each file last changed",
     cardName: "name",
+    cardDetails: "details",
     cardKind: "kind",
     cardCount: "files and their size",
     builtFrom: "Built from",
@@ -90,6 +91,7 @@ const WORDS = Object.freeze({
     cited: "线旁的数字：这条关系引用了几个文件",
     cardStrip: "条带：长度是部件拥有的文件大小，颜色是每个文件最后改动距提交多久",
     cardName: "名称",
+    cardDetails: "说明",
     cardKind: "类别",
     cardCount: "文件数和大小",
     builtFrom: "依据",
@@ -124,6 +126,7 @@ const WORDS = Object.freeze({
     cited: "線旁的數字：這條關係引用了幾個檔案",
     cardStrip: "條帶：長度是元件擁有的檔案大小，顏色是每個檔案最後改動距提交多久",
     cardName: "名稱",
+    cardDetails: "說明",
     cardKind: "類別",
     cardCount: "檔案數和大小",
     builtFrom: "依據",
@@ -160,6 +163,7 @@ const WORDS = Object.freeze({
     cardStrip:
       "franja: su longitud es el tamaño de los archivos del componente; sus colores, cuánto antes del commit cambió cada archivo",
     cardName: "nombre",
+    cardDetails: "detalles",
     cardKind: "tipo",
     cardCount: "archivos y su tamaño",
     builtFrom: "A partir de",
@@ -196,6 +200,7 @@ const WORDS = Object.freeze({
     cardStrip:
       "띠: 길이는 구성 요소가 가진 파일 크기, 색은 각 파일이 커밋 전 얼마나 오래전에 바뀌었는지",
     cardName: "이름",
+    cardDetails: "설명",
     cardKind: "종류",
     cardCount: "파일 수와 크기",
     builtFrom: "근거",
@@ -213,14 +218,14 @@ const WORDS = Object.freeze({
 keyedByLanguage("booklet words", WORDS);
 
 /**
- * The booklet's words for a language: the edition's words, which the booklet shares, with the booklet's own written
+ * The booklet's words for a language: the plates' words, which the booklet shares, with the booklet's own written
  * over them. A language the table does not hold is a fault at import, not a fallback.
  * @param {string} locale
- * @returns {Readonly<BookletWords & { colon: string } & Omit<ReturnType<typeof editionWordsOf>, keyof BookletWords | "colon">>}
+ * @returns {Readonly<BookletWords & { colon: string } & Omit<ReturnType<typeof platesWordsOf>, keyof BookletWords | "colon">>}
  */
 export const bookletWordsOf = (locale) =>
   Object.freeze({
-    ...editionWordsOf(locale),
+    ...platesWordsOf(locale),
     // The entry's separator belongs to the language, so it is read from src/locale.mjs rather than stated here.
     colon: wordsOf(locale).colon,
     ...WORDS[locale],

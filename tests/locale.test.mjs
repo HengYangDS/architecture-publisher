@@ -17,7 +17,7 @@ import {
   wordsOf,
   writtenUnspaced,
 } from "../src/locale.mjs";
-import { editionWordsOf } from "../src/edition/words.mjs";
+import { platesWordsOf } from "../src/plates/words.mjs";
 import { diagramCandidates } from "../src/map/archify.mjs";
 import { explainerDraft } from "../src/map/explainer.mjs";
 import { validateModel } from "../src/model/load.mjs";
@@ -79,10 +79,10 @@ test("every language sets every word the publisher writes", () => {
   assert.equal(wordsOf("xx"), english);
 });
 
-test("every language sets every word of the print edition in its own words", () => {
-  const english = editionWordsOf("en");
+test("every language sets every word of the plates in its own words", () => {
+  const english = platesWordsOf("en");
   for (const locale of LOCALES) {
-    const words = editionWordsOf(locale);
+    const words = platesWordsOf(locale);
     if (locale !== "en") assert.notEqual(words, english, locale);
     assert.deepEqual(Object.keys(words).sort(), Object.keys(english).sort(), locale);
     for (const [key, value] of Object.entries(words)) {
@@ -99,20 +99,20 @@ test("every language sets every word of the print edition in its own words", () 
       );
     }
   }
-  assert.equal(editionWordsOf(undefined), english);
-  assert.equal(editionWordsOf("xx"), english);
+  assert.equal(platesWordsOf(undefined), english);
+  assert.equal(platesWordsOf("xx"), english);
 });
 
-test("every language leaves out what the edition does not know: a release and a date", () => {
+test("every language leaves out what the plates does not know: a release and a date", () => {
   for (const locale of LOCALES) {
-    const words = editionWordsOf(locale);
+    const words = platesWordsOf(locale);
     const sets = [
       words.readingNote("Ω.html"),
       words.readValue(1),
       words.foot("Title", null, "abc1234", null),
     ];
     for (const text of sets) assert.doesNotMatch(text, /null|undefined/u, `${locale}: ${text}`);
-    // The reading note names the page that gives the sources, and no file: no page of the edition states one.
+    // The reading note names the page that gives the sources, and no file: no page of the plates states one.
     assert.match(sets[0], /Ω\.html/u, locale);
     // Each optional part adds text where it is known and nothing where it is not.
     for (const files of [1, 2]) assert.match(words.readValue(files), new RegExp(`${files}`, "u"));
@@ -121,8 +121,8 @@ test("every language leaves out what the edition does not know: a release and a 
     assert.doesNotMatch(sets[2], /v1|2026/u, locale);
   }
   // A language with a plural names one file as one.
-  assert.equal(editionWordsOf("en").readValue(1), "1 file");
-  assert.equal(editionWordsOf("es").readValue(1), "1 archivo");
+  assert.equal(platesWordsOf("en").readValue(1), "1 file");
+  assert.equal(platesWordsOf("es").readValue(1), "1 archivo");
 });
 
 test("a model names its language, which defaults to English", () => {

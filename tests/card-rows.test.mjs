@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { presentation } from "../src/kinds.mjs";
+import { POSTER, figureStyles } from "../src/poster/tokens.mjs";
 import { part, PARTS, platesIn, stripModel, stripStyle } from "./fixtures/strips.mjs";
 
 // The cards of one row are read across: their names, strips, captions and details stand on shared lines. A card
@@ -25,16 +26,14 @@ function runsOf(plate, model, id) {
   return { box, kind };
 }
 
-test("the captions of a row stand on one baseline when names wrap differently and a card has no strip", async () => {
-  // Words gets a name long enough to take two lines; Typst, beside it in its row, owns no file and has no strip.
+test("a card's name is set on one line at a smaller size, and the row's captions keep one baseline", async () => {
+  // Words gets a name too wide for its card at the step's size, and not for a smaller one; Typst, beside it in its
+  // row, owns no file and has no strip.
   const base = stripModel();
   const model = stripModel("en", {
     components: base.components.map(({ id, label, kind }) => ({
       id,
-      label:
-        id === "words"
-          ? "Words of every key and caption the edition sets in five languages"
-          : label,
+      label: id === "words" ? "Words of every key and caption" : label,
       kind,
     })),
   });
@@ -60,6 +59,11 @@ test("the captions of a row stand on one baseline when names wrap differently an
   }
   // The fixture's view is laid out in rows of more than one card, among them the row of the long name.
   assert.ok(compared >= 4, `${compared} cards compared`);
-  const wrapped = plate.runs.filter(({ component }) => component === "words");
-  assert.ok(wrapped.length >= 2, "the long name takes two lines");
+  // The long name takes one line, set a size smaller than the step's own name size, and the card is no taller or
+  // wider than its neighbours'.
+  const named = plate.runs.filter(({ component }) => component === "words");
+  assert.equal(named.length, 1, "the long name takes one line");
+  const step = figureStyles(POSTER.steps[plate.step]).name.size;
+  assert.ok(named[0].size <= step, `${named[0].size} px, no larger than the step's ${step} px`);
+  assert.ok(POSTER.scale.includes(named[0].size), `${named[0].size} px is on the house's scale`);
 });

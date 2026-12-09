@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import fs from "node:fs/promises";
 import test from "node:test";
-import { headLinesOf } from "../src/edition/head.mjs";
+import { headLinesOf } from "../src/plates/head.mjs";
 import { loadIcons } from "../src/icons.mjs";
 import { presentation } from "../src/kinds.mjs";
 import { loadModel, validateModel } from "../src/model/load.mjs";
@@ -9,7 +9,7 @@ import { plateFace } from "../src/pinned/face.mjs";
 import { planViews } from "../src/plan/views.mjs";
 import { admitsView, composePlates, gutterFor } from "../src/poster/compose/plates.mjs";
 import { loadTypefaces, requireGlyphs } from "../src/poster/text.mjs";
-import { HOUSE_STYLE, POSTER, figureStyles } from "../src/poster/tokens.mjs";
+import { HOUSE_STYLE, POSTER, figureMetrics, figureStyles } from "../src/poster/tokens.mjs";
 import {
   AIGW_MODEL,
   BIG_BANK_MODEL,
@@ -22,7 +22,7 @@ import { differences } from "./fixtures/pinned-face.mjs";
 
 const [typefaces, icons] = await Promise.all([loadTypefaces(), loadIcons()]);
 
-// The print edition's body, 1504 by 714 points, in pixels at two thirds of a
+// The print plates' body, 1504 by 714 points, in pixels at two thirds of a
 // point each.
 const BODY = Object.freeze({ width: 2256, height: 1071 });
 
@@ -90,14 +90,14 @@ test("every figure step is on the type scale, and no size passes 1.8 times its d
     }
 });
 
-test("each edition plate draws its figures alone, within the edition's body", async () => {
+test("each edition plate draws its figures alone, within the plates' body", async () => {
   const { plates } = await aigwPlates();
   assert.ok(plates.length > 0);
   for (const plate of plates) {
     assert.ok(plate.width <= BODY.width, `plate ${plate.page} is ${plate.width} px wide`);
     assert.ok(plate.height <= BODY.height, `plate ${plate.page} is ${plate.height} px high`);
     assert.match(plate.svg, new RegExp(`viewBox="0 0 ${plate.width} ${plate.height}"`, "u"));
-    // No paper and no text: the edition's page is the paper, and Typst sets
+    // No paper and no text: the plates' page is the paper, and Typst sets
     // the head, the key and every run.
     assert.doesNotMatch(plate.svg, /<rect width="\d+" height="\d+" fill=/u);
     assert.doesNotMatch(plate.svg, /<text|<path fill="#[0-9A-Fa-f]{6}" d="M[^"]*Z|NaN|undefined/u);
@@ -117,7 +117,7 @@ test("AIGW's plates are the same twice and none crosses a wire or runs one besid
     assert.deepEqual([plate.measures.crossings, plate.measures.routes], [0, 0], plate.views[0]);
 });
 
-test("an edition plate names each kind its figure shows in its parts' captions, and its legend names none", async () => {
+test("the plates plate names each kind its figure shows in its parts' captions, and its legend names none", async () => {
   const { model, views, plates } = await aigwPlates();
   for (const plate of plates) {
     const shown = views
@@ -134,7 +134,7 @@ test("an edition plate names each kind its figure shows in its parts' captions, 
   reportsItsView(views, plates);
 });
 
-test("a narrow view's figure takes 65 percent of the body, and a wide view without a summary keeps all of it", async () => {
+test("a view with a summary sets it beside the body's one figure ratio, and a view without one keeps the body", async () => {
   // Six tiers of one card each, stating nothing: a chain as tall as the body and a sixth as wide.
   const base = graphModel(
     6,
@@ -165,7 +165,8 @@ test("a narrow view's figure takes 65 percent of the body, and a wide view witho
     plates: [bare],
   } = await platesOf(validateModel(base));
   assert.deepEqual([bare.share, bare.reading], [1, "none"]);
-  // With a summary to set and nothing to note, it takes 65 percent of the body, the summary beside it.
+  // With a summary to set and nothing to note, it keeps the body's one ratio of figure to reading, the summary beside
+  // it: the house's seven tenths of the body, the same on every plate.
   const {
     plates: [narrow],
   } = await platesOf(
@@ -174,7 +175,7 @@ test("a narrow view's figure takes 65 percent of the body, and a wide view witho
       views: base.views.map((view) => ({ ...view, summary: "What the chain view shows." })),
     }),
   );
-  assert.deepEqual([narrow.share, narrow.width, narrow.reading], [0.65, 1466, "set"]);
+  assert.deepEqual([narrow.share, narrow.width, narrow.reading], [0.7, 1579, "set"]);
   // Drawn as a spine its author names, the chain sets no notes over a kind that cannot carry them, and without a
   // summary it keeps the body: no page states a source path for a figure to give way to.
   const {
@@ -189,50 +190,52 @@ test("a narrow view's figure takes 65 percent of the body, and a wide view witho
     [spine.composition.kind, spine.composition.notes, spine.share, spine.width, spine.reading],
     ["spine", { why: "kind" }, 1, BODY.width, "none"],
   );
-  // In tiers, each part stating a detail, each has a note: the notes stand beside the figure in three modules, in
-  // the reading's place, numbered down the chain, and the figure takes the nine modules they leave.
+  // In tiers, each part stating a detail, each has a note: the notes stand beside the figure in the reading's
+  // column, numbered down the chain, and the figure keeps the house's share of the body.
   const {
     plates: [noted],
   } = await platesOf(validateModel(detailed));
-  assert.deepEqual([noted.share, noted.width, noted.reading], [0.743, 1677, "notes"]);
-  const { place, modules, shown, numbers } = noted.composition.notes;
+  assert.deepEqual([noted.share, noted.width, noted.reading], [0.7, 1579, "notes"]);
+  const { place, share, shown, numbers } = noted.composition.notes;
   assert.deepEqual(
-    [place, modules, shown, numbers],
-    ["beside", 3, "details", ["c1", "c2", "c3", "c4", "c5", "c6"]],
+    [place, share, shown, numbers],
+    ["beside", 0.7, "details", ["c1", "c2", "c3", "c4", "c5", "c6"]],
   );
-  // The layout view without its summary sets its parts' notes beside its figure in three modules; the figure is drawn
-  // two type steps smaller for them, and the record says so.
+  // The layout view without its summary sets its parts' notes beside its figure in the reading's column; the figure is drawn
+  // three type steps smaller for them, and the record says so.
   const self = JSON.parse(await fs.readFile(SELF_MODEL, "utf8"));
   for (const view of self.views) delete view.summary;
   const {
     plates: [layout],
   } = await platesOf(validateModel(self), ["layout"]);
-  assert.deepEqual([layout?.share, layout?.width, layout?.reading], [0.743, 1677, "notes"]);
+  assert.deepEqual([layout?.share, layout?.width, layout?.reading], [0.7, 1579, "notes"]);
   const notes = layout?.composition.notes;
-  assert.deepEqual([notes?.place, notes?.modules, notes?.shown], ["beside", 3, "details"]);
-  assert.deepEqual(notes?.gave, { step: 2 });
+  assert.deepEqual([notes?.place, notes?.share, notes?.shown], ["beside", 0.7, "details"]);
+  assert.deepEqual(notes?.gave, { step: 3 });
 });
 
-test("a view with a summary sets it at the notes' head, the figure giving up the type the notes need", async () => {
+test("a view with a summary sets it at the notes' head, in the body's one figure ratio", async () => {
   const self = JSON.parse(await fs.readFile(SELF_MODEL, "utf8"));
   for (const view of self.views) view.summary = `What the ${view.id} view shows.`;
   const { plates } = await platesOf(validateModel(self), ["layout", "media"]);
-  // The layout view sets its summary at the notes' head in three modules, its figure two type steps smaller than the
-  // plate without notes; no summary stands above the figure.
+  // The layout view sets its summary at the notes' head in the reading's column, and its figure keeps its type
+  // step: at the body's one ratio the column holds the notes at the house's text size without the figure giving
+  // anything up. No summary stands above the figure.
   const layout = plates.find(({ views: [id] }) => id === "layout");
-  assert.deepEqual([layout?.share, layout?.width, layout?.reading], [0.743, 1677, "notes"]);
+  assert.deepEqual([layout?.share, layout?.width, layout?.reading], [0.7, 1579, "notes"]);
   assert.equal(layout?.standfirst, undefined);
-  assert.deepEqual(layout?.composition.notes.gave, { step: 2 });
-  // The media view's parts' notes stand beside its figure in three modules, the summary at their head, and the
-  // figure takes the nine modules they leave.
+  assert.equal(layout?.composition.notes.gave, undefined);
+  assert.equal(layout?.composition.notes.size, undefined);
+  // The media view's parts' notes stand beside its figure, the summary at their head, and the figure keeps the
+  // house's share of the body.
   const media = plates.find(({ views: [id] }) => id === "media");
-  assert.deepEqual([media?.share, media?.width, media?.reading], [0.743, 1677, "notes"]);
+  assert.deepEqual([media?.share, media?.width, media?.reading], [0.7, 1579, "notes"]);
   assert.deepEqual(
-    [media?.composition.notes.place, media?.composition.notes.modules],
-    ["beside", 3],
+    [media?.composition.notes.place, media?.composition.notes.share],
+    ["beside", 0.7],
   );
-  // Its parts stating nothing and claiming no path, the media view is set at the largest step at 65 percent as at
-  // 80, wiring no worse than at the full width, so it gives up more of the body at no cost to its type.
+  // Its parts stating nothing and claiming no path, the media view is set at the body's one figure ratio, wiring no
+  // worse than at the full width, so it gives up the notes' column at no cost to its type.
   const quiet = validateModel({
     ...self,
     components: self.components.map((part) => ({ ...part, details: {}, files: [] })),
@@ -240,38 +243,77 @@ test("a view with a summary sets it at the notes' head, the figure giving up the
   const {
     plates: [plain],
   } = await platesOf(quiet, ["media"]);
-  assert.deepEqual([plain?.share, plain?.width, plain?.reading], [0.65, 1466, "set"]);
-  // The ETHOS proof plane with its longer names has one crossing and no route defect at the full width, and one route
-  // defect more beside its parts' notes, which the notes may cost the figure: they stand with the summary at their
-  // head and the figure keeps its type step.
+  assert.deepEqual([plain?.share, plain?.width, plain?.reading], [0.7, 1579, "set"]);
+  // The ETHOS proof plane with its longer names sets its notes with the summary at their head, and its figure keeps
+  // its type step and its wiring there.
   const plane = await proofPlane("What the proof view shows.");
-  assert.deepEqual([plane?.share, plane?.width, plane?.reading], [0.743, 1677, "notes"]);
-  assert.deepEqual(plane?.composition.notes.gave, { routes: 1 });
+  assert.deepEqual([plane?.share, plane?.width, plane?.reading], [0.7, 1579, "notes"]);
+  assert.equal(plane?.composition.notes.gave, undefined);
   assert.equal(plane?.standfirst, undefined);
   assert.equal(plane?.height, 1071);
 });
 
-test("a long summary is set at the notes' head, and one too long for the three-module column widens it to five", async () => {
-  // The proof plane's two-line summary stands at the notes' head in three modules, the figure giving one route defect
-  // for them and keeping its type step.
+test("a long summary is set at the notes' head, and one too long for the column keeps it and takes no notes", async () => {
+  // The proof plane's two-line summary stands at the notes' head, and the figure keeps its type step.
   const long =
     "Each stage of the proof plane hands its evidence to the next one down, and every stage keeps its own record of what it checked.";
   const plane = await proofPlane(long);
-  assert.deepEqual([plane?.reading, plane?.share], ["notes", 0.743]);
+  assert.deepEqual([plane?.reading, plane?.share], ["notes", 0.7]);
   assert.equal(plane?.notes.summary.text, long);
-  assert.deepEqual(plane?.composition.notes.gave, { routes: 1 });
-  // Six times as long, the summary takes more of the column than three modules hold with the notes: the column widens
-  // to five and the figure gives one type step for them.
+  assert.equal(plane?.composition.notes.gave, undefined);
+  // Six times as long, the summary takes more of the fixed column than the notes leave: the column and the figure
+  // keep the house's one ratio, the summary stands whole beside the figure, and the plate takes no notes, recording
+  // that the column could not hold them.
   const beside = await proofPlane(`${long} `.repeat(6).trim());
-  assert.deepEqual([beside?.reading, beside?.share, beside?.width], ["notes", 0.572, 1291]);
-  assert.equal(beside?.notes.summary.text, `${long} `.repeat(6).trim());
-  assert.deepEqual(
-    [beside?.composition.notes.modules, beside?.composition.notes.gave],
-    [5, { step: 1 }],
-  );
+  assert.deepEqual([beside?.reading, beside?.share, beside?.width], ["set", 0.7, 1579]);
+  assert.equal(beside?.notes, undefined);
+  assert.equal(beside?.composition.notes.why, "length");
 });
 
-test("the ETHOS proof plane is an edition plate of its own", async () => {
+test("a card's name is set on one line, a name wider than its card taking the largest size that fits", async () => {
+  // The proof plane's longer names are wider than their cards at the plate's type step, so each takes a smaller size
+  // rather than a second line: the largest on the house's scale that sets it within its card.
+  const ethos = JSON.parse(await fs.readFile(ETHOS_PROOF_PLANE_MODEL, "utf8"));
+  for (const view of ethos.views) view.summary = "What the proof view shows.";
+  for (const component of ethos.components) component.label += " of one exact HEAD";
+  const model = validateModel(ethos);
+  const {
+    plates: [plane],
+  } = await platesOf(model, ["proof"]);
+  const styles = figureStyles(POSTER.steps[plane.step]);
+  const { pad } = figureMetrics(styles).card;
+  const labels = new Map(model.components.map(({ id, label }) => [id, label]));
+  const sizes = POSTER.scale
+    .filter(
+      (size) => size >= Math.max(POSTER.floor, styles.detail.size) && size <= styles.name.size,
+    )
+    .reverse();
+  /** The largest of the sizes that sets a card's label on one line within its card, or the least. */
+  const fitted = (part) =>
+    sizes.find(
+      (size) =>
+        typefaces.measure(labels.get(part.id), { ...styles.name, size }) <=
+        part.box.width - 2 * pad,
+    ) ?? sizes.at(-1);
+  // The cards of one row set their names at one size, the smallest that row's names take, so a row reads as one line
+  // of names rather than a card set smaller than its neighbours.
+  const rows = new Map();
+  for (const part of plane.report.parts)
+    rows.set(Math.round(part.box.y), [...(rows.get(Math.round(part.box.y)) ?? []), part]);
+  let shrunk = 0;
+  for (const parts of rows.values()) {
+    const row = Math.min(...parts.map(fitted));
+    for (const part of parts) {
+      const runs = plane.runs.filter((run) => run.component === part.id && run.weight === 700);
+      assert.equal(runs.length, 1, `${part.id} sets its name on one line`);
+      assert.equal(runs[0].size, row, `${part.id} at ${runs[0].size} px`);
+      if (row < styles.name.size) shrunk += 1;
+    }
+  }
+  assert.ok(shrunk > 0, "the plane's longer names take a smaller size");
+});
+
+test("the ETHOS proof plane is the plates plate of its own", async () => {
   const { views: planned, plates } = await platesOf(await loaded(ETHOS_PROOF_PLANE_MODEL));
   assert.deepEqual(
     plates.map(({ views }) => views),
@@ -326,13 +368,13 @@ test("tier labels stand before the edge their tier starts at when that leaves le
   const numbers = tierNumbers(plate, "x");
   assert.ok(numbers.length > 1);
   assert.ok(new Set(numbers).size > 1, "every label stands in one column");
-  // With its parts' notes beside it in three modules, the figure takes the nine they leave, and there its labels
-  // stand in one column.
+  // With its parts' notes beside it, the figure keeps its share of the body, and there its labels stand as they do
+  // without notes: before the edge their tier starts at.
   const { plates: noted } = await aigwPlates();
   const beside = noted.find(({ views: [id] }) => id === "overview");
   assert.deepEqual(
-    [beside?.reading, beside?.composition.notes.modules, beside?.composition.tierLabels],
-    ["notes", 3, "column"],
+    [beside?.reading, beside?.composition.notes.share, beside?.composition.tierLabels],
+    ["notes", 0.7, "column"],
   );
   assert.equal(new Set(tierNumbers(beside, "x")).size, 1);
 });
@@ -432,7 +474,7 @@ test("a view no composition lays out in the body is refused by name", async () =
     () => composePlates(model, views, typefaces, icons),
     (error) =>
       error.code === "plate_unfittable" &&
-      /View architecture cannot be laid out in the edition's body/u.test(error.message) &&
+      /View architecture cannot be laid out in the plates' body/u.test(error.message) &&
       error.problems[0].path === "/views/architecture",
   );
   // Two declared views that no composition lays out are refused together, each problem under its own view.

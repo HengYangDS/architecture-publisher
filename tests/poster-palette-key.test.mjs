@@ -41,8 +41,8 @@ test("a plate's key lists exactly the marks it shows, each with a real sample", 
       label: "last changed before commit @ 2026-11-10:",
       undated: "last changed before commit:",
     },
-    { shape: "band", band: 0, color: INDIGO.dye.new, label: "≤ 7 d" },
-    { shape: "band", band: 2, color: INDIGO.dye.old, label: "> 90 d" },
+    { shape: "band", band: 0, color: INDIGO.dye.newest, label: "≤ 7 d" },
+    { shape: "band", band: 2, color: INDIGO.dye.older, label: "30–90 d" },
     // 20 KB on the scale where the largest part, 56 KB, is 320 px long.
     {
       shape: "length",
@@ -50,7 +50,7 @@ test("a plate's key lists exactly the marks it shows, each with a real sample", 
       length: 114.3,
       thickness: 12,
       // A sample strip, dyed as the lightest strips are, so it reads as one of them and no louder.
-      color: INDIGO.dye.new,
+      color: INDIGO.dye.newest,
       label: "file size 20 KB",
     },
     // A count as the plate sets one: figures of the smallest type in the line colour.
@@ -64,12 +64,12 @@ test("a plate's key lists exactly the marks it shows, each with a real sample", 
     // A line into the hub as the plate draws one: twice a line's weight, the oldest dye and the larger arrowhead.
     {
       shape: "hub",
-      color: INDIGO.dye.old,
+      color: INDIGO.dye.oldest,
       weight: 3.2,
       arrow: 11.6,
       label: "to Supplies",
     },
-    { shape: "boundary", label: "The print edition" },
+    { shape: "boundary", label: "The plates" },
     // Typst stands outside the boundary, on the ground of a part outside it.
     { shape: "outside", label: "outside" },
   ]);
@@ -88,15 +88,16 @@ test("a plate in Chinese sets its captions and key in Chinese", async () => {
   // A part that owns no file has no count and no words in its place.
   assert.ok(!texts.includes("没有所属文件"));
   assert.deepEqual(
-    plate.legend.slice(0, 7).map(({ label }) => label),
+    plate.legend.slice(0, 8).map(({ label }) => label),
     [
       "改动距提交 @ 2026-11-10：",
       "≤ 7 天",
-      "7–90 天",
-      "> 90 天",
+      "7–30 天",
+      "30–90 天",
       "文件大小 20 KB",
       "个引用文件",
       "通向供给",
+      "印刷版",
     ],
   );
   assert.equal(plate.legend[0].undated, "改动距提交：");
@@ -116,7 +117,7 @@ test("a band is named by its bounds in days after the entry that dates it, and t
       label: "last changed before commit @ 2026-11-10:",
       undated: "last changed before commit:",
     },
-    { shape: "band", band: 1, color: INDIGO.dye.mid, label: "7–365 d" },
+    { shape: "band", band: 1, color: INDIGO.dye.newer, label: "7–365 d" },
   ]);
   // A sample under a kilobyte is given in bytes: 200 B where the largest part is 400 B.
   assert.deepEqual(
@@ -156,7 +157,7 @@ test("a band is named by its bounds in days after the entry that dates it, and t
 
 test("an overview's group is made of its members' files in path order", async () => {
   const model = stripModel("en", {
-    groups: [{ id: "edition", label: "Edition", members: ["composer", "words", "record"] }],
+    groups: [{ id: "plates", label: "Edition", members: ["composer", "words", "record"] }],
   });
   // The words own no files here, so the group is made of the composer's and the record's.
   const parts = new Map(PARTS);
@@ -172,19 +173,19 @@ test("an overview's group is made of its members' files in path order", async ()
   const overview = plates[views.findIndex(({ origin }) => origin === "overview")];
   // The record's file and its merged sliver, then the composer's two files.
   assert.deepEqual(
-    stripOf(overview, "edition").map(({ fill }) => fill),
-    [INDIGO.dye.old, INDIGO.dye.new, INDIGO.dye.old],
+    stripOf(overview, "plates").map(({ fill }) => fill),
+    [INDIGO.dye.older, INDIGO.dye.newest, INDIGO.dye.older],
   );
   assert.ok(overview.runs.some(({ text }) => text === "4 files, 13 KB"));
   assert.ok(overview.runs.some(({ text }) => text === "group"));
   // Two relations into the supplies are not a hub.
-  assert.ok(wiresOf(overview.svg).every(({ stroke }) => stroke !== INDIGO.dye.old));
+  assert.ok(wiresOf(overview.svg).every(({ stroke }) => stroke !== INDIGO.dye.oldest));
   assert.ok(!overview.legend.some(({ shape }) => shape === "hub"));
 });
 
-test("a group larger than every part sets the edition's scale, on its own plate and its members'", async () => {
+test("a group larger than every part sets the plates' scale, on its own plate and its members'", async () => {
   const model = stripModel("en", {
-    groups: [{ id: "edition", label: "Edition", members: ["builder", "supplies"] }],
+    groups: [{ id: "plates", label: "Edition", members: ["builder", "supplies"] }],
   });
   const style = stripStyle(INDIGO, PARTS, model);
   const views = await planViews(model, async (view) =>
@@ -197,8 +198,8 @@ test("a group larger than every part sets the edition's scale, on its own plate 
     plates[views.findIndex((view) => view.origin === origin && view.id === id)];
   // 77 KB of the builder and the supplies is the longest strip; the supplies' 56 KB is 56/77 of it.
   const overview = plates[views.findIndex(({ origin }) => origin === "overview")];
-  assert.ok(Math.abs(lengthOf(stripOf(overview, "edition")) - 320) <= 0.15);
-  const members = at("group", "edition");
+  assert.ok(Math.abs(lengthOf(stripOf(overview, "plates")) - 320) <= 0.15);
+  const members = at("group", "plates");
   const expected = (320 * 56000) / 77000;
   assert.ok(Math.abs(lengthOf(stripOf(members, "supplies")) - expected) <= 0.15);
 });

@@ -25,7 +25,7 @@ export async function modelBlocks(root) {
       default: (/** @type {any} */ table) => table.kindless,
     },
     {
-      at: "/properties/edition/properties/palette/oneOf/0",
+      at: "/properties/palette/oneOf/0",
       from: "src/house.json",
       members: (/** @type {any} */ table) => Object.keys(table.palettes),
     },
@@ -132,7 +132,7 @@ export async function modelBlocks(root) {
   /** A field of the house the writer prints, refused by name when the house lacks it. */
   const said = (/** @type {any} */ value, /** @type {string} */ where) =>
     stated("src/house.json", value, where);
-  const palette = schema.properties.edition.properties.palette;
+  const palette = schema.properties.palette;
   const palettesTable = () =>
     table(
       ["`palette`", "Name", "Colours"],

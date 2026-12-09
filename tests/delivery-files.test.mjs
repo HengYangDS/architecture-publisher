@@ -37,7 +37,7 @@ test("the table holds each file of a delivery once, by a role of its own", () =>
 test("every name the source forms is the table's", () => {
   const id = "shop";
   assert.deepEqual(filesOf(id), {
-    edition: row.edition.replace("{id}", id),
+    plates: row.plates.replace("{id}", id),
     page: row.page.replace("{id}", id),
     booklet: row.booklet.replace("{id}", id),
     data: row.data.replace("{id}", id),

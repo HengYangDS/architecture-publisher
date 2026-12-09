@@ -1,6 +1,6 @@
 {
   "format": "architecture-publisher.model",
-  "version": 3,
+  "version": 4,
   "id": "openai-responses-proxy",
   "title": "OpenAI Responses Proxy",
   "question": "How does OpenAI Responses Proxy make a Codex Responses turn portable across third-party providers, and how does it install its own listener and keep it running?",

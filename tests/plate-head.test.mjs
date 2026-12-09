@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { headLinesOf, headOf } from "../src/edition/head.mjs";
-import { editionWordsOf } from "../src/edition/words.mjs";
+import { headLinesOf, headOf } from "../src/plates/head.mjs";
+import { platesWordsOf } from "../src/plates/words.mjs";
 import { HOUSE } from "../src/house.mjs";
 import { loadTypefaces } from "../src/poster/text.mjs";
 
@@ -47,27 +47,27 @@ test("a title that leaves the head narrower than its least measure holds no summ
     "A title long enough to run nearly all the way across the head of its plate, leaving it no room";
   const style = { size: HOUSE.sizes.title, weight: 400, face: "display" };
   const left =
-    HOUSE.page.width - HOUSE.page.margin - HOUSE.edition.claim - HOUSE.edition.answer.after;
+    HOUSE.page.width - HOUSE.page.margin - HOUSE.plates.claim - HOUSE.plates.answer.after;
   assert.ok(
-    left - typefaces.measure(title, style) < HOUSE.edition.answer.least * HOUSE.summary.size,
+    left - typefaces.measure(title, style) < HOUSE.plates.answer.least * HOUSE.summary.size,
   );
   assert.equal(headLinesOf(typefaces, model, view({ title })), null);
 });
 
-test("the line back moves the head right by its gap and words, and gives way to the edition's word for the overview", () => {
+test("the line back moves the head right by its gap and words, and gives way to the plates' word for the overview", () => {
   const lead = { size: HOUSE.sizes.text, weight: 400 };
   const back = (/** @type {string} */ words) =>
-    HOUSE.edition.back + typefaces.typesetWidth(`↖ ${words}`, lead);
+    HOUSE.plates.back + typefaces.typesetWidth(`↖ ${words}`, lead);
   const bare = headOf(typefaces, model, view({}));
   const named = {
     ...model,
     overview: { blocks: [{ view: "files", title: "Where each file goes" }] },
   };
   assert.equal(headOf(typefaces, named, view({})).x, bare.x + back("Where each file goes"));
-  // Words that would pass the margin give way to the edition's word for the overview.
+  // Words that would pass the margin give way to the plates' word for the overview.
   const long = {
     ...model,
     overview: { blocks: [{ view: "files", title: "Where ".repeat(60).trim() }] },
   };
-  assert.equal(headOf(typefaces, long, view({})).x, bare.x + back(editionWordsOf("en").overview));
+  assert.equal(headOf(typefaces, long, view({})).x, bare.x + back(platesWordsOf("en").overview));
 });

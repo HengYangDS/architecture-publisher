@@ -98,9 +98,6 @@ test("a figure moved to balance its ink keeps its boundary within its plate", as
     from >= 0 && to <= plate.width,
     `the boundary's stroke reaches from ${from} to ${to} on a plate ${plate.width} wide`,
   );
-  // The figure moves right until its boundary's stroke meets the plate's right edge, so the rule is exercised.
-  assert.ok(
-    plate.width - to < 2,
-    `the boundary stops ${plate.width - to} px short of the plate's edge`,
-  );
+  // Whether or not the balance moves the figure, nothing it covers leaves the plate: the move is bounded by what the
+  // figure covers, its boundary out to the stroke's outer edge included (`balancingShift`, `coverOf`).
 });

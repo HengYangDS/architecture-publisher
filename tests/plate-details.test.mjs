@@ -12,7 +12,7 @@ import { platesIn, stripModel, stripStyle, typefaces } from "./fixtures/strips.m
 // and at most one wiring defect for them (the holder, 2026-12-06). Cards take their details when no notes can stand.
 
 const LONG = Object.freeze({
-  owns: ["the composition of every plate of the edition, from its rows to its routes"],
+  owns: ["the composition of every plate of the plates, from its rows to its routes"],
   reads: ["the model, the facts measured at the pin and the value table of the house"],
   writes: ["the shapes and the runs of text of each plate, and what its figure drew"],
   refuses: ["a view no layout draws, a word wider than its card and text under its floor"],
@@ -40,7 +40,7 @@ test("a compact card is its part without its details, and no taller than its nam
   const full = partBoxes({ model, typefaces, styles, card, style, details: true });
   const compact = partBoxes({ model, typefaces, styles, card, style, details: false });
   const width = full.width(builder);
-  assert.deepEqual(full.text(builder, width).details, ["builds: the edition"]);
+  assert.deepEqual(full.text(builder, width).details, ["builds: the plates"]);
   assert.deepEqual(compact.text(builder, width).details, []);
   assert.equal(full.height(builder, width) - compact.height(builder, width), styles.detail.line);
   assert.ok(compact.width(builder) <= full.width(builder));
@@ -54,24 +54,24 @@ test("a plate with room sets its parts' details in their notes, once, and says s
   assert.equal(plate.composition.notes.shown, "details");
   assert.equal(plate.composition.details, false);
   const noted = plate.notes.columns.flatMap((/** @type {any} */ column) => column.lines);
-  assert.ok(noted.some((/** @type {any} */ line) => line.runs[0].text === "builds: the edition"));
-  assert.ok(!plate.runs.some(({ text }) => text === "builds: the edition"));
+  assert.ok(noted.some((/** @type {any} */ line) => line.runs[0].text === "builds: the plates"));
+  assert.ok(!plate.runs.some(({ text }) => text === "builds: the plates"));
 });
 
 test("a figure that gives up a type step for the notes still carries them, and the record says what it gave", async () => {
   const {
     plates: [plate],
   } = await platesIn(await proofStating({ runs: ["one step"] }));
-  // Every part states one detail; beside the column the figure is drawn one type step smaller and wires no worse, so
-  // the notes stand and the record says what the figure gave.
+  // Every part states one detail; at the house's one column the notes stand at the type step of the plate without
+  // them, and the record says the figure gave nothing up for them.
   const notes = plate.composition.notes;
   assert.deepEqual(
-    [notes.place, notes.modules, notes.shown, notes.count],
-    ["beside", 3, "details", 9],
+    [notes.place, notes.share, notes.shown, notes.count],
+    ["beside", 0.7, "details", 9],
   );
   assert.deepEqual(notes.before, { step: 3, crossings: 1, routes: 0, details: true });
-  assert.deepEqual(notes.gave, { step: 1 });
-  assert.equal(plate.step, 2);
+  assert.equal(notes.gave, undefined);
+  assert.equal(plate.step, 3);
   assert.equal(plate.composition.details, false);
   // The detail stands in the notes, not on the cards.
   assert.ok(
@@ -82,23 +82,26 @@ test("a figure that gives up a type step for the notes still carries them, and t
   assert.ok(!plate.runs.some(({ text }) => text === "runs: one step"));
 });
 
-test("details that run on widen the notes' column, and details too long even for that are set one per part", async () => {
+test("details too long for the reading's one column are set one per part, and longer ones leave both places", async () => {
   const {
     plates: [bare],
   } = await platesIn(await proofStating({}));
   const {
     plates: [wide],
   } = await platesIn(await proofStating(LONG));
-  // Run on as one paragraph, each part's four details hold a five-module column; the figure gives two type steps and
-  // one route defect for them, and the cards say no detail.
+  // The column is the house's one share of the body, so details that do not fit it whole are set one part's first
+  // detail alone, and the record says which try lacked length.
   const notes = wide.composition.notes;
+  assert.deepEqual([notes.shown, notes.share], ["lead", 0.7]);
   assert.deepEqual(
-    [notes.shown, notes.modules, notes.gave, notes.tried],
-    ["details", 5, { step: 2, routes: 1 }, undefined],
+    notes.tried.map((/** @type {any} */ { shown, why }) => [shown, why]),
+    [["details", "length"]],
   );
   assert.equal(wide.composition.details, false);
   assert.ok(!wide.runs.some(({ text }) => text.startsWith("owns: ")));
-  // Three times as long, they hold no column; each part's first detail alone does, and the record says what it tried.
+  // Three times as long, they hold neither the column nor the cards: the plate takes no notes and its cards state no
+  // detail, and the record names both tries. That a plate states none of its parts' descriptions is a gap this test
+  // pins, not a composition the house wants.
   const {
     plates: [crowded],
   } = await platesIn(
@@ -112,16 +115,10 @@ test("details that run on widen the notes' column, and details too long even for
     crowded.composition.notes.tried.map(
       (/** @type {any} */ { place, shown, why }) => `${place} ${shown} ${why}`,
     ),
-    ["beside details length"],
+    ["beside details length", "beside lead length"],
   );
-  assert.equal(crowded.composition.notes.shown, "lead");
+  assert.equal(crowded.notes, undefined);
   assert.equal(crowded.composition.details, false);
-  // The first detail stands in the notes; the cards say no detail.
-  assert.ok(
-    crowded.notes.columns
-      .flatMap((/** @type {any} */ column) => column.lines)
-      .some((/** @type {any} */ line) => line.runs[0].text.startsWith("owns: ")),
-  );
   assert.ok(!crowded.runs.some(({ text }) => text.startsWith("owns: ")));
   // A view whose parts state nothing sets no notes at all.
   assert.deepEqual(bare.composition.notes, { why: "none" });

@@ -10,7 +10,7 @@ import { extentOf } from "./plates.mjs";
 import { rings } from "./radial.mjs";
 
 /**
- * A view's figure composed for a tall, narrow frame: the portrait edition's figure, read down the page (the portrait
+ * A view's figure composed for a tall, narrow frame: the portrait plates' figure, read down the page (the portrait
  * design, "Figures for the tall frame"). Its rows hold as many cards as the frame's width does (`rowLimitFor`), three
  * at 804 pt, each card a column of that share of the measure; a relation that passes a row runs in a lane at the
  * figure's left or right side; a declared tier's label stands as a heading above its first row, so every row has the
@@ -55,10 +55,8 @@ const rowLimitFor = (width) => Math.max(1, Math.floor((ROW_LIMIT * width) / HOUS
  * @param {number} limit
  * @param {ReturnType<typeof figureMetrics>} metrics
  */
-const columnFor = (frame, limit, { spacing }) =>
-  Math.floor(
-    (frame - 2 * laneReserve(spacing, PORTRAIT.tracks) - (limit - 1) * spacing.column) / limit,
-  );
+const columnFor = (frame, limit, { spacing }, tracks) =>
+  Math.floor((frame - 2 * laneReserve(spacing, tracks) - (limit - 1) * spacing.column) / limit);
 
 /**
  * How long a narrow frame draws its largest part, in px: the inner width of a column at the largest type step, where
@@ -72,7 +70,7 @@ function stripLength(frame, limit) {
   return Math.floor(inner / STRIP_GRID) * STRIP_GRID;
 }
 
-/** The edition's style with its strips on a frame's scale, one per style and length, so its layouts are reused. */
+/** The plates' style with its strips on a frame's scale, one per style and length, so its layouts are reused. */
 const styled = new WeakMap();
 const narrowStyle = (/** @type {any} */ style, /** @type {number} */ longest) => {
   if (!styled.has(style)) styled.set(style, new Map());
@@ -101,7 +99,7 @@ function rowsFigure(scene, view, frame, limit, depth) {
     tracks: PORTRAIT.tracks,
     nameLines: PORTRAIT.nameLines,
     stretch: depth,
-    column: (/** @type {any} */ metrics) => columnFor(frame.width, limit, metrics),
+    column: (/** @type {any} */ metrics) => columnFor(frame.width, limit, metrics, PORTRAIT.tracks),
     key: `${limit}|${frame.width}|${depth}`,
   };
   const outside = view.components.some((component) => presentation(model, component).outside);
@@ -123,22 +121,38 @@ function rowsFigure(scene, view, frame, limit, depth) {
   const found = [];
   // Its long relations run in its gaps at a lane's pitch and its side lanes, or as well in any gap a figure of the
   // full width offers; neither wires every view better.
-  for (const gaps of ["pitch", "all"])
-    for (const further of [false, true])
-      for (const centring of outside ? ["all", "inside", null] : ["all", null])
-        for (const [order, one] of platesOf(
-          {
-            ...input,
-            portrait: { ...portrait, gaps, key: `${portrait.key}|${gaps}` },
-            centring,
-            further,
-          },
-          plate,
-        ).entries())
-          found.push({
-            one,
-            rank: [one.layout.measures.crossings, one.layout.measures.routes, -one.step, order],
-          });
+  for (const tracks of [PORTRAIT.tracks, 0])
+    for (const gaps of ["pitch", "all"])
+      for (const further of [false, true])
+        // A page's rows hang on the left edge of the field: a row of one card stands on the same edge as the rows
+        // below it, never centred into an indent of its own (the holder, 2026-12-08: CLI 卡缩进).
+        for (const centring of [null])
+          for (const [order, one] of platesOf(
+            {
+              ...input,
+              portrait: {
+                ...portrait,
+                gaps,
+                tracks,
+                column: (/** @type {any} */ metrics) =>
+                  columnFor(frame.width, limit, metrics, tracks),
+                key: `${portrait.key}|${gaps}|${tracks}`,
+              },
+              centring,
+              further,
+            },
+            plate,
+          ).entries())
+            found.push({
+              one,
+              rank: [
+                one.layout.measures.crossings,
+                one.layout.measures.routes,
+                -(one.width ?? 0),
+                -one.step,
+                order,
+              ],
+            });
   found.sort((a, b) => compare(a.rank, b.rank));
   const largest = Math.max(-1, ...found.map(({ one }) => one.step));
   return { best: found[0]?.one ?? null, reasons, largest: largest < 0 ? null : largest };
@@ -241,6 +255,7 @@ export function composePortraitFigure(scene, view, { width, height, kind, stretc
   // landscape's tiers (the page's own form, 2026-12-04).
   const drawn = other ? wanted : "rows";
   const extent = extentOf(one, scene.typefaces);
+  const air = 4;
   const natural = one.natural ?? {
     width: extent.width,
     height: one.layout.height ?? extent.height,
@@ -276,11 +291,13 @@ export function composePortraitFigure(scene, view, { width, height, kind, stretc
     natural: { width: pt(natural.width), height: pt(natural.height) },
     // The drawing's own box inside the frame, in pt: what a caller crops the SVG to when the frame leaves room the
     // figure does not use.
+    // A card's stroke and shadow stand outside its box, so the crop keeps a hair of air: without it the outermost
+    // card's rounded corner was cut by the figure's own edge on the page (2026-12-08).
     extent: {
-      x: pt(extent.x),
-      y: pt(extent.y),
-      width: pt(extent.width),
-      height: pt(extent.height),
+      x: pt(extent.x - air),
+      y: pt(extent.y - air),
+      width: pt(extent.width + 2 * air),
+      height: pt(extent.height + 2 * air),
     },
     // How much of the frame's height the figure as drawn takes.
     fill: Math.round((extent.height / frame.height) * 100) / 100,

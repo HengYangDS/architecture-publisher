@@ -17,7 +17,7 @@ import {
 
 export const DELIVERY_FORMAT = "architecture-publisher.delivery";
 export const DELIVERY_VERSION = 9;
-/** The widths the edition's images are rendered at by default: the one whose image is named without its width. */
+/** The widths the plates' images are rendered at by default: the one whose image is named without its width. */
 export const PNG_WIDTHS = Object.freeze([DEFAULT_WIDTH]);
 
 /** The publisher's own version, recorded in every manifest. */
@@ -101,7 +101,7 @@ export function plateSummary(plate, widths) {
  * and the number of files it recorded.
  * @param {{
  *   prepared: any, chosen: { quality: string, png: readonly number[] },
- *   edition: any, page: any, booklet?: { pages: number, typst: string, house: string } | null,
+ *   plates: any, page: any, booklet?: { pages: number, typst: string, house: string } | null,
  *   dated: { by: string }, publisher: string,
  *   supplies: { fonts: { sha256: string }, house: { sha256: string }, opentype: { sha256: string } },
  *   pinned: { counts: object, reader: Uint8Array, statements: number },
@@ -110,7 +110,7 @@ export function plateSummary(plate, widths) {
  *   verified; the pinned edition it wrote; and the digest records of every file staged
  */
 export function deliveryManifest(build) {
-  const { prepared, chosen, edition, page, booklet, dated, pinned } = build;
+  const { prepared, chosen, plates, page, booklet, dated, pinned } = build;
   const { fonts, house, opentype } = build.supplies;
   const { overview, model } = prepared;
   const files = filesOf(model.id);
@@ -139,46 +139,48 @@ export function deliveryManifest(build) {
       ...(page ? { archify: page.supplySha256 } : {}),
     },
     views: prepared.views.map((view) => viewSummary(view, prepared.plates)),
-    edition: edition
-      ? {
-          file: files.edition,
-          pages: edition.pages,
-          typst: edition.typst,
-          house: edition.house,
-          release: prepared.commit?.release ?? null,
-          date: prepared.commit?.date ?? null,
-          dated: dated.by,
-          ...(overview ? { image: overviewImages(chosen.png).map(({ file }) => file) } : {}),
-        }
-      : null,
-    ...(booklet
-      ? {
-          booklet: {
+    edition: {
+      release: prepared.commit?.release ?? null,
+      date: prepared.commit?.date ?? null,
+      dated: dated.by,
+    },
+    plates: prepared.plates.map((plate) => plateSummary(plate, chosen.png)),
+    presentations: {
+      plates: plates
+        ? {
+            file: files.plates,
+            pages: plates.pages,
+            typst: plates.typst,
+            house: plates.house,
+            ...(overview ? { image: overviewImages(chosen.png).map(({ file }) => file) } : {}),
+          }
+        : null,
+      booklet: booklet
+        ? {
             file: files.booklet,
             pages: booklet.pages,
             typst: booklet.typst,
             house: booklet.house,
-          },
-        }
-      : {}),
-    plates: prepared.plates.map((plate) => plateSummary(plate, chosen.png)),
-    page:
-      !page || !prepared.page
-        ? null
-        : prepared.page.kind === "guide"
-          ? {
-              file: files.page,
-              quality: page.receipt.quality,
-              gates: page.receipt.gates,
-              guide: guideSummary(prepared.page),
-            }
-          : {
-              file: files.page,
-              quality: page.receipt.quality,
-              gates: page.receipt.gates,
-              diagrams: prepared.page.diagrams.map(diagramSummary),
-              withheld: prepared.page.withheld,
-            },
+          }
+        : null,
+      page:
+        !page || !prepared.page
+          ? null
+          : prepared.page.kind === "guide"
+            ? {
+                file: files.page,
+                quality: page.receipt.quality,
+                gates: page.receipt.gates,
+                guide: guideSummary(prepared.page),
+              }
+            : {
+                file: files.page,
+                quality: page.receipt.quality,
+                gates: page.receipt.gates,
+                diagrams: prepared.page.diagrams.map(diagramSummary),
+                withheld: prepared.page.withheld,
+              },
+    },
     ...(overview ? { overview: overviewSummary(prepared.model, overview) } : {}),
     data: { file: files.data, ...pinned.counts },
     reader: { file: files.reader, bytes: pinned.reader.length, statements: pinned.statements },

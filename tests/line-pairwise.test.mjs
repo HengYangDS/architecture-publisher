@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { editionRecord } from "../src/edition/record.mjs";
-import { typesetEdition } from "../src/edition/typeset.mjs";
+import { platesRecord } from "../src/plates/record.mjs";
+import { typesetPlates } from "../src/plates/typeset.mjs";
 import { HOUSE, HOUSE_BODY } from "../src/house.mjs";
 import { validateModel } from "../src/model/load.mjs";
 import { drawLines } from "../src/poster/lines.mjs";
@@ -51,7 +51,7 @@ const total = (values) => values.reduce((sum, value) => sum + value, 0);
 /** The first page picture of a one-plate edition at 1920 px. */
 async function pictureOf(model, plate) {
   const plates = [plate];
-  const record = editionRecord({
+  const record = platesRecord({
     model,
     plates,
     icons,
@@ -62,7 +62,7 @@ async function pictureOf(model, plate) {
     page: "strips.html",
     time: null,
   });
-  const typeset = await typesetEdition({
+  const typeset = await typesetPlates({
     record,
     plates,
     modelBytes: Buffer.from(JSON.stringify(model)),
@@ -184,7 +184,7 @@ function widthsOf(image, stands, color, space) {
 async function assertWeightsApart(table) {
   const { image, colors } = await linesIn(table);
   for (const [name, space] of Object.entries(SPACES)) {
-    const heavy = widthsOf(image, STAND.hub, colors.dye[2], space);
+    const heavy = widthsOf(image, STAND.hub, colors.dye.at(-1), space);
     const light = widthsOf(image, STAND.other, colors.line, space);
     assert.ok(
       heavy.effective - light.effective >= LIMITS.effective &&
@@ -212,7 +212,7 @@ test("at 1920 px the boundary's dashes and gaps are told from a continuous line,
     plates: [plate],
   } = await platesIn(model, stripStyle(HOUSE_TOKENS));
   // Its parts' notes stand beside the figure, which keeps the body's top left corner and its scale.
-  assert.deepEqual([plate.reading, plate.share], ["notes", 0.743]);
+  assert.deepEqual([plate.reading, plate.share], ["notes", 0.7]);
   const image = await pictureOf(model, plate);
   // The boundary's lower edge, read between its round corners on its darker row.
   const { dash } = TABLE.rows.boundary;

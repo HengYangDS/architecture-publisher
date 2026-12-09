@@ -83,7 +83,7 @@ export async function typesetBooklet({
       publisher: { name: "Architecture Publisher", version: publisher },
     });
     // Stage the files the class needs: house.typ, booklet.typ, shared.json, house.json, model.json, booklet.json.
-    // The tokens stage the work's resolved palette, as the edition stages its own: one palette reaches every medium.
+    // The tokens stage the work's resolved palette, as the plates stages its own: one palette reaches every medium.
     const tokenBytes = stagedTokens(await fs.readFile(HOUSE_FILE), style?.tokens ?? null);
     const houseDigest = sha256(
       Buffer.concat([

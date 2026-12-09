@@ -52,9 +52,11 @@ test("the boundary's name starts on the text edge of the cards at the boundary's
     for (const one of made) {
       const { name, cards } = leftEdges(model, model.title, one.figure);
       // A wire that crosses the top edge where the name would stand moves the name clear of it, 12 px at a time.
-      const moved = cards.length === 1 ? (name - cards[0]) / 12 : NaN;
+      const steps12 = cards.length === 1 ? (name - cards[0]) / 12 : NaN;
+      const moved = Math.round(steps12);
+      // The lattice's pitch is fractional at most steps, so the two edges agree to a hair rather than to the digit.
       assert.ok(
-        Number.isInteger(moved) && moved >= 0,
+        Number.isFinite(steps12) && Math.abs(steps12 - moved) < 1e-6 && moved >= 0,
         `width ${width}, step ${one.step}: the name at ${name}, the cards' names at ${cards}`,
       );
       if (moved === 0) steps.add(one.step);

@@ -13,13 +13,13 @@ import { POSTER, fixed, measureWidth } from "./tokens.mjs";
  * it owns at the pin; its caption, the kind's icon before the kind's label at the left and the number and size of
  * its files at the right; and its details. A kind's icon stands beside the words that say what it means, so no
  * reader looks a kind up in the key. Each region is drawn where the part has the fact: a part that owns no file
- * has no strip and no count, and an edition that read no checkout draws no strip at all. A part's box is a
+ * has no strip and no count, and the plates that read no checkout draws no strip at all. A part's box is a
  * rectangle as wide as its widest region within the card measures and as tall as its regions, so placement,
  * routing and every gate run on boxes.
  */
 
 /**
- * A caption's icon as the edition's key sets a mark beside its label: the house's gap before the label, in plate
+ * A caption's icon as the plates' key sets a mark beside its label: the house's gap before the label, in plate
  * px, and centred on the middle of the label's text, the house's middle in ems above its baseline.
  */
 export const MARK = Object.freeze({
@@ -63,6 +63,19 @@ export function partBoxes({
     name: measureWidth(typefaces, styles.name),
     detail: measureWidth(typefaces, styles.detail),
   };
+  // A card's name is set on one line: a name wider than its card takes a smaller size off the house's scale, down to
+  // its details' size, rather than wrapping (the holder, 2026-12-08: 标题一行写不下的话，字数和字体调节下，怎么能允许标题
+  // 换行). Both ends are the step's own, so a page at another type step changes them with it.
+  const nameSizes = POSTER.scale
+    .filter(
+      (size) => size >= Math.max(POSTER.floor, styles.detail.size) && size <= styles.name.size,
+    )
+    .reverse();
+  /** The largest of a card's name sizes that sets its label on one line within `inner`, or the least. */
+  const fitted = (component, inner) =>
+    nameSizes.find((size) => measure(component.label, { ...styles.name, size }) <= inner) ??
+    nameSizes.at(-1) ??
+    styles.name.size;
   /** What stands before a kind's label in a caption: the kind's icon, as large as the name's type. */
   const before = styles.name.size + MARK.gap;
   /**
@@ -106,8 +119,12 @@ export function partBoxes({
   const row = (cards) => {
     const set = cards.map(({ component, width }) => text(component, width));
     const most = (count) => Math.max(0, ...set.map(count));
+    const fewest = (count) => Math.min(...set.map(count));
     return {
       name: most(({ name }) => name.length) * styles.name.line,
+      // The row's names stand at the largest size that sets every one of them on one line, so a row reads as one line
+      // of names rather than a card set smaller than its neighbours.
+      nameSize: fewest(({ nameSize }) => nameSize),
       strip: most(({ strip }) => (strip ? strip.thickness : 0)),
       caption: most(({ captionLines }) => captionLines) * styles.detail.line,
       details: most(({ details }) => details.length) * styles.detail.line,
@@ -122,7 +139,8 @@ export function partBoxes({
       detailLines(words, key, values, measured, styles.detail),
     );
     return {
-      name: typefaces.wrap(component.label, Math.min(inner, lines.name), styles.name),
+      name: [component.label],
+      nameSize: fitted(component, Math.min(inner, lines.name)),
       strip,
       caption,
       captionLines: captionLines(caption, inner),
@@ -136,14 +154,23 @@ export function partBoxes({
     };
   };
   return {
-    // A strip is never shortened to fit, so no column of the view may be narrower than its longest strip within
-    // its card's padding.
+    // A card takes the width its name needs before its type gives way: no column of the view is narrower than its
+    // longest strip within its card's padding, or than its card's name at the step's size. A name set on one line by a
+    // wider card leaves the type at the step's, and a field too narrow for both narrows the card and sets the name
+    // smaller (the holder, 2026-12-08: 调整卡片宽度也能容纳得下标题).
     least: (components) =>
       Math.max(
         0,
         ...components.map((component) => {
           const { strip } = factsOf(component);
-          return strip ? strip.length + 2 * card.pad : 0;
+          return Math.max(
+            strip ? strip.length + 2 * card.pad : 0,
+            Math.min(
+              measure(component.label, styles.name),
+              POSTER.cardMeasure.name * styles.name.size,
+            ) +
+              2 * card.pad,
+          );
         }),
       ),
     width: (component) => {
@@ -187,17 +214,21 @@ export function partBoxes({
     },
     text,
     /**
-     * The first unit of a part's text wider than its card gives it: a word of its name or of a detail, or its
-     * caption, which is set on one line.
+     * The first unit of a part's text wider than its card gives it: its name, which is set on one line, a word of a
+     * detail, or its caption, which is set on one line too. A name is measured at the least size it may take, so a
+     * name set smaller to fit its card is not a break and one that fits at no size is.
      */
     broken: (component, width) => {
       const inner = width - 2 * card.pad;
       const units = [
-        ...atoms(component.label).map(({ text: unit }) => ({
+        {
           reason: "label_broken",
-          measured: measure(unit, styles.name),
+          measured: measure(component.label, {
+            ...styles.name,
+            size: nameSizes.at(-1) ?? styles.name.size,
+          }),
           room: Math.min(inner, lines.name),
-        })),
+        },
         ...detailTexts(component).flatMap((detail) =>
           atoms(detail).map(({ text: unit }) => ({
             reason: "detail_broken",
@@ -265,7 +296,7 @@ export function drawCard(part, inset, draw) {
   draw.shapes.push(
     `<rect x="${fixed(x)}" y="${fixed(y)}" width="${width}" height="${height}" rx="${card.radius}" ` +
       `fill="${muted ? C.external : C.card}" stroke="${muted ? C.externalStroke : C.cardStroke}" stroke-width="${HOUSE.strokes.card}" filter="url(#lift)"${dash}/>`,
-    `<rect x="${fixed(x)}" y="${fixed(y + inset)}" width="${card.bar}" ` +
+    `<rect x="${fixed(x - card.bar / 2)}" y="${fixed(y + inset)}" width="${card.bar}" ` +
       `height="${fixed(height - 2 * inset)}" rx="${card.bar / 2}" fill="${hue}"/>`,
   );
   draw.rects.push({ x, y, width, height, kind: "mass", weight: DARKNESS.card });
@@ -295,10 +326,12 @@ export function drawPart(part, draw) {
   const left = x + card.pad;
   let top = y + card.pad;
   const ink = component.status === "retired" ? C.muted : C.ink;
-  for (const [index, line] of text.name.entries())
-    draw.text("cards", line, left, top + index * styles.name.line, styles.name, ink, component.id);
-  // Each region starts where the row's region starts, so the cards of a row are read across on shared lines.
+  // Each region starts where the row's region starts, so the cards of a row are read across on shared lines; a row's
+  // names stand at the one size that sets them all on one line.
   const { row } = part;
+  const nameStyle = { ...styles.name, size: row?.nameSize ?? text.nameSize ?? styles.name.size };
+  for (const [index, line] of text.name.entries())
+    draw.text("cards", line, left, top + index * styles.name.line, nameStyle, ink, component.id);
   top += row ? row.name : text.name.length * styles.name.line;
   const band = row ? row.strip : text.strip ? text.strip.thickness : 0;
   if (band) {

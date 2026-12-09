@@ -296,7 +296,7 @@ test("a page image belongs to the plate either manifest records it under, in the
   );
 });
 
-test("a comparison's report names both deliveries, each plate that differs and the edition's other files", () => {
+test("a comparison's report names both deliveries, each plate that differs and the plates' other files", () => {
   const file = (name, first = "a", second = "b") => ({ path: name, first, second });
   const compared = {
     first: "/work/first",

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { editionRecord } from "../src/edition/record.mjs";
-import { typesetEdition } from "../src/edition/typeset.mjs";
+import { platesRecord } from "../src/plates/record.mjs";
+import { typesetPlates } from "../src/plates/typeset.mjs";
 import { loadIcons } from "../src/icons.mjs";
 import { validateModel } from "../src/model/load.mjs";
 import { HOUSE, HOUSE_BODY, HOUSE_FRAME } from "../src/house.mjs";
@@ -56,7 +56,7 @@ const MATRIX = [
  * typesetting hands back. A model given a repository is pinned, and its edition dated by the date given; `alone`
  * asks for the plate's figure set alone too.
  */
-async function editionOf(legend, locale = "en", { repository, date = null, alone = false } = {}) {
+async function platesOf(legend, locale = "en", { repository, date = null, alone = false } = {}) {
   const model = validateModel(
     minimalModel({
       locale,
@@ -80,7 +80,7 @@ async function editionOf(legend, locale = "en", { repository, date = null, alone
       legend,
     },
   ];
-  const record = editionRecord({
+  const record = platesRecord({
     model,
     plates,
     icons,
@@ -91,7 +91,7 @@ async function editionOf(legend, locale = "en", { repository, date = null, alone
     page: "minimal.html",
     time: null,
   });
-  const typeset = await typesetEdition({
+  const typeset = await typesetPlates({
     record,
     plates,
     modelBytes: Buffer.from(JSON.stringify(model)),
@@ -107,7 +107,7 @@ async function editionOf(legend, locale = "en", { repository, date = null, alone
 
 /** The first page picture of a one-plate edition whose key holds the given marks, in a language. */
 const pageOf = async (legend, locale = "en") =>
-  readPng((await editionOf(legend, locale)).typeset.png[0].bytes);
+  readPng((await platesOf(legend, locale)).typeset.png[0].bytes);
 
 /**
  * The runs of inked columns of a picture between two rows, each with the rows its ink covers. A mark and its label
@@ -224,7 +224,7 @@ test("a plate's page states its commit's date once, in its foot, and a figure se
     revision: "a".repeat(40),
   };
   const wide = ({ left, right }) => right - left + 1;
-  const dated = await editionOf(legend, "en", { repository, date: "2026-11-06", alone: true });
+  const dated = await platesOf(legend, "en", { repository, date: "2026-11-06", alone: true });
   assert.equal(dated.record.words.foot, "Minimal at aaaaaaa · 2026-11-06");
   // On the page the entry stands in words alone, before the band's mark and label, and is as wide as the band's
   // four capitals: the form without the date.
@@ -233,7 +233,7 @@ test("a plate's page states its commit's date once, in its foot, and a figure se
   assert.equal(more.length, 0, "the key sets three runs of ink");
   assert.ok(Math.abs(wide(entry) - wide(label)) <= 1, `${wide(entry)} px beside ${wide(label)}`);
   // The foot of that page is longer by its date than the foot of the same edition undated, whose key is the same.
-  const undated = await editionOf(legend, "en", { repository });
+  const undated = await platesOf(legend, "en", { repository });
   assert.equal(undated.record.words.foot, "Minimal at aaaaaaa");
   const plain = readPng(undated.typeset.png[0].bytes);
   assert.ok(
@@ -404,11 +404,11 @@ test("a key longer than the body is wide breaks between entries onto a second li
 });
 
 test("a key that needs a third line is refused, since its text is never shrunk", async () => {
-  await assert.rejects(pageOf(entries(60)), (error) => error.code === "edition_key_too_long");
+  await assert.rejects(pageOf(entries(60)), (error) => error.code === "plates_key_too_long");
 });
 
 test("a key whose one entry is wider than the body is refused, since an entry is never broken", async () => {
   // Four hundred capitals at the key's size are some 2500 points long, and the body 1504 points wide.
   const long = [{ shape: "planned", label: "H".repeat(400) }];
-  await assert.rejects(pageOf(long), (error) => error.code === "edition_key_too_long");
+  await assert.rejects(pageOf(long), (error) => error.code === "plates_key_too_long");
 });

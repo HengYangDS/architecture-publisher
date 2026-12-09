@@ -1,9 +1,9 @@
 {
-  "description": "Pages of the AIGW, ETHOS and self editions this lane composed on 2026-10-28, as the visual review judged them: rejected for a blank band, an empty corner or holes, or accepted as balanced. Each rectangle is one element the page prints.",
+  "description": "Pages of the AIGW, ETHOS and self plates this lane composed on 2026-10-28, as the visual review judged them: rejected for a blank band, an empty corner or holes, or accepted as balanced. Each rectangle is one element the page prints.",
   "format": ["x", "y", "width", "height", "mass (1) or stroke (0)", "darkness per unit of area"],
   "pages": [
     {
-      "edition": "aigw",
+      "plates": "aigw",
       "page": "overview",
       "verdict": "accepted",
       "rects": [
@@ -203,7 +203,7 @@
       ]
     },
     {
-      "edition": "aigw",
+      "plates": "aigw",
       "page": "authority",
       "verdict": "rejected",
       "rects": [
@@ -283,7 +283,7 @@
       ]
     },
     {
-      "edition": "ethos",
+      "plates": "ethos",
       "page": "overview",
       "verdict": "accepted",
       "rects": [
@@ -450,7 +450,7 @@
       ]
     },
     {
-      "edition": "ethos",
+      "plates": "ethos",
       "page": "intent",
       "verdict": "rejected",
       "rects": [
@@ -560,7 +560,7 @@
       ]
     },
     {
-      "edition": "self",
+      "plates": "self",
       "page": "overview",
       "verdict": "rejected",
       "rects": [
@@ -734,7 +734,7 @@
       ]
     },
     {
-      "edition": "self",
+      "plates": "self",
       "page": "layout",
       "verdict": "accepted",
       "rects": [
@@ -876,7 +876,7 @@
       ]
     },
     {
-      "edition": "self",
+      "plates": "self",
       "page": "media-delivery",
       "verdict": "accepted",
       "rects": [

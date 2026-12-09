@@ -89,9 +89,9 @@
 #let _deep(body, w, weight: "regular") = _depth(body, w, size: "text", pitch: _text.pitch, weight: weight,
   spread: weight == "regular")
 
-/// The number of the plate that enlarges a step or a block that names `view`, or none: the edition's plates by the
+/// The number of the plate that enlarges a step or a block that names `view`, or none: the plates' plates by the
 /// views they hold, which the spacing carries. Its width with the gap before it, and the number set after a name
-/// that ends at x on the baseline b: in the edition a link to that plate's page.
+/// that ends at x on the baseline b: in the plates a link to that plate's page.
 #let _plate(g, entry) = {
   let view = entry.at("view", default: none)
   if view == none { none } else { g.at("plates", default: (:)).at(view, default: none) }

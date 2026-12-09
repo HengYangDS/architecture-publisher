@@ -3,11 +3,11 @@
   "defaultWidth": 3840,
   "files": [
     {
-      "role": "edition",
+      "role": "plates",
       "name": "{id}.pdf",
       "when": "unless excluded",
-      "holds": "The print edition.",
-      "called": "its print edition"
+      "holds": "The plates.",
+      "called": "its plates"
     },
     {
       "role": "page",
@@ -26,25 +26,25 @@
     {
       "role": "overviewImage",
       "name": "images/00-overview.png",
-      "when": "with the edition, when the model states an overview",
+      "when": "with the plates, when the model states an overview",
       "holds": "The overview's page at {default} px wide."
     },
     {
       "role": "plateImage",
       "name": "images/{NN}-{view}.png",
-      "when": "with the edition, for each plate",
+      "when": "with the plates, for each plate",
       "holds": "Plate `NN`'s page at {default} px wide, numbered from 01 in reading order."
     },
     {
       "role": "otherImage",
       "name": "images/{name}-{width}.png",
-      "when": "with the edition, at each other width `--png` names",
+      "when": "with the plates, at each other width `--png` names",
       "holds": "The overview's or a plate's page at that width."
     },
     {
       "role": "figure",
       "name": "figures/{NN}-{view}.png, .svg",
-      "when": "with the edition, for each plate",
+      "when": "with the plates, for each plate",
       "holds": "Plate `NN`'s figure and key alone: a PNG on a transparent ground, and an SVG of shapes and outlined glyphs."
     },
     {

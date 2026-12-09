@@ -269,11 +269,20 @@ export function bookletRecord({ model, data, figures, views, publisher }) {
       publisher: `Architecture Publisher ${publisher.version}`,
     },
     files: {
-      [bookletWordsOf(locale).landscape]: files.edition,
+      [bookletWordsOf(locale).landscape]: files.plates,
       [bookletWordsOf(locale).page]: files.page,
       [bookletWordsOf(locale).data]: files.data,
     },
     overview: overviewOf(model.overview, partById, locale),
+    // The overview's own figure, drawn as a page draws one: the statement's course is its picture, and the page sets
+    // the two together (the holder, 2026-12-08: 总览应该是一页图 + 文的设计).
+    overviewFigure: (() => {
+      const figure = figures.get("overview");
+      // A figure is an image in a tagged PDF, so it carries its alt text: the statement's claim and its lead.
+      return figure && model.overview
+        ? { ...figure, alt: own.figure(model.overview.claim, model.overview.lead) }
+        : figure;
+    })(),
     views: shown,
     kinds,
   };

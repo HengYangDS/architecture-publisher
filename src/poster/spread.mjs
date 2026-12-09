@@ -17,7 +17,7 @@ import { SPREAD_OPENING, openings } from "../breaks.mjs";
  * @param {number} measure the width the details were wrapped to
  * @param {{ size: number }} style the details' text style
  * @param {(line: string, style: any) => number} widthOf the width Typst sets a line in
- * @param {boolean} unspaced whether the edition's language is written without spaces between words
+ * @param {boolean} unspaced whether the plates' language is written without spaces between words
  * @returns {Array<{ set: number, measure?: number } | null>}
  */
 export function spreadOf(details, measure, style, widthOf, unspaced) {

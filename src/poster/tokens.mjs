@@ -122,7 +122,7 @@ export const POSTER = Object.freeze({
 });
 
 /**
- * The tokens a plate is checked or drawn in without an edition's palette (a
+ * The tokens a plate is checked or drawn in without the plates' palette (a
  * plate staged alone, the colophon, the scaffold's admission): the house's own
  * palette, figure and dyes, the colours of the 0.12 plates. A model that names
  * no palette is drawn in the schema's default palette, not in these.
@@ -141,7 +141,7 @@ const HOUSE_TOKENS = Object.freeze({
 export const HOUSE_STYLE = Object.freeze({ tokens: HOUSE_TOKENS });
 
 /**
- * The colours of a figure, named by what they mark, from an edition's
+ * The colours of a figure, named by what they mark, from the plates'
  * resolved tokens. Colour marks meaning, not category: every kind is drawn in
  * the palette's green, checks in its ochre and what lies outside the system in
  * a grey; a kind is told apart by its icon and label. The dyes run from the
@@ -173,7 +173,8 @@ export function colorsOf({ palette, figure, dye }) {
         ]),
       ),
     ),
-    dye: Object.freeze([dye.new, dye.mid, dye.old]),
+    // The house writes its dye steps newest to oldest, and a plate indexes them by band.
+    dye: Object.freeze([dye.newest, dye.newer, dye.older, dye.oldest]),
   });
 }
 
@@ -258,12 +259,15 @@ export function figureMetrics(styles) {
   const unit = styles.name.size / 24;
   const round = (value) => Math.max(8, Math.round(value / 8) * 8);
   const separation = Math.max(POSTER.spacing.separation, round(2 * POSTER.wire.arrow * unit));
+  const pad = round(20 * unit);
   return Object.freeze({
     card: Object.freeze({
-      pad: round(20 * unit),
+      pad,
       radius: round(10 * unit),
       detailGap: round(6 * unit),
-      bar: round(4 * unit),
+      // The bar stands in the card's padding, so it never takes more than half of it: on the 8 px grid the smallest
+      // step set the bar as thick as the whole padding, and the text ran into it (the holder, 2026-12-08).
+      bar: Math.max(2, Math.min(round(4 * unit), pad / 2)),
       minimumWidth: 200,
       maximumWidth: 760,
     }),

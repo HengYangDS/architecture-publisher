@@ -2,7 +2,7 @@ import { execFile } from "node:child_process";
 import fs from "node:fs/promises";
 import path from "node:path";
 import { promisify } from "node:util";
-import { editionRecord } from "../../src/edition/record.mjs";
+import { platesRecord } from "../../src/plates/record.mjs";
 import { childEnvironment } from "../../src/environment.mjs";
 import { loadIcons } from "../../src/icons.mjs";
 import { CJK, STAGED, stage } from "../../src/overview/typeset.mjs";
@@ -56,7 +56,7 @@ export const recordOf = ({
   facts = recordFacts({ date: "2026-11-06" }),
   overview = Boolean(model.overview),
 }) =>
-  editionRecord({
+  platesRecord({
     model,
     plates,
     icons,
@@ -69,7 +69,7 @@ export const recordOf = ({
   });
 
 /**
- * What the edition's pages set, read back from Typst: the number of pages, each outlined page by its label, every
+ * What the plates' pages set, read back from Typst: the number of pages, each outlined page by its label, every
  * text box with the page it stands on and the place of the box that holds it, every link with where it leads (a
  * page, a label or an address), the rules over the blocks of the contents' first page, and the rule under the
  * last item of each half of a list, the contents' and the index's.
@@ -95,11 +95,11 @@ export const SET = `(
  * @param {Parameters<typeof recordOf>[0]} input
  * @param {string} expression a Typst expression, such as `query(<archpub-box>).map(it => it.value)`
  */
-export async function evalEdition(t, input, expression) {
+export async function evalPlates(t, input, expression) {
   const staged = await stage(Buffer.from(JSON.stringify(input.model)));
   t.after(() => fs.rm(staged.root, { recursive: true, force: true }));
   const own = path.join(staged.root, STAGED);
-  await fs.writeFile(path.join(own, "edition.json"), JSON.stringify(recordOf(input)));
+  await fs.writeFile(path.join(own, "plates.json"), JSON.stringify(recordOf(input)));
   await fs.mkdir(path.join(own, "plates"));
   for (const plate of input.plates ?? [])
     await fs.writeFile(
@@ -112,7 +112,7 @@ export async function evalEdition(t, input, expression) {
     [
       '#import "house.typ": edition',
       '#import "drawn.typ": drawn',
-      '#let r = json("edition.json")',
+      '#let r = json("plates.json")',
       '#let stated = json("model.json").at("overview", default: none)',
       "#let numbers = r.plates.map(p => p.views.map(v => (v, p.number))).sum(default: ()).to-dict()",
       "#edition(r, overview: if stated == none { none } else { drawn(stated, written-from: r.words.writtenFrom, plates: numbers) })",

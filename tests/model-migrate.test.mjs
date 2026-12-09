@@ -31,7 +31,7 @@ test("a catalog model becomes one whose components claim the files they cited", 
   const { model, moved } = await migrateModel(await writeModel(t, catalogModel()));
   assert.deepEqual(model, {
     format: "architecture-publisher.model",
-    version: 3,
+    version: 4,
     id: "minimal",
     title: "Minimal",
     question: "What is minimal?",
@@ -80,7 +80,7 @@ test("only a version 1 model whose sources resolve is migrated", async (t) => {
   );
 });
 
-test("a version 2 model becomes version 3, its attribution replaced by declared editors", async (t) => {
+test("a version 2 model becomes version 4, its attribution replaced by declared editors", async (t) => {
   const plain = await migrateModel(await writeModel(t, minimalModel({ version: 2, scope: "All" })));
   assert.deepEqual(plain.model, minimalModel({ scope: "All" }));
   const credited = await migrateModel(
@@ -123,7 +123,7 @@ test("migrate writes a new file and refuses one that exists", async (t) => {
     ["noted", "Kept with a", "README.md, no longer cited by b"],
     ["closing", `Next: archpub check ${out}`],
   ]);
-  assert.equal(JSON.parse(await fs.readFile(out, "utf8")).version, 3);
+  assert.equal(JSON.parse(await fs.readFile(out, "utf8")).version, 4);
   await fs.writeFile(out, "kept\n");
   const refused = await runCli(["migrate", input, "--out", out, "--json"]);
   assert.equal(refused.exitCode, 1);

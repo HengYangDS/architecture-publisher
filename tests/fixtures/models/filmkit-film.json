@@ -1,14 +1,14 @@
 {
   "format": "architecture-publisher.model",
-  "version": 3,
+  "version": 4,
   "id": "filmkit",
   "title": "Film Kit",
-  "question": "How does Film Kit rebuild a film's editions from its tracked sources, and what holds each step to its inputs?",
+  "question": "How does Film Kit rebuild a film's plates from its tracked sources, and what holds each step to its inputs?",
   "summary": "A pinned local voice model narrates each edition thought by thought; one soundtrack is assembled at one program level, the captions are timed, the picture is gated and rendered, and four films are packaged: a UHD master and a 1080p film, each with and without captions. Each step records the SHA-256 of what it read, and a later step refuses a record bound to other bytes.",
   "scope": "The Film Kit engine as released at v0.38.0: the src/filmkit package, with its Python modules, Node tools and watch list, and the pyproject.toml and VERSION that package it.",
   "limits": [
     "A component lists only the files under the paths it claims, and a relation only the modules that make its call or run its process.",
-    "A relation shows only a call or process call in the source, not runtime order. Four kinds of call are not drawn, and the web page names them: most reads of Spoken units and of Film and editions; the calls Verification and Review make across the build; Take judgment's calls into Alignment and selection; and the runs of the narration command by Auditions and script edits.",
+    "A relation shows only a call or process call in the source, not runtime order. Four kinds of call are not drawn, and the web page names them: most reads of Spoken units and of Film and plates; the calls Verification and Review make across the build; Take judgment's calls into Alignment and selection; and the runs of the narration command by Auditions and script edits.",
     "Tests, the sample film, the OpenSpec specifications and changes, the documentation and the repository's tooling and CI are outside the scope."
   ],
   "locale": "en",
@@ -77,18 +77,18 @@
       "kind": "command",
       "details": {
         "runs": "synthesis, alignment and transcription, each as its own step",
-        "refuses": "before any step while the plan calls the edition's narration not ready, as while the source check is refused, stale for a reason other than a changed source, or stale by a source the narration reads anew or only the check judges"
+        "refuses": "before any step while the plan calls the plates' narration not ready, as while the source check is refused, stale for a reason other than a changed source, or stale by a source the narration reads anew or only the check judges"
       }
     },
     {
-      "id": "film-and-editions",
-      "label": "Film and editions",
+      "id": "film-and-plates",
+      "label": "Film and plates",
       "kind": "contract",
       "details": {
         "finds": "the film that FILMKIT_ROOT names, or the nearest content/film.toml",
-        "declares": "file prefix, editions, fonts, player colours, review policy and source manifest, checked before any work",
+        "declares": "file prefix, plates, fonts, player colours, review policy and source manifest, checked before any work",
         "fixes": "60 fps, 48 kHz, -16.5 LUFS, and a UHD master and a 1080p film, each with and without captions",
-        "languages": "one declaration for each language the engine builds; a film's editions are the languages it names"
+        "languages": "one declaration for each language the engine builds; a film's plates are the languages it names"
       }
     },
     {
@@ -110,7 +110,7 @@
       "details": {
         "narrates": "each thought natively with the pinned voice model, from the cast's seed or retake",
         "divides": "the segments a narration has to generate among processes of the voice model, one for every 16 GB of the host's memory, at most three",
-        "derives": "each thought's spoken text through its edition's pronunciation contract",
+        "derives": "each thought's spoken text through its plates' pronunciation contract",
         "reuses": "a take whose request fingerprint and recording still match",
         "judges": "whether a take ends naturally"
       }
@@ -138,9 +138,9 @@
         "derives": "the uncaptioned picture from the captioned one, for a film that declares software capture and a captioned picture the pinned canvas build drew, by one x264 encode that paints the caption band's rows in the ground",
         "validates": "each rendered picture's receipt, which must name the engine's canvas package, version and text renderer, its frames, size and cadence, and a keyframe every 2 s; a derived picture against its derivation's receipt",
         "qualifies": "the renderer by a second render of the captioned stage in another count of spans: the two must state one digest of their drawn frames and compare with no row left out",
-        "scans": "a draft, and each edition's packaged 1080p captioned film, for speech over a still picture; the film's scan decides",
-        "previews": "a stretch of an edition from the narrated build as it stands, judged by the picture gate's own audits and, unless it only audits, drawn at 1080p with its sound",
-        "compares": "each edition's two pictures before packaging: a rendered pair at every frame, which may differ only by its captions and must keep its edge slivers within the bound; a derived pair by the derivation's receipt, decoding no picture"
+        "scans": "a draft, and each plates' packaged 1080p captioned film, for speech over a still picture; the film's scan decides",
+        "previews": "a stretch of the plates from the narrated build as it stands, judged by the picture gate's own audits and, unless it only audits, drawn at 1080p with its sound",
+        "compares": "each plates' two pictures before packaging: a rendered pair at every frame, which may differ only by its captions and must keep its edge slivers within the bound; a derived pair by the derivation's receipt, decoding no picture"
       }
     },
     {
@@ -160,27 +160,27 @@
       "label": "runs synthesis"
     },
     {
-      "id": "narration-command-film-and-editions",
+      "id": "narration-command-film-and-plates",
       "from": "narration-command",
-      "to": "film-and-editions",
-      "label": "takes an edition"
+      "to": "film-and-plates",
+      "label": "takes the plates"
     },
     {
-      "id": "console-command-film-and-editions",
+      "id": "console-command-film-and-plates",
       "from": "console-command",
-      "to": "film-and-editions",
-      "label": "takes an edition"
+      "to": "film-and-plates",
+      "label": "takes the plates"
     },
     {
-      "id": "film-and-editions-film-repository",
-      "from": "film-and-editions",
+      "id": "film-and-plates-film-repository",
+      "from": "film-and-plates",
       "to": "film-repository",
       "label": "reads the declaration"
     },
     {
-      "id": "word-checks-film-and-editions",
+      "id": "word-checks-film-and-plates",
       "from": "word-checks",
-      "to": "film-and-editions",
+      "to": "film-and-plates",
       "label": "reads scripts, source manifest"
     },
     {
@@ -219,10 +219,10 @@
       "id": "film",
       "title": "What the engine reads from a film",
       "question": "Which component reads the film's declaration, and what must hold before narration?",
-      "summary": "The part Film and editions reads the film repository's declaration and checks it before any work. filmkit check runs Word checks on concepts, register, readings and terms at once; while that check is refused, stale for a reason other than a changed source, or stale by a source that narration reads anew or only the check judges, narration is refused before any speech model loads.",
+      "summary": "The part Film and plates reads the film repository's declaration and checks it before any work. filmkit check runs Word checks on concepts, register, readings and terms at once; while that check is refused, stale for a reason other than a changed source, or stale by a source that narration reads anew or only the check judges, narration is refused before any speech model loads.",
       "members": [
         "film-repository",
-        "film-and-editions",
+        "film-and-plates",
         "console-command",
         "narration-command",
         "word-checks",

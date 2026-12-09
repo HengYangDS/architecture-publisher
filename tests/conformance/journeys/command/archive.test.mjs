@@ -165,7 +165,7 @@ test("this platform's archive runs with no Node.js or Typst on the path and buil
     { ...process.env, SOURCE_DATE_EPOCH: epoch },
   );
   const archived = await files(fromArchive);
-  // The archive's own Typst set the edition, overview included, and its images.
+  // The archive's own Typst set the plates, overview included, and its images.
   for (const name of ["minimal.pdf", "minimal.html", "images/00-overview-240.png", "manifest.json"])
     assert.ok(
       archived.some(([file]) => file === name),

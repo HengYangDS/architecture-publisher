@@ -46,7 +46,7 @@ export async function operationsBlocks(root) {
         [
           "Typst",
           manifest.engines.typst,
-          "the print edition, on the path; a release archive brings its own",
+          "the plates, on the path; a release archive brings its own",
           "`package.json`, `engines.typst`",
         ],
         [

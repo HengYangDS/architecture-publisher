@@ -26,13 +26,15 @@ test("the writer writes a palette's colours, the strip's lengths, the age bands,
   try {
     await edit("src/model/schema.json", (text) => {
       const schema = JSON.parse(text);
-      schema.properties.edition.properties.palette.oneOf[1].required.push("accent");
+      schema.properties.palette.oneOf[1].required.push("accent");
       return `${JSON.stringify(schema, null, 2)}\n`;
     });
     await edit("src/poster/strip.mjs", (text) =>
       text.replace("Object.freeze([320, 208])", "Object.freeze([320, 264, 208])"),
     );
-    await edit("src/facts/ages.mjs", (text) => text.replace("90 * DAY", "14 * DAY"));
+    await edit("src/facts/ages.mjs", (text) =>
+      text.replace("[7 * DAY, 30 * DAY, 90 * DAY]", "[7 * DAY, 14 * DAY, 30 * DAY]"),
+    );
     await edit("tests/fixtures/line-tables.mjs", (text) =>
       text.replace("[2400, 1920, 960]", "[2400, 1200]"),
     );
@@ -56,9 +58,9 @@ test("the writer writes a palette's colours, the strip's lengths, the age bands,
     const read = (/** @type {string} */ file) => fs.readFile(path.join(dir, file), "utf8");
     const model = await read("docs/reference/model.md");
     for (const sentence of [
-      "A palette of your own names a ground, an ink, three dye steps, one per age band, from new to old and an accent:",
-      "The largest part is 320 px long; a strip is never shortened to fit its column, so an edition one of whose views cannot hold its strips draws them all at the longest its views hold of 264 or 208 px.",
-      "Every edition sorts its files into the same three age bands, counted back from the pin's commit: changed within a week, over a week and within two weeks, and earlier; the key names the middle band by both bounds.",
+      "A palette of your own names a ground, an ink, four dye steps, one per age band, from new to old and an accent:",
+      "The largest part is 320 px long; a strip is never shortened to fit its column, so the plates one of whose views cannot hold its strips draws them all at the longest its views hold of 264 or 208 px.",
+      "Every edition sorts its files into the same four age bands, counted back from the pin's commit: changed within a week, over a week and within two weeks, over two weeks and within 30 days, and earlier; the key names each middle band by both bounds.",
     ])
       assert.ok(model.includes(`\n\n${sentence}\n\n`), sentence);
     const rows =
@@ -158,7 +160,7 @@ test("the writer stops on a module that lacks a constant it prints, or states a 
   }
 });
 
-test("the writer stops where the age bands are not three or a palette's dye steps are not one per band, naming the counts", async () => {
+test("the writer stops where a palette's dye steps are not one per band, naming the counts", async () => {
   for (const [spans, steps, refusal] of [
     [
       "[7 * DAY, 30 * DAY, 90 * DAY]",
@@ -166,9 +168,9 @@ test("the writer stops where the age bands are not three or a palette's dye step
       /references_dye_unmatched: the schema fixes 3 steps of a palette's dye and BANDS gives 4 age bands/u,
     ],
     [
-      "[7 * DAY, 30 * DAY, 90 * DAY]",
+      "[7 * DAY, 30 * DAY, 90 * DAY, 180 * DAY]",
       4,
-      /references_bands_unnamed: src\/facts\/ages\.mjs gives 4 age bands; the sentence names three/u,
+      /references_dye_unmatched: the schema fixes 4 steps of a palette's dye and BANDS gives 5 age bands/u,
     ],
   ]) {
     const dir = await tree();
@@ -176,11 +178,11 @@ test("the writer stops where the age bands are not three or a palette's dye step
       const ages = path.join(dir, "src/facts/ages.mjs");
       await fs.writeFile(
         ages,
-        (await fs.readFile(ages, "utf8")).replace("[7 * DAY, 90 * DAY]", String(spans)),
+        (await fs.readFile(ages, "utf8")).replace("[7 * DAY, 30 * DAY, 90 * DAY]", String(spans)),
       );
       const file = path.join(dir, "src/model/schema.json");
       const schema = JSON.parse(await fs.readFile(file, "utf8"));
-      const dye = schema.properties.edition.properties.palette.oneOf[1].properties.dye;
+      const dye = schema.properties.palette.oneOf[1].properties.dye;
       dye.minItems = dye.maxItems = steps;
       await fs.writeFile(file, JSON.stringify(schema));
       const refused = await writer("--check", dir);

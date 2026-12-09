@@ -6,9 +6,9 @@ import { BANDS } from "./ages.mjs";
  * unit that measures it. A fact is one value of one property: it names its subject, its unit and its origin, so a
  * reader of the layer can tell what the tool measured from what the author stated.
  *
- * @typedef {"part" | "group" | "file" | "relation" | "view" | "edition"} SubjectKind
+ * @typedef {"part" | "group" | "file" | "relation" | "view" | "plates"} SubjectKind
  * @typedef {{ kind: SubjectKind, id?: string, part?: string }} Subject
- *   What a fact is a fact of: the edition; a part or a group the overview draws as one, by id; a file by its path
+ *   What a fact is a fact of: the plates; a part or a group the overview draws as one, by id; a file by its path
  *   with the part or group it is drawn in; a relation or a view by id.
  * @typedef {{ property: string, of: readonly SubjectKind[], unit: string, origin: "measured",
  *   from: "pin" | "model", unpinned: "stated" | "absent" | "measured", measure: string,
@@ -52,10 +52,10 @@ export const CATALOGUE = Object.freeze([
   row("owned-bytes", ["part", "group"], "bytes", "pin", "absent", "ownedBytes"),
   row("file-share", ["file"], "ratio", "pin", "absent", "fileShare"),
   row("file-age-band", ["file"], "band", "pin", "absent", "bandOf", { spans: BANDS.spans }),
-  row("largest-part", ["edition"], "bytes", "pin", "absent", "largestPart"),
-  row("pin-date", ["edition"], "date", "pin", "absent", "pinDate"),
-  row("pin-release", ["edition"], "release", "pin", "absent", "pinRelease"),
-  row("files-read", ["edition"], "files", "pin", "stated", "filesRead"),
+  row("largest-part", ["plates"], "bytes", "pin", "absent", "largestPart"),
+  row("pin-date", ["plates"], "date", "pin", "absent", "pinDate"),
+  row("pin-release", ["plates"], "release", "pin", "absent", "pinRelease"),
+  row("files-read", ["plates"], "files", "pin", "stated", "filesRead"),
   row("cited-files", ["relation"], "files", "model", "measured", "citedFiles"),
   row("hub", ["view"], "part", "model", "measured", "hubOf"),
   row("bands-shown", ["view"], "bands", "pin", "absent", "bandsShown"),

@@ -381,7 +381,7 @@ const RESULT = Object.freeze({
           heading: "Delivery",
           facts: [
             passed("Views", count(result.views.length, "view")),
-            ...(result.media.includes("edition")
+            ...(result.media.includes("plates")
               ? [
                   passed(
                     "Edition",

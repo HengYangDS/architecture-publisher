@@ -158,11 +158,12 @@ function drawLayout(view, metrics, rows, placement, boundaryName) {
   const { labelled, contentWidth } = placement;
   const { width: cardWidth, pitch, interval } = placement;
   const order = placement.order;
-  // A card is as wide as its own text needs, within its lattice slot, and the
-  // cards one column holds take the widest of them, so every column keeps one
-  // left and one right edge from row to row and its centre on the lattice. A
-  // short card is not a panel of paper around one line; the gap beside it grows
-  // instead.
+  // A page's figure fills its field: a card takes the whole of its column, so two cards across are half the page and
+  // the drawing reaches the field's edges (the holder, 2026-12-08: 图太小、两侧空白太多). A plate keeps its cards at
+  // the width their own text needs, and the gap beside a short card grows instead.
+  const fill = metrics.fillColumns === true;
+  // A card is as wide as its own text needs, within its lattice slot, and the cards one column holds take the
+  // widest of them.
   const natural = (id) =>
     Math.min(
       cardWidth,
@@ -173,7 +174,11 @@ function drawLayout(view, metrics, rows, placement, boundaryName) {
   for (const [id, position] of placement.position)
     columnWidths.set(position, Math.max(columnWidths.get(position) ?? 0, natural(id)));
   const widthOf = (id) =>
-    /** @type {number} */ (columnWidths.get(/** @type {number} */ (placement.position.get(id))));
+    fill
+      ? cardWidth
+      : /** @type {number} */ (
+          columnWidths.get(/** @type {number} */ (placement.position.get(id)))
+        );
   // Every card of a row is as tall as the row's tallest text, so a row reads on
   // one line; rows differ, so a row of names is not as tall as the row with the
   // most detail. Where the cards' regions stand on shared lines across a row,
@@ -191,14 +196,8 @@ function drawLayout(view, metrics, rows, placement, boundaryName) {
   const box = new Map(
     [...placement.position].map(([id, position]) => {
       const width = widthOf(id);
-      return [
-        id,
-        {
-          x: columnX(position) + (cardWidth - width) / 2,
-          cx: columnX(position) + cardWidth / 2,
-          width,
-        },
-      ];
+      const x = fill ? columnX(position) : columnX(position) + (cardWidth - width) / 2;
+      return [id, { x, cx: columnX(position) + cardWidth / 2, width }];
     }),
   );
   const internal = rows.map((_, index) => order[index].some((id) => !external(id)));
@@ -300,7 +299,7 @@ function drawLayout(view, metrics, rows, placement, boundaryName) {
     }
   }
   const below = trailing ? solutions[rows.length - 1].height : 0;
-  const height =
+  let height =
     rowTop[rows.length - 1] +
     rowHeights[rows.length - 1] +
     below +
@@ -385,18 +384,23 @@ function drawLayout(view, metrics, rows, placement, boundaryName) {
       row,
     });
   }
-  /** @type {{ x: number, y: number, width: number, height: number, name: string | null } | null} */
+  /** @type {{ x: number, y: number, width: number, height: number, outside: string[], name: string | null } | null} */
   let boundary = null;
   if (frame) {
-    // A tier's heading above the first row inside stands inside the boundary, under its name.
+    // The boundary is the region around the parts inside: every inside card's frame with one padding, its first tier
+    // free to open a notch. The drawing takes the bands from the cards as drawn (figure.mjs), so here only the
+    // region's extent and which cards stand outside it are settled.
     const y = rowTop[first] - head - headed(first);
     boundary = {
       x: frame[0],
       y,
       width: frame[1] - frame[0],
       height: rowTop[last] + rowHeights[last] + below + spacing.boundaryBottom - y,
+      outside: order.flat().filter((id) => external(id)),
       name: boundaryName ?? null,
     };
+    // The field holds the whole boundary, its own padding at the foot.
+    height = Math.max(height, y + boundary.height + spacing.rowPad);
   }
   const geometry = {
     width: contentWidth,

@@ -3,7 +3,7 @@ import { nodeAt, shaped } from "./format.mjs";
 
 /**
  * A plate's entry in the pinned data: its number and views, its page in the PDF, its images and the files of its
- * figure set alone where an edition was typeset, the frame its figure stands in on that page, the scales it draws
+ * figure set alone where the plates was typeset, the frame its figure stands in on that page, the scales it draws
  * on, and its face. The face is what the drawing reported as it drew: each part with the rectangle it set, and
  * each relation with the stretches of line it stroked and the box of its label. Nothing is laid out again here,
  * and nothing is read from the plan, so a face compared with its view's statement set compares two sources.
@@ -58,7 +58,7 @@ export function plateFace(report) {
 /**
  * The scales a plate draws on, from the style's record: strips are as long as their parts' bytes on one scale for
  * the whole edition, whose end is the largest part's bytes drawn at the recorded length. Cards record no length,
- * and strips of an edition in which no part owns a file are drawn on no scale: both have none.
+ * and strips of the plates in which no part owns a file are drawn on no scale: both have none.
  * @param {{ longest?: number, scale?: number | null }} style the length the style records for its longest strip,
  *   in the drawing space, and the bytes it stands for
  * @returns {Array<{ property: string, unit: string, value: number, length: number }>}
@@ -99,7 +99,7 @@ export function plateFrame(plate, house) {
  * is written when the build holds it and has no key otherwise: the plate's page in the PDF, the files of its figure
  * set alone, the frame of its figure on that page, for which the house's tokens are given, and its scales.
  * @param {{ page: number, views: string[], width: number, height: number, reading: string, report: Report }} plate
- *   a composed plate; its `page` is its number in the edition
+ *   a composed plate; its `page` is its number in the plates
  * @param {{ page?: number, images?: Array<{ width: number, file: string }>,
  *   figures?: Array<{ format: string, file: string }>,
  *   house?: Parameters<typeof plateFrame>[1], scales?: ReturnType<typeof plateScales> }} [known]

@@ -1,14 +1,11 @@
 import { HOUSE } from "../house.mjs";
 import { COLOR, DEFAULT_PALETTE, fieldsOf, sizeOf, variantOf } from "./vocabulary.mjs";
 
-/** The fields of the edition and of a palette the model gives itself, and its dyes' count, as the schema states them. */
-const CUSTOM = variantOf("/properties/edition/properties/palette", "dye");
-const FIELDS = Object.freeze({
-  edition: fieldsOf("/properties/edition"),
-  custom: fieldsOf(CUSTOM),
-});
+/** The fields of the plates and of a palette the model gives itself, and its dyes' count, as the schema states them. */
+const CUSTOM = variantOf("/properties/palette", "dye");
+const FIELDS = Object.freeze({ custom: fieldsOf(CUSTOM) });
 /** A palette's dye steps, from new to old: the house draws with each by name, so the schema's count is held to them. */
-const DYE_STEPS = Object.freeze(/** @type {const} */ (["new", "mid", "old"]));
+const DYE_STEPS = Object.freeze(/** @type {const} */ (["newest", "newer", "older", "oldest"]));
 const DYES = sizeOf(`${CUSTOM}/properties/dye`);
 if (DYES !== DYE_STEPS.length)
   throw new Error(
@@ -18,7 +15,7 @@ if (DYES !== DYE_STEPS.length)
 const OLDEST = DYES - 1;
 
 /**
- * The edition's palette: how a model names it, the rules a palette it gives itself
+ * The plates' palette: how a model names it, the rules a palette it gives itself
  * must meet, and the tokens every palette resolves to. Colours are measured in OKLab and OKLCH,
  * whose lightness tells the dye steps apart even on a photocopy, and in WCAG 2 contrast against
  * the ground, the measure readers' tools report.
@@ -26,15 +23,6 @@ const OLDEST = DYES - 1;
 
 /** The built-in palettes, in the house's order. */
 export const PALETTES = Object.freeze(Object.keys(HOUSE.palettes));
-const NO_EDITION = Object.freeze({ palette: null });
-/**
- * The fields an edition once took and no longer takes, each with what its refusal says: `marks` chose between a
- * strip and a card for every part, which are now one part.
- */
-const RETIRED = Object.freeze({
-  marks:
-    "is no longer a model field: every part is drawn as one card, with its strip where it owns files; remove it",
-});
 /** The seal's cinnabar: no colour of a palette may be mistaken for it. */
 const CINNABAR = HOUSE.seal.cinnabar;
 
@@ -52,6 +40,9 @@ const TOWARD_GROUND = Object.freeze({
   outsideMark: 0.44,
   boundary: 0.47,
   retired: 0.53,
+  // The paper a passage set apart stands on: the ground carried a little toward the ink, so it reads as a tint of the
+  // work's own paper in any palette, never as a second colour (the holder, 2026-12-08: 那个底色太丑，换一个).
+  tint: 0.93,
 });
 /** A card is its ground lifted toward white by this share, so it reads as paper on paper. */
 const CARD_TOWARD_WHITE = 0.6;
@@ -204,7 +195,7 @@ function hueSpread(dye) {
  * muted; and no colour near the seal's cinnabar.
  */
 function judgePalette(palette, problems) {
-  const at = (role) => `/edition/palette/${role}`;
+  const at = (role) => `/palette/${role}`;
   const ground = measure(palette.ground);
   const ink = measure(palette.ink);
   const dye = palette.dye.map(measure);
@@ -244,14 +235,14 @@ function judgePalette(palette, problems) {
  * well-formed palette is held to the rules.
  */
 function readCustom(value, problems) {
-  const where = "/edition/palette";
+  const where = "/palette";
   problems.fields(value, where, FIELDS.custom);
   const dye = Array.isArray(value.dye) && value.dye.length === DYES ? value.dye : null;
   if (value.dye !== undefined && !dye)
     problems.add(
       "model_palette_rejected",
       `${where}/dye`,
-      "must list three colours, from new to old",
+      `must list ${DYE_STEPS.length} colours, from new to old`,
     );
   const roles = [
     ["ground", value.ground],
@@ -275,38 +266,28 @@ function readCustom(value, problems) {
 }
 
 /** A model's palette: a built-in name, custom roles, or null when it names none. */
-function readPalette(value, problems) {
+function paletteOf(value, problems) {
   if (value === undefined) return null;
   if (isRecord(value)) return readCustom(value, problems);
   if (PALETTES.includes(value)) return value;
   problems.add(
     "model_palette_unknown",
-    "/edition/palette",
+    "/palette",
     `must be one of ${PALETTES.join(", ")}, or an object of ground, ink, dye and accent`,
   );
   return null;
 }
 
 /**
- * Validate a model's optional `edition` into its palette, null when the model leaves it to the
- * build. Problems are added to the model's one collection, at JSON pointers under `/edition`; a
- * field the edition no longer takes is refused by its name, with what replaced it.
+ * Validate a model's `palette`: a built-in name, the model's own roles, or null when the model
+ * names none and every presentation draws in the schema's default. Problems are added to the
+ * model's one collection, at JSON pointers under `/palette`.
  * @param {unknown} value
  * @param {Pick<import("./overview.mjs").Problems, "add" | "fields">} problems
- * @returns {Readonly<{ palette: string | Readonly<Roles> | null }>}
+ * @returns {string | Readonly<Roles> | null}
  */
-export function readEdition(value, problems) {
-  if (value === undefined) return NO_EDITION;
-  let taken = value;
-  if (isRecord(value)) {
-    const given = /** @type {Record<string, unknown>} */ (value);
-    for (const [field, message] of Object.entries(RETIRED))
-      if (field in given) problems.add("model_field_retired", `/edition/${field}`, message);
-    taken = Object.fromEntries(Object.entries(given).filter(([field]) => !(field in RETIRED)));
-  }
-  if (!problems.fields(taken, "/edition", FIELDS.edition)) return NO_EDITION;
-  const edition = /** @type {{ palette?: unknown }} */ (taken);
-  return Object.freeze({ palette: readPalette(edition.palette, problems) });
+export function readPalette(value, problems) {
+  return paletteOf(value, problems);
 }
 
 /** A palette's tokens mixed from its roles, named as the 0.12 house names them. */
@@ -330,6 +311,7 @@ function derive(roles) {
       outsideMark: toward(TOWARD_GROUND.outsideMark),
       boundary: toward(TOWARD_GROUND.boundary),
       retired: toward(TOWARD_GROUND.retired),
+      tint: toward(TOWARD_GROUND.tint),
       shadow: roles.ink,
     }),
     dye: Object.freeze(

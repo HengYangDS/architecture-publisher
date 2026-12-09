@@ -2,7 +2,7 @@ import zlib from "node:zlib";
 
 /**
  * A PDF's streams inflated where they are Flate-compressed, and its text outside them: enough to count a print
- * edition's pages, links and attachments and to find its metadata without a PDF library.
+ * plates' pages, links and attachments and to find its metadata without a PDF library.
  * @param {Buffer} pdf
  * @returns {{ text: string, streams: Buffer[] }}
  */

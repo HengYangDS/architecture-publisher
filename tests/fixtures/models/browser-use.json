@@ -1,6 +1,6 @@
 {
   "format": "architecture-publisher.model",
-  "version": 3,
+  "version": 4,
   "id": "browser-use",
   "title": "browser-use",
   "question": "How does each Agent step turn a task and the live page into Chrome DevTools Protocol commands?",

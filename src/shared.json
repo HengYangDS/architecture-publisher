@@ -5,7 +5,7 @@
     "model": "model.json",
     "breaks": "breaks.json",
     "overview": "overview-inputs.json",
-    "edition": "edition.json",
+    "plates": "plates.json",
     "colophon": "colophon.json"
   },
   "delivered": {

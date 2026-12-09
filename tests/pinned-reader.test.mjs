@@ -223,7 +223,7 @@ test("a delivery of the page alone names no plate and says that no plate draws a
   const { text, model } = await shopReader("en", {}, { plates: [], media: ["page"] });
   assert.equal(section(text, model.question)[0], "- view `overview`");
   assert.ok(text.includes("- Also in this delivery: `shop.html`, `manifest.json`\n"));
-  assert.match(section(text, "Not covered").join("\n"), /no print edition/u);
+  assert.match(section(text, "Not covered").join("\n"), /no plates/u);
   assert.deepEqual(readerIds(text, "en").stated.components.sort(), [
     "audit",
     "bill",
@@ -239,7 +239,7 @@ test("what is not covered names the excluded paths with their reasons, and the c
   assert.match(uncovered.join("\n"), /No plate draws .*"Statements no view selects" \(1\)/u);
   assert.match(uncovered.join("\n"), /judges no statement supported/u);
   assert.match(uncovered.join("\n"), /overview/u);
-  assert.ok(!/no checkout|names no guide|no print edition/u.test(uncovered.join("\n")));
+  assert.ok(!/no checkout|names no guide|no plates/u.test(uncovered.join("\n")));
   const checking = section(text, "Checking again").join("\n");
   assert.match(checking, /`archpub verify <delivery>`/u);
   assert.match(checking, /`archpub check model\.json --repo <checkout>`/u);

@@ -8,7 +8,7 @@ const DAY = 86400;
 /** The pin's commit facts, as the build reads them once. */
 const PIN = Object.freeze({ date: "2026-11-10", time: 2000 * DAY, release: "v1.2.0" });
 
-const EDITION = { kind: "edition" };
+const EDITION = { kind: "plates" };
 const part = (id) => ({ kind: "part", id });
 const group = (id) => ({ kind: "group", id });
 const file = (id, owner) => ({ kind: "file", id, part: owner });
@@ -110,7 +110,7 @@ test("a part that owns two files holds them, their bytes and their shares in pat
   });
 });
 
-test("the edition holds its largest part, its pin's date and release and the files read", () => {
+test("the plates holds its largest part, its pin's date and release and the files read", () => {
   const facts = layer(bound({ a: [["a.js", 4000, 1]], b: [["b.js", 700, 1]] }));
   assert.deepEqual(
     facts.fact("largest-part", EDITION),
@@ -129,7 +129,7 @@ test("the edition holds its largest part, its pin's date and release and the fil
     [facts.scale, facts.date, facts.release, facts.read],
     [4000, "2026-11-10", "v1.2.0", 2],
   );
-  assert.deepEqual(facts.spans, [7 * DAY, 90 * DAY]);
+  assert.deepEqual(facts.spans, [7 * DAY, 30 * DAY, 90 * DAY]);
 });
 
 test("a part that owns no files holds 0 files and no bytes, share or band", () => {
@@ -184,7 +184,7 @@ test("a part of empty files shares its strip evenly, on a scale of one byte at l
   assert.equal(facts.scale, 1);
 });
 
-test("files changed one, thirty and four hundred days before the pin fall in three bands, one after it in the newest", () => {
+test("files changed one, thirty and four hundred days before the pin fall in three of four bands, one after it in the newest", () => {
   const facts = layer(
     bound({
       a: [
@@ -199,7 +199,7 @@ test("files changed one, thirty and four hundred days before the pin fall in thr
   assert.deepEqual(band("day.js"), pinned("file-age-band", file("day.js", "a"), 0, "band"));
   assert.deepEqual(
     ["day.js", "month.js", "year.js", "ahead.js"].map((name) => band(name).value),
-    [0, 1, 2, 0],
+    [0, 1, 3, 0],
   );
   assert.deepEqual(
     facts.part({ id: "a" }).files.map(({ path, band: dye }) => [path, dye]),
@@ -207,7 +207,7 @@ test("files changed one, thirty and four hundred days before the pin fall in thr
       ["ahead.js", 0],
       ["day.js", 0],
       ["month.js", 1],
-      ["year.js", 2],
+      ["year.js", 3],
     ],
   );
 });
@@ -256,14 +256,14 @@ test("a group the overview draws holds its members' files in path order and thei
   assert.deepEqual(facts.part({ id: "g", group: true }), {
     bytes: 5000,
     files: [
-      { path: "lib/a.js", bytes: 3000, band: 2, share: 0.6 },
+      { path: "lib/a.js", bytes: 3000, band: 3, share: 0.6 },
       { path: "lib/z.js", bytes: 2000, band: 0, share: 0.4 },
     ],
   });
   // A file's share is of the part it is drawn in: of its group in the overview, of its own part elsewhere.
   assert.equal(facts.fact("file-share", file("lib/a.js", "g")).value, 0.6);
   assert.equal(facts.fact("file-share", file("lib/a.js", "m2")).value, 1);
-  assert.equal(facts.fact("file-age-band", file("lib/a.js", "g")).value, 2);
+  assert.equal(facts.fact("file-age-band", file("lib/a.js", "g")).value, 3);
   // The group is larger than any part, so every strip is measured on it.
   assert.equal(facts.fact("largest-part", EDITION).value, 5000);
   assert.equal(facts.scale, 5000);

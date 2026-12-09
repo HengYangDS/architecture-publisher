@@ -63,16 +63,17 @@ test("the middle age band is named by both its bounds, so its words are untrue o
   }
 });
 
-test("a plate's key names its middle band by the two spans the edition measured", async () => {
-  // Every part that owns files owns one of each band, so the plate shows all three.
+test("a plate's key names each middle band by the bounds between the spans the plates measured", async () => {
+  // Every part that owns files owns one of each band, so the plate shows all four.
   const parts = new Map(
     [...PARTS].map(([id, { files }]) => [
       id,
       files.length
         ? part([
-            ["src/new.mjs", 4000, 0],
-            ["src/mid.mjs", 3000, 1],
-            ["src/old.mjs", 2000, 2],
+            ["src/newest.mjs", 4000, 0],
+            ["src/newer.mjs", 3500, 1],
+            ["src/older.mjs", 3000, 2],
+            ["src/oldest.mjs", 2000, 3],
           ])
         : part([]),
     ]),
@@ -81,11 +82,11 @@ test("a plate's key names its middle band by the two spans the edition measured"
     plates: [plate],
   } = await platesIn(stripModel(), stripStyle(undefined, parts));
   const bands = plate.legend.filter(({ shape }) => shape === "band").map(({ label }) => label);
-  assert.deepEqual(bands, ["≤ 7 d", "7–90 d", "> 90 d"]);
+  assert.deepEqual(bands, ["≤ 7 d", "7–30 d", "30–90 d", "> 90 d"]);
   // The entry that dates the bands stands before them.
   assert.deepEqual(
-    plate.legend.slice(0, 4).map(({ shape }) => shape),
-    ["reference", "band", "band", "band"],
+    plate.legend.slice(0, 5).map(({ shape }) => shape),
+    ["reference", "band", "band", "band", "band"],
   );
 });
 

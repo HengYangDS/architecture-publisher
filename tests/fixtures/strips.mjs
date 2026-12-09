@@ -14,7 +14,7 @@ const house = JSON.parse(
   await fs.readFile(new URL("../../src/house.json", import.meta.url), "utf8"),
 );
 
-/** The house tokens: the 0.12 colours every plate is drawn in when the edition names no style. */
+/** The house tokens: the 0.12 colours every plate is drawn in when the plates names no style. */
 export const HOUSE_TOKENS = Object.freeze({
   palette: house.palette,
   figure: house.figure,
@@ -42,14 +42,14 @@ export const INDIGO = Object.freeze({
     retired: "#8d949c",
     shadow: "#202326",
   },
-  dye: { new: "#b7d8db", mid: "#7099ae", old: "#334965" },
+  dye: { newest: "#b7d8db", newer: "#7099ae", older: "#507089", oldest: "#334965" },
 });
-export const DYES = [INDIGO.dye.new, INDIGO.dye.mid, INDIGO.dye.old];
+export const DYES = [INDIGO.dye.newest, INDIGO.dye.newer, INDIGO.dye.older, INDIGO.dye.oldest];
 
 /** The day of the pin's commit, which the key dates the ages from. */
 export const REFERENCE = "2026-11-10";
 
-/** A part's files, as the edition binds them: path, bytes and age band, in path order. */
+/** A part's files, as the plates binds them: path, bytes and age band, in path order. */
 export const part = (files) => ({
   bytes: files.reduce((sum, [, bytes]) => sum + bytes, 0),
   files: files.map(([path, bytes, band]) => ({ path, bytes, band })),
@@ -72,8 +72,8 @@ export const PARTS = new Map([
   [
     "record",
     part([
-      ["src/edition/record.mjs", 9000, 2],
-      ["src/edition/stamp.mjs", 10, 2],
+      ["src/plates/record.mjs", 9000, 2],
+      ["src/plates/stamp.mjs", 10, 2],
     ]),
   ],
   [
@@ -88,7 +88,7 @@ export const PARTS = new Map([
 
 /** The pin's commit time, and how long before it a file of each band last changed, in seconds. */
 const PINNED = 1_794_000_000;
-const AGES = Object.freeze([0, 30 * 86400, 400 * 86400]);
+const AGES = Object.freeze([0, 30 * 86400, 60 * 86400, 400 * 86400]);
 
 /** A model of parts alone: one that draws an overview gives its own, for its groups and the relations they stand for. */
 const PARTS_ALONE = Object.freeze({
@@ -99,7 +99,7 @@ const PARTS_ALONE = Object.freeze({
 });
 
 /**
- * The edition's facts over the given parts, measured by the layer from a binding made by hand: each part owns its
+ * The plates' facts over the given parts, measured by the layer from a binding made by hand: each part owns its
  * files, read at a pin with the bytes and the age band the part names for them. `model` gives the layer the groups
  * and relations of a work whose overview is drawn.
  */
@@ -120,7 +120,7 @@ function stripFacts(parts = PARTS, model = PARTS_ALONE) {
 }
 
 /**
- * The edition's style over the given tokens and parts measured at a pin, so every part that owns files has its
+ * The plates' style over the given tokens and parts measured at a pin, so every part that owns files has its
  * strip, and the model of a work whose overview is drawn.
  */
 export const stripStyle = (tokens = INDIGO, parts = PARTS, model = PARTS_ALONE) => ({
@@ -145,8 +145,8 @@ export function stripModel(locale = "en", extra = {}, statuses = {}) {
     minimalModel({
       id: "strips",
       locale,
-      title: zh ? "印刷版" : "The print edition",
-      question: zh ? "什么把视图变成印刷版？" : "What turns the views into the print edition?",
+      title: zh ? "印刷版" : "The plates",
+      question: zh ? "什么把视图变成印刷版？" : "What turns the views into the plates?",
       kinds: {
         stage: { label: zh ? "阶段" : "stage", category: "backend", icon: "server" },
         supply: { label: zh ? "供给" : "vendored supply", category: "backend", icon: "package" },
@@ -157,7 +157,7 @@ export function stripModel(locale = "en", extra = {}, statuses = {}) {
           id: "builder",
           label: zh ? "交付构建" : "Delivery builder",
           kind: "stage",
-          details: { [zh ? "产出" : "builds"]: [zh ? "印刷版" : "the edition"] },
+          details: { [zh ? "产出" : "builds"]: [zh ? "印刷版" : "the plates"] },
         },
         { id: "composer", label: zh ? "图版排布" : "Plate composer", kind: "stage" },
         { id: "words", label: zh ? "词语" : "Words", kind: "stage" },

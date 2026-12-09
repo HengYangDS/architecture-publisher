@@ -7,8 +7,12 @@ import {
 } from "../model/load.mjs";
 import { refuse } from "../refusal.mjs";
 
-/** The model version whose components cite a source catalog, and the one that names its editors in a free-text attribution. */
-const { catalog: CATALOG_VERSION, attribution: ATTRIBUTION_VERSION } = EARLIER_VERSIONS;
+/** The model versions whose shape changed: 1 cites a source catalog, 2 names its editors in a free-text attribution, 3 states its palette under `edition`. */
+const {
+  catalog: CATALOG_VERSION,
+  attribution: ATTRIBUTION_VERSION,
+  palette: PALETTE_VERSION,
+} = EARLIER_VERSIONS;
 /** The versions `migrate` reads and the one it writes, for the command line, which does not read the model. */
 export const MIGRATION = Object.freeze({
   from: Object.freeze(Object.values(EARLIER_VERSIONS)),
@@ -48,11 +52,11 @@ export async function migrateModel(file) {
   if (
     !isRecord(model) ||
     model.format !== MODEL_FORMAT ||
-    ![CATALOG_VERSION, ATTRIBUTION_VERSION].includes(model.version)
+    ![CATALOG_VERSION, ATTRIBUTION_VERSION, PALETTE_VERSION].includes(model.version)
   )
     refuse(
       "migrate_version_unsupported",
-      `Only a version ${CATALOG_VERSION} or ${ATTRIBUTION_VERSION} ${MODEL_FORMAT} is migrated; this model is not one.`,
+      `Only a version ${CATALOG_VERSION}, ${ATTRIBUTION_VERSION} or ${PALETTE_VERSION} ${MODEL_FORMAT} is migrated; this model is not one.`,
     );
   if (typeof model.attribution === "string" && model.editors === undefined)
     refuse(
@@ -61,6 +65,19 @@ export async function migrateModel(file) {
         "each with a name, move any provenance it states into the summary or limits, and migrate again.",
       [{ code: "attribution_not_migrated", path: "/attribution", message: model.attribution }],
     );
+  if (model.version === PALETTE_VERSION) {
+    // Version 3 stated the work's palette inside `edition`; the field is top level now, and
+    // `edition` itself is gone, its medium renamed \`plates\`.
+    const edition = isRecord(model.edition) ? model.edition : {};
+    let migrated = replaced(
+      replaced(model, "version", ["version", MODEL_VERSION]),
+      "edition",
+      null,
+    );
+    if (edition.palette !== undefined) migrated = { ...migrated, palette: edition.palette };
+    validateModel(migrated);
+    return { model: migrated, moved: [] };
+  }
   if (model.version === ATTRIBUTION_VERSION) {
     const migrated = replaced(
       replaced(model, "version", ["version", MODEL_VERSION]),

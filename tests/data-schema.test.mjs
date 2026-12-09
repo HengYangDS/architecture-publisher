@@ -64,7 +64,7 @@ test("the data a build writes holds to the schema, in each language, with and wi
         }
   const paged = await shopData("en", { page: true });
   assert.deepEqual(formatProblems(paged), []);
-  // A page alone holds every member but the overview, and an edition with an overview holds them all.
+  // A page alone holds every member but the overview, and the plates with an overview holds them all.
   assert.deepEqual(
     Object.keys(paged),
     Object.keys(FORMAT.properties).filter((member) => member !== "overview"),
@@ -82,7 +82,7 @@ test("a member or key the schema lacks is refused, as are keys out of its order,
   delete changed.pin.state;
   changed.evidence[0].state = "read";
   changed.plates[0].face.relations[0].label = "none";
-  changed.facts[0].of = "edition";
+  changed.facts[0].of = "plates";
   changed.evidence[1].ranges[0].lines = [10];
   assert.deepEqual(formatProblems(changed), [
     "/: holds written, which the schema does not state",

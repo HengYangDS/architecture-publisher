@@ -18,7 +18,7 @@ const CHECK_STEPS = [
   "laying out the plates",
   "preparing the page",
 ];
-const BUILD_STEPS = [...CHECK_STEPS, "typesetting the edition", "delivering the page"];
+const BUILD_STEPS = [...CHECK_STEPS, "typesetting the plates", "delivering the page"];
 
 /** Run the executable with standard error as a pipe, or as what answers as a terminal. */
 function archpub(args, { terminal }) {
@@ -39,14 +39,14 @@ test("a check and a build name each step they reach to a listener, and return wh
   const checked = await checkModel(model, {}, (step) => steps.push(step));
   assert.deepEqual(steps, CHECK_STEPS);
   assert.deepEqual(checked, await checkModel(model));
-  // A check of the page alone lays out no plate, and one of the edition alone prepares no page.
+  // A check of the page alone lays out no plate, and one of the plates alone prepares no page.
   const only = async (media) => {
     const reached = [];
     await checkModel(model, { media: [media] }, (step) => reached.push(step));
     return reached;
   };
   assert.deepEqual(await only("page"), CHECK_STEPS.toSpliced(3, 1));
-  assert.deepEqual(await only("edition"), CHECK_STEPS.slice(0, 4));
+  assert.deepEqual(await only("plates"), CHECK_STEPS.slice(0, 4));
 
   const root = await temporaryDirectory(t, "archpub-progress-");
   const built = [];
@@ -67,10 +67,7 @@ test("a check and a build name each step they reach to a listener, and return wh
     return reached.slice(3);
   };
   assert.deepEqual(await delivering("page"), ["preparing the page", "delivering the page"]);
-  assert.deepEqual(await delivering("edition"), [
-    "laying out the plates",
-    "typesetting the edition",
-  ]);
+  assert.deepEqual(await delivering("plates"), ["laying out the plates", "typesetting the plates"]);
 });
 
 test("a command on a terminal draws its steps on standard error, and standard output holds the same bytes", async (t) => {

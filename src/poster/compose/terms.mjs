@@ -10,7 +10,7 @@ import { gateFailures } from "./gates.mjs";
 /**
  * A plate in tiers as it would be published, as its terms read it: the gates it misses, by measure; its crossings and
  * route defects; the share of the body its largest blank rectangle covers; the size, in px, its step sets its cards'
- * names at, which the edition draws at one scale on every plate (src/overview/house.typ), so that a larger step sets
+ * names at, which the plates draws at one scale on every plate (src/overview/house.typ), so that a larger step sets
  * them larger on the page; and the lines each relation's label is set on, by the relation's id.
  * @typedef {{ misses: readonly string[], crossings: number, routes: number, blank: number, name: number,
  *   lines: ReadonlyMap<string, number> }} Published

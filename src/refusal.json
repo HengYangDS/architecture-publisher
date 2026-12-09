@@ -73,7 +73,7 @@
   },
   "plate_unfittable": {
     "section": "refusal",
-    "meaning": "A view cannot be laid out in the edition's body at any type step or row wrapping."
+    "meaning": "A view cannot be laid out in the plates' body at any type step or row wrapping."
   },
   "layout_row_too_wide": {
     "section": "refusal",
@@ -91,9 +91,9 @@
     "section": "refusal",
     "meaning": "The drawn view has defects the layout measures itself; each problem carries one of the `layout_*` defect codes of the table of problems and names the relations or the card. Reorder the tiers or split the view."
   },
-  "edition_typst_missing": {
+  "plates_typst_missing": {
     "section": "refusal",
-    "meaning": "The print edition needs Typst {typst} on the path; checked before anything is written."
+    "meaning": "The plates needs Typst {typst} on the path; checked before anything is written."
   },
   "booklet_figure_cards_mismatch": {
     "section": "refusal",
@@ -117,41 +117,41 @@
   "booklet_typst_error": {
     "with": "booklet_typst_warning"
   },
-  "edition_typst_version": {
-    "with": "edition_typst_missing"
+  "plates_typst_version": {
+    "with": "plates_typst_missing"
   },
-  "edition_text_wider": {
+  "plates_text_wider": {
     "section": "refusal",
     "meaning": "Typst sets a plate's text wider than the engine measured it, a line of a summary above its figure wider than 32 ems, or a plate's title longer than its line."
   },
-  "edition_title_too_long": {
-    "with": "edition_text_wider"
+  "plates_title_too_long": {
+    "with": "plates_text_wider"
   },
-  "edition_reading_too_long": {
+  "plates_reading_too_long": {
     "section": "refusal",
     "meaning": "A view's summary alone, or its paths beside no summary, need more than the body's height beside its figure. A plate's key does not fit two lines of the body, or its title block is wider than the body. The contents' left half is taller than the body. A part's paragraph in the index is taller than a page's body, or a part of one of its paths between two slashes is wider than the column. The facts under the index pass the page's margin."
   },
-  "edition_key_too_long": {
-    "with": "edition_reading_too_long"
+  "plates_key_too_long": {
+    "with": "plates_reading_too_long"
   },
-  "edition_title_block_too_long": {
-    "with": "edition_reading_too_long"
+  "plates_title_block_too_long": {
+    "with": "plates_reading_too_long"
   },
-  "edition_front_too_long": {
-    "with": "edition_reading_too_long"
+  "plates_front_too_long": {
+    "with": "plates_reading_too_long"
   },
-  "edition_index_too_long": {
-    "with": "edition_reading_too_long"
+  "plates_index_too_long": {
+    "with": "plates_reading_too_long"
   },
-  "edition_closing_too_long": {
-    "with": "edition_reading_too_long"
+  "plates_closing_too_long": {
+    "with": "plates_reading_too_long"
   },
-  "edition_typst_warning": {
+  "plates_typst_warning": {
     "section": "refusal",
-    "meaning": "Typst warned or failed while setting the edition."
+    "meaning": "Typst warned or failed while setting the plates."
   },
-  "edition_typst_error": {
-    "with": "edition_typst_warning"
+  "plates_typst_error": {
+    "with": "plates_typst_warning"
   },
   "source_history_unavailable": {
     "section": "refusal",
@@ -605,7 +605,7 @@
   "model_field_retired": {
     "section": "problem",
     "carriedBy": ["model_invalid"],
-    "meaning": "The model holds a field the edition no longer takes: `edition.marks` is the only one, and is to be removed."
+    "meaning": "The model holds a field the plates no longer takes: `edition.marks` is the only one, and is to be removed."
   },
   "model_palette_unknown": {
     "section": "problem",
@@ -641,7 +641,7 @@
   "view_not_admitted": {
     "section": "problem",
     "carriedBy": ["plan_not_admitted"],
-    "meaning": "The view at `/views/<id>` composes but does not fit the edition's plate; the message gives its component and relation counts and the plate size, and says to split the view or reduce its components."
+    "meaning": "The view at `/views/<id>` composes but does not fit the plates' plate; the message gives its component and relation counts and the plate size, and says to split the view or reduce its components."
   },
   "layout_wire_diagonal": {
     "section": "problem",
@@ -714,7 +714,7 @@
   },
   "plate_type_smallest": {
     "section": "warning",
-    "meaning": "In the `warnings` of a build or check with the edition: a view's plate, other than a matrix, is set at the smallest type step; the message names the seams to split it along, says it has none, or asks for declared views."
+    "meaning": "In the `warnings` of a build or check with the plates: a view's plate, other than a matrix, is set at the smallest type step; the message names the seams to split it along, says it has none, or asks for declared views."
   },
   "repo_unused": {
     "section": "warning",

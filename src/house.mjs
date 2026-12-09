@@ -24,7 +24,8 @@ export const HOUSE = frozen(JSON.parse(fs.readFileSync(HOUSE_FILE, "utf8")));
 /**
  * The house tokens as staged for one medium: the supply's file, with its palette, figure colours and dye replaced by
  * the work's resolved palette when it names one, so the class sets every page in the palette the work chose. The
- * edition's page and the portrait booklet both stage their tokens here, so one palette reaches every medium.
+ * plates' page and the portrait booklet both stage their tokens here, so one palette reaches every medium. A
+ * passage's paper is one of the figure's colours, so it follows the palette too.
  * @param {Buffer} supplied the house tokens as supplied
  * @param {{ palette: object, figure: object, dye: object } | null | undefined} tokens
  * @returns {Buffer}
@@ -40,27 +41,27 @@ export const stagedTokens = (supplied, tokens) => {
  * The frame of the page the given tokens state, in points from the page's top left corner: the page's width and
  * height; the body's box, from the margin to the margin across and from the body's top to its bottom down, where the
  * house class sets a plate's figure; and the baselines of the key and of the foot and the rule over the foot. The
- * body's bottom and each line of the foot stand at the distance above the page's bottom edge that the edition states,
- * so on a page of another size they move with that edge. It follows from the page and the edition, so no token
+ * body's bottom and each line of the foot stand at the distance above the page's bottom edge that the plates states,
+ * so on a page of another size they move with that edge. It follows from the page and the plates, so no token
  * states it.
  * @param {{ page: { width: number, height: number, margin: number },
  *   edition: { bodyTop: number, fromBottom: { body: number, key: number, rule: number, foot: number } } }} house
  */
-export const frameOf = ({ page, edition }) => {
+export const frameOf = ({ page, plates }) => {
   const up = (/** @type {number} */ distance) => page.height - distance;
   const body = Object.freeze({
     x: page.margin,
-    y: edition.bodyTop,
+    y: plates.bodyTop,
     width: page.width - 2 * page.margin,
-    height: up(edition.fromBottom.body) - edition.bodyTop,
+    height: up(plates.fromBottom.body) - plates.bodyTop,
   });
   return Object.freeze({
     width: page.width,
     height: page.height,
     body,
-    key: up(edition.fromBottom.key),
-    rule: up(edition.fromBottom.rule),
-    foot: up(edition.fromBottom.foot),
+    key: up(plates.fromBottom.key),
+    rule: up(plates.fromBottom.rule),
+    foot: up(plates.fromBottom.foot),
   });
 };
 

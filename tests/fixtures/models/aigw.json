@@ -1,6 +1,6 @@
 {
   "format": "architecture-publisher.model",
-  "version": 3,
+  "version": 4,
   "id": "aigw-client-projection",
   "title": "AIGW Client Projection",
   "question": "How does AIGW turn operator intent into guarded native client projections?",

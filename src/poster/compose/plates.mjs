@@ -19,12 +19,12 @@ import {
 } from "./composition.mjs";
 import { balanceOfPlate, gateFailures } from "./gates.mjs";
 import { matrixKey, matrixSample } from "./matrix.mjs";
-import { notesOf } from "./notes.mjs";
+import { notedParts, notesOf } from "./notes.mjs";
 import { admittedOver, bestOf, missesBlank, outlineOf, wiresNoWorse } from "./rank.mjs";
 import { takenPlan, termsOf } from "./terms.mjs";
 
 /**
- * What every composition of an edition's plates shares: the model, its typefaces and icons, and the style its parts
+ * What every composition of the plates' plates shares: the model, its typefaces and icons, and the style its parts
  * are drawn in; `ranked` where the blank gate is weighed before the type step, for the terms a plate takes that on
  * (terms.mjs); `beside` where a summary keeps its place beside a figure that leaves blank there, for a plate drawn in
  * another composition than tiers (`composePlates`); `trunks: false` where no composition runs relations on a trunk
@@ -34,12 +34,12 @@ import { takenPlan, termsOf } from "./terms.mjs";
  */
 
 /**
- * The print edition's plates: each view composed alone for the edition's body,
+ * The print plates' plates: each view composed alone for the plates' body,
  * drawn as its shapes and its text runs. Typst sets the page and every run; the
  * engine lays the figure out.
  */
 
-/** The edition's body in pixels, each two thirds of a point. */
+/** The plates' body in pixels, each two thirds of a point. */
 const BODY = Object.freeze({
   width: Math.round(HOUSE_BODY.width * HOUSE.plate.pixelsPerPoint),
   height: Math.round(HOUSE_BODY.height * HOUSE.plate.pixelsPerPoint),
@@ -62,7 +62,7 @@ export function gutterFor(typefaces, labels) {
 
 /**
  * The key's entries: what a plate shows and cannot say where it stands. First the marks its strips and lines show,
- * where the edition draws strips. Then the boundary, where the figure draws it, by the shape the table of lines
+ * where the plates draws strips. Then the boundary, where the figure draws it, by the shape the table of lines
  * names for its row; the ground of a part outside it, where the view shows a part on that ground; and the statuses
  * present, each by its row's shape. The key lists no kind, since every card sets its kind's icon before the kind's
  * label. A plate drawn as a matrix draws no line: its key names its cells' marks in place of the lines' samples, and
@@ -147,12 +147,19 @@ const STANDFIRST = Object.freeze({
     line: HOUSE.summary.pitch,
     face: /** @type {const} */ ("serif"),
   }),
-  measure: HOUSE.edition.measure * HOUSE.summary.size,
+  measure: HOUSE.plates.measure * HOUSE.summary.size,
   before: 16,
 });
 
-/** The shares of the body's width a figure may take, widest first. */
-const SHARES = Object.freeze([1, 0.8, 0.65]);
+/**
+ * The share of the body's width a figure keeps beside a reading, as the house declares it: one ratio on every plate
+ * (the holder, 2026-12-08: 图占横版的横向多宽，文字占多宽，固定好比例). The reading's column takes the rest, a gutter
+ * between the two (`notes.mjs`).
+ */
+const BESIDE = HOUSE.plates.grid.figure;
+
+/** The share of the body's width a figure `width` px wide keeps, to three places: one number for every plate. */
+const shareOf = (/** @type {number} */ width) => Math.round((width / BODY.width) * 1000) / 1000;
 
 /**
  * What a build says of the compositions authors name: each view whose plate could not be drawn in the composition
@@ -267,7 +274,7 @@ function plateIn(scene, view, width, height) {
 function unfittable(view) {
   return refuse(
     "plate_unfittable",
-    `View ${view.id} cannot be laid out in the edition's body at any type step or wrapping.`,
+    `View ${view.id} cannot be laid out in the plates' body at any type step or wrapping.`,
     [
       {
         code: "plate_unfittable",
@@ -279,7 +286,7 @@ function unfittable(view) {
 }
 
 /**
- * Whether the edition's body admits a view in the edition's style: some
+ * Whether the plates' body admits a view in the plates' style: some
  * composition lays it out, or the view is refused with `plate_unfittable`.
  * @param {any} model
  * @param {import("../../plan/views.mjs").View} view
@@ -419,17 +426,17 @@ export function aboveRatherThanBeside(beside, above) {
 }
 
 /**
- * The width a view's figure takes and whether its reading is set beside it. A view with a summary gives up a
- * fifth of the body, or more at no cost to its type, unless its figure there misses the blank gate and the summary
- * above it does better (`aboveRatherThanBeside`); or else keeps the width and sets its summary above the
- * figure when that costs it no wiring, or else keeps the full body and sets its summary in the plate's head where
- * the edition's style says the head holds it (`Style.head`, the edition's measure of its page's head). Where it
- * does not, the plate takes whichever of the summary above a shorter figure and beside a narrower one ranks first
- * by the figure's own order (`bestWithin`: crossings, route defects, the blank gate where the plan weighs it, then
- * the larger type step), at whatever cost to its wiring, since a summary is never shrunk or left out; a summary
- * taller than the body beside its figure is refused as any is; where no composition lays either out, the plate
- * keeps the full body and its head refuses the summary. A view without one keeps the full body: no page states a
- * source path, so nothing stands beside its figure for the figure to give way to.
+ * The width a view's figure takes and whether its reading is set beside it. A view with a summary sets it beside a
+ * figure that keeps `BESIDE`, the body's one ratio of figure to reading, unless that figure misses the blank gate and
+ * the summary above it does better (`aboveRatherThanBeside`); where the figure beside it wires worse than at the full
+ * width, the plate sets its summary above the figure when that costs it no wiring, or else keeps the full body and
+ * sets its summary in the plate's head where the plates' style says the head holds it (`Style.head`, the plates'
+ * measure of its page's head). Where it does not, the plate takes whichever of the summary above a shorter figure and
+ * beside the body's own ratio ranks first by the figure's own order (`bestWithin`: crossings, route defects, the blank
+ * gate where the plan weighs it, then the larger type step), at whatever cost to its wiring, since a summary is never
+ * shrunk or left out; a summary taller than the body beside its figure is refused as any is; where no composition lays
+ * either out, the plate keeps the full body and its head refuses the summary. A view without one keeps the full body:
+ * no page states a source path, so nothing stands beside its figure for the figure to give way to.
  * @param {Scene} scene
  * @param {import("../../plan/views.mjs").View} view
  * @param {any} full the best composition at the full width
@@ -439,33 +446,43 @@ export function aboveRatherThanBeside(beside, above) {
 function widthOf(scene, view, full) {
   const within = (share) => bestWithin(scene, view, Math.round(BODY.width * share));
   if (view.summary) {
-    const wide = within(SHARES[1]);
-    if (!wide || !wiresNoWorse(wide, full)) {
+    const beside = within(BESIDE);
+    // A view whose parts state details sets them beside its figure with the summary at their head (the holder's
+    // paradigm of 2026-12-05: the figure left, the descriptions at the upper right). The notes take the column a
+    // summary above the figure would have, so such a plate keeps the body's one ratio and never moves its summary
+    // over the full width; only a view with nothing to note is weighed that way.
+    const noted = notedParts(view).length > 0;
+    if (!beside || !(noted || wiresNoWorse(beside, full))) {
       const above = standfirstOf(scene, view);
       if (above && wiresNoWorse(above.chosen, full)) return above;
       const head = scene.style.head?.(scene.typefaces, scene.model, view) ?? null;
-      if (head) return { chosen: full, share: 1, reading: "omitted", head: { lines: head } };
-      const narrow = within(SHARES[2]);
+      if (head)
+        return {
+          chosen: full,
+          share: shareOf(BODY.width),
+          reading: "omitted",
+          head: { lines: head },
+        };
       const set = [
         above,
-        wide && { chosen: wide, share: SHARES[1], reading: "set" },
-        narrow && { chosen: narrow, share: SHARES[2], reading: "set" },
+        beside && {
+          chosen: beside,
+          share: shareOf(Math.round(BODY.width * BESIDE)),
+          reading: "set",
+        },
       ].filter((one) => one !== null);
       return set.length
         ? set.reduce((best, one) => (compare(one.chosen.rank, best.chosen.rank) < 0 ? one : best))
-        : { chosen: full, share: 1, reading: "omitted" };
+        : { chosen: full, share: shareOf(BODY.width), reading: "omitted" };
     }
-    const narrow = within(SHARES[2]);
-    const beside =
-      narrow && wiresNoWorse(narrow, full) && narrow.one.step === wide.one.step
-        ? { chosen: narrow, share: SHARES[2], reading: "set" }
-        : { chosen: wide, share: SHARES[1], reading: "set" };
-    // The summary above is laid out only for a figure that misses the blank gate beside it.
+    const set = { chosen: beside, share: shareOf(Math.round(BODY.width * BESIDE)), reading: "set" };
+    // The summary above is laid out only for a figure that misses the blank gate beside it, of a view with nothing to
+    // note.
     const above =
-      !scene.beside && missesBlank(beside.chosen.balance) ? standfirstOf(scene, view) : null;
-    return above && aboveRatherThanBeside(beside.chosen, above.chosen) ? above : beside;
+      !noted && !scene.beside && missesBlank(beside.balance) ? standfirstOf(scene, view) : null;
+    return above && aboveRatherThanBeside(beside, above.chosen) ? above : set;
   }
-  return { chosen: full, share: 1, reading: "none" };
+  return { chosen: full, share: shareOf(BODY.width), reading: "none" };
 }
 
 /**
@@ -473,21 +490,24 @@ function widthOf(scene, view, full) {
  * what its parts state costs it neither wiring nor type; the view is then laid out once more with every card's
  * details, in the same width and height and at the same type step, its figure chosen as the compact one was, with no
  * more crossings and no more route defects than the compact figure, from the rows its engine draws and its further
- * rows alike, and that composition is taken. A view whose parts state nothing keeps its compact cards.
+ * rows alike, and that composition is taken. Where no composition states the details at that step, the view is laid
+ * out again at any step: a plate that takes no notes still states what its parts state, so type is what gives way,
+ * never a part's description. A view whose parts state nothing keeps its compact cards.
  * @param {Scene} scene
  * @param {import("../../plan/views.mjs").View} view
  * @param {any} compact the composition chosen for the plate
  */
 function withDetails(scene, view, compact) {
   if (!view.components.some((component) => component.details.length)) return compact;
-  const detailed = bestWithin(
-    scene,
-    view,
-    compact.width,
-    compact.height,
-    { details: true, steps: [compact.one.step] },
-    compact,
-  );
+  const detailed =
+    bestWithin(
+      scene,
+      view,
+      compact.width,
+      compact.height,
+      { details: true, steps: [compact.one.step] },
+      compact,
+    ) ?? bestWithin(scene, view, compact.width, compact.height, { details: true }, compact);
   return detailed ?? compact;
 }
 
@@ -527,7 +547,7 @@ function tiersOf(scene, view) {
 /**
  * Compose every view of a model as one plate each, its figure at the width the plate width rule gives it: the
  * best composition at that width, measured and recorded. A view no composition lays out is refused.
- * Every plate is drawn in the edition's one style, so strip lengths and age bands keep one scale across it.
+ * Every plate is drawn in the plates' one style, so strip lengths and age bands keep one scale across it.
  * Each plate carries its figure's report of what it drew, as the drawing handed it back. A plate is drawn as a
  * matrix, a radial figure or a spine where its view names one or a rule takes one, in the box its tiers would have,
  * and records that kind; one its view names that cannot be drawn there leaves the plate in tiers, and the plate says
@@ -637,7 +657,14 @@ export function composePlates(model, views, typefaces, icons, style = HOUSE_STYL
           },
         });
     const notes = noted.block ?? null;
-    const chosen = other ?? noted.chosen ?? plan.tiers;
+    const standing = other ?? noted.chosen ?? plan.tiers;
+    // A plate that takes no notes still states what its parts state: its figure takes their descriptions, at whatever
+    // type step they need, rather than the plate dropping them (the holder, 2026-12-08: 组件说明不能在图上和右侧都没有).
+    const detailed =
+      !notes && notedParts(view).length && !standing.one.details
+        ? bestWithin(settled, view, standing.width, standing.height, { details: true })
+        : null;
+    const chosen = detailed ?? standing;
     const {
       one,
       matrix,
@@ -656,7 +683,7 @@ export function composePlates(model, views, typefaces, icons, style = HOUSE_STYL
     // right (notes.mjs).
     const { share, reading, standfirst, head } = notes
       ? {
-          share: Math.round((width / BODY.width) * 1000) / 1000,
+          share: shareOf(width),
           reading: "notes",
           standfirst: null,
           head: null,
@@ -694,7 +721,7 @@ export function composePlates(model, views, typefaces, icons, style = HOUSE_STYL
         size: run.style.size,
         weight: run.style.weight,
         color: run.color,
-        // A line laid out by the width Typst sets it in reports that width, so the edition holds Typst to it.
+        // A line laid out by the width Typst sets it in reports that width, so the plates holds Typst to it.
         width: run.set ?? typefaces.measure(run.value, run.style),
         ...(run.component ? { component: run.component } : {}),
         ...(run.measure ? { measure: run.measure } : {}),

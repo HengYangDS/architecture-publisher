@@ -7,7 +7,7 @@ import { factOf, factSet } from "./catalogue.mjs";
  * are measured for each view and not beforehand.
  *
  * @typedef {{ bytes: number,
- *   files: ReadonlyArray<{ path: string, bytes: number, band: 0 | 1 | 2, share: number }> }} Part
+ *   files: ReadonlyArray<{ path: string, bytes: number, band: 0 | 1 | 2 | 3, share: number }> }} Part
  *   A part as a strip draws it: its bytes and its files in path order, each with its bytes, its age band and its
  *   share of the part.
  */
@@ -46,7 +46,8 @@ export function hubOf(view) {
  */
 function bandsShown(parts) {
   const shown = new Set(parts.flatMap(({ files }) => files.map(({ band }) => band)));
-  return /** @type {const} */ ([0, 1, 2]).filter((band) => shown.has(band));
+  // Every band a file falls in, newest first, whatever number of bands BANDS declares.
+  return [...shown].sort((one, other) => one - other);
 }
 
 /**

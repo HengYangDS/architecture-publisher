@@ -44,7 +44,7 @@ export const BAD_MODELS = Object.freeze({
   format: minimalModel({ format: "other.model" }),
   "version 2": minimalModel({ version: 2 }),
   "version 9": minimalModel({ version: 9 }),
-  "required fields missing": { format: "architecture-publisher.model", version: 3 },
+  "required fields missing": { format: "architecture-publisher.model", version: 4 },
   "unknown top field": minimalModel({ colour: "red" }),
   "id pattern": minimalModel({ id: "Not An Id" }),
   "id a device": minimalModel({ id: "con" }),

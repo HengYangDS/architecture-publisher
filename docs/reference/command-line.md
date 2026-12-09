@@ -124,9 +124,8 @@ second component misspells `label`:
 ■  model_invalid  The model is invalid.
 │
 │  Problems
-■  /components/1/label  is required
-■  /components/1/labl   is not a model field; did you mean label?
-■  /components/1/label  must be non-blank text of at most 2000 characters
+■  /version  version 3 models are converted by `archpub migrate <model> --out
+│            <file>`; the supported version is 4
 │
 └  Exit status 1: refused
 ```

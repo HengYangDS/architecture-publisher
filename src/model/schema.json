@@ -13,7 +13,7 @@
     },
     "version": {
       "description": "`archpub migrate` converts a model of an earlier version.",
-      "const": 3
+      "const": 4
     },
     "id": {
       "description": "The model's id; it names the delivery's files and the directory `archpub publish` copies them to.",
@@ -34,11 +34,11 @@
       "default": "en"
     },
     "title": {
-      "description": "The edition's title, and the title of any view without its own.",
+      "description": "The plates' title, and the title of any view without its own.",
       "$ref": "#/$defs/text"
     },
     "question": {
-      "description": "The question the model answers, and that of any view without its own: on the edition's title page and at the head of the page.",
+      "description": "The question the model answers, and that of any view without its own: on the plates' title page and at the head of the page.",
       "$ref": "#/$defs/text"
     },
     "summary": {
@@ -46,7 +46,7 @@
       "$ref": "#/$defs/text"
     },
     "editors": {
-      "description": "Who edited the model: the edition's authors.",
+      "description": "Who edited the model: the plates' authors.",
       "type": "array",
       "minItems": 1,
       "items": {
@@ -64,12 +64,12 @@
       }
     },
     "license": {
-      "description": "The licence of the model and its editions, as an SPDX licence expression such as `MIT`.",
+      "description": "The licence of the model and its plates, as an SPDX licence expression such as `MIT`.",
       "type": "string",
       "pattern": "^\\(?[A-Za-z0-9.+-]+\\)?(?: (?:AND|OR|WITH) \\(?[A-Za-z0-9.+-]+\\)?)*$"
     },
     "scope": {
-      "description": "What the model covers and leaves out, beside the edition's contents and in the page's scope.",
+      "description": "What the model covers and leaves out, beside the plates' contents and in the page's scope.",
       "$ref": "#/$defs/text"
     },
     "limits": {
@@ -229,7 +229,7 @@
       }
     },
     "views": {
-      "description": "The views, each one plate of the edition and one panel of the page.",
+      "description": "The views, each one plate of the plates and one panel of the page.",
       "type": "array",
       "minItems": 1,
       "items": {
@@ -490,47 +490,40 @@
         }
       ]
     },
-    "edition": {
-      "description": "The print edition's palette.",
-      "type": "object",
-      "additionalProperties": false,
-      "properties": {
-        "palette": {
-          "description": "A built-in palette, or the model's own, which must pass the publisher's contrast, chroma, lightness and hue rules.",
-          "default": "indigo",
-          "oneOf": [
-            {
-              "enum": ["indigo", "persimmon", "soot", "patina"]
+    "palette": {
+      "description": "The palette every presentation draws in: a built-in palette, or the model's own, which must pass the publisher's contrast, chroma, lightness and hue rules.",
+      "default": "indigo",
+      "oneOf": [
+        {
+          "enum": ["indigo", "persimmon", "soot", "patina"]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["ground", "ink", "dye"],
+          "properties": {
+            "ground": {
+              "$ref": "#/$defs/color"
             },
-            {
-              "type": "object",
-              "additionalProperties": false,
-              "required": ["ground", "ink", "dye"],
-              "properties": {
-                "ground": {
-                  "$ref": "#/$defs/color"
-                },
-                "ink": {
-                  "$ref": "#/$defs/color"
-                },
-                "dye": {
-                  "description": "Three dye steps, from new to old.",
-                  "type": "array",
-                  "minItems": 3,
-                  "maxItems": 3,
-                  "items": {
-                    "$ref": "#/$defs/color"
-                  }
-                },
-                "accent": {
-                  "description": "The accent; defaults to the oldest dye.",
-                  "$ref": "#/$defs/color"
-                }
+            "ink": {
+              "$ref": "#/$defs/color"
+            },
+            "dye": {
+              "description": "Four dye steps, from new to old.",
+              "type": "array",
+              "minItems": 4,
+              "maxItems": 4,
+              "items": {
+                "$ref": "#/$defs/color"
               }
+            },
+            "accent": {
+              "description": "The accent; defaults to the oldest dye.",
+              "$ref": "#/$defs/color"
             }
-          ]
+          }
         }
-      }
+      ]
     },
     "$schema": {
       "description": "The schema an editor checks the model against; the publisher ignores it.",

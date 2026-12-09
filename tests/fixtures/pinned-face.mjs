@@ -4,8 +4,8 @@
  * the SHA-256 of every byte of them a reader sees.
  */
 import { createHash } from "node:crypto";
-import { editionRecord } from "../../src/edition/record.mjs";
-import { typesetEdition } from "../../src/edition/typeset.mjs";
+import { platesRecord } from "../../src/plates/record.mjs";
+import { typesetPlates } from "../../src/plates/typeset.mjs";
 import { planViews } from "../../src/plan/views.mjs";
 import { admitsView, composePlates } from "../../src/poster/compose/plates.mjs";
 import { recordFacts } from "./record-facts.mjs";
@@ -96,7 +96,7 @@ export function typesetWork(
   alone = false,
 ) {
   const time = 1_794_000_000;
-  const record = editionRecord({
+  const record = platesRecord({
     model,
     plates,
     icons,
@@ -107,7 +107,7 @@ export function typesetWork(
     page: `${model.id}.html`,
     time,
   });
-  return typesetEdition({
+  return typesetPlates({
     record,
     plates,
     modelBytes: Buffer.from(JSON.stringify(statement ? { ...model, overview: statement } : model)),
@@ -122,9 +122,9 @@ export function typesetWork(
 
 /**
  * The SHA-256 of what a reader sees of the works: each plate's shapes, its text runs and its key, and the typeset
- * edition's PDF and images.
+ * plates' PDF and images.
  * @param {Record<string, { plates: any[] }>} works each work by a name
- * @param {{ work: string, pdf: Buffer, png: Array<{ file: string, bytes: Buffer }> }} typeset the edition of one of them
+ * @param {{ work: string, pdf: Buffer, png: Array<{ file: string, bytes: Buffer }> }} typeset the plates of one of them
  * @returns {Record<string, string>}
  */
 export function digestsOf(works, typeset) {

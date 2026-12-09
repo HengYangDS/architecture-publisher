@@ -1,5 +1,5 @@
 import fs from "node:fs/promises";
-import { headLinesOf } from "../../src/edition/head.mjs";
+import { headLinesOf } from "../../src/plates/head.mjs";
 import { validateModel } from "../../src/model/load.mjs";
 import { planViews } from "../../src/plan/views.mjs";
 import { admitsView, composePlates } from "../../src/poster/compose/plates.mjs";
@@ -10,7 +10,7 @@ import { HOUSE_TOKENS, icons, part, stripStyle, typefaces } from "./strips.mjs";
 const FILM = {
   "console-command": [22115, 0],
   "narration-command": [8093, 0],
-  "film-and-editions": [122573, 0],
+  "film-and-plates": [122573, 0],
   "word-checks": [129419, 0],
   "thought-takes": [99940, 0],
   "picture-audits": [312951, 0],

@@ -2,7 +2,7 @@ import { DEFAULT_LOCALE, keyedByLanguage } from "./locale.mjs";
 
 /**
  * The words the publisher sets in a reader file, in each language the product writes (`LOCALES`). Split from
- * `locale.mjs`, whose words the edition, the page and the plates share, when the reader file came to speak the
+ * `locale.mjs`, whose words the plates, the page and the plates share, when the reader file came to speak the
  * model's language (the queue item `reader-file`).
  */
 
@@ -14,7 +14,7 @@ import { DEFAULT_LOCALE, keyedByLanguage } from "./locale.mjs";
  *   lead: (id: string, locale: string, version: string) => string,
  *   pin: string, model: string, data: string, statements: string, delivery: string, keys: string,
  *   scope: string, question: string, unselected: string, notCovered: string, checking: string, guide: string,
- *   excluded: string, unplated: (heading: string, count: number) => string, noEdition: string, noGuide: string,
+ *   excluded: string, unplated: (heading: string, count: number) => string, noPalette: string, noGuide: string,
  *   noCheckout: string, beyond: string, notCarried: string, verify: string, check: string,
  *   component: string, relation: string, group: string, view: string, plate: string, files: string,
  *   members: string, stated: string, measuredPin: string, measuredModel: string,
@@ -51,7 +51,7 @@ const READER_WORDS = Object.freeze({
     excluded: "Paths the model's scope excludes",
     unplated: (heading, count) =>
       `No plate draws the statements listed under "${heading}" (${count}).`,
-    noEdition: "This delivery holds no print edition, so no plate draws a statement.",
+    noPalette: "This delivery holds no plates, so no plate draws a statement.",
     noGuide: "The model names no guide, so this file carries none.",
     noCheckout:
       "The build had no checkout of the repository: no file was read at the pin, and every statement that names files is unchecked.",
@@ -141,7 +141,7 @@ const READER_WORDS = Object.freeze({
     guide: "导读",
     excluded: "模型范围排除的路径",
     unplated: (heading, count) => `「${heading}」下所列陈述（${count} 条）没有图版绘出。`,
-    noEdition: "本交付物不含图册，因此没有图版绘出任何陈述。",
+    noPalette: "本交付物不含图册，因此没有图版绘出任何陈述。",
     noGuide: "模型未指定导读，本文件不附导读。",
     noCheckout: "构建时没有仓库的检出目录：未在固定提交中读取任何文件，凡列有文件的陈述均未核对。",
     beyond: "本文件只列组件、关系和分组，不列其他文字陈述，也不判定任何陈述是否有据。",
@@ -229,7 +229,7 @@ const READER_WORDS = Object.freeze({
     guide: "導讀",
     excluded: "模型範圍排除的路徑",
     unplated: (heading, count) => `「${heading}」下所列陳述（${count} 條）沒有圖版繪出。`,
-    noEdition: "本交付物不含圖冊，因此沒有圖版繪出任何陳述。",
+    noPalette: "本交付物不含圖冊，因此沒有圖版繪出任何陳述。",
     noGuide: "模型未指定導讀，本檔案不附導讀。",
     noCheckout:
       "建置時沒有儲存庫的簽出目錄：未在固定提交中讀取任何檔案，凡列有檔案的陳述均未核對。",
@@ -319,7 +319,7 @@ const READER_WORDS = Object.freeze({
     excluded: "Rutas que el alcance del modelo excluye",
     unplated: (heading, count) =>
       `Ninguna lámina dibuja los enunciados listados en «${heading}» (${count}).`,
-    noEdition:
+    noPalette:
       "Esta entrega no contiene edición impresa, así que ninguna lámina dibuja un enunciado.",
     noGuide: "El modelo no nombra ninguna guía, así que este archivo no lleva ninguna.",
     noCheckout:
@@ -412,7 +412,7 @@ const READER_WORDS = Object.freeze({
     excluded: "모델의 범위가 제외하는 경로",
     unplated: (heading, count) =>
       `"${heading}" 아래의 진술(${count}개)은 어떤 도판도 그리지 않습니다.`,
-    noEdition: "이 산출물에는 인쇄판이 없으므로 어떤 도판도 진술을 그리지 않습니다.",
+    noPalette: "이 산출물에는 인쇄판이 없으므로 어떤 도판도 진술을 그리지 않습니다.",
     noGuide: "모델이 가이드를 지정하지 않아 이 파일에는 가이드가 없습니다.",
     noCheckout:
       "빌드에 저장소 체크아웃이 없었습니다. 고정 리비전에서 읽은 파일이 없으며, 파일을 명시한 모든 진술은 확인되지 않았습니다.",

@@ -33,7 +33,7 @@ const typeset = await typesetWork(works.grouped);
  * label, run on one trunk at the same type step and wiring; the cards' plate, the overview and every key kept their
  * bytes. A drawing reports what it draws beside it, and no shape,
  * run or key may differ. The bytes of a PDF and of its images are those of one platform's Typst and fonts, so no
- * digest of them is held here: `archpub compare` of whole editions, before and after, holds them.
+ * digest of them is held here: `archpub compare` of whole plates, before and after, holds them.
  */
 const BEFORE = Object.freeze({
   "strips/01-architecture.svg": "6aded5251d071121f84db440710bc391671dbb3f8cb418df7197cb6a6eca9feb",
@@ -60,7 +60,7 @@ test("a drawing that reports what it drew draws the same bytes: shapes, runs and
 });
 
 test("the typeset edition hands back each plate's page in the PDF, counted from 1", () => {
-  // A title page and the contents stand before the first plate, and the index after the last; the edition has no
+  // A title page and the contents stand before the first plate, and the index after the last; the plates has no
   // overview page.
   assert.deepEqual(typeset.platePages, [
     { number: 1, page: 3 },
@@ -72,12 +72,12 @@ test("the typeset edition hands back each plate's page in the PDF, counted from 
 test("an overview's page moves every plate one page on and is no plate itself", async () => {
   // The overview a model states, drawn by the publisher: a claim, a lead and a course of two steps.
   const withOverview = await typesetWork(works.grouped, {
-    claim: "What turns the views into the print edition?",
+    claim: "What turns the views into the plates?",
     lead: "A small work.",
     course: {
       steps: [
         { id: "model", label: "The model" },
-        { id: "edition", label: "The edition" },
+        { id: "plates", label: "The edition" },
       ],
     },
   });

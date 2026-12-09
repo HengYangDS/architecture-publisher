@@ -1,7 +1,7 @@
 {
   "name": "architecture-publisher",
   "version": "0.25.0",
-  "description": "Publish a repository's architecture model as a print edition and an interactive page",
+  "description": "Publish a repository's architecture model as a plates and an interactive page",
   "license": "MIT",
   "repository": {
     "type": "git",

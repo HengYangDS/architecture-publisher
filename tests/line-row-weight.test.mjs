@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { editionRecord } from "../src/edition/record.mjs";
-import { typesetEdition } from "../src/edition/typeset.mjs";
+import { platesRecord } from "../src/plates/record.mjs";
+import { typesetPlates } from "../src/plates/typeset.mjs";
 import { HOUSE, HOUSE_BODY } from "../src/house.mjs";
 import { validateModel } from "../src/model/load.mjs";
 import { drawLines } from "../src/poster/lines.mjs";
@@ -15,7 +15,7 @@ import { HOUSE_TOKENS, icons, lineFacts, typefaces, wiresOf } from "./fixtures/s
 // Every straight piece of one row of the table of lines has one weight on a page picture, wherever on the figure
 // it stands: on the figure's middle column and middle row as anywhere else. A piece is read as the screen trial
 // defined a line's width: across its middle, the sum of each pixel's darkness. The figure is drawn from hand-made
-// layout input, since no layout is asked to put a line on the middle, and typeset by the edition's own path.
+// layout input, since no layout is asked to put a line on the middle, and typeset by the plates' own path.
 //
 
 /** Widths a caller may name with `--png` whose pictures' heights are rounded: 569.25 and 768.375 px. */
@@ -113,7 +113,7 @@ async function picturesOf(svg, widths) {
       legend: [],
     },
   ];
-  const record = editionRecord({
+  const record = platesRecord({
     model,
     plates,
     icons,
@@ -124,7 +124,7 @@ async function picturesOf(svg, widths) {
     page: "strips.html",
     time: null,
   });
-  const typeset = await typesetEdition({
+  const typeset = await typesetPlates({
     record,
     plates,
     modelBytes: Buffer.from(JSON.stringify(model)),
