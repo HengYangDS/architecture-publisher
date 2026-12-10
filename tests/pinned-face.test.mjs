@@ -158,9 +158,15 @@ test("the reported boxes and points are the numbers the plate's SVG writes", () 
       drawnLabels.some((box) => JSON.stringify(box) === JSON.stringify(label)),
       true,
     );
-  // Each stroked path is reported in the order drawn, by the corners its path names.
-  for (const one of [plate, strips.plates[0], grouped.plates[0]]) {
+  // Each stroked path is reported in the order drawn, by the corners its path names. The drawing also strokes the
+  // boundary's edge, which is no relation's line: the report names every part, every relation's stretches and every
+  // label, and the face reads its relations from these paths alone (src/pinned/face.mjs). The edge is stroked in the
+  // style's `figure.boundary`; a work drawn in the house's own style takes the house's colour.
+  const boundaryOf = (work) => work.style?.tokens?.figure?.boundary ?? house.figure.boundary;
+  for (const work of [cards, strips, grouped]) {
+    const one = work.plates[0];
     const wires = wiresOf(one.svg)
+      .filter(({ stroke }) => stroke !== boundaryOf(work))
       .filter(({ points }) => points.length > 1)
       .map(({ points }) => cornersOf(points));
     assert.equal(wires.length > 0, true);

@@ -370,6 +370,7 @@ test("each command's result names what was done and the command to run next", ()
     claims: 2,
     cited: 1,
     moved: [{ owner: "a", path: "README.md", components: ["b", "c"] }],
+    stated: [],
   };
   assert.deepEqual(reportLines(reportResult("migrate", migrated, "old.json")), [
     ["title", "archpub migrate · old.json"],

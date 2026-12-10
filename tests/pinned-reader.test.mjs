@@ -80,7 +80,7 @@ test("the head states the pin, the model, the data's digest, the counts and the 
   assert.deepEqual(head.slice(1, 8), [
     "Reader file of the work `shop` in `en`, written by Architecture Publisher 0.15.0.",
     `- Pin: \`shop\` \`${REVISION}\` · verified at the pin · date 2026-11-10 · release \`v1.2.0\``,
-    `- Model: \`model.json\` · version 3 · ${data.model.bytes} bytes · SHA-256 \`${data.model.sha256}\``,
+    `- Model: \`model.json\` · version 4 · ${data.model.bytes} bytes · SHA-256 \`${data.model.sha256}\``,
     `- Data: \`shop.json\` · SHA-256 \`${digest}\``,
     "- Statements: components 4 · relations 4 · groups 1 · cited 4 · unchecked 0 · uncited 4",
     "- Also in this delivery: `shop.pdf`, `images/`, `figures/`, `shop.html`, `manifest.json`",

@@ -50,8 +50,24 @@ test("strips in a row stay inside their boxes and the boundary", async () => {
     const strip = stripOf(plate, id);
     return { id, x: strip[0].x, end: strip.at(-1).x + strip.at(-1).width, y: strip[0].y };
   });
-  const boundary = rectsOf(plate.svg).find(({ dash }) => dash === "8 5");
-  assert.ok(boundary, "the plate draws a boundary");
+  // A boundary whose parts stand at one height is one rounded rectangle; one whose parts step draws a path with
+  // the same dashes. Either names the same box: the region's own extent.
+  const box = rectsOf(plate.svg).find(({ dash }) => dash === "8 5");
+  const stepped = /<path d="([^"]+)"[^>]*stroke-dasharray="8 5"/u.exec(plate.svg);
+  assert.ok(box || stepped, "the plate draws a boundary");
+  const boundary =
+    box ??
+    (() => {
+      const points = [...stepped[1].matchAll(/([\d.]+),([\d.]+)/gu)].map(([, x, y]) => [+x, +y]);
+      const xs = points.map(([x]) => x);
+      const ys = points.map(([, y]) => y);
+      return {
+        x: Math.min(...xs),
+        y: Math.min(...ys),
+        width: Math.max(...xs) - Math.min(...xs),
+        height: Math.max(...ys) - Math.min(...ys),
+      };
+    })();
   for (const strip of strips) {
     assert.ok(
       strip.end <= boundary.x + boundary.width,

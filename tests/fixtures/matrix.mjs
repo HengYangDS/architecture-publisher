@@ -20,9 +20,9 @@ export const DENSE = [
 /**
  * A user outside the repository and eight parts inside it of two kinds, thirteen relations among them: four into
  * the store, which is the view's hub, one of them planned, and one retired relation out of it. `labels` replaces
- * relations' labels by id; `extra` adds top-level fields.
+ * relations' labels by id; `extra` adds top-level fields; `details` gives every part that one detail.
  */
-export function denseModel(labels = {}, extra = {}) {
+export function denseModel(labels = {}, extra = {}, details = null) {
   const ids = DENSE;
   const relations = [
     ["cli", "build", "runs"],
@@ -54,6 +54,7 @@ export function denseModel(labels = {}, extra = {}) {
         id,
         label: id === "store" ? "Model store" : `${id[0].toUpperCase()}${id.slice(1)}`,
         kind: kindOf(id),
+        ...(details ? { details: { holds: [details] } } : {}),
       })),
       relations: relations.map(([from, to, label, status], index) => ({
         id: `r${index + 1}`,

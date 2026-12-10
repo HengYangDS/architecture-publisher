@@ -68,30 +68,26 @@ test("a view that names the matrix is drawn as one, in the box and with the read
 
 /**
  * Nine parts and sixteen relations among them, each `<from> <to>` by the parts' numbers: two wirings whose figures in
- * tiers at the full width have one route defect and two, and a third that has two once its first part's name is
- * `LONG`.
+ * tiers at the full width have one route defect and two.
  */
 const WIRINGS = Object.freeze({
   one: "8 7, 0 7, 5 8, 4 8, 8 0, 5 1, 2 3, 6 0, 1 3, 2 0, 5 0, 2 6, 1 2, 4 5, 4 7, 7 0".split(", "),
   two: "0 8, 8 3, 2 3, 3 4, 1 5, 5 1, 8 6, 7 1, 4 0, 8 1, 3 5, 6 2, 7 4, 2 7, 4 8, 3 0".split(", "),
-  long: "4 8, 6 4, 2 8, 4 2, 0 3, 4 6, 1 3, 3 5, 8 3, 7 0, 2 5, 5 0, 8 1, 3 2, 3 7, 4 1".split(
-    ", ",
-  ),
 });
 
-/** A part's name that a card sets in more lines than the two a matrix's row head holds, at every type step. */
-const LONG =
-  "The part whose name runs on for so many words that a card sets it in more lines than a row head";
-
 /**
- * A model of nine parts wired as given, in one view that names a composition or none; `view` adds the view's fields
- * and `first` names the first part.
+ * A model of nine parts wired as given, in one view that names a composition or none; `view` adds the view's fields,
+ * `first` names the first part, and `details` gives every part that one detail.
  */
-function wiredModel(wiring, composition = null, view = {}, first = "Part 0") {
+function wiredModel(wiring, composition = null, view = {}, first = "Part 0", details = null) {
   const ids = Array.from({ length: 9 }, (_, index) => `p${index}`);
   return validateModel(
     minimalModel({
-      components: ids.map((id, index) => ({ id, label: index ? `Part ${index}` : first })),
+      components: ids.map((id, index) => ({
+        id,
+        label: index ? `Part ${index}` : first,
+        ...(details ? { details: { holds: [details] } } : {}),
+      })),
       relations: wiring.map((pair, index) => {
         const [from, to] = pair.split(" ");
         return { id: `r${index}`, from: `p${from}`, to: `p${to}`, label: "calls" };
@@ -119,19 +115,21 @@ test("the rule draws the view whose tiers have two route defects as a matrix, an
   }
 });
 
-test("a view the rule takes whose matrix does not fit is drawn in tiers, and the build is not warned", async () => {
-  // Its figure in tiers at the full width, the rows its engine draws, which the rule reads, has two route defects
-  // (eight crossings and two, measured when this test was written), and no matrix's row head holds its first part's
-  // name. The plate records the rule's reading, and draws no more crossings and no more route defects than it: the
-  // rows the engine layers under a narrower limit cross five wires, but leave four route defects.
-  const plates = await platesOf(wiredModel(WIRINGS.long, null, {}, LONG));
+test("a view the rule takes whose matrix is not drawn is drawn in tiers, and the build is not warned", async () => {
+  // WIRINGS.two's figure in tiers at the full width, the rows its engine draws, which the rule reads, has two route
+  // defects, so the rule takes the view; its parts state details, which a matrix draws nowhere, and a plate never
+  // drops what its parts state for a figure (the holder, 2026-12-08). The plate records the rule's reading and keeps
+  // its tiers, and draws no more crossings and no more route defects than the rule read.
+  const plates = await platesOf(wiredModel(WIRINGS.two, null, {}, "Part 0", "Holds what it reads"));
   assert.equal(plates[0].composition.kind, undefined);
   assert.deepEqual(plates[0].composition.tiers, { routes: 2 });
   assert.ok(plates[0].measures.crossings <= 8 && plates[0].measures.routes <= 2);
   assert.equal(plates[0].unfitted, undefined);
   assert.deepEqual(compositionWarnings(plates), []);
-  // Named, the matrix that does not fit leaves the plate in tiers, and the build is warned.
-  const named = await platesOf(wiredModel(WIRINGS.long, "matrix", {}, LONG));
+  // Named, the matrix the plate does not draw leaves the plate in tiers, and the build is warned.
+  const named = await platesOf(
+    wiredModel(WIRINGS.two, "matrix", {}, "Part 0", "Holds what it reads"),
+  );
   assert.equal(named[0].unfitted, "matrix");
   assert.deepEqual(
     compositionWarnings(named).map(({ code }) => code),
@@ -163,22 +161,25 @@ async function proofView(composition) {
   return platesOf(validateModel(ethos));
 }
 
-test("a matrix keeps the box of its tiers plate, and a tiers plate's notes do not narrow it", async () => {
+test("a matrix keeps the box of its tiers plate, and a plate that states details keeps its tiers over a named matrix", async () => {
   const summary = "The parts call one another.";
   const [setTiers] = await platesOf(wiredModel(WIRINGS.two, "tiers", { summary }));
   const [setMatrix] = await platesOf(wiredModel(WIRINGS.two, "matrix", { summary }));
   assert.deepEqual([setTiers.reading, setMatrix.composition.kind], ["set", "matrix"]);
   for (const field of ["width", "height", "share", "reading", "standfirst", "summary"])
     assert.deepEqual(setMatrix[field], setTiers[field], `set: ${field}`);
-  // A tiers plate's parts' notes stand beside its figure and take a column from it (notes.mjs); the matrix has none, so
-  // it keeps the whole body and the same view drawn as a matrix is not narrowed with it.
+  // A view whose parts state details is drawn in tiers even where its author names a matrix: a matrix draws no
+  // details, and a plate never drops what its parts state for a figure (the holder, 2026-12-08); the plate keeps its
+  // tiers, sets those details in its notes' column, and records the matrix it did not draw. No matrix stands beside
+  // a notes column, so none is narrowed by one.
   const [notesTiers] = await proofView("tiers");
-  const [notesMatrix] = await proofView("matrix");
+  const [detailsMatrix] = await proofView("matrix");
   assert.equal(notesTiers.reading, "notes");
-  assert.equal(notesMatrix.share, 1, `the matrix's share is ${notesMatrix.share}`);
-  assert.ok(
-    notesMatrix.width > notesTiers.width,
-    `the matrix is ${notesMatrix.width} px, the notes' figure ${notesTiers.width}`,
+  assert.equal(detailsMatrix.reading, "notes");
+  assert.deepEqual([detailsMatrix.unfitted, detailsMatrix.composition.notes?.count], ["matrix", 9]);
+  assert.deepEqual(
+    compositionWarnings([detailsMatrix]).map(({ code }) => code),
+    ["plate_composition_unfitted"],
   );
 });
 
@@ -211,9 +212,19 @@ test("a matrix plate's key draws the boundary as its bracket and a status as a c
 });
 
 test("a matrix a view names that does not fit falls back to tiers, and the build is warned", async () => {
+  // The kind's name runs on past the width a matrix's row head holds, so no matrix fits the box its plate keeps
+  // (matrix.mjs); the figure in tiers sets that name in a card's caption, which the plate draws whole.
   const model = validateModel(
     minimalModel({
-      components: ["a", "b", "c"].map((id) => ({ id, label: id === "c" ? LONG : `Part ${id}` })),
+      kinds: {
+        dev: {
+          label:
+            "a kind of service whose name runs on and on well past any reasonable width for a head and keeps on going",
+          category: "backend",
+          icon: "server",
+        },
+      },
+      components: ["a", "b", "c"].map((id) => ({ id, label: `Part ${id}`, kind: "dev" })),
       relations: [
         { id: "r1", from: "a", to: "b", label: "calls" },
         { id: "r2", from: "b", to: "c", label: "calls" },

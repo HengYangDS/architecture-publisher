@@ -127,7 +127,7 @@ test("the acceptance slip names the reviewer, the time, the subject, the commit,
   );
   assert.equal(
     english.note,
-    "The acceptance record published with this plates (acceptance.json) holds the SHA-256 of this page and the manifest; check it with archpub verify.",
+    "The acceptance record published with these plates (acceptance.json) holds the SHA-256 of this page and the manifest; check it with archpub verify.",
   );
   assert.equal(english.foot, "Minimal");
   // One acceptance is set as the same page again, and another manifest changes the slip but not the mark.

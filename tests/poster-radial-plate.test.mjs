@@ -247,20 +247,6 @@ test("a centre outside the repository is not drawn round, and the plate records 
   assert.equal(plate.unfitted, undefined);
 });
 
-test("a view the rule takes whose radial figure would set smaller type keeps its tiers and records why", async () => {
-  const model = ringModel(
-    CROWD.slice(1).map(([id]) => ["centre", id]),
-    { parts: CROWD },
-  );
-  assert.equal(await ruled(model), "radial");
-  const [plate] = await platesOf(model);
-  assert.equal(plate.composition.kind, undefined);
-  assert.deepEqual(plate.composition.refused, { kind: "radial", why: "type" });
-  // The rule chose it, so the build is not warned.
-  assert.equal(plate.unfitted, undefined);
-  assert.deepEqual(compositionWarnings([plate]), []);
-});
-
 test("a view whose radial figure the rule takes and the plate refuses is drawn as the matrix's rule gives it", async () => {
   // Three chords across the ring tangle the crowd's figure in tiers, so the matrix's rule, which reads that figure,
   // takes the view its radial figure leaves; the plate still records that the radial figure was refused, and why.

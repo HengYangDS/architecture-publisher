@@ -217,7 +217,26 @@ test("at 1920 px the boundary's dashes and gaps are told from a continuous line,
   const image = await pictureOf(model, plate);
   // The boundary's lower edge, read between its round corners on its darker row.
   const { dash } = TABLE.rows.boundary;
-  const frame = rectsOf(plate.svg).find((rect) => rect.dash === dash.join(" "));
+  // A boundary whose parts stand at one height is one rounded rectangle; one whose parts step draws the same dashes
+  // on a path. Both name the region's box.
+  const box = rectsOf(plate.svg).find((rect) => rect.dash === dash.join(" "));
+  const stepped = new RegExp(
+    `<path d="([^"]+)"[^>]*stroke-dasharray="${dash.join(" ")}"`,
+    "u",
+  ).exec(plate.svg);
+  const frame =
+    box ??
+    (() => {
+      const points = [...stepped[1].matchAll(/([\d.]+),([\d.]+)/gu)].map(([, x, y]) => [+x, +y]);
+      const xs = points.map(([x]) => x);
+      const ys = points.map(([, y]) => y);
+      return {
+        x: Math.min(...xs),
+        y: Math.min(...ys),
+        width: Math.max(...xs) - Math.min(...xs),
+        height: Math.max(...ys) - Math.min(...ys),
+      };
+    })();
   const [left, right] = [across(frame.x + 18), across(frame.x + frame.width - 18)].map(Math.round);
   for (const [name, space] of Object.entries(SPACES)) {
     const rows = [Math.floor, Math.ceil].map((round) =>

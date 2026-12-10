@@ -129,15 +129,15 @@ test("a view holds the age bands its parts' files fall in", () => {
   assert.deepEqual(held.fact("bands-shown", view("v")), {
     property: "bands-shown",
     of: view("v"),
-    value: [0, 2],
+    value: [0, 3],
     unit: "bands",
     origin: "measured",
     from: "pin",
   });
-  assert.deepEqual([...held.bands].sort(), [0, 2]);
+  assert.deepEqual([...held.bands].sort(), [0, 3]);
   // A group the overview draws shows its members' bands; a part without files shows none.
   const overview = facts.view(viewOf("overview", [{ id: "g", group: true }, "c"], []));
-  assert.deepEqual(overview.fact("bands-shown", view("overview")).value, [0, 1, 2]);
+  assert.deepEqual(overview.fact("bands-shown", view("overview")).value, [0, 1, 3]);
   const empty = facts.view(viewOf("empty", ["bare"], []));
   assert.deepEqual(empty.fact("bands-shown", view("empty")).value, []);
   assert.equal(empty.bands.size, 0);

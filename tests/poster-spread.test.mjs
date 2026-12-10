@@ -275,7 +275,13 @@ test("an orphan keeps its line where it and the unit before it would overrun the
 test("a line broken early before a long word stays flush left", async () => {
   // A list item is kept whole: the long second item does not fit beside the first, so the first line ends early,
   // well short of its measure, though it is not its detail's last line.
-  const early = { 命令: ["排成每幅图版", "compare-and-swap-then-record-the-proof-set", "归档"] };
+  const early = {
+    命令: [
+      "排成每幅图版",
+      "compare-and-swap-then-record-the-proof-set-and-publish-the-attested-delivery",
+      "归档",
+    ],
+  };
   const {
     plates: [plate],
   } = await platesIn(modelIn("zh-CN", early), strips());

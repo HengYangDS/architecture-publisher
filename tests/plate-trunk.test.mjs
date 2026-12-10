@@ -196,18 +196,27 @@ test("a trunk that sets a larger type step at the same wiring is drawn", async (
 });
 
 test("a summary stands in the notes' column beside a figure whose trunk carries its strips", async () => {
-  // Film Kit's English film view, its strips as its plates draws them: its parts' notes stand beside a figure at
-  // step 1 (the notes' rule of 2026-12-06 gives up type for them), and the sum above is set in that notes' column, not
-  // above the figure. The gates below measure the figure alone, so they read the narrow column as blank: this plate's
-  // empty share is 0.142 and its blank band 136 pt, over the limits, with the notes' column filling that paper.
+  // Film Kit's English film view, its strips as its plates draws them: its parts' notes stand beside a figure in the
+  // body's 0.7 column, and the sum above is set in that notes' column, not above the figure. The figure takes the
+  // smallest step: the notes' rule of 2026-12-06 gives up type for them, and the wiring is weighed before the type,
+  // so a larger step that crossed or turned a wire loses to the step that wires as this one does. The gates below
+  // measure the figure alone, so they read the narrow column as blank: this plate's empty share is 0.142 and its
+  // blank band 136 pt, over the limits, with the notes' column filling that paper.
   const plate = await filmPlate();
-  assert.deepEqual([plate.step, plate.reading], [1, "notes"]);
-  assert.ok(plate.report.paths.some((/** @type {any} */ drawn) => drawn.relations.length === 3));
+  assert.deepEqual([plate.step, plate.reading], [0, "notes"]);
+  // Every relation of the view is stroked: this view's relations share no trunk segment, so each path names one
+  // relation and their ids hold all ten of the view.
+  const drawn = new Set(
+    plate.report.paths.flatMap(({ relations }) =>
+      relations.map((/** @type {any} */ relation) => relation.id),
+    ),
+  );
+  assert.equal(drawn.size, 10);
   // The gates measure the figure alone, so the notes' column reads as blank paper: this plate misses the empty share
-  // and the blank band while the notes fill that column. Recorded, not refused; the measure is a known gap (8.12).
+  // and leaves holes the notes' column fills. Recorded, not refused; the measure is a known gap (8.12).
   assert.deepEqual(
     plate.misses.map(({ measure }) => measure),
-    ["emptyShare", "blankBand"],
+    ["emptyShare", "holes"],
   );
 });
 

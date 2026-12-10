@@ -258,7 +258,7 @@
   })
 }
 /// A region as the figures draw one: one line of the caption tall, at the card's radius.
-#let key-region(..style) = rect(width: key-length, height: roles.caption.size, radius: book.keyCard.radius * _k, ..style)
+#let key-region(stroke: none, fill: none) = rect(width: key-length, height: roles.caption.size, radius: book.keyCard.radius * _k, stroke: stroke, fill: fill)
 #let before() = page[
   #page-title("before")[#_w.before]
   #let w = _record.work

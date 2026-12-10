@@ -516,6 +516,7 @@
 
 #let _e = _house.plates
 #let _k = 1pt / _house.plate.pixelsPerPoint
+#let _pt = 1pt
 /// The tracking of a label set in capitals.
 #let _tracking = 1.4pt
 #let _caps(body) = text(tracking: _tracking, upper(body))
@@ -660,7 +661,7 @@
   let inset = _house.book.answer.inset * 1pt
   let lift = _house.book.answer.lift * 1pt
   let reading-column() = block(width: w, fill: rgb(_house.figure.tint),
-    inset: (x: inset, y: lift), stroke: (left: _house.book.answer.edge * 1pt + green), {
+    inset: (x: inset, y: lift), stroke: (left: _house.book.answer.edge * _pt + green), {
     set block(spacing: 0pt)
     if p.summary != none { prose(w - 2 * inset, p.summary, size: size, font: serif, pitch: pitch) }
   })
@@ -755,7 +756,7 @@
       let band-bottom = foot + descent + lift
       place(left + top, dx: x - inset, dy: band-top,
         pdf.artifact(rect(width: w + 2 * inset, height: band-bottom - band-top,
-          fill: rgb(_house.figure.tint), stroke: (left: _house.book.answer.edge * 1pt + green))))
+          fill: rgb(_house.figure.tint), stroke: (left: _house.book.answer.edge * _pt + green))))
       if fits {
         place(left + top, dx: x, dy: y, justified)
       } else {

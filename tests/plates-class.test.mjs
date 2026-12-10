@@ -300,12 +300,14 @@ function edges(lines) {
 
 test("a summary beside its figure is justified at any column width, its last line short", async () => {
   const summary =
-    "Alpha calls Beta, and Beta answers it with the result it has stored. The reviewer reads the answer beside the figure and accepts the delivery by name.";
+    "Alpha calls Beta, and Beta answers it with the result it has stored. The reviewer reads the answer beside the figure and accepts the delivery by name. The root records the version the reviewer gives.";
   // At 80 percent of the body the reading column holds about 15 em, where the summary used to be set flush left.
   const narrowed = plate(1, { share: 0.8, width: 1805, reading: "set", summary });
   const [page] = (await plates([narrowed], {}, modelWith({}))).png;
+  // The reading column's left edge carries the page's rule, which inks every row it spans; the scan starts past it so
+  // that the rule does not join the column's lines into one.
   const lines = inkLines(readPng(page.bytes), {
-    left: Math.round((48 + 1805 / PX + 40) * PX),
+    left: Math.round((48 + 1805 / PX + 40) * PX) + 8,
     right: 2400,
     top: BODY.top * PX,
     bottom: BODY.bottom * PX,

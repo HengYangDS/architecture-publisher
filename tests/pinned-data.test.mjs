@@ -247,7 +247,7 @@ test("the data's facts and catalogue are the layer's, both ways, each fact once"
   });
   assert.deepEqual(
     data.catalogue.find(({ property }) => property === "file-age-band").spans,
-    [604800, 7776000],
+    [604800, 2592000, 7776000],
   );
   // A part's bytes, measured at the pin.
   assert.deepEqual(

@@ -249,7 +249,10 @@ test("the house tokens draw the plates of no style given, pinned by their digest
   // Moved on 2026-12-07 by the notes' rule of 2026-12-06: the bank's automatic view sets its parts' notes beside a
   // figure at step 1 in 0.743 of the body, where it stood without them at the full width. Until then it was da1fd41a….
   // Lucide 1.88.0 redraws the bank's `app-window` and `database` icons; with 1.83.0 the plates were f303c9bd….
-  const drawn = "aff5650c8e7c0f1cf121f1e066756a030182ae777c78304bf1cc0b81464e479b";
+  // Moved on 2026-12-11 by this Change's work of 2026-12-09 to 2026-12-10: the four age bands and the strip's
+  // shorter form rewrote the strips' dyes and lengths, and the one card both frames share rewrote the cards' measure.
+  // Until then it was aff5650c….
+  const drawn = "153b6bf98716ddb7dac413ee766502122b91f87b55ce2549c1e46e983ba41400";
   const unnamed = await platesIn(model);
   assert.equal(digest(unnamed.plates), drawn);
   const named = await platesIn(model, { tokens: HOUSE_TOKENS });
