@@ -13,7 +13,7 @@ import { JOINED, TINT, drawMatrix } from "./matrix-draw.mjs";
  * the view has one row and one column, in one order on both axes, the order of its relations' flow, so a view
  * without a cycle has every mark on one side of the diagonal. A row is headed by a compact card: the part's kind
  * icon, its name and its strip on one line, the kind named once at the left of each run of rows of one kind; a
- * column by the part's name, set horizontally like every run of the plates. A cell in row i and column j stands
+ * column by the part's name, set horizontally like every run of the edition. A cell in row i and column j stands
  * for the relations from part i to part j: it is tinted with the colour of the line it replaces and holds their
  * label and the number of files they cite. A label every mark of a row or a column repeats is said once, in that
  * row's or column's head, and its cells keep their counts. The parts inside the repository, where the view also

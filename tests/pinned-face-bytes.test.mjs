@@ -60,7 +60,7 @@ test("a drawing that reports what it drew draws the same bytes: shapes, runs and
 });
 
 test("the typeset edition hands back each plate's page in the PDF, counted from 1", () => {
-  // A title page and the contents stand before the first plate, and the index after the last; the plates has no
+  // A title page and the contents stand before the first plate, and the index after the last; the edition has no
   // overview page.
   assert.deepEqual(typeset.platePages, [
     { number: 1, page: 3 },
@@ -72,12 +72,12 @@ test("the typeset edition hands back each plate's page in the PDF, counted from 
 test("an overview's page moves every plate one page on and is no plate itself", async () => {
   // The overview a model states, drawn by the publisher: a claim, a lead and a course of two steps.
   const withOverview = await typesetWork(works.grouped, {
-    claim: "What turns the views into the plates?",
+    claim: "What turns the views into the print edition?",
     lead: "A small work.",
     course: {
       steps: [
         { id: "model", label: "The model" },
-        { id: "plates", label: "The edition" },
+        { id: "edition", label: "The edition" },
       ],
     },
   });

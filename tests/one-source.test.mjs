@@ -198,7 +198,7 @@ test("a name written again is found however it is written, and a placeholder, a 
     found('fs.mkdir(path.join(staging, "images"));\nconst f = `figures/${name}.png`;'),
     [`src/scratch.mjs repeats ${FIGURES}`, `src/scratch.mjs repeats ${IMAGES}`],
   );
-  assert.deepEqual(found('"the plates\'s images at these widths, and its figures"'), []);
+  assert.deepEqual(found('"the edition\'s images at these widths, and its figures"'), []);
   assert.deepEqual(found("const edition = `${model.id}.pdf`;"), [
     "src/scratch.mjs repeats a file named by the model's id",
   ]);
@@ -221,7 +221,7 @@ test("a name written again is found however it is written, and a placeholder, a 
 
 test("the names a delivery's files take are the ones it has always delivered", () => {
   assert.deepEqual(NAMES.filesOf("work"), {
-    plates: "work.pdf",
+    edition: "work.pdf",
     page: "work.html",
     booklet: "work-booklet.pdf",
     data: "work.json",
@@ -274,8 +274,8 @@ test("a shared name written again is found in either language, and a field, a po
   const found = (text, file = "src/scratch.mjs") => sharedRepetitions([{ file, code: code(text) }]);
   const typst = "src/scratch.typ";
   const { files, labels } = SHARED;
-  assert.deepEqual(found('await fs.writeFile(path.join(own, "plates.json"), record);'), [
-    `src/scratch.mjs repeats ${files.plates}`,
+  assert.deepEqual(found('await fs.writeFile(path.join(own, "edition.json"), record);'), [
+    `src/scratch.mjs repeats ${files.edition}`,
   ]);
   assert.deepEqual(found('#let _model = json("/archpub/model.json")', typst), [
     `${typst} repeats ${files.model}`,
@@ -332,7 +332,7 @@ test("the table names what the class has always been staged under and labelled w
       model: "model.json",
       breaks: "breaks.json",
       overview: "overview-inputs.json",
-      plates: "plates.json",
+      edition: "edition.json",
       colophon: "colophon.json",
     },
     delivered: { model: "model.json" },

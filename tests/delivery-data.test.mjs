@@ -82,7 +82,7 @@ test("a delivery holds the model, the data and the reader file, and its manifest
   const model = await guidedModel(t, citingModel({ repository: repositoryOf }));
   const root = await temporaryDirectory(t, "archpub-data-");
   const [out, again] = [path.join(root, "first"), path.join(root, "second")];
-  const options = { repo: checkout, media: ["plates"], png: [240] };
+  const options = { repo: checkout, media: ["edition"], png: [240] };
   const built = await buildDelivery(model, out, options);
   await buildDelivery(model, again, options);
   const manifest = await readJson(path.join(out, "manifest.json"));
@@ -156,9 +156,7 @@ test("a delivery holds the model, the data and the reader file, and its manifest
   // which the manifest records beside its images too and the reader file names on the view's line.
   const [plate] = data.plates;
   assert.ok(
-    Number.isInteger(plate.page) &&
-      plate.page >= 1 &&
-      plate.page <= manifest.presentations.plates.pages,
+    Number.isInteger(plate.page) && plate.page >= 1 && plate.page <= manifest.edition.pages,
   );
   assert.deepEqual(plate.images, [{ width: 240, file: "images/01-architecture-240.png" }]);
   assert.deepEqual(Object.keys(plate).slice(0, 5), [
@@ -183,7 +181,7 @@ test("a delivery holds the model, the data and the reader file, and its manifest
   );
   assert.match(page, /`page\.pdf`, `images\/`, `figures\/`, `manifest\.json`$/mu);
   assert.equal(plate.frame.pixelsPerPoint, 1.5);
-  assert.deepEqual(data.media, ["plates"]);
+  assert.deepEqual(data.media, ["edition"]);
   // The manifest states the data's counts, and the reader file's size and number of statements.
   const { components, relations, groups } = data.statements;
   assert.deepEqual(manifest.data.statements, {
@@ -294,7 +292,7 @@ test("a delivery holds the model, the data and the reader file, and its manifest
 test("a model named `models` checks and builds, and its delivery holds the model, the data and the reader file apart", async (t) => {
   const model = await writeModel(t, minimalModel({ id: "models" }));
   const out = path.join(await temporaryDirectory(t, "archpub-data-"), "models");
-  const options = { media: ["plates"], png: [240] };
+  const options = { media: ["edition"], png: [240] };
   // The refusal is for the four ids that name a file of the delivery alike; `models` names none of them.
   assert.equal((await checkModel(model, options)).model.id, "models");
   await buildDelivery(model, out, options);
@@ -416,7 +414,7 @@ test("a check reports the counts of the data a build would write", async (t) => 
   const { root: checkout, revision } = await repository(t);
   const repositoryOf = { name: "fixture", url: "https://example.invalid/fixture.git", revision };
   const model = await guidedModel(t, citingModel({ repository: repositoryOf }));
-  const checked = await checkModel(model, { repo: checkout, media: ["plates"] });
+  const checked = await checkModel(model, { repo: checkout, media: ["edition"] });
   const { components, relations } = citingModel();
   assert.deepEqual(checked.data.statements, {
     components: components.length,
@@ -433,7 +431,7 @@ test("a check reports the counts of the data a build would write", async (t) => 
   assert.deepEqual(checked.data.figures.matched, { nodes: 1, connections: 0 });
   assert.ok(checked.data.facts > 0);
   // Without a checkout nothing is read at the pin: the statements that name files are unchecked, no figure matches.
-  const unread = await checkModel(model, { media: ["plates"] });
+  const unread = await checkModel(model, { media: ["edition"] });
   assert.deepEqual([unread.data.statements.cited, unread.data.statements.unchecked], [0, 2]);
   assert.deepEqual(
     [unread.data.figures.state, unread.data.figures.matched],
@@ -441,7 +439,7 @@ test("a check reports the counts of the data a build would write", async (t) => 
   );
   // A guide that is named and absent is refused, whichever media the build delivers.
   const lost = await writeModel(t, { ...citingModel(), guide: "guide/guide.archify.md" });
-  await assert.rejects(checkModel(lost, { media: ["plates"] }), { code: "guide_missing" });
+  await assert.rejects(checkModel(lost, { media: ["edition"] }), { code: "guide_missing" });
 });
 
 test("a pinned edition gathered before typesetting carries no page, and a face that lacks a relation refuses it", async () => {
@@ -455,7 +453,7 @@ test("a pinned edition gathered before typesetting carries no page, and a face t
     views: work.views,
     plates,
     styleRecord: {},
-    media: ["plates"],
+    media: ["edition"],
     overview: null,
     guide: null,
     publisher: "0.0.0",

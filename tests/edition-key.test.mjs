@@ -1,16 +1,16 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { platesRecord } from "../src/plates/record.mjs";
+import { editionRecord } from "../src/edition/record.mjs";
 import { recordFacts } from "./fixtures/record-facts.mjs";
 import { icons, platesIn, stripModel, stripStyle } from "./fixtures/strips.mjs";
 
 // The edition sets a plate's key from its record: each mark carries what the house class needs to draw a
 // true sample beside its words.
 
-test("the plates' key marks carry the date, the sample strip and the count the plate draws", async () => {
+test("the edition's key marks carry the date, the sample strip and the count the plate draws", async () => {
   const model = stripModel();
   const { plates } = await platesIn(model, stripStyle());
-  const record = platesRecord({
+  const record = editionRecord({
     model,
     plates,
     icons,

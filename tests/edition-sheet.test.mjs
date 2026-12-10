@@ -1,14 +1,14 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { platesWordsOf } from "../src/plates/words.mjs";
+import { editionWordsOf } from "../src/edition/words.mjs";
 import { validateModel } from "../src/model/load.mjs";
-import { plateOf, recordOf } from "./fixtures/plates-typeset.mjs";
+import { plateOf, recordOf } from "./fixtures/edition-typeset.mjs";
 import { minimalModel } from "./fixtures/models.mjs";
 import { recordFacts } from "./fixtures/record-facts.mjs";
 
-// A plate's title block, which takes the foot's place on its page as a drawing sheet's does (src/plates/record.mjs):
+// A plate's title block, which takes the foot's place on its page as a drawing sheet's does (src/edition/record.mjs):
 // the work's title and release, the plate's number among how many and its title, the date of the commit and the
-// commit, the editors, the language and the license, each labelled in the plates' language, the commit and the
+// commit, the editors, the language and the license, each labelled in the edition's language, the commit and the
 // editors by the words the colophon and the title page use; and its locator, every part that a plate draws once under
 // the number of the first plate that draws it, the plate's own parts inked.
 
@@ -51,7 +51,7 @@ test("a plate's title block labels the work, the plate among how many, the commi
   );
   // The commit and the editors are labelled by the words the colophon and the title page name them by.
   for (const locale of ["en", "zh-CN", "zh-TW", "es", "ko"]) {
-    const words = platesWordsOf(locale);
+    const words = editionWordsOf(locale);
     const [, plate] = recordOf({ model: work(locale), plates: PLATES, facts: FACTS }).plates;
     assert.deepEqual(
       plate.sheet.cells.slice(3, 5).map(({ label }) => label),

@@ -3,8 +3,8 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import test from "node:test";
 import { buildDelivery, checkModel } from "../src/build.mjs";
-import { platesRecord } from "../src/plates/record.mjs";
-import { platesWordsOf } from "../src/plates/words.mjs";
+import { editionRecord } from "../src/edition/record.mjs";
+import { editionWordsOf } from "../src/edition/words.mjs";
 import { editionFacts } from "../src/facts/edition.mjs";
 import { validateModel } from "../src/model/load.mjs";
 import { bindSources } from "../src/sources/bind.mjs";
@@ -15,15 +15,15 @@ import { minimalModel, pageModel, temporaryDirectory, writeModel } from "./fixtu
 import { repository } from "./fixtures/repository.mjs";
 import { icons, platesIn } from "./fixtures/strips.mjs";
 
-// The pin is read once, from the commit facts, before the plates' marks are chosen.
+// The pin is read once, from the commit facts, before the edition's marks are chosen.
 
 const URL = "https://example.invalid/fixture.git";
 const readJson = async (file) => JSON.parse(await fs.readFile(file, "utf8"));
 
-/** Build the plates of a model at a checkout, its images small, and read its manifest. */
+/** Build the print edition of a model at a checkout, its images small, and read its manifest. */
 async function manifestOf(t, model, checkout) {
   const out = path.join(await temporaryDirectory(t, "archpub-pin-"), "delivery");
-  const options = { repo: checkout, media: ["plates"], png: [240] };
+  const options = { repo: checkout, media: ["edition"], png: [240] };
   await buildDelivery(await writeModel(t, model), out, options);
   const manifest = await readJson(path.join(out, "manifest.json"));
   // The record of each file read at the pin stands in the data the manifest names, which holds to its format.
@@ -32,7 +32,7 @@ async function manifestOf(t, model, checkout) {
   return { ...manifest, evidence: data.evidence };
 }
 
-test("a revision the checkout lacks is refused before the plates' style is resolved", async (t) => {
+test("a revision the checkout lacks is refused before the edition's style is resolved", async (t) => {
   const { root: checkout } = await repository(t);
   // The model claims and cites no file, so no file is bound at the revision.
   const model = await writeModel(
@@ -44,7 +44,7 @@ test("a revision the checkout lacks is refused before the plates' style is resol
   await assert.rejects(checkModel(model, { repo: checkout }), { code: "source_revision_unknown" });
 });
 
-test("the plates whose parts claim files is dated by the pin's commit in its key's record and its manifest", async (t) => {
+test("an edition whose parts claim files is dated by the pin's commit in its key's record and its manifest", async (t) => {
   const { root: checkout, revision, git } = await repository(t);
   const date = git("show", "-s", "--format=%cs", revision);
   const { components } = pageModel();
@@ -58,9 +58,15 @@ test("the plates whose parts claim files is dated by the pin's commit in its key
     }),
     checkout,
   );
-  assert.equal(manifest.style.longest, 320);
-  // The key's commit date and the bands' spans, as the style records them.
-  assert.deepEqual(manifest.style.bands, { spans: [7 * 86400, 90 * 86400], reference: date });
+  // The part claims the whole of `src/`, so its strip is drawn at the longest length the page can hold them: at 320 px
+  // the part's notes are lost, so the edition takes the shorter length and records it.
+  assert.equal(manifest.style.longest, 208);
+  // The key's commit date and the bands' spans, as the style records them: four bands, a week, a month, a quarter
+  // and older.
+  assert.deepEqual(manifest.style.bands, {
+    spans: [7 * 86400, 30 * 86400, 90 * 86400],
+    reference: date,
+  });
   assert.deepEqual(
     [manifest.edition.date, manifest.edition.dated, manifest.edition.release],
     [date, "commit", null],
@@ -73,7 +79,7 @@ test("the plates whose parts claim files is dated by the pin's commit in its key
   );
 });
 
-test("the plates whose model cites no file is dated by the pin's commit all the same, and draws cards", async (t) => {
+test("an edition whose model cites no file is dated by the pin's commit all the same, and draws cards", async (t) => {
   const { root: checkout, revision, git } = await repository(t);
   const date = git("show", "-s", "--format=%cs", revision);
   git("tag", "v0.3.0");
@@ -100,9 +106,9 @@ function layerAt(model, checkout) {
   });
 }
 
-/** The foot the plates' record words for a model from a layer. */
+/** The foot the edition's record words for a model from a layer. */
 const footOf = (model, facts, plates) =>
-  platesRecord({
+  editionRecord({
     model,
     plates,
     icons,
@@ -130,7 +136,7 @@ test("the key and the foot name the pin's date as its committer recorded it, wit
   const { style, record } = paletteStyle(claiming, facts);
   assert.equal(record.bands.reference, date);
   const { plates } = await platesIn(claiming, style);
-  const words = platesWordsOf(claiming.locale);
+  const words = editionWordsOf(claiming.locale);
   // The key dates the bands of the one part that owns a file; the foot prints the same day beside the commit.
   const dated = plates.flatMap(({ legend }) => legend.filter(({ shape }) => shape === "reference"));
   assert.deepEqual([...new Set(dated.map((entry) => entry.date))], [date]);

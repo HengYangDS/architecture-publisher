@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { inlined } from "../src/plates/typeset.mjs";
+import { inlined } from "../src/edition/typeset.mjs";
 import { HOUSE } from "../src/house.mjs";
 import { cardWork, groupedWork, stripWork, typesetWork } from "./fixtures/pinned-face.mjs";
 import { readPng } from "./fixtures/png.mjs";

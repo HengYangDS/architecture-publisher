@@ -115,11 +115,11 @@ test("every command keeps the fields of its JSON body and its exit status", asyn
   assert.equal(image.readUInt32BE(16), 3840);
   // The body of a check is what the check found, field for field.
   assert.deepEqual(
-    (await json(["check", model, "--media", "plates", "--png", "1200,2400"])).body,
+    (await json(["check", model, "--media", "edition", "--png", "1200,2400"])).body,
     JSON.parse(
       JSON.stringify({
         ok: true,
-        ...(await checkModel(model, { media: ["plates"], png: [1200, 2400] })),
+        ...(await checkModel(model, { media: ["edition"], png: [1200, 2400] })),
       }),
     ),
   );

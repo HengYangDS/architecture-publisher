@@ -1,5 +1,5 @@
-// The colophon page of an accepted delivery: one page in the plates' size, set by the house class, with the round
-// acceptance mark and the acceptance slip in the plates' language. The publisher writes the record, `colophon.json`,
+// The colophon page of an accepted delivery: one page in the edition's size, set by the house class, with the round
+// acceptance mark and the acceptance slip in the edition's language. The publisher writes the record, `colophon.json`,
 // beside this file and the class.
 //
 // The mark is a ring in cinnabar. Its rim carries the publisher's word for accepted on the upper arc and the date on the

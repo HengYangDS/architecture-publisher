@@ -127,7 +127,7 @@ test("a guide is the page, its cited lines pinned and the checkout untouched", a
   await buildDelivery(work.model, path.join(out, "second"), options);
   const read = (name, file) => fs.readFile(path.join(out, name, file));
   const manifest = JSON.parse(await read("first", "manifest.json"));
-  assert.deepEqual(manifest.presentations.page.guide, {
+  assert.deepEqual(manifest.page.guide, {
     path: "guide/guide.archify.md",
     sha256: sha256(work.draft),
     files: [{ name: "parts.architecture.json", sha256: sha256(PARTS) }],
@@ -220,7 +220,7 @@ test("a guide's architecture file builds, the publisher laying it out, and the m
   const options = { repo: work.source.root, media: ["page"] };
   await buildDelivery(work.model, path.join(out, "built"), options);
   const manifest = JSON.parse(await fs.readFile(path.join(out, "built", "manifest.json"), "utf8"));
-  assert.deepEqual(manifest.presentations.page.guide.files, [
+  assert.deepEqual(manifest.page.guide.files, [
     { name: "parts.architecture.json", sha256: sha256(authored) },
   ]);
   assert.ok(

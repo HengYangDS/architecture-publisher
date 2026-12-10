@@ -117,6 +117,20 @@ acceptance path — the delivery's existing manifest and checks own those.
 - **Rests on:** `docs/research/portrait-page-form.md` for this Change's page, its bands, its figure and its foot,
   and `docs/research/text-page-layout.md` and `docs/research/edition-carriers-committee-2026-11-18.md` for the
   carrier's job beside the landscape edition and the page.
+- **The landscape edition keeps the name it has in code and at the command line.** The lane had renamed it `plates`
+  throughout — `src/edition/` to `src/plates/`, the house's `edition` token group, the fact kind, the staged
+  `edition.json`, the manifest's key, the `--media edition` value and the twelve `edition_*` refusal codes — by one
+  mechanical substitution across 171 files. The agent reverted that layer on 2026-12-10 (the holder's words
+  「按照你认为最佳的方式，并给出决策原因」 delegated the choice) and kept the rest of the same commit: four age bands,
+  the strip's shorter form, and the booklet. Reasons: the product contract states 「The media are the print edition
+  and the page」 and the command line's own help names `edition`, so the rename contradicted the contract it was
+  merged into; a medium's name, its refusal codes and its manifest key are the external surface a build script and a
+  reader of `--json` depend on; `Plate` is already the glossary's word for one page of the edition, so naming the
+  whole book 「the plates」 made one word stand for a page and for every page; and the substitution wrote 「the plates
+  is」, 「the plates draws」 and 「a plate one of whose views」 in 51 places, which no reading pass had caught. What the
+  rename touched that is genuinely new — the booklet's own module and tokens — stays. Alternative — fix the prose and
+  keep the renamed identifiers — refused: the contract and the glossary would still disagree with the code.
+  `src/edition/` therefore stands beside `src/booklet/`, and the two carriers keep their own names.
 
 ## Risks / Trade-offs
 

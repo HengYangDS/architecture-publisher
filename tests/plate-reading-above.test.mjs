@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import fs from "node:fs/promises";
 import test from "node:test";
-import { headLinesOf } from "../src/plates/head.mjs";
+import { headLinesOf } from "../src/edition/head.mjs";
 import { validateModel } from "../src/model/load.mjs";
 import { planViews } from "../src/plan/views.mjs";
 import { GATES } from "../src/poster/compose/gates.mjs";
@@ -57,7 +57,7 @@ test("a summary stands above a figure that misses the blank gate beside it only 
 
 /**
  * The plate of a fixture model's one view, each part one file of its whole bytes in its newest age band, as its
- * edition states them, and the plate's head measured as the plates measures it.
+ * edition states them, and the plate's head measured as the edition measures it.
  * @param {string} name the fixture model's file in tests/fixtures/models
  * @param {Record<string, [number, number]>} sizes each part's bytes and age band
  * @param {{ composition?: string }} [named] a composition its author names

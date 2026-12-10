@@ -1,5 +1,5 @@
 /** The source directories that only a queued product Change may change. */
-const DRAWING = ["src/layout/", "src/poster/", "src/map/", "src/overview/", "src/plates/"];
+const DRAWING = ["src/layout/", "src/poster/", "src/map/", "src/overview/", "src/edition/"];
 
 /**
  * The roadmap queue of the product contract: the items of its `### Queue` list, in order.

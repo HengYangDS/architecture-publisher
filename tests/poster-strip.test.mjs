@@ -56,7 +56,7 @@ test("a strip is as long as its part's bytes on one scale, the largest part long
     [...PARTS.keys()].flatMap((id) => stripOf(plate, id).map((s) => s.height)),
   );
   assert.deepEqual([...heights], [12]);
-  // A part's card is as wide as the widest of its regions within its padding: the supplies' strip, the plates'
+  // A part's card is as wide as the widest of its regions within its padding: the supplies' strip, the edition's
   // longest, stands within the card's padding, and their counts end at the card's right padding.
   const supplies = stripOf(plate, "supplies");
   const card = outlineOf(plate, "supplies");
@@ -79,17 +79,17 @@ test("a strip is as long as its part's bytes on one scale, the largest part long
   assert.ok(
     plate.notes.columns
       .flatMap((/** @type {any} */ column) => column.lines)
-      .some((/** @type {any} */ line) => line.runs[0].text === "builds: the plates"),
+      .some((/** @type {any} */ line) => line.runs[0].text === "builds: the edition"),
   );
 });
 
-test("every plate of the plates measures its strips on the same scale, whatever its type step", async () => {
+test("every plate of the edition measures its strips on the same scale, whatever its type step", async () => {
   // Four more parts that use the supplies set the plate of all ten in a smaller type than the plate of two. What a
   // part states no longer does: a plate is composed for cards without their details.
   const base = stripModel();
   const extra = [1, 2, 3, 4].map((index) => ({
     id: `stage${index}`,
-    label: `Stage ${index} of the plates`,
+    label: `Stage ${index} of the edition`,
     kind: "stage",
   }));
   const model = stripModel("en", {

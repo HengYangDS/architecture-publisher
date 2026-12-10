@@ -218,7 +218,7 @@ async function admitAll(views, admit) {
     measured.refusal?.code ?? "plan_not_admitted",
     (measured.refusal
       ? `View ${view.id}: ${measured.refusal.message}`
-      : `View ${view.id} does not fit the plates' body.`) + rest,
+      : `View ${view.id} does not fit the edition's body.`) + rest,
     refused.flatMap((each) => viewProblems(each.view, each.measured)),
   );
 }

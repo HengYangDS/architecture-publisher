@@ -41,7 +41,7 @@ const TABLE = fileURLToPath(SHARED_FILE);
 /** The bundled face that sets Han characters on the overview as on the posters. */
 export const CJK = "noto-sans-cjk-sc";
 
-/** @typedef {"overview" | "plates" | "colophon" | "booklet"} Medium */
+/** @typedef {"overview" | "edition" | "colophon" | "booklet"} Medium */
 
 /**
  * Typst's version, or a refusal naming the version the overview needs.
@@ -90,7 +90,7 @@ function breaksOf(modelBytes) {
  * Stage the class, the drawing of the overview, the table of the names they share with the publisher, the model and
  * its statement's breaks in a new root. The class reads the table, its tokens and the model there.
  * @param {Buffer} modelBytes the model file as read
- * @param {{ palette: object, figure: object, dye: object } | null} [tokens] the plates' resolved palette
+ * @param {{ palette: object, figure: object, dye: object } | null} [tokens] the edition's resolved palette
  */
 export async function stage(modelBytes, tokens = null) {
   const root = await fs.mkdtemp(path.join(os.tmpdir(), "archpub-overview-"));
@@ -182,7 +182,7 @@ export function typstProblems(stderr, roots = [], medium = "overview") {
       line: Number(match[2]),
     }));
     const own = places.filter(({ file }) => !file.startsWith(`${STAGED}/`)).at(-1) ?? places[0];
-    const code = /((?:overview|plates|booklet)_[a-z_]+): /u.exec(message)?.[1];
+    const code = /((?:overview|edition|booklet)_[a-z_]+): /u.exec(message)?.[1];
     return {
       // A class's own refusal names its code; the registry test holds every one the Typst classes raise.
       code: /** @type {import("../refusal.mjs").Code} */ (
@@ -202,7 +202,7 @@ function refuseDiagnostics(stderr, roots) {
 }
 
 /**
- * Check a model's overview before the plates sets it in place: Typst's drawing of it alone from the statement,
+ * Check a model's overview before the edition sets it in place: Typst's drawing of it alone from the statement,
  * every text box inside the live area and clear of the others and of every line and ring, and every character drawn
  * by a bundled face. Hands back the texts, the boxes read back, the marks and lines it drew, and each line of a text
  * that is not spread to its measure though it is not the text's last: the text, the line, and how far it would

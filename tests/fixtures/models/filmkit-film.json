@@ -77,7 +77,7 @@
       "kind": "command",
       "details": {
         "runs": "synthesis, alignment and transcription, each as its own step",
-        "refuses": "before any step while the plan calls the plates' narration not ready, as while the source check is refused, stale for a reason other than a changed source, or stale by a source the narration reads anew or only the check judges"
+        "refuses": "before any step while the plan calls the edition's narration not ready, as while the source check is refused, stale for a reason other than a changed source, or stale by a source the narration reads anew or only the check judges"
       }
     },
     {
@@ -139,7 +139,7 @@
         "validates": "each rendered picture's receipt, which must name the engine's canvas package, version and text renderer, its frames, size and cadence, and a keyframe every 2 s; a derived picture against its derivation's receipt",
         "qualifies": "the renderer by a second render of the captioned stage in another count of spans: the two must state one digest of their drawn frames and compare with no row left out",
         "scans": "a draft, and each plates' packaged 1080p captioned film, for speech over a still picture; the film's scan decides",
-        "previews": "a stretch of the plates from the narrated build as it stands, judged by the picture gate's own audits and, unless it only audits, drawn at 1080p with its sound",
+        "previews": "a stretch of an edition from the narrated build as it stands, judged by the picture gate's own audits and, unless it only audits, drawn at 1080p with its sound",
         "compares": "each plates' two pictures before packaging: a rendered pair at every frame, which may differ only by its captions and must keep its edge slivers within the bound; a derived pair by the derivation's receipt, decoding no picture"
       }
     },
@@ -163,13 +163,13 @@
       "id": "narration-command-film-and-plates",
       "from": "narration-command",
       "to": "film-and-plates",
-      "label": "takes the plates"
+      "label": "takes an edition"
     },
     {
       "id": "console-command-film-and-plates",
       "from": "console-command",
       "to": "film-and-plates",
-      "label": "takes the plates"
+      "label": "takes an edition"
     },
     {
       "id": "film-and-plates-film-repository",

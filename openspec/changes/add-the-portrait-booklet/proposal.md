@@ -51,7 +51,6 @@ New: `src/booklet/` (the record, the class and the tall-frame figure composition
 house's renderer, the booklet's words, `src/type.mjs` for the type ladder, and the `book` token group in
 `src/house.json`. Changed: the command line's media option and the build's medium dispatch, the delivery writer,
 the manifest's media records, the model's schema and its readers (`palette.mjs`, `style.mjs`, `load.mjs`, the
-importer's version 3 migration), the house's `edition` token group renamed `plates`, tests and the product
-contract's Outputs section. No dependency changes.
+importer's version 3 migration), tests and the product contract's Outputs section. No dependency changes.
 
 Queue: `portrait-edition`.

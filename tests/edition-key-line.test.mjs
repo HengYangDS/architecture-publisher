@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { platesRecord } from "../src/plates/record.mjs";
-import { typesetPlates } from "../src/plates/typeset.mjs";
+import { editionRecord } from "../src/edition/record.mjs";
+import { typesetEdition } from "../src/edition/typeset.mjs";
 import { loadIcons } from "../src/icons.mjs";
 import { validateModel } from "../src/model/load.mjs";
 import { HOUSE, HOUSE_BODY, HOUSE_FRAME } from "../src/house.mjs";
@@ -80,7 +80,7 @@ async function platesOf(legend, locale = "en", { repository, date = null, alone 
       legend,
     },
   ];
-  const record = platesRecord({
+  const record = editionRecord({
     model,
     plates,
     icons,
@@ -91,7 +91,7 @@ async function platesOf(legend, locale = "en", { repository, date = null, alone 
     page: "minimal.html",
     time: null,
   });
-  const typeset = await typesetPlates({
+  const typeset = await typesetEdition({
     record,
     plates,
     modelBytes: Buffer.from(JSON.stringify(model)),
@@ -404,11 +404,11 @@ test("a key longer than the body is wide breaks between entries onto a second li
 });
 
 test("a key that needs a third line is refused, since its text is never shrunk", async () => {
-  await assert.rejects(pageOf(entries(60)), (error) => error.code === "plates_key_too_long");
+  await assert.rejects(pageOf(entries(60)), (error) => error.code === "edition_key_too_long");
 });
 
 test("a key whose one entry is wider than the body is refused, since an entry is never broken", async () => {
   // Four hundred capitals at the key's size are some 2500 points long, and the body 1504 points wide.
   const long = [{ shape: "planned", label: "H".repeat(400) }];
-  await assert.rejects(pageOf(long), (error) => error.code === "plates_key_too_long");
+  await assert.rejects(pageOf(long), (error) => error.code === "edition_key_too_long");
 });

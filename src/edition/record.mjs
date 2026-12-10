@@ -8,11 +8,11 @@ import {
   two,
 } from "../names.mjs";
 import { backOf } from "./back.mjs";
-import { platesWordsOf } from "./words.mjs";
+import { editionWordsOf } from "./words.mjs";
 
 /**
  * The record the house class typesets a delivery's plates from: the model's own text, the facts the build
- * records, the plates' words in the model's language, each plate's figure, runs and key with the index entry of
+ * records, the edition's words in the model's language, each plate's figure, runs and key with the index entry of
  * each part it draws, and the index of the parts by name, a paragraph each.
  */
 
@@ -57,13 +57,13 @@ const partKey = (/** @type {string} */ id) => `archpub-part-${id}`;
 /**
  * A plate's title block, which takes the foot's place on its page, as a drawing sheet's (ISO 7200's data fields):
  * the work's title and release; the plate's number among how many, which is the sheet's, and its title; the date of
- * the commit the plates is drawn at and that commit, its editors, the language and the license; each a label in the
+ * the commit the edition is drawn at and that commit, its editors, the language and the license; each a label in the
  * plates' language, the commit and the editors by the words the colophon and the title page name them by, and its
  * value, a field the work does not state left out. At its right end the locator: every part that a plate draws once,
  * under the number of the first plate that draws it, the plate's own number marked and the parts it draws inked.
- * @param {{ model: any, words: import("./words.mjs").PlatesWords, title: string, release: string | null,
+ * @param {{ model: any, words: import("./words.mjs").EditionWords, title: string, release: string | null,
  *   revision: string | null, date: string | null, editors: string[], drawn: string[][], pages: string[],
- *   index: number }} sheet `pages` the plates' numbers in order, `index` this plate's place among them
+ *   index: number }} sheet `pages` the edition's numbers in order, `index` this plate's place among them
  */
 function sheetOf({ model, words, title, release, revision, date, editors, drawn, pages, index }) {
   const labels = words.sheet;
@@ -94,7 +94,7 @@ function sheetOf({ model, words, title, release, revision, date, editors, drawn,
 }
 
 /**
- * The plates' record.
+ * The edition's record.
  * @param {{
  *   model: any, plates: any[], icons: any,
  *   facts: { owned: (id: string) => readonly string[], read: number, date: string | null,
@@ -102,13 +102,13 @@ function sheetOf({ model, words, title, release, revision, date, editors, drawn,
  *   publisher: string, typst: string, overview: boolean, page: string,
  *   time: number | null,
  * }} input
- *   `facts` are the plates' measured facts: each part's files in claim order, the number of files read, and the
- *   pin's date and release. `time` is the time the plates is dated by, in seconds, or none.
+ *   `facts` are the edition's measured facts: each part's files in claim order, the number of files read, and the
+ *   pin's date and release. `time` is the time the edition is dated by, in seconds, or none.
  */
-export function platesRecord(input) {
+export function editionRecord(input) {
   const { model, plates, icons, facts, time: datedAt } = input;
   const { release } = facts;
-  const words = platesWordsOf(model.locale);
+  const words = editionWordsOf(model.locale);
   const repository = model.repository;
   const short = repository ? shortRevision(repository.revision) : null;
   const { date } = facts;
@@ -264,7 +264,7 @@ export function platesRecord(input) {
       }))
       .sort((one, other) => compareNames(one.label, other.label, model.locale)),
     // The line that closes the index: the repository by the one address the model states, or by its name alone;
-    // the files read; and the plates' two other carriers, the page and the data, beside this file.
+    // the files read; and the edition's two other carriers, the page and the data, beside this file.
     closing: [
       ...(repository
         ? [

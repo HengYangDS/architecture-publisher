@@ -1,9 +1,9 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { headOf } from "../src/plates/head.mjs";
+import { headOf } from "../src/edition/head.mjs";
 import { validateModel } from "../src/model/load.mjs";
 import { loadTypefaces } from "../src/poster/text.mjs";
-import { SET, evalPlates, plateOf, recordOf } from "./fixtures/plates-typeset.mjs";
+import { SET, evalEdition, plateOf, recordOf } from "./fixtures/edition-typeset.mjs";
 import { minimalModel } from "./fixtures/models.mjs";
 
 // The queue item `edition-map`: every plate prints the answer to its question in one place.
@@ -19,7 +19,7 @@ const model = validateModel(
 const silent = (summary) => ({ ...plateOf(1), reading: "omitted", summary });
 
 test("a plate whose figure keeps the full body sets its answer in its head, right of the question", async (t) => {
-  const set = await evalPlates(t, { model, plates: [silent(SUMMARY)] }, SET);
+  const set = await evalEdition(t, { model, plates: [silent(SUMMARY)] }, SET);
   const page = Math.max(
     ...set.boxes.filter((box) => box.text === "View 1").map(({ page }) => page),
   );
@@ -33,7 +33,7 @@ test("a plate whose figure keeps the full body sets its answer in its head, righ
 
 test("an answer is set in the lines the engine measured for the head, and more lines than the head holds are refused", async (t) => {
   const lines = [SUMMARY];
-  const set = await evalPlates(
+  const set = await evalEdition(
     t,
     { model, plates: [{ ...silent(SUMMARY), head: { lines } }] },
     SET,
@@ -43,15 +43,15 @@ test("an answer is set in the lines the engine measured for the head, and more l
     "the plate sets no answer",
   );
   const four = { ...silent(SUMMARY), head: { lines: [SUMMARY, SUMMARY, SUMMARY, SUMMARY] } };
-  await assert.rejects(evalPlates(t, { model, plates: [four] }, SET), (error) =>
-    /plates_reading_too_long/u.test(String(/** @type {any} */ (error).stderr ?? error)),
+  await assert.rejects(evalEdition(t, { model, plates: [four] }, SET), (error) =>
+    /edition_reading_too_long/u.test(String(/** @type {any} */ (error).stderr ?? error)),
   );
 });
 
 test("an answer longer than three lines of the head is refused", async (t) => {
   const long = `${SUMMARY} `.repeat(40).trim();
-  await assert.rejects(evalPlates(t, { model, plates: [silent(long)] }, SET), (error) =>
-    /plates_reading_too_long/u.test(String(/** @type {any} */ (error).stderr ?? error)),
+  await assert.rejects(evalEdition(t, { model, plates: [silent(long)] }, SET), (error) =>
+    /edition_reading_too_long/u.test(String(/** @type {any} */ (error).stderr ?? error)),
   );
 });
 
@@ -75,7 +75,7 @@ test("an answer stands where the engine measured the head, beside a question of 
     question,
     head: { lines: head.lines },
   };
-  const set = await evalPlates(t, { model: zh, plates: [plate] }, SET);
+  const set = await evalEdition(t, { model: zh, plates: [plate] }, SET);
   const answer = set.boxes.find((box) => box.text === view.summary);
   assert.ok(answer, "the plate sets no answer");
   assert.ok(

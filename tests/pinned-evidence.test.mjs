@@ -53,7 +53,7 @@ test("a file only the guide cites is read at the pin, has no owner and joins no 
       { lines: [1, 1], where: "parts.architecture.json/components/2/sources/0" },
     ],
   });
-  // The files the plates says were read are the binding's records, as they were.
+  // The files the edition says were read are the binding's records, as they were.
   assert.deepEqual(records, before);
   assert.equal(records.length, 3);
 });

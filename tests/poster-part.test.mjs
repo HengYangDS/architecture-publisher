@@ -109,7 +109,7 @@ test("a part that owns files is one card: its outline, its name, its strip, its 
   const box = outlineOf(plate, "builder");
   assert.ok(box, "no outline around the builder");
   assert.equal(box.fill, INDIGO.figure.card);
-  // Its strip lies within the outline, on the plates' one scale: 21 KB where the largest part's 56 KB is 320 px.
+  // Its strip lies within the outline, on the edition's one scale: 21 KB where the largest part's 56 KB is 320 px.
   const strip = stripOf(plate, "builder");
   assert.ok(Math.abs(lengthOf(strip) - (320 * 21000) / 56000) <= 0.15, String(lengthOf(strip)));
   assert.equal(strip[0].fill, INDIGO.dye.newest);
@@ -129,14 +129,14 @@ test("a part that owns files is one card: its outline, its name, its strip, its 
   const [column] = plate.notes.columns;
   assert.deepEqual(
     column.lines.map(({ runs: [run] }) => run.text),
-    ["Delivery builder", "builds: the plates"],
+    ["Delivery builder", "builds: the edition"],
   );
   assert.deepEqual(
     plate.discs.map(({ number, id }) => [number, id]),
     [[1, "builder"]],
   );
   assert.ok(Math.abs(plate.discs[0].x - box.x) < 0.11 && Math.abs(plate.discs[0].y - box.y) < 0.11);
-  assert.ok(!plate.runs.some(({ text }) => text === "builds: the plates"));
+  assert.ok(!plate.runs.some(({ text }) => text === "builds: the edition"));
   // Drawn as a spine its author names, the view sets no notes, and the card's details follow its caption, within its
   // outline.
   const {
@@ -151,7 +151,7 @@ test("a part that owns files is one card: its outline, its name, its strip, its 
   );
   const card = outlineOf(spine, "builder");
   const caption = spine.runs.find((run) => run.text === "stage" && within(card, run));
-  const detail = spine.runs.find(({ text }) => text === "builds: the plates");
+  const detail = spine.runs.find(({ text }) => text === "builds: the edition");
   assert.ok(caption && detail && within(card, detail) && detail.baseline > caption.baseline);
   // Every part has an outline and its kind's icon, and every part that owns files a strip within it.
   for (const id of EVERY) assert.ok(outlineOf(plate, id), `no outline around ${id}`);
@@ -371,7 +371,7 @@ test("the key lists no kind, and holds the strip's entries, the count, the hub, 
   // A group's own view shows its neighbours as context, on the outside ground though they lie inside the
   // repository: its key holds that ground, after the boundary where the figure draws one.
   const grouped = stripModel("en", {
-    groups: [{ id: "plates", label: "Edition", members: ["composer", "words", "record"] }],
+    groups: [{ id: "edition", label: "Edition", members: ["composer", "words", "record"] }],
   });
   const style = stripStyle(INDIGO, PARTS, grouped);
   const views = await planViews(grouped, async (view) =>
@@ -380,7 +380,7 @@ test("the key lists no kind, and holds the strip's entries, the count, the hub, 
       : admitsView(grouped, view, typefaces, icons, style),
   );
   const plates = composePlates(grouped, views, typefaces, icons, style);
-  const own = views.findIndex(({ id }) => id === "plates");
+  const own = views.findIndex(({ id }) => id === "edition");
   assert.ok(views[own].components.some(({ context }) => context));
   // No part of that view lies outside the repository, so the key says "outside" of nothing: the neighbours'
   // ground is keyed by its own words, after the boundary where the figure draws one.

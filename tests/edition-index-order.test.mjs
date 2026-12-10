@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { compareNames } from "../src/plates/record.mjs";
+import { compareNames } from "../src/edition/record.mjs";
 
 /** Names in the order an index of a model in a language sets them. */
 const sorted = (names, locale) => [...names].sort((one, other) => compareNames(one, other, locale));

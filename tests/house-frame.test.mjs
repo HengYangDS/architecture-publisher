@@ -89,7 +89,7 @@ const typstFrame = (text) => {
   assert.ok(block, "the class derives no _frame");
   const lines = block[1].split("\n");
   const read = lines.map((line) =>
-    /^ {2}([\w-]+): page-height - _house\.plates\.fromBottom\.(\w+) \* 1pt,$/u.exec(line),
+    /^ {2}([\w-]+): page-height - _house\.edition\.fromBottom\.(\w+) \* 1pt,$/u.exec(line),
   );
   assert.ok(read.every(Boolean), `a line of _frame is not a distance above the page's bottom edge`);
   return Object.fromEntries(read.map((match) => [match?.[1], match?.[2]]));
@@ -101,7 +101,7 @@ test("the class derives each line of its frame as frameOf does: from the token o
   const lines = typstFrame(typ);
   // The body's bottom reads the body's distance; every other line reads the token of its own name.
   assert.deepEqual(lines, { "body-bottom": "body", key: "key", rule: "rule", foot: "foot" });
-  assert.deepEqual(Object.values(lines).sort(), Object.keys(HOUSE.plates.fromBottom).sort());
+  assert.deepEqual(Object.values(lines).sort(), Object.keys(HOUSE.edition.fromBottom).sort());
   const own = Object.keys(HOUSE_FRAME).filter(
     (name) => !["width", "height", "body"].includes(name),
   );

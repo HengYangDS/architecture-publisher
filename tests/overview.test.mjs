@@ -126,15 +126,15 @@ test("the overview needs the pinned Typst", async () => {
   });
 });
 
-test("the plates needs the pinned Typst before it writes anything, and the page does not", async (t) => {
+test("the edition needs the pinned Typst before it writes anything, and the page does not", async (t) => {
   const file = await stated(t);
   const root = await temporaryDirectory(t, "archpub-overview-typst-");
   const saved = process.env.PATH;
   // A path with Node and no Typst.
   process.env.PATH = path.dirname(process.execPath);
   try {
-    await assert.rejects(buildDelivery(file, path.join(root, "plates")), {
-      code: "plates_typst_missing",
+    await assert.rejects(buildDelivery(file, path.join(root, "edition")), {
+      code: "edition_typst_missing",
     });
     assert.deepEqual(await fs.readdir(root), []);
     const built = await buildDelivery(file, path.join(root, "page"), { media: ["page"] });
@@ -144,11 +144,11 @@ test("the plates needs the pinned Typst before it writes anything, and the page 
   }
 });
 
-test("a build draws the overview a model states in the plates, the same bytes twice", async (t) => {
+test("a build draws the overview a model states in the edition, the same bytes twice", async (t) => {
   const file = await stated(t);
   const out = path.join(await temporaryDirectory(t, "archpub-overview-build-"), "delivery");
-  const built = await buildDelivery(file, out, { media: ["plates"], png: [2400, 3840, 6000] });
-  assert.deepEqual(built.media, ["plates"]);
+  const built = await buildDelivery(file, out, { media: ["edition"], png: [2400, 3840, 6000] });
+  assert.deepEqual(built.media, ["edition"]);
   const images = (await fs.readdir(path.join(out, "images"))).sort();
   // The image named without its width is the one at the default width, 3840 px.
   assert.deepEqual(
@@ -162,7 +162,7 @@ test("a build draws the overview a model states in the plates, the same bytes tw
   assert.equal(pngWidth(wide), 6000);
   assert.equal(sha256(image), OVERVIEW_PNG);
   const again = path.join(path.dirname(out), "again");
-  await buildDelivery(file, again, { media: ["plates"], png: [2400, 6000] });
+  await buildDelivery(file, again, { media: ["edition"], png: [2400, 6000] });
   assert.ok(image.equals(await fs.readFile(path.join(again, "images", "00-overview-2400.png"))));
   assert.ok(wide.equals(await fs.readFile(path.join(again, "images", "00-overview-6000.png"))));
   const manifest = JSON.parse(await fs.readFile(path.join(out, "manifest.json"), "utf8"));
@@ -174,7 +174,7 @@ test("a build draws the overview a model states in the plates, the same bytes tw
   const data = JSON.parse(await fs.readFile(path.join(out, manifest.data.file), "utf8"));
   assert.deepEqual(formatProblems(data), []);
   assert.equal(data.overview.face, false);
-  const checked = await checkModel(file, { media: ["plates"] });
+  const checked = await checkModel(file, { media: ["edition"] });
   assert.equal(checked.overview.typst, TYPST_VERSION);
   assert.equal(checked.overview.date, null);
 });
@@ -182,7 +182,7 @@ test("a build draws the overview a model states in the plates, the same bytes tw
 test("with the checkout, the overview prints the revision's commit date", async (t) => {
   const { root, revision, git } = await repository(t);
   const file = await stated(t, { repository: { name: "fixture", revision } });
-  const checked = await checkModel(file, { media: ["plates"], repo: root });
+  const checked = await checkModel(file, { media: ["edition"], repo: root });
   assert.equal(checked.overview.date, git("show", "-s", "--format=%cs", revision).trim());
   assert.match(checked.overview.date, /^\d{4}-\d{2}-\d{2}$/u);
 });

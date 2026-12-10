@@ -1,5 +1,5 @@
 import fs from "node:fs/promises";
-import { headLinesOf } from "../../src/plates/head.mjs";
+import { headLinesOf } from "../../src/edition/head.mjs";
 import { validateModel } from "../../src/model/load.mjs";
 import { planViews } from "../../src/plan/views.mjs";
 import { admitsView, composePlates } from "../../src/poster/compose/plates.mjs";

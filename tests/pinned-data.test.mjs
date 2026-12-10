@@ -44,7 +44,7 @@ test("the data holds its members in one order, and only those the build holds", 
   assert.deepEqual(data.delivery, { format: "architecture-publisher.delivery", version: 9 });
   assert.deepEqual(data.publisher, { name: "architecture-publisher", version: "0.15.0" });
   assert.deepEqual(data.model, { file: "model.json", ...input.file });
-  assert.deepEqual(data.media, ["plates", "page"]);
+  assert.deepEqual(data.media, ["edition", "page"]);
   // A model without a guide has no such member; the overview, drawn from the model's statement, stands before the
   // plates under its statement's digest, without a face.
   const overview = {
@@ -123,7 +123,7 @@ test("the pin states its date and release when they were measured, and never oth
     facts.find(({ property }) => property === "pin-release"),
     {
       property: "pin-release",
-      of: { kind: "plates" },
+      of: { kind: "edition" },
       value: null,
       unit: "release",
       origin: "measured",

@@ -9,7 +9,7 @@ import fs from "node:fs";
  */
 
 /**
- * The Typst release the plates, the overview and the colophon page are set with; any other is refused. The package
+ * The Typst release the edition, the overview and the colophon page are set with; any other is refused. The package
  * states what it needs of its host in `engines` (Node.js and Typst), from which the operations reference's table of
  * what the publisher needs is written.
  */
@@ -54,7 +54,7 @@ export const DELIVERY = Object.freeze(
 export const MANIFEST = DELIVERY.manifest;
 
 /**
- * The model as the build read it, which a delivery carries beside its data and the plates attaches by the same
+ * The model as the build read it, which a delivery carries beside its data and the edition attaches by the same
  * name: the table states it, since the class names it too. The model staged for the class is spelt alike and is not
  * the same fact.
  */
@@ -69,7 +69,7 @@ export const SIGNATURE = DELIVERY.signature;
 /** The colophon page, which an acceptance sets beside a build. */
 export const COLOPHON = DELIVERY.colophon;
 
-/** The directory of the plates' page images. */
+/** The directory of the edition's page images. */
 export const IMAGES = DELIVERY.plateImage.split("/")[0];
 
 /** The directory of each plate's figure set alone. */
@@ -113,7 +113,7 @@ export const TAKEN = Object.freeze(
 );
 
 /**
- * A number as the plates sets it, in two digits at least.
+ * A number as the edition sets it, in two digits at least.
  * @param {number} number
  */
 export const two = (number) => String(number).padStart(2, "0");
@@ -121,11 +121,11 @@ export const two = (number) => String(number).padStart(2, "0");
 /** The number the overview's page takes, which no plate has: plates are numbered from 1. */
 const OVERVIEW = 0;
 
-/** The name of the overview's page among the plates' images. */
+/** The name of the overview's page among the edition's images. */
 export const OVERVIEW_PAGE = `${two(OVERVIEW)}-overview`;
 
 /**
- * The name of a plate's page among the plates' images and figures: `NN-<view>`.
+ * The name of a plate's page among the edition's images and figures: `NN-<view>`.
  * @param {{ page: number, views: readonly string[] }} plate
  */
 export const pageName = (plate) => `${two(plate.page)}-${plate.views.join("+")}`;
@@ -140,7 +140,7 @@ export const DEFAULT_WIDTH = DELIVERY_FILES.defaultWidth;
 export const DELIVERY_ROWS = DELIVERY_FILES.files;
 
 /**
- * The image file of one page of the plates at one width.
+ * The image file of one page of an edition at one width.
  * @param {number} width
  * @param {string} name a page's name, `00-overview` or `NN-<view>`
  */
@@ -158,7 +158,7 @@ export const figureFiles = (name) => [
 ];
 
 /**
- * The label the plates finds a plate's page by, of its number: the table's beginning of a key, then the number.
+ * The label the edition finds a plate's page by, of its number: the table's beginning of a key, then the number.
  * @param {number} page the plate's number
  */
 export const plateKey = (page) => `${SHARED.key}${two(page)}`;
@@ -173,7 +173,7 @@ export const OVERVIEW_KEY = plateKey(OVERVIEW);
 export const plateNumber = (key) => Number(key.slice(SHARED.key.length));
 
 /**
- * The file a plate's figure is staged in beside the class, by which the plates' record names it to the class.
+ * The file a plate's figure is staged in beside the class, by which the edition's record names it to the class.
  * @param {number} page the plate's number
  */
 export const stagedPlate = (page) => `${SHARED.plates}/${two(page)}.svg`;

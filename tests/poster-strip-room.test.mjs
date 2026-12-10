@@ -19,7 +19,7 @@ function rowOfFour() {
   const parts = new Map(
     Object.entries(sizes).map(([id, bytes]) => [id, part([[`src/${id}.mjs`, bytes, 2]])]),
   );
-  // The plates' largest part, 56 KB, stands in another view.
+  // The edition's largest part, 56 KB, stands in another view.
   parts.set("e", part([["src/e.mjs", 56000, 2]]));
   const model = stripModel("en", {
     components: [

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { platesRecord } from "../src/plates/record.mjs";
-import { platesWordsOf } from "../src/plates/words.mjs";
+import { editionRecord } from "../src/edition/record.mjs";
+import { editionWordsOf } from "../src/edition/words.mjs";
 import { diagramCandidates } from "../src/map/archify.mjs";
 import { explainerDraft } from "../src/map/explainer.mjs";
 import { validateModel } from "../src/model/load.mjs";
@@ -20,7 +20,7 @@ import {
   lengthOf,
 } from "./fixtures/strips.mjs";
 
-// Substitution: a plate, the plates' record and the page's draft show what the layer holds, whatever the model and
+// Substitution: a plate, the edition's record and the page's draft show what the layer holds, whatever the model and
 // the binding would give. Each is built here from a layer with deliberately false values.
 
 const REVISION = "a".repeat(40);
@@ -49,7 +49,7 @@ const model = validateModel(
   }),
 );
 
-/** Alpha's one file holds 100000 bytes, the plates' largest part. */
+/** Alpha's one file holds 100000 bytes, the edition's largest part. */
 const parts = new Map([
   ["a", part([["src/a.mjs", 100000, 0]])],
   ["b", part([["src/b.mjs", 50000, 1]])],
@@ -61,7 +61,7 @@ const held = measured.facts;
 
 /**
  * The layer with four false values: Beta as the hub of every view, nine files cited by `ac`, 1000 bytes for
- * Alpha, and another first file for Alpha, with another count of files read, date and release for the plates.
+ * Alpha, and another first file for Alpha, with another count of files read, date and release for the edition.
  */
 const falsified = {
   ...held,
@@ -120,8 +120,8 @@ test("a plate drawn from a false size shows it in the part's strip and caption",
   assert.ok(Math.abs(lengthOf(stripOf(plate, "a")) - 3.2) <= 0.15);
 });
 
-test("the plates' record takes the files read, the date and the release from the layer", () => {
-  const record = platesRecord({
+test("the edition's record takes the files read, the date and the release from the layer", () => {
+  const record = editionRecord({
     model,
     plates: [plate],
     icons,
@@ -132,7 +132,7 @@ test("the plates' record takes the files read, the date and the release from the
     page: "minimal.html",
     time: 1_794_000_000,
   });
-  const words = platesWordsOf(model.locale);
+  const words = editionWordsOf(model.locale);
   assert.ok(record.closing.some(({ value }) => value === words.readValue(7)));
   assert.equal(record.subject.date, "2001-02-03");
   assert.equal(record.words.foot, words.foot(model.title, "v9.9.9", "aaaaaaa", "2001-02-03"));

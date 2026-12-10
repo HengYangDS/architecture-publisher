@@ -32,12 +32,12 @@
 #let page-height = _house.page.height * 1pt
 #let margin = _house.page.margin * 1pt
 // The frame's lines down a page that its size moves: the body's bottom, the key's baseline, the rule over the foot and
-// the foot's baseline, each at the distance above the page's bottom edge that the plates states.
+// the foot's baseline, each at the distance above the page's bottom edge that the edition states.
 #let _frame = (
-  body-bottom: page-height - _house.plates.fromBottom.body * 1pt,
-  key: page-height - _house.plates.fromBottom.key * 1pt,
-  rule: page-height - _house.plates.fromBottom.rule * 1pt,
-  foot: page-height - _house.plates.fromBottom.foot * 1pt,
+  body-bottom: page-height - _house.edition.fromBottom.body * 1pt,
+  key: page-height - _house.edition.fromBottom.key * 1pt,
+  rule: page-height - _house.edition.fromBottom.rule * 1pt,
+  foot: page-height - _house.edition.fromBottom.foot * 1pt,
 )
 
 #let _model = json(_shared.files.model)
@@ -310,7 +310,7 @@
 /// line that is not spread though it is not the last is recorded with its text (`<archpub-loose>`), for the build
 /// to name. In a narrower column the text is justified to its own longest line, and no line of it is recorded.
 ///
-/// A text written with spaces is justified as the plates' prose is, on optimized lines, hyphenated where a break
+/// A text written with spaces is justified as the edition's prose is, on optimized lines, hyphenated where a break
 /// is cheap, where its measure is twenty ems or more. In a narrower column a line holds three or four words, and
 /// justified to the column their spaces would stand apart: there the text is a caption, justified to a measure of
 /// its own where one holds it, and otherwise set flush left on lines of nearly one length.
@@ -435,8 +435,8 @@
 /// A horizontal rule across the live area or between two x positions.
 #let hrule(y, x0: margin, x1: page-width - margin) = seg((x0, y), (x1, y), w: _line.rule, c: rule)
 
-/// Whether the page is set inside the plates, where the plates' foot replaces the imprint.
-#let _in-edition = _inputs.at("plates", default: "") == "true"
+/// Whether the page is set inside the print edition, where the edition's foot replaces the imprint.
+#let _in-edition = _inputs.at("edition", default: "") == "true"
 
 /// The masthead: the work's short name, its claim, one lead sentence, and the revision it was built at.
 #let masthead(name, claim, lead, read-from: none, claim-x: 196pt) = {
@@ -445,7 +445,7 @@
   tx(margin, _baseline.title, name, size: "head", weight: "semibold")
   tx(claim-x, _baseline.title, claim, size: "title", font: display)
   tx(margin, _baseline.lead, lead, fill: soft)
-  // The overview checked alone states its build in its head; in the plates the foot states it, once a page.
+  // The overview checked alone states its build in its head; in the edition the foot states it, once a page.
   if not _in-edition {
     let built = "As built at " + rev.slice(0, calc.min(7, rev.len())) + (if date != "" { " · " + date } else { "" })
     txr(page-width - margin, 34pt, 420pt, built, fill: soft)
@@ -453,12 +453,12 @@
   if read-from != none { txr(page-width - margin, 50pt, 420pt, read-from, fill: soft) }
 }
 
-/// The plates' foot: a rule, the work's title, release, revision and date linked to the contents, then, where the
-/// index gives them, what the plates rests on — its repository, the files it was built from, the page and the data —
+/// The edition's foot: a rule, the work's title, release, revision and date linked to the contents, then, where the
+/// index gives them, what the edition rests on — its repository, the files it was built from, the page and the data —
 /// and the folio. One line at the foot's size and colour; facts the line cannot hold are refused, since text is never
-/// shrunk. The line states no acceptance: the plates is typeset before anyone accepts it.
+/// shrunk. The line states no acceptance: the edition is typeset before anyone accepts it.
 #let edition-foot(facts: ()) = context {
-  let words = json(_shared.files.plates).words
+  let words = json(_shared.files.edition).words
   hrule(_frame.rule)
   tx(margin, _frame.foot, link(<archpub-contents>, words.foot), size: "small", fill: soft)
   let at = margin + measure(text(size: sizes.small, words.foot)).width
@@ -471,12 +471,12 @@
     at += measure(text(size: sizes.small, fact.value)).width
   }
   if at > page-width - margin - 60pt {
-    panic("plates_closing_too_long: the facts at the foot pass the folio")
+    panic("edition_closing_too_long: the facts at the foot pass the folio")
   }
   txr(page-width - margin, _frame.foot, 300pt, counter(page).display(), size: "small", fill: soft)
 }
 
-/// The imprint across the foot of the page; in the plates, the plates' foot.
+/// The imprint across the foot of the page; in the print edition, the edition's foot.
 #let imprint(note) = if _in-edition { edition-foot() } else {
   let rev = _inputs.at("revision", default: "")
   let date = _inputs.at("date", default: "")
@@ -499,8 +499,8 @@
 /// Apply the page: `#show: overview`.
 #let overview(body) = if _in-edition { body } else {
   set page(width: page-width, height: page-height, margin: 0pt, fill: paper)
-  // The model's language, as the publisher hands it to the page drawn alone and the plates' record states it: a
-  // text breaks and hyphenates alike drawn alone and in the plates.
+  // The model's language, as the publisher hands it to the page drawn alone and the edition's record states it: a
+  // text breaks and hyphenates alike drawn alone and in the edition.
   let locale = _inputs.at("locale")
   set text(lang: locale.split("-").first(), region: if "-" in locale { locale.split("-").last() } else { none },
     font: sans, size: sizes.text, fill: ink, stretch: 100%)
@@ -508,13 +508,13 @@
   corner-quotes(body)
 }
 
-// ── The plates ─────────────────────────────────────────────────────────────────────────────────────────────
-// The edition typesets a delivery in one pass from `plates.json`, which the publisher writes beside this class: a
+// ── The print edition ─────────────────────────────────────────────────────────────────────────────────────────────
+// The edition typesets a delivery in one pass from `edition.json`, which the publisher writes beside this class: a
 // title page, the contents, the overview when the model states one, one plate per view, and an index of the parts
 // by name. Every page after the title page shares one frame: the head, the body, the key line and the foot. The
-// publisher lays each plate's figure out; the plates sets every word, the figure's runs at the engine's positions.
+// publisher lays each plate's figure out; the edition sets every word, the figure's runs at the engine's positions.
 
-#let _e = _house.plates
+#let _e = _house.edition
 #let _k = 1pt / _house.plate.pixelsPerPoint
 /// The tracking of a label set in capitals.
 #let _tracking = 1.4pt
@@ -645,7 +645,7 @@
     // Lines set by their baselines have no height of their own: one line measures nothing, two the pitch.
     let height = measure(lines).height
     if height > pitch + 0.5pt or items.any(item => measure(set-key(item)).width > body + 0.5pt) {
-      panic("plates_key_too_long: " + title)
+      panic("edition_key_too_long: " + title)
     }
     place(top + left, dx: margin, dy: _frame.key - height / 2, lines)
   }
@@ -667,7 +667,7 @@
   context {
     let limit = height - pitch - 2 * lift
     let whole = reading-column()
-    if p.summary == none or measure(whole).height > limit { panic("plates_reading_too_long: " + p.title) }
+    if p.summary == none or measure(whole).height > limit { panic("edition_reading_too_long: " + p.title) }
     place(top + left, dx: x, dy: _e.bodyTop * 1pt + pitch, whole)
   }
 }
@@ -683,7 +683,7 @@
   let set-line = text.with(size: size, font: serif, fill: ink, hyphenate: false, top-edge: "baseline",
     bottom-edge: "baseline")
   context {
-    for line in lines { if measure(set-line(line)).width > _e.measure * size + 0.5pt { panic("plates_text_wider: " + line) } }
+    for line in lines { if measure(set-line(line)).width > _e.measure * size + 0.5pt { panic("edition_text_wider: " + line) } }
     if measure(justified).height <= (lines.len() - 1) * pitch + 0.5pt { place(top + left, dx: x, dy: y, justified) } else {
       for (i, line) in lines.enumerate() { place(top + left, dx: x, dy: y + i * pitch, set-line(line)) }
     }
@@ -695,7 +695,7 @@
 /// break it in two; one wider than its measure by more than half a point is refused.
 #let _spread(body, width, value) = context {
   let natural = measure(body).width
-  if natural > width + 0.5pt { panic("plates_text_wider: " + value) }
+  if natural > width + 0.5pt { panic("edition_text_wider: " + value) }
   if natural >= width { body } else {
     box(width: width, {
       set par(justify: true, leading: 0pt, spacing: 0pt, first-line-indent: 0pt, hanging-indent: 0pt)
@@ -760,7 +760,7 @@
         place(left + top, dx: x, dy: y, justified)
       } else {
         for (i, line) in n.summary.lines.enumerate() {
-          if measure(set-line(line)).width > w + 0.5pt { panic("plates_text_wider: " + line) }
+          if measure(set-line(line)).width > w + 0.5pt { panic("edition_text_wider: " + line) }
           place(left + top, dx: x, dy: y + i * pitch, set-line(line))
         }
       }
@@ -770,7 +770,7 @@
       for line in column.lines {
         let body = box(line.runs.map(placed).join())
         if measure(body).width > (column.width - line.x) * 1pt + 0.5pt {
-          panic("plates_text_wider: " + line.runs.map(r => r.text).join())
+          panic("edition_text_wider: " + line.runs.map(r => r.text).join())
         }
         place(left + top, dx: x + line.x * 1pt, dy: body-top + line.y * 1pt, body)
       }
@@ -781,7 +781,7 @@
   }
 }
 
-/// A plate's title block in place of the foot (ISO 7200's data fields, as `sheetOf` in src/plates/record.mjs gives
+/// A plate's title block in place of the foot (ISO 7200's data fields, as `sheetOf` in src/edition/record.mjs gives
 /// them): under the foot's rule, on the foot's baseline, each field's label in capitals and its value, a hair rule
 /// between two fields, the work's title a link to the contents. At the right margin the locator: its label, then each
 /// plate's number, this plate's in ink, and under it the parts that plate draws first, a small square each in two rows,
@@ -804,7 +804,7 @@
     let numbers = s.locator.groups.map(g => measure(value(g.number, own: g.own)).width)
     let locator = measure(name(s.locator.label)).width + between + numbers.sum() + s.locator.groups.map(squares).sum() + (s.locator.groups.len() - 1) * group
     if widths.sum() + gap * s.cells.len() + locator > page-width - 2 * margin {
-      panic("plates_title_block_too_long: " + p.title)
+      panic("edition_title_block_too_long: " + p.title)
     }
     let x = margin
     for (i, c) in s.cells.enumerate() {
@@ -870,7 +870,7 @@
       place(top + left, dx: r.x * _k, dy: r.baseline * _k,
         if "measure" in r { _spread(set-run(r.text), r.measure * _k, r.text) } else { set-run(r.text) })
       // A spread run is checked against its measure where it is set; any other against the width the engine measured.
-      context if "measure" not in r and measure(set-run(r.text)).width > r.width * _k + 0.5pt { panic("plates_text_wider: " + r.text) }
+      context if "measure" not in r and measure(set-run(r.text)).width > r.width * _k + 0.5pt { panic("edition_text_wider: " + r.text) }
       // A part's name leads to its paragraph in the index, whose paths lead to the source.
       if "component" in r and r.component in p.parts {
         place(top + left, dx: r.x * _k, dy: (r.baseline - r.size) * _k,
@@ -966,7 +966,7 @@
   if not _fits(inner.zip(bases).map(((h, b)) => h + b).sum()) { bases = inner.map(_ => close) }
   let heights = inner.zip(bases).map(((h, b)) => h + b)
   if not _fits(heights.sum()) {
-    panic("plates_front_too_long: the overview's entry, the scope, the limits and the reading note are "
+    panic("edition_front_too_long: the overview's entry, the scope, the limits and the reading note are "
       + str(calc.ceil(heights.sum().pt())) + " points tall, and the page holds " + str(_body.pt()))
   }
   let gap = (_body - heights.sum()) / inner.len()
@@ -1044,7 +1044,7 @@
 /// page, since the row is the link and a plate's number is what the index cites. The first page sets the rows in
 /// its right half, beside the overview's entry and the notes; a further page sets them in both halves. A half takes
 /// the house's `contentsRows` at most, and a row is that share of the body high in every edition. Where the
-/// contents take more than one page, each says how many plates the plates has.
+/// contents take more than one page, each says how many plates the edition has.
 #let _contents(r) = {
   let pitch = _body / _e.contentsRows
   let pages = _halves(r.plates, _ => pitch, taken: 1)
@@ -1112,7 +1112,7 @@
       tall: if placed.len() == 0 { pitch } else { b - line + pitch / 2 - 6pt })
   })
   if items.any(item => not _fits(item.tall)) {
-    panic("plates_index_too_long: a part's paragraph is taller than a page's body")
+    panic("edition_index_too_long: a part's paragraph is taller than a page's body")
   }
   _list(r.words.index, r.words.indexLead, _halves(items, item => item.tall), (item, x, y) => {
     let base = y + item.first
@@ -1167,11 +1167,11 @@
   lines + (line.trim(),)
 }
 
-/// The plates of one delivery, from the record the publisher writes; `overview` is the overview's page as
+/// The print edition of one delivery, from the record the publisher writes; `overview` is the overview's page as
 /// drawn from the model's statement, or none when the model states no overview.
 #let edition(r, overview: none) = {
   let words = r.words
-  // Whether the plates has an overview is one fact, which the build states to the record and to this class.
+  // Whether the edition has an overview is one fact, which the build states to the record and to this class.
   assert((overview != none) == (r.front != none), message: "the overview drawn and the record's entry for it disagree")
   // Dated by the revision's commit; without the checkout, by the time it is typeset.
   let date = if r.committed == none { auto } else {
@@ -1244,7 +1244,7 @@
     pagebreak()
     [#heading(p.title)#label(p.key)]
     context if measure(text(font: display, size: sizes.title, p.title)).width > page-width - margin - _e.claim * 1pt {
-      panic("plates_title_too_long: " + p.title)
+      panic("edition_title_too_long: " + p.title)
     }
     _head(p.number, p.title, lead: p.question, label-style: (size: "title", font: display, fill: green))
     // The line back: after the question, on its line, the overview's element that names this plate's view. Where it
@@ -1262,7 +1262,7 @@
     }
     // The answer of a plate whose figure keeps the full body: right of the title and of the question's line with its
     // line back, from the title's baseline, at most the house's lines above the body. The engine measured this head
-    // and broke the summary into lines that fit it (`src/plates/head.mjs`); the answer is justified where that
+    // and broke the summary into lines that fit it (`src/edition/head.mjs`); the answer is justified where that
     // takes no more lines than the engine's, and otherwise set on the engine's lines, flush left.
     if p.answer != none {
       let (size, pitch) = (_view-summary.size, _view-summary.pitch)
@@ -1281,10 +1281,10 @@
         let allowed = if lines == none { _e.answer.lines } else { lines.len() }
         let fits = measure(justified).height <= (allowed - 1) * pitch + 0.5pt
         if w < _e.answer.least * size or allowed > _e.answer.lines or (lines == none and not fits) {
-          panic("plates_reading_too_long: " + p.title)
+          panic("edition_reading_too_long: " + p.title)
         }
         if lines != none {
-          for line in lines { if measure(set-line(line)).width > w + 0.5pt { panic("plates_text_wider: " + line) } }
+          for line in lines { if measure(set-line(line)).width > w + 0.5pt { panic("edition_text_wider: " + line) } }
         }
         if fits { place(top + left, dx: x, dy: _baseline.title, justified) } else {
           for (i, line) in lines.enumerate() { place(top + left, dx: x, dy: _baseline.title + i * pitch, set-line(line)) }
@@ -1299,8 +1299,8 @@
     _title-block(p)
   }
 
-  // The last pages: the index of the parts, and under it what the plates was built from. The mark after the
-  // foot is the plates' end, which the publisher reads the number of pages from.
+  // The last pages: the index of the parts, and under it what the edition was built from. The mark after the
+  // foot is the edition's end, which the publisher reads the number of pages from.
   pagebreak()
   [#heading(outlined: false, bookmarked: true, words.index) <archpub-index>]
   _index(r)
@@ -1308,11 +1308,11 @@
   [#metadata(none) #label(_shared.labels.end)]
 }
 
-/// The figures alone, for use outside the plates: one page a plate, cut to what its figure draws on with a pad about
+/// The figures alone, for use outside the edition: one page a plate, cut to what its figure draws on with a pad about
 /// it, on no ground, and its key under it. The figure stands at the pad from the page's left and top, so a place of
 /// the figure is a place of the page by one rule: `((x - extent.x) * _k + pad)`. The page is a whole number of pixels
 /// wide and its figure a whole number high at `density` pixels a point, so that each pixel of a PNG is one texel of
-/// the figure's shapes (see `_plate`). The key keeps the plates' size and breaks between entries; the page is at
+/// the figure's shapes (see `_plate`). The key keeps the edition's size and breaks between entries; the page is at
 /// least as wide as the key's widest entry. No foot stands under a figure alone, so its key states the commit's date.
 #let figures-alone(r, density) = {
   set text(lang: r.locale.split("-").first(), region: if "-" in r.locale { r.locale.split("-").last() } else { none },

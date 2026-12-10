@@ -15,7 +15,7 @@ import { POSTER } from "../tokens.mjs";
  * need more, the figure gives up type — any step its engine offers — and at most one crossing or route defect (the
  * holder, 2026-12-06: the second of the three ways); where even that does not hold them, the record says why each
  * try failed. The record also says what the figure gave up where it gave anything. No note states a source path: a
- * page of the plates states none (the holder, 2026-12-05). A plate drawn as a matrix, a radial figure or a spine
+ * page of the edition states none (the holder, 2026-12-05). A plate drawn as a matrix, a radial figure or a spine
  * keeps its figure without notes.
  */
 
@@ -24,7 +24,7 @@ import { POSTER } from "../tokens.mjs";
  * reading, and the reading's column, which takes what the two leave. One ratio on every plate, page after page
  * (the holder, 2026-12-08: 把横向的比例和位置固定好; 70:30 on 2026-12-08).
  */
-const { gutter: splitGutter, figure: figureShare } = HOUSE.plates.grid;
+const { gutter: splitGutter, figure: figureShare } = HOUSE.edition.grid;
 /** The width in points of the figure's box and of the reading's column, the gutter standing between them. */
 const FIGURE = HOUSE_BODY.width * figureShare;
 const COLUMN = HOUSE_BODY.width - FIGURE - splitGutter;
@@ -55,7 +55,7 @@ const SHOWN = Object.freeze(["details", "lead"]);
  */
 const NOTE_SIZES = Object.freeze(
   (() => {
-    const { least, step } = HOUSE.plates.notes;
+    const { least, step } = HOUSE.edition.notes;
     const sizes = [];
     for (let size = HOUSE.sizes.text; size >= least - 1e-9; size -= step)
       sizes.push(Math.round(size * 100) / 100);
@@ -142,7 +142,7 @@ function noteLines(typefaces, model, component, width, shown, type) {
   // The column is the reading's width; a note's text keeps the house's measure within it, so a wide column does not
   // run a note's words the whole of it (the holder, 2026-12-05: 右面组件文字占的宽度过宽).
   const inner =
-    Math.min(width, HOUSE.plates.measure * type.body.size + SPACE.indent) - SPACE.indent - 1;
+    Math.min(width, HOUSE.edition.measure * type.body.size + SPACE.indent) - SPACE.indent - 1;
   const line = (
     /** @type {string} */ text,
     /** @type {any} */ style,
@@ -255,7 +255,7 @@ export function setBeside(typefaces, model, view, parts, { shown, size = HOUSE.s
   const type = notesType(size);
   const width = COLUMN;
   const x = HOUSE_BODY.width - width;
-  const measure = Math.min(width, HOUSE.plates.measure * type.summary.size) - 1;
+  const measure = Math.min(width, HOUSE.edition.measure * type.summary.size) - 1;
   const summary = view.summary ? typefaces.wrap(view.summary, measure, type.summary) : [];
   const top = summary.length
     ? SPACE.first + (summary.length - 1) * type.summary.line + SPACE.afterSummary

@@ -17,7 +17,7 @@ const modelOf = (edition, palette) => ({
 });
 
 const pinTime = 1_000 * DAY;
-/** The pin's commit facts. Its date is the one its committer recorded, which the plates' foot prints: a day after the UTC date here. */
+/** The pin's commit facts. Its date is the one its committer recorded, which the edition's foot prints: a day after the UTC date here. */
 const PIN = Object.freeze({ date: "1972-09-28", time: pinTime, release: null });
 
 /** The style of a model whose binding the layer measures: at the pin for a checkout, and without one. */

@@ -12,7 +12,7 @@ import { platesIn, stripModel, stripStyle, typefaces } from "./fixtures/strips.m
 // and at most one wiring defect for them (the holder, 2026-12-06). Cards take their details when no notes can stand.
 
 const LONG = Object.freeze({
-  owns: ["the composition of every plate of the plates, from its rows to its routes"],
+  owns: ["the composition of every plate of the edition, from its rows to its routes"],
   reads: ["the model, the facts measured at the pin and the value table of the house"],
   writes: ["the shapes and the runs of text of each plate, and what its figure drew"],
   refuses: ["a view no layout draws, a word wider than its card and text under its floor"],
@@ -40,7 +40,7 @@ test("a compact card is its part without its details, and no taller than its nam
   const full = partBoxes({ model, typefaces, styles, card, style, details: true });
   const compact = partBoxes({ model, typefaces, styles, card, style, details: false });
   const width = full.width(builder);
-  assert.deepEqual(full.text(builder, width).details, ["builds: the plates"]);
+  assert.deepEqual(full.text(builder, width).details, ["builds: the edition"]);
   assert.deepEqual(compact.text(builder, width).details, []);
   assert.equal(full.height(builder, width) - compact.height(builder, width), styles.detail.line);
   assert.ok(compact.width(builder) <= full.width(builder));
@@ -54,8 +54,8 @@ test("a plate with room sets its parts' details in their notes, once, and says s
   assert.equal(plate.composition.notes.shown, "details");
   assert.equal(plate.composition.details, false);
   const noted = plate.notes.columns.flatMap((/** @type {any} */ column) => column.lines);
-  assert.ok(noted.some((/** @type {any} */ line) => line.runs[0].text === "builds: the plates"));
-  assert.ok(!plate.runs.some(({ text }) => text === "builds: the plates"));
+  assert.ok(noted.some((/** @type {any} */ line) => line.runs[0].text === "builds: the edition"));
+  assert.ok(!plate.runs.some(({ text }) => text === "builds: the edition"));
 });
 
 test("a figure that gives up a type step for the notes still carries them, and the record says what it gave", async () => {

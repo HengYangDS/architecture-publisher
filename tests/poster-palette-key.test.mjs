@@ -157,7 +157,7 @@ test("a band is named by its bounds in days after the entry that dates it, and t
 
 test("an overview's group is made of its members' files in path order", async () => {
   const model = stripModel("en", {
-    groups: [{ id: "plates", label: "Edition", members: ["composer", "words", "record"] }],
+    groups: [{ id: "edition", label: "Edition", members: ["composer", "words", "record"] }],
   });
   // The words own no files here, so the group is made of the composer's and the record's.
   const parts = new Map(PARTS);
@@ -173,7 +173,7 @@ test("an overview's group is made of its members' files in path order", async ()
   const overview = plates[views.findIndex(({ origin }) => origin === "overview")];
   // The record's file and its merged sliver, then the composer's two files.
   assert.deepEqual(
-    stripOf(overview, "plates").map(({ fill }) => fill),
+    stripOf(overview, "edition").map(({ fill }) => fill),
     [INDIGO.dye.older, INDIGO.dye.newest, INDIGO.dye.older],
   );
   assert.ok(overview.runs.some(({ text }) => text === "4 files, 13 KB"));
@@ -183,9 +183,9 @@ test("an overview's group is made of its members' files in path order", async ()
   assert.ok(!overview.legend.some(({ shape }) => shape === "hub"));
 });
 
-test("a group larger than every part sets the plates' scale, on its own plate and its members'", async () => {
+test("a group larger than every part sets the edition's scale, on its own plate and its members'", async () => {
   const model = stripModel("en", {
-    groups: [{ id: "plates", label: "Edition", members: ["builder", "supplies"] }],
+    groups: [{ id: "edition", label: "Edition", members: ["builder", "supplies"] }],
   });
   const style = stripStyle(INDIGO, PARTS, model);
   const views = await planViews(model, async (view) =>
@@ -198,8 +198,8 @@ test("a group larger than every part sets the plates' scale, on its own plate an
     plates[views.findIndex((view) => view.origin === origin && view.id === id)];
   // 77 KB of the builder and the supplies is the longest strip; the supplies' 56 KB is 56/77 of it.
   const overview = plates[views.findIndex(({ origin }) => origin === "overview")];
-  assert.ok(Math.abs(lengthOf(stripOf(overview, "plates")) - 320) <= 0.15);
-  const members = at("group", "plates");
+  assert.ok(Math.abs(lengthOf(stripOf(overview, "edition")) - 320) <= 0.15);
+  const members = at("group", "edition");
   const expected = (320 * 56000) / 77000;
   assert.ok(Math.abs(lengthOf(stripOf(members, "supplies")) - expected) <= 0.15);
 });

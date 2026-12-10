@@ -8,7 +8,7 @@ import { colorsOf, fixed, linesOf } from "./tokens.mjs";
  * rectangle each element fills, as mass or as a stroke and with its darkness.
  * The balance gate measures those rectangles, so a card counts as filled across
  * its whole surface, as a reader sees it, and a wire is a line, not a wall.
- * Beside them it reports what it drew, for the plates' data: each part with
+ * Beside them it reports what it drew, for the edition's data: each part with
  * the rectangle it set, each path stroked with its relations, and each
  * relation label with its box, in the order drawn and the numbers the SVG writes.
  */
@@ -27,7 +27,7 @@ import { MASS, tierHeadings, tierLabels } from "./tier-marks.mjs";
  *   cardRow?: (cards: Array<{ component: any, width: number }>) => any, headings?: boolean }} input
  *   `offset` moves the figure across its field; its tier labels follow their rows. `headings` sets a narrow
  *   figure's tier labels as headings above their rows (`tierHeadings`).
- *   `style` holds the tokens the figure is drawn in and the plates' measured facts.
+ *   `style` holds the tokens the figure is drawn in and the edition's measured facts.
  */
 export function drawFigure(layout, input) {
   const { model, view, styles, metrics, icons, typefaces, field } = input;
@@ -46,7 +46,7 @@ export function drawFigure(layout, input) {
   const text = (layer, value, x, top, style, color, component = null, set = null) => {
     // Runs carry the top of the line box, so the renderer and the balance
     // measure place the same line from the same number. A card's title names
-    // its component, so the plates can link it to the files it cites; a line
+    // its component, so the edition can link it to the files it cites; a line
     // of details names the measure it is spread to, or the width it is set in.
     runs.push({
       layer,

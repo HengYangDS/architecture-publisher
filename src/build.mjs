@@ -20,10 +20,10 @@ import { guidePage, guideSummary } from "./map/guide.mjs";
 import { loadModel } from "./model/load.mjs";
 import { FIGURES, IMAGES, MANIFEST, TYPST_VERSION, filesOf, two } from "./names.mjs";
 import { typesetBooklet } from "./booklet/typeset.mjs";
-import { headLinesOf } from "./plates/head.mjs";
-import { platesRecord } from "./plates/record.mjs";
-import { platesWordsOf } from "./plates/words.mjs";
-import { typesetPlates } from "./plates/typeset.mjs";
+import { headLinesOf } from "./edition/head.mjs";
+import { editionRecord } from "./edition/record.mjs";
+import { editionWordsOf } from "./edition/words.mjs";
+import { typesetEdition } from "./edition/typeset.mjs";
 import { checkOverview, typstVersion } from "./overview/typeset.mjs";
 import { planViews, undrawnStatements } from "./plan/views.mjs";
 import {
@@ -44,13 +44,13 @@ import { paletteStyle } from "./style.mjs";
 import { verifySupply } from "./supply.mjs";
 
 export { DELIVERY_FORMAT, PNG_WIDTHS } from "./manifest.mjs";
-/** The media a delivery may carry: the plates with its images, the interactive page and the portrait booklet. */
-const MEDIA = Object.freeze(["plates", "page", "booklet"]);
+/** The media a delivery may carry: the print edition with its images, the interactive page and the portrait booklet. */
+const MEDIA = Object.freeze(["edition", "page", "booklet"]);
 /** The media a build delivers unless it names its own: the booklet is opt-in. */
-const DEFAULT_MEDIA = Object.freeze(["plates", "page"]);
+const DEFAULT_MEDIA = Object.freeze(["edition", "page"]);
 /** The quality profiles a build may hold its media to. */
 const QUALITIES = Object.freeze(["showcase", "standard"]);
-/** The widest the plates' images may be rendered. */
+/** The widest the edition's images may be rendered. */
 const MAXIMUM_WIDTH = 6000;
 
 /**
@@ -123,7 +123,7 @@ function drawnTexts(model) {
 
 /**
  * The views a model declares that nothing on its overview names, each as a problem at its path: the overview is
- * the plates' map, and a view it does not reach is a plate a reader finds only in the contents.
+ * the edition's map, and a view it does not reach is a plate a reader finds only in the contents.
  * @param {any} model
  */
 function unreachedViews(model) {
@@ -260,10 +260,10 @@ async function preparing(modelPath, options, listener, deliver, begunPage) {
   // A delivery names its files by the model's id: an id that takes the name of another file ends the work here.
   requireDeliveryNames(model.id);
   const { media } = options;
-  const printed = media.includes("plates");
+  const printed = media.includes("edition");
   const booklet = media.includes("booklet");
   // The edition and the booklet are typeset by the pinned Typst; the page needs none.
-  if (printed) await typstVersion("typst", "plates");
+  if (printed) await typstVersion("typst", "edition");
   if (booklet) await typstVersion("typst", "booklet");
   requireGlyphs(typefaces, drawnTexts(model));
   listener("verifying files");
@@ -276,7 +276,7 @@ async function preparing(modelPath, options, listener, deliver, begunPage) {
   const guide = await guideOf(model, modelPath, binding, commit && options.repo);
   const facts = editionFacts(model, binding, commit);
   // A checkout the model gives no file to verify is named, not refused: a model may be checked before it claims any.
-  // The plates' palette is resolved once, before the plan, since a view is admitted in the plates' one style.
+  // The edition's palette is resolved once, before the plan, since a view is admitted in the edition's one style.
   const { style: chosen, record: chosenRecord } = paletteStyle(model, facts);
   const warnings =
     options.repo && binding.state === "none"
@@ -300,7 +300,7 @@ async function preparing(modelPath, options, listener, deliver, begunPage) {
         ? guidePage(model, guide, { quality, repo: options.repo, deliver: deliverAs })
         : explainerPage(model, planned, { quality, owned: facts.owned, deliver: deliverAs }),
     );
-  // The overview is the plates' map: the plates that sets a stated overview refuses a view it does not reach,
+  // The overview is the edition's map: an edition that sets a stated overview refuses a view it does not reach,
   // before any view is planned.
   const unreached = printed && model.overview ? unreachedViews(model) : [];
   if (unreached.length)
@@ -310,8 +310,8 @@ async function preparing(modelPath, options, listener, deliver, begunPage) {
         "name each in the step or block it enlarges.",
       unreached,
     );
-  // Each view is one plate of the plates, laid out for its body, with the plates' strips as long as every view
-  // can hold them, and its head measured as the plates' page sets it.
+  // Each view is one plate of the edition, laid out for its body, with the edition's strips as long as every view
+  // can hold them, and its head measured as the edition's page sets it.
   listener("planning views");
   const planning = { ...chosen, head: headLinesOf };
   const {
@@ -339,12 +339,12 @@ async function preparing(modelPath, options, listener, deliver, begunPage) {
       const laid = composePlates(model, planned, typefaces, icons, drawn);
       return { style: drawn, views: planned, plates: laid };
     },
-    // The plates' strips take their width from the body; a view that loses its parts' notes at one length is laid
+    // The edition's strips take their width from the body; a view that loses its parts' notes at one length is laid
     // out again with all of them shorter before the page is accepted without them.
     ({ plates }) => plates.every((plate) => !notesRefused(plate.composition?.notes)),
   );
   // The booklet draws each view in the form its landscape plate has, so it needs the plates laid out; they are
-  // delivered with the plates alone.
+  // delivered with the edition alone.
   const landscape = new Map(
     composed.flatMap((plate) =>
       plate.views.map((view) => [view, plate.composition?.kind ?? "tiers"]),
@@ -356,7 +356,7 @@ async function preparing(modelPath, options, listener, deliver, begunPage) {
     ...compositionWarnings(plates),
     ...seamWarnings(plates, views, model),
   );
-  // The overview is the plates' map: where a step or a block names a view, the page sets that view's plate number.
+  // The overview is the edition's map: where a step or a block names a view, the page sets that view's plate number.
   const plateNumbers = Object.fromEntries(
     plates.flatMap((plate) => plate.views.map((view) => [view, two(plate.page)])),
   );
@@ -366,14 +366,14 @@ async function preparing(modelPath, options, listener, deliver, begunPage) {
           modelBytes: loaded.content,
           locale: model.locale,
           plates: plateNumbers,
-          writtenFrom: facts.read ? platesWordsOf(model.locale).writtenFrom(facts.read) : null,
+          writtenFrom: facts.read ? editionWordsOf(model.locale).writtenFrom(facts.read) : null,
           revision: model.repository?.revision ?? null,
           date: commit?.date ?? null,
           tokens: chosen.tokens,
         })
       : null;
   if (overview) warnings.push(...looseLines(overview.loose));
-  // Where the plates draws strips, the manifest records the length it draws its largest part at.
+  // Where the edition draws strips, the manifest records the length it draws its largest part at.
   const styleRecord = measuredOf(style)
     ? { ...chosenRecord, longest: longestOf(style) }
     : chosenRecord;
@@ -521,12 +521,12 @@ export async function buildDelivery(modelPath, out, options = {}, listener = () 
       : epoch && /^\d+$/u.test(epoch)
         ? { by: "SOURCE_DATE_EPOCH", time: Number(epoch) }
         : { by: "typesetting", time: null };
-    const printed = prepared.media.includes("plates");
-    if (printed) listener("typesetting the plates");
-    const plates = !printed
+    const printed = prepared.media.includes("edition");
+    if (printed) listener("typesetting the edition");
+    const edition = !printed
       ? null
-      : await typesetPlates({
-          record: platesRecord({
+      : await typesetEdition({
+          record: editionRecord({
             model,
             plates: prepared.plates,
             icons: prepared.icons,
@@ -546,15 +546,16 @@ export async function buildDelivery(modelPath, out, options = {}, listener = () 
           alone: true,
           tokens: prepared.style.tokens,
         });
-    if (plates) {
-      await fs.writeFile(path.join(staging, files.plates), plates.pdf);
+    if (edition) {
+      await fs.writeFile(path.join(staging, files.edition), edition.pdf);
       await fs.mkdir(path.join(staging, IMAGES));
-      for (const { file, bytes } of plates.png) await fs.writeFile(path.join(staging, file), bytes);
+      for (const { file, bytes } of edition.png)
+        await fs.writeFile(path.join(staging, file), bytes);
       await fs.mkdir(path.join(staging, FIGURES));
-      for (const { file, bytes } of plates.figures)
+      for (const { file, bytes } of edition.figures)
         await fs.writeFile(path.join(staging, file), bytes);
     }
-    // The booklet is typeset from the same plan and the plates' forms, and delivers no image of the plates.
+    // The booklet is typeset from the same plan and the plates' forms, and delivers no image of the edition.
     const bookleted = prepared.media.includes("booklet");
     if (bookleted) listener("typesetting the booklet");
     const booklet = !bookleted
@@ -571,7 +572,7 @@ export async function buildDelivery(modelPath, out, options = {}, listener = () 
           time: dated.time,
         });
     if (booklet) await fs.writeFile(path.join(staging, files.booklet), booklet.pdf);
-    // The page was started once its views were planned, beside the plates' layout and the plates' typesetting.
+    // The page was started once its views were planned, beside the edition's layout and the edition's typesetting.
     prepared.page = await prepared.pageWork;
     if (prepared.page) listener("delivering the page");
     // The page was delivered when it was prepared, in the one run of Archify that validated it: a build's page
@@ -587,13 +588,13 @@ export async function buildDelivery(modelPath, out, options = {}, listener = () 
       verifySupply("house"),
       verifySupply("opentype"),
     ]);
-    // With the plates typeset each plate's page is known: the pinned edition is gathered again and written.
-    const pinned = pinnedEdition(prepared, chosen.png, plates?.platePages);
+    // With the edition typeset each plate's page is known: the pinned edition is gathered again and written.
+    const pinned = pinnedEdition(prepared, chosen.png, edition?.platePages);
     for (const [file, bytes] of pinned.files) await fs.writeFile(path.join(staging, file), bytes);
     const manifest = deliveryManifest({
       prepared,
       chosen,
-      plates,
+      edition,
       booklet,
       page,
       dated,

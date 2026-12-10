@@ -235,7 +235,7 @@ test("only a relation from a station to the next is the heavy line: a branch bes
   assert.ok(near(box("s7").y + box("s7").height / 2, box("s1").y + box("s1").height / 2));
 });
 
-test("on the plates with strips the key names the main path on a spine plate only, where the hub's lines are plain", async () => {
+test("on an edition with strips the key names the main path on a spine plate only, where the hub's lines are plain", async () => {
   const ids = ["s1", "s2", "s3", "s4", "s5", "s6"];
   // The fourth station is the hub: its neighbour on the path and two others send to it.
   const model = stationsModel(6, [...chain(6), [1, 4], [2, 4]], {

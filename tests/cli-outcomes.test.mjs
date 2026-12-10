@@ -32,7 +32,7 @@ async function commandsOfEachOutcome(/** @type {import("node:test").TestContext}
   // A manifest that is a directory cannot be read, which is no refusal.
   await fs.mkdir(at("broken/manifest.json"), { recursive: true });
   return {
-    done: ["check", at("model.json"), "--media", "plates"],
+    done: ["check", at("model.json"), "--media", "edition"],
     refused: ["check", at("invalid.json")],
     usage: ["draw"],
     internal: ["accept", at("broken"), "--reviewer", "Reviewer"],

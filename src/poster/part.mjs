@@ -13,13 +13,13 @@ import { POSTER, fixed, measureWidth } from "./tokens.mjs";
  * it owns at the pin; its caption, the kind's icon before the kind's label at the left and the number and size of
  * its files at the right; and its details. A kind's icon stands beside the words that say what it means, so no
  * reader looks a kind up in the key. Each region is drawn where the part has the fact: a part that owns no file
- * has no strip and no count, and the plates that read no checkout draws no strip at all. A part's box is a
+ * has no strip and no count, and an edition that read no checkout draws no strip at all. A part's box is a
  * rectangle as wide as its widest region within the card measures and as tall as its regions, so placement,
  * routing and every gate run on boxes.
  */
 
 /**
- * A caption's icon as the plates' key sets a mark beside its label: the house's gap before the label, in plate
+ * A caption's icon as the edition's key sets a mark beside its label: the house's gap before the label, in plate
  * px, and centred on the middle of the label's text, the house's middle in ems above its baseline.
  */
 export const MARK = Object.freeze({

@@ -222,7 +222,7 @@ test("a dense view's drawing fills most of the block's width; a light view's sta
 });
 
 test("a page draws the line into its hub heavier, and leaves the strip and the count undrawn", async () => {
-  // The plate and the page are two faces of one figure: the page holds the plates' measured facts and its composition
+  // The plate and the page are two faces of one figure: the page holds the edition's measured facts and its composition
   // decides what it draws, so a mark that takes no room on the page is still drawn (the holder, 2026-12-09:
   // 「纵版只是不画，不画是因为排不下，为什么不算呢」). Only the strip and the count of cited files are left out.
   const model = denseModel({}, { views: [{ id: "dense", members: DENSE }] });

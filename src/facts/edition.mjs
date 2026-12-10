@@ -3,9 +3,9 @@ import { factOf, factSet } from "./catalogue.mjs";
 import { viewFacts } from "./view.mjs";
 
 /**
- * The plates' facts: what the publisher measures of a model's parts before any view is planned. For each part
+ * The edition's facts: what the publisher measures of a model's parts before any view is planned. For each part
  * the files it owns, their bytes and each file's share and age band; for each group the overview draws as one
- * part, its members' files together; for the plates the bytes of its largest part, the pin's date and release
+ * part, its members' files together; for the edition the bytes of its largest part, the pin's date and release
  * and the number of files read. A view's facts, which exist only once the view is planned, are measured when the
  * view is first asked for. Every projection reads this layer and measures nothing itself.
  *
@@ -14,7 +14,7 @@ import { viewFacts } from "./view.mjs";
  */
 
 /** @type {import("./catalogue.mjs").Subject} */
-const EDITION = Object.freeze({ kind: "plates" });
+const EDITION = Object.freeze({ kind: "edition" });
 
 /** A part that owns no files, as a strip draws it. */
 const NO_FILES = Object.freeze({ bytes: 0, files: Object.freeze([]) });
@@ -61,7 +61,7 @@ function fileShare(bytes, whole, count) {
 }
 
 /**
- * The bytes the plates' longest strip stands for: its largest part's, or a group's that the overview draws,
+ * The bytes the edition's longest strip stands for: its largest part's, or a group's that the overview draws,
  * when the group's members together own more; one byte at least, so every strip can be measured on it.
  * @param {ReadonlyArray<{ bytes: number }>} parts every part and every group
  */
@@ -94,7 +94,7 @@ function filesRead(binding) {
 }
 
 /**
- * Measure the plates' facts. With a checkout read at the pin every fact is measured; without one the layer holds
+ * Measure the edition's facts. With a checkout read at the pin every fact is measured; without one the layer holds
  * each part's claims as stated, as its author wrote them, and no bytes, share, band, largest part, date or release, and never a zero or a
  * default in their place. The pin is taken once, from the commit facts: a file's age is the pin's time less that
  * of its last change.
@@ -174,7 +174,7 @@ export function editionFacts(model, binding, commit) {
     );
   facts.push(factOf("files-read", EDITION, filesRead(binding), !pinned));
   const set = factSet(facts);
-  /** The value of a fact of the plates, or none where the layer holds none. */
+  /** The value of a fact of the edition, or none where the layer holds none. */
   const held = (property) => set.fact(property, EDITION)?.value ?? null;
   /**
    * @param {{ id: string, group?: boolean }} component

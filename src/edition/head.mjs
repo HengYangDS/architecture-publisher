@@ -1,6 +1,6 @@
 import { HOUSE } from "../house.mjs";
 import { backOf } from "./back.mjs";
-import { platesWordsOf } from "./words.mjs";
+import { editionWordsOf } from "./words.mjs";
 
 /**
  * @typedef {{
@@ -25,22 +25,22 @@ import { platesWordsOf } from "./words.mjs";
  * @returns {{ x: number, width: number, lines: string[] | null }}
  */
 export function headOf(typefaces, model, view) {
-  const { page, plates, sizes, summary } = HOUSE;
-  const { answer } = plates;
+  const { page, edition, sizes, summary } = HOUSE;
+  const { answer } = edition;
   const right = page.width - page.margin;
   const lead = { size: sizes.text, weight: 400 };
   const question = typefaces.typesetWidth(view.question ?? "", lead);
   // The line back, as the page shows it: the words that name the view in the overview where they fit on the
-  // question's line, else the plates' word for the overview, else none.
-  const words = platesWordsOf(model.locale);
+  // question's line, else the edition's word for the overview, else none.
+  const words = editionWordsOf(model.locale);
   const named = model.overview ? backOf(model, [view.id], view.title, words.overview) : null;
   const fits = (/** @type {string} */ said) =>
-    plates.claim + question + plates.back + typefaces.typesetWidth(`↖ ${said}`, lead) <=
+    edition.claim + question + edition.back + typefaces.typesetWidth(`↖ ${said}`, lead) <=
     right + 0.5;
   const shown = named === null ? null : ([named, words.overview].find(fits) ?? null);
-  const back = shown === null ? 0 : plates.back + typefaces.typesetWidth(`↖ ${shown}`, lead);
+  const back = shown === null ? 0 : edition.back + typefaces.typesetWidth(`↖ ${shown}`, lead);
   const title = typefaces.measure(view.title, { size: sizes.title, weight: 400, face: "display" });
-  const x = plates.claim + Math.max(title, question + back) + answer.after;
+  const x = edition.claim + Math.max(title, question + back) + answer.after;
   const width = right - x;
   const style = { size: summary.size, weight: 400, line: summary.pitch, face: "serif" };
   if (!view.summary || width < answer.least * summary.size) return { x, width, lines: null };

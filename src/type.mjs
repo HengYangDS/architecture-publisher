@@ -1,6 +1,6 @@
 /**
  * The house's type ladder: one geometric scale every medium sets its text from. A size is `anchor · ratio^rung`, and
- * a role is a rung, never a size of its own, so the plates, the portrait booklet and the figures of both differ only in
+ * a role is a rung, never a size of its own, so the print edition, the portrait booklet and the figures of both differ only in
  * which rungs their roles take and not in what a step between roles is. A pitch is not chosen either: it is the size
  * times the leading that size asks for, rounded to the page's grid. `src/house.json` states the ratio, the anchor and
  * the leading bands; this module is the only place a rung becomes a size or a size becomes a pitch.

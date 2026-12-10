@@ -1,7 +1,7 @@
 import { HOUSE } from "../house.mjs";
 import { COLOR, DEFAULT_PALETTE, fieldsOf, sizeOf, variantOf } from "./vocabulary.mjs";
 
-/** The fields of the plates and of a palette the model gives itself, and its dyes' count, as the schema states them. */
+/** The fields of the edition and of a palette the model gives itself, and its dyes' count, as the schema states them. */
 const CUSTOM = variantOf("/properties/palette", "dye");
 const FIELDS = Object.freeze({ custom: fieldsOf(CUSTOM) });
 /** A palette's dye steps, from new to old: the house draws with each by name, so the schema's count is held to them. */
@@ -15,7 +15,7 @@ if (DYES !== DYE_STEPS.length)
 const OLDEST = DYES - 1;
 
 /**
- * The plates' palette: how a model names it, the rules a palette it gives itself
+ * The print edition's palette: how a model names it, the rules a palette it gives itself
  * must meet, and the tokens every palette resolves to. Colours are measured in OKLab and OKLCH,
  * whose lightness tells the dye steps apart even on a photocopy, and in WCAG 2 contrast against
  * the ground, the measure readers' tools report.

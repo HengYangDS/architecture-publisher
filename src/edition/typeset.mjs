@@ -21,14 +21,14 @@ import { refuse } from "../refusal.mjs";
 import { verifySupply } from "../supply.mjs";
 
 /**
- * The plates: the house class typesets a delivery's record, its plates and its overview in one pass into a
+ * The print edition: the house class typesets a delivery's record, its plates and its overview in one pass into a
  * PDF that conforms to PDF/A-3a and PDF/UA-1, and renders the overview's and plates' pages as PNG images. It hands
  * back, with them, the page of the PDF each plate stands on.
  */
 
 const run = promisify(execFile);
 /**
- * The plates' page width in points, as the house states it; a PNG of w pixels is rendered at w * 72 / PAGE_WIDTH
+ * The edition's page width in points, as the house states it; a PNG of w pixels is rendered at w * 72 / PAGE_WIDTH
  * pixels per inch.
  */
 const PAGE_WIDTH = HOUSE.page.width;
@@ -65,15 +65,15 @@ export function inlined(svg) {
  *   tokens?: { palette: object, figure: object, dye: object } }} input
  *   `alone` asks for each plate's figure and key alone as well, which needs each plate's `extent` and one width.
  */
-export async function typesetPlates(input) {
+export async function typesetEdition(input) {
   const typst = input.typst ?? "typst";
-  const version = await typstVersion(typst, "plates");
+  const version = await typstVersion(typst, "edition");
   const [house, fonts] = await Promise.all([verifySupply("house"), verifySupply("fonts")]);
   const staged = await stage(input.modelBytes, input.tokens ?? null);
   const out = await fs.mkdtemp(path.join(os.tmpdir(), "archpub-edition-out-"));
   try {
     const own = path.join(staged.root, STAGED);
-    await fs.writeFile(path.join(own, SHARED.files.plates), JSON.stringify(input.record));
+    await fs.writeFile(path.join(own, SHARED.files.edition), JSON.stringify(input.record));
     await fs.mkdir(path.join(own, SHARED.plates));
     for (const plate of input.plates)
       await fs.writeFile(path.join(own, stagedPlate(plate.page)), plate.svg);
@@ -84,7 +84,7 @@ export async function typesetPlates(input) {
       [
         '#import "house.typ": edition',
         '#import "drawn.typ": drawn',
-        `#let r = json("${SHARED.files.plates}")`,
+        `#let r = json("${SHARED.files.edition}")`,
         `#let stated = json("${SHARED.files.model}").at("overview", default: none)`,
         "#let numbers = r.plates.map(p => p.views.map(v => (v, p.number))).sum(default: ()).to-dict()",
         "#edition(r, overview: if stated == none { none } else { drawn(stated, written-from: r.words.writtenFrom, plates: numbers) })",
@@ -122,19 +122,19 @@ export async function typesetPlates(input) {
       } catch (error) {
         const failure = /** @type {any} */ (error);
         if (typeof failure.stderr !== "string") throw error;
-        const problems = typstProblems(failure.stderr, roots, "plates");
+        const problems = typstProblems(failure.stderr, roots, "edition");
         if (problems.length)
-          refuse(problems[0].code, "Typst did not typeset the plates cleanly.", problems);
+          refuse(problems[0].code, "Typst did not typeset the edition cleanly.", problems);
         throw error;
       }
-      const problems = typstProblems(result.stderr, roots, "plates");
+      const problems = typstProblems(result.stderr, roots, "edition");
       if (problems.length)
-        refuse(problems[0].code, "Typst did not typeset the plates cleanly.", problems);
+        refuse(problems[0].code, "Typst did not typeset the edition cleanly.", problems);
       return result.stdout;
     };
     const pdfFile = path.join(out, "edition.pdf");
     await typeset(["compile", ...common, "--pdf-standard", "a-3a,ua-1", entry, pdfFile]);
-    // Each outlined page by its label, and the page the plates ends on: the index stands after the last plate.
+    // Each outlined page by its label, and the page the edition ends on: the index stands after the last plate.
     /** @type {[Array<[string, number]>, number]} */
     const [pages, last] = JSON.parse(
       await typeset([
@@ -181,7 +181,7 @@ export async function typesetPlates(input) {
         alone,
         [
           '#import "house.typ": figures-alone',
-          `#let r = json("${SHARED.files.plates}")`,
+          `#let r = json("${SHARED.files.edition}")`,
           '#figures-alone(r, float(sys.inputs.at("density")))',
           "",
         ].join("\n"),
@@ -219,7 +219,7 @@ export async function typesetPlates(input) {
       figures,
       pdf: await fs.readFile(pdfFile),
       pages: last,
-      // Each plate's page in the PDF, counted from 1, in the plates' order; the overview's page is no plate.
+      // Each plate's page in the PDF, counted from 1, in the edition's order; the overview's page is no plate.
       platePages: shown
         .filter(([label]) => label !== OVERVIEW_KEY)
         .map(([label, page]) => ({ number: plateNumber(label), page })),

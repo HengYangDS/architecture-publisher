@@ -32,7 +32,7 @@ function wideModel() {
 }
 
 test("a check carries the warning of a view in tiers set at the smallest type step", async (t) => {
-  const { warnings } = await checkModel(await writeModel(t, wideModel()), { media: ["plates"] });
+  const { warnings } = await checkModel(await writeModel(t, wideModel()), { media: ["edition"] });
   assert.deepEqual(
     warnings.map(({ code, path, message }) => [code, path, message]),
     [

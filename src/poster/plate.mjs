@@ -10,7 +10,7 @@ import { partBoxes } from "./part.mjs";
 import { POSTER, figureMetrics, figureStyles } from "./tokens.mjs";
 
 /**
- * One plate: one view's figure in the plates' body. The plate tries every
+ * One plate: one view's figure in the edition's body. The plate tries every
  * type step and row wrapping, lays each out with cards as large as their text
  * and no larger, deepens the channels between its rows toward the body's height
  * and orders the candidates as figures. No card is stretched to fill the body:
@@ -576,7 +576,7 @@ export function platesOf(input, plate) {
         const drawn = JSON.stringify(made.layout.paths);
         if (seen.has(drawn)) continue;
         seen.add(drawn);
-        // Each plate is flat: the plates needs its figure, and the manifest
+        // Each plate is flat: the edition needs its figure, and the manifest
         // needs the step and wrapping that produced it; it says which channels
         // it was routed in (`clearTurns`), as its rank reads them.
         found.push({

@@ -256,7 +256,7 @@ test("a refused layout names its view, and every refused view is reported", asyn
     (error) =>
       error.code === "plan_not_admitted" &&
       error.message ===
-        "View first does not fit the plates' body. Views second and third are refused too.",
+        "View first does not fit the edition's body. Views second and third are refused too.",
   );
   await assert.rejects(
     planViews(model, async () => {

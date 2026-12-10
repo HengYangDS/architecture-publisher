@@ -339,7 +339,6 @@ form inherited per view (4.1), and the sample comparison's floor (6.1).
       runs (`devEngines` requires node 26.13.1, this host runs 26.15.0; the Big Bank sample is a version 3 model; the
       browser test finds no Chromium), none of which loads a changed module. Lint and format green; type errors 12,
       one fewer than HEAD's 13, since `stripLength` passed no `tracks` and read the strip scale of a frameless column.
-
 - [x] 8.16 The lane takes the candidate branch, which landed `establish-the-page-style-layer` on the same model files.
       Merged on 2026-12-10 by ETHOS `lane refresh-base --strategy merge` after its rebase stopped on 7 files. The two
       changes met on one contract: that Change states an edition's page style as `edition.style`, while 8.15's lane had
@@ -351,6 +350,17 @@ form inherited per view (4.1), and the sample comparison's floor (6.1).
       once every part became one card. Red to green: `model-problems` 118 cases hold; `plates-style`, `model-input`,
       `poster-part`, `poster-strip`, `poster-line-counts`, `facts-substitution`, `one-source-tokens`, `one-source`,
       `data-schema` and the booklet files pass; `openspec validate --all --strict` 14 passed.
+- [x] 8.17 The landscape edition keeps its name. The lane's one mechanical substitution had renamed it `plates` in
+      171 files: `src/edition/` to `src/plates/`, the house's `edition` token group, the fact kind, `edition.json`,
+      the manifest's key, `--media edition` and the twelve `edition_*` refusal codes. Reverted on 2026-12-10; the
+      decision and its reasons are in design.md. The commit's other two parts — four age bands and the strip's
+      shorter form — stay. Done when the names are back at every layer, the references regenerate clean, and the
+      suite holds the failures it held before.
+      Done on 2026-12-10: `--media`, the refusal codes, `HOUSE.edition`, `files.edition`, the fact kind and the
+      manifest's `edition` key are back; `ethos lane format` and prettier pass on the changed files, eslint 0
+      errors; `tools/docs/references.mjs --check` verified. `docs/reference/model.md` and
+      `skills/architecture-publisher/SKILL.md` keep this Change's own edits (top-level `palette` and `style`,
+      version 4) and differ from dev in nothing else.
 
 **Paused, 2026-12-09 21:2x**, on the holder's words relayed from the styles-inventory session (「booklet 可以先放一放，你把这些样式、线型、组件、关系、颜色等，以及之前讨论的设计的各个维度，全盘重新盘点思考下，要落产品化」): the booklet's remaining tasks (8.11's rebuild after the samples, 8.13's acceptance, and the 8.14 follow-up) wait until the design system is re-inventoried and its productized form is chosen; this change then re-derives from it. The worktree keeps its uncommitted work as it stands: nothing is committed, pushed or discarded.
 

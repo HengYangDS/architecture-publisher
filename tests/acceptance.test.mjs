@@ -16,9 +16,9 @@ const readJson = async (file) => JSON.parse(await fs.readFile(file, "utf8"));
 const sha256 = (bytes) => createHash("sha256").update(bytes).digest("hex");
 
 /** An edition-only delivery of the minimal model in a new directory under root. */
-async function platesDelivery(t, root) {
+async function editionDelivery(t, root) {
   const out = path.join(root, "delivery");
-  await buildDelivery(await writeModel(t, minimalModel()), out, { media: ["plates"], png: [240] });
+  await buildDelivery(await writeModel(t, minimalModel()), out, { media: ["edition"], png: [240] });
   return out;
 }
 
@@ -61,7 +61,7 @@ async function sshKey(directory, name) {
 
 test("acceptance writes an in-toto statement and a colophon page beside an unchanged delivery, and verify checks both", async (t) => {
   const root = await workspace(t);
-  const out = await platesDelivery(t, root);
+  const out = await editionDelivery(t, root);
   const manifestBytes = await fs.readFile(path.join(out, "manifest.json"));
   await assert.rejects(acceptDelivery(out, { reviewer: "Yang HENG", sealName: " " }), {
     code: "acceptance_name_unset",
@@ -199,7 +199,7 @@ test("acceptance writes an in-toto statement and a colophon page beside an uncha
 test("a signed acceptance verifies for its reviewer with the allowed signers and is refused for any other", async (t) => {
   if (!SSH_KEYGEN) return t.skip("no ssh-keygen on the path");
   const root = await workspace(t);
-  const out = await platesDelivery(t, root);
+  const out = await editionDelivery(t, root);
   const keys = await temporaryDirectory(t, "archpub-keys-");
   const reviewer = await sshKey(keys, "reviewer");
   const stranger = await sshKey(keys, "stranger");

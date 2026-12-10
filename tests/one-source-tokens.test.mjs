@@ -107,7 +107,7 @@ const READS_TOKENS = new RegExp(
 
 /**
  * How the source reaches each table of the tokens: `by`, the expressions a key of the table follows, as `HOUSE.page`
- * in `HOUSE.page.width` or `_e`, the class's name for the plates' table; `quoted`, where the source names a key in
+ * in `HOUSE.page.width` or `_e`, the class's name for the edition's table; `quoted`, where the source names a key in
  * quotes (`_house.at("text")`, `row("relation")`); `entries`, a table whose entries the source takes apart as it
  * iterates them. `*` stands for each entry of a table of data, whose keys are ids, and `whole` marks a table the
  * source reads by iterating it, whose keys are its data. `documents` names the keys of an entry that only the
@@ -144,20 +144,20 @@ const REACHED = Object.freeze({
   type: { by: ["(?:HOUSE|house|_house|type)\\.type", "\\btype"] },
   "type.leading": { whole: true },
   plate: { by: ["(?:HOUSE|house|_house)\\.plate"] },
-  plates: { by: ["(?:HOUSE|house|_house)\\.plates", "_e"] },
-  "plates.fromBottom": {
-    by: ["(?:HOUSE|house|_house)\\.plates\\.fromBottom", "_e\\.fromBottom"],
+  edition: { by: ["(?:HOUSE|house|_house)\\.edition", "_e"] },
+  "edition.fromBottom": {
+    by: ["(?:HOUSE|house|_house)\\.edition\\.fromBottom", "_e\\.fromBottom"],
   },
   // The page styles' names are data, as a palette's are: the schema lists them and the model checks one
   // against the list. A style's entry is its declarations, merged over the register's values.
   styles: { whole: true },
   "styles.*": { whole: true },
   // The notes' least size and step, and the body's twelve-module grid with the figure's share of it, are the
-  // engine's: the plates' composition reads them, and no page sets them.
-  "plates.notes": { by: ["(?:HOUSE|house|_house)\\.plates\\.notes"] },
-  "plates.grid": { by: ["(?:HOUSE|house|_house)\\.plates\\.grid"] },
-  "plates.grid.figure": { by: ["(?:HOUSE|house|_house)\\.plates\\.grid\\.figure"] },
-  "plates.answer": { by: ["(?:HOUSE|house|_house)\\.plates\\.answer", "_e\\.answer"] },
+  // engine's: the edition's composition reads them, and no page sets them.
+  "edition.notes": { by: ["(?:HOUSE|house|_house)\\.edition\\.notes"] },
+  "edition.grid": { by: ["(?:HOUSE|house|_house)\\.edition\\.grid"] },
+  "edition.grid.figure": { by: ["(?:HOUSE|house|_house)\\.edition\\.grid\\.figure"] },
+  "edition.answer": { by: ["(?:HOUSE|house|_house)\\.edition\\.answer", "_e\\.answer"] },
   // The portrait booklet's own group: its class takes the tokens from the house class and reads the page, the split
   // and the rules by name; the sizes it reads whole, one role at a time, its numbers read once.
   book: { by: ["(?:HOUSE|house|_house)\\.book", "\\bbook"] },
@@ -355,7 +355,7 @@ test("the seal's colour, the body's box and the key's dashes written again are f
 test("a key is read by its table's handle, taken apart from it, or named in quotes, and not by its name alone", () => {
   const tokens = {
     plate: { x: 1, pixelsPerPoint: 1.5, alonePad: 16 },
-    plates: { bodyTop: 1, bodyBottom: 2, key: 3 },
+    edition: { bodyTop: 1, bodyBottom: 2, key: 3 },
     lines: {
       widths: [1],
       rows: { boundary: { dash: [1], question: "?", meaning: "m", tested: true } },
@@ -365,8 +365,8 @@ test("a key is read by its table's handle, taken apart from it, or named in quot
   };
   const found = [
     "const { pixelsPerPoint } = house.plate;\nconst x = plate.x + input.widths;",
-    '#let _pad = _house.plate.alonePad\n#let _e = _house.plates\n_e.key\n_house.at("text")\n_text.pitch',
-    'const { bodyTop, bodyBottom } = HOUSE.plates;\nconst row = (id) => table.rows[id];\nrow("boundary").dash',
+    '#let _pad = _house.plate.alonePad\n#let _e = _house.edition\n_e.key\n_house.at("text")\n_text.pitch',
+    'const { bodyTop, bodyBottom } = HOUSE.edition;\nconst row = (id) => table.rows[id];\nrow("boundary").dash',
     "Object.entries(table.rows).flatMap(([id, { tested, meaning }]) => [view.question])",
     "HOUSE.lines.rows; const stray = HOUSE.stray;",
   ].map((text) => ({ code: code(text) }));
@@ -426,7 +426,7 @@ test("the values the class sets its pages by are those it has always set them by
   });
   assert.deepEqual(HOUSE_BODY, {
     x: HOUSE.page.margin,
-    y: HOUSE.plates.bodyTop,
+    y: HOUSE.edition.bodyTop,
     width: 1504,
     height: 714,
   });

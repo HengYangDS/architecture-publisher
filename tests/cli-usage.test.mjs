@@ -179,26 +179,26 @@ test("the help words every command as a sentence and every option as a fragment,
   assert.ok(accept.has("--sign <key>"));
   assert.equal(
     accept.get("--seal-name <name>").words,
-    "set this name in the seal in place of the reviewer's; the plates' typefaces must hold its characters",
+    "set this name in the seal in place of the reviewer's; the edition's typefaces must hold its characters",
   );
   // A build says what it delivers and draws, and a check, which writes nothing, what it checks and names.
   const build = await options(["build"]);
   const check = await options(["check"]);
   assert.equal(
     build.get("--media <list>").words,
-    "deliver these media, separated by commas: edition (the plates with its images), page and booklet (the portrait booklet); edition and page by default",
+    "deliver these media, separated by commas: edition (the print edition with its images), page and booklet (the portrait booklet); edition and page by default",
   );
   assert.equal(
     check.get("--media <list>").words,
-    "check these media, separated by commas: edition (the plates with its images), page and booklet (the portrait booklet); edition and page by default",
+    "check these media, separated by commas: edition (the print edition with its images), page and booklet (the portrait booklet); edition and page by default",
   );
   assert.equal(
     build.get("--png <widths>").words,
-    "draw the plates' images at these widths in pixels, separated by commas; 3840 by default",
+    "draw the edition's images at these widths in pixels, separated by commas; 3840 by default",
   );
   assert.equal(
     check.get("--png <widths>").words,
-    "plan the plates' images at these widths in pixels, separated by commas; 3840 by default",
+    "plan the edition's images at these widths in pixels, separated by commas; 3840 by default",
   );
   // Every other option the two share is worded once.
   for (const term of ["--repo <checkout>", "--quality <profile>"])

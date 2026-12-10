@@ -3,7 +3,7 @@
   "format": ["x", "y", "width", "height", "mass (1) or stroke (0)", "darkness per unit of area"],
   "pages": [
     {
-      "plates": "aigw",
+      "edition": "aigw",
       "page": "overview",
       "verdict": "accepted",
       "rects": [
@@ -203,7 +203,7 @@
       ]
     },
     {
-      "plates": "aigw",
+      "edition": "aigw",
       "page": "authority",
       "verdict": "rejected",
       "rects": [
@@ -283,7 +283,7 @@
       ]
     },
     {
-      "plates": "ethos",
+      "edition": "ethos",
       "page": "overview",
       "verdict": "accepted",
       "rects": [
@@ -450,7 +450,7 @@
       ]
     },
     {
-      "plates": "ethos",
+      "edition": "ethos",
       "page": "intent",
       "verdict": "rejected",
       "rects": [
@@ -560,7 +560,7 @@
       ]
     },
     {
-      "plates": "self",
+      "edition": "self",
       "page": "overview",
       "verdict": "rejected",
       "rects": [
@@ -734,7 +734,7 @@
       ]
     },
     {
-      "plates": "self",
+      "edition": "self",
       "page": "layout",
       "verdict": "accepted",
       "rects": [
@@ -876,7 +876,7 @@
       ]
     },
     {
-      "plates": "self",
+      "edition": "self",
       "page": "media-delivery",
       "verdict": "accepted",
       "rects": [

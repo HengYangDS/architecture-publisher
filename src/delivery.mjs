@@ -4,7 +4,7 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { promisify } from "node:util";
 import { DELIVERY_FORMAT, digestTree } from "./build.mjs";
-import { typesetColophon } from "./plates/colophon.mjs";
+import { typesetColophon } from "./edition/colophon.mjs";
 import { ACCEPTANCE, COLOPHON, MANIFEST, SIGNATURE } from "./names.mjs";
 import { refuse } from "./refusal.mjs";
 

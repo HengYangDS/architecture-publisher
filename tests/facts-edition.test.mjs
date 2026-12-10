@@ -8,7 +8,7 @@ const DAY = 86400;
 /** The pin's commit facts, as the build reads them once. */
 const PIN = Object.freeze({ date: "2026-11-10", time: 2000 * DAY, release: "v1.2.0" });
 
-const EDITION = { kind: "plates" };
+const EDITION = { kind: "edition" };
 const part = (id) => ({ kind: "part", id });
 const group = (id) => ({ kind: "group", id });
 const file = (id, owner) => ({ kind: "file", id, part: owner });
@@ -110,7 +110,7 @@ test("a part that owns two files holds them, their bytes and their shares in pat
   });
 });
 
-test("the plates holds its largest part, its pin's date and release and the files read", () => {
+test("the edition holds its largest part, its pin's date and release and the files read", () => {
   const facts = layer(bound({ a: [["a.js", 4000, 1]], b: [["b.js", 700, 1]] }));
   assert.deepEqual(
     facts.fact("largest-part", EDITION),

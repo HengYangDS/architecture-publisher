@@ -30,13 +30,13 @@ export const drawnRelations = (face) =>
 
 /** The pin: the repository the model declares, the binding's state and, when measured, the date and the release. */
 function pinOf(model, state, facts) {
-  const ofPlates = (name) =>
-    facts.find(({ property, of }) => property === name && of.kind === "plates")?.value;
+  const ofEdition = (name) =>
+    facts.find(({ property, of }) => property === name && of.kind === "edition")?.value;
   return {
     repository: model.repository,
     state,
-    date: ofPlates("pin-date"),
-    release: ofPlates("pin-release"),
+    date: ofEdition("pin-date"),
+    release: ofEdition("pin-release"),
   };
 }
 

@@ -17,7 +17,7 @@ import { HOUSE_TOKENS, files, icons, part, stripStyle, typefaces } from "./fixtu
 // The matrix: a view whose figure in tiers would tangle, drawn as a design structure matrix, one row and one column
 // for each of its parts in the order of its relations' flow, each relation a cell tinted as the line it replaces.
 
-/** The plates' body in plate px, where a matrix is drawn within the whole of it. */
+/** The edition's body in plate px, where a matrix is drawn within the whole of it. */
 const FIELD = Object.freeze({ x: 0, y: 0, width: 2256, height: 1071 });
 
 test("parts stand in their relations' flow, a cycle together, and the model's order where the flow leaves a choice", () => {

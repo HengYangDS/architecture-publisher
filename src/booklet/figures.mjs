@@ -111,7 +111,7 @@ const describeRefusal = (figure) =>
  * @returns {Promise<Map<string, BookletFigure | null>>}
  */
 export async function composeBookletFigures(scene, views, { outDir }) {
-  // The page holds the plates' facts and leaves two of their marks undrawn (`book.figures.omits`): a card's strip of
+  // The page holds the edition's facts and leaves two of their marks undrawn (`book.figures.omits`): a card's strip of
   // file ages and a relation's count of cited files are read at a plate's scale, and at a page's they stand as specks
   // beside the wire and under the card (the holder, 2026-12-08: 线旁的数字和文件条是噪声). The line into the hub
   // takes no room, so the page draws it as the plate does: the two are faces of one figure, and only their

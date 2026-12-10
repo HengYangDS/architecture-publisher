@@ -2,7 +2,7 @@ import { DEFAULT_LOCALE, keyedByLanguage } from "./locale.mjs";
 
 /**
  * The words the publisher sets in a reader file, in each language the product writes (`LOCALES`). Split from
- * `locale.mjs`, whose words the plates, the page and the plates share, when the reader file came to speak the
+ * `locale.mjs`, whose words the edition, the page and the plates share, when the reader file came to speak the
  * model's language (the queue item `reader-file`).
  */
 
