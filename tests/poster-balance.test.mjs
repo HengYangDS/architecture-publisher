@@ -130,3 +130,11 @@ test("the centre of gravity weighs each element by how dark it prints", () => {
     [0, 0],
   );
 });
+
+test("a live area that has no width has no blank share", () => {
+  // Nothing can be blank in a region of no width: the largest blank block is empty, and its share is nought rather
+  // than a division by an area of zero.
+  const balance = balanceOf([], { x: 64, y: 64, width: 0, height: 1222 }, PAGE);
+  assert.equal(balance.emptyShare, 0);
+  assert.equal(balance.emptyRectangle[2], 0);
+});

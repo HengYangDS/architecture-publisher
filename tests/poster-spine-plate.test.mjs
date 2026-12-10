@@ -4,6 +4,7 @@ import { validateModel } from "../src/model/load.mjs";
 import { planViews } from "../src/plan/views.mjs";
 import { compositionOf, shapesOf } from "../src/poster/compose/composition.mjs";
 import { composePlates, compositionWarnings } from "../src/poster/compose/plates.mjs";
+import { spineOf } from "../src/poster/compose/boxed.mjs";
 import { pathOf } from "../src/poster/compose/spine-path.mjs";
 import {
   HOUSE_STYLE,
@@ -350,4 +351,11 @@ test("an author's spine is drawn where the rule would not take it, and warns whe
     compositionWarnings([short]).map(({ code, path }) => `${code} ${path}`),
     ["plate_composition_unfitted /views/line/composition"],
   );
+});
+
+test("a view whose relations make no path is refused as parts", () => {
+  // The guard reads nothing of the scene: a view with no path is refused before any geometry is composed.
+  const scene = /** @type {any} */ ({});
+  const view = /** @type {any} */ ({ id: "line" });
+  assert.deepEqual(spineOf(scene, view, { width: 100, height: 100 }, null), { fault: "parts" });
 });

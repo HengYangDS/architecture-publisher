@@ -271,6 +271,17 @@ test("a coverage scope declares included paths and excluded paths with reasons",
   ]);
 });
 
+test("a coverage scope that is not an object, or an exclusion list that is not a list, is refused once", () => {
+  // The scope is read only where it is an object and its exclusions only where they are a list: each stops the
+  // reading there, so the model is refused with that one problem rather than one for every path beside it.
+  assert.deepEqual(problemsOf(minimalModel({ coverage: "all" })), [
+    "model_object_required /coverage",
+  ]);
+  assert.deepEqual(problemsOf(minimalModel({ coverage: { exclude: "src/" } })), [
+    "model_coverage_invalid /coverage/exclude",
+  ]);
+});
+
 test("a coverage path may be a glob within the repository", () => {
   const coverage = {
     include: ["internal/", "cmd/**/*.go"],

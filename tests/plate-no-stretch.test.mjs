@@ -5,6 +5,7 @@ import { validateModel } from "../src/model/load.mjs";
 import { planViews } from "../src/plan/views.mjs";
 import { admitsView, composePlates } from "../src/poster/compose/plates.mjs";
 import { POSTER, figureMetrics, figureStyles } from "../src/poster/tokens.mjs";
+import { justify } from "../src/poster/justify.mjs";
 import { filmPlate } from "./fixtures/film.mjs";
 import { graphModel } from "./fixtures/models.mjs";
 import { icons, typefaces } from "./fixtures/strips.mjs";
@@ -212,4 +213,27 @@ test("a plate whose band set a larger type step draws its repository as a card, 
     ...[...boxes].filter(([id]) => id !== "film-repository").map(([, box]) => box.width),
   );
   assert.ok(boxes.get("film-repository").width <= widest);
+});
+
+test("a layout stretched to a taller target stops at the module's bound unless one is given", () => {
+  // Two channels of 40 points fill 80 of a layout of 100, so a stretch to 160 asks for 1.75x: the channels grow by
+  // the module's bound, and the rest of the target becomes padding around them.
+  const layout = {
+    height: 100,
+    channels: [
+      { top: 0, bottom: 40, labelRows: [] },
+      { top: 60, bottom: 100, labelRows: [] },
+    ],
+    rows: [],
+    cards: new Map(),
+    paths: [],
+    labels: [],
+    arrows: [],
+  };
+  const free = justify(layout, 160);
+  assert.equal(free.stretch, POSTER.channelBound);
+  assert.equal(free.padding, 160 - (20 + 80 * POSTER.channelBound));
+  const held = justify(layout, 160, { bound: 1 });
+  assert.equal(held.stretch, 1);
+  assert.equal(held.padding, 60);
 });
