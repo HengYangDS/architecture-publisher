@@ -458,7 +458,7 @@ now bundled); Archify's own guidance keeps a page to four native diagrams.
 
 | File                            | Written                                            | Content                                                                                                     |
 | ------------------------------- | -------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
-| `<model id>.pdf`                | unless excluded                                    | The the plates.                                                                                             |
+| `<model id>.pdf`                | unless excluded                                    | The plates.                                                                                                 |
 | `<model id>.html`               | unless excluded                                    | The standalone interactive page.                                                                            |
 | `<model id>-booklet.pdf`        | with --media booklet                               | The portrait booklet.                                                                                       |
 | `images/00-overview.png`        | with the plates, when the model states an overview | The overview's page at 3840 px wide.                                                                        |

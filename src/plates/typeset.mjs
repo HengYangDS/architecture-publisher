@@ -21,7 +21,7 @@ import { refuse } from "../refusal.mjs";
 import { verifySupply } from "../supply.mjs";
 
 /**
- * The the plates: the house class typesets a delivery's record, its plates and its overview in one pass into a
+ * The plates: the house class typesets a delivery's record, its plates and its overview in one pass into a
  * PDF that conforms to PDF/A-3a and PDF/UA-1, and renders the overview's and plates' pages as PNG images. It hands
  * back, with them, the page of the PDF each plate stands on.
  */

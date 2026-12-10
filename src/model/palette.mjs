@@ -15,7 +15,7 @@ if (DYES !== DYE_STEPS.length)
 const OLDEST = DYES - 1;
 
 /**
- * The the plates' palette: how a model names it, the rules a palette it gives itself
+ * The plates' palette: how a model names it, the rules a palette it gives itself
  * must meet, and the tokens every palette resolves to. Colours are measured in OKLab and OKLCH,
  * whose lightness tells the dye steps apart even on a photocopy, and in WCAG 2 contrast against
  * the ground, the measure readers' tools report.

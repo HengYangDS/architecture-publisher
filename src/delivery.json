@@ -6,7 +6,7 @@
       "role": "plates",
       "name": "{id}.pdf",
       "when": "unless excluded",
-      "holds": "The the plates.",
+      "holds": "The plates.",
       "called": "its the plates"
     },
     {

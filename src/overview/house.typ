@@ -508,7 +508,7 @@
   corner-quotes(body)
 }
 
-// ── The the plates ─────────────────────────────────────────────────────────────────────────────────────────────
+// ── The plates ─────────────────────────────────────────────────────────────────────────────────────────────
 // The plates typeset a delivery in one pass from `plates.json`, which the publisher writes beside this class: a
 // title page, the contents, the overview when the model states one, one plate per view, and an index of the parts
 // by name. Every page after the title page shares one frame: the head, the body, the key line and the foot. The
@@ -1167,7 +1167,7 @@
   lines + (line.trim(),)
 }
 
-/// The the plates of one delivery, from the record the publisher writes; `overview` is the overview's page as
+/// The plates of one delivery, from the record the publisher writes; `overview` is the overview's page as
 /// drawn from the model's statement, or none when the model states no overview.
 #let plates(r, overview: none) = {
   let words = r.words

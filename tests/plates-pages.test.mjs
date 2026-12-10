@@ -22,7 +22,7 @@ import { differences } from "./fixtures/pinned-face.mjs";
 
 const [typefaces, icons] = await Promise.all([loadTypefaces(), loadIcons()]);
 
-// The the plates' body, 1504 by 714 points, in pixels at two thirds of a
+// The plates' body, 1504 by 714 points, in pixels at two thirds of a
 // point each.
 const BODY = Object.freeze({ width: 2256, height: 1071 });
 

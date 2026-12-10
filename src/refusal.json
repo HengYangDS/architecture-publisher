@@ -93,7 +93,7 @@
   },
   "plates_typst_missing": {
     "section": "refusal",
-    "meaning": "The the plates needs Typst {typst} on the path; checked before anything is written."
+    "meaning": "The plates need Typst {typst} on the path; checked before anything is written."
   },
   "booklet_figure_cards_mismatch": {
     "section": "refusal",

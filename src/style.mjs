@@ -1,7 +1,7 @@
 import { resolvePalette } from "./model/palette.mjs";
 
 /**
- * The the plates' style: the palette the model chooses, and the plates' measured facts, which the drawing reads
+ * The plates' style: the palette the model chooses, and the plates' measured facts, which the drawing reads
  * and never measures. One style holds for every plate of the plates, so strip lengths and age bands keep one scale
  * across it.
  */

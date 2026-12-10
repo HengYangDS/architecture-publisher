@@ -34,7 +34,7 @@ import { takenPlan, termsOf } from "./terms.mjs";
  */
 
 /**
- * The the plates' plates: each view composed alone for the plates' body,
+ * The plates' plates: each view composed alone for the plates' body,
  * drawn as its shapes and its text runs. Typst sets the page and every run; the
  * engine lays the figure out.
  */

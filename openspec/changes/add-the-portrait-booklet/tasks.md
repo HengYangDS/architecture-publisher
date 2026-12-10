@@ -370,7 +370,7 @@ form inherited per view (4.1), and the sample comparison's floor (6.1).
       shorter form — stay. Done when the names are back at every layer, the references regenerate clean, and the
       suite holds the failures it held before.
       Done on 2026-12-10: `--media`, the refusal codes, `HOUSE.plates`, `files.plates`, the fact kind and the
-      manifest's `plates` key are back; `ethos lane format` and prettier pass on the changed files, eslint 0
+      manifest's `plates` key are back; `ethos lane format` and prettier pass on the changed files, ESLint 0
       errors; `tools/docs/references.mjs --check` verified. `docs/reference/model.md` and
       `skills/architecture-publisher/SKILL.md` keep this Change's own edits (top-level `palette` and `style`,
       version 4) and differ from dev in nothing else. The full suite, under a host ticket: 951 tests, 905 pass,

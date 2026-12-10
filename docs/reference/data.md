@@ -157,7 +157,7 @@ A row of `evidence`: one path the work rests on, a file the model claims or cite
 
 With `--repo`, the paths only the guide cites are read at the pin through Git, which is only read, so that their
 rows carry a digest, a size and a date too. They join no record of the binding: the number of files read, which the
-the plates prints, counts what the model claims and cites and is the same with and without a guide. Without a
+plates prints, counts what the model claims and cites and is the same with and without a guide. Without a
 checkout every row is `unverified`.
 
 The table refuses nothing; the reading of the guide does. With `--repo`, a build or a check refuses with
