@@ -360,7 +360,10 @@ form inherited per view (4.1), and the sample comparison's floor (6.1).
       manifest's `edition` key are back; `ethos lane format` and prettier pass on the changed files, eslint 0
       errors; `tools/docs/references.mjs --check` verified. `docs/reference/model.md` and
       `skills/architecture-publisher/SKILL.md` keep this Change's own edits (top-level `palette` and `style`,
-      version 4) and differ from dev in nothing else.
+      version 4) and differ from dev in nothing else. The full suite, under a host ticket: 951 tests, 905 pass,
+      44 fail, and every failure is in the 2026-12-09 baseline's 77; the baseline's other 34 pass now.
+      `delivery-files`, `facts-pin`, `plate-terms` and `likec4-import` pass; the LikeC4 supply was rebuilt from the
+      lock, which the merge had moved to fast-equals 6.4.3 while the tree held 6.4.1.
 
 **Paused, 2026-12-09 21:2x**, on the holder's words relayed from the styles-inventory session (「booklet 可以先放一放，你把这些样式、线型、组件、关系、颜色等，以及之前讨论的设计的各个维度，全盘重新盘点思考下，要落产品化」): the booklet's remaining tasks (8.11's rebuild after the samples, 8.13's acceptance, and the 8.14 follow-up) wait until the design system is re-inventoried and its productized form is chosen; this change then re-derives from it. The worktree keeps its uncommitted work as it stands: nothing is committed, pushed or discarded.
 
