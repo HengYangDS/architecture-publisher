@@ -26,6 +26,14 @@ acceptance path — the delivery's existing manifest and checks own those.
 - **A sibling module, `src/booklet/`, not a mode of `src/plates/`.** The carriers differ in reader, page form
   and words; one module would carry two page systems and two word sets behind a switch. The booklet reuses the
   model normalizer, the composition rules and the delivery writer through their existing interfaces.
+- **A figure composed in a raised frame is kept, and the page's smallest printed type no longer stops it.** The
+  page set such a figure only when its own type kept the page's smallest printed type, and refused any other with
+  `booklet_view_scaled`. For a figure whose frame the ladder raised, that floor cannot be met: drawing the frame at
+  the block's width shrinks its type by the same share, and the picture view's figure would stand at 78 per cent of
+  the page's type. The Change's requirement, "A view no measure holds keeps its figure", and the holder's words of
+  2026-12-05 (「组件多就缩小啊，怎么会放不下？」) name that view and keep it; the page draws the figure at the share
+  the band allows and records the share in its `booklet-form` metadata. The floor stays where it always stood, in
+  the composer's own refusals. Withdrawn 2026-12-10; `booklet_view_scaled` leaves the registry with the guard.
 - **Every size in the house's `book` group.** The prototype's accepted sizes were values in the class; they move
   to `src/house.json` `book.sizes` (title 34/44, question 17/26, answer 24/34, answerSmall 22/32, entry 15/24,
   entryLabel 14/20, viewNumber 12/16, beside the cover, reading, caption, table, detail and running sizes its pages
@@ -115,7 +123,7 @@ acceptance path — the delivery's existing manifest and checks own those.
   figure's type, narration is a matrix and the proof plane refuses its figure's type
   (`docs/research/part-notes.md`, the builds `out-plates-20261206g` and `…i`).
 - **Rests on:** `docs/research/portrait-page-form.md` for this Change's page, its bands, its figure and its foot,
-  and `docs/research/text-page-layout.md` and `docs/research/plates-carriers-committee-2026-11-18.md` for the
+  and `docs/research/text-page-layout.md` and `docs/research/edition-carriers-committee-2026-11-18.md` for the
   carrier's job beside the landscape plates and the page.
 - **The landscape medium is the plates; one of its pages is a plate.** Code, the command line and the manifest name
   the medium `plates`: `src/plates/`, the house's `plates` token group, the fact kind, the staged file, the

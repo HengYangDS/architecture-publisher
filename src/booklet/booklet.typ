@@ -614,16 +614,15 @@
     }
     // The composer already draws the figure inside the band this page leaves, or in a frame raised by the house's
     // declared ladder and set on the page reduced by the same share, and crops it to its own ink: the page places the
-    // drawing once and is no second compositor. A page that would have to set the figure's own type below the page's
-    // smallest printed type is refused by name with what it needs and what the page holds (the committee's decision
-    // of 2026-12-09, 2). A view the composer refuses keeps no figure and no band.
+    // drawing once and is no second compositor. A figure composed in a raised frame is drawn smaller than composed,
+    // and its own type may stand below the page's smallest printed type: many parts make the figure smaller and no
+    // page loses its figure (the specification, "A view no measure holds keeps its figure"; the holder, 2026-12-05:
+    // 「组件多就缩小啊，怎么会放不下？」). The share the page drew it at stands in the page's `booklet-form` metadata.
+    // A view the composer refuses keeps no figure and no band.
     let s = if f != none {
       let sw = block-width / nat-w
       if need <= pick.room { sw } else { calc.min(sw, pick.room / nat-h) }
     } else { 0 }
-    if f != none and s * f.type.name < roles.foot.size.pt() {
-      panic("booklet_view_scaled: view " + vw.number + " " + vw.title + " is drawn at " + str(calc.round(s * 100)) + "%, and the page leaves " + str(int(calc.round(pick.room.pt()))) + "pt for a drawing " + str(int(calc.round(nat-h.pt()))) + "pt tall")
-    }
     let figh = nat-h * s
     // The paper the page does not put into its plate stands between the figure and the answer, so the answer's last
     // line closes on the block's foot: the page reads from the statement down to one bottom edge, and the slack is

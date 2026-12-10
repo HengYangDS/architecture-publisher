@@ -137,7 +137,7 @@ body less the head, the question, the answer and the three gaps between them, ev
 tokens. A view is drawn in rows unless its model declares a matrix or a radial figure, and a declared form the band
 refuses gives way to rows. A view no form holds at the band is composed again in the frame enlarged, uniformly, by the
 next of `book.figures.reductions`, and the page draws it at the block's width, smaller than composed, so that no page
-loses its figure; the page refuses a drawing whose card name would fall below its smallest printed type. The SVG is
+loses its figure; the share the page drew it at stands in the page's `booklet-form` metadata. The SVG is
 cropped to the drawing's own box, so it is its content and no more. The SVG carries the box of each card, which the
 booklet links to the part's entry; a figure that draws no card for a part its view holds is refused with
 `booklet_figure_cards_mismatch`. The landscape plates are not composed again and keep their bytes.
