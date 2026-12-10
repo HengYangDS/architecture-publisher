@@ -7,7 +7,7 @@ import { loadIcons } from "../src/icons.mjs";
 import { validateModel } from "../src/model/load.mjs";
 import { planViews } from "../src/plan/views.mjs";
 import { admitsView } from "../src/poster/compose/plates.mjs";
-import * as edition from "../src/poster/compose/plates.mjs";
+import * as plates from "../src/poster/compose/plates.mjs";
 import { loadTypefaces, requireGlyphs } from "../src/poster/text.mjs";
 import { POSTER, figureStyles } from "../src/poster/tokens.mjs";
 import { verifySupply } from "../src/supply.mjs";
@@ -107,10 +107,10 @@ test("a line's typeset width is within a twentieth of an em of the width Typst s
 });
 
 test("plates are drawn in the house palette", async () => {
-  assert.equal(typeof edition.composePlates, "function", "composePlates is not exported");
+  assert.equal(typeof plates.composePlates, "function", "composePlates is not exported");
   const model = validateModel(minimalModel());
   const views = await planViews(model, async (view) => admitsView(model, view, typefaces, icons));
-  const [plate] = edition.composePlates(model, views, typefaces, icons);
+  const [plate] = plates.composePlates(model, views, typefaces, icons);
   const colours = new Set(plate.svg.match(/#[0-9A-Fa-f]{6}\b/gu)?.map((c) => c.toUpperCase()));
   assert.deepEqual(
     [...colours].filter((colour) => !HOUSE_PALETTE.has(colour)),

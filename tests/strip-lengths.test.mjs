@@ -5,14 +5,14 @@ import { STRIP_LENGTHS, longestOf, withStripLength } from "../src/poster/strip.m
 import { HOUSE, HOUSE_BODY } from "../src/house.mjs";
 import { POSTER, figureMetrics, figureStyles } from "../src/poster/tokens.mjs";
 
-// An edition keeps one scale for its strips. When a view cannot hold them at the longest length, every strip of the
-// edition is drawn shorter and the views are planned again, until one length lays out every view.
+// The plates keep one scale for their strips. When a view cannot hold them at the longest length, every strip of the
+// plates is drawn shorter and the views are planned again, until one length lays out every view.
 
-/** A style whose facts hold a largest part, so its edition draws strips. */
+/** A style whose facts hold a largest part, so the plates draw strips. */
 const strips = { tokens: {}, facts: { scale: 56000 } };
 const unfittable = () => refuse("plate_unfittable", "The view cannot be laid out.");
 
-test("the edition's strips are as long as the first length that lays out every view", async () => {
+test("the plates' strips are as long as the first length that lays out every view", async () => {
   const tried = [];
   const drawn = await withStripLength(strips, async (style) => {
     tried.push(longestOf(style));
@@ -34,7 +34,7 @@ test("a view that no length lays out, or any other refusal, refuses the build", 
   );
 });
 
-test("an edition that draws no strip has none to shorten and is planned once", async () => {
+test("the plates that draws no strip has none to shorten and is planned once", async () => {
   // Without measured facts, and with facts that hold no largest part, as a build without a checkout has them.
   for (const bare of [{ tokens: {} }, { tokens: {}, facts: { scale: null } }]) {
     let calls = 0;
@@ -44,7 +44,7 @@ test("an edition that draws no strip has none to shorten and is planned once", a
 });
 
 test("a strip that a row of six held bare, it holds within a card at the two densest type steps", () => {
-  // A strip stands within its card's padding. Bare strips ran 360 px for the edition's largest part, and a row of
+  // A strip stands within its card's padding. Bare strips ran 360 px for the plates' largest part, and a row of
   // six columns held any strip as long as a column; the scale is shortened so that the same strip, on the new
   // scale and inside its card, still stands in that column.
   const BARE = 360;

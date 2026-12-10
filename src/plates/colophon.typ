@@ -1,5 +1,5 @@
-// The colophon page of an accepted delivery: one page in the edition's size, set by the house class, with the round
-// acceptance mark and the acceptance slip in the edition's language. The publisher writes the record, `colophon.json`,
+// The colophon page of an accepted delivery: one page in the plates' size, set by the house class, with the round
+// acceptance mark and the acceptance slip in the plates' language. The publisher writes the record, `colophon.json`,
 // beside this file and the class.
 //
 // The mark is a ring in cinnabar. Its rim carries the publisher's word for accepted on the upper arc and the date on the
@@ -9,7 +9,7 @@
 #import "house.typ": _baseline, _frame, _house, _line, _shared, _text, hrule, ink, margin, page-height, page-width, paper, rule, sans, serif, sizes, soft, tx
 
 #let r = json(_shared.files.colophon)
-#let _e = _house.edition
+#let _e = _house.plates
 #let cinnabar = rgb(_house.seal.cinnabar)
 /// The mark's diameter on the page.
 #let mark-size = 460pt
@@ -121,7 +121,7 @@
 #show heading: it => place(hide(it.body))
 
 #heading(outlined: false, bookmarked: true, r.words.colophon)
-#tx(margin, _baseline.label, r.words.edition, size: "small", weight: "semibold", fill: soft)
+#tx(margin, _baseline.label, r.words.plates, size: "small", weight: "semibold", fill: soft)
 #tx(margin, 112pt, r.words.colophon, size: "title", font: serif)
 
 // The mark stands in the left of the body and the slip in the contents' column beside it, both centred on the body.

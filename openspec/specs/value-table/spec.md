@@ -131,7 +131,7 @@ picture keeps every column and row of it.
 
 #### Scenario: A width a caller names
 
-- **WHEN** an edition's pictures are asked for at 1012 px
+- **WHEN** the plates' pictures are asked for at 1012 px
 - **THEN** the picture leaves out no column and no row of the figure
 
 ### Requirement: Each invariant's test fails on a broken table
@@ -167,7 +167,7 @@ the row.
 
 ### Requirement: Each mark is stroked at one width the house states
 
-Every width the edition strokes outside the table of lines, a card's outline, a tier's ring and bracket, an icon's
+Every width the plates strokes outside the table of lines, a card's outline, a tier's ring and bracket, an icon's
 strokes, the seal's rules and each mark of the pages, SHALL be a token of the house named by its mark, and no source
 of the publisher SHALL give a stroke a width that holds a number of its own or leave a mark to Typst's own width. A
 key's sample of a card or a line SHALL be drawn at the width the figure draws it.

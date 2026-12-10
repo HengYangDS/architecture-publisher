@@ -83,7 +83,7 @@ async function writeNew(file, text, code) {
 function commands({ version: current, write, action, listener }) {
   const program = new Command("archpub")
     .description(
-      "Publish a repository's architecture model as a plates and an interactive page, each part checked against one commit.",
+      "Publish a repository's architecture model as the plates and an interactive page, each part checked against one commit.",
     )
     .version(current, "-V, --version", "print the version")
     .commandsGroup("Every role:")
@@ -118,19 +118,19 @@ function commands({ version: current, write, action, listener }) {
   };
   /**
    * The options that say what a build delivers, which a check takes too. Each command gives the verbs for what it
-   * does with the media and with the edition's images: a build delivers and draws, a check checks and plans.
+   * does with the media and with the plates' images: a build delivers and draws, a check checks and plans.
    */
   const withBuildOptions = (made, does) =>
     made
       .option("--repo <checkout>", "resolve and verify the model's files in this Git checkout")
       .option(
         "--media <list>",
-        `${does.media} these media, separated by commas: edition (the print edition with its images), page and booklet (the portrait booklet); edition and page by default`,
+        `${does.media} these media, separated by commas: plates (the plates with its images), page and booklet (the portrait booklet); plates and page by default`,
         list,
       )
       .option(
         "--png <widths>",
-        `${does.images} the edition's images at these widths in pixels, separated by commas; ${PNG_WIDTHS[0]} by default`,
+        `${does.images} the plates' images at these widths in pixels, separated by commas; ${PNG_WIDTHS[0]} by default`,
         pixelWidths,
       )
       .option(
@@ -218,7 +218,7 @@ function commands({ version: current, write, action, listener }) {
     .requiredOption("--out <model.json>", "write the model into this new file")
     .action(
       action("migrate", async (input, { out }) => {
-        const { model, moved } = await migrateModel(input);
+        const { model, moved, stated } = await migrateModel(input);
         await writeNew(out, `${JSON.stringify(model, null, 2)}\n`, "migrate_output_exists");
         const tally = (items) => items.reduce((sum, { files = [] }) => sum + files.length, 0);
         return {
@@ -226,6 +226,7 @@ function commands({ version: current, write, action, listener }) {
           claims: tally(model.components),
           cited: tally(model.relations),
           moved,
+          stated,
         };
       }),
     );
@@ -259,7 +260,7 @@ function commands({ version: current, write, action, listener }) {
     .requiredOption("--reviewer <name>", "name this reviewer in the acceptance")
     .option(
       "--seal-name <name>",
-      "set this name in the seal in place of the reviewer's; the edition's typefaces must hold its characters",
+      "set this name in the seal in place of the reviewer's; the plates' typefaces must hold its characters",
     )
     .option("--note <text>", "record this note in the acceptance")
     .option(

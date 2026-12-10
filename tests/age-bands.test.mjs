@@ -4,7 +4,7 @@ import { BANDS, bandOf } from "../src/facts/ages.mjs";
 
 const DAY = 24 * 60 * 60;
 
-test("every edition dates its files by the same three spans, a week, a month and three months", () => {
+test("the plates date their files by the same three spans, a week, a month and three months", () => {
   assert.deepEqual(BANDS, { spans: [7 * DAY, 30 * DAY, 90 * DAY] });
 });
 

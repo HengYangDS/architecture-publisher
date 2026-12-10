@@ -20,7 +20,7 @@ const frozen = (value) => {
 };
 
 /**
- * The house tokens with every role resolved from its rung: the edition's `sizes` as lengths, and the booklet's
+ * The house tokens with every role resolved from its rung: the plates' `sizes` as lengths, and the booklet's
  * `book.sizes` as the size and pitch of each role. `src/house.json` states each role as a rung of the type ladder, so
  * a size is chosen once for every medium; this is where a rung becomes the size a page sets.
  * @param {any} house
@@ -57,27 +57,27 @@ export const stagedTokens = (supplied, tokens) => {
  * The frame of the page the given tokens state, in points from the page's top left corner: the page's width and
  * height; the body's box, from the margin to the margin across and from the body's top to its bottom down, where the
  * house class sets a plate's figure; and the baselines of the key and of the foot and the rule over the foot. The
- * body's bottom and each line of the foot stand at the distance above the page's bottom edge that the edition states,
- * so on a page of another size they move with that edge. It follows from the page and the edition, so no token
+ * body's bottom and each line of the foot stand at the distance above the page's bottom edge that the plates state,
+ * so on a page of another size they move with that edge. It follows from the page and the plates, so no token
  * states it.
  * @param {{ page: { width: number, height: number, margin: number },
- *   edition: { bodyTop: number, fromBottom: { body: number, key: number, rule: number, foot: number } } }} house
+ *   plates: { bodyTop: number, fromBottom: { body: number, key: number, rule: number, foot: number } } }} house
  */
-export const frameOf = ({ page, edition }) => {
+export const frameOf = ({ page, plates }) => {
   const up = (/** @type {number} */ distance) => page.height - distance;
   const body = Object.freeze({
     x: page.margin,
-    y: edition.bodyTop,
+    y: plates.bodyTop,
     width: page.width - 2 * page.margin,
-    height: up(edition.fromBottom.body) - edition.bodyTop,
+    height: up(plates.fromBottom.body) - plates.bodyTop,
   });
   return Object.freeze({
     width: page.width,
     height: page.height,
     body,
-    key: up(edition.fromBottom.key),
-    rule: up(edition.fromBottom.rule),
-    foot: up(edition.fromBottom.foot),
+    key: up(plates.fromBottom.key),
+    rule: up(plates.fromBottom.rule),
+    foot: up(plates.fromBottom.foot),
   });
 };
 

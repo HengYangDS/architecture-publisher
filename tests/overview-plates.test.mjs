@@ -7,7 +7,7 @@ import { checkOverview } from "../src/overview/typeset.mjs";
 import { minimalModel, pageModel, writeModel } from "./fixtures/models.mjs";
 import { groupedWork, typesetWork } from "./fixtures/pinned-face.mjs";
 
-// The overview is the edition's map: one page that holds the whole, on which each step and block names the plate
+// The overview is the plates' map: one page that holds the whole, on which each step and block names the plate
 // that enlarges it, by number and as a link. The owner, 2026-11-18: the overview's mission is one page of overview,
 // the pages after it each expand one topic, and links that jump are needed. The model states, for a step or a
 // block, the view it speaks of: a reference, never a position.
@@ -103,7 +103,7 @@ test("the page sets a plate's number after the name of each step, station, branc
   }
 });
 
-test("in the edition each number is a link to its plate's page", async () => {
+test("in the plates each number is a link to its plate's page", async () => {
   const work = await groupedWork();
   const [first, second] = work.plates.map((plate) => plate.views[0]);
   const count = (pdf, key) =>
@@ -143,7 +143,7 @@ test("a check refuses a view that nothing on the overview names, at its path", a
     },
   ];
   const file = await writeModel(t, pageModel({ views, overview: statement("front") }));
-  await assert.rejects(checkModel(file, { media: ["edition"] }), (error) => {
+  await assert.rejects(checkModel(file, { media: ["plates"] }), (error) => {
     assert.equal(/** @type {any} */ (error).code, "overview_view_unreached");
     assert.deepEqual(
       /** @type {any} */ (error).problems.map(({ path }) => path),

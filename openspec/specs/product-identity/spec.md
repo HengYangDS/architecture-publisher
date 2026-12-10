@@ -19,7 +19,7 @@ an Edition and adopter, not as the product owner or product name.
 - **WHEN** a reader inspects package metadata, CLI help, README, Skill guidance,
   repository profile, generated product self-portrait, or release metadata
 - **THEN** every current surface uses the canonical product identity
-- **AND** `ETHOS Architecture` appears only where the ETHOS Edition or its
+- **AND** `ETHOS Architecture` appears only where the ETHOS Plates or its
   published artifacts are the subject
 
 ### Requirement: No parallel compatibility identity
@@ -55,13 +55,13 @@ source closeout, with remote and path readback.
 - **THEN** its historical names and bytes remain unchanged
 - **AND** current documentation identifies it as a predecessor product identity
 
-### Requirement: Edition identities remain subordinate
+### Requirement: Plates identities remain subordinate
 
-Each Edition SHALL be an Architecture Model with a stable owner and identity
+Each Plates SHALL be an Architecture Model with a stable owner and identity
 distinct from the product, package, repository, renderer and source project
 identities, and SHALL be kept outside the core package.
 
-#### Scenario: ETHOS and Architecture Publisher editions coexist
+#### Scenario: ETHOS and Architecture Publisher plates coexist
 
 - **WHEN** both models are built with the same installed core
 - **THEN** neither model changes the product identity
@@ -72,19 +72,19 @@ identities, and SHALL be kept outside the core package.
 
 The `architecture-publisher` package and `archpub` command SHALL depend only on
 the generic model, source-binding, reading-plan, poster, page and delivery
-contracts. A concrete repository or Edition MAY be developed in the same
+contracts. A concrete repository or Plates MAY be developed in the same
 monorepo, but SHALL be a model outside the core package and SHALL NOT be
 included in or required by it.
 
 #### Scenario: A caller installs only the core package
 
-- **WHEN** no Edition model is present
+- **WHEN** no Plates model is present
 - **THEN** the installed build, check, import, accept and publish journeys
   remain available offline
 - **AND** `archpub --help` contains no ETHOS, AIGW, repository-specific, or
   renderer-vendor command
 
-#### Scenario: A concrete Edition evolves
+#### Scenario: A concrete Plates evolves
 
 - **WHEN** the ETHOS, AIGW or Architecture Publisher model changes
 - **THEN** it can be rebuilt without changing the core package unless a public
@@ -105,7 +105,7 @@ package on that platform.
 
 - **WHEN** the archive for the machine's platform is unpacked and its
   `archpub build` runs with no Node.js or Typst on the path
-- **THEN** it delivers the print edition, its images and the page
+- **THEN** it delivers the plates, its images and the page
 - **AND** every delivered file is byte-identical to the build from the package on
   that platform
 
@@ -171,7 +171,7 @@ and its line.
 The product contract SHALL hold the roadmap as one ordered queue of named items. Each active Change's proposal
 SHALL name its queue item or `maintenance`. A test SHALL refuse an active Change that names no item, an unknown
 item, or an item that an unfinished item precedes, and a maintenance Change that changes the layout, plate, page,
-overview or edition source.
+overview or plates source.
 
 #### Scenario: A Change out of order
 

@@ -210,7 +210,7 @@ test("the parts chapter holds every kind that has a part, each part once, with i
 
 test("the other carriers of the work are named in the language the page speaks", () => {
   assert.deepEqual(record().files, {
-    "Landscape edition": "booklet-sample.pdf",
+    "Landscape plates": "booklet-sample.pdf",
     Page: "booklet-sample.html",
     Data: "booklet-sample.json",
   });
@@ -336,7 +336,7 @@ test("the key draws the rows of the table of lines its figures draw, and their l
     heavy: { stroke: 2.1, arrow: arrow * 1.45, color: "#324f3e" },
   });
   // Three figures: two draw the smaller arrowhead, one the larger; each draws its own rows. A figure into the hub
-  // draws the emphasis row only in an edition whose style holds the measured facts; this is that edition's record.
+  // draws the emphasis row only in the plates whose style holds the measured facts; this is that plates' record.
   const drawn = [
     { lines: ["relation", "boundary"], wire: look(5.3) },
     { lines: ["relation", "emphasis"], wire: look(5.3) },

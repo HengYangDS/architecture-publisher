@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import fs from "node:fs/promises";
 import test from "node:test";
-import { editionFacts } from "../src/facts/edition.mjs";
+import { platesFacts } from "../src/facts/plates.mjs";
 import { validateModel } from "../src/model/load.mjs";
 import { planViews } from "../src/plan/views.mjs";
 import { admitsView, composePlates } from "../src/poster/compose/plates.mjs";
@@ -109,7 +109,7 @@ test("a part that owns files is one card: its outline, its name, its strip, its 
   const box = outlineOf(plate, "builder");
   assert.ok(box, "no outline around the builder");
   assert.equal(box.fill, INDIGO.figure.card);
-  // Its strip lies within the outline, on the edition's one scale: 21 KB where the largest part's 56 KB is 320 px.
+  // Its strip lies within the outline, on the plates' one scale: 21 KB where the largest part's 56 KB is 320 px.
   const strip = stripOf(plate, "builder");
   assert.ok(Math.abs(lengthOf(strip) - (320 * 21000) / 56000) <= 0.15, String(lengthOf(strip)));
   assert.equal(strip[0].fill, INDIGO.dye.newest);
@@ -129,14 +129,14 @@ test("a part that owns files is one card: its outline, its name, its strip, its 
   const [column] = plate.notes.columns;
   assert.deepEqual(
     column.lines.map(({ runs: [run] }) => run.text),
-    ["Delivery builder", "builds: the edition"],
+    ["Delivery builder", "builds: the plates"],
   );
   assert.deepEqual(
     plate.discs.map(({ number, id }) => [number, id]),
     [[1, "builder"]],
   );
   assert.ok(Math.abs(plate.discs[0].x - box.x) < 0.11 && Math.abs(plate.discs[0].y - box.y) < 0.11);
-  assert.ok(!plate.runs.some(({ text }) => text === "builds: the edition"));
+  assert.ok(!plate.runs.some(({ text }) => text === "builds: the plates"));
   // Drawn as a spine its author names, the view sets no notes, and the card's details follow its caption, within its
   // outline.
   const {
@@ -151,7 +151,7 @@ test("a part that owns files is one card: its outline, its name, its strip, its 
   );
   const card = outlineOf(spine, "builder");
   const caption = spine.runs.find((run) => run.text === "stage" && within(card, run));
-  const detail = spine.runs.find(({ text }) => text === "builds: the edition");
+  const detail = spine.runs.find(({ text }) => text === "builds: the plates");
   assert.ok(caption && detail && within(card, detail) && detail.baseline > caption.baseline);
   // Every part has an outline and its kind's icon, and every part that owns files a strip within it.
   for (const id of EVERY) assert.ok(outlineOf(plate, id), `no outline around ${id}`);
@@ -197,7 +197,7 @@ test("a build without a checkout draws every part's outline and no strip, and wa
     owned: new Map(model.components.map(({ id }) => [id, []])),
   };
   // The style is the palette's tokens and the facts, with nothing chosen between two ways and no warning to give.
-  const styled = paletteStyle(model, editionFacts(model, unbound, null));
+  const styled = paletteStyle(model, platesFacts(model, unbound, null));
   assert.deepEqual(Object.keys(styled), ["style", "record"]);
   const { style, record } = styled;
   assert.deepEqual(Object.keys(style), ["tokens", "facts"]);
@@ -226,7 +226,7 @@ test("a build without a checkout draws every part's outline and no strip, and wa
   ]);
 });
 
-test("a model that states its palette inside an edition is refused, by the field's name", async () => {
+test("a model that states its palette inside `edition` is refused, by the field's name", async () => {
   // Every part is one card, so `edition.marks` went with the object: a model of this version names its palette and its
   // page style at the top level, and `archpub migrate` moves a version 3 model's palette there.
   for (const edition of [{ marks: "strip" }, { palette: "soot" }, { style: "register" }])
@@ -244,7 +244,7 @@ test("a model that states its palette inside an edition is refused, by the field
   const schema = JSON.parse(
     await fs.readFile(new URL("../src/model/schema.json", import.meta.url), "utf8"),
   );
-  assert.equal("edition" in schema.properties, false);
+  assert.equal("plates" in schema.properties, false);
   assert.deepEqual(schema.properties.style.enum, ["register"]);
 });
 
@@ -371,7 +371,7 @@ test("the key lists no kind, and holds the strip's entries, the count, the hub, 
   // A group's own view shows its neighbours as context, on the outside ground though they lie inside the
   // repository: its key holds that ground, after the boundary where the figure draws one.
   const grouped = stripModel("en", {
-    groups: [{ id: "edition", label: "Edition", members: ["composer", "words", "record"] }],
+    groups: [{ id: "plates", label: "Plates", members: ["composer", "words", "record"] }],
   });
   const style = stripStyle(INDIGO, PARTS, grouped);
   const views = await planViews(grouped, async (view) =>
@@ -380,7 +380,7 @@ test("the key lists no kind, and holds the strip's entries, the count, the hub, 
       : admitsView(grouped, view, typefaces, icons, style),
   );
   const plates = composePlates(grouped, views, typefaces, icons, style);
-  const own = views.findIndex(({ id }) => id === "edition");
+  const own = views.findIndex(({ id }) => id === "plates");
   assert.ok(views[own].components.some(({ context }) => context));
   // No part of that view lies outside the repository, so the key says "outside" of nothing: the neighbours'
   // ground is keyed by its own words, after the boundary where the figure draws one.

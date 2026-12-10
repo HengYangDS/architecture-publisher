@@ -40,7 +40,7 @@ const luminance = (color) => {
 
 /**
  * How much darker than its paper a color prints, from 0 for the paper to 1 for
- * black. Each edition prints on its own palette's paper.
+ * black. Each plates prints on its own palette's paper.
  * @param {string} color
  * @param {string} paper
  */

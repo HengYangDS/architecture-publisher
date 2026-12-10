@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { editionRecord } from "../src/edition/record.mjs";
-import { typesetEdition } from "../src/edition/typeset.mjs";
+import { platesRecord } from "../src/plates/record.mjs";
+import { typesetPlates } from "../src/plates/typeset.mjs";
 import { loadIcons } from "../src/icons.mjs";
 import { validateModel } from "../src/model/load.mjs";
 import { plateFrame } from "../src/pinned/face.mjs";
@@ -71,9 +71,9 @@ const modelWith = (alpha) =>
   );
 const model = modelWith({ files: ["src/a.mjs"] });
 
-/** Typeset an edition of the given plates, of the test model unless another is given. */
-async function edition(plates, extra = {}, subject = model) {
-  const record = editionRecord({
+/** Typeset the plates of the given plates, of the test model unless another is given. */
+async function plates(plates, extra = {}, subject = model) {
+  const record = platesRecord({
     model: subject,
     plates,
     icons,
@@ -89,7 +89,7 @@ async function edition(plates, extra = {}, subject = model) {
     page: "minimal.html",
     time: 1793918078,
   });
-  return typesetEdition({
+  return typesetPlates({
     record,
     plates,
     modelBytes: Buffer.from(JSON.stringify(subject)),
@@ -103,7 +103,7 @@ async function edition(plates, extra = {}, subject = model) {
 }
 
 test("ten plates' contents fit one page, and eleven or seventeen continue on a second; the index is the last page", async () => {
-  const ten = await edition(Array.from({ length: 10 }, (_, index) => plate(index + 1)));
+  const ten = await plates(Array.from({ length: 10 }, (_, index) => plate(index + 1)));
   // Title page, one contents page, ten plates, the index.
   assert.equal(ten.pages, 13);
   // Each plate's page is handed back: the first after the title page and the contents, the last before the index.
@@ -112,7 +112,7 @@ test("ten plates' contents fit one page, and eleven or seventeen continue on a s
     [10, { number: 1, page: 3 }, { number: 10, page: 12 }],
   );
   // One plate more than a half takes: a second page of contents for it alone.
-  const eleven = await edition(Array.from({ length: 11 }, (_, index) => plate(index + 1)));
+  const eleven = await plates(Array.from({ length: 11 }, (_, index) => plate(index + 1)));
   assert.equal(eleven.pages, 15);
   assert.deepEqual(
     [eleven.platePages[0], eleven.platePages.at(-1)],
@@ -121,7 +121,7 @@ test("ten plates' contents fit one page, and eleven or seventeen continue on a s
       { number: 11, page: 14 },
     ],
   );
-  const seventeen = await edition(Array.from({ length: 17 }, (_, index) => plate(index + 1)));
+  const seventeen = await plates(Array.from({ length: 17 }, (_, index) => plate(index + 1)));
   assert.equal(seventeen.pages, 21);
   assert.deepEqual(
     [seventeen.platePages[0], seventeen.platePages.at(-1)],
@@ -132,9 +132,9 @@ test("ten plates' contents fit one page, and eleven or seventeen continue on a s
   );
 });
 
-test("card titles link to their parts in the index, no page states a source path, and the edition names its editors and carries its model", async () => {
-  const typeset = await edition([plate(1), plate(2)]);
-  // The edition states no source path (the holder, 2026-12-05): no link reaches a file or folder at the pin. The
+test("card titles link to their parts in the index, no page states a source path, and the plates name its editors and carries its model", async () => {
+  const typeset = await plates([plate(1), plate(2)]);
+  // The plates state no source path (the holder, 2026-12-05): no link reaches a file or folder at the pin. The
   // model's own `browse` template carries `{revision}` unfilled and is no such link.
   assert.equal(
     countIn(typeset.pdf, /https:\/\/github\.com\/o\/minimal\/(blob|tree)\/a{40}\//gu),
@@ -154,13 +154,13 @@ test("card titles link to their parts in the index, no page states a source path
     typeset.png.map(({ file }) => file),
     ["images/01-view-1-2400.png", "images/02-view-2-2400.png"],
   );
-  const again = await edition([plate(1), plate(2)]);
+  const again = await plates([plate(1), plate(2)]);
   assert.ok(again.pdf.equals(typeset.pdf), "two plates of one commit differ");
 });
 
 test("without a checkout the foot names the title and revision and no date, and without a repository the title alone", () => {
   const record = (input) =>
-    editionRecord({
+    platesRecord({
       plates: [],
       icons,
       facts: recordFacts(),
@@ -181,7 +181,7 @@ test("without a checkout the foot names the title and revision and no date, and 
 test("a narrowed plate sets its view's summary beside its figure, and a summary taller than the body is refused", async () => {
   const summary = "Alpha calls Beta, and Beta answers it.";
   const narrowed = (text) => plate(1, { share: 0.65, width: 1466, reading: "set", summary: text });
-  const record = editionRecord({
+  const record = platesRecord({
     model,
     plates: [narrowed(summary)],
     icons,
@@ -195,11 +195,11 @@ test("a narrowed plate sets its view's summary beside its figure, and a summary 
   const [set] = record.plates;
   assert.deepEqual([set.figureWidth, set.summary], [1466, summary]);
   assert.ok(!("places" in set), "the reading lists where a part lives");
-  assert.equal((await edition([narrowed(summary)])).pages, 4);
+  assert.equal((await plates([narrowed(summary)])).pages, 4);
   await assert.rejects(
-    edition([narrowed("A sentence of the summary, at its length. ".repeat(48).trim())]),
+    plates([narrowed("A sentence of the summary, at its length. ".repeat(48).trim())]),
     (error) =>
-      error.code === "edition_reading_too_long" &&
+      error.code === "plates_reading_too_long" &&
       error.problems.some(({ message }) => /View 1/u.test(message)),
   );
 });
@@ -214,8 +214,8 @@ test("a reading is its view's summary alone: a part's files never stand beside t
   const many = modelWith({
     files: Array.from({ length: 400 }, (_, index) => `src/part-${index}/alpha.mjs`),
   });
-  const [alone] = (await edition([narrowed], {}, many)).png;
-  const [bare] = (await edition([narrowed], {}, modelWith({}))).png;
+  const [alone] = (await plates([narrowed], {}, many)).png;
+  const [bare] = (await plates([narrowed], {}, modelWith({}))).png;
   assert.ok(alone.bytes.equals(bare.bytes), "the plate set a part's files beside its summary");
 });
 
@@ -227,7 +227,7 @@ test("a summary above its figure is set in its lines at the claim column, and th
     standfirst: { lines },
     height: 1071 - (2 * 24 + 16) * 1.5,
   });
-  const record = editionRecord({
+  const record = platesRecord({
     model,
     plates: [above],
     icons,
@@ -243,7 +243,7 @@ test("a summary above its figure is set in its lines at the claim column, and th
     [set.standfirst, set.summary, set.figureHeight],
     [lines, lines.join(" "), 1071 - 96],
   );
-  const typeset = await edition([above]);
+  const typeset = await plates([above]);
   assert.equal(typeset.pages, 4);
   // The frame the data gives this plate is where the class set its figure, below the summary: inside the card's
   // rectangle the plate's image holds the card's fill, and a little under the rectangle the paper.
@@ -265,27 +265,27 @@ test("a summary above its figure is set in its lines at the claim column, and th
   );
   assert.equal(near(pixel(250, 112), [0xf5, 0xf3, 0xed]), true, `paper, not ${pixel(250, 112)}`);
   // The same plate without its summary differs: the summary is set, and the figure moves down.
-  const [bare] = (await edition([plate(1)])).png;
+  const [bare] = (await plates([plate(1)])).png;
   assert.ok(!typeset.png[0].bytes.equals(bare.bytes));
   // A line Typst sets wider than the engine measured is refused, as for figure text.
   await assert.rejects(
-    edition([{ ...above, standfirst: { lines: ["W".repeat(80)] } }]),
-    (error) => error.code === "edition_text_wider",
+    plates([{ ...above, standfirst: { lines: ["W".repeat(80)] } }]),
+    (error) => error.code === "plates_text_wider",
   );
 });
 
 test("a run set wider than the engine measured it, and a title wider than its line, are refused", async () => {
   await assert.rejects(
-    edition([plate(1, { runs: [{ ...plate(1).runs[0], width: 10 }] })]),
-    (error) => error.code === "edition_text_wider",
+    plates([plate(1, { runs: [{ ...plate(1).runs[0], width: 10 }] })]),
+    (error) => error.code === "plates_text_wider",
   );
   await assert.rejects(
-    edition([plate(1, { title: "A title far too long ".repeat(8).trim() })]),
-    (error) => error.code === "edition_title_too_long",
+    plates([plate(1, { title: "A title far too long ".repeat(8).trim() })]),
+    (error) => error.code === "plates_title_too_long",
   );
 });
 
-/** A 2400 px page image's pixels per point, and the edition's body in points. */
+/** A 2400 px page image's pixels per point, and the plates' body in points. */
 const PX = 2400 / 1600;
 const BODY = { top: 112, bottom: 826, right: 1600 - 48 };
 
@@ -303,7 +303,7 @@ test("a summary beside its figure is justified at any column width, its last lin
     "Alpha calls Beta, and Beta answers it with the result it has stored. The reviewer reads the answer beside the figure and accepts the delivery by name.";
   // At 80 percent of the body the reading column holds about 15 em, where the summary used to be set flush left.
   const narrowed = plate(1, { share: 0.8, width: 1805, reading: "set", summary });
-  const [page] = (await edition([narrowed], {}, modelWith({}))).png;
+  const [page] = (await plates([narrowed], {}, modelWith({}))).png;
   const lines = inkLines(readPng(page.bytes), {
     left: Math.round((48 + 1805 / PX + 40) * PX),
     right: 2400,
@@ -329,7 +329,7 @@ test("a summary above its figure is justified within the house measure in no mor
     standfirst: { lines },
     height: 1071 - (lines.length * 24 + 16) * PX,
   });
-  const [page] = (await edition([above])).png;
+  const [page] = (await plates([above])).png;
   const set = inkLines(readPng(page.bytes), {
     left: 0,
     right: 2400,
@@ -346,10 +346,10 @@ test("a summary above its figure is justified within the house measure in no mor
   // A summary that would need more lines than were reserved keeps the publisher's own lines, flush left.
   const kept = ["Alpha calls Beta."];
   const [fallback] = (
-    await edition([{ ...above, standfirst: { lines: kept }, height: 1071 - (24 + 16) * PX }])
+    await plates([{ ...above, standfirst: { lines: kept }, height: 1071 - (24 + 16) * PX }])
   ).png;
   const [plain] = (
-    await edition([
+    await plates([
       { ...above, summary: kept[0], standfirst: { lines: kept }, height: 1071 - (24 + 16) * PX },
     ])
   ).png;
@@ -366,7 +366,7 @@ test("a run that holds pairs Typst kerns apart is set within the width the engin
     weight: detail.weight,
     width: typefaces.measure(text, detail),
   };
-  const typeset = await edition([plate(1, { runs: [run] })]);
+  const typeset = await plates([plate(1, { runs: [run] })]);
   assert.ok(typeset.png.length >= 1);
 });
 
@@ -390,7 +390,7 @@ test("a run that names a measure is spread to it, one already as wide is set as 
   const runs = [run(200), run(240, { measure }), run(280, { measure: natural - 0.5 })];
   const blank =
     '<svg xmlns="http://www.w3.org/2000/svg" width="2256" height="1071" viewBox="0 0 2256 1071"></svg>';
-  const [page] = (await edition([plate(1, { svg: blank, runs })], {}, chinese)).png;
+  const [page] = (await plates([plate(1, { svg: blank, runs })], {}, chinese)).png;
   // A plate pixel is a page pixel at 2400 px; the figure stands at the body's left and top.
   const left = 48 * PX + 40;
   const lines = inkLines(readPng(page.bytes), {
@@ -406,7 +406,7 @@ test("a run that names a measure is spread to it, one already as wide is set as 
   assert.ok(Math.abs(full - natural) <= 3, `a full line ends at ${full} of ${natural}`);
   // A line Typst sets wider than its measure by more than that is refused, as a run wider than its width is.
   await assert.rejects(
-    edition([plate(1, { svg: blank, runs: [run(200, { measure: natural - 8 })] })], {}, chinese),
-    (error) => error.code === "edition_text_wider",
+    plates([plate(1, { svg: blank, runs: [run(200, { measure: natural - 8 })] })], {}, chinese),
+    (error) => error.code === "plates_text_wider",
   );
 });

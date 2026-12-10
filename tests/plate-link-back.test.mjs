@@ -2,10 +2,10 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { OVERVIEW_KEY } from "../src/names.mjs";
 import { validateModel } from "../src/model/load.mjs";
-import { SET, evalEdition, plateOf } from "./fixtures/edition-typeset.mjs";
+import { SET, evalPlates, plateOf } from "./fixtures/plates-typeset.mjs";
 import { minimalModel } from "./fixtures/models.mjs";
 
-// The queue item `edition-map`: a plate's head names the part of the overview it enlarges, as a link back.
+// The queue item `plates-map`: a plate's head names the part of the overview it enlarges, as a link back.
 const VIEWS = [1, 2, 3].map((n) => ({
   id: `view-${n}`,
   title: `View ${n}`,
@@ -35,7 +35,7 @@ const model = validateModel(
 );
 
 test("a plate's head links back to the overview: the first element that names its view, or the overview by name", async (t) => {
-  const set = await evalEdition(t, { model, plates: [1, 2, 3].map((page) => plateOf(page)) }, SET);
+  const set = await evalPlates(t, { model, plates: [1, 2, 3].map((page) => plateOf(page)) }, SET);
   // A plate's title stands in the contents too: its page is the last that sets it.
   const pageOf = (title) =>
     Math.max(...set.boxes.filter((box) => box.text === title).map(({ page }) => page));
@@ -95,7 +95,7 @@ test("a line back that would pass the margin gives way to the overview's word, t
       summary: "The view answers in one sentence.",
     },
   ];
-  const set = await evalEdition(t, { model: wide, plates }, SET);
+  const set = await evalPlates(t, { model: wide, plates }, SET);
   const pageOf = (title) =>
     Math.max(...set.boxes.filter((box) => box.text === title).map(({ page }) => page));
   const backs = (page) =>

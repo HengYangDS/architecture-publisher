@@ -1,15 +1,15 @@
-import { editionWordsOf } from "../edition/words.mjs";
+import { platesWordsOf } from "../plates/words.mjs";
 import { keyedByLanguage, wordsOf } from "../locale.mjs";
 
 /**
  * The words the portrait booklet sets itself, in each language a model may be read in. The booklet prints the
- * edition's words wherever the two carriers say the same thing — its name, the contents, the overview, the scope and
+ * plates' words wherever the two carriers say the same thing — its name, the contents, the overview, the scope and
  * its limits, the page and the data — and this table holds only what the booklet alone prints: the view page's
  * labels and hints, the figure's key, the parts chapter, and the note on reading.
  *
- * `parts` names the entities the edition's index calls components. The accepted Chinese sample page sets 部件, and
+ * `parts` names the entities the plates' index calls components. The accepted Chinese sample page sets 部件, and
  * those bytes are the acceptance, so the simplified Chinese keeps 部件; the other languages keep the word their
- * edition uses, so that one reader meets one name for one thing.
+ * plates uses, so that one reader meets one name for one thing.
  * @typedef {{
  *   before: string, beforeLead: string, parts: string, partsLead: string,
  *   shown: string, trimmed: string,
@@ -66,7 +66,7 @@ const WORDS = Object.freeze({
     editedBy: "Edited by",
     publisher: "Published with",
     license: "Licence",
-    landscape: "Landscape edition",
+    landscape: "Landscape plates",
     viewMark: "View",
     viewPlace: "View %n/%t",
     partsPlace: "Parts %r",
@@ -231,14 +231,14 @@ const WORDS = Object.freeze({
 keyedByLanguage("booklet words", WORDS);
 
 /**
- * The booklet's words for a language: the edition's words, which the booklet shares, with the booklet's own written
+ * The booklet's words for a language: the plates' words, which the booklet shares, with the booklet's own written
  * over them. A language the table does not hold is a fault at import, not a fallback.
  * @param {string} locale
- * @returns {Readonly<BookletWords & { colon: string } & Omit<ReturnType<typeof editionWordsOf>, keyof BookletWords | "colon">>}
+ * @returns {Readonly<BookletWords & { colon: string } & Omit<ReturnType<typeof platesWordsOf>, keyof BookletWords | "colon">>}
  */
 export const bookletWordsOf = (locale) =>
   Object.freeze({
-    ...editionWordsOf(locale),
+    ...platesWordsOf(locale),
     // The entry's separator belongs to the language, so it is read from src/locale.mjs rather than stated here.
     colon: wordsOf(locale).colon,
     ...WORDS[locale],

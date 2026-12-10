@@ -37,6 +37,25 @@ function replaced(object, key, entry) {
 }
 
 /**
+ * The fourth dye step of a palette a version 3 model stated: one step on along the ramp its three colours draw,
+ * each channel never below the ink's, and the ink itself where the ramp has come to its floor. The author can
+ * change the colour afterwards; the migration names it so that nothing is chosen silently.
+ * @param {readonly string[]} dye the three `#rrggbb` steps, from new to old
+ * @param {string} ink the palette's `#rrggbb` ink
+ * @returns {string}
+ */
+function fourthDye(dye, ink) {
+  const channels = (/** @type {string} */ hex) =>
+    [1, 3, 5].map((at) => Number.parseInt(hex.slice(at, at + 2), 16));
+  const last = channels(dye[2]);
+  const step = last.map((value, at) => value - channels(dye[1])[at]);
+  const floor = channels(ink);
+  const next = last.map((value, at) => Math.max(floor[at], value + step[at]));
+  if (next.every((value, at) => value === last[at])) return ink;
+  return `#${next.map((value) => value.toString(16).padStart(2, "0")).join("")}`;
+}
+
+/**
  * Read a model of an earlier version and write it as the current one. A version 1 model's
  * components and relations cite a source catalog: each component then claims the files its
  * sources name, in their order, and each relation cites its sources' files; a file several
@@ -67,7 +86,9 @@ export async function migrateModel(file) {
     );
   if (model.version === PALETTE_VERSION) {
     // Version 3 stated the work's palette inside `edition`; the field is top level now, and
-    // `edition` itself is gone, its medium renamed \`plates\`.
+    // `edition` itself is gone. A version 3 palette dyed three age bands; the fourth band's
+    // colour is one step on along the palette's own ramp, never darker than its ink, and the
+    // written model names it.
     const edition = isRecord(model.edition) ? model.edition : {};
     let migrated = replaced(
       replaced(model, "version", ["version", MODEL_VERSION]),
@@ -75,8 +96,20 @@ export async function migrateModel(file) {
       null,
     );
     if (edition.palette !== undefined) migrated = { ...migrated, palette: edition.palette };
+    const stated = [];
+    const palette = migrated.palette;
+    if (
+      isRecord(palette) &&
+      Array.isArray(palette.dye) &&
+      palette.dye.length === 3 &&
+      typeof palette.ink === "string"
+    ) {
+      const colour = fourthDye(palette.dye, palette.ink);
+      migrated = { ...migrated, palette: { ...palette, dye: [...palette.dye, colour] } };
+      stated.push({ path: "/palette/dye/3", colour });
+    }
     validateModel(migrated);
-    return { model: migrated, moved: [] };
+    return { model: migrated, moved: [], stated };
   }
   if (model.version === ATTRIBUTION_VERSION) {
     const migrated = replaced(
@@ -85,7 +118,7 @@ export async function migrateModel(file) {
       null,
     );
     validateModel(migrated);
-    return { model: migrated, moved: [] };
+    return { model: migrated, moved: [], stated: [] };
   }
   const catalog = isRecord(model.sources) ? model.sources : {};
   const problems = [];
@@ -142,5 +175,5 @@ export async function migrateModel(file) {
   migrated = replaced(migrated, "components", ["components", components]);
   migrated = replaced(migrated, "relations", ["relations", relations]);
   validateModel(migrated);
-  return { model: migrated, moved: [...moved.values()] };
+  return { model: migrated, moved: [...moved.values()], stated: [] };
 }

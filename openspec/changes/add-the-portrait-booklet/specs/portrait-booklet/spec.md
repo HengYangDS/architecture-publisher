@@ -113,11 +113,11 @@ a line that names the page range of the parts' chapter.
 
 ### Requirement: The booklet's own words and links
 
-Every word the booklet prints beyond the work's own SHALL come from the edition's words table, and its links
+Every word the booklet prints beyond the work's own SHALL come from the plates' words table, and its links
 SHALL join the contents rows to their pages, the running line to the contents, a view's cards to their entries,
 the trimmed hint to the pages it names, and the parts' names to their pages.
 
-#### Scenario: A Chinese edition's labels
+#### Scenario: A Chinese work's plates' labels
 
 - **WHEN** a work is delivered as a booklet in zh-CN
 - **THEN** the parts' label and the trimmed hint are set in the words table's Chinese
@@ -132,7 +132,7 @@ media's files, deterministically: the same model and settings SHALL produce the 
 
 - **WHEN** a model is built with `--media booklet`
 - **THEN** the delivery holds the booklet PDF and the manifest records it
-- **AND** it holds no print edition, page or images
+- **AND** it holds no the plates, page or images
 
 ### Requirement: Other media unchanged
 

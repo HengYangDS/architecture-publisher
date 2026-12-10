@@ -1,17 +1,16 @@
 ## MODIFIED Requirements
 
-### Requirement: Edition palette
+### Requirement: Plates palette
 
-A model MAY name its palette as top-level `palette`. `palette` SHALL be one of `indigo`, `persimmon`, `soot` and
-`patina`, or an object of `ground`, `ink`, a `dye` of four colours from new to old and an optional `accent`, each a
-`#rrggbb` colour. The publisher SHALL refuse any other palette value and name the nearest valid field. A model of
-version 3 stated its palette inside an `edition` object; `archpub migrate` moves it to the top level and drops
-`edition`.
+A model MAY name its palette as top-level `palette`: one of `indigo`, `persimmon`, `soot` and `patina`, or an
+object of `ground`, `ink`, a `dye` of four colours from new to old and an optional `accent`, each `#rrggbb`. Any
+other value SHALL be refused at its field, naming the nearest valid one. A version 3 model stated its palette in
+`edition`; `archpub migrate` moves it to the top level, drops `edition`, and states the fourth dye colour.
 
 #### Scenario: A named palette
 
 - **WHEN** a model sets `"palette": "persimmon"`
-- **THEN** its print edition is drawn in the persimmon palette
+- **THEN** its plates are drawn in the persimmon palette
 
 #### Scenario: An unknown palette
 
@@ -26,10 +25,16 @@ version 3 stated its palette inside an `edition` object; `archpub migrate` moves
 #### Scenario: The retired field
 
 - **WHEN** a model of the current version names an `edition` object, which version 3 models stated their palette in
-- **THEN** the check refuses the model at `/edition` with `model_field_unknown`, and `archpub migrate` moves a
+- **THEN** the check refuses the model at `/plates` with `model_field_unknown`, and `archpub migrate` moves a
   version 3 model's palette to the top level
 
-### Requirement: Edition page style
+#### Scenario: A version 3 palette's fourth step
+
+- **WHEN** `archpub migrate` reads a version 3 model whose palette names three dye colours
+- **THEN** the written model's palette names a fourth, one step on along those colours' ramp and no darker than their
+  ink, and the command's report names the colour it stated
+
+### Requirement: Plates page style
 
 A model MAY name its page style as top-level `style`, one of the house's page styles. A model that names none SHALL
 take the house's first style. The publisher SHALL refuse a name the house does not hold with `model_style_unknown` at
@@ -46,7 +51,7 @@ take the house's first style. The publisher SHALL refuse a name the house does n
 - **THEN** the check refuses the model at `/style` with `model_style_unknown`, and the message lists the names the
   house holds
 
-#### Scenario: An edition that names no style
+#### Scenario: Plates that name no style
 
 - **WHEN** a model names a palette and no style
 - **THEN** it takes the house's first style, `register`

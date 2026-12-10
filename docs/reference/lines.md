@@ -32,15 +32,15 @@ Values are in the plate's drawing space, in which one pixel is one pixel of an i
 
 <!-- end of lines -->
 
-Weight carries emphasis and nothing else: the ordinary weight and a heavier one. In an edition that draws strips, a
+Weight carries emphasis and nothing else: the ordinary weight and a heavier one. In the plates that draws strips, a
 relation into the view's hub that is not retired is drawn at the heavier weight in the oldest dye and ends inside
 its larger arrowhead; a planned one keeps its dashes, and a retired one keeps its faint colour, the ordinary weight
 and its dots. There, a relation that cites files carries their number near its source, in the smallest figure type
 and its line's colour, at the first place along its own line where its figures touch no part, label, line or other
 number; with no such place it stands at the first and the result carries the warning `citation_count_touches`, which
-names the plate and the relation. In an edition that draws no strip, whose build reads no checkout or whose model
+names the plate and the relation. In the plates that draws no strip, whose build reads no checkout or whose model
 claims no files, every line is drawn alike and carries no number. A plate drawn as a spine gives the heavier weight to
-the path along its stations instead, in any edition: its line, its turns and their arrowheads are drawn as the
+the path along its stations instead, in any plates: its line, its turns and their arrowheads are drawn as the
 `emphasis` row draws a relation into the hub, a relation into the hub is drawn at the ordinary weight, and the key
 names the heavy line the main path.
 

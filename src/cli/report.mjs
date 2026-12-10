@@ -381,11 +381,11 @@ const RESULT = Object.freeze({
           heading: "Delivery",
           facts: [
             passed("Views", count(result.views.length, "view")),
-            ...(result.media.includes("edition")
+            ...(result.media.includes("plates")
               ? [
                   passed(
-                    "Edition",
-                    `${count(result.plates, "plate")} in ${filesOf(result.model.id).edition}`,
+                    "Plates",
+                    `${count(result.plates, "plate")} in ${filesOf(result.model.id).plates}`,
                   ),
                 ]
               : []),
@@ -453,6 +453,12 @@ const RESULT = Object.freeze({
               noted(
                 `Kept with ${entry.owner}`,
                 `${entry.path}, no longer cited by ${series(entry.components)}`,
+              ),
+            ),
+            ...result.stated.map((entry) =>
+              noted(
+                "Oldest dye step",
+                `${entry.colour}, the fourth band's colour, which the model did not state`,
               ),
             ),
           ],

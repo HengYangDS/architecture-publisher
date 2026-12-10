@@ -80,7 +80,7 @@ function stripLength(frame, limit) {
   return Math.floor(inner / STRIP_GRID) * STRIP_GRID;
 }
 
-/** The edition's style with its strips on a frame's scale, one per style and length, so its layouts are reused. */
+/** The plates' style with its strips on a frame's scale, one per style and length, so its layouts are reused. */
 const styled = new WeakMap();
 const narrowStyle = (/** @type {any} */ style, /** @type {number} */ longest) => {
   if (!styled.has(style)) styled.set(style, new Map());

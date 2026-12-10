@@ -17,7 +17,7 @@ import {
 
 export const DELIVERY_FORMAT = "architecture-publisher.delivery";
 export const DELIVERY_VERSION = 9;
-/** The widths the edition's images are rendered at by default: the one whose image is named without its width. */
+/** The widths the plates' images are rendered at by default: the one whose image is named without its width. */
 export const PNG_WIDTHS = Object.freeze([DEFAULT_WIDTH]);
 
 /** The publisher's own version, recorded in every manifest. */
@@ -101,16 +101,16 @@ export function plateSummary(plate, widths) {
  * and the number of files it recorded.
  * @param {{
  *   prepared: any, chosen: { quality: string, png: readonly number[] },
- *   edition: any, page: any, booklet?: { pages: number, typst: string, house: string } | null,
+ *   plates: any, page: any, booklet?: { pages: number, typst: string, house: string } | null,
  *   dated: { by: string }, publisher: string,
  *   supplies: { fonts: { sha256: string }, house: { sha256: string }, opentype: { sha256: string } },
  *   pinned: { counts: object, reader: Uint8Array, statements: number },
  *   artifacts: Array<{ path: string, bytes: number, sha256: string }>,
  * }} build what the build prepared, chose, typeset and delivered; the publisher's version; the supplies it
- *   verified; the pinned edition it wrote; and the digest records of every file staged
+ *   verified; the pinned plates it wrote; and the digest records of every file staged
  */
 export function deliveryManifest(build) {
-  const { prepared, chosen, edition, page, booklet, dated, pinned } = build;
+  const { prepared, chosen, plates, page, booklet, dated, pinned } = build;
   const { fonts, house, opentype } = build.supplies;
   const { overview, model } = prepared;
   const files = filesOf(model.id);
@@ -139,16 +139,17 @@ export function deliveryManifest(build) {
       ...(page ? { archify: page.supplySha256 } : {}),
     },
     views: prepared.views.map((view) => viewSummary(view, prepared.plates)),
-    edition: edition
+    plates: plates
       ? {
-          file: files.edition,
-          pages: edition.pages,
-          typst: edition.typst,
-          house: edition.house,
+          file: files.plates,
+          pageCount: plates.pages,
+          typst: plates.typst,
+          house: plates.house,
           release: prepared.commit?.release ?? null,
           date: prepared.commit?.date ?? null,
           dated: dated.by,
           ...(overview ? { image: overviewImages(chosen.png).map(({ file }) => file) } : {}),
+          pages: prepared.plates.map((plate) => plateSummary(plate, chosen.png)),
         }
       : null,
     ...(booklet
@@ -161,7 +162,6 @@ export function deliveryManifest(build) {
           },
         }
       : {}),
-    plates: prepared.plates.map((plate) => plateSummary(plate, chosen.png)),
     page:
       !page || !prepared.page
         ? null

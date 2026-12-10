@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { editionRecord } from "../src/edition/record.mjs";
-import { typesetEdition } from "../src/edition/typeset.mjs";
+import { platesRecord } from "../src/plates/record.mjs";
+import { typesetPlates } from "../src/plates/typeset.mjs";
 import { HOUSE, HOUSE_BODY } from "../src/house.mjs";
 import { validateModel } from "../src/model/load.mjs";
 import { drawLines } from "../src/poster/lines.mjs";
@@ -48,10 +48,10 @@ const distance = (a, b) => Math.hypot(...a.map((value, index) => value - b[index
 const median = (values) => values.toSorted((a, b) => a - b)[Math.floor(values.length / 2)];
 const total = (values) => values.reduce((sum, value) => sum + value, 0);
 
-/** The first page picture of a one-plate edition at 1920 px. */
+/** The first page picture of a one-plate plates at 1920 px. */
 async function pictureOf(model, plate) {
   const plates = [plate];
-  const record = editionRecord({
+  const record = platesRecord({
     model,
     plates,
     icons,
@@ -62,7 +62,7 @@ async function pictureOf(model, plate) {
     page: "strips.html",
     time: null,
   });
-  const typeset = await typesetEdition({
+  const typeset = await typesetPlates({
     record,
     plates,
     modelBytes: Buffer.from(JSON.stringify(model)),

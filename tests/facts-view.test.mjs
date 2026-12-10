@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { CATALOGUE } from "../src/facts/catalogue.mjs";
-import { editionFacts } from "../src/facts/edition.mjs";
+import { platesFacts } from "../src/facts/plates.mjs";
 import { citedFiles, hubOf } from "../src/facts/view.mjs";
 
 const DAY = 86400;
@@ -41,7 +41,7 @@ const unverified = {
   times: new Map(),
 };
 
-const facts = editionFacts(model, verified, PIN);
+const facts = platesFacts(model, verified, PIN);
 const viewOf = (id, components, relations) => ({
   id,
   components: components.map((component) =>
@@ -144,7 +144,7 @@ test("a view holds the age bands its parts' files fall in", () => {
 });
 
 test("without a checkout a view holds its hub and its relations' cited files, and no band", () => {
-  const unread = editionFacts(model, unverified, null);
+  const unread = platesFacts(model, unverified, null);
   const held = unread.view(viewOf("v", ["a", "b", "c"], [...model.relations, ...ending("c", "c")]));
   assert.deepEqual(held.fact("hub", view("v")), modelled("hub", view("v"), "c", "part"));
   assert.deepEqual(
@@ -181,7 +181,7 @@ test("an overview's relation that stands for several holds their files as cited,
     files: [],
     relations: ["r1", "r2", "r4"],
   };
-  const held = editionFacts(wider, verified, PIN).view(
+  const held = platesFacts(wider, verified, PIN).view(
     viewOf("several", ["a", { id: "g", group: true }], [standing]),
   );
   assert.deepEqual(

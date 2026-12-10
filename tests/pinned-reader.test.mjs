@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { readerWordsOf } from "../src/reader-words.mjs";
-import { editionData, serializeData } from "../src/pinned/data.mjs";
+import { platesData, serializeData } from "../src/pinned/data.mjs";
 import { evidenceTable } from "../src/pinned/evidence.mjs";
 import { readerFile, readerIds } from "../src/pinned/reader.mjs";
 import { CITATIONS, GUIDE, READ, REVISION, sha256, shopBuild } from "./fixtures/pinned.mjs";
@@ -29,7 +29,7 @@ async function shopReader(locale = "en", options = {}, extra = {}) {
     citations: guided ? CITATIONS : [],
     read: verified && guided ? READ : new Map(),
   });
-  const data = editionData({
+  const data = platesData({
     ...built.input,
     evidence,
     guide: guided ? GUIDE : null,

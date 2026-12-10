@@ -83,7 +83,7 @@ test("a guide's citation of a file absent at the pin is refused with a checkout,
       ]);
       return true;
     };
-    for (const media of [["edition"], ["page"], ["edition", "page"]]) {
+    for (const media of [["plates"], ["page"], ["plates", "page"]]) {
       const options = { repo: checkout, media, png: [240] };
       await assert.rejects(checkModel(model, options), refused, `check, ${where}, ${media}`);
       await assert.rejects(
@@ -99,7 +99,7 @@ test("a guide's citation of a file absent at the pin is refused with a checkout,
   // the absent path stands in the evidence table like every other, unverified and with no digest.
   const [[cited]] = cases;
   const model = await guidedModel(t, repositoryOf, cited);
-  await buildDelivery(model, out, { media: ["edition"], png: [240] });
+  await buildDelivery(model, out, { media: ["plates"], png: [240] });
   const manifest = JSON.parse(await fs.readFile(path.join(out, "manifest.json"), "utf8"));
   const data = JSON.parse(await fs.readFile(path.join(out, "page.json"), "utf8"));
   assert.deepEqual(formatProblems(data), []);

@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$comment": "The delivery format's one statement of its data: the publisher writes the data in the shape it states (src/pinned/format.mjs), each object's keys in the order its properties are listed here; tools/docs/references.mjs writes the data reference's tables from the descriptions; and the tests hold every data file they build to it.",
   "title": "Architecture Publisher data",
-  "description": "The pinned edition as data, `<model id>.json` at the top of a delivery: what the build read, measured and drew of one work at one pin. Each object holds its keys in the order the schema lists them, so two builds of one state write the same bytes. A key the build held no value for is absent; none is written as zero, null or a default. The schema states the data of the release that ships it. A later release of the same delivery version may add a member, a key of an entry or a value of a list; it removes no key and changes the meaning of none, so a reader of its data ignores a key it does not know.",
+  "description": "The pinned plates as data, `<model id>.json` at the top of a delivery: what the build read, measured and drew of one work at one pin. Each object holds its keys in the order the schema lists them, so two builds of one state write the same bytes. A key the build held no value for is absent; none is written as zero, null or a default. The schema states the data of the release that ships it. A later release of the same delivery version may add a member, a key of an entry or a value of a list; it removes no key and changes the meaning of none, so a reader of its data ignores a key it does not know.",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -51,7 +51,7 @@
           "type": "string"
         },
         "locale": { "description": "The language the model is written in.", "type": "string" },
-        "title": { "description": "The edition's title.", "type": "string" },
+        "title": { "description": "The plates' title.", "type": "string" },
         "question": { "description": "The question the model answers.", "type": "string" },
         "summary": { "description": "The short answer to it.", "type": "string" },
         "scope": { "description": "What the model covers and leaves out.", "type": "string" },
@@ -198,7 +198,7 @@
             "items": { "type": "string" }
           },
           "plate": {
-            "description": "The number of the plate that draws it; absent when no edition is built.",
+            "description": "The number of the plate that draws it; absent when no plates is built.",
             "type": "integer"
           }
         }
@@ -274,7 +274,7 @@
       "$ref": "#/$defs/guide"
     },
     "overview": {
-      "description": "When the model states an overview and the edition is built, the overview's page, drawn from the model's statement in Typst rather than by the publisher's drawing.",
+      "description": "When the model states an overview and the plates are built, the overview's page, drawn from the model's statement in Typst rather than by the publisher's drawing.",
       "type": "object",
       "additionalProperties": false,
       "required": ["statement", "images", "face"],
@@ -296,7 +296,7 @@
       }
     },
     "plates": {
-      "description": "Each plate's record, by number; an empty list when no edition is built.",
+      "description": "Each plate's record, by number; an empty list when no plates is built.",
       "type": "array",
       "items": { "$ref": "#/$defs/plate" }
     },
@@ -387,7 +387,7 @@
           "type": "string"
         },
         "of": {
-          "description": "Its subject, the edition, a part, a group, a relation or a view by its id, or a file by its path with the part that owns it.",
+          "description": "Its subject, the plates, a part, a group, a relation or a view by its id, or a file by its path with the part that owns it.",
           "type": "object",
           "additionalProperties": false,
           "required": ["kind"],
@@ -630,7 +630,7 @@
           "items": { "type": "string" }
         },
         "page": {
-          "description": "Its page in the PDF, counted from 1. Only a build that typesets the edition knows it; a check reports the record without it.",
+          "description": "Its page in the PDF, counted from 1. Only a build that typesets the plates know it; a check reports the record without it.",
           "type": "integer"
         },
         "images": {
@@ -668,7 +668,7 @@
           }
         },
         "scales": {
-          "description": "The scales its strips are drawn on, an empty list where the edition draws none, each as the property drawn with its unit, the value of the edition's largest part and the length in px that value is drawn at.",
+          "description": "The scales its strips are drawn on, an empty list where the plates draw none, each as the property drawn with its unit, the value of the plates' largest part and the length in px that value is drawn at.",
           "type": "array",
           "items": {
             "type": "object",
@@ -681,7 +681,7 @@
               },
               "unit": { "description": "Its unit.", "type": "string" },
               "value": {
-                "description": "The value of the edition's largest part.",
+                "description": "The value of the plates' largest part.",
                 "type": "number"
               },
               "length": {

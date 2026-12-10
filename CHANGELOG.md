@@ -10,15 +10,20 @@ remain pre-release contracts and may contain incompatible changes.
 
 ### Changed
 
+- The landscape medium is delivered as `plates`: `--media plates`, the manifest's `plates` record, the typed
+  `plates.pdf` and the staged `plates.json`, and the twelve `plates_*` refusal codes; one of its pages remains a
+  plate, and the portrait medium remains the `booklet`. The name states what a reader receives, where `edition`
+  named a genre both printed carriers are; the product contract now reads 「The media are the plates, the page
+  and the booklet」, and the glossary keeps `plate` (图版) for one page and names the medium `plates` (图册).
 - ETHOS 0.2.0-beta.14 replaces 0.2.0-beta.12 for linux-arm64, linux-x64 and macos-arm64; no other tool or
   platform of the lock changes.
 - Every position on a page follows from the page's size, which the house tokens state once: the tokens give where the
   body ends and where the key's line, the rule over the foot and the foot's line stand by their distances above the
-  page's bottom edge (`edition.fromBottom`), in place of the positions `edition.bodyBottom`, `edition.key`,
-  `edition.rule` and `edition.foot`; the body, the key, the foot and the area in which the overview's text is checked
+  page's bottom edge (`plates.fromBottom`), in place of the positions `plates.bodyBottom`, `plates.key`,
+  `plates.rule` and `plates.foot`; the body, the key, the foot and the area in which the overview's text is checked
   are derived from them, so that the frame of a page of another size needs only its size stated, and the cover's bands
   and byline are measured from the page's right and bottom edges. No page, image or plate changes; a delivery's
-  manifest records new digests of the class's inputs (`edition.house`, `overview.house`).
+  manifest records new digests of the class's inputs (`plates.house`, `overview.house`).
 - A build and a check warn of each view whose plate, a matrix aside, has its figure at the smallest type step
   (`plate_type_smallest`), naming the seams its author could split it along: the tiers it declares, else the model's
   groups that hold some of its parts and not all, each with how many it holds, else saying it has none; a view the

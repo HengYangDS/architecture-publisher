@@ -23,19 +23,19 @@ const SHOP = fileURLToPath(new URL("../examples/likec4-shop/", import.meta.url))
 test("a checkout that the model gives nothing to read is named in a warning", async (t) => {
   const { root } = await repository(t);
   const model = await writeModel(t, frontEndsModel());
-  const checked = await json(["check", model, "--repo", root, "--media", "edition"]);
+  const checked = await json(["check", model, "--repo", root, "--media", "plates"]);
   assert.equal(checked.exitCode, 0);
   assert.deepEqual(
     checked.body.warnings.map(({ code }) => code),
     ["repo_unused"],
   );
   const [unused] = reportLines(
-    (await runCli(["check", model, "--repo", root, "--media", "edition"])).output,
+    (await runCli(["check", model, "--repo", root, "--media", "plates"])).output,
   ).filter(([, label]) => label === "repo_unused");
   assert.equal(unused[0], "attention");
   assert.match(unused[2], /claims and cites no file/u);
   // Without a checkout nothing is unused, and that no part has a strip is no fallback to warn of.
-  const unchecked = await json(["check", model, "--media", "edition"]);
+  const unchecked = await json(["check", model, "--media", "plates"]);
   assert.deepEqual(unchecked.body.warnings, []);
 });
 
@@ -195,7 +195,7 @@ test("check, build, accept, publish and import run end to end", async (t) => {
     ["title", "archpub build · page"],
     ["heading", "Delivery"],
     ["passed", "Views", "1 view"],
-    ["passed", "Edition", "1 plate in page.pdf"],
+    ["passed", "Plates", "1 plate in page.pdf"],
     ["passed", "Page", "page.html"],
     ["passed", "Directory", out],
   ]);
@@ -320,27 +320,18 @@ test("check, build, accept, publish and import run end to end", async (t) => {
   // Six components cannot fill the body even at the largest type step: each
   // plate records the balance gates it misses, and none is refused.
   const shop = path.join(root, "shop");
-  const built = await json([
-    "build",
-    imported,
-    "--out",
-    shop,
-    "--media",
-    "edition",
-    "--png",
-    "240",
-  ]);
+  const built = await json(["build", imported, "--out", shop, "--media", "plates", "--png", "240"]);
   assert.equal(built.exitCode, 0);
-  assert.deepEqual([built.body.media, built.body.plates], [["edition"], 2]);
+  assert.deepEqual([built.body.media, built.body.plates], [["plates"], 2]);
   const manifest = JSON.parse(await fs.readFile(path.join(shop, "manifest.json"), "utf8"));
   assert.deepEqual(
-    manifest.plates.map(({ views }) => views),
+    manifest.plates.pages.map(({ views }) => views),
     [["index"], ["internals"]],
   );
-  assert.ok(manifest.plates.every(({ misses }) => misses.length));
+  assert.ok(manifest.plates.pages.every(({ misses }) => misses.length));
   // A check marks each of those plates as needing attention and names the gates it misses.
-  const shopCheck = await json(["check", imported, "--media", "edition"]);
-  const plateLines = reportLines((await runCli(["check", imported, "--media", "edition"])).output);
+  const shopCheck = await json(["check", imported, "--media", "plates"]);
+  const plateLines = reportLines((await runCli(["check", imported, "--media", "plates"])).output);
   for (const { page, misses } of shopCheck.body.plates) {
     const line = plateLines.find(([, label]) => label === String(page).padStart(2, "0"));
     assert.equal(line[0], "attention");
@@ -362,12 +353,12 @@ test("check names each plate's share of the body and a plate that left its readi
   for (const component of ethos.components) component.label += " of one exact HEAD";
   for (const view of ethos.views) view.summary = `What the ${view.id} view shows.`;
   const model = await writeModel(t, ethos);
-  const checked = await json(["check", model, "--media", "edition"]);
+  const checked = await json(["check", model, "--media", "plates"]);
   assert.deepEqual(
     checked.body.plates.map(({ views: [id], share, reading }) => [id, share, reading]).slice(1),
     [["proof", 0.7, "notes"]],
   );
-  const lines = reportLines((await runCli(["check", model, "--media", "edition"])).output);
+  const lines = reportLines((await runCli(["check", model, "--media", "plates"])).output);
   const plate = (page) => lines.find(([, label]) => label === page)[2];
   // The overview's parts' notes stand beside its figure in four modules, its summary at their head.
   assert.match(

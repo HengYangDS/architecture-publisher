@@ -28,7 +28,7 @@ const SAPPAN = {
   accent: "#306751",
 };
 
-test("a delivery holds the print edition, its images, its figures alone, the page and a manifest of their digests", async (t) => {
+test("a delivery holds the plates, its images, its figures alone, the page and a manifest of their digests", async (t) => {
   const root = await workspace(t);
   const out = path.join(root, "first");
   const built = await buildDelivery(BIG_BANK_MODEL, out);
@@ -41,7 +41,7 @@ test("a delivery holds the print edition, its images, its figures alone, the pag
   assert.deepEqual([palette, names, bands], ["indigo", INDIGO, null]);
   assert.ok(!("marks" in manifest.style) && !("longest" in manifest.style));
   assert.deepEqual(built.warnings, []);
-  assert.deepEqual([manifest.quality, manifest.media], ["showcase", ["edition", "page"]]);
+  assert.deepEqual([manifest.quality, manifest.media], ["showcase", ["plates", "page"]]);
   assert.equal(manifest.model.locale, "en");
   assert.equal(manifest.model.id, "big-bank");
   assert.equal(manifest.sources.state, "none");
@@ -69,29 +69,29 @@ test("a delivery holds the print edition, its images, its figures alone, the pag
     ],
   );
   assert.deepEqual(manifest.artifacts, await digestTree(out, new Set(["manifest.json"])));
-  // The edition is named for the work; each plate's image and its figure set alone are named for its number and
+  // The plates are named for the work; each plate's image and its figure set alone are named for its number and
   // view. A build that names no width draws its images 3840 px wide, and names them without the width.
   // A title page, the contents, the two plates and the index.
-  assert.deepEqual([manifest.edition.file, manifest.edition.pages], ["big-bank.pdf", 5]);
+  assert.deepEqual([manifest.plates.file, manifest.plates.pageCount], ["big-bank.pdf", 5]);
   assert.equal(manifest.page.file, "big-bank.html");
   // Neither of Big Bank's views has a summary. The tiered view's figure spans the body; the other view's parts' notes
   // stand beside its figure in four modules, and the figure takes the eight they leave.
   assert.deepEqual(
-    manifest.plates.map(({ share, reading }) => [share, reading]),
+    manifest.plates.pages.map(({ share, reading }) => [share, reading]),
     [
       [1, "none"],
       [0.7, "notes"],
     ],
   );
   assert.deepEqual(
-    manifest.plates.map(({ page, views, images }) => [page, views, images]),
+    manifest.plates.pages.map(({ page, views, images }) => [page, views, images]),
     [
       [1, ["containers-tiers"], [{ width: 3840, file: "images/01-containers-tiers.png" }]],
       [2, ["containers-automatic"], [{ width: 3840, file: "images/02-containers-automatic.png" }]],
     ],
   );
   assert.deepEqual(
-    manifest.plates.map(({ figures }) => figures),
+    manifest.plates.pages.map(({ figures }) => figures),
     ["01-containers-tiers", "02-containers-automatic"].map((name) => [
       { format: "png", file: `figures/${name}.png` },
       { format: "svg", file: `figures/${name}.svg` },
@@ -101,7 +101,7 @@ test("a delivery holds the print edition, its images, its figures alone, the pag
     manifest.views.map(({ plate }) => plate),
     [1, 2],
   );
-  for (const plate of manifest.plates) {
+  for (const plate of manifest.plates.pages) {
     assert.equal(plate.measures.crossings, 0, plate.views[0]);
     // Balance is recorded, not required: a plate lists each gate it misses, or none.
     assert.ok(plate.misses === undefined || plate.misses.length > 0, plate.views[0]);
@@ -132,9 +132,9 @@ test("a delivery holds the print edition, its images, its figures alone, the pag
   assert.equal(data.statements.relations.length, 10);
   assert.equal("evidence" in manifest, false);
   assert.equal(built.artifacts, 11);
-  // Without the checkout, the edition is dated when it is typeset; with SOURCE_DATE_EPOCH, two builds are the same
+  // Without the checkout, the plates are dated when it is typeset; with SOURCE_DATE_EPOCH, two builds are the same
   // bytes.
-  assert.equal(manifest.edition.dated, "typesetting");
+  assert.equal(manifest.plates.dated, "typesetting");
   const second = path.join(root, "second");
   const third = path.join(root, "third");
   process.env.SOURCE_DATE_EPOCH = "1793918078";
@@ -151,7 +151,7 @@ test("a delivery holds the print edition, its images, its figures alone, the pag
     ),
   );
   const rebuilt = JSON.parse(await fs.readFile(path.join(second, "manifest.json"), "utf8"));
-  assert.equal(rebuilt.edition.dated, "SOURCE_DATE_EPOCH");
+  assert.equal(rebuilt.plates.dated, "SOURCE_DATE_EPOCH");
   await assert.rejects(buildDelivery(BIG_BANK_MODEL, out), { code: "delivery_exists" });
 });
 
@@ -173,7 +173,7 @@ test("a model of five views delivers five plates and five page diagrams", async 
   assert.deepEqual(built.views, ids);
   const manifest = await readJson(path.join(out, "manifest.json"));
   assert.deepEqual(
-    manifest.plates.map(({ views: shown }) => shown),
+    manifest.plates.pages.map(({ views: shown }) => shown),
     ids.map((id) => [id]),
   );
   assert.deepEqual(
@@ -209,7 +209,7 @@ test("files verified against the checkout are recorded and cited on the page at 
     t,
     pageModel({
       repository: { name: "fixture", url, revision },
-      edition: { palette: SAPPAN },
+      plates: { palette: SAPPAN },
       components: components.map((component, index) =>
         index ? component : { ...component, files: ["src/"] },
       ),
@@ -219,13 +219,13 @@ test("files verified against the checkout are recorded and cited on the page at 
     }),
   );
   const out = path.join(await workspace(t), "linked");
-  // The revision is tagged, so the edition names it as its release.
+  // The revision is tagged, so the plates name it as its release.
   git("tag", "v1.2.0");
   await buildDelivery(model, out, { repo: checkout, png: [240] });
   const manifest = await readJson(path.join(out, "manifest.json"));
   assert.equal(manifest.sources.state, "verified");
-  assert.deepEqual([manifest.edition.release, manifest.edition.dated], ["v1.2.0", "commit"]);
-  assert.match(manifest.edition.date, /^\d{4}-\d{2}-\d{2}$/u);
+  assert.deepEqual([manifest.plates.release, manifest.plates.dated], ["v1.2.0", "commit"]);
+  assert.match(manifest.plates.date, /^\d{4}-\d{2}-\d{2}$/u);
   // A cited file is recorded once, in the data, with its digest, its owner and the relations that cite it; the
   // manifest keeps the binding's state and the number of files it recorded.
   assert.deepEqual(manifest.sources, { state: "verified", count: 1 });
@@ -241,13 +241,13 @@ test("files verified against the checkout are recorded and cited on the page at 
     [["src/main.mjs", "client", ["r1"], "verified"]],
   );
   assert.match(data.evidence[0].sha256, /^[0-9a-f]{64}$/u);
-  // Each cited file keeps its size and the date of its last change at the pin, and the edition draws its parts from them.
+  // Each cited file keeps its size and the date of its last change at the pin, and the plates draw its parts from them.
   assert.equal(typeof data.evidence[0].bytes, "number");
-  // The change date is the commit's UTC day; the edition's date is the committer's own, which may differ by one.
+  // The change date is the commit's UTC day; the plates' date is the committer's own, which may differ by one.
   const changedAt = Number(git("log", "-1", "--format=%ct", "--", "src/main.mjs"));
   assert.equal(data.evidence[0].changed, new Date(changedAt * 1000).toISOString().slice(0, 10));
-  // The edition draws a strip in each part that owns files, in the model's own palette, with the fixed bands dated
-  // by the pin's day as its committer recorded it, the day the edition's foot prints.
+  // The plates draw a strip in each part that owns files, in the model's own palette, with the fixed bands dated
+  // by the pin's day as its committer recorded it, the day the plates' foot prints.
   assert.deepEqual(manifest.style, {
     palette: "custom",
     names: null,

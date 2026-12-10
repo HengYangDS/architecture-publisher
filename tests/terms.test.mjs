@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import fs from "node:fs/promises";
 import test from "node:test";
-import { editionWordsOf } from "../src/edition/words.mjs";
+import { platesWordsOf } from "../src/plates/words.mjs";
 import { LOCALES, wordsOf } from "../src/locale.mjs";
 import { readerWordsOf } from "../src/reader-words.mjs";
 
@@ -13,7 +13,7 @@ import { readerWordsOf } from "../src/reader-words.mjs";
 const TABLE_LOCALES = ["en", "zh-CN", "zh-TW"];
 
 /** The three tables of the product's words, by the name a key begins with. */
-const TABLES = { edition: editionWordsOf, page: wordsOf, reader: readerWordsOf };
+const TABLES = { plates: platesWordsOf, page: wordsOf, reader: readerWordsOf };
 
 /**
  * A key's text in a language: a word as written, a sentence with `‹A›`, `‹B›` … where it takes values.
@@ -86,12 +86,12 @@ test("every key the term table names uses its concept's word in every language, 
   const rows = await terms();
   assert.ok(rows.length > 0 && rows.every(({ keys }) => keys.length > 0));
   assert.deepEqual(findings(rows, textOf), []);
-  const [edition] = rows;
+  const [plates] = rows;
   assert.deepEqual(
-    findings([edition], (key, locale) =>
-      key === "edition.edition" && locale === "en" ? "Architecture volume" : edition.words[locale],
+    findings([plates], (key, locale) =>
+      key === "plates.plates" && locale === "en" ? "Architecture volume" : plates.words[locale],
     ),
-    ['edition.edition names edition without "edition" in en: Architecture volume'],
+    ['plates.plates names plates without "plates" in en: Architecture volume'],
   );
 });
 

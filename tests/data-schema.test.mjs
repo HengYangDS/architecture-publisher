@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import FORMAT from "../src/pinned/data.schema.json" with { type: "json" };
-import { editionData } from "../src/pinned/data.mjs";
+import { platesData } from "../src/pinned/data.mjs";
 import { evidenceTable } from "../src/pinned/evidence.mjs";
 import { RULE_KEYWORDS, formatProblems, unreadKeywords } from "./fixtures/data-format.mjs";
 import { CITATIONS, GUIDE, READ, shopBuild } from "./fixtures/pinned.mjs";
@@ -43,7 +43,7 @@ async function shopData(
     citations: guide ? CITATIONS : [],
     read: verified ? READ : new Map(),
   });
-  return editionData({
+  return platesData({
     ...built.input,
     evidence,
     guide: guide
@@ -54,7 +54,7 @@ async function shopData(
   });
 }
 
-test("the data a build writes holds to the schema, in each language, with and without a checkout, a typeset edition and a guide", async () => {
+test("the data a build writes holds to the schema, in each language, with and without a checkout, a typeset plates and a guide", async () => {
   for (const locale of ["en", "zh-CN"])
     for (const verified of [true, false])
       for (const typeset of [true, false])
@@ -64,7 +64,7 @@ test("the data a build writes holds to the schema, in each language, with and wi
         }
   const paged = await shopData("en", { page: true });
   assert.deepEqual(formatProblems(paged), []);
-  // A page alone holds every member but the overview, and an edition with an overview holds them all.
+  // A page alone holds every member but the overview, and the plates with an overview holds them all.
   assert.deepEqual(
     Object.keys(paged),
     Object.keys(FORMAT.properties).filter((member) => member !== "overview"),
@@ -82,7 +82,7 @@ test("a member or key the schema lacks is refused, as are keys out of its order,
   delete changed.pin.state;
   changed.evidence[0].state = "read";
   changed.plates[0].face.relations[0].label = "none";
-  changed.facts[0].of = "edition";
+  changed.facts[0].of = "plates";
   changed.evidence[1].ranges[0].lines = [10];
   assert.deepEqual(formatProblems(changed), [
     "/: holds written, which the schema does not state",

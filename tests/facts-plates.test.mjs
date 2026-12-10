@@ -1,14 +1,14 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { CATALOGUE } from "../src/facts/catalogue.mjs";
-import { editionFacts } from "../src/facts/edition.mjs";
+import { platesFacts } from "../src/facts/plates.mjs";
 
 const DAY = 86400;
 
 /** The pin's commit facts, as the build reads them once. */
 const PIN = Object.freeze({ date: "2026-11-10", time: 2000 * DAY, release: "v1.2.0" });
 
-const EDITION = { kind: "edition" };
+const PLATES = { kind: "plates" };
 const part = (id) => ({ kind: "part", id });
 const group = (id) => ({ kind: "group", id });
 const file = (id, owner) => ({ kind: "file", id, part: owner });
@@ -71,7 +71,7 @@ const declared = (parts) => ({
 });
 
 const layer = (binding, groups, commit = PIN) =>
-  editionFacts(modelOf(binding, groups), binding, commit);
+  platesFacts(modelOf(binding, groups), binding, commit);
 
 test("a part that owns two files holds them, their bytes and their shares in path order", () => {
   const facts = layer(
@@ -110,21 +110,21 @@ test("a part that owns two files holds them, their bytes and their shares in pat
   });
 });
 
-test("the edition holds its largest part, its pin's date and release and the files read", () => {
+test("the plates hold its largest part, its pin's date and release and the files read", () => {
   const facts = layer(bound({ a: [["a.js", 4000, 1]], b: [["b.js", 700, 1]] }));
   assert.deepEqual(
-    facts.fact("largest-part", EDITION),
-    pinned("largest-part", EDITION, 4000, "bytes"),
+    facts.fact("largest-part", PLATES),
+    pinned("largest-part", PLATES, 4000, "bytes"),
   );
   assert.deepEqual(
-    facts.fact("pin-date", EDITION),
-    pinned("pin-date", EDITION, "2026-11-10", "date"),
+    facts.fact("pin-date", PLATES),
+    pinned("pin-date", PLATES, "2026-11-10", "date"),
   );
   assert.deepEqual(
-    facts.fact("pin-release", EDITION),
-    pinned("pin-release", EDITION, "v1.2.0", "release"),
+    facts.fact("pin-release", PLATES),
+    pinned("pin-release", PLATES, "v1.2.0", "release"),
   );
-  assert.deepEqual(facts.fact("files-read", EDITION), pinned("files-read", EDITION, 2, "files"));
+  assert.deepEqual(facts.fact("files-read", PLATES), pinned("files-read", PLATES, 2, "files"));
   assert.deepEqual(
     [facts.scale, facts.date, facts.release, facts.read],
     [4000, "2026-11-10", "v1.2.0", 2],
@@ -158,8 +158,8 @@ test("two parts of equal size hold the same bytes, and the largest part is as la
       pinned("owned-bytes", part(id), 5000, "bytes"),
     );
   assert.deepEqual(
-    facts.fact("largest-part", EDITION),
-    pinned("largest-part", EDITION, 5000, "bytes"),
+    facts.fact("largest-part", PLATES),
+    pinned("largest-part", PLATES, 5000, "bytes"),
   );
 });
 
@@ -180,7 +180,7 @@ test("a part of empty files shares its strip evenly, on a scale of one byte at l
     facts.part({ id: "a" }).files.map(({ share }) => share),
     [0.5, 0.5],
   );
-  assert.equal(facts.fact("largest-part", EDITION).value, 1);
+  assert.equal(facts.fact("largest-part", PLATES).value, 1);
   assert.equal(facts.scale, 1);
 });
 
@@ -223,10 +223,10 @@ test("a file a relation cites and no part owns falls in no band, and no strip sh
     ["a.js"],
   );
   // It was read, and it is no part's size.
-  assert.deepEqual(facts.fact("files-read", EDITION), pinned("files-read", EDITION, 2, "files"));
+  assert.deepEqual(facts.fact("files-read", PLATES), pinned("files-read", PLATES, 2, "files"));
   assert.deepEqual(
-    facts.fact("largest-part", EDITION),
-    pinned("largest-part", EDITION, 100, "bytes"),
+    facts.fact("largest-part", PLATES),
+    pinned("largest-part", PLATES, 100, "bytes"),
   );
 });
 
@@ -265,7 +265,7 @@ test("a group the overview draws holds its members' files in path order and thei
   assert.equal(facts.fact("file-share", file("lib/a.js", "m2")).value, 1);
   assert.equal(facts.fact("file-age-band", file("lib/a.js", "g")).value, 3);
   // The group is larger than any part, so every strip is measured on it.
-  assert.equal(facts.fact("largest-part", EDITION).value, 5000);
+  assert.equal(facts.fact("largest-part", PLATES).value, 5000);
   assert.equal(facts.scale, 5000);
   // A group has no file of its own for a title to link to, and is a group only where a view draws it as one.
   assert.deepEqual(facts.owned("g"), []);
@@ -289,7 +289,7 @@ test("a build without a checkout holds the declared paths as stated and nothing 
     facts.fact("owned-files", group("g")),
     stated("owned-files", group("g"), ["src/a.js", "src/b.js"], "paths"),
   );
-  assert.deepEqual(facts.fact("files-read", EDITION), stated("files-read", EDITION, 2, "files"));
+  assert.deepEqual(facts.fact("files-read", PLATES), stated("files-read", PLATES, 2, "files"));
   // What the catalogue says of each property without a checkout is what the layer holds.
   for (const { property, unpinned } of CATALOGUE.filter(({ from }) => from === "pin")) {
     const held = facts.all().filter((fact) => fact.property === property);
@@ -313,7 +313,7 @@ test("a build without a checkout holds a claimed directory as its author stated 
     a: ["src/poster/", "src/style.mjs"],
     b: ["docs/"],
   });
-  const facts = editionFacts(model, binding, null);
+  const facts = platesFacts(model, binding, null);
   assert.deepEqual(
     facts.fact("owned-files", part("a")),
     stated("owned-files", part("a"), ["src/poster/", "src/style.mjs"], "paths"),
@@ -339,20 +339,20 @@ test("a checkout whose model claims no file holds the pin and no part's bytes", 
   };
   const facts = layer(binding, [], PIN);
   assert.deepEqual(
-    facts.fact("pin-date", EDITION),
-    pinned("pin-date", EDITION, "2026-11-10", "date"),
+    facts.fact("pin-date", PLATES),
+    pinned("pin-date", PLATES, "2026-11-10", "date"),
   );
   assert.deepEqual(
-    facts.fact("pin-release", EDITION),
-    pinned("pin-release", EDITION, "v1.2.0", "release"),
+    facts.fact("pin-release", PLATES),
+    pinned("pin-release", PLATES, "v1.2.0", "release"),
   );
   assert.deepEqual(
     facts.fact("owned-files", part("a")),
     stated("owned-files", part("a"), [], "paths"),
   );
-  assert.deepEqual(facts.fact("files-read", EDITION), stated("files-read", EDITION, 0, "files"));
+  assert.deepEqual(facts.fact("files-read", PLATES), stated("files-read", PLATES, 0, "files"));
   assert.equal(facts.fact("owned-bytes", part("a")), undefined);
-  assert.equal(facts.fact("largest-part", EDITION), undefined);
+  assert.equal(facts.fact("largest-part", PLATES), undefined);
   assert.deepEqual(
     [facts.date, facts.release, facts.scale, facts.part({ id: "a" }), facts.read],
     ["2026-11-10", "v1.2.0", null, null, 0],
@@ -362,15 +362,15 @@ test("a checkout whose model claims no file holds the pin and no part's bytes", 
 test("a pin that no release names is held as measured, with no release", () => {
   const facts = layer(bound({ a: [["a.js", 10, 1]] }), [], { ...PIN, release: null });
   assert.deepEqual(
-    facts.fact("pin-release", EDITION),
-    pinned("pin-release", EDITION, null, "release"),
+    facts.fact("pin-release", PLATES),
+    pinned("pin-release", PLATES, null, "release"),
   );
   assert.equal(facts.release, null);
 });
 
 test("a checkout whose parts own no file holds no largest part", () => {
   const facts = layer(bound({ a: [] }, [["cited.js", 900, 400]]));
-  assert.equal(facts.fact("largest-part", EDITION), undefined);
+  assert.equal(facts.fact("largest-part", PLATES), undefined);
   assert.equal(facts.scale, null);
   assert.deepEqual(facts.part({ id: "a" }), { bytes: 0, files: [] });
 });
@@ -386,7 +386,7 @@ test("every fact the layer holds is of a property the catalogue lists, in its un
     assert.deepEqual([fact.unit, fact.origin, fact.from], [row.unit, "measured", row.from]);
   }
   assert.throws(
-    () => facts.fact("coverage", EDITION),
+    () => facts.fact("coverage", PLATES),
     (error) => error instanceof RangeError && error.message.includes("coverage"),
   );
 });

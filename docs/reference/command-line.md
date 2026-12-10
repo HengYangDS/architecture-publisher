@@ -170,8 +170,8 @@ result of two deliveries that differ in one plate's image is
 `plates` holds each plate with a page image or a figure alone that differs, in the order of the
 plates' numbers: its `page`, its `views` and, under `files`, its images, at every width delivered, and the files of
 its figure alone that differ. These are the plates a reviewer looks at.
-`files` holds every other file that differs, the files of the whole edition:
-the print edition, the page and what it loads, the overview's images and the
+`files` holds every other file that differs, the files of the whole plates:
+the plates, the page and what it loads, the overview's images and the
 manifest, which records every file's digest and so differs whenever a file
 does. Each file carries its SHA-256 in the `first` and in the `second`
 delivery, and `null` for a delivery that does not hold it. `first` and `second`
@@ -179,7 +179,7 @@ are the two directories as whole paths. `identical` is true exactly when
 `plates` and `files` are empty.
 
 The report names both deliveries, then each plate that differs by its number
-and views, as a check names it, and the files of the whole edition that differ.
+and views, as a check names it, and the files of the whole plates that differ.
 Its closing line counts them, or says that the deliveries are identical:
 
 ```text
@@ -192,10 +192,10 @@ Its closing line counts them, or says that the deliveries are identical:
 │  Plates that differ
 ▲  02  containers-automatic · images/02-containers-automatic.png differs
 │
-│  Files of the whole edition that differ
+│  Files of the whole plates that differ
 ▲  manifest.json  differs
 │
-└  1 plate and 1 file of the whole edition differ.
+└  1 plate and 1 file of the whole plates differ.
 ```
 
 Two builds of one model are the same bytes only when one platform built them
@@ -212,7 +212,7 @@ each was built.
 `archpub skill` prints the Skill as it is written, with no frame. A `check` or a
 `build` whose standard error is a terminal draws the step it is at there:
 reading the model, verifying files, planning views, laying out the plates,
-preparing the page, typesetting the edition, typesetting the booklet and delivering the page. With
+preparing the page, typesetting the plates, typesetting the booklet and delivering the page. With
 `--json`, or when standard error is a pipe or a file, it draws none, and
 standard output holds the same bytes either way.
 

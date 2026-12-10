@@ -244,7 +244,7 @@
         "radius": 8,
         "size": 9.5
       },
-      "raise": [1, 1.25, 1.5, 2, 2.5],
+      "reductions": [1, 1.15, 1.3, 1.5, 1.7],
       "omits": ["strip", "citations"]
     },
     "overview": {
@@ -278,7 +278,7 @@
       "length": 96
     }
   },
-  "edition": {
+  "plates": {
     "cover": 120,
     "notes": {
       "least": 10,

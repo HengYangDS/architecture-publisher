@@ -118,7 +118,7 @@ test("a delivery with one plate's image replaced lists exactly that plate", asyn
   assert.equal(report.exitCode, 0);
   assert.deepEqual(reportLines(report.output).at(-1), [
     "closing",
-    "1 plate and 1 file of the whole edition differ.",
+    "1 plate and 1 file of the whole plates differ.",
   ]);
 });
 
@@ -287,7 +287,7 @@ test("a page image belongs to the plate either manifest records it under, in the
     [mixed.identical, mixed.plates.map(({ page }) => page), mixed.files.map((file) => file.path)],
     [false, [11], ["manifest.json"]],
   );
-  // With no record of a plate on either side, an image is a file of the whole edition.
+  // With no record of a plate on either side, an image is a file of the whole plates.
   const bare = await recorded("recorded-bare", { ...images, "images/02-a.png": "a" });
   const unrecorded = (await json(["compare", plain, bare])).body;
   assert.deepEqual(
@@ -296,7 +296,7 @@ test("a page image belongs to the plate either manifest records it under, in the
   );
 });
 
-test("a comparison's report names both deliveries, each plate that differs and the edition's other files", () => {
+test("a comparison's report names both deliveries, each plate that differs and the plates' other files", () => {
   const file = (name, first = "a", second = "b") => ({ path: name, first, second });
   const compared = {
     first: "/work/first",
@@ -327,11 +327,11 @@ test("a comparison's report names both deliveries, each plate that differs and t
       "12",
       "index, internals · images/12-index+internals-1200.png only in the first delivery, images/12-index+internals.png only in the second delivery",
     ],
-    ["heading", "Files of the whole edition that differ"],
+    ["heading", "Files of the whole plates that differ"],
     ["attention", "manifest.json", "differs"],
     ["attention", "shop.html", "only in the second delivery"],
     ["attention", "shop.pdf", "differs"],
-    ["closing", "2 plates and 3 files of the whole edition differ."],
+    ["closing", "2 plates and 3 files of the whole plates differ."],
   ]);
   const closing = (result) =>
     reportLines(reportResult("compare", { ...compared, ...result }, "first")).at(-1)[1];
@@ -339,7 +339,7 @@ test("a comparison's report names both deliveries, each plate that differs and t
   assert.equal(closing({ plates: compared.plates.slice(0, 1), files: [] }), "1 plate differs.");
   assert.equal(
     closing({ plates: [], files: [file("manifest.json")] }),
-    "1 file of the whole edition differs.",
+    "1 file of the whole plates differs.",
   );
   // Identical deliveries keep the group that names them, and no other.
   assert.deepEqual(

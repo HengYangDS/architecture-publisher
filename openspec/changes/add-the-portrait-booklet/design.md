@@ -2,13 +2,13 @@
 
 ## Context
 
-See proposal.md — Why. The product typesets the print edition from `src/edition/` with the house class under
+See proposal.md — Why. The product typesets the plates from `src/plates/` with the house class under
 `renderers/house/`, composes plates from the shared composition rules, and stages everything through
 `src/build.mjs` into a delivery with a manifest. The house's tokens (`src/house.json`) own every measure the
 class prints; `src/locales.json` and `src/locale.mjs` own every word the publisher sets itself. A prototype of
 the booklet (record builder, Typst class, tall-frame figure composition) stands in
 `build/runtime/work/portrait-design-20261202/v6/` and its samples were accepted by the owner on 2026-12-04. On
-2026-12-04 the owner chose to give the booklet its own composition rather than inherit the landscape edition's
+2026-12-04 the owner chose to give the booklet its own composition rather than inherit the landscape plates'
 (「横版、纵版、HTML 各自服务的场景不同……肯定不是同一套思路」, then 「选择 2」); `docs/research/portrait-page-form.md`
 is that composition, and the accepted pages are superseded where it says so.
 
@@ -18,12 +18,12 @@ is that composition, and the accepted pages are superseded where it says so.
 engine; every size in one token group; every printed word in the words table; the existing media byte for byte
 unchanged.
 
-**Non-Goals:** the landscape edition's or the page's look; publication of the booklet; a second progress or
+**Non-Goals:** the landscape plates' or the page's look; publication of the booklet; a second progress or
 acceptance path — the delivery's existing manifest and checks own those.
 
 ## Decisions
 
-- **A sibling module, `src/booklet/`, not a mode of `src/edition/`.** The carriers differ in reader, page form
+- **A sibling module, `src/booklet/`, not a mode of `src/plates/`.** The carriers differ in reader, page form
   and words; one module would carry two page systems and two word sets behind a switch. The booklet reuses the
   model normalizer, the composition rules and the delivery writer through their existing interfaces.
 - **Every size in the house's `book` group.** The prototype's accepted sizes were values in the class; they move
@@ -83,16 +83,16 @@ acceptance path — the delivery's existing manifest and checks own those.
   calls the composer at the measure the view's volume asks for, and writes each view's file with its cards and their
   numbers. Alternative — cutting the landscape's plate figure — refused by the owner (ASKS 143, 146).
 - **The booklet's own words in `src/booklet/words.mjs`.** One table keyed by language, holding only what the
-  booklet alone prints, and spreading the edition's words under it where both carriers say the same thing (the
-  contents, the overview, the scope, the page, the data). Alternative — a second copy of the edition's words —
+  booklet alone prints, and spreading the plates' words under it where both carriers say the same thing (the
+  contents, the overview, the scope, the page, the data). Alternative — a second copy of the plates' words —
   rejected: one reader would meet two wordings, and the table would drift.
-- **The medium stays out of the default.** `--media` accepts `booklet`; the default remains `edition,page`, so an
+- **The medium stays out of the default.** `--media` accepts `booklet`; the default remains `plates,page`, so an
   existing delivery's bytes, manifest and checks do not move. Alternative — deliver the booklet by default —
   rejected: every existing consumer's manifest would change in one release.
 - **One class file, staged.** `src/booklet/booklet.typ` is the class, beside the module that stages it, as the
-  edition's colophon page stands in `src/edition/`. The build stages it with the record and the house tokens beside
+  plates' colophon page stands in `src/plates/`. The build stages it with the record and the house tokens beside
   the figures. No second template copy.
-- **The landscape edition takes the owner's words of 2026-12-05 with the booklet.** No page of the edition states a
+- **The landscape plates takes the owner's words of 2026-12-05 with the booklet.** No page of the plates state a
   source path (「横版那里，也把具体源代码位置删掉吧」): a plate's notes are its parts' names and details alone, in one
   place, a column at the body's right with the view's summary at its head and the figure at its left (「文字说明放在右上，
   图靠左，统一采用 r-05.png 那种范式吧」), which is also where the owner asked for the components' descriptions (「右侧相
@@ -102,7 +102,7 @@ acceptance path — the delivery's existing manifest and checks own those.
   的页脚统一一下」), instead of a row of four columns of their own. Alternative — keep a band under the figure, two
   columns beside it and a separate closing row — retired: one paradigm reads the same on every plate, and a figure
   no longer gives up width for a list no page prints. `src/poster/compose/notes.mjs` holds the one place,
-  `src/edition/record.mjs` the index and the closing facts, and `edition-foot` in `src/overview/house.typ` the one
+  `src/plates/record.mjs` the index and the closing facts, and `plates-foot` in `src/overview/house.typ` the one
   foot. A note runs its part's details on as one paragraph, each after the one before with the language's semicolon
   between, as a step of the explainer reads a part's details (`detailsText`); a plate that carries notes draws its
   cards without their own details, so no page says a description twice. The notes' figure may give up type — any
@@ -113,24 +113,27 @@ acceptance path — the delivery's existing manifest and checks own those.
   each part's first alone before, and its overview still sets the first alone because the figure left at five modules
   does not wire within one defect; ETHOS's eight plates hold the same content as before; picture refuses for the
   figure's type, narration is a matrix and the proof plane refuses its figure's type
-  (`docs/research/part-notes.md`, the builds `out-edition-20261206g` and `…i`).
+  (`docs/research/part-notes.md`, the builds `out-plates-20261206g` and `…i`).
 - **Rests on:** `docs/research/portrait-page-form.md` for this Change's page, its bands, its figure and its foot,
-  and `docs/research/text-page-layout.md` and `docs/research/edition-carriers-committee-2026-11-18.md` for the
-  carrier's job beside the landscape edition and the page.
-- **The landscape edition keeps the name it has in code and at the command line.** The lane had renamed it `plates`
-  throughout — `src/edition/` to `src/plates/`, the house's `edition` token group, the fact kind, the staged
-  `edition.json`, the manifest's key, the `--media edition` value and the twelve `edition_*` refusal codes — by one
-  mechanical substitution across 171 files. The agent reverted that layer on 2026-12-10 (the holder's words
-  「按照你认为最佳的方式，并给出决策原因」 delegated the choice) and kept the rest of the same commit: four age bands,
-  the strip's shorter form, and the booklet. Reasons: the product contract states 「The media are the print edition
-  and the page」 and the command line's own help names `edition`, so the rename contradicted the contract it was
-  merged into; a medium's name, its refusal codes and its manifest key are the external surface a build script and a
-  reader of `--json` depend on; `Plate` is already the glossary's word for one page of the edition, so naming the
-  whole book 「the plates」 made one word stand for a page and for every page; and the substitution wrote 「the plates
-  is」, 「the plates draws」 and 「a plate one of whose views」 in 51 places, which no reading pass had caught. What the
-  rename touched that is genuinely new — the booklet's own module and tokens — stays. Alternative — fix the prose and
-  keep the renamed identifiers — refused: the contract and the glossary would still disagree with the code.
-  `src/edition/` therefore stands beside `src/booklet/`, and the two carriers keep their own names.
+  and `docs/research/text-page-layout.md` and `docs/research/plates-carriers-committee-2026-11-18.md` for the
+  carrier's job beside the landscape plates and the page.
+- **The landscape medium is the plates; one of its pages is a plate.** Code, the command line and the manifest name
+  the medium `plates`: `src/plates/`, the house's `plates` token group, the fact kind, the staged file, the
+  manifest's key, the `--media plates` value and the twelve `plates_*` refusal codes. The glossary keeps `plate`
+  (图版) for one page and names the medium `plates` (图册). The lane renamed in this direction on 2026-12-10 by one
+  mechanical substitution across 171 files and left 「the plates are」, 「the plates draw」 and 「a plate one of whose
+  views」 in 51 places; the agent reverted the whole layer, which corrected the execution but also dropped the
+  direction. The holder then stated the end state on 2026-12-10 (「什么是理想的终态，最清晰准确，最符合信、达、雅，
+  以及所有上位要求？」 and 「我们要的不是抱残守缺，而是最准确语义的理想终态，这点我重申很多次了」): the name states
+  what the reader receives, and preservation is no reason. Reasons for the direction: the artifact is a set of
+  plates bound as a volume, so the plural names the whole and the singular one page — one word family, not two
+  meanings; the three media then stand on one axis, plates / booklet / page, each naming the carrier the reader
+  gets, while `plates` names a genre that both printed carriers are; and the glossary's Chinese for the medium is
+  already 图册, which `plates` does not say. The rename is made as a semantic rewrite: identifiers, codes and the
+  contract change first, then every sentence is rewritten, not substituted. Alternative — keep `plates` and say
+  「landscape plates / portrait booklet」 in prose — refused: it fixes words, not the name, and the medium key stays
+  a word that does not tell the two printed carriers apart.
+  `src/plates/` therefore stands beside `src/booklet/`, and the two carriers keep their own names.
 
 ## Risks / Trade-offs
 

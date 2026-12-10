@@ -32,7 +32,7 @@ test("every page the review rejected fails a gate and every page it accepted pas
     "self/overview": ["holes"],
   };
   for (const page of judged.pages) {
-    const name = `${page.edition}/${page.page}`;
+    const name = `${page.plates}/${page.page}`;
     const fails = gateFailures(balanceOf(page.rects.map(ink), LIVE, PAGE)).map(
       ({ measure }) => measure,
     );

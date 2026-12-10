@@ -35,7 +35,7 @@ function refusalOf(palette) {
   assert.fail("the model was accepted");
 }
 
-test("the edition chooses from the house's palettes, in its order", () => {
+test("the plates choose from the house's palettes, in its order", () => {
   assert.deepEqual(PALETTES, Object.keys(HOUSE.palettes));
   assert.ok(Object.isFrozen(PALETTES));
   // Each built-in is named for the dye or pigment it comes from, in Chinese and in English, and its English name is
@@ -102,7 +102,7 @@ test("every built-in palette derives its tokens from its roles, as a custom one 
     );
     assert.ok(Object.isFrozen(named.names) && Object.isFrozen(named.tokens.figure));
   }
-  // The 0.12 house colours stay the edition's own default, but no model can name them.
+  // The 0.12 house colours stay the plates' own default, but no model can name them.
   assert.notDeepEqual(resolvePalette("patina").tokens.palette, HOUSE.palette);
   assert.deepEqual(problemsOf(minimalModel({ palette: "forest" })), [
     "model_palette_unknown /palette",

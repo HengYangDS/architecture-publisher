@@ -122,7 +122,7 @@ export const POSTER = Object.freeze({
 });
 
 /**
- * The tokens a plate is checked or drawn in without the edition's palette (a
+ * The tokens a plate is checked or drawn in without the plates' palette (a
  * plate staged alone, the colophon, the scaffold's admission): the house's own
  * palette, figure and dyes, the colours of the 0.12 plates. A model that names
  * no palette is drawn in the schema's default palette, not in these.
@@ -134,14 +134,14 @@ const HOUSE_TOKENS = Object.freeze({
 });
 
 /**
- * The style a plate is drawn in when its edition gives none: the house tokens,
+ * The style a plate is drawn in when the plates give none: the house tokens,
  * and no measured facts, so no part has a strip.
  * @type {import("./strip.mjs").Style}
  */
 export const HOUSE_STYLE = Object.freeze({ tokens: HOUSE_TOKENS });
 
 /**
- * The colours of a figure, named by what they mark, from the edition's
+ * The colours of a figure, named by what they mark, from the plates'
  * resolved tokens. Colour marks meaning, not category: every kind is drawn in
  * the palette's green, checks in its ochre and what lies outside the system in
  * a grey; a kind is told apart by its icon and label. The dyes run from the

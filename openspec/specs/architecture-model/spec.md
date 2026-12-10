@@ -435,7 +435,7 @@ height. A test SHALL refuse a schema that holds one.
 - **WHEN** the test reads every property of the tracked schema
 - **THEN** it finds none of position
 
-### Requirement: Edition palette
+### Requirement: Plates palette
 
 A model MAY name the palette of its print edition in an optional `edition` object. `palette` SHALL be one of
 `indigo`, `persimmon`, `soot` and `patina`, or an object of `ground`, `ink`, a `dye` of three colours from new to old
@@ -445,7 +445,7 @@ field `marks` with `model_field_retired`, saying that every part is drawn as one
 #### Scenario: A named palette
 
 - **WHEN** a model sets `"edition": {"palette": "persimmon"}`
-- **THEN** its print edition is drawn in the persimmon palette
+- **THEN** its plates are drawn in the persimmon palette
 
 #### Scenario: An unknown palette
 
@@ -667,7 +667,7 @@ names and ids, in blocks a command writes from the model's schema and the house'
 - **WHEN** the Skill's list of the built-in palettes differs from what the command writes
 - **THEN** the check of generated inputs fails and names the Skill
 
-### Requirement: Edition page style
+### Requirement: Plates page style
 
 A model MAY name the page style of its print edition as `edition.style`, one of the house's page styles. An edition
 that names none SHALL take the house's first style. The publisher SHALL refuse a name the house does not hold with
@@ -676,7 +676,7 @@ that names none SHALL take the house's first style. The publisher SHALL refuse a
 #### Scenario: A named page style
 
 - **WHEN** a model sets `"edition": {"style": "register"}`
-- **THEN** the model is accepted with its edition's style `register`
+- **THEN** the model is accepted with its plates' style `register`
 
 #### Scenario: A style the house does not hold
 
@@ -684,10 +684,10 @@ that names none SHALL take the house's first style. The publisher SHALL refuse a
 - **THEN** the check refuses the model at `/edition/style` with `model_style_unknown`, and the message lists the names
   the house holds
 
-#### Scenario: An edition that names no style
+#### Scenario: Plates that name no style
 
 - **WHEN** a model's `edition` names a palette and no style
-- **THEN** its edition takes the house's first style, `register`
+- **THEN** its plates take the house's first style, `register`
 
 #### Scenario: The styles' names stated once
 

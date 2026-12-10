@@ -1,12 +1,12 @@
 # Architecture Publisher
 
 Architecture Publisher turns an explicit model of a repository's architecture
-into a print edition and an interactive page, and checks that every file its
+into a the plates and an interactive page, and checks that every file its
 parts claim and its connections cite exists at one pinned commit.
 
-![Plate 01 of Architecture Publisher's own edition: the parts one build passes through, from the author's model to a published delivery](docs/images/architecture-publisher-plate-01.png)
+![Plate 01 of Architecture Publisher's own plates: the parts one build passes through, from the author's model to a published delivery](docs/images/architecture-publisher-plate-01.png)
 
-_Plate 01 of the publisher's own edition, built by 0.16.0 from
+_Plate 01 of the publisher's own plates, built by 0.16.0 from
 [its model](https://github.com/HengYangDS/architecture-publications/blob/dev/publications/architecture-publisher/README.md)._
 
 You write the model: the components, the connections between them and the
@@ -65,7 +65,7 @@ builds a first work from an empty directory.
   rejects the layout, and a view no layout can draw is refused, never shrunk.
 - **The same inputs give the same bytes.** The manifest records the digest of
   the model, every bundled supply and every file written, and the data the digest of every file read;
-  with `--repo`, which dates the edition by the pinned commit, the same model
+  with `--repo`, which dates the plates by the pinned commit, the same model
   and version reproduce every byte on one platform.
 - **A named reviewer accepts.** `accept` refuses a delivery that changed since it was
   built, and records who accepted it.
@@ -80,7 +80,7 @@ each in English and Chinese:
   how ETHOS turns official intent and fresh facts into proven repository
   change.
 - [Architecture Publisher](https://github.com/HengYangDS/architecture-publications/blob/dev/publications/architecture-publisher/README.md):
-  how a model becomes a print edition and a page.
+  how a model becomes a the plates and a page.
 - [AIGW Client Projection](https://github.com/HengYangDS/architecture-publications/blob/dev/publications/aigw-client/README.md),
   [Data Department Work Guidelines](https://github.com/HengYangDS/architecture-publications/blob/dev/publications/ddwg/README.md),
   [Film Kit](https://github.com/HengYangDS/architecture-publications/blob/dev/publications/filmkit/README.md)

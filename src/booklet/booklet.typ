@@ -14,8 +14,8 @@
 #let _record = json(sys.inputs.at("record", default: "booklet.json"))
 #let _w = _record.words
 
-// The house's faces. A Chinese edition sets its reading text in the one sans, so that a Latin word in a Chinese
-// sentence takes the sentence's face, not a serif beside a sans; an English edition keeps the serif.
+// The house's faces. A Chinese plates sets its reading text in the one sans, so that a Latin word in a Chinese
+// sentence takes the sentence's face, not a serif beside a sans; an English plates keeps the serif.
 #let sans = (_house.faces.sans, _house.faces.han)
 #let serif = if _record.unspaced { sans } else { (_house.faces.serif, _house.faces.han) }
 #let display = if _record.unspaced { sans } else { (_house.faces.display, _house.faces.han) }
@@ -59,7 +59,7 @@
     .to-dict()
 )
 // The cover sets its question and answer in the house's measure; every page's body text runs the block's full width.
-#let text-measure = _house.edition.measure * roles.reading.size
+#let text-measure = _house.plates.measure * roles.reading.size
 #let lang = if _record.unspaced { "zh" } else { "en" }
 
 /// How far justification may open or close a line: the house's limits (`_limits` of `overview/house.typ`).
@@ -169,7 +169,7 @@
 }
 #let cover() = page(header: none, footer: none)[
   #let w = _record.work
-  #label-line(_w.edition)
+  #label-line(_w.plates)
   #v(1fr)
   #line(length: 80pt, stroke: _house.weights.cover * _k + accent)
   #v(36pt)
@@ -235,7 +235,7 @@
     ]
   }
 }
-// The key's samples, each as wide as its column (`book.keyLine`). A row is one paragraph, set as the edition's key sets
+// The key's samples, each as wide as its column (`book.keyLine`). A row is one paragraph, set as the plates' key sets
 // a mark (`_mark` of `overview/house.typ`): the sample in a box of no height on the caption's first line, centred on
 // the middle of a capital there (`mark.middle`), so a line, its arrowhead and the words beside them share one middle,
 // and a caption of two lines hangs under its first, clear of the sample's column. A region's sample is one line of the

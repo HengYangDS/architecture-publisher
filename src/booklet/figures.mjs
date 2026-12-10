@@ -12,9 +12,11 @@ import { numberCards } from "./numbers.mjs";
  * Written as one SVG with the boxes of its cards, which the class links to the parts' entries. The band is the page's
  * block across and, down, the body less its head, its question, its answer and the three gaps between them, every
  * measure from the house's `book` tokens; the class reads the same figures from the same function, so the frame is
- * computed once and the page only places the drawing (the committee's decision of 2026-12-09, 1 and 2). The figure is
- * composed inside the band and never raised above it: a view the band refuses is refused with what it needs and what
- * the band holds. The landscape plates are not composed here and keep their bytes.
+ * computed once and the page only places the drawing (the committee's decision of 2026-12-09, 1 and 2). A view the
+ * band refuses is composed in a frame enlarged, uniformly, by the next of the house's declared reductions and drawn
+ * at the block's width, smaller than composed, so that no page loses its figure (the specification, "A view no
+ * measure holds keeps its figure"; the holder, 2026-12-05: 「组件多就缩小啊，怎么会放不下？」). The landscape plates
+ * are not composed here and keep their bytes.
  */
 
 /**
@@ -111,7 +113,7 @@ const describeRefusal = (figure) =>
  * @returns {Promise<Map<string, BookletFigure | null>>}
  */
 export async function composeBookletFigures(scene, views, { outDir }) {
-  // The page holds the edition's facts and leaves two of their marks undrawn (`book.figures.omits`): a card's strip of
+  // The page holds the plates' facts and leaves two of their marks undrawn (`book.figures.omits`): a card's strip of
   // file ages and a relation's count of cited files are read at a plate's scale, and at a page's they stand as specks
   // beside the wire and under the card (the holder, 2026-12-08: 线旁的数字和文件条是噪声). The line into the hub
   // takes no room, so the page draws it as the plate does: the two are faces of one figure, and only their
@@ -133,26 +135,27 @@ export async function composeBookletFigures(scene, views, { outDir }) {
       view.composition === "matrix" || view.composition === "radial" ? view.composition : "rows";
     // The figure fills the block's width and stands inside the band its page leaves (the holder, 2026-12-05:
     // 「图先撑满宽度，高度跟着等比」). The page sets a view in rows unless the view declares another form (the holder,
-    // 2026-12-05: the matrix is overused); a declared form the band refuses gives way to rows, and a view no form
-    // holds is refused with what it needs, rather than enlarged into a frame the page then shrinks again (the
-    // committee's decision of 2026-12-09, 3). A narrow drawing is not a refusal: a light view keeps its own column
-    // and the page sets it at its own width. The SVG is cropped to the drawing's own box (the composer's `extent`),
-    // and the page places that box at its own size.
-    const composeWidth = Math.round(frame.width - disc.radius);
+    // 2026-12-05: the matrix is overused), and a declared form the band refuses gives way to rows. A view no form
+    // holds at the band is composed in a frame enlarged, uniformly, by the next of the house's declared reductions,
+    // and the page draws it at the block's width, smaller than composed: many parts make the figure smaller, and no
+    // page loses its figure (the specification, "A view no measure holds keeps its figure"). The page's smallest
+    // printed type guards legibility, so a view even the largest frame refuses stops the build with what it needs
+    // (`booklet.typ` and its guard read the same numbers). A narrow drawing is not a refusal: a light view keeps its
+    // own column and the page sets it at its own width. The SVG is cropped to the drawing's own box (the composer's
+    // `extent`), and the page places that box at its own size.
+    const baseWidth = frame.width - disc.radius;
     const band = Math.round(frame.height);
-    // A drawing taller than the band is composed in a frame raised by the house's declared ladder and set on the page
-    // reduced by the same share, down to the page's smallest printed type: a figure whose card name would fall below
-    // it is refused rather than set illegible (the page's guard, `booklet.typ`, reads the same two numbers).
-    const heights = HOUSE.book.figures.raise.map((factor) => Math.ceil(band * factor));
     const candidates = kind === "rows" ? ["rows"] : [kind, "rows"];
     /** @type {Exclude<ReturnType<typeof composePortraitFigure>, { refused: string }> | null} */
     let composed = null;
     /** @type {ReturnType<typeof composePortraitFigure> | null} */
     let refusedEverywhere = null;
-    for (const height of heights) {
+    for (const factor of HOUSE.book.figures.reductions) {
+      const width = Math.round(baseWidth * factor);
+      const height = Math.ceil(band * factor);
       for (const form of candidates) {
         const one = composePortraitFigure(pageScene, view, {
-          width: composeWidth,
+          width,
           height,
           kind: form,
           stretch: 1,
@@ -170,7 +173,7 @@ export async function composeBookletFigures(scene, views, { outDir }) {
     }
     if (composed === null) {
       refused.push(
-        `view ${view.id}: no form fits the band's ${Math.round(band)} pt, nor the tallest frame it is raised to (${describeRefusal(refusedEverywhere)})`,
+        `view ${view.id}: no form fits the band's ${band} pt, even enlarged by the house's largest reduction (${describeRefusal(refusedEverywhere)})`,
       );
       continue;
     }

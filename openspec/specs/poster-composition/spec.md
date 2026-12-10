@@ -77,7 +77,7 @@ and sentences.
 #### Scenario: Notes in the model's language
 
 - **WHEN** a model written in Simplified Chinese declares a scope and limits
-- **THEN** the edition heads them 范围 and 局限
+- **THEN** the plates heads them 范围 and 局限
 - **AND** their sentences end with the ideographic full stop
 
 ### Requirement: Whole-word card text
@@ -268,7 +268,7 @@ SHALL explain each style present.
 
 ### Requirement: Plates
 
-Each view SHALL be composed alone as one plate for the print edition's body
+Each view SHALL be composed alone as one plate for the plates' body
 field, 2256 by 1071 px, set at two thirds of a point per pixel. A plate SHALL
 hold the view's figure only.
 
@@ -365,7 +365,7 @@ refused with `plate_unfittable` and its id, and the build SHALL write nothing.
 The engine SHALL draw a plate as an SVG of its shapes, with any icons as inline
 paths and no text, paper, head, key or notes, and SHALL report its text as runs:
 each run's text, position, size, weight, colour and the width it measured, and
-the component whose title it is. Its colours SHALL come from the edition's
+the component whose title it is. Its colours SHALL come from the plates'
 resolved palette only, and relation labels SHALL be set in the regular weight,
 so they read under the parts they join.
 
@@ -403,21 +403,21 @@ refused.
 
 ### Requirement: Live figure text
 
-The print edition SHALL set every run of a plate as text in the house faces at
+The plates SHALL set every run of a plate as text in the house faces at
 the engine's position and size, over the plate's shapes, ragged on the engine's
 lines. A run that Typst sets wider than the engine measured SHALL be refused with
-`edition_text_wider`.
+`plates_text_wider`.
 
 #### Scenario: Searchable figure text
 
-- **WHEN** the print edition of a model is built
+- **WHEN** the plates of a model is built
 - **THEN** every card label of its plates can be extracted as text from its page
 
 ### Requirement: Strips sized by their files
 
 A part that owns files SHALL carry a strip under its name. The strip's length
 SHALL be proportional to the bytes of the files the part owns, of any type, on
-one scale for the whole edition, at least 2 px for a part with any bytes; every
+one scale for the whole plates, at least 2 px for a part with any bytes; every
 strip has one thickness. Each owned file is a segment in path order, as wide as
 its share of the strip, in the dye of its age band. The key SHALL show a scale
 bar.
@@ -430,7 +430,7 @@ bar.
 
 #### Scenario: One scale
 
-- **WHEN** one part owns 200 KB and another 20 KB in the same edition
+- **WHEN** one part owns 200 KB and another 20 KB in the same plates
 - **THEN** the first strip is ten times as long as the second, on every plate
 
 #### Scenario: Files of any type
@@ -443,7 +443,7 @@ bar.
 
 A strip SHALL never be shortened to fit a column: no column of a view is
 narrower than its longest strip within its card's padding. When a view cannot
-hold the edition's strips, the edition SHALL draw every strip shorter, 320 px
+hold the plates' strips, the plates SHALL draw every strip shorter, 320 px
 and then 208 px for its largest part, on one scale still, and plan its views
 again.
 
@@ -453,15 +453,15 @@ again.
 - **THEN** that layout is refused and the plate tries another wrapping, so no
   strip runs past its card or the boundary
 
-#### Scenario: A shorter scale for the edition
+#### Scenario: A shorter scale for the plates
 
 - **WHEN** a view cannot be laid out with strips of 320 px for the largest part
-- **THEN** every plate of the edition draws its strips at 208 px for the largest
+- **THEN** every plate of the plates draw its strips at 208 px for the largest
   part, and each key's sample strip shows that scale
 
 ### Requirement: Age bands
 
-Every edition SHALL divide the files its parts own into three age bands counted back from the pin's commit: changed
+Every plates SHALL divide the files its parts own into three age bands counted back from the pin's commit: changed
 within a week, over a week and within three months, and earlier. A file's age SHALL be the pin's commit time minus
 that of its last change at or before the pin. The key SHALL say what the bands count from and name each band by its
 bounds and a unit and no more, the middle band by both its bounds, so that no file's age fits the names of two
@@ -469,8 +469,8 @@ bands.
 
 #### Scenario: Recent and older files
 
-- **WHEN** an edition's files changed one, thirty and four hundred days before the pin
-- **THEN** the three files fall in three different bands, the same bands every edition uses
+- **WHEN** the plates' files changed one, thirty and four hundred days before the pin
+- **THEN** the three files fall in three different bands, the same bands every plates uses
 
 #### Scenario: A file a relation cites and no part owns
 
@@ -530,7 +530,7 @@ the value table's emphasis, in the oldest dye, ending inside its arrowhead. A co
 - **THEN** the count stands at the first place from the source end and the plate is still built
 - **AND** the result carries the warning `citation_count_touches` with the plate's number and the relation's id
 
-#### Scenario: An edition without file facts
+#### Scenario: Plates without file facts
 
 - **WHEN** a model is built without a checkout
 - **THEN** no line of its plates is heavier than another for a hub, and none carries a number
@@ -646,7 +646,7 @@ regions and its most details together, within its cards' padding.
 
 ### Requirement: Runs of a part's text without word spaces
 
-In an edition whose language is written without spaces between words, the run
+In the plates whose language is written without spaces between words, the run
 of each line of a part's details SHALL report the width Typst sets the line in,
 and the run of a line to be spread SHALL also name its measure. A part's count
 SHALL report that width too and, on its kind's line, SHALL end at its card's
@@ -693,7 +693,7 @@ table, in every key the table lists for the concept.
 
 #### Scenario: The English index
 
-- **WHEN** an English edition's index introduces the components and their plates
+- **WHEN** the index of an English work's plates introduces the components and their plates
 - **THEN** it says "Components and the plates that draw them", as the page says component
 
 #### Scenario: The boundary in the key
@@ -705,7 +705,7 @@ table, in every key the table lists for the concept.
 
 A view drawn as a matrix SHALL set its parts as the rows and the columns of a grid in the order its relations flow,
 sources first and the parts of a cycle together. The relations from one part to another SHALL be the cell of its row and the other's
-column, holding their label, and the number of files they cite where the edition counts them, tinted in their line's
+column, holding their label, and the number of files they cite where the plates count them, tinted in their line's
 colour.
 
 #### Scenario: A relation in a matrix
@@ -717,7 +717,7 @@ colour.
 
 A label that every mark of a matrix's row or column shares, at least two, SHALL be said once, at that row's or
 column's head. The boundary SHALL be a bracket over each run of inside rows and of inside columns, the column bracket
-naming it. The grid's empty corner SHALL read the direction of its cells in the edition's language.
+naming it. The grid's empty corner SHALL read the direction of its cells in the plates' language.
 
 #### Scenario: One label shared by a column
 
@@ -726,7 +726,7 @@ naming it. The grid's empty corner SHALL read the direction of its cells in the 
 
 #### Scenario: The corner in Chinese
 
-- **WHEN** a simplified Chinese edition (`zh-CN`) draws a matrix
+- **WHEN** the plates of a simplified Chinese (`zh-CN`) work draw a matrix
 - **THEN** its empty corner reads 「从 ↓ 到 →」
 
 ### Requirement: A matrix in its tiers plate's box
@@ -934,7 +934,7 @@ no segment SHALL be diagonal.
 
 #### Scenario: The main path
 
-- **WHEN** a plate is drawn as a spine in an edition that draws strips
+- **WHEN** a plate is drawn as a spine in the plates that draw strips
 - **THEN** its path is the heavy line, the key names it the main path, and a relation into the hub is drawn plain
 
 ### Requirement: A spine that cannot be drawn
@@ -1096,7 +1096,7 @@ centroid; and each gate it misses.
 
 #### Scenario: A plate in the manifest
 
-- **WHEN** an edition is built
+- **WHEN** the plates are built
 - **THEN** its manifest records every plate's composition and measures
 
 #### Scenario: A plate with a moved card
@@ -1328,7 +1328,7 @@ are drawn in tiers.
 
 ### Requirement: A view set at the smallest type step named with its seams
 
-A build and a check that plan the edition's plates SHALL warn of each view whose plate, in tiers, as a radial figure
+A build and a check that plan the plates' plates SHALL warn of each view whose plate, in tiers, as a radial figure
 or as a spine, has its figure at the smallest type step, with `plate_type_smallest` under the view's path. For a
 declared view the warning SHALL name the seams its author could split it along, or say it has none; for a generated
 view it SHALL say that declaring views is the way. The plate SHALL be drawn as composed; a matrix SHALL NOT be warned
@@ -1382,7 +1382,7 @@ of.
 - **WHEN** a view's plate is drawn in tiers at a larger type step than the smallest
 - **THEN** the build carries no `plate_type_smallest` for it
 
-#### Scenario: A build without the edition
+#### Scenario: A build without the plates
 
 - **WHEN** a build or a check is asked for the page alone
 - **THEN** it plans no plates and carries no `plate_type_smallest`

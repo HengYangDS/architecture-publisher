@@ -128,16 +128,16 @@ test("each row of the table of lines says what it answers and what a delivery's 
   );
 });
 
-test("a model cannot name a line value: its edition holds no weight and no pattern", async () => {
+test("a model cannot name a line value: the plates hold no weight and no pattern", async () => {
   const model = JSON.parse(await fs.readFile("examples/big-bank/model.json", "utf8"));
   for (const field of ["weight", "stroke", "dash", "pattern", "lines"])
     assert.throws(
-      () => validateModel({ ...model, edition: { [field]: 3 } }),
+      () => validateModel({ ...model, plates: { [field]: 3 } }),
       ({ code, problems }) =>
         code === "model_invalid" &&
         problems.some(
           ({ path, message }) =>
-            path === `/edition/${field}` && /is not a model field/u.test(message),
+            path === `/plates/${field}` && /is not a model field/u.test(message),
         ),
       field,
     );

@@ -34,11 +34,11 @@
       "default": "en"
     },
     "title": {
-      "description": "The edition's title, and the title of any view without its own.",
+      "description": "The plates' title, and the title of any view without its own.",
       "$ref": "#/$defs/text"
     },
     "question": {
-      "description": "The question the model answers, and that of any view without its own: on the edition's title page and at the head of the page.",
+      "description": "The question the model answers, and that of any view without its own: on the plates' title page and at the head of the page.",
       "$ref": "#/$defs/text"
     },
     "summary": {
@@ -46,7 +46,7 @@
       "$ref": "#/$defs/text"
     },
     "editors": {
-      "description": "Who edited the model: the edition's authors.",
+      "description": "Who edited the model: the plates' authors.",
       "type": "array",
       "minItems": 1,
       "items": {
@@ -69,7 +69,7 @@
       "pattern": "^\\(?[A-Za-z0-9.+-]+\\)?(?: (?:AND|OR|WITH) \\(?[A-Za-z0-9.+-]+\\)?)*$"
     },
     "scope": {
-      "description": "What the model covers and leaves out, beside the edition's contents and in the page's scope.",
+      "description": "What the model covers and leaves out, beside the plates' contents and in the page's scope.",
       "$ref": "#/$defs/text"
     },
     "limits": {
@@ -229,7 +229,7 @@
       }
     },
     "views": {
-      "description": "The views, each one plate of the edition and one panel of the page.",
+      "description": "The views, each one plate of the plates and one panel of the page.",
       "type": "array",
       "minItems": 1,
       "items": {

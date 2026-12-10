@@ -14,7 +14,7 @@ import { pathOf } from "./spine-path.mjs";
  * is the owner's approved plan's of 2026-11-11. `routes` was calibrated on 2026-11-27 on readers' picks: six blind
  * readers, agents and not people, three to a pair, chose between the two drawings of each of the 51 views, in eleven
  * plates of the six published works, that have that many parts and declare no tiers. The rule agrees with the
- * majority on 43 of the 50 pairs that have one, and on 41 when each edition in turn is judged by the number the
+ * majority on 43 of the 50 pairs that have one, and on 41 when each work in turn is judged by the number the
  * others pick. Crossings and bends a relation agree on fewer, and are not part of it. The balance gates never choose
  * a matrix.
  */

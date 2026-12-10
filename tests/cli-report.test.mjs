@@ -179,7 +179,7 @@ test("a view set at the smallest type step is listed under a check's and a build
   const built = {
     out: "/work/delivery",
     model: { id: "tidy" },
-    media: ["edition"],
+    media: ["plates"],
     views: ["overview"],
     plates: 1,
     artifacts: 4,
@@ -244,7 +244,7 @@ test("each command's result names what was done and the command to run next", ()
   const built = {
     out: "/work/delivery",
     model: { id: "shop" },
-    media: ["edition", "page"],
+    media: ["plates", "page"],
     views: ["index", "internals"],
     plates: 2,
     artifacts: 9,
@@ -259,7 +259,7 @@ test("each command's result names what was done and the command to run next", ()
     ["title", "archpub build · shop"],
     ["heading", "Delivery"],
     ["passed", "Views", "2 views"],
-    ["passed", "Edition", "2 plates in shop.pdf"],
+    ["passed", "Plates", "2 plates in shop.pdf"],
     ["passed", "Page", "shop.html"],
     ["passed", "Files", "9 files"],
     ["passed", "Directory", "/work/delivery"],
@@ -275,9 +275,9 @@ test("each command's result names what was done and the command to run next", ()
     reportLines(reportResult("build", { ...built, media, plates: 1, warnings: [] }, "model.json"))
       .slice(2, -1)
       .map(([, label, value]) => `${label} ${value}`);
-  assert.deepEqual(labels(["edition"]), [
+  assert.deepEqual(labels(["plates"]), [
     "Views 2 views",
-    "Edition 1 plate in shop.pdf",
+    "Plates 1 plate in shop.pdf",
     "Files 9 files",
     "Directory /work/delivery",
   ]);

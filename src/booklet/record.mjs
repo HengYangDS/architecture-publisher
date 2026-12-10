@@ -255,7 +255,7 @@ export function bookletRecord({ model, data, figures, views, publisher }) {
       publisher: `Architecture Publisher ${publisher.version}`,
     },
     files: {
-      [bookletWordsOf(locale).landscape]: files.edition,
+      [bookletWordsOf(locale).landscape]: files.plates,
       [bookletWordsOf(locale).page]: files.page,
       [bookletWordsOf(locale).data]: files.data,
     },

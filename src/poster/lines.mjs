@@ -4,7 +4,7 @@ import { fixed } from "./tokens.mjs";
 
 /**
  * The lines of a figure's relations: each drawn in the weight and pattern the
- * table of lines gives its row, with its arrowhead, and where the edition draws
+ * table of lines gives its row, with its arrowhead, and where the plates draw
  * strips with the number of files its relation cites. The count and the view's hub are
  * read from the view's measured facts; nothing is measured here. The drawing
  * hands back, beside what it draws, each path it stroked with the relations it
@@ -286,7 +286,7 @@ const statusOf = (relations) =>
  * does, or a mark its figure marks, unless it is retired; its colour, faint for a retired mark and the oldest dye for
  * an emphasised one; its weight; its pattern, or none; and the rows of the table it draws.
  * @param {ReadonlyArray<{ to: string, status?: string | null }>} relations
- * @param {string | null} hub the view's hub, or none where the edition draws no strips
+ * @param {string | null} hub the view's hub, or none where the plates draw no strips
  * @param {ReturnType<typeof import("./tokens.mjs").linesOf>} lines
  * @param {{ faint: string, line: string, dye: readonly string[] }} colors
  * @param {boolean} [marked] whether the mark carries emphasis where it is not retired: by default, where it leads
@@ -318,7 +318,7 @@ const toward = ([x, y], [tx, ty], by) => {
 };
 
 /**
- * Draw every relation's line and arrowhead, and with the edition's measured
+ * Draw every relation's line and arrowhead, and with the plates' measured
  * facts each relation's count of cited files. With those facts the lines into
  * the view's hub are drawn with emphasis, so a reader finds what the view
  * draws on: at the table's heavier stroke, in the oldest dye, with a larger
@@ -336,7 +336,7 @@ const toward = ([x, y], [tx, ty], by) => {
  *   at: (x: number) => number, down: (y: number) => number,
  *   text: Function, shapes: string[], rects: any[],
  *   marks: Array<{ x: number, y: number, width: number, height: number }> }} scene
- *   `marks` are the parts, labels and frame a count may not touch; `facts` are the edition's measured facts the
+ *   `marks` are the parts, labels and frame a count may not touch; `facts` are the plates' measured facts the
  *   lines read their view's hub from, and `counts` those they read each relation's count from, each none where the
  *   figure does not draw that mark (`factsFor` of `./strip.mjs`).
  * @returns {{ rows: Set<string>, touching: string[],

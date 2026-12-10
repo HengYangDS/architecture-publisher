@@ -1,7 +1,7 @@
 import { HOUSE } from "../house.mjs";
 
 /**
- * A model's page style: which of the house's drawing languages its print edition is set in. The house
+ * A model's page style: the house's drawing language the plates are set in. The house
  * states the styles it holds in `src/house.json`, in its order, and the first is the style of a model
  * that names none; the published schema's enumeration is filled from that table by
  * `tools/docs/references/model.mjs`, so which styles exist is stated once.

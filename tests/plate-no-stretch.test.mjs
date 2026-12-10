@@ -86,7 +86,7 @@ test("a store that the row above reads is a card in its column, as wide as its t
 });
 
 test("an outside card of the figure's last column keeps its row's height", async () => {
-  // The supervision view of the Responses proxy's English edition: its service manager, outside the system, stood
+  // The supervision view of the Responses proxy's English plates: its service manager, outside the system, stood
   // the figure's height beside the two parts that use it.
   const plate = await fixturePlate("openai-responses-proxy-supervision.json");
   assert.deepEqual(
@@ -197,7 +197,7 @@ test("the matrix's rule reads the figure in tiers with every card a card", async
 });
 
 test("a plate whose band set a larger type step draws its repository as a card, its step from its wiring", async () => {
-  // The film view of the Film Kit's English edition, its strips drawn as its edition draws them: the film repository
+  // The film view of the Film Kit's English edition, its strips drawn as its plates draw them: the film repository
   // outside the system, which the parts at the figure's foot write, was drawn as a band at type step 2; drawn as a
   // card, the figure was set at step 0, as the owner's rule that type never outranks a core rule of the design has it.
   // The three relations into the repository, each of its own label, now run on one trunk, and the figure is set at

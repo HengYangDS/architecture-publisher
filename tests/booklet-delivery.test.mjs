@@ -7,13 +7,13 @@ import { filesOf } from "../src/names.mjs";
 import { AIGW_MODEL, temporaryDirectory, writeModel } from "./fixtures/models.mjs";
 
 // The queue item `add-the-portrait-booklet` / task 5.1: the booklet is a separate opt-in medium that writes the
-// booklet PDF alongside the page and the data, leaves the edition and other media unchanged, and records the booklet
+// booklet PDF alongside the page and the data, leaves the plates and other media unchanged, and records the booklet
 // under `booklet` in the manifest only when it was requested.
 
 const workspace = (t) => temporaryDirectory(t, "archpub-booklet-delivery-");
 const readJson = async (file) => JSON.parse(await fs.readFile(file, "utf8"));
 
-test("a booklet-only delivery holds the booklet PDF and no edition images, and the manifest records it", async (t) => {
+test("a booklet-only delivery holds the booklet PDF and no plates images, and the manifest records it", async (t) => {
   const root = await workspace(t);
   const out = path.join(root, "booklet-only");
   const result = await buildDelivery(AIGW_MODEL, out, { media: ["booklet"] });
@@ -31,20 +31,20 @@ test("a booklet-only delivery holds the booklet PDF and no edition images, and t
   // The PDF is on disk.
   const stat = await fs.stat(path.join(out, bookletFile));
   assert.ok(stat.size > 0, "booklet PDF should not be empty");
-  // No edition files: the directory holds only the booklet, the data files and the manifest.
+  // No plates files: the directory holds only the booklet, the data files and the manifest.
   const files = (await fs.readdir(out)).sort();
   assert.ok(files.includes(bookletFile), "booklet PDF in directory");
   assert.ok(!files.some((f) => f.endsWith(".pdf") && f !== bookletFile), "no other PDFs");
-  assert.ok(!files.includes("images"), "no images directory (edition not built)");
+  assert.ok(!files.includes("images"), "no images directory (plates not built)");
 });
 
 test("a default delivery (no --media flag) includes no booklet and the manifest has no booklet key", async (t) => {
   const root = await workspace(t);
   const out = path.join(root, "default");
   const result = await buildDelivery(AIGW_MODEL, out);
-  assert.deepEqual(result.media, ["edition", "page"]);
+  assert.deepEqual(result.media, ["plates", "page"]);
   const manifest = await readJson(path.join(out, "manifest.json"));
-  assert.deepEqual(manifest.media, ["edition", "page"]);
+  assert.deepEqual(manifest.media, ["plates", "page"]);
   assert.ok(
     !("booklet" in manifest) || manifest.booklet === null,
     "default delivery should not have a booklet",

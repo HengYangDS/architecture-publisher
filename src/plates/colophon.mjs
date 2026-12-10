@@ -17,11 +17,11 @@ import {
 } from "../overview/typeset.mjs";
 import { refuse } from "../refusal.mjs";
 import { verifySupply } from "../supply.mjs";
-import { editionWordsOf } from "./words.mjs";
+import { platesWordsOf } from "./words.mjs";
 
 /**
  * The colophon page of an accepted delivery: the house class sets the acceptance mark and the acceptance slip on one
- * page in the edition's size and language, with the pinned Typst in the same sealed root as the edition, so the page
+ * page in the plates' size and language, with the pinned Typst in the same sealed root as the plates, so the page
  * is the same bytes whenever the same acceptance is set again.
  */
 
@@ -44,15 +44,15 @@ async function undrawn(text) {
 }
 
 /**
- * The record the page is set from: the mark's word, date and name, and the slip's facts in the edition's language.
+ * The record the page is set from: the mark's word, date and name, and the slip's facts in the plates' language.
  * The slip names the reviewer, or the seal name when no house face draws the reviewer's own name.
  */
 function colophonRecord(input, reviewer) {
-  const words = editionWordsOf(input.locale);
+  const words = platesWordsOf(input.locale);
   const time = new Date(input.acceptedAt);
   const date = input.acceptedAt.slice(0, 10);
   const name = input.sealName ?? input.reviewer;
-  // The rim sets the word in capitals, as the edition sets its labels.
+  // The rim sets the word in capitals, as the plates set its labels.
   const word = words.accepted.toLocaleUpperCase(input.locale);
   return {
     locale: input.locale,
@@ -66,7 +66,7 @@ function colophonRecord(input, reviewer) {
       time.getUTCMinutes(),
       time.getUTCSeconds(),
     ],
-    words: { edition: words.edition, colophon: words.colophon },
+    words: { plates: words.plates, colophon: words.colophon },
     mark: { word, date, name, alt: `${word} ${date}: ${name}` },
     facts: [
       { label: words.reviewer, value: reviewer },

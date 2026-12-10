@@ -5,10 +5,10 @@ import { POSTER, colorsOf, figureMetrics, figureStyles, fixed, linesOf } from ".
 /**
  * The strip of a part: the files it owns at the pin, drawn as one region of its card, so a plate shows what the
  * model claims as well as how its parts relate. A strip's length is its part's bytes on one scale for the whole
- * edition, and every strip is equally thick, so size is read from length alone; each file is one segment of it, as
+ * plates, and every strip is equally thick, so size is read from length alone; each file is one segment of it, as
  * long as its share of the part's bytes and dyed by how recently it changed. A part has a strip where the build
  * read a checkout at the pin and the part owns files there; a part that owns none has none, and a build without a
- * checkout draws no strip at all. Where the edition draws strips, a relation's line carries the number of files it
+ * checkout draws no strip at all. Where the plates draw strips, a relation's line carries the number of files it
  * cites and the lines into a view's hub are heavier. Every size, share, age band, count and hub is read from the
  * layer of measured facts the style carries; this module binds a fact to a length, a dye or a word and measures
  * none.
@@ -27,21 +27,21 @@ import { POSTER, colorsOf, figureMetrics, figureStyles, fixed, linesOf } from ".
  *   A view's facts: its hub, the number of files each of its relations cites, and the age bands its parts hold.
  * @typedef {{ part: (component: { id: string, group?: boolean }) => Part | null, scale: number | null,
  *   date: string | null, spans: readonly number[], view: (view: any) => ViewFacts }} Facts
- *   The edition's measured facts as a plate reads them: each part, the bytes of the largest part, which is the
+ *   The plates' measured facts as a plate reads them: each part, the bytes of the largest part, which is the
  *   scale of every strip, the pin's date, the two spans of the age bands, and each view's facts.
  * @typedef {{ tokens: Tokens, facts?: Facts, longest?: number, lines?: { rows: Record<string, any> },
  *   omits?: readonly Mark[], head?: (typefaces: any, model: any, view: any) => string[] | null }} Style
- *   The style every plate of the edition is drawn in: its tokens and the edition's measured facts. `omits` names the
+ *   The style every plate of the plates are drawn in: its tokens and the plates' measured facts. `omits` names the
  *   marks the style's form leaves undrawn for its composition, though its facts hold them. `lines` is a
  *   table of lines to draw with in place of the house's own. `head` gives the lines a view's summary takes in its
- *   plate's head where the page has one (`src/edition/head.mjs`), or null where the head cannot hold it; a style
+ *   plate's head where the page has one (`src/plates/head.mjs`), or null where the head cannot hold it; a style
  *   without it plans a plate with no head to hold a summary.
  * @typedef {{ part: Part, length: number, thickness: number }} Strip
  *   A part's strip as its card draws it: the part, and the strip's length and thickness in px.
  */
 
 /**
- * A strip's measures in plate px, which the edition sets at one size on every
+ * A strip's measures in plate px, which the plates set at one size on every
  * page, so one px of strip is one share of bytes on every plate. A part that
  * owns any bytes is at least 2 px, so it never vanishes. Every strip is 12 px
  * thick, whatever its size or type step.
@@ -49,8 +49,8 @@ import { POSTER, colorsOf, figureMetrics, figureStyles, fixed, linesOf } from ".
 const STRIP = Object.freeze({ shortest: 2, thickness: 12 });
 
 /**
- * The lengths, in px, an edition may draw its largest part at, longest first: a strip is never shortened to fit
- * its column, so an edition whose views cannot hold its strips draws them all shorter, on one scale still.
+ * The lengths, in px, the plates may draw their largest part at, longest first: a strip is never shortened to fit
+ * its column, so the plates whose views cannot hold their strips draw them all shorter, on one scale still.
  *
  * A strip stands within its card's padding, so a card is wider than its strip by twice the padding, 32 px at the
  * two densest type steps. Bare strips ran 360 px, and a row of six columns, 328 and 321 px at those steps, held
@@ -67,7 +67,7 @@ export const STRIP_LENGTHS = Object.freeze([320, 208]);
 const SEAM = 1;
 
 /**
- * The edition's measured facts where its parts have strips: a checkout was read at the pin and a part owns a file
+ * The plates' measured facts where its parts have strips: a checkout was read at the pin and a part owns a file
  * there. Otherwise none, and no plate draws a strip, a count of cited files or a heavier line.
  * @param {Style} style
  * @returns {Facts | null}
@@ -83,7 +83,7 @@ export function measuredOf(style) {
  */
 
 /**
- * The measured facts a mark is drawn from: the edition's facts, as `measuredOf` gives them, unless the style's form
+ * The measured facts a mark is drawn from: the plates' facts, as `measuredOf` gives them, unless the style's form
  * leaves the mark undrawn. A form leaves a mark undrawn for its composition, never by dropping the fact: the
  * landscape plate and the portrait page are two faces of one figure, and what each draws, and where, is decided by
  * its composition (the holder, 2026-12-09: 「横版和纵版本质上是一个东西的一体两面，只是因为构图排版，为了美观，
@@ -97,7 +97,7 @@ export function factsFor(style, mark) {
 }
 
 /**
- * How long the edition draws its largest part, in px: the length the build chose, or the longest it may.
+ * How long the plates draw its largest part, in px: the length the build chose, or the longest it may.
  * @param {Style} style
  */
 export const longestOf = (style) => style.longest ?? STRIP_LENGTHS[0];
@@ -106,7 +106,7 @@ export const longestOf = (style) => style.longest ?? STRIP_LENGTHS[0];
  * Plan and compose the plates at the first strip length that lays out every view and whose result \`fits\`: a view
  * that cannot be laid out with the strips at one length, or a result the predicate refuses — the notes a view lost
  * to the strips' width — is tried again with all of them shorter. The shortest length's result is taken even when
- * it does not fit, so a page that cannot hold its notes still prints. An edition that draws no strip is planned
+ * it does not fit, so a page that cannot hold its notes still prints. The plates that draw no strip are planned
  * once.
  * @template T
  * @param {Style} style
@@ -129,8 +129,8 @@ export async function withStripLength(style, plan, fits = () => true, lengths = 
 }
 
 /**
- * A part's strip in the edition's style: as long as its part's bytes on the edition's scale, at least the shortest
- * strip; or none for a part that owns no files, and for every part of an edition that draws no strip.
+ * A part's strip in the plates' style: as long as its part's bytes on the plates' scale, at least the shortest
+ * strip; or none for a part that owns no files, and for every part of the plates that draws no strip.
  * @param {Style} style
  * @param {{ id: string, group?: boolean }} component
  * @returns {Strip | null}
@@ -172,7 +172,7 @@ export const kilobytes = (bytes) =>
 
 /**
  * The key's sample strip: the largest round size, 1, 2 or 5 times a power of
- * ten bytes, no more than half the edition's scale, so the sample is a strip
+ * ten bytes, no more than half the plates' scale, so the sample is a strip
  * a reader can hold against any part's and read in round numbers.
  * @param {number} scale
  */
@@ -232,12 +232,12 @@ export function heavyLine(style, label) {
 }
 
 /**
- * The key's entries for what the edition's strips and lines show on one plate, only for what it shows, each mark a
+ * The key's entries for what the plates' strips and lines show on one plate, only for what it shows, each mark a
  * sample drawn as the plate draws it: the age bands its strips hold, each named by its days before the commit, and
- * the date of the commit they are counted back from; a strip of a round size on the edition's scale, when a part
+ * the date of the commit they are counted back from; a strip of a round size on the plates' scale, when a part
  * owns files; a count, when the figure sets one; and a line into the hub, as heavy as the figure draws one and
  * with its arrowhead, when the figure draws one. A row of the table of lines is keyed by the shape the table names
- * for it. An edition that draws no strip has none of these.
+ * for them. The plates that draw no strip have none of these.
  * @param {any} model
  * @param {{ components: any[], relations: any[] }} view
  * @param {Style} style

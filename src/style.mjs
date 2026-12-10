@@ -1,24 +1,24 @@
 import { resolvePalette } from "./model/palette.mjs";
 
 /**
- * The print plates' style: the palette the model chooses, and the edition's measured facts, which the drawing reads
- * and never measures. One style holds for every plate of an edition, so strip lengths and age bands keep one scale
+ * The the plates' style: the palette the model chooses, and the plates' measured facts, which the drawing reads
+ * and never measures. One style holds for every plate of the plates, so strip lengths and age bands keep one scale
  * across it.
  */
 
 /**
- * The edition's style and its record for the manifest: the palette's name (`custom` for the model's own), its names
- * in Chinese and English, its resolved roles, and where the edition draws strips the age bands' spans and the pin's
- * date. A strip is drawn from the files a part owns, so the edition draws strips where its facts hold the bytes of a
+ * The plates' style and its record for the manifest: the palette's name (`custom` for the model's own), its names
+ * in Chinese and English, its resolved roles, and where the plates draw strips the age bands' spans and the pin's
+ * date. A strip is drawn from the files a part owns, so the plates draw strips where its facts hold the bytes of a
  * largest part: a checkout read at the pin and at least one file a part owns. Without them every part is drawn
  * without a strip, which is no fallback and raises no warning.
- * @param {any} model the validated model, with its optional `edition`
- * @param {ReturnType<typeof import("./facts/edition.mjs").editionFacts>} facts the edition's measured facts
+ * @param {any} model the validated model, with its optional `palette`
+ * @param {ReturnType<typeof import("./facts/plates.mjs").platesFacts>} facts the plates' measured facts
  */
 export function paletteStyle(model, facts) {
   const palette = resolvePalette(model.palette ?? null);
   const style = { tokens: palette.tokens, facts };
-  // The pin's date as its committer recorded it, the date the edition's foot prints beside the commit.
+  // The pin's date as its committer recorded it, the date the plates' foot prints beside the commit.
   const bands = facts.scale === null ? null : { spans: [...facts.spans], reference: facts.date };
   const record = { palette: palette.name, names: palette.names, roles: palette.roles, bands };
   return { style, record };

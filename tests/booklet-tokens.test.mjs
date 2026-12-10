@@ -49,14 +49,15 @@ test("an entry's term column is capped at six characters", () => {
   assert.equal(book.terms.widest, 6);
 });
 
-test("the figure fills the block's width, so its tokens are the disc's size and the steps a short frame rises by", () => {
+test("the figure fills the block's width, so its tokens are the disc's size and the steps a short frame is enlarged by", () => {
   // A page sets its figure at the block's width at the height the drawing asks (the holder, 2026-12-05:
-  // 「图先撑满宽度，高度跟着等比」), so the figure needs no ladder of measures: a view the band's height refuses is
-  // composed again in a frame raised by one of the declared steps and set on the page reduced by the same share, and
-  // an SVG cropped to its drawing. The page never sets the figure's type below its own smallest printed type.
+  // 「图先撑满宽度，高度跟着等比」), so the figure needs no ladder of measures: a view no form holds at the band is
+  // composed again in a frame enlarged by one of the declared reductions and set on the page reduced by the same
+  // share, and an SVG cropped to its drawing. The page never sets the figure's type below its own smallest printed
+  // type.
   assert.deepEqual(book.figures.disc, { radius: 8, size: 9.5 });
-  const { raise } = book.figures;
-  assert.equal(raise[0], 1, "the first step is the band itself");
-  for (let at = 1; at < raise.length; at++)
-    assert.ok(raise[at] > raise[at - 1], `step ${at} does not raise the frame further`);
+  const { reductions } = book.figures;
+  assert.equal(reductions[0], 1, "the first step is the band itself");
+  for (let at = 1; at < reductions.length; at++)
+    assert.ok(reductions[at] > reductions[at - 1], `step ${at} does not enlarge the frame further`);
 });

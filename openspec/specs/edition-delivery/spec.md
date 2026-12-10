@@ -1,4 +1,4 @@
-# edition-delivery Specification
+# plates-delivery Specification
 
 ## Purpose
 
@@ -9,8 +9,8 @@ publish accepted deliveries as immutable versions.
 
 ### Requirement: Staged build output
 
-`archpub build` SHALL write a delivery into a directory that does not yet exist: the print edition
-`<model id>.pdf`, the interactive page `<model id>.html`, the edition's images in `images/`, its figures in
+`archpub build` SHALL write a delivery into a directory that does not yet exist: the plates
+`<model id>.pdf`, the interactive page `<model id>.html`, the plates' images in `images/`, its figures in
 `figures/`, `model.json`, the data `<model id>.json`, the reader file `<model id>.md` and `manifest.json`, and
 nothing else at the top of the delivery. It SHALL stage the delivery and move it into place only after every
 artifact succeeds, so a refused or failed build leaves no output.
@@ -29,7 +29,7 @@ artifact succeeds, so a refused or failed build leaves no output.
 
 #### Scenario: A failure during rendering
 
-- **WHEN** the page fails after the edition was written to the staging area
+- **WHEN** the page fails after the plates were written to the staging area
 - **THEN** the build refuses and neither the output directory nor the staging area remains
 
 #### Scenario: A refused overview
@@ -225,7 +225,7 @@ guide's sources were verified at the revision.
 - **THEN** its manifest records the draft's path and digest, each staged file,
   the writing level `strict` and the guide's sources as verified
 
-### Requirement: Edition image names
+### Requirement: Plates image names
 
 At each `--png` width, `images/` SHALL hold one image of the overview's page
 and one of each plate's page, named `00-overview.png` and `NN-<view>.png` at
@@ -243,16 +243,16 @@ where `NN` is the plate's two-digit number from 01 in reading order.
 
 `archpub build` and `archpub check` SHALL accept `--media` with any of `edition`
 and `page`, by default both; `--png` with comma-separated widths from 1 to
-6000 px, by default 3840, for the edition's images; and `--quality` with
+6000 px, by default 3840, for the plates' images; and `--quality` with
 `showcase`, the default, or `standard`, for the page. A build SHALL compose only
 the media it delivers, and SHALL refuse an option outside these values with
 `build_media_invalid`, `build_png_invalid` or `build_quality_invalid` before
 reading the model.
 
-#### Scenario: The edition alone
+#### Scenario: The plates alone
 
-- **WHEN** a model is built with `--media edition`
-- **THEN** the delivery holds the print edition, its images and its figures alone and no `<model id>.html`
+- **WHEN** a model is built with `--media plates`
+- **THEN** the delivery holds the plates, its images and its figures alone and no `<model id>.html`
 - **AND** its manifest records no page and no Archify supply
 
 #### Scenario: An unknown medium
@@ -260,9 +260,9 @@ reading the model.
 - **WHEN** a build names `--media posters`
 - **THEN** it refuses with `build_media_invalid` and writes nothing
 
-### Requirement: Print edition
+### Requirement: Print plates
 
-The print edition SHALL be typeset by the bundled Typst with the house class: a title page of the work's name,
+The plates SHALL be typeset by the bundled Typst with the house class: a title page of the work's name,
 question and summary over a byline of its release, editors, licence and publisher; the contents; the overview,
 when the model states one; one plate per view; and the index.
 
@@ -272,14 +272,14 @@ when the model states one; one plate per view; and the index.
 - **THEN** its PDF holds ten pages
 - **AND** the overview's entry and each of the six contents rows link to their pages
 
-### Requirement: Edition page frame
+### Requirement: Plates page frame
 
 Every page after the title page SHALL share one frame on the 1600 by 900 point
 page: a head of a label at the margin, a title at 124 points and a lead line; a
 body from 112 to 826 points; and a foot of a rule at 866 points, the work's
 title, release, revision and date linked to the contents, and the folio, in
 whose place a plate's page sets its title block. A title wider than its line
-SHALL be refused with `edition_title_too_long`.
+SHALL be refused with `plates_title_too_long`.
 
 #### Scenario: A foot that returns to the contents
 
@@ -309,7 +309,7 @@ list no kind.
 #### Scenario: A part outside the repository
 
 - **WHEN** a plate shows a part outside the repository
-- **THEN** its key holds the ground of such a part with the edition's word for outside
+- **THEN** its key holds the ground of such a part with the plates' word for outside
 
 #### Scenario: Marks of different heights
 
@@ -340,12 +340,12 @@ reading order. The heading SHALL be in the model's language.
 
 ### Requirement: Reading measure
 
-A summary beside a figure SHALL be justified as the edition's prose is, at any
+A summary beside a figure SHALL be justified as the plates' prose is, at any
 width of its column and in any language, with its last line set short. A
 reading beside a figure whose summary and paths are taller than the body SHALL
 set its summary alone, without the heading or the paths. A summary alone
 taller than the body, or paths taller than the body beside no summary, SHALL be
-refused with `edition_reading_too_long` and the view's title, since text is
+refused with `plates_reading_too_long` and the view's title, since text is
 never shrunk.
 
 #### Scenario: A summary in a narrow column
@@ -363,7 +363,7 @@ never shrunk.
 #### Scenario: A reading too long for its column
 
 - **WHEN** a view's summary alone needs more than the body's height
-- **THEN** the build refuses with `edition_reading_too_long` naming the view
+- **THEN** the build refuses with `plates_reading_too_long` naming the view
 
 ### Requirement: Plate fit in check
 
@@ -375,10 +375,10 @@ figure, set above it or set in the plate's head.
 
 - **WHEN** a view with a summary cannot give up width or height without more
   crossings or route defects
-- **THEN** the edition sets the reading in the plate's head, in at most three lines, and `archpub check` names
+- **THEN** the plates set the reading in the plate's head, in at most three lines, and `archpub check` names
   that plate so
 - **AND** a reading that needs more lines, or a head too narrow for it, is refused with
-  `edition_reading_too_long`
+  `plates_reading_too_long`
 
 #### Scenario: A plate with its reading above the figure
 
@@ -403,7 +403,7 @@ and share the height that is left equally where they fit neither way.
 - **WHEN** the left half's blocks need more than ten lines and no more than twenty half lines
 - **THEN** each begins on a line or half a line, and the overview's entry stands level with the first row
 
-### Requirement: Edition typography
+### Requirement: Plates typography
 
 Prose, the summary beside or above a figure, scope, limits and reading note,
 SHALL be justified on optimized lines, hyphenated in the model's language, with
@@ -438,9 +438,9 @@ with the pinned revision and the path. Without one, no path SHALL link.
 - **THEN** the path in its paragraph links to
   `https://github.com/o/r/blob/<revision>/src/a.mjs`
 
-### Requirement: Print edition conformance and metadata
+### Requirement: Print plates conformance and metadata
 
-The print edition SHALL conform to PDF/A-3a and PDF/UA-1, attach the model with
+The plates SHALL conform to PDF/A-3a and PDF/UA-1, attach the model with
 the relationship `source`, and take its title, authors, subject, keywords and
 language from the model. Each plate SHALL be one figure with alt text of its
 title and question, its shapes and key marks artifacts.
@@ -451,9 +451,9 @@ title and question, its shapes and key marks artifacts.
 - **THEN** the PDF's author is `Yang HENG`
 - **AND** its attachment `model.json` equals the model's bytes
 
-### Requirement: Edition date
+### Requirement: Plates date
 
-The print edition SHALL be dated by the revision's commit when the build names
+The plates SHALL be dated by the revision's commit when the build names
 the checkout, otherwise by `SOURCE_DATE_EPOCH` when it is set, and otherwise by
 the time it is typeset, and the manifest SHALL record which. Two builds of equal
 inputs and date SHALL be byte-identical.
@@ -463,7 +463,7 @@ inputs and date SHALL be byte-identical.
 - **WHEN** a model is built twice at one revision with one `SOURCE_DATE_EPOCH`
   and no checkout
 - **THEN** both PDFs and every image are byte-identical
-- **AND** the manifest records the edition as dated by `SOURCE_DATE_EPOCH`
+- **AND** the manifest records the plates as dated by `SOURCE_DATE_EPOCH`
 
 ### Requirement: Cover title lines
 
@@ -537,10 +537,10 @@ mistyped command or option, name the nearest one.
 - **THEN** the output says `unknown command 'chek'` and names `check`
 - **AND** the exit status is 2
 
-### Requirement: Edition palette in the manifest
+### Requirement: Plates palette in the manifest
 
 The manifest SHALL record the palette's name or `custom`, the resolved palette
-roles, and where the edition draws strips the spans of its age bands, the pin's
+roles, and where the plates draw strips the spans of its age bands, the pin's
 date and the length its largest part is drawn at. It SHALL record no marks.
 
 #### Scenario: A custom palette
@@ -549,7 +549,7 @@ date and the length its largest part is drawn at. It SHALL record no marks.
 - **THEN** the manifest names the palette `custom` and records its ground, ink,
   dye steps and accent
 
-#### Scenario: An edition without file facts
+#### Scenario: Plates without file facts
 
 - **WHEN** a model is built without `--repo`
 - **THEN** the manifest's style records the palette, null for its bands, and no length
@@ -557,12 +557,12 @@ date and the length its largest part is drawn at. It SHALL record no marks.
 ### Requirement: Colophon page
 
 `archpub accept` SHALL typeset `colophon.pdf` beside the delivery in the
-edition's language: a round mark in cinnabar whose rim carries the publisher's
+plates' language: a round mark in cinnabar whose rim carries the publisher's
 word for accepted and the ISO date of acceptance and whose band carries the
 reviewer's name or the seal name, and nothing else; and beside it an acceptance
 slip. Accepting SHALL leave every artifact of the manifest unchanged.
 
-#### Scenario: Accepting keeps the edition
+#### Scenario: Accepting keeps the plates
 
 - **WHEN** a delivery is accepted
 - **THEN** every artifact still matches the manifest and the delivery holds a
@@ -570,7 +570,7 @@ slip. Accepting SHALL leave every artifact of the manifest unchanged.
 
 #### Scenario: A name in another script
 
-- **WHEN** a reviewer named `김민준` accepts an English edition
+- **WHEN** a reviewer named `김민준` accepts the plates of an English work
 - **THEN** the mark's rim reads ACCEPTED and the date, and the name is set across
   the band in Hangul
 
@@ -616,7 +616,7 @@ that fits neither way at 7%.
 
 ### Requirement: Acceptance slip
 
-The slip SHALL label, in the edition's language, the reviewer, the UTC time of
+The slip SHALL label, in the plates' language, the reviewer, the UTC time of
 acceptance, the subject (title and release), the commit when the model pins one,
 the manifest SHA-256, the signing key's fingerprint or Unsigned, and the note
 when given. It SHALL state that acceptance records who accepted which bytes and
@@ -625,14 +625,14 @@ published files that hold the record.
 
 #### Scenario: A signed Chinese acceptance
 
-- **WHEN** a Chinese edition is accepted with `--sign`
+- **WHEN** the plates of a Chinese work are accepted with `--sign`
 - **THEN** the slip's labels read 验收人, 验收时间, 对象, 提交, 清单 SHA-256 and
   签名密钥, the key's value is its `SHA256:` fingerprint, and the page names
   `acceptance.json` and `acceptance.sig`
 
 #### Scenario: An unsigned English acceptance
 
-- **WHEN** an English edition of a model that pins no revision is accepted
+- **WHEN** the plates of an English work whose model pins no revision are accepted
   without `--sign`
 - **THEN** the slip has no Commit row, its Signing key reads Unsigned, and the
   page names `acceptance.json` alone
@@ -677,16 +677,16 @@ record names. It SHALL refuse naming the first link that fails.
 
 ### Requirement: Part details without word spaces
 
-In an edition whose language is written without spaces between words, a part's
+In the plates whose language is written without spaces between words, a part's
 details SHALL wrap as a paragraph, each line filled by the width Typst sets it
 in. Each line but a detail's last SHALL be spread to the details' measure,
 unless its slack is more than a tenth of an em for each place it opens; any
 other line stays flush left. A run Typst measures over half a point wider than
-its measure SHALL be refused with `edition_text_wider`.
+its measure SHALL be refused with `plates_text_wider`.
 
 #### Scenario: A Chinese part with a two-line detail
 
-- **WHEN** a Chinese edition sets a part whose detail takes two lines and whose
+- **WHEN** the plates of a Chinese work set a part whose detail takes two lines and whose
   first line fills its measure
 - **THEN** the first line ends at the measure's right edge and the second line
   is flush left
@@ -711,12 +711,12 @@ its measure SHALL be refused with `edition_text_wider`.
 
 #### Scenario: An English part
 
-- **WHEN** an English edition sets a part whose detail takes two lines
+- **WHEN** the plates of an English work set a part whose detail takes two lines
 - **THEN** both lines are flush left, and a list's items are kept whole
 
 ### Requirement: Detail orphans
 
-In an edition whose language is written without spaces between words, a
+In the plates whose language is written without spaces between words, a
 detail's last line SHALL NOT hold one character alone, with or without the
 marks beside it: it SHALL take the unit before it from the line above, where
 the two fit the measure.
@@ -737,7 +737,7 @@ the two fit the measure.
 A plate's key longer than the body is wide SHALL break between two entries onto
 a second line, the two lines 16 points apart about 850 points, and no entry
 SHALL be broken. A key that needs a third line, or holds an entry wider than
-the body, SHALL be refused with `edition_key_too_long`.
+the body, SHALL be refused with `plates_key_too_long`.
 
 #### Scenario: A key of two lines
 
@@ -748,12 +748,12 @@ the body, SHALL be refused with `edition_key_too_long`.
 #### Scenario: A key of three lines
 
 - **WHEN** a plate's key would need a third line
-- **THEN** the build refuses with `edition_key_too_long` and names the plate
+- **THEN** the build refuses with `plates_key_too_long` and names the plate
 
 #### Scenario: An entry wider than the body
 
 - **WHEN** one entry of a plate's key is wider than the body
-- **THEN** the build refuses with `edition_key_too_long` and names the plate
+- **THEN** the build refuses with `plates_key_too_long` and names the plate
 
 ### Requirement: Results for a reader at a terminal
 
@@ -823,7 +823,7 @@ of the table exactly when the plate's figure draws that row.
 
 - **WHEN** a plate's figure draws lines into a hub
 - **THEN** the key's sample of them is as heavy as those lines, in their colour, and its words name a heavy line
-  and the hub in the edition's language
+  and the hub in the plates' language
 
 #### Scenario: The boundary's sample
 
@@ -834,7 +834,7 @@ of the table exactly when the plate's figure draws that row.
 
 `archpub compare <delivery> <delivery>` SHALL report every file that differs in bytes between two deliveries or
 stands in one alone: a plate's page images, at every width, under that plate by its number and views, and every
-other file a manifest lists, and the manifest itself, as a file of the whole edition. The result SHALL say that the
+other file a manifest lists, and the manifest itself, as a file of the whole plates. The result SHALL say that the
 deliveries are identical exactly when no such file differs. The command SHALL write nothing.
 
 #### Scenario: One model built twice
@@ -849,14 +849,14 @@ deliveries are identical exactly when no such file differs. The command SHALL wr
 - **WHEN** one delivery holds another valid image in place of one plate's page image, with its manifest brought
   into line, and it is compared with the delivery as built
 - **THEN** the result lists exactly that plate, with that image
-- **AND** it lists the manifest among the files of the whole edition, and no other file
+- **AND** it lists the manifest among the files of the whole plates, and no other file
 
 #### Scenario: One value of the table changed
 
 - **WHEN** a model is built by the publisher and by a copy of it whose value table gives the boundary another gap,
   and the two deliveries are compared
 - **THEN** the result lists exactly the plates whose figure draws the boundary, each with its image files
-- **AND** it lists the print edition among the files of the whole edition
+- **AND** it lists the plates among the files of the whole plates
 - **AND** no plate without a boundary is listed
 
 #### Scenario: A file in one delivery alone
@@ -868,13 +868,13 @@ deliveries are identical exactly when no such file differs. The command SHALL wr
 
 - **WHEN** `archpub compare` runs with `--json` on two deliveries that differ in one plate
 - **THEN** standard output holds one JSON object with `ok: true`, `identical: false`, that plate's number, views and
-  changed files, each with its digest in either delivery, and the changed files of the whole edition
+  changed files, each with its digest in either delivery, and the changed files of the whole plates
 
 #### Scenario: A comparison's report
 
 - **WHEN** `archpub compare` runs without `--json` on two deliveries that differ in one plate
 - **THEN** the report's title names the first delivery as it was typed, a group lists that plate by its number and
-  views, and the closing line says how many plates and files of the whole edition differ
+  views, and the closing line says how many plates and files of the whole plates differ
 
 ### Requirement: What a comparison refuses and leaves out
 
@@ -936,7 +936,7 @@ and relation SHALL stand in the data and SHALL NOT be repeated in the manifest.
 
 ### Requirement: The new files are compared
 
-`archpub compare` SHALL compare `model.json`, `<model id>.json` and `<model id>.md` as files of the whole edition,
+`archpub compare` SHALL compare `model.json`, `<model id>.json` and `<model id>.md` as files of the whole plates,
 and SHALL list each that differs or that one delivery alone holds.
 
 #### Scenario: Two builds of one state
@@ -1003,28 +1003,28 @@ it delivers, since the reader file carries the draft and the data its citations,
 absent with `guide_missing`. With a checkout it SHALL refuse with `guide_file_missing` a citation of the guide whose
 path is no file at the pin. Only a build or a check that delivers the page SHALL have Archify validate the guide.
 
-#### Scenario: An absent guide and the edition alone
+#### Scenario: An absent guide and the plates alone
 
-- **WHEN** a model names a guide that does not exist and is built or checked with `--media edition`
+- **WHEN** a model names a guide that does not exist and is built or checked with `--media plates`
 - **THEN** the command refuses with `guide_missing`, and a build writes nothing
 
-#### Scenario: A guide and the edition alone
+#### Scenario: A guide and the plates alone
 
-- **WHEN** a model with a guide is built with `--media edition`
+- **WHEN** a model with a guide is built with `--media plates`
 - **THEN** the reader file ends with the guide's draft, and Archify does not run
 
 #### Scenario: A guide's citation of a file absent at the pin
 
 - **WHEN** a `@source` of a guide's draft, or a node of one of its diagrams, cites a path that is no file at the
   model's revision
-- **THEN** a build or a check with `--repo` refuses with `guide_file_missing` for `--media edition`, `--media page`
+- **THEN** a build or a check with `--repo` refuses with `guide_file_missing` for `--media plates`, `--media page`
   and both, names the guide, the place of the citation and the path, and a build writes nothing
 - **AND** without `--repo` the model builds, and the path's row of evidence is `unverified`
 
 ### Requirement: The grounds in a key
 
 A plate's key SHALL say of each sort of part on the outside ground what is true of it, exactly when the plate shows
-one: of a part outside the repository, the edition's word for outside; of a neighbour that a group's view shows as
+one: of a part outside the repository, the plates' word for outside; of a neighbour that a group's view shows as
 context, which lies inside the repository, that it stands outside the group.
 
 #### Scenario: A part outside the repository
@@ -1040,7 +1040,7 @@ context, which lies inside the repository, that it stands outside the group.
 
 ### Requirement: A part without file facts
 
-When a build has no bound file facts, because it reads no checkout or the model claims no files, the edition SHALL
+When a build has no bound file facts, because it reads no checkout or the model claims no files, the plates SHALL
 draw every part without a strip and without a count, and its key SHALL hold no entry of a strip. The build SHALL
 NOT warn of it: a part is drawn with the facts it has.
 
@@ -1052,7 +1052,7 @@ NOT warn of it: a part is drawn with the facts it has.
 
 ### Requirement: Figures alone
 
-A build that delivers the edition's images SHALL also write, for each plate, the plate's figure and its key alone
+A build that delivers the plates' images SHALL also write, for each plate, the plate's figure and its key alone
 into `figures/`, as `NN-<view>.png` and `NN-<view>.svg`: cut to what the figure draws on with a margin about it, on
 no ground, at the scale of the widest image asked for. The key of a figure alone SHALL state the commit's date,
 since no foot stands under it.
@@ -1085,7 +1085,7 @@ be refused as one whose image is.
 
 ### Requirement: One date a page
 
-Every page of the edition SHALL state the commit and its date once: a plate's
+Every page of the plates SHALL state the commit and its date once: a plate's
 page in its title block, the overview in its foot, the cover in its byline. The
 key of a page SHALL state none.
 
@@ -1096,7 +1096,7 @@ key of a page SHALL state none.
 
 #### Scenario: The cover and the overview
 
-- **WHEN** an edition with an overview is typeset from a pin
+- **WHEN** the plates with an overview is typeset from a pin
 - **THEN** the cover states the date in its byline alone, and the overview states the commit and its date in its foot alone
 
 ### Requirement: Contents
@@ -1124,25 +1124,25 @@ stand the scope, the limits and a reading note, each under a rule across the hal
 ### Requirement: Contents pages
 
 A page of contents SHALL have two halves. The first page SHALL set its rows in the right half, and a further page
-in both, the left first. A half SHALL take at most ten rows. Every page of contents SHALL have the edition's foot,
-and where the contents take more than one page each SHALL say how many plates the edition has.
+in both, the left first. A half SHALL take at most ten rows. Every page of contents SHALL have the plates' foot,
+and where the contents take more than one page each SHALL say how many plates the plates have.
 
 #### Scenario: Eleven plates
 
 - **WHEN** a model with eleven views is built
 - **THEN** its contents take two pages: ten rows in the first page's right half and the eleventh in the second
   page's left half
-- **AND** both pages say that the edition has 11 plates
+- **AND** both pages say that the plates have 11 plates
 
 #### Scenario: Twenty-eight plates
 
 - **WHEN** a model with twenty-eight views is built
 - **THEN** its contents take two pages of ten, ten and eight rows
-- **AND** both pages say that the edition has 28 plates
+- **AND** both pages say that the plates have 28 plates
 
 ### Requirement: Contents pitch
 
-A row of the contents SHALL be a tenth of the body high in every edition, whatever the number of its plates. The
+A row of the contents SHALL be a tenth of the body high in every plates, whatever the number of its plates. The
 rows SHALL stand in order from the top of each half, and no row SHALL be opened up to fill a half or a page: a
 half of fewer than ten rows, and a page the rows end on, leave the rest of their height empty. A rule SHALL close
 the rows of each half, under its last.
@@ -1161,16 +1161,16 @@ the rows of each half, under its last.
 ### Requirement: A left half too tall
 
 A first page of contents whose overview's entry, scope, limits and reading note are taller than the page's body
-SHALL be refused with `edition_front_too_long`, with both heights.
+SHALL be refused with `plates_front_too_long`, with both heights.
 
 #### Scenario: Limits that outgrow the page
 
 - **WHEN** a model's limits are longer than the left half can hold beside its other blocks
-- **THEN** the build refuses with `edition_front_too_long` and writes nothing
+- **THEN** the build refuses with `plates_front_too_long` and writes nothing
 
 ### Requirement: Index
 
-The edition SHALL end with an index: every component once, in the order of the names, as a short paragraph. Its
+The plates SHALL end with an index: every component once, in the order of the names, as a short paragraph. Its
 first line SHALL hold the name, the kind and the numbers of the plates that draw it, each a link to its plate and
 set as a plate's number is set in the contents, in lines of equal length where more stand than beside the name.
 Under it SHALL stand the details the model states, the relations each way with the other part's name a link to its
@@ -1178,7 +1178,7 @@ paragraph, and the paths the component claims.
 
 #### Scenario: A part and its plates
 
-- **WHEN** a component is drawn on plates 02 and 05 of an edition
+- **WHEN** a component is drawn on plates 02 and 05 of the plates
 - **THEN** the index holds its name once, followed by 02 and 05, each a link to that plate
 
 #### Scenario: A part on many plates
@@ -1206,45 +1206,45 @@ one script as the model's language sorts them, and a name that begins another be
 
 The index SHALL set its paragraphs in two columns, one in each half of the page, each whole in one column. A
 longer index SHALL take a further page with its title and foot. A paragraph taller than a page's body SHALL be
-refused with `edition_index_too_long`; a component's paths past the house's `indexPaths` SHALL be counted, not
+refused with `plates_index_too_long`; a component's paths past the house's `indexPaths` SHALL be counted, not
 listed.
 
 #### Scenario: An index of two pages
 
-- **WHEN** an edition's index holds forty-two parts with nothing but their names and plates
+- **WHEN** the plates' index holds forty-two parts with nothing but their names and plates
 - **THEN** forty stand on its first page and two at the top of the left column of a second page, which has its
   title and foot
 - **AND** the page count includes both
 
 ### Requirement: Index pitch
 
-A part with nothing but its name and plates SHALL take one line, a twentieth of the body high in every edition;
+A part with nothing but its name and plates SHALL take one line, a twentieth of the body high in every plates;
 the further lines of a paragraph SHALL stand at the text's pitch. The paragraphs SHALL stand in order from the top
 of the left column, and none SHALL be opened up to fill a column or a page. A rule SHALL close each column, under
 its last paragraph.
 
 #### Scenario: Twenty-six parts
 
-- **WHEN** an edition's index holds twenty-six parts with nothing but their names and plates
+- **WHEN** the plates' index holds twenty-six parts with nothing but their names and plates
 - **THEN** twenty stand in the left column and six at the top of the right, all at one pitch, with a rule under
   the last of each column
 
-### Requirement: What the edition rests on
+### Requirement: What the plates rest on
 
-Under the last page of the index, on the line where a plate has its key, the edition SHALL state the repository by
+Under the last page of the index, on the line where a plate has its key, the plates SHALL state the repository by
 the one address the model states, without its scheme and as a link, the number of files read, and the names of
 the page and of the data. It SHALL state no acceptance and no digest there.
 
 #### Scenario: Four facts
 
-- **WHEN** an edition is built from a checkout of a model that states a repository's address
+- **WHEN** the plates are built from a checkout of a model that states a repository's address
 - **THEN** the last page states the address, the number of files read, the page and the data on one line
 
 ### Requirement: A line back to the overview
 
 Where an element of the overview names one of a plate's views, the plate's head
 SHALL carry a line back on the question's line, after the question: the words of
-the first such element in the statement's order, or the edition's word for the
+the first such element in the statement's order, or the plates' word for the
 overview where those words are the plate's title, linked to the overview's page.
 
 #### Scenario: A block that names a view
@@ -1255,7 +1255,7 @@ overview where those words are the plate's title, linked to the overview's page.
 #### Scenario: An element bearing the plate's title
 
 - **WHEN** the first element that names a plate's view bears the plate's title
-- **THEN** the line back reads "↖" and the edition's word for the overview
+- **THEN** the line back reads "↖" and the plates' word for the overview
 
 #### Scenario: A view the overview does not name
 
@@ -1268,7 +1268,7 @@ Where a plate's figure keeps the full body and sets no summary above it, the pla
 right of the title and of the question's line with its line back as shown, 48 points clear of the wider, from the
 title's baseline at 17 points on a 24-point pitch, on the engine's lines, three at most, above the body. The planner
 SHALL put a summary there only where those lines fit, at least 8 em wide; one that does not fit SHALL be refused with
-`edition_reading_too_long`.
+`plates_reading_too_long`.
 
 #### Scenario: A silent plate's answer
 
@@ -1278,27 +1278,27 @@ SHALL put a summary there only where those lines fit, at least 8 em wide; one th
 #### Scenario: An answer too long for the head
 
 - **WHEN** the summary would take more than three lines there
-- **THEN** the planner does not put it in the head, and the edition is typeset with it above or beside the figure
+- **THEN** the planner does not put it in the head, and the plates are typeset with it above or beside the figure
 
 #### Scenario: An answer beside a line back that gave way
 
-- **WHEN** a plate's line back gave way to the edition's word for the overview
+- **WHEN** a plate's line back gave way to the plates' word for the overview
 - **THEN** the answer stands 48 points clear of that word, not of the words that gave way
 
 ### Requirement: A line back that gives way
 
-A line back whose words would pass the margin SHALL give way to the edition's
+A line back whose words would pass the margin SHALL give way to the plates'
 word for the overview, and where that would pass the margin too, the plate's
 head SHALL carry no line back. A plate SHALL NOT be refused for its line back.
 
 #### Scenario: An element's words too long for the room
 
 - **WHEN** the question leaves too little room for the words of the element that names the plate's view
-- **THEN** the line back reads "↖" and the edition's word for the overview
+- **THEN** the line back reads "↖" and the plates' word for the overview
 
 #### Scenario: A question too long for any line back
 
-- **WHEN** the question leaves too little room even for the edition's word for the overview
+- **WHEN** the question leaves too little room even for the plates' word for the overview
 - **THEN** the plate is built, and its head has no line back
 
 ### Requirement: The help as data
@@ -1398,21 +1398,21 @@ and the how-to the platforms, in a block a command writes from its source.
 
 A plate's page SHALL set, under the foot's rule on the foot's baseline, a title block of the work's title and release,
 the plate's number among how many and its title, the commit's date, the commit, the editors, the language and the
-license, each a label in the edition's language and its value, a field the work does not state left out; the work's
+license, each a label in the plates' language and its value, a field the work does not state left out; the work's
 title SHALL link to the contents. A title block wider than the body SHALL be refused with
-`edition_title_block_too_long`.
+`plates_title_block_too_long`.
 
 #### Scenario: A plate's fields
 
-- **WHEN** the second of six plates of an English edition at release v0.13.0 is typeset
+- **WHEN** the second of six plates of an English work at release v0.13.0 is typeset
 - **THEN** its title block reads the work's title with v0.13.0, the plate as 02 of 06 with its title, and the
   commit's date, the commit, the editors, the language and the license, each after its label, the commit and the
   editors labelled as the colophon and the title page label them
 
-#### Scenario: A Chinese edition
+#### Scenario: A Chinese work's plates
 
-- **WHEN** a plate of a Chinese edition is typeset
-- **THEN** its title block's labels are the edition's Chinese words
+- **WHEN** a plate of a Chinese work is typeset
+- **THEN** its title block's labels are the plates' Chinese words
 
 ### Requirement: A plate's locator
 
@@ -1427,9 +1427,9 @@ inked.
 
 ### Requirement: Notes as the engine set them
 
-The edition SHALL set a plate's notes on the lines and baselines the engine broke them into, each note's number in a
+The plates SHALL set a plate's notes on the lines and baselines the engine broke them into, each note's number in a
 disc of the size of its card's, and beside the figure the view's summary at their head, justified where that takes no
-more lines than the engine's. A line of a note wider than its column SHALL be refused with `edition_text_wider`.
+more lines than the engine's. A line of a note wider than its column SHALL be refused with `plates_text_wider`.
 
 #### Scenario: A note's number
 

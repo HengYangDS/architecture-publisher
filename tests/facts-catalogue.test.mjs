@@ -13,10 +13,10 @@ const TABLE = [
   ["owned-bytes", ["part", "group"], "bytes", "pin", "absent", "ownedBytes"],
   ["file-share", ["file"], "ratio", "pin", "absent", "fileShare"],
   ["file-age-band", ["file"], "band", "pin", "absent", "bandOf"],
-  ["largest-part", ["edition"], "bytes", "pin", "absent", "largestPart"],
-  ["pin-date", ["edition"], "date", "pin", "absent", "pinDate"],
-  ["pin-release", ["edition"], "release", "pin", "absent", "pinRelease"],
-  ["files-read", ["edition"], "files", "pin", "stated", "filesRead"],
+  ["largest-part", ["plates"], "bytes", "pin", "absent", "largestPart"],
+  ["pin-date", ["plates"], "date", "pin", "absent", "pinDate"],
+  ["pin-release", ["plates"], "release", "pin", "absent", "pinRelease"],
+  ["files-read", ["plates"], "files", "pin", "stated", "filesRead"],
   ["cited-files", ["relation"], "files", "model", "measured", "citedFiles"],
   ["hub", ["view"], "part", "model", "measured", "hubOf"],
   ["bands-shown", ["view"], "bands", "pin", "absent", "bandsShown"],
@@ -86,22 +86,22 @@ test("a fact carries its property, its subject, its value, and the catalogue's u
 test("a property the catalogue lacks is refused by name", () => {
   const named = (error) => error instanceof RangeError && error.message.includes("coverage");
   assert.throws(() => propertyOf("coverage"), named);
-  assert.throws(() => factOf("coverage", { kind: "edition" }, 1), named);
-  assert.throws(() => factSet([]).fact("coverage", { kind: "edition" }), named);
+  assert.throws(() => factOf("coverage", { kind: "plates" }, 1), named);
+  assert.throws(() => factSet([]).fact("coverage", { kind: "plates" }), named);
 });
 
 test("a set of facts is read by property and subject, and a fact it lacks is absent", () => {
   const bytes = factOf("owned-bytes", { kind: "part", id: "a" }, 4000);
   const share = factOf("file-share", { kind: "file", id: "a.js", part: "a" }, 0.75);
-  const date = factOf("pin-date", { kind: "edition" }, "2026-11-10");
+  const date = factOf("pin-date", { kind: "plates" }, "2026-11-10");
   const set = factSet([bytes, share, date]);
   assert.equal(set.fact("owned-bytes", { kind: "part", id: "a" }), bytes);
   assert.equal(set.fact("file-share", { kind: "file", id: "a.js", part: "a" }), share);
-  assert.equal(set.fact("pin-date", { kind: "edition" }), date);
+  assert.equal(set.fact("pin-date", { kind: "plates" }), date);
   // Another part, the same file under another part, another kind of subject, and a property not held.
   assert.equal(set.fact("owned-bytes", { kind: "part", id: "b" }), undefined);
   assert.equal(set.fact("file-share", { kind: "file", id: "a.js", part: "g" }), undefined);
   assert.equal(set.fact("owned-bytes", { kind: "group", id: "a" }), undefined);
-  assert.equal(set.fact("pin-release", { kind: "edition" }), undefined);
+  assert.equal(set.fact("pin-release", { kind: "plates" }), undefined);
   assert.deepEqual(set.all(), [bytes, share, date]);
 });

@@ -1,12 +1,12 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { inlined } from "../src/edition/typeset.mjs";
+import { inlined } from "../src/plates/typeset.mjs";
 import { HOUSE } from "../src/house.mjs";
 import { cardWork, groupedWork, stripWork, typesetWork } from "./fixtures/pinned-face.mjs";
 import { readPng } from "./fixtures/png.mjs";
 import { arrowsOf, gapsOf, rectsOf, wiresOf } from "./fixtures/strips.mjs";
 
-// A view's figure is used outside its edition: in a slide, a document, a chat. So nothing in a figure is painted in
+// A view's figure is used outside its plates: in a slide, a document, a chat. So nothing in a figure is painted in
 // the colour of the page it happens to stand on, and a delivery holds each figure and its key alone, on no ground.
 
 const [strips, cards, grouped] = [await stripWork(), await cardWork(), await groupedWork()];

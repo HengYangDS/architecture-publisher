@@ -54,7 +54,7 @@ and error, `overview_typst_error`, at the composition's line.
 
 ### Requirement: Overview files
 
-The overview SHALL be set in place in the print edition and delivered as one PNG of its page per `--png` width in
+The overview SHALL be set in place in the plates and delivered as one PNG of its page per `--png` width in
 `images/`, `00-overview.png` at 3840 px and `00-overview-<width>.png` at any other. Equal statements, models,
 classes, fonts and Typst versions SHALL give equal bytes.
 
@@ -65,15 +65,15 @@ classes, fonts and Typst versions SHALL give equal bytes.
 
 ### Requirement: Pinned Typst for print
 
-The publisher SHALL typeset the print edition with Typst 0.15.1 found on the
-path and SHALL refuse it when Typst is missing, `edition_typst_missing`, or
-reports another version, `edition_typst_version`, naming the version it needs.
+The publisher SHALL typeset the plates with Typst 0.15.1 found on the
+path and SHALL refuse it when Typst is missing, `plates_typst_missing`, or
+reports another version, `plates_typst_version`, naming the version it needs.
 The page SHALL NOT need Typst.
 
 #### Scenario: Typst missing
 
-- **WHEN** a model is built with the edition and no Typst is on the path
-- **THEN** the build refuses with `edition_typst_missing` before writing
+- **WHEN** a model is built with the plates and no Typst is on the path
+- **THEN** the build refuses with `plates_typst_missing` before writing
   anything
 
 #### Scenario: The page without Typst
@@ -81,32 +81,32 @@ The page SHALL NOT need Typst.
 - **WHEN** the same model is built with `--media page` and no Typst
 - **THEN** the build delivers the page
 
-### Requirement: Overview in the print edition
+### Requirement: Overview in the plates
 
-In the print edition the overview SHALL be drawn from the model's statement in
-place, so its text is text, and its imprint SHALL be the edition's foot, which
+In the plates the overview SHALL be drawn from the model's statement in
+place, so its text is text, and its imprint SHALL be the plates' foot, which
 states the revision and its date once.
 
 #### Scenario: Searchable overview text
 
-- **WHEN** the print edition of a model with an overview statement is built
+- **WHEN** the plates of a model with an overview statement is built
 - **THEN** the overview's masthead claim can be extracted as text from its page
 
 #### Scenario: A Chinese model's masthead
 
-- **WHEN** the print edition of a zh-CN model with an overview statement and a revision is built
+- **WHEN** the plates of a zh-CN model with an overview statement and a revision is built
 - **THEN** the overview's masthead sets no build line, in Chinese or in English
 - **AND** the overview's page states the revision and its date in its foot only
 
 ### Requirement: House class palette
 
-The house class SHALL take its colours from the edition's resolved palette:
+The house class SHALL take its colours from the plates' resolved palette:
 `paper` its ground, `ink` its ink, `green` its oldest dye and `ochre` its
 accent, so a composition is set in the palette the model chooses.
 
 #### Scenario: A composition in another palette
 
-- **WHEN** a composition draws a rule in `green` and the edition's palette is
+- **WHEN** a composition draws a rule in `green` and the plates' palette is
   `persimmon`
 - **THEN** the rule is drawn in persimmon's oldest dye
 
@@ -127,7 +127,7 @@ that statement and from nothing else the author gives.
 #### Scenario: No overview stated
 
 - **WHEN** a model states no overview
-- **THEN** the edition has no overview page, as today
+- **THEN** the plates have no overview page, as today
 
 ### Requirement: A course and its steps
 
@@ -269,19 +269,19 @@ before the fork's first line or ring.
 A step, a station, a branch, a spur or a block of the statement MAY name, in
 `view`, the view that enlarges it; a view the model does not declare SHALL be
 refused with `model_reference_unknown` at its path. The page SHALL set that
-view's plate number after the name, and in the edition as a link to the
-plate's page. An edition that sets a stated overview SHALL refuse with
+view's plate number after the name, and in the plates as a link to the
+plate's page. Plates that set a stated overview SHALL refuse with
 `overview_view_unreached`, before it plans the views, naming the path of every
 view that nothing on the overview names.
 
 #### Scenario: A block names its view
 
-- **WHEN** a block names a view that the edition sets on plate 05
-- **THEN** `05` follows the block's title, and in the edition links to that page
+- **WHEN** a block names a view that the plates set on plate 05
+- **THEN** `05` follows the block's title, and in the plates links to that page
 
 #### Scenario: A view the overview does not reach
 
-- **WHEN** a model declares a view that no point or block of its overview names, and the edition is checked or built
+- **WHEN** a model declares a view that no point or block of its overview names, and the plates are checked or built
 - **THEN** the work is refused with `overview_view_unreached`, naming that view's path
 
 #### Scenario: The page alone
@@ -323,7 +323,7 @@ on one line SHALL be set as they are.
 ### Requirement: Text written with spaces justified where its measure allows
 
 In a language written with spaces between words, a text of more than one line
-SHALL be justified as the edition's prose is where its measure is twenty ems
+SHALL be justified as the plates' prose is where its measure is twenty ems
 or more. In a narrower column it SHALL be set as a caption: on the fewest
 lines that hold it, broken so that its widest line is narrowest, by preference
 where a phrase ends, and with no line before the last left to one word where
@@ -342,7 +342,7 @@ another setting leaves none.
 ### Requirement: A caption justified to its own width
 
 A caption's measure SHALL be its widest line. Where every other line but the
-last reaches that measure within the limits of the edition's justified prose,
+last reaches that measure within the limits of the plates' justified prose,
 its spaces opened by a quarter at most and its letters tracked by hundredths
 of an em, the caption SHALL be justified to it; otherwise it SHALL stay flush
 left as set. No line of a caption SHALL be closed up or opened further.

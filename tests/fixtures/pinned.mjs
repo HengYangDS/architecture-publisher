@@ -1,12 +1,12 @@
 import { createHash } from "node:crypto";
 import { CATALOGUE } from "../../src/facts/catalogue.mjs";
-import { editionFacts } from "../../src/facts/edition.mjs";
+import { platesFacts } from "../../src/facts/plates.mjs";
 import { MODEL_FORMAT, MODEL_VERSION, validateModel } from "../../src/model/load.mjs";
 import { planViews } from "../../src/plan/views.mjs";
 import { minimalModel } from "./models.mjs";
 
 /**
- * A small work for the tests of the pinned edition: a shop whose core group holds two parts, one part beside it
+ * A small work for the tests of the pinned plates: a shop whose core group holds two parts, one part beside it
  * and one part no view selects, in English or in Chinese with the same ids. Its views are the plan's own, its
  * facts the layer's own, and its binding, plates and guide are written by hand as the build would hand them over.
  */
@@ -170,9 +170,9 @@ export function bindingOf(model, verified = true) {
   };
 }
 
-/** Every fact of the layer for a model and its planned views: the edition's, then each view's. */
+/** Every fact of the layer for a model and its planned views: the plates', then each view's. */
 function layerFacts(model, binding, views) {
-  const facts = editionFacts(model, binding, binding.state === "verified" ? COMMIT : null);
+  const facts = platesFacts(model, binding, binding.state === "verified" ? COMMIT : null);
   return [...facts.all(), ...views.flatMap((view) => facts.view(view).all())];
 }
 
@@ -243,7 +243,7 @@ const text = (model, id) => {
 
 /**
  * The plates' entries as the drawing reports them, one for each view, in the shape the two parts agreed on. A
- * typeset edition gives each its page, the files of its figure set alone, its frame and its scales; a check gives
+ * typeset plates give each its page, the files of its figure set alone, its frame and its scales; a check gives
  * none of the four. The image is the one at the default width, which is named without its width.
  */
 function platesOf(model, views, typeset = true) {
@@ -313,7 +313,7 @@ export async function shopBuild(locale = "en", { verified = true, typeset = true
       plates: platesOf(model, views, typeset),
       facts: layerFacts(model, binding, views),
       catalogue: CATALOGUE,
-      media: ["edition", "page"],
+      media: ["plates", "page"],
     },
   };
 }

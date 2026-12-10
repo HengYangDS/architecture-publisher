@@ -205,9 +205,9 @@ product depends on which kind of holder it is.
 - `archpub check` reports what a model draws, cites and covers of its
   repository, and how far the repository has moved since its revision. These
   are counts for the author and the reviewer; they never refuse a model.
-- The media are the print edition and the page. The edition's landscape pages
-  are made to be shown as slides; no file of a slide program and no mobile
-  layout is produced.
+- The media are the plates, the page and the booklet. The plates' pages are
+  landscape pages made to be shown as slides; no file of a slide program and no
+  mobile layout is produced.
 - A build needs no network, account or credential. Publication copies files
   locally; uploading to a Forge or a website is the caller's own step.
 - The publisher compiles a model and the files it cites into publications. It

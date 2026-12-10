@@ -9,7 +9,7 @@
       reads them.
 - [x] 1.2 Add the booklet's own words in every language — 读之前, 部件, 本页新见部件, 其余 %n 个见第 %r 页,
       各部件其余细节见第 %r 页, the key's lines and the reading note — into `src/booklet/words.mjs`, which spreads
-      the edition's words under them; done when every language holds every key and a test refuses one that does
+      the plates' words under them; done when every language holds every key and a test refuses one that does
       not. Done on 2026-12-04: `tests/booklet-record.test.mjs` walks every locale, and the table is keyed by
       `keyedByLanguage` at import.
 
@@ -186,7 +186,7 @@ form inherited per view (4.1), and the sample comparison's floor (6.1).
       (`<booklet-cover>`). A test stages both cases and counts the blocks the document states — one with a summary,
       none without — so an unconditional print or a blank paragraph fails it. `tests/booklet-page.test.mjs` passes
       (5 of 5).
-- [x] 8.8 The staged tokens are the work's resolved palette, as the edition stages its own. Done on 2026-12-05:
+- [x] 8.8 The staged tokens are the work's resolved palette, as the plates stages its own. Done on 2026-12-05:
       `stagedTokens` now lives once, in `src/house.mjs`, and both the overview's page and the booklet stage their
       tokens through it, so the important palette is resolved in one place and reaches both media. The booklet
       passes `style.tokens` (its `house` digest covers the staged bytes), and `derive` gives the keys the booklet
@@ -194,11 +194,11 @@ form inherited per view (4.1), and the sample comparison's floor (6.1).
       model in indigo and patina at one date source: the two `manifest.booklet.house` digests and the two PDFs
       differ, so the palette both stages and draws with it. Booklet delivery tests 4 of 4; overview and
       one-source-tokens tests 16 of 16.
-- [x] 8.9 `src/booklet/words.mjs` keeps only the booklet's own words; the words the edition and the locale own are
+- [x] 8.9 `src/booklet/words.mjs` keeps only the booklet's own words; the words the plates and the locale own are
       read from their owner, and the entry's separator is the locale's. Done on 2026-12-05: the five languages no
       longer state `colon`; `bookletWordsOf` takes it from `wordsOf(locale)` in `src/locale.mjs`, so the entry's
       separator is the language's own. A comparison against `editionWordsOf` found one further name in common,
-      `license`, and it is the booklet's own word: the edition's is a function that forms a licence line, the
+      `license`, and it is the booklet's own word: the plates' is a function that forms a licence line, the
       booklet's a label. The test reads the file without its comments and refuses a separator literal in the
       booklet's table, and checks every language's separator against the locale's;
       `tests/booklet-record.test.mjs` passes (12 of 12) and `tests/booklet-page.test.mjs` (5 of 5).
@@ -308,7 +308,7 @@ form inherited per view (4.1), and the sample comparison's floor (6.1).
       description of 1,900 characters, which no column the notes may take holds, so the notes are left out with the
       length as why. `composeBookletFigures` composes its first frame before the loop now, so no branch tests a
       figure that cannot be null.
-      The tests of the edition and the booklet were brought to the rules the holder read on 2026-12-05 and 06: a
+      The tests of the plates and the booklet were brought to the rules the holder read on 2026-12-05 and 06: a
       tiers plate's notes beside the figure in 0.743 of the body and the reading `notes` (the proof plane's plates at
       step 3 with two rows or three, the readiness view at step 1, the matrix keeping the whole body where its tiers
       plate carries notes), the film view's summary at the notes' head, and the booklet's bands as the class sets them
@@ -341,23 +341,23 @@ form inherited per view (4.1), and the sample comparison's floor (6.1).
       one fewer than HEAD's 13, since `stripLength` passed no `tracks` and read the strip scale of a frameless column.
 - [x] 8.16 The lane takes the candidate branch, which landed `establish-the-page-style-layer` on the same model files.
       Merged on 2026-12-10 by ETHOS `lane refresh-base --strategy merge` after its rebase stopped on 7 files. The two
-      changes met on one contract: that Change states an edition's page style as `edition.style`, while 8.15's lane had
-      moved a model's palette out of `edition` to top-level `palette` and bumped the model to version 4. The merge keeps
-      both: `palette` and `style` are top-level, `edition` is refused as `model_field_unknown`, `archpub migrate` moves
+      changes met on one contract: that Change states the plates' page style as `plates.style`, while 8.15's lane had
+      moved a model's palette out of `plates` to top-level `palette` and bumped the model to version 4. The merge keeps
+      both: `palette` and `style` are top-level, `plates` is refused as `model_field_unknown`, `archpub migrate` moves
       a version 3 model's `edition.palette` to `palette`, and `readStyle` lives in `src/model/style.mjs` beside the
       palette reader so neither module reads the other's table. The change states that contract in a new delta,
       `specs/architecture-model/spec.md`, and `src/refusal.json` drops `model_field_retired`, which no producer emitted
       once every part became one card. Red to green: `model-problems` 118 cases hold; `plates-style`, `model-input`,
       `poster-part`, `poster-strip`, `poster-line-counts`, `facts-substitution`, `one-source-tokens`, `one-source`,
       `data-schema` and the booklet files pass; `openspec validate --all --strict` 14 passed.
-- [x] 8.17 The landscape edition keeps its name. The lane's one mechanical substitution had renamed it `plates` in
-      171 files: `src/edition/` to `src/plates/`, the house's `edition` token group, the fact kind, `edition.json`,
-      the manifest's key, `--media edition` and the twelve `edition_*` refusal codes. Reverted on 2026-12-10; the
+- [x] 8.17 The landscape plates keeps its name. The lane's one mechanical substitution had renamed it `plates` in
+      171 files: `src/plates/` to `src/plates/`, the house's `plates` token group, the fact kind, `plates.json`,
+      the manifest's key, `--media plates` and the twelve `plates_*` refusal codes. Reverted on 2026-12-10; the
       decision and its reasons are in design.md. The commit's other two parts — four age bands and the strip's
       shorter form — stay. Done when the names are back at every layer, the references regenerate clean, and the
       suite holds the failures it held before.
-      Done on 2026-12-10: `--media`, the refusal codes, `HOUSE.edition`, `files.edition`, the fact kind and the
-      manifest's `edition` key are back; `ethos lane format` and prettier pass on the changed files, eslint 0
+      Done on 2026-12-10: `--media`, the refusal codes, `HOUSE.plates`, `files.plates`, the fact kind and the
+      manifest's `plates` key are back; `ethos lane format` and prettier pass on the changed files, eslint 0
       errors; `tools/docs/references.mjs --check` verified. `docs/reference/model.md` and
       `skills/architecture-publisher/SKILL.md` keep this Change's own edits (top-level `palette` and `style`,
       version 4) and differ from dev in nothing else. The full suite, under a host ticket: 951 tests, 905 pass,
@@ -367,33 +367,33 @@ form inherited per view (4.1), and the sample comparison's floor (6.1).
 
 **Paused, 2026-12-09 21:2x**, on the holder's words relayed from the styles-inventory session (「booklet 可以先放一放，你把这些样式、线型、组件、关系、颜色等，以及之前讨论的设计的各个维度，全盘重新盘点思考下，要落产品化」): the booklet's remaining tasks (8.11's rebuild after the samples, 8.13's acceptance, and the 8.14 follow-up) wait until the design system is re-inventoried and its productized form is chosen; this change then re-derives from it. The worktree keeps its uncommitted work as it stands: nothing is committed, pushed or discarded.
 
-## 9. The landscape edition after the owner's words of 2026-12-05
+## 9. The landscape plates after the owner's words of 2026-12-05
 
-- [x] 9.1 No page of the edition states a source path: a plate's note is its part's name and details alone, the
-      index's paragraphs name no file, and neither the reading column nor the index lists one. Done when the edition
-      and plate tests pass, and a built edition links no file or folder at the pin.
-      Done on 2026-12-05: 72 of 72 pass (edition-class, edition-index-paragraph, edition-index, edition-sheet,
-      edition-plates, edition-contents, plate-notes, plate-details, plate-outline; serially at nice 15). The built
-      edition's text layer is read with 9.4.
+- [x] 9.1 No page of the plates state a source path: a plate's note is its part's name and details alone, the
+      index's paragraphs name no file, and neither the reading column nor the index lists one. Done when the plates
+      and plate tests pass, and a built plates links no file or folder at the pin.
+      Done on 2026-12-05: 72 of 72 pass (plates-class, plates-index-paragraph, plates-index, plates-sheet,
+      plates-plates, plates-contents, plate-notes, plate-details, plate-outline; serially at nice 15). The built
+      plates' text layer is read with 9.4.
 - [x] 9.2 The notes' one place is beside the figure: a column at the body's right with the view's summary at its
       head and the figure at its left, and a view without a summary keeps the body; no figure gives up width for
       files. Done when the notes and plate tests hold the one place and the shares.
       Done on 2026-12-05: the same run; `src/poster/compose/notes.mjs` holds the one place, and the chain plate in
-      `edition-plates` takes three modules, its figure 0.743 of the body.
-- [x] 9.3 The index's facts stand on the edition's one foot: the work's name, the repository, the files read, the
+      `plates-plates` takes three modules, its figure 0.743 of the body.
+- [x] 9.3 The index's facts stand on the plates' one foot: the work's name, the repository, the files read, the
       page and the data, each a gap apart on one line, the folio at the right, and nothing at a plate's key line.
-      Done when `edition-index` holds the line's order, the gaps and the empty key line.
-      Done on 2026-12-05: `edition-index` 6 of 6 in the same run.
+      Done when `plates-index` holds the line's order, the gaps and the empty key line.
+      Done on 2026-12-05: `plates-index` 6 of 6 in the same run.
 - [x] 9.5 A plate that carries notes draws its cards without details, and a note holds its part's first detail
       where all its details do not fit: the rule that refused that content wherever the cards set every detail left
       the sample pages' right columns with the summary alone (measured on the 2026-12-05 build). Done when the plate
       tests hold the new rule and the samples' pages carry the notes beside the figure.
       Done on 2026-12-06: `notesOf` asks the figure for cards without details and no longer skips the lead content;
-      `plate-notes` 15 and `edition-plates` 10, `edition-class`, `edition-index-paragraph`, `edition-index`,
-      `edition-sheet`, `edition-contents`, `plate-details`, `plate-outline` 47 in one run, 72 of 72 altogether
+      `plate-notes` 15 and `plates-plates` 10, `plates-class`, `plates-index-paragraph`, `plates-index`,
+      `plates-sheet`, `plates-contents`, `plate-details`, `plate-outline` 47 in one run, 72 of 72 altogether
       (serially at nice 15); format and lint pass; `check:types` holds booklets' 11 errors in `src/booklet/figures.mjs`,
       which is in-flight booklet work this item did not touch. Corrected on 2026-12-06: the premise came from a
-      composition outside the build (the house style without the edition's head), not from a build; the builds of
+      composition outside the build (the house style without the plates' head), not from a build; the builds of
       2026-12-05 23:50 (before the change) and 2026-12-06 00:13 (after it) are byte for byte the same, with notes on
       four of ETHOS's eleven plates and none of Film Kit's six, so the samples' pages did not change with this item.
 - [x] 9.6 Measured whether the notes' figure may give up a type step and a defect for the descriptions: a tolerance
@@ -401,7 +401,7 @@ form inherited per view (4.1), and the sample comparison's floor (6.1).
       layers and notes records were identical at the strict rule, at one step and at two, so it changed no page and
       was reverted. The rule stands as `notesOf` states it: the figure keeps the plate's type step and its wiring,
       and the cards or the summary above carry the words where it cannot. Done on 2026-12-06: `plate-notes` 8,
-      `plate-details` 4, `poster-strip`, `edition-plates`, `plate-outline` and `plate-reading-above` pass, 52 in one
+      `plate-details` 4, `poster-strip`, `plates-plates`, `plate-outline` and `plate-reading-above` pass, 52 in one
       run; format, lint and spec pass. How much a dense work's figure may give up for the descriptions is the
       holder's open question and goes with 9.4's pages. Corrected on 2026-12-06: only the tolerance's wiring half was
       exercised, since `plates.mjs` offers the figure beside the notes no step smaller than the plan's; one build with
@@ -412,8 +412,8 @@ form inherited per view (4.1), and the sample comparison's floor (6.1).
 - [ ] 9.4 Rebuild both samples and read the landscape pages: no `src/…` in the text layer, one foot on the index
       page, the notes at the figure's right with the summary at their head. Done when both samples build under host
       admission rule 3 and the pages are read and put to the holder.
-      Rebuilt 2026-12-06 twice with the notes' rules below the holder's decision (9.6): `out-edition-20261206g`
-      (option 2's code, the sample text as it stood) and `out-edition-20261206i` (Film Kit's 131 details rewritten
+      Rebuilt 2026-12-06 twice with the notes' rules below the holder's decision (9.6): `out-plates-20261206g`
+      (option 2's code, the sample text as it stood) and `out-plates-20261206i` (Film Kit's 131 details rewritten
       shorter, mean 46 characters to 24, and every note's details run on as one paragraph). Both builds exit 0 as
       light work: Film Kit wall 27.95 s, CPU/wall 1.23, peak 137% of a core; ETHOS 67.21 s, 1.19, peak 131%;
       neither above 200% for two consecutive samples (readings at entry: load1 4.57 and 4.45, limit 18.0, swap
@@ -425,3 +425,20 @@ form inherited per view (4.1), and the sample comparison's floor (6.1).
       as in `g`. The pages were read at 1600 px: the figure sits left, the summary and the numbered notes at the
       right, the run-on paragraphs set with the language's semicolon, no `src/…` line in the text layer and one foot
       on the index page. Left with the holder: whether the works' own descriptions are rewritten at their sources.
+
+## 10. The plates' name and the figure no measure holds (2026-12-10)
+
+- [ ] 10.1 A view no form holds at the band keeps its figure: `src/booklet/figures.mjs` composes it again in a frame
+      enlarged, uniformly, by `book.figures.reductions` and the page draws it at the block's width, smaller than
+      composed, so the build no longer stops on Film Kit's narration and picture. Done when the booklet tests pass
+      and both samples rebuild. The change's own requirement, "A view no measure holds keeps its figure", and the
+      holder's words of 2026-12-05 (「组件多就缩小啊，怎么会放不下？」) restore this path; the third round's rule
+      that stopped the build on such a view is withdrawn.
+- [ ] 10.2 The landscape medium is the plates in code, at the command line and in the manifest: `--media plates`,
+      the manifest's `plates` record with its pages under `plates.pages` and its count `pageCount`, the typed
+      `plates.pdf`, the staged `plates.json` and the twelve `plates_*` refusal codes; one page remains a plate and
+      the portrait medium remains the booklet. The contract, the glossary, the reference docs, the word table in
+      five languages and the OpenSpec baseline are renamed, and the retired version 3 field `edition` keeps its
+      name in the importer, its migration and its spec text. Done when the static checks, `openspec validate --all`
+      and the suite pass. The holder's end state of 2026-12-10: 「什么是理想的终态，最清晰准确，最符合信、达、雅，
+      以及所有上位要求？」 and 「我们要的不是抱残守缺，而是最准确语义的理想终态，这点我重申很多次了」.

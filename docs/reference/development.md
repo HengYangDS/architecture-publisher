@@ -27,7 +27,7 @@ bytes are verified by the supply checks and behavior tests.
 
 Development and CI use the exact Node.js and independently selected npm versions
 owned by `.config/mise/config.toml` and its lockfile, not Node's bundled npm,
-and the official Typst that typesets the print edition, the release the
+and the official Typst that typesets the plates, the release the
 package's `engines.typst` names.
 Native `devEngines` admission rejects another development Node or npm before
 installation or scripts. Every CI job uses the same locked selection in its own
@@ -109,7 +109,7 @@ passes its exact carrier. See [configuration ownership](configuration.md).
 The coverage gate selects every `.mjs` module under `src/`
 and requires 95 percent of statements, lines, branches and functions. The suite
 covers the model, source binding, the measured facts, reading plan, layout, plates, the print
-edition, the page's
+plates, the page's
 diagrams and its delivery through the vendored Archify, deliveries with their data and reader file, acceptance,
 publication, the
 LikeC4 importer, the command line with its reports and its progress, the packed
@@ -129,7 +129,7 @@ fact's rule on the colophon's slip, and the overview's course, tracks, lines and
 figure's strokes, in its pixels, of a card, a tier's ring and bracket, a kind's icon and a matrix's
 cell rules and diagonal; the seal's cinnabar and its strokes, as shares of its size; and the dash of
 a planned and a retired row's sample in the key. The unit derives a page's frame from the page and
-the edition: the body's box, where a plate's figure stands, and the baselines of the key and the
+the plates: the body's box, where a plate's figure stands, and the baselines of the key and the
 foot and the rule over the foot, so that a page of another size needs only its size stated;
 `tests/house-frame.test.mjs` moves them, and the overview check's area, with another page's size.
 The class reads the tokens once and derives the same lines there, which the same test holds to the
@@ -145,7 +145,7 @@ module that names a delivery's files, forms a page's and a plate's names, a numb
 revision cut to seven characters, and states the Typst version; `tests/one-source.test.mjs` refuses a
 module that writes one of them again. It reads the table `src/shared.json`, which the overview stages
 beside the house class: the files staged for the class and their directory, the delivered model's name,
-under which the class attaches the model to the edition, the labels the class sets for the publisher to
+under which the class attaches the model to the plates, the labels the class sets for the publisher to
 query, and what a plate's key begins with. The class reads the table by its own name, and the test
 refuses a name of it written again in the JavaScript or the Typst. The unit `pinned`
 (`src/pinned`) writes the data and the reader file of a
@@ -153,7 +153,7 @@ delivery, builds the evidence table and a plate's face, and holds the three inva
 projection; it imports `house` for the body's box, `locale`, `names` and `refusal` alone and is handed
 everything else as values. Two flat
 units stand beside the build: `manifest` (`src/manifest.mjs`) assembles the manifest and the summaries a
-check reports, and `projection` (`src/projection.mjs`) gathers the pinned edition from what the build
+check reports, and `projection` (`src/projection.mjs`) gathers the pinned plates from what the build
 prepared, has `sources` read at the pin the files only the guide cites and refuses a model id that takes a
 delivery's file name. `projection` is the one unit that imports `pinned`. They are flat modules, and no
 `src/build/` directory, because `.gitignore` holds an unanchored `build/`, which Git and the format

@@ -503,7 +503,7 @@ test("a name on two lines keeps the pitch of the notes beside it, at either spac
 });
 
 test("the overview keeps three sizes at either spacing, each with its role", async () => {
-  // The owner's clause of `edition-map`: one size to read across a room, one on a screen, one when zoomed. The
+  // The owner's clause of `plates-map`: one size to read across a room, one on a screen, one when zoomed. The
   // closer spacing narrows the gaps only; until 2026-11-23 it set notes and texts at the small size.
   const statement = everyBlock();
   // One list more than the page holds at the house's spacing: it is set at the closer one, items 7 pt apart.

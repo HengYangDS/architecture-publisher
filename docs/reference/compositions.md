@@ -99,8 +99,8 @@ A view drawn as a matrix, a radial figure or a spine ([when](model.md#views)) ke
 beside its reading, so the plate's width, reading and summary are those of tiers. In a matrix each part has a row and
 a column, in the order its relations flow, sources first and the parts of a cycle together; a cell holds the label of
 the relations from one part to another, tinted in their line's colour, and the number of files they cite where the
-edition counts them. A label that every mark of a row or a column shares is said once at its head, the boundary is a
-bracket over the inside rows and columns, and the empty corner reads "from ↓ to →" in the edition's language. The
+plates counts them. A label that every mark of a row or a column shares is said once at its head, the boundary is a
+bracket over the inside rows and columns, and the empty corner reads "from ↓ to →" in the plates' language. The
 matrix takes the largest type step at which it fits; it draws no line, so it has no crossing, route or bend, and its
 balance counts its heads, its filled cells at their tint and its words as mass and its rules as strokes, as a wire
 counts, so an empty cell is not blank; not its diagonal or brackets. Its
@@ -132,11 +132,12 @@ main path too short to fold; a spine the rule took falls to the matrix's rule.
 
 ## The booklet's figures
 
-The portrait booklet draws each view's figure again for the tall frame its page leaves, in the form the view's
-landscape plate has; a view the landscape draws in tiers is drawn in rows here, never as the frame's matrix. The frame
-is the page's block across and, down, the top half of the body less the gap and the space under the figure, every
-measure from the house's `book` tokens. A view the frame cannot hold is composed again for the frame enlarged by the
-next of `book.figures.reductions` and set reduced by it, uniformly, so that the page keeps its split; the figure is then
-composed once more in a frame of exactly its drawn height, so its SVG is its content and no more. The SVG carries the
-box of each card, which the booklet links to the part's entry; a figure that draws no card for a part its view holds is
-refused with `booklet_figure_cards_mismatch`. The landscape plates are not composed again and keep their bytes.
+The portrait booklet draws each view's figure again for the band its page leaves: the block across and, down, the
+body less the head, the question, the answer and the three gaps between them, every measure from the house's `book`
+tokens. A view is drawn in rows unless its model declares a matrix or a radial figure, and a declared form the band
+refuses gives way to rows. A view no form holds at the band is composed again in the frame enlarged, uniformly, by the
+next of `book.figures.reductions`, and the page draws it at the block's width, smaller than composed, so that no page
+loses its figure; the page refuses a drawing whose card name would fall below its smallest printed type. The SVG is
+cropped to the drawing's own box, so it is its content and no more. The SVG carries the box of each card, which the
+booklet links to the part's entry; a figure that draws no card for a part its view holds is refused with
+`booklet_figure_cards_mismatch`. The landscape plates are not composed again and keep their bytes.

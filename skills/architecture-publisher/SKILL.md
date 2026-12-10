@@ -1,6 +1,6 @@
 ---
 name: architecture-publisher
-description: Use when publishing a repository's architecture with the archpub command, as a print edition of one plate per view and an interactive page, or when re-pinning such a work to a later commit.
+description: Use when publishing a repository's architecture with the archpub command, as a the plates of one plate per view and an interactive page, or when re-pinning such a work to a later commit.
 ---
 
 # Architecture Publisher
@@ -15,11 +15,11 @@ object: `ok`, the result's fields or a refusal's `code`, `message` and
 Without `--json` the same result is a report for a reader at a terminal, one
 marked line per fact; do not parse it.
 
-A build delivers two media from one model: the print edition, a PDF with one
+A build delivers two media from one model: the plates, a PDF with one
 plate per view, an image of each page and each plate's figure alone, and the page, an interactive
 explainer with one panel per view or the guide the model names. Whichever media
 it carries, a delivery also holds `model.json`, the model as read,
-`<model id>.json`, the pinned edition as data, and `<model id>.md`, the reader file: a reader that works
+`<model id>.json`, the pinned plates as data, and `<model id>.md`, the reader file: a reader that works
 from text starts from the reader file, a document in the model's language that
 lists every statement under its id with its files and facts and ends with the
 guide as prose.
@@ -64,7 +64,7 @@ guide as prose.
    stations, and lists, tables, further courses and headed texts in the order
    they are read, with no position. Name in `view`, on a step, a station or a
    block, the view that enlarges it: the page sets that plate's number there as
-   a link; an edition with a stated overview refuses a view nothing on it names. The
+   a link; the plates with a stated overview refuses a view nothing on it names. The
    publisher lays the page out; the overview reference lists every field.
 7. Write the guide, the page that explains the system to its reader. Run
    `archpub scaffold guide model.json --out guide` for a starting draft and name
@@ -84,12 +84,12 @@ guide as prose.
    and the number and size of its files, with its details where its plate has
    the room. A build without `--repo`, or of a model that claims no files,
    draws the cards without strips and raises no warning of it. A model of
-   version 3 states its palette inside `edition`, which `archpub migrate`
-   moves to the top level; a model of version 4 that names `edition` is
+   version 3 states its palette inside `plates`, which `archpub migrate`
+   moves to the top level; a model of version 4 that names `plates` is
    refused with `model_field_unknown`.
 9. Run `archpub build model.json --repo <checkout> --out <new-directory>`. Look
-   at the edition's every page, its plates and the overview, and at the page
-   before showing them to the user. `--media edition` or `--media page` builds
+   at every page of the plates, the overview and the page, before showing
+   them to the user. `--media plates` or `--media page` builds
    one medium while you work on it; the guide the model names is read for
    either, so a guide that is not there yet is refused with `guide_missing`. A
    model whose id would give two files of its delivery one name is refused

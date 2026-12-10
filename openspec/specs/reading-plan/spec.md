@@ -113,7 +113,7 @@ report every view it refuses, under the code of the first.
 #### Scenario: Two refused views
 
 - **WHEN** the second and third of three declared views cannot be laid out in
-  the edition's body
+  the plates' body
 - **THEN** the refusal has the code `plate_unfittable` and names the second
   view
 - **AND** its problems list each view's `plate_unfittable` problem once, under
@@ -154,7 +154,7 @@ aggregated overview relation.
 ### Requirement: Plate admission
 
 A view SHALL be admitted when some candidate composition lays it out alone in
-the print edition's body field with no text smaller than 14 px. Admission SHALL
+the plates' body field with no text smaller than 14 px. Admission SHALL
 try the finite candidate compositions and no other parameters. A view no
 candidate lays out SHALL be refused with `plate_unfittable` and its id. The
 publisher SHALL NOT shrink text, crop or change the format.

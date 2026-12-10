@@ -67,7 +67,7 @@ test("a comparison reports a figure that differs under its plate, as it reports 
     compared.plates.map(({ page, views, files }) => [page, views, files.map((file) => file.path)]),
     [[1, ["a"], [PNG, IMAGE]]],
   );
-  // A file no plate's record names is a file of the whole edition, under `figures/` as anywhere.
+  // A file no plate's record names is a file of the whole plates, under `figures/` as anywhere.
   assert.deepEqual(
     compared.files.map((file) => file.path),
     [LOOSE, "manifest.json"],

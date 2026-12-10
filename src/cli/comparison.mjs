@@ -13,7 +13,7 @@ const difference = ({ first, second }) =>
  * What a comparison of two deliveries found, as the groups of its report and its closing line: the two deliveries,
  * each checked against its own manifest before anything was compared, every plate with a page image or a file of
  * its figure alone that differs, named by its number and its views as a check names it, and every other file that
- * differs, as a file of the whole edition. The closing line says how many differ, or that the deliveries are identical.
+ * differs, as a file of the whole plates. The closing line says how many differ, or that the deliveries are identical.
  * @param {{
  *   first: string,
  *   second: string,
@@ -27,7 +27,7 @@ export function comparisonReport({ first, second, identical, plates, files }) {
   const differing = () =>
     series([
       ...(plates.length ? [count(plates.length, "plate")] : []),
-      ...(files.length ? [`${count(files.length, "file")} of the whole edition`] : []),
+      ...(files.length ? [`${count(files.length, "file")} of the whole plates`] : []),
     ]);
   return {
     groups: [
@@ -50,7 +50,7 @@ export function comparisonReport({ first, second, identical, plates, files }) {
         ),
       },
       {
-        heading: "Files of the whole edition that differ",
+        heading: "Files of the whole plates that differ",
         facts: files.map((file) => attention(file.path, difference(file))),
       },
     ],

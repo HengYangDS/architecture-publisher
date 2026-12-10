@@ -312,12 +312,12 @@ test("the writer stops on a table that lacks a field it prints, naming the field
     [
       "src/model/schema.json",
       (/** @type {any} */ schema) =>
-        delete schema.properties.edition.properties.palette.oneOf[1].properties.dye.maxItems,
+        delete schema.properties.plates.properties.palette.oneOf[1].properties.dye.maxItems,
       /references_set_missing: the schema fixes no count of a palette's dye/u,
     ],
     [
       "src/model/schema.json",
-      (/** @type {any} */ schema) => schema.properties.edition.properties.palette.oneOf.pop(),
+      (/** @type {any} */ schema) => schema.properties.plates.properties.palette.oneOf.pop(),
       /references_set_missing: the schema states no palette of a model's own/u,
     ],
   ]) {

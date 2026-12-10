@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import fs from "node:fs/promises";
 import test from "node:test";
-import { headLinesOf } from "../src/edition/head.mjs";
+import { headLinesOf } from "../src/plates/head.mjs";
 import { validateModel } from "../src/model/load.mjs";
 import { planViews } from "../src/plan/views.mjs";
 import { GATES } from "../src/poster/compose/gates.mjs";
@@ -57,7 +57,7 @@ test("a summary stands above a figure that misses the blank gate beside it only 
 
 /**
  * The plate of a fixture model's one view, each part one file of its whole bytes in its newest age band, as its
- * edition states them, and the plate's head measured as the edition measures it.
+ * the plates state them, and the plate's head measured as the plates measure it.
  * @param {string} name the fixture model's file in tests/fixtures/models
  * @param {Record<string, [number, number]>} sizes each part's bytes and age band
  * @param {{ composition?: string }} [named] a composition its author names
@@ -79,7 +79,7 @@ async function plateOf(name, sizes, named = {}) {
   return plate;
 }
 
-// The readiness view as the English edition of AIGW Client v0.13.0 states it: beside its summary at 80 percent its
+// The readiness view as the English plates of AIGW Client v0.13.0 states it: beside its summary at 80 percent its
 // figure is at step 1 and misses the blank gate; above it, at the full width, at step 4, it passes every gate.
 const READINESS = {
   commands: [537647, 1],
@@ -92,7 +92,7 @@ const READINESS = {
   domain: [140756, 1],
 };
 
-test("the readiness view of the AIGW client edition sets its notes beside the figure", async () => {
+test("the readiness view of the AIGW client's plates sets its notes beside the figure", async () => {
   // At the house's one share of the body the notes stand beside the figure, its summary at their head, rather than
   // above a figure larger still; at seven tenths the plate stands just over the blank gate, which it reports.
   const plate = await plateOf("aigw-client-readiness.json", READINESS);

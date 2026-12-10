@@ -3,7 +3,7 @@ import { refuse } from "../refusal.mjs";
 import { FORMAT, fieldsOf, nodeAt, shaped } from "./format.mjs";
 
 /**
- * The pinned edition as data: what a build holds of one work, written once. The data's format (`data.schema.json`)
+ * The pinned plates as data: what a build holds of one work, written once. The data's format (`data.schema.json`)
  * states its members, every object's keys and their order, and the data is written in that shape (`shaped`); this
  * unit states what each key holds. The work's fields and the statements stand in the model's order, the views in
  * the plan's, the catalogue and the facts in the layer's, the evidence by path and the plates by number, so two
@@ -30,13 +30,13 @@ export const drawnRelations = (face) =>
 
 /** The pin: the repository the model declares, the binding's state and, when measured, the date and the release. */
 function pinOf(model, state, facts) {
-  const ofEdition = (name) =>
-    facts.find(({ property, of }) => property === name && of.kind === "edition")?.value;
+  const ofPlates = (name) =>
+    facts.find(({ property, of }) => property === name && of.kind === "plates")?.value;
   return {
     repository: model.repository,
     state,
-    date: ofEdition("pin-date"),
-    release: ofEdition("pin-release"),
+    date: ofPlates("pin-date"),
+    release: ofPlates("pin-release"),
   };
 }
 
@@ -102,7 +102,7 @@ function factsOf(facts, catalogue) {
  *   them; the layer's facts and catalogue; the evidence table; the guide's summary with its matched figures; the
  *   overview's statement's digest and images; and the media delivered
  */
-export function editionData(build) {
+export function platesData(build) {
   const { model, facts, catalogue } = build;
   const plates = [...(build.plates ?? [])].sort((a, b) => a.number - b.number);
   return shaped(FORMAT, {

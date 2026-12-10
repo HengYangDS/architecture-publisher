@@ -1,8 +1,8 @@
 /**
- * The words the edition sets itself, in each language a model may be read in: the edition's name, the
+ * The words the plates state themselves, in each language a model may be read in: the plates' name, the
  * contents and the plates a page of them lists, its reading note, the index and the labels of the facts under it,
  * and its foot; and on the colophon page of an accepted delivery the word on the mark's rim and the labels of the
- * acceptance's facts. Everything else in the edition is the model's own text or a fact the publisher records. The
+ * acceptance's facts. Everything else in the plates is the model's own text or a fact the publisher records. The
  * reading note calls the page in a browser by `page`, the word that labels it under the index, and the colophon's
  * note names the acceptance record and its signature by the names it is given.
  */
@@ -11,7 +11,7 @@ import { DEFAULT_LOCALE, keyedByLanguage } from "../locale.mjs";
 
 /**
  * @typedef {{
- *   edition: string, contents: string, overview: string, scope: string, limits: string,
+ *   plates: string, contents: string, overview: string, scope: string, limits: string,
  *   plateCount: (count: number) => string,
  *   reading: string, readingNote: (page: string) => string,
  *   index: string, indexLead: string, page: string, data: string,
@@ -26,25 +26,25 @@ import { DEFAULT_LOCALE, keyedByLanguage } from "../locale.mjs";
  *   manifest: string, signingKey: string, unsigned: string, note: string, colophonScope: string,
  *   colophonNote: (record: string, signature: string | null) => string,
  *   sheet: Readonly<SheetWords>,
- * }} EditionWords
+ * }} PlatesWords
  * @typedef {{
  *   title: string, plate: string, date: string, language: string, license: string, parts: string,
  *   of: (one: string, all: string) => string,
  * }} SheetWords
- *   The labels of a plate's title block that the edition has no word for elsewhere: the work, the plate, the date of
+ *   The labels of a plate's title block that the plates have no word for elsewhere: the work, the plate, the date of
  *   the commit it is drawn at, the language and the license, and its locator's label; `of` is a plate's number among
  *   how many, the sheet's number. The commit and the editors are labelled by `commit` and `edited`.
  */
 
-/** @type {Readonly<Record<string, Readonly<EditionWords>>>} */
+/** @type {Readonly<Record<string, Readonly<PlatesWords>>>} */
 const WORDS = Object.freeze({
   en: Object.freeze({
-    edition: "Architecture edition",
+    plates: "Architecture plates",
     contents: "Contents",
     overview: "Overview",
     scope: "Scope",
     limits: "What it leaves out",
-    reading: "Reading this edition",
+    reading: "Reading these plates",
     plateCount: (count) => `${count} ${count === 1 ? "plate" : "plates"}`,
     readingNote: (page) =>
       `Each plate answers the question under its title. A card's title links to its component in the index at the end, which gives its kind, details and relations and names the plates that draw it. The page ${page} gives sources for the claims.`,
@@ -58,9 +58,9 @@ const WORDS = Object.freeze({
     readValue: (files) => `${files} ${files === 1 ? "file" : "files"}`,
     writtenFrom: (files) =>
       `Built from ${files} ${files === 1 ? "file" : "files"}, each cited by its SHA-256.`,
-    attached: "The Architecture Model this edition is built from",
+    attached: "The Architecture Model these plates are built from",
     edited: "Edited by",
-    license: (license) => `edition licensed under ${license}`,
+    license: (license) => `the plates are licensed under ${license}`,
     published: "Published with",
     standards: "PDF/A-3a and PDF/UA-1",
     foot: (title, release, revision, date) =>
@@ -80,7 +80,7 @@ const WORDS = Object.freeze({
     colophonScope:
       "Acceptance records who accepted which bytes and when; it does not certify that the architecture is correct.",
     colophonNote: (record, signature) =>
-      `The acceptance record published with this edition (${signature ? `${record} and ${signature}` : record}) holds the SHA-256 of this page and the manifest; check it with archpub verify.`,
+      `The acceptance record published with these plates (${signature ? `${record} and ${signature}` : record}) holds the SHA-256 of this page and the manifest; check it with archpub verify.`,
     sheet: Object.freeze({
       title: "Title",
       plate: "Plate",
@@ -92,7 +92,7 @@ const WORDS = Object.freeze({
     }),
   }),
   "zh-CN": Object.freeze({
-    edition: "架构图册",
+    plates: "架构图册",
     contents: "目录",
     overview: "总览",
     scope: "范围",
@@ -143,7 +143,7 @@ const WORDS = Object.freeze({
     }),
   }),
   "zh-TW": Object.freeze({
-    edition: "架構圖冊",
+    plates: "架構圖冊",
     contents: "目錄",
     overview: "總覽",
     scope: "範圍",
@@ -194,12 +194,12 @@ const WORDS = Object.freeze({
     }),
   }),
   es: Object.freeze({
-    edition: "Edición de arquitectura",
+    plates: "Láminas de arquitectura",
     contents: "Contenido",
     overview: "Panorama",
     scope: "Alcance",
     limits: "Lo que no abarca",
-    reading: "Cómo leer esta edición",
+    reading: "Cómo leer estas láminas",
     plateCount: (count) => `${count} ${count === 1 ? "lámina" : "láminas"}`,
     readingNote: (page) =>
       `Cada lámina responde a la pregunta bajo su título. El título de cada tarjeta enlaza con su componente en el índice final, que indica el tipo, los detalles y las relaciones de cada componente y nombra las láminas que lo dibujan. La página ${page} indica las fuentes de las afirmaciones.`,
@@ -213,9 +213,9 @@ const WORDS = Object.freeze({
     readValue: (files) => `${files} ${files === 1 ? "archivo" : "archivos"}`,
     writtenFrom: (files) =>
       `Escrito a partir de ${files} ${files === 1 ? "archivo" : "archivos"}, cada uno citado por su SHA-256.`,
-    attached: "El modelo de arquitectura del que se genera esta edición",
+    attached: "El modelo de arquitectura del que se generan estas láminas",
     edited: "Edición de",
-    license: (license) => `edición con licencia ${license}`,
+    license: (license) => `estas láminas tienen licencia ${license}`,
     published: "Publicado con",
     standards: "PDF/A-3a y PDF/UA-1",
     foot: (title, release, revision, date) =>
@@ -235,7 +235,7 @@ const WORDS = Object.freeze({
     colophonScope:
       "La aceptación registra quién aceptó qué bytes y cuándo; no certifica que la arquitectura sea correcta.",
     colophonNote: (record, signature) =>
-      `El registro de aceptación publicado con esta edición (${signature ? `${record} y ${signature}` : record}) contiene el SHA-256 de esta página y del manifiesto; compruébelo con archpub verify.`,
+      `El registro de aceptación publicado con estas láminas (${signature ? `${record} y ${signature}` : record}) contiene el SHA-256 de esta página y del manifiesto; compruébelo con archpub verify.`,
     sheet: Object.freeze({
       title: "Título",
       plate: "Lámina",
@@ -247,12 +247,12 @@ const WORDS = Object.freeze({
     }),
   }),
   ko: Object.freeze({
-    edition: "아키텍처 판",
+    plates: "아키텍처 도판",
     contents: "목차",
     overview: "개요",
     scope: "범위",
     limits: "다루지 않는 것",
-    reading: "이 판을 읽는 법",
+    reading: "이 도판을 읽는 법",
     plateCount: (count) => `도판 ${count}점`,
     readingNote: (page) =>
       `각 도판은 제목 아래의 질문에 답합니다. 카드 제목은 끝에 있는 색인의 해당 구성 요소로 연결됩니다. 색인은 구성 요소마다 종류, 세부 사항, 관계를 적고 그것을 그린 도판을 함께 싣습니다. 웹 페이지 ${page}에 주장의 출처가 있습니다.`,
@@ -265,9 +265,9 @@ const WORDS = Object.freeze({
     read: "근거",
     readValue: (files) => `파일 ${files}개`,
     writtenFrom: (files) => `파일 ${files}개로 작성, 각각 SHA-256으로 인용.`,
-    attached: "이 판을 만든 아키텍처 모델",
+    attached: "이 도판을 만든 아키텍처 모델",
     edited: "편집",
-    license: (license) => `이 판의 라이선스: ${license}`,
+    license: (license) => `이 도판의 라이선스: ${license}`,
     published: "출판 도구",
     standards: "PDF/A-3a 및 PDF/UA-1",
     foot: (title, release, revision, date) =>
@@ -287,7 +287,7 @@ const WORDS = Object.freeze({
     colophonScope:
       "승인은 누가 언제 어떤 바이트를 승인했는지 기록하며, 아키텍처가 옳음을 보증하지는 않습니다.",
     colophonNote: (record, signature) =>
-      `이 판과 함께 발행된 승인 기록(${signature ? `${record} 및 ${signature}` : record})에는 이 쪽과 매니페스트의 SHA-256이 담겨 있으며, archpub verify로 확인할 수 있습니다.`,
+      `이 도판과 함께 발행된 승인 기록(${signature ? `${record} 및 ${signature}` : record})에는 이 쪽과 매니페스트의 SHA-256이 담겨 있으며, archpub verify로 확인할 수 있습니다.`,
     sheet: Object.freeze({
       title: "제목",
       plate: "도판",
@@ -299,13 +299,13 @@ const WORDS = Object.freeze({
     }),
   }),
 });
-keyedByLanguage("print plates' words", WORDS);
+keyedByLanguage("the plates' words", WORDS);
 
 /**
- * The edition's words in a model's language; an unknown or absent language reads as English.
+ * The plates' words in a model's language; an unknown or absent language reads as English.
  * @param {string | null | undefined} locale
- * @returns {Readonly<EditionWords>}
+ * @returns {Readonly<PlatesWords>}
  */
-export function editionWordsOf(locale) {
+export function platesWordsOf(locale) {
   return WORDS[locale ?? DEFAULT_LOCALE] ?? WORDS[DEFAULT_LOCALE];
 }

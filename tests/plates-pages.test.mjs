@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import fs from "node:fs/promises";
 import test from "node:test";
-import { headLinesOf } from "../src/edition/head.mjs";
+import { headLinesOf } from "../src/plates/head.mjs";
 import { loadIcons } from "../src/icons.mjs";
 import { presentation } from "../src/kinds.mjs";
 import { loadModel, validateModel } from "../src/model/load.mjs";
@@ -22,14 +22,14 @@ import { differences } from "./fixtures/pinned-face.mjs";
 
 const [typefaces, icons] = await Promise.all([loadTypefaces(), loadIcons()]);
 
-// The print plates' body, 1504 by 714 points, in pixels at two thirds of a
+// The the plates' body, 1504 by 714 points, in pixels at two thirds of a
 // point each.
 const BODY = Object.freeze({ width: 2256, height: 1071 });
 
 /**
- * Plan a model's views and compose its edition plates, as the build does: each plate's head measured as the page
+ * Plan a model's views and compose the plates' pages, as the build does: each plate's head measured as the page
  * sets it. Where `only` names views, only theirs are composed: a plate is composed from its own view alone, so each
- * is the plate the whole edition draws but for its page number, which counts from one in the subset.
+ * is the plate the whole set draws but for its page number, which counts from one in the subset.
  * @param {any} model
  * @param {string[] | null} [only]
  */
@@ -90,14 +90,14 @@ test("every figure step is on the type scale, and no size passes 1.8 times its d
     }
 });
 
-test("each edition plate draws its figures alone, within the edition's body", async () => {
+test("each page of the plates draws its figures alone, within the plates' body", async () => {
   const { plates } = await aigwPlates();
   assert.ok(plates.length > 0);
   for (const plate of plates) {
     assert.ok(plate.width <= BODY.width, `plate ${plate.page} is ${plate.width} px wide`);
     assert.ok(plate.height <= BODY.height, `plate ${plate.page} is ${plate.height} px high`);
     assert.match(plate.svg, new RegExp(`viewBox="0 0 ${plate.width} ${plate.height}"`, "u"));
-    // No paper and no text: the edition's page is the paper, and Typst sets
+    // No paper and no text: the plates' page is the paper, and Typst sets
     // the head, the key and every run.
     assert.doesNotMatch(plate.svg, /<rect width="\d+" height="\d+" fill=/u);
     assert.doesNotMatch(plate.svg, /<text|<path fill="#[0-9A-Fa-f]{6}" d="M[^"]*Z|NaN|undefined/u);
@@ -117,7 +117,7 @@ test("AIGW's plates are the same twice and none crosses a wire or runs one besid
     assert.deepEqual([plate.measures.crossings, plate.measures.routes], [0, 0], plate.views[0]);
 });
 
-test("an edition plate names each kind its figure shows in its parts' captions, and its legend names none", async () => {
+test("the plates plate names each kind its figure shows in its parts' captions, and its legend names none", async () => {
   const { model, views, plates } = await aigwPlates();
   for (const plate of plates) {
     const shown = views
@@ -313,7 +313,7 @@ test("a card's name is set on one line, a name wider than its card taking the la
   assert.ok(shrunk > 0, "the plane's longer names take a smaller size");
 });
 
-test("the ETHOS proof plane is an edition plate of its own", async () => {
+test("the ETHOS proof plane is the plates plate of its own", async () => {
   const { views: planned, plates } = await platesOf(await loaded(ETHOS_PROOF_PLANE_MODEL));
   assert.deepEqual(
     plates.map(({ views }) => views),
@@ -474,7 +474,7 @@ test("a view no composition lays out in the body is refused by name", async () =
     () => composePlates(model, views, typefaces, icons),
     (error) =>
       error.code === "plate_unfittable" &&
-      /View architecture cannot be laid out in the edition's body/u.test(error.message) &&
+      /View architecture cannot be laid out in the plates' body/u.test(error.message) &&
       error.problems[0].path === "/views/architecture",
   );
   // Two declared views that no composition lays out are refused together, each problem under its own view.

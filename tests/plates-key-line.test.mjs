@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { editionRecord } from "../src/edition/record.mjs";
-import { typesetEdition } from "../src/edition/typeset.mjs";
+import { platesRecord } from "../src/plates/record.mjs";
+import { typesetPlates } from "../src/plates/typeset.mjs";
 import { loadIcons } from "../src/icons.mjs";
 import { validateModel } from "../src/model/load.mjs";
 import { HOUSE, HOUSE_BODY, HOUSE_FRAME } from "../src/house.mjs";
@@ -52,8 +52,8 @@ const MATRIX = [
 ];
 
 /**
- * A one-plate edition whose key holds the given marks, in a language, typeset at 2400 px: its record and what the
- * typesetting hands back. A model given a repository is pinned, and its edition dated by the date given; `alone`
+ * A plates of one plate whose key holds the given marks, in a language, typeset at 2400 px: its record and what the
+ * typesetting hands back. A model given a repository is pinned, and the plates dated by the date given; `alone`
  * asks for the plate's figure set alone too.
  */
 async function platesOf(legend, locale = "en", { repository, date = null, alone = false } = {}) {
@@ -80,7 +80,7 @@ async function platesOf(legend, locale = "en", { repository, date = null, alone 
       legend,
     },
   ];
-  const record = editionRecord({
+  const record = platesRecord({
     model,
     plates,
     icons,
@@ -91,7 +91,7 @@ async function platesOf(legend, locale = "en", { repository, date = null, alone 
     page: "minimal.html",
     time: null,
   });
-  const typeset = await typesetEdition({
+  const typeset = await typesetPlates({
     record,
     plates,
     modelBytes: Buffer.from(JSON.stringify(model)),
@@ -105,7 +105,7 @@ async function platesOf(legend, locale = "en", { repository, date = null, alone 
   return { record, typeset };
 }
 
-/** The first page picture of a one-plate edition whose key holds the given marks, in a language. */
+/** The first page picture of a one-plate plates whose key holds the given marks, in a language. */
 const pageOf = async (legend, locale = "en") =>
   readPng((await platesOf(legend, locale)).typeset.png[0].bytes);
 
@@ -232,7 +232,7 @@ test("a plate's page states its commit's date once, in its foot, and a figure se
   const [entry, , label, ...more] = keyOf(page);
   assert.equal(more.length, 0, "the key sets three runs of ink");
   assert.ok(Math.abs(wide(entry) - wide(label)) <= 1, `${wide(entry)} px beside ${wide(label)}`);
-  // The foot of that page is longer by its date than the foot of the same edition undated, whose key is the same.
+  // The foot of that page is longer by its date than the foot of the same plates undated, whose key is the same.
   const undated = await platesOf(legend, "en", { repository });
   assert.equal(undated.record.words.foot, "Minimal at aaaaaaa");
   const plain = readPng(undated.typeset.png[0].bytes);
@@ -404,11 +404,11 @@ test("a key longer than the body is wide breaks between entries onto a second li
 });
 
 test("a key that needs a third line is refused, since its text is never shrunk", async () => {
-  await assert.rejects(pageOf(entries(60)), (error) => error.code === "edition_key_too_long");
+  await assert.rejects(pageOf(entries(60)), (error) => error.code === "plates_key_too_long");
 });
 
 test("a key whose one entry is wider than the body is refused, since an entry is never broken", async () => {
   // Four hundred capitals at the key's size are some 2500 points long, and the body 1504 points wide.
   const long = [{ shape: "planned", label: "H".repeat(400) }];
-  await assert.rejects(pageOf(long), (error) => error.code === "edition_key_too_long");
+  await assert.rejects(pageOf(long), (error) => error.code === "plates_key_too_long");
 });

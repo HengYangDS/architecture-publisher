@@ -1,7 +1,7 @@
 /**
- * Age bands: every edition sorts the files its parts own into newest, newer, older and oldest by the same three
- * spans counted back from its pin, so the dyes of one edition read like those of any other and two plates can be
- * compared. The spans are the definition of the property `file-age-band`.
+ * Age bands: every build of the plates sorts the files their parts own into newest, newer, older and oldest, by the
+ * same three spans counted back from the pin, so the dyes of one build read like another's and two builds compare.
+ * The spans are the definition of the property `file-age-band`.
  */
 
 const DAY = 24 * 60 * 60;

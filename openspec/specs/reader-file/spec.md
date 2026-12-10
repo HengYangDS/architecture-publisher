@@ -37,7 +37,7 @@ Under the title, one sentence SHALL name the work's id, its language and the pub
 SHALL state the pin, with the repository's name and revision, the state of the binding and, when measured, its
 date and release; the file, version, size and SHA-256 of the model; the file and SHA-256 of the data; the numbers
 of components, relations and groups with the three counts; the other files of the delivery; and the facts of the
-edition. It SHALL state no time of writing.
+plates. It SHALL state no time of writing.
 
 #### Scenario: The data's digest
 
@@ -69,7 +69,7 @@ count the build cannot decide.
 ### Requirement: A section for each view
 
 Each view's section SHALL be headed by the view's question, or by its title when it has no question or an earlier
-section carries the same one, SHALL state the view's summary, SHALL name the view's id and, when the edition is
+section carries the same one, SHALL state the view's summary, SHALL name the view's id and, when the plates are
 delivered, its plate and image, SHALL state the facts of the view, and SHALL hold one list item for each statement
 the view selects. A statement SHALL stand with its full item once, in the first view that selects it, and by type
 and id alone in each later view.
@@ -184,13 +184,13 @@ without text SHALL remain. A draft the parser refuses SHALL be refused with `gui
 
 #### Scenario: A guide Archify refuses
 
-- **WHEN** a model names a guide of no panel and is built with `--media edition`
+- **WHEN** a model names a guide of no panel and is built with `--media plates`
 - **THEN** the build refuses with `guide_unparsed`
 
 ### Requirement: One language, its code as the data's
 
 The words the publisher sets in the reader file SHALL be in the model's language, for every language the publisher
-sets an edition in. Ids, paths, property names, values and units SHALL be written as code, as the data writes them,
+sets the plates in. Ids, paths, property names, values and units SHALL be written as code, as the data writes them,
 in every language.
 
 #### Scenario: A Chinese work

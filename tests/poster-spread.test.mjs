@@ -37,7 +37,7 @@ const modelIn = (locale, details) =>
 const strips = () => {
   const parts = new Map([["a", part([["src/a.mjs", 3000, 0]])]]);
   const style = stripStyle(INDIGO, parts);
-  // The edition names no date for its pin.
+  // The plates name no date for its pin.
   return { ...style, facts: { ...style.facts, date: null } };
 };
 
@@ -123,7 +123,7 @@ test("a Chinese plate spreads a part's detail lines to one measure and leaves th
   for (const run of spread)
     assert.ok(Math.abs(run.x + run.measure - (column.x + column.width - 1)) < 0.01);
   // The card's counts are placed by the width Typst sets them in, so they end at the card's padding; the CJK face
-  // alone measures them wider, and would leave them short of it. They report that width, which the edition holds
+  // alone measures them wider, and would leave them short of it. They report that width, which the plates hold
   // Typst to.
   const counts = plate.runs.find(({ text }) => text === "1 个文件，3 KB");
   const box = plate.report.parts.find(({ id }) => id === "a").box;
@@ -289,7 +289,7 @@ test("a line broken early before a long word stays flush left", async () => {
 test("an English plate spreads nothing", async () => {
   const english = {
     composes: [
-      "each view as one plate for the edition's body, at the narrowest of three widths that wires no worse",
+      "each view as one plate for the plates' body, at the narrowest of three widths that wires no worse",
     ],
   };
   for (const style of [strips(), HOUSE_STYLE]) {

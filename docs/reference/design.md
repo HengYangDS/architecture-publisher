@@ -19,7 +19,7 @@ _what number_.
    ratio and an anchor; every value a page prints is a rung on one of them, or derived from a rung.
 2. **Elements** (`src/house.json`, the renderers): what a page may be made of. Each element is defined once in
    meaning and tokens, and expresses itself — or declares that it has no expression — in each of the three forms.
-3. **Composition** (per medium: `src/edition`, `src/booklet`, `src/map`): the page frame, the role-to-rung tables,
+3. **Composition** (per medium: `src/plates`, `src/booklet`, `src/map`): the page frame, the role-to-rung tables,
    and the order of elements on a page. A change here never changes a ladder.
 
 A renderer _places_. It may not hold a size, a gap, a stroke width or a colour: it reads a role. A number in a
@@ -51,7 +51,7 @@ steps ordered by recency, and the figure's surface, edge, exterior, boundary, re
 renderer names a role; only `src/house.json` states a value.
 
 **Faces.** Four faces are supplied: a sans, a serif, a display serif and a Chinese sans. No serif Chinese is
-supplied, so a Chinese edition's serif and display fall back to the sans and its hierarchy rests on size, weight
+supplied, so a Chinese plates' serif and display fall back to the sans and its hierarchy rests on size, weight
 and colour alone; this is a supply gap, not a design choice.
 
 ## The elements

@@ -93,6 +93,28 @@ test("a version 2 model becomes version 4, its attribution replaced by declared 
   assert.deepEqual(credited.model.editors, [{ name: "Yang HENG" }]);
 });
 
+test("a version 3 model's palette moves to the top level, its oldest band's colour stated", async (t) => {
+  const palette = {
+    ground: "#f6f1f1",
+    ink: "#312124",
+    dye: ["#e2c5cf", "#b38294", "#76475c"],
+  };
+  const { model: migrated, stated } = await migrateModel(
+    await writeModel(t, minimalModel({ version: 3, edition: { palette } })),
+  );
+  assert.equal(migrated.version, 4);
+  assert.equal("edition" in migrated, false);
+  // One step on along the model's own ramp, each channel no darker than the ink: 0x39, 0x21, 0x24.
+  assert.deepEqual(migrated.palette, { ...palette, dye: [...palette.dye, "#392124"] });
+  assert.deepEqual(stated, [{ path: "/palette/dye/3", colour: "#392124" }]);
+  // A palette named by one of the house's own keeps its name and states nothing.
+  const own = await migrateModel(
+    await writeModel(t, minimalModel({ version: 3, edition: { palette: "persimmon" } })),
+  );
+  assert.equal(own.model.palette, "persimmon");
+  assert.deepEqual(own.stated, []);
+});
+
 test("an attribution without declared editors is refused and nothing is written", async (t) => {
   const input = await writeModel(t, minimalModel({ version: 2, attribution: "the team" }));
   await assert.rejects(

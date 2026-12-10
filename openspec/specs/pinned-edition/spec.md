@@ -1,8 +1,8 @@
-# pinned-edition Specification
+# pinned-plates Specification
 
 ## Purpose
 
-Deliver the model, the pinned edition as data, one evidence table and each plate's data face with every work, so
+Deliver the model, the pinned plates as data, one evidence table and each plate's data face with every work, so
 that a reader working from text finds every statement, fact and source a projection shows, under the same id.
 
 ## Requirements
@@ -23,9 +23,9 @@ the manifest's artifacts SHALL equal the digest the manifest records for the mod
 - **WHEN** a model is built with `--media page`
 - **THEN** the delivery holds `model.json`
 
-### Requirement: The pinned edition as data
+### Requirement: The pinned plates as data
 
-Every delivery SHALL hold `<model id>.json` at its top, the pinned edition as data, with the members the data's
+Every delivery SHALL hold `<model id>.json` at its top, the pinned plates as data, with the members the data's
 schema states, in its order: `guide` only when the model names one and `overview` only when the build sets one.
 The data's schema SHALL be the format's statement of them, which the tests hold the data to. Its
 `delivery` SHALL state the format and version the manifest states, and its `model` the file, digest, size, format
@@ -129,14 +129,14 @@ be absent from the data and SHALL NOT be written as zero, null or a default.
 The data SHALL hold one evidence table with one row for each path the model claims or cites and each path the
 guide cites, each path once, in path order. The table SHALL be gathered from the model, the binding and the guide
 as they are read; the model and the guide SHALL gain no field for it. With a checkout the build SHALL read at the
-pin the paths only the guide cites, and SHALL NOT count them among the files the edition says were read.
+pin the paths only the guide cites, and SHALL NOT count them among the files the plates say were read.
 
 #### Scenario: A file only the guide cites
 
 - **WHEN** the guide cites lines 3 to 6 of `README.md`, which lies outside the model's scope, and the build has a
   checkout
 - **THEN** the table holds `README.md` with its digest and size at the pin, no owner, no relation and that range
-- **AND** the number of files the edition says were read is what it was without the guide
+- **AND** the number of files the plates say were read is what it was without the guide
 
 #### Scenario: A model that names no file
 
@@ -166,7 +166,7 @@ place. The table SHALL refuse nothing.
 
 For each plate the data SHALL hold its number, its views, its images with their widths, the frame of its figure on
 its page in points with the scale of the figure's drawing space in pixels per point, each scale a property is
-drawn on, and its face. It SHALL hold the plate's page in the print edition, counted from 1, only when the edition
+drawn on, and its face. It SHALL hold the plate's page in the plates, counted from 1, only when the plates
 was typeset. For an overview the data SHALL hold its statement's SHA-256 and its images and SHALL hold no face.
 
 #### Scenario: A box on an image
@@ -176,12 +176,12 @@ was typeset. For an overview the data SHALL hold its statement's SHA-256 and its
 
 #### Scenario: A check
 
-- **WHEN** `archpub check` composes a plate without typesetting the edition
+- **WHEN** `archpub check` composes a plate without typesetting the plates
 - **THEN** the plate's face is compared as in a build, and no page is reported for it
 
 #### Scenario: The overview's page
 
-- **WHEN** a model states an overview and its edition is built
+- **WHEN** a model states an overview and its plates are built
 - **THEN** the data holds the statement's SHA-256 and the overview's images, and no face for it
 
 ### Requirement: A plate's data face
@@ -275,9 +275,9 @@ digest, whether the guide's sources were verified, and its figures as matched to
   the page
 - **THEN** the data's guide states its sources as `verified`
 
-#### Scenario: The edition alone
+#### Scenario: The plates alone
 
-- **WHEN** the same model is built with its checkout and `--media edition`
+- **WHEN** the same model is built with its checkout and `--media plates`
 - **THEN** the data's guide states its sources as `declared`, since no page verified them
 
 ### Requirement: A guide's figures are matched to statements

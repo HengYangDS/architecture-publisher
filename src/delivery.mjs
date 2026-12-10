@@ -4,7 +4,7 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { promisify } from "node:util";
 import { DELIVERY_FORMAT, digestTree } from "./build.mjs";
-import { typesetColophon } from "./edition/colophon.mjs";
+import { typesetColophon } from "./plates/colophon.mjs";
 import { ACCEPTANCE, COLOPHON, MANIFEST, SIGNATURE } from "./names.mjs";
 import { refuse } from "./refusal.mjs";
 
@@ -71,7 +71,7 @@ function diff(expected, actual) {
  * Compare two deliveries, each first checked against its own manifest as an acceptance checks it. A file differs
  * when its bytes do or when one delivery alone holds it. A plate's page images, at every width, and the files of its
  * figure set alone are reported under the plate, by its number and views; every other file a manifest lists, and
- * the manifest itself, as a file of the whole edition. The acceptance record, its signature and the colophon page
+ * the manifest itself, as a file of the whole plates. The acceptance record, its signature and the colophon page
  * are no part of a build: accepting writes them afterwards, with the reviewer and the time, so they are not
  * compared. Nothing is written.
  * @param {string} first
@@ -87,10 +87,10 @@ export async function compareDeliveries(first, second) {
       ]),
   );
   // A page image or a figure set alone belongs to the plate either manifest records it under; a manifest that
-  // records no plate's images or figures leaves them among the files of the whole edition.
+  // records no plate's images or figures leaves them among the files of the whole plates.
   const plateOf = new Map(
     deliveries.flatMap(({ manifest }) =>
-      (manifest.plates ?? []).flatMap((plate) =>
+      (manifest.plates?.pages ?? []).flatMap((plate) =>
         [...(plate.images ?? []), ...(plate.figures ?? [])].map(({ file }) => [file, plate]),
       ),
     ),
@@ -191,8 +191,8 @@ export async function acceptDelivery(
     locale: manifest.model.locale,
     title: manifest.model.title,
     revision: manifest.repository?.revision ?? null,
-    release: manifest.edition?.release ?? null,
-    date: manifest.edition?.date ?? null,
+    release: manifest.plates?.release ?? null,
+    date: manifest.plates?.date ?? null,
     reviewer,
     sealName,
     note,

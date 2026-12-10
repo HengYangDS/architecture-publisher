@@ -3,7 +3,7 @@ import test from "node:test";
 import { CATALOGUE } from "../src/facts/catalogue.mjs";
 import FORMAT from "../src/pinned/data.schema.json" with { type: "json" };
 import { Refusal } from "../src/refusal.mjs";
-import { dataCounts, editionData, serializeData } from "../src/pinned/data.mjs";
+import { dataCounts, platesData, serializeData } from "../src/pinned/data.mjs";
 import { evidenceTable } from "../src/pinned/evidence.mjs";
 import { formatProblems } from "./fixtures/data-format.mjs";
 import { CITATIONS, GUIDE, READ, REVISION, shopBuild } from "./fixtures/pinned.mjs";
@@ -26,7 +26,7 @@ async function shopData(locale = "en", options = {}, extra = {}) {
   });
   const guide = { ...GUIDE, sources: verified ? "verified" : "declared", figures: FIGURES };
   const input = { ...built.input, evidence, guide, ...extra };
-  return { ...built, input, data: editionData(input) };
+  return { ...built, input, data: platesData(input) };
 }
 
 const byId = (list, id) => list.find((entry) => entry.id === id);
@@ -44,14 +44,14 @@ test("the data holds its members in one order, and only those the build holds", 
   assert.deepEqual(data.delivery, { format: "architecture-publisher.delivery", version: 9 });
   assert.deepEqual(data.publisher, { name: "architecture-publisher", version: "0.15.0" });
   assert.deepEqual(data.model, { file: "model.json", ...input.file });
-  assert.deepEqual(data.media, ["edition", "page"]);
+  assert.deepEqual(data.media, ["plates", "page"]);
   // A model without a guide has no such member; the overview, drawn from the model's statement, stands before the
   // plates under its statement's digest, without a face.
   const overview = {
     statement: "5".repeat(64),
     images: [{ width: 3840, file: "images/00-overview.png" }],
   };
-  const other = editionData({ ...input, guide: null, overview });
+  const other = platesData({ ...input, guide: null, overview });
   assert.deepEqual(
     Object.keys(other),
     stated.filter((member) => member !== "guide"),
@@ -86,7 +86,7 @@ test("the work is the model's own, and a field the model does not state is absen
     coverage: { include: null, exclude: [] },
     repository: null,
   };
-  const { work, pin } = editionData({ ...input, model: bare, state: "none" });
+  const { work, pin } = platesData({ ...input, model: bare, state: "none" });
   assert.deepEqual(work, {
     id: "shop",
     locale: "en",
@@ -97,7 +97,7 @@ test("the work is the model's own, and a field the model does not state is absen
     coverage: { exclude: [] },
   });
   assert.deepEqual(pin, { state: "none", date: "2026-11-10", release: "v1.2.0" });
-  assert.ok(!("coverage" in editionData({ ...input, model: { ...bare, coverage: null } }).work));
+  assert.ok(!("coverage" in platesData({ ...input, model: { ...bare, coverage: null } }).work));
 });
 
 test("the pin states its date and release when they were measured, and never otherwise", async () => {
@@ -117,13 +117,13 @@ test("the pin states its date and release when they were measured, and never oth
   const untagged = pinned.input.facts.map((fact) =>
     fact.property === "pin-release" ? { ...fact, value: null } : fact,
   );
-  const { pin, facts } = editionData({ ...pinned.input, facts: untagged });
+  const { pin, facts } = platesData({ ...pinned.input, facts: untagged });
   assert.deepEqual(Object.keys(pin), ["repository", "state", "date"]);
   assert.deepEqual(
     facts.find(({ property }) => property === "pin-release"),
     {
       property: "pin-release",
-      of: { kind: "edition" },
+      of: { kind: "plates" },
       value: null,
       unit: "release",
       origin: "measured",
@@ -159,7 +159,7 @@ test("each planned view names the ids it selects, an overview's line counting as
   // A view's summary and tiers are written when the plan holds them; a build of the page alone names no plate.
   const tiers = [{ id: "front", label: "Front", members: ["sync"] }];
   const declared = { ...input.views[1], summary: "How the core persists.", tiers };
-  const [view] = editionData({ ...input, views: [declared], plates: [] }).views;
+  const [view] = platesData({ ...input, views: [declared], plates: [] }).views;
   assert.deepEqual(Object.keys(view), [
     "id",
     "title",
@@ -174,11 +174,11 @@ test("each planned view names the ids it selects, an overview's line counting as
   assert.deepEqual(view.tiers, tiers);
   // The plan gives every view a question, the model's where the view states none; the format requires it, so a view
   // handed over without one is not written.
-  assert.throws(() => editionData({ ...input, views: [{ ...input.views[1], question: null }] }), {
+  assert.throws(() => platesData({ ...input, views: [{ ...input.views[1], question: null }] }), {
     message: "The data's format requires the key question at /views/0, and it has no value.",
   });
   // An object with a key the format does not list is not written either.
-  assert.throws(() => editionData({ ...input, delivery: { ...input.delivery, channel: "x" } }), {
+  assert.throws(() => platesData({ ...input, delivery: { ...input.delivery, channel: "x" } }), {
     message: "The data's format lists no key channel at /delivery.",
   });
 });
@@ -262,7 +262,7 @@ test("the data's facts and catalogue are the layer's, both ways, each fact once"
     },
   );
   // A fact the layer hands over twice, as a relation in two views is, stands once.
-  const twice = editionData({ ...input, facts: [...input.facts, ...input.facts] });
+  const twice = platesData({ ...input, facts: [...input.facts, ...input.facts] });
   assert.deepEqual(twice.facts, data.facts);
 });
 
@@ -295,7 +295,7 @@ test("a fact of a property the catalogue does not list is refused by name", asyn
     from: "pin",
   };
   assert.throws(
-    () => editionData({ ...input, facts: [...input.facts, beside] }),
+    () => platesData({ ...input, facts: [...input.facts, beside] }),
     (error) => {
       assert.ok(error instanceof Refusal);
       assert.equal(error.code, "projection_fact_unknown");
@@ -316,7 +316,7 @@ test("the evidence and the guide's record stand as they were handed over", async
     figures: FIGURES,
   });
   // A guide whose figures were not matched has no such key.
-  const { guide } = editionData({ ...input, guide: GUIDE });
+  const { guide } = platesData({ ...input, guide: GUIDE });
   assert.deepEqual(Object.keys(guide), ["path", "sha256", "files", "sources"]);
 });
 
@@ -328,7 +328,7 @@ test("the plates stand by number with their keys in one order, and a check's pla
     ...rest,
     images,
   }));
-  const again = editionData({ ...input, plates: shuffled }).plates;
+  const again = platesData({ ...input, plates: shuffled }).plates;
   assert.equal(JSON.stringify(again), JSON.stringify(input.plates));
   assert.deepEqual(Object.keys(again[0]), Object.keys(FORMAT.$defs.plate.properties));
   assert.deepEqual(again[0].figures, [
@@ -338,14 +338,14 @@ test("the plates stand by number with their keys in one order, and a check's pla
   const checked = await shopData("en", { typeset: false });
   assert.deepEqual(Object.keys(checked.data.plates[0]), ["number", "views", "images", "face"]);
   // A build of the page alone holds every statement, fact and row of evidence, and an empty list of plates.
-  const paged = editionData({ ...input, plates: [], media: ["page"] });
+  const paged = platesData({ ...input, plates: [], media: ["page"] });
   assert.deepEqual(paged.plates, []);
   assert.deepEqual(paged.statements, data.statements);
   assert.deepEqual(paged.facts, data.facts);
   assert.deepEqual(paged.evidence, data.evidence);
   assert.ok(paged.views.every((view) => !("plate" in view)));
   // A caller that holds no plates may leave the member out: the data is the one of an empty list.
-  assert.deepEqual(editionData({ ...input, plates: undefined, media: ["page"] }), paged);
+  assert.deepEqual(platesData({ ...input, plates: undefined, media: ["page"] }), paged);
 });
 
 test("the data is written as JSON with a two-space indent and one final newline, the same bytes twice", async () => {

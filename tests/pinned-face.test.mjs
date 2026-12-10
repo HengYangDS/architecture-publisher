@@ -299,7 +299,7 @@ test("a plate's scales are the strips' one scale, and a plate of cards has none"
   assert.deepEqual(plateScales({ longest: 360, scale: 122105 }), [
     { property: "owned-bytes", unit: "bytes", value: 122105, length: 360 },
   ]);
-  // Cards record no length; strips of an edition whose parts own no file are drawn on no scale.
+  // Cards record no length; strips of the plates whose parts own no file are drawn on no scale.
   assert.deepEqual(plateScales({ scale: 122105 }), []);
   assert.deepEqual(plateScales({ longest: 360, scale: null }), []);
 });
@@ -340,7 +340,7 @@ test("a plate's frame is where the house class sets its figure, under a summary 
     "  place(top + left, dx: margin, dy: figure-top, figure(alt: p.alt, box(width: width, height: height, {",
   ])
     assert.equal(typ.includes(`\n${line}\n`), true, line);
-  const record = await fs.readFile(new URL("../src/edition/record.mjs", import.meta.url), "utf8");
+  const record = await fs.readFile(new URL("../src/plates/record.mjs", import.meta.url), "utf8");
   assert.match(
     record,
     /standfirst: plate\.reading === "above" \? plate\.standfirst\.lines : null/u,
@@ -372,7 +372,7 @@ test("a plate's entry holds what the build knows of it, and no key for what it d
   );
   assert.deepEqual(entry.frame, plateFrame(plate, house));
   assert.deepEqual(entry.face, plateFace(plate.report));
-  // A check typesets no edition: the plate has a face, no image, and neither a page, a figure set alone, a frame
+  // A check typesets no plates: the plate has a face, no image, and neither a page, a figure set alone, a frame
   // nor scales.
   const checked = plateEntry(plate);
   assert.deepEqual(Object.keys(checked), ["number", "views", "images", "face"]);

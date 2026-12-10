@@ -128,7 +128,7 @@ test("this platform's archive runs with no Node.js or Typst on the path and buil
     }
   }
   const command = path.join(unpacked, "archpub", "bin", "archpub");
-  // A model without a checkout dates its edition by SOURCE_DATE_EPOCH, so both builds are the same bytes.
+  // A model without a checkout dates its plates by SOURCE_DATE_EPOCH, so both builds are the same bytes.
   const epoch = "1793918078";
   const env = {
     PATH: await barePath(work),
@@ -165,7 +165,7 @@ test("this platform's archive runs with no Node.js or Typst on the path and buil
     { ...process.env, SOURCE_DATE_EPOCH: epoch },
   );
   const archived = await files(fromArchive);
-  // The archive's own Typst set the edition, overview included, and its images.
+  // The archive's own Typst set the plates, overview included, and its images.
   for (const name of ["minimal.pdf", "minimal.html", "images/00-overview-240.png", "manifest.json"])
     assert.ok(
       archived.some(([file]) => file === name),

@@ -43,7 +43,7 @@ commit and push admission.
 | -------------------------------- | -------------------------------------------------------------------- |
 | Set up and check a change        | [Set up and verify](#set-up-and-verify)                              |
 | Commit and land a change         | [Commit and land](#commit-and-land)                                  |
-| Release an edition               | [Release](#release)                                                  |
+| Release the plates               | [Release](#release)                                                  |
 | Understand the toolchain         | [Development and verification](docs/reference/development.md)        |
 | Look up commands and refusals    | [Operations reference](docs/reference/operations.md)                 |
 | Change a model or start from one | [Model reference](docs/reference/model.md) and [examples](examples/) |

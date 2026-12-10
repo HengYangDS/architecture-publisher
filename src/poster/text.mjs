@@ -10,14 +10,14 @@ import { verifySupply } from "../supply.mjs";
 
 /**
  * A text style: its size, weight and line pitch, and its face, the house's sans for figure text unless it names the
- * serif the edition sets a view's summary in.
+ * serif the plates set a view's summary in.
  * @typedef {{ size: number, weight: number, line: number, face?: "serif" }} TextStyle
  */
 
 let loaded;
 
 /**
- * Load the faces text is measured in, once, as the house names them: its sans, which the edition sets figure text
+ * Load the faces text is measured in, once, as the house names them: its sans, which the plates set figure text
  * in, its serif, which it sets a view's summary in, and its display face, which it sets a plate's title in, each
  * followed by its face for Han. Heavy text takes the
  * sans's semibold and the Han face's bold. The house faces are measured with their own pair kerning, as Typst

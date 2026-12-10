@@ -51,7 +51,7 @@ export const DEFAULT_CATEGORY = /** @type {string} */ (
     CATEGORIES.includes(/** @type {string} */ (value)),
   )
 );
-/** The palette of an edition that names none: one of the house's palettes, which the schema's are written from. */
+/** The palette of the plates that names none: one of the house's palettes, which the schema's are written from. */
 export const DEFAULT_PALETTE = /** @type {string} */ (
   at("/properties/palette/default", (value) =>
     names("/properties/palette/oneOf/0/enum").includes(/** @type {string} */ (value)),

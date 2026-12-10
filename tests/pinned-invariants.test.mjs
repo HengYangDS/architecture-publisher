@@ -1,10 +1,10 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { CATALOGUE } from "../src/facts/catalogue.mjs";
-import { editionFacts } from "../src/facts/edition.mjs";
+import { platesFacts } from "../src/facts/plates.mjs";
 import { MODEL_FORMAT, MODEL_VERSION, loadModel } from "../src/model/load.mjs";
 import { planViews } from "../src/plan/views.mjs";
-import { editionData, serializeData } from "../src/pinned/data.mjs";
+import { platesData, serializeData } from "../src/pinned/data.mjs";
 import { evidenceTable } from "../src/pinned/evidence.mjs";
 import { requireFaces, requireProjections, requireReaderIds } from "../src/pinned/invariants.mjs";
 import { readerFile, readerIds } from "../src/pinned/reader.mjs";
@@ -30,7 +30,7 @@ async function shop(locale = "en", options = {}) {
     citations: CITATIONS,
     read: verified ? READ : new Map(),
   });
-  const data = editionData({ ...built.input, evidence, guide: GUIDE });
+  const data = platesData({ ...built.input, evidence, guide: GUIDE });
   const text = readerFile(data, {
     sha256: sha256(serializeData(data)),
     guide: "The shop takes an order.\n",
@@ -293,10 +293,10 @@ test("the models of two real works, read without a checkout, pass every invarian
       height: 1350,
     }));
     const binding = bindSources(model, null);
-    const layer = editionFacts(model, binding, null);
+    const layer = platesFacts(model, binding, null);
     const facts = [...layer.all(), ...views.flatMap((view) => layer.view(view).all())];
     const evidence = evidenceTable({ records: binding.records, citations: CITATIONS });
-    const data = editionData({
+    const data = platesData({
       delivery: DELIVERY,
       publisher: PUBLISHER,
       model,

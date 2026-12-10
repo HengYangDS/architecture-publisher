@@ -54,7 +54,7 @@ async function lanes() {
 }
 
 test("a composition laid out for a trunk that its layout split is dropped, not offered as plain wires", async () => {
-  // The film view of the Film Kit's English edition: at the full body, two of its layouts laid out for the trunk into
+  // The film view of the Film Kit's English plates: at the full body, two of its layouts laid out for the trunk into
   // the film repository split it and draw the plain wires on a placement costed for the trunk.
   const read = JSON.parse(
     await fs.readFile(new URL("./fixtures/models/filmkit-film.json", import.meta.url), "utf8"),
@@ -196,7 +196,7 @@ test("a trunk that sets a larger type step at the same wiring is drawn", async (
 });
 
 test("a summary stands in the notes' column beside a figure whose trunk carries its strips", async () => {
-  // Film Kit's English film view, its strips as its edition draws them: its parts' notes stand beside a figure at
+  // Film Kit's English film view, its strips as its plates draws them: its parts' notes stand beside a figure at
   // step 1 (the notes' rule of 2026-12-06 gives up type for them), and the sum above is set in that notes' column, not
   // above the figure. The gates below measure the figure alone, so they read the narrow column as blank: this plate's
   // empty share is 0.142 and its blank band 136 pt, over the limits, with the notes' column filling that paper.

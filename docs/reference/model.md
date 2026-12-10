@@ -24,7 +24,7 @@ one pass and builds nothing.
 ## A minimal model
 
 This is the smallest model the schema accepts. It builds, but three components
-leave most of the edition's body blank, so the manifest records the balance
+leave most of the plates' body blank, so the manifest records the balance
 gates its plate misses. The
 [Big Bank example](../../examples/big-bank/README.md) is a larger model with
 kinds, details and views.
@@ -68,19 +68,19 @@ kinds, details and views.
 | `version`    | yes      | `archpub migrate` converts a model of an earlier version.                                                                                                                        |
 | `id`         | yes      | The model's id; it names the delivery's files and the directory `archpub publish` copies them to.                                                                                |
 | `locale`     | no       | The language the model is written in; the publisher sets its own words in it. One of `en`, `zh-CN`, `zh-TW`, `es`, `ko`; `en` by default.                                        |
-| `title`      | yes      | The edition's title, and the title of any view without its own.                                                                                                                  |
-| `question`   | yes      | The question the model answers, and that of any view without its own: on the edition's title page and at the head of the page.                                                   |
+| `title`      | yes      | The plates' title, and the title of any view without its own.                                                                                                                    |
+| `question`   | yes      | The question the model answers, and that of any view without its own: on the plates' title page and at the head of the page.                                                     |
 | `summary`    | no       | A short answer under the question on the title page, and the page's conclusion.                                                                                                  |
-| `editors`    | no       | Who edited the model: the edition's authors. At least one.                                                                                                                       |
+| `editors`    | no       | Who edited the model: the plates' authors. At least one.                                                                                                                         |
 | `license`    | no       | The licence of the model and its plates, as an SPDX licence expression such as `MIT`.                                                                                            |
-| `scope`      | no       | What the model covers and leaves out, beside the edition's contents and in the page's scope.                                                                                     |
+| `scope`      | no       | What the model covers and leaves out, beside the plates' contents and in the page's scope.                                                                                       |
 | `limits`     | no       | Known limits of the description, printed with the scope.                                                                                                                         |
 | `repository` | no       | The repository the model describes, pinned at one commit.                                                                                                                        |
 | `kinds`      | no       | The catalog of kinds, keyed by a kind's id.                                                                                                                                      |
 | `components` | yes      | The parts the model describes, those of the categories `person` and `external` among them. At least one.                                                                         |
 | `relations`  | yes      | The relations between components. May be empty.                                                                                                                                  |
 | `groups`     | no       | Named sets of components.                                                                                                                                                        |
-| `views`      | no       | The views, each one plate of the edition and one panel of the page. At least one.                                                                                                |
+| `views`      | no       | The views, each one plate of the plates and one panel of the page. At least one.                                                                                                 |
 | `coverage`   | no       | The repository paths the model describes and those it leaves out.                                                                                                                |
 | `overview`   | no       | The overview: what one page after the contents says, as blocks without positions, which the publisher lays out.                                                                  |
 | `guide`      | no       | The guide: an Archify explainer draft, named by its path from the model, which the page delivers in place of the one the publisher writes.                                       |
@@ -117,7 +117,7 @@ sentence is what makes a page's line open its spaces.
 ## Language
 
 The publisher sets the few words it writes itself in the model's language: the
-edition's contents,
+plates' contents,
 reading note, index and foot, the key's boundary and status entries, the
 details it derives for an overview, and how it joins details, lists and
 sentences. The
@@ -200,7 +200,7 @@ With `--repo <checkout>`, `archpub check` and `archpub build` read the files at
 checkout. Each file in the [coverage scope](#coverage) goes to its owner, and
 every owned file and every file a relation cites is recorded in the delivery's
 [data](data.md#the-evidence-table) with its digest, its owner and the relations that cite it; that record is the
-edition's lock. A claim that owns no file in the scope, because the scope leaves
+plates' lock. A claim that owns no file in the scope, because the scope leaves
 its files out, none exists or deeper claims take them all, or a relation file
 the revision lacks, refuses the build with its JSON path. Without `--repo`, every
 declared path is recorded as unverified.
@@ -213,7 +213,7 @@ cites the component's next one and records the withheld file in the manifest.
 
 When the model declares `repository.browse`, a URL holding `{revision}` and
 `{path}`, such as `https://github.com/o/r/blob/{revision}/{path}`, each card
-title on the edition's plates links to the component's first file at the
+title on the plates' plates links to the component's first file at the
 pinned revision, its path encoded segment by segment. A model whose
 `repository.url` is an `https` address on GitHub or GitLab need not declare it:
 the address without a trailing `.git`, then `/blob/{revision}/{path}` on GitHub
@@ -225,8 +225,8 @@ repository it describes pins an earlier commit.
 
 ### Which address to state
 
-`repository.url` is the one address an edition states: under its index, and in
-the page's citations. State the address a reader of the edition can open, and
+`repository.url` is the one address the plates state: under their index, and in
+the page's citations. State the address a reader of the plates can open, and
 no other; `repository.browse` follows the same rule. Public means reachable
 from the internet without signing in: a repository that asks for an account or
 a permission, or stands on an internal network, is not public.
@@ -234,17 +234,17 @@ a permission, or stands on an internal network, is not public.
 | The repository is           | State                                                                                                                                       |
 | --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
 | on GitHub alone, public     | that address                                                                                                                                |
-| on GitHub alone, not public | no address: the edition prints the repository's `name` alone                                                                                |
+| on GitHub alone, not public | no address: the plates print the repository's `name` alone                                                                                  |
 | on GitLab alone, public     | that address                                                                                                                                |
 | on GitLab alone, not public | no address                                                                                                                                  |
 | on both, both public        | one address: the main repository, where the work is done and issues are handled; where neither is the main one, either, the same throughout |
 | on both, one public         | the public one                                                                                                                              |
 | on both, neither public     | no address                                                                                                                                  |
 
-Another host is treated as GitLab is here. An edition that stays among readers
+Another host is treated as GitLab is here. Plates that stay among readers
 who can open the repository may state an address that is not public. The
 publisher cannot tell from an address whether a repository is public and
-checks none of this: what the model states is what the edition prints.
+checks none of this: what the model states is what the plates print.
 
 ### From earlier versions
 
@@ -321,7 +321,7 @@ and it never refuses the check.
 
 ## Parts and palette
 
-The print edition draws every part as one card, and the model names the
+The plates draw every part as one card, and the model names the
 palette it is drawn in. The page keeps Archify's own themes.
 
 ```json
@@ -329,8 +329,11 @@ palette it is drawn in. The page keeps Archify's own themes.
 ```
 
 A model of version 3 stated its palette inside an `edition` object; `archpub
-migrate` moves it to the top level and drops `edition`. A model that names
-`edition` now is refused with `model_field_unknown` at `/edition`.
+migrate` moves it to the top level and drops `plates`. A version 3 palette
+dyed three age bands, and the migration states the fourth band's colour — one
+step on along the model's own ramp, each channel never below the ink — and
+names it in its report. A model that names `plates` now is refused with
+`model_field_unknown` at `/plates`.
 
 A card is made of regions, from its top: its part's name; the strip of the
 files the part owns; a caption, the kind's icon before the kind's label and
@@ -352,7 +355,7 @@ otherwise none of its cards sets a detail. The data and the reader file hold
 every detail of every part.
 
 A strip is as long as the files its part owns are large, whatever their type,
-on one scale for the whole edition, so a part of 200 KB is ten times as long
+on one scale for the whole plates, so a part of 200 KB is ten times as long
 as a part of 20 KB on every plate; a part with any bytes is at least 2 px
 long, and every strip has the same thickness.
 
@@ -368,15 +371,15 @@ apart joins a neighbour of its band.
 
 <!-- age-bands: written from src/facts/ages.mjs by tools/docs/references.mjs; do not edit -->
 
-Every edition sorts its files into the same four age bands, counted back from the pin's commit: changed within a week, over a week and within 30 days, over 30 days and within 90 days, and earlier; the key names each middle band by both bounds.
+The plates sort their files into the same four age bands, counted back from the pin's commit: changed within a week, over a week and within 30 days, over 30 days and within 90 days, and earlier; the key names each middle band by both bounds.
 
 <!-- end of age-bands -->
 
 A file's age is the time from its last change at or before the pin to the pin.
-The bands are the same for every edition, so two editions can be compared; the
+The bands are the same for every plates, so two plates can be compared; the
 newest takes the palette's palest dye and the oldest its darkest.
 
-Where an edition draws strips, every relation's line carries the number of
+Where the plates draw strips, every relation's line carries the number of
 files the relation cites, near its source. The build checks that a cited file
 exists at the pin, not that it proves the relation. The part with the most
 incoming relations of a view, when it has at least three and more than any
@@ -389,7 +392,7 @@ stands, and only that: the age bands with the pin's date, a scale bar, the
 count, the hub, the boundary, the ground of a part outside the repository, the
 ground of a neighbour shown for context, of which it says that it lies outside
 the group, and the statuses. It lists no kind, since every card names its kind
-beside the kind's icon, and in an edition that draws no strip it holds no band,
+beside the kind's icon, and in the plates that draws no strip it holds no band,
 date, scale bar, count or hub.
 
 `palette` (配色) names a built-in palette or gives one of your own. Each built-in is
@@ -506,7 +509,7 @@ component id. Groups shape the media in two places:
 
 ## Views
 
-A view is drawn as one plate of the print edition, a page of its own, and as
+A view is drawn as one plate of the plates, a page of its own, and as
 one panel of the page, with its own diagram. It has an `id`, an optional `title`,
 `question` and `summary`, and exactly one of the two forms below. A view's
 `summary` is its reading: the plate sets it beside the figure, which gives up
@@ -565,7 +568,7 @@ declares no views, is reported with the advice to declare views. The publisher
 splits no view. A radial figure or a spine that a rule takes is drawn only at a
 type step no smaller than the view's figure in tiers would take, so one at the
 smallest step belongs to a view as large. A matrix at its smallest step is not
-reported: its step is its cells' size. A build or a check without the edition
+reported: its step is its cells' size. A build or a check without the plates
 plans no plates, and so reports none of these.
 
 The page names a view's diagram by its title, or by its question when it has

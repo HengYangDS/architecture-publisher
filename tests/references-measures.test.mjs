@@ -60,7 +60,7 @@ test("the writer writes a palette's colours, the strip's lengths, the age bands,
     for (const sentence of [
       "A palette of your own names a ground, an ink, four dye steps, one per age band, from new to old and an accent:",
       "The largest part is 320 px long; a strip is never shortened to fit its column, so a plate one of whose views cannot hold its strips draws them all at the longest its views hold of 264 or 208 px.",
-      "Every edition sorts its files into the same four age bands, counted back from the pin's commit: changed within a week, over a week and within two weeks, over two weeks and within 30 days, and earlier; the key names each middle band by both bounds.",
+      "The plates sort their files into the same four age bands, counted back from the pin's commit: changed within a week, over a week and within two weeks, over two weeks and within 30 days, and earlier; the key names each middle band by both bounds.",
     ])
       assert.ok(model.includes(`\n\n${sentence}\n\n`), sentence);
     const rows =

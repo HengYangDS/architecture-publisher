@@ -14,7 +14,7 @@ import { dataCounts } from "./data.mjs";
  *
  * A statement's item is `- <type> \`<id>\`<colon><text> · <fields>` where it first stands and `- <type> \`<id>\``
  * in each later view, the type in the work's language. A line of facts is `- <origin><colon>\`<property>\` <value>
- * <unit> · …`: under an item it states facts of that statement, and at the margin facts of the edition, in the head,
+ * <unit> · …`: under an item it states facts of that statement, and at the margin facts of the plates, in the head,
  * or of the view named above it. A list is stated by its length.
  */
 
@@ -39,7 +39,7 @@ const TYPES = Object.freeze([
 const SUBJECT = Object.freeze({ component: "part", group: "group", relation: "relation" });
 
 /**
- * A subject as one key: the edition, or a view, a part, a group or a relation by id.
+ * A subject as one key: the plates, or a view, a part, a group or a relation by id.
  * @param {{ kind: string, id?: string }} of
  */
 const subjectKey = ({ kind, id }) => `${kind}\u0000${id}`;
@@ -87,7 +87,7 @@ function factLines(facts, words, colon) {
 
 /**
  * The reader file's bytes.
- * @param {any} data the data of the delivery, as `editionData` gives it
+ * @param {any} data the data of the delivery, as `platesData` gives it
  * @param {{ sha256: string, guide?: string | null }} written the digest of the data's file, and the guide's part
  *   as Markdown (`guideText`) when the data records a guide
  * @returns {Buffer}
@@ -155,8 +155,8 @@ export function readerFile(data, { sha256, guide }) {
       .join(FIELD)}`,
     `- ${words.delivery}${marks.colon}${[
       ...data.media.flatMap((medium) =>
-        medium === "edition"
-          ? [files.edition, `${IMAGES}/`, `${FIGURES}/`]
+        medium === "plates"
+          ? [files.plates, `${IMAGES}/`, `${FIGURES}/`]
           : medium === "booklet"
             ? [files.booklet]
             : [files.page],
@@ -165,7 +165,7 @@ export function readerFile(data, { sha256, guide }) {
     ]
       .map(code)
       .join(", ")}`,
-    ...factsOf({ kind: "edition" }),
+    ...factsOf({ kind: "plates" }),
   ];
   // Each statement stands with its item once, in the first view that selects it, and by type and id after that.
   /** @type {Set<string>} */

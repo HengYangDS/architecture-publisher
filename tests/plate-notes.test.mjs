@@ -14,7 +14,7 @@ import { icons, typefaces } from "./fixtures/strips.mjs";
 // and its details, in one column at the body's right with the view's summary at their head, and a numbered disc on its
 // card that the note repeats, numbered in reading order. The figure keeps the body's width less that column. A note
 // holds every detail its part states, then the part's first detail alone; it never states a source path (the holder,
-// 2026-12-05: no page of the edition states one). A plate whose notes or figure do not fit the column takes none, and
+// 2026-12-05: no page of the plates state one). A plate whose notes or figure do not fit the column takes none, and
 // its record says why each content failed.
 
 const AUTHORITY = fileURLToPath(
@@ -39,7 +39,7 @@ const viewOf = (/** @type {number} */ count, /** @type {any} */ details) => ({
 });
 
 const LONG = Object.freeze([
-  ["owns", ["the composition of every plate of the edition, from its rows to its routes"]],
+  ["owns", ["the composition of every plate of the plates, from its rows to its routes"]],
   ["reads", ["the model, the facts measured at the pin and the value table of the house"]],
   ["writes", ["the shapes and the runs of text of each plate, and what its figure drew"]],
 ]);
@@ -96,10 +96,10 @@ test("a view's notes stand in the reading's one column beside its figure, number
   assert.equal(record.columns, 1);
   assert.equal(record.shown, "details");
   // The column is the body's width less the figure's share and the gutter between them, the house's one split.
-  assert.equal(record.share, HOUSE.edition.grid.figure);
+  assert.equal(record.share, HOUSE.plates.grid.figure);
   assert.equal(
     plate.notes.columns[0].width,
-    HOUSE_BODY.width - HOUSE_BODY.width * HOUSE.edition.grid.figure - HOUSE.edition.grid.gutter,
+    HOUSE_BODY.width - HOUSE_BODY.width * HOUSE.plates.grid.figure - HOUSE.plates.grid.gutter,
   );
   // Every part that states a detail has one note and one disc, in reading order: row by row from the top, left to
   // right in a row.
@@ -156,7 +156,7 @@ test("a note is its part's name and its details, and a lead note its first detai
       .map((/** @type {any} */ line) => line.runs[0].text)
       .slice(1)
       .join(" "),
-    "owns: the composition of every plate of the edition, from its rows to its routes",
+    "owns: the composition of every plate of the plates, from its rows to its routes",
   );
   // A part that states no detail has no note, whether it claims a path or none.
   const filed = viewOf(2, []);

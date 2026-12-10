@@ -10,7 +10,7 @@ whether it was measured or stated, so that every projection reads the same facts
 ### Requirement: One layer of measured facts
 
 The publisher SHALL measure in one unit, `src/facts`, every fact a plate draws that its author did not state: for
-each part its owned files, their number, their bytes and each file's share and age band; for the edition the bytes
+each part its owned files, their number, their bytes and each file's share and age band; for the plates the bytes
 of its largest part, the pin's date and release and the number of files read; for each relation the number of files
 it cites; for each view its hub and the age bands its parts hold.
 
@@ -27,7 +27,7 @@ it cites; for each view its hub and the age bands its parts hold.
 #### Scenario: Two parts of equal size
 
 - **WHEN** two parts each own 5000 bytes and no part owns more
-- **THEN** the edition's largest part is 5000 bytes, and the layer holds the same bytes for both
+- **THEN** the plates' largest part is 5000 bytes, and the layer holds the same bytes for both
 
 #### Scenario: A relation that cites no file
 
@@ -53,7 +53,7 @@ it cites; for each view its hub and the age bands its parts hold.
 
 - **WHEN** the overview draws a group whose two members own 2000 and 3000 bytes
 - **THEN** the layer holds for the group both members' files in path order and 5000 bytes
-- **AND** the edition's largest part is at least 5000 bytes
+- **AND** the plates' largest part is at least 5000 bytes
 
 ### Requirement: The plan keeps its count of joined relations
 
@@ -68,7 +68,7 @@ the plan together with that relation, and SHALL NOT be a fact of the layer.
 
 ### Requirement: A fact names its subject, unit and origin
 
-Each fact SHALL carry the property it is a value of, the part, file, relation, view or edition it is a fact of, its
+Each fact SHALL carry the property it is a value of, the part, file, relation, view or plates it is a fact of, its
 value, its unit, and its origin: `measured` with what it was measured from, the pin or the model, or `stated`. The
 layer's catalogue SHALL list each property once with its name, the kind of its subject, its unit and its origin,
 and the layer SHALL hold no fact of a property the catalogue lacks.
@@ -121,7 +121,7 @@ alone, a relation's cited files and a view's hub, SHALL be held in every build.
 
 ### Requirement: Projections read the layer
 
-The plates, the edition's record and the page SHALL take every measured fact they show from the layer and SHALL
+The plates, the plates' record and the page SHALL take every measured fact they show from the layer and SHALL
 measure none: a plate drawn from a layer whose values differ from the model and the binding SHALL show the layer's
 values. No module under `src/poster`, `src/edition`, `src/map` or `src/overview` SHALL import `src/sources` or
 `src/facts`, or define or call a measure the catalogue names.
@@ -139,7 +139,7 @@ values. No module under `src/poster`, `src/edition`, `src/map` or `src/overview`
 #### Scenario: A false size
 
 - **WHEN** a plate is drawn from a layer that holds 1000 bytes for a part whose files hold 100000
-- **THEN** the part's strip and caption show 1000 bytes on the edition's scale
+- **THEN** the part's strip and caption show 1000 bytes on the plates' scale
 
 #### Scenario: A drawing module that measures
 
@@ -154,7 +154,7 @@ values. No module under `src/poster`, `src/edition`, `src/map` or `src/overview`
 
 ### Requirement: The words of a measure follow its fact
 
-The words the edition sets of a measured fact SHALL be kept, in every language the publisher speaks, under the
+The words the plates set of a measured fact SHALL be kept, in every language the publisher speaks, under the
 property of that fact in the catalogue, and a plate's key SHALL take the words of an entry by its property. Words
 under a property the catalogue lacks SHALL be refused. The words of a fact whose unit is bytes SHALL name a size,
 and the words of a fact whose unit is files SHALL name files; they SHALL NOT name a kind of content, such as code,

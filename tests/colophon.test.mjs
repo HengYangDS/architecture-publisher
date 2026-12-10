@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import path from "node:path";
 import test from "node:test";
-import { typesetColophon } from "../src/edition/colophon.mjs";
-import { editionWordsOf } from "../src/edition/words.mjs";
+import { typesetColophon } from "../src/plates/colophon.mjs";
+import { platesWordsOf } from "../src/plates/words.mjs";
 import { LOCALES } from "../src/locale.mjs";
 import { ACCEPTANCE, SIGNATURE } from "../src/names.mjs";
 import { temporaryDirectory } from "./fixtures/models.mjs";
@@ -11,7 +11,7 @@ import { readPdf } from "./fixtures/pdf.mjs";
 const AT = "2026-11-12T08:30:15Z";
 const REVISION = "a".repeat(40);
 
-/** The colophon page of an acceptance of the Minimal edition, with the given fields. */
+/** The colophon page of an acceptance of the Minimal plates, with the given fields. */
 const colophon = (fields) =>
   typesetColophon({
     locale: "en",
@@ -102,7 +102,7 @@ test("the acceptance slip names the reviewer, the time, the subject, the commit,
     ],
   );
   assert.equal(chinese.scope, "验收记录写明谁在何时验收了哪些字节，并不证明架构正确。");
-  // The page names the files published with the edition, the signature among them only when there is one.
+  // The page names the files published with the plates, the signature among them only when there is one.
   assert.equal(
     chinese.note,
     "随本图册出版的验收记录（acceptance.json 与 acceptance.sig）载有本页与清单的 SHA-256，可用 archpub verify 核验。",
@@ -127,7 +127,7 @@ test("the acceptance slip names the reviewer, the time, the subject, the commit,
   );
   assert.equal(
     english.note,
-    "The acceptance record published with this edition (acceptance.json) holds the SHA-256 of this page and the manifest; check it with archpub verify.",
+    "The acceptance record published with this plates (acceptance.json) holds the SHA-256 of this page and the manifest; check it with archpub verify.",
   );
   assert.equal(english.foot, "Minimal");
   // One acceptance is set as the same page again, and another manifest changes the slip but not the mark.
@@ -169,7 +169,7 @@ test("a name no house face draws is refused and names its characters; a seal nam
 
 test("every language names the record's files on the page, and the signature only when there is one", () => {
   for (const locale of LOCALES) {
-    const words = editionWordsOf(locale);
+    const words = platesWordsOf(locale);
     for (const signed of [true, false]) {
       const note = words.colophonNote(ACCEPTANCE, signed ? SIGNATURE : null);
       assert.match(note, /acceptance\.json/u, locale);

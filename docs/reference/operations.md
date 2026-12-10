@@ -9,7 +9,7 @@ relations:
 # Operations reference
 
 `archpub` turns one [Architecture Model](model.md) into a delivery: a print
-edition with one plate per view and one interactive page that answers its
+plates with one plate per view and one interactive page that answers its
 question view by view. This page lists the commands, what the build does and the
 delivery it writes; the [refusals reference](refusals.md) lists every refusal.
 
@@ -37,7 +37,7 @@ macos-arm64 = { url = "<release>/archpub-<version>-macos-arm64.tar.gz", checksum
 ```
 
 The release's `architecture-publisher-<version>.tgz` is the same command as an npm package; install it with
-`npm install --global --ignore-scripts` where Node.js is present, with Typst on the path for the print edition, each at
+`npm install --global --ignore-scripts` where Node.js is present, with Typst on the path for the plates, each at
 the version [the table below](#what-it-needs) gives. It bundles its runtime npm dependencies, the libraries its command
 line and its reports are built on, with the packages they depend on, so installing it fetches nothing else:
 
@@ -49,7 +49,7 @@ line and its reports are built on, with the packages they depend on, so installi
 
 The fonts, the house faces, the measuring library, icons, Archify and the LikeC4 parser are bundled with their
 digests, so a build downloads nothing. Git is needed only to resolve and verify the model's files with `--repo`, and
-Typst on the path only to build the print edition. `ssh-keygen`, which `accept --sign` and `verify --allowed-signers`
+Typst on the path only to build the plates. `ssh-keygen`, which `accept --sign` and `verify --allowed-signers`
 run, and the LikeC4 parser, which `import likec4` runs, receive the caller's whole environment; Git, Typst, Archify
 and the guide's parser receive only the caller's variables that a program needs to find its tools, its home and its
 temporary directory, so no other, such as `GIT_DIR` or an `ARCHIFY_*` setting, changes what they read or decide:
@@ -64,11 +64,11 @@ temporary directory, so no other, such as `GIT_DIR` or an `ARCHIFY_*` setting, c
 
 <!-- supplies: written from package.json and the bundled supplies by tools/docs/references.mjs; do not edit -->
 
-| Supply  | Version        | For                                                              | Stated in                              |
-| ------- | -------------- | ---------------------------------------------------------------- | -------------------------------------- |
-| Node.js | 22.13 or later | the npm package; a release archive brings its own                | `package.json`, `engines.node`         |
-| Typst   | 0.15.1         | the print edition, on the path; a release archive brings its own | `package.json`, `engines.typst`        |
-| Archify | 3.3.0          | the page; bundled, unmodified                                    | `renderers/archify/supply/supply.json` |
+| Supply  | Version        | For                                                       | Stated in                              |
+| ------- | -------------- | --------------------------------------------------------- | -------------------------------------- |
+| Node.js | 22.13 or later | the npm package; a release archive brings its own         | `package.json`, `engines.node`         |
+| Typst   | 0.15.1         | the plates, on the path; a release archive brings its own | `package.json`, `engines.typst`        |
+| Archify | 3.3.0          | the page; bundled, unmodified                             | `renderers/archify/supply/supply.json` |
 
 <!-- end of supplies -->
 
@@ -99,7 +99,7 @@ archpub --version | --help [--json]
 
 - `check` validates the model, resolves and verifies its
   [files](model.md#files-and-the-repository) when `--repo` names a checkout,
-  plans the views, composes each view as a plate of the edition, draws and
+  plans the views, composes each view as a plate of the plates, draws and
   checks the overview the model states and checks each diagram and the page with Archify, and writes no delivery; Archify's work files stay
   in a temporary directory that it removes. It lists the components and
   relations that no planned view draws, the components that claim no file,
@@ -113,11 +113,11 @@ archpub --version | --help [--json]
 - `build` does the same and writes a new delivery directory. `--out` must not
   exist; the delivery is staged beside it and renamed into place only when
   every artifact is written, so a refused build leaves nothing behind.
-- `--media` names the media to deliver: `edition`, the print edition with its images and figures alone; `page`; and
-  `booklet`, the portrait booklet, which is delivered only when named. By default a build delivers `edition` and
-  `page`. A build composes only what it delivers, so `--media edition` runs no Archify, `--media page` needs no
-  Typst, and `--media booklet` runs no Archify and delivers no image of the edition; a guide the model names is
-  read for any of them. `--png` names the widths of the edition's images,
+- `--media` names the media to deliver: `plates`, the landscape volume with its images and figures alone; `page`; and
+  `booklet`, the portrait booklet, which is delivered only when named. By default a build delivers `plates` and
+  `page`. A build composes only what it delivers, so `--media plates` runs no Archify, `--media page` needs no
+  Typst, and `--media booklet` runs no Archify and delivers no image of the plates; a guide the model names is
+  read for any of them. `--png` names the widths of the plates' images,
   comma-separated, from 1 to 6000 px, by default 3840. `--quality` is `showcase`, the default, or
   `standard`, which delivers a draft instead of refusing a page diagram that
   misses its checks. An invalid value is refused before the model is read.
@@ -193,7 +193,7 @@ Each row wrapping is also laid out with channels that take more label rows so
 that no wire turns in a band beside another card than its own; a plate takes
 that taller figure when the body holds it and it has no more route defects.
 
-Each view is one plate: a figure laid out for the edition's body, 2256 × 1071 px at two thirds of a point each, with
+Each view is one plate: a figure laid out for the plates' body, 2256 × 1071 px at two thirds of a point each, with
 no text below 14 px. Cards are as large as what they hold and never stretch; a sparse view is instead set at a larger
 type step, up to 32 px labels and 24 px details. A plate tries every type step and row wrapping, with its rows centred
 over all its cards, over the cards inside the boundary, and uncentred, and with its lettered tier labels in one column
@@ -215,12 +215,12 @@ The gates a plate misses are recorded with their values and limits, not refused;
 refused with `plate_unfittable`. Figure text is measured in Source Sans 3, its semibold for heavy text, and Noto Sans
 CJK SC for the characters the first lacks; lines break at spaces but not at no-break spaces, and between Han and Kana
 characters, keeping closing punctuation on the line before. A plate draws each part as [one
-card](model.md#parts-and-palette) in the edition's palette; a card is a box as wide as its widest region, so placement
+card](model.md#parts-and-palette) in the plates' palette; a card is a box as wide as its widest region, so placement
 and every gate run on boxes. It is composed for cards without details. A plate in tiers sets its parts' notes,
 numbered on their cards, beside or under its figure where they fit at no smaller type step and no worse wiring
 ([part notes](compositions.md#part-notes)); a plate without notes sets every detail on its cards when that costs it no
 room, no type step and no wiring, which its composition records. A plate is drawn as the SVG of its shapes and a
-list of text runs, which the edition sets as text.
+list of text runs, which the plates set as text.
 
 How a plate's composition is chosen and drawn, in tiers or as a matrix, a radial figure or a spine, is in
 the [compositions reference](compositions.md).
@@ -257,17 +257,17 @@ its figure leaves at the full width, at its own step, and only when one of its
 components claims files. Where the parts' notes stand beside the figure, the
 summary heads them across their columns, justified where that takes no more
 lines than the engine's, and the reading is `notes`. Otherwise, beside the figure, 40 points from it, the plate sets
-the view's summary, justified like the edition's prose at any width of its
+the view's summary, justified like the plates' prose at any width of its
 column, and then where each component it shows lives: its label and the paths it
 claims, unless the plate's notes carry them. When the summary and the paths together are taller than the body, the
 plate sets the summary alone, without the heading or the paths. A summary taller
 than the body on its own, or paths taller than it beside no summary, is refused
-with `edition_reading_too_long`, since text is never shrunk. `check` and the
+with `plates_reading_too_long`, since text is never shrunk. `check` and the
 manifest, which plan plates without typesetting them, record such a reading as
 set. Blank inside a figure, which the view's structure leaves, stays: `check`
 reports it, and reshaping the view is its author's choice.
 
-The print edition is typeset by Typst, at the version [the table](#what-it-needs)
+The plates are typeset by Typst, at the version [the table](#what-it-needs)
 gives, with the house class into
 `<model id>.pdf`, pages of 1600 × 900 points:
 
@@ -292,24 +292,24 @@ release, revision and date, which links back to the contents. A plate's foot is
 a drawing sheet's title block on the same baseline: the work's title and release,
 which links back to the contents, the plate's number among how many and its title,
 the commit's date, the commit, the editors, the language and the licence, each under a
-label in the edition's language, a field the work does not state left out; and at
+label in the plates' language, a field the work does not state left out; and at
 its right end a locator, every part that a plate draws once as a small square under the
 number of the first plate that draws it, this plate's number set apart and its
 parts' squares inked. A title block wider than the body is refused with
-`edition_title_block_too_long`. The key's baseline
+`plates_title_block_too_long`. The key's baseline
 is at 850 points on every plate, each mark centred on its label's middle; a key
 wider than the body takes a second line, the two about 850 points, and one that
-two lines do not hold is refused with `edition_key_too_long`. Prose is justified
+two lines do not hold is refused with `plates_key_too_long`. Prose is justified
 and hyphenated within a measure of 32 ems, in Source Serif 4 for titles and
 Source Sans 3 for text, with Noto Sans CJK SC for Han. Each plate's runs are set
-where the engine measured them, with the faces' kerning; in a Chinese edition a
+where the engine measured them, with the faces' kerning; in a Chinese plates a
 part's details wrap as a paragraph, a last line of one character taking the unit
 before it, and each line but a detail's last is spread to their measure unless
 its slack is over a tenth of an em for each place it opens. A plate's notes are set on the
 engine's lines too, each number in a disc of its card's size. A run Typst sets
 wider, a note's line wider than its column, or a summary line above its figure wider than 32 ems, is refused with
-`edition_text_wider`, a title longer than its line with
-`edition_title_too_long`. A card's title links to its component's paragraph in
+`plates_text_wider`, a title longer than its line with
+`plates_title_too_long`. A card's title links to its component's paragraph in
 the index, whose paths link to the source at the pinned revision where the model's
 repository has an address to browse. Each plate is a figure with alt
 text of its title and question, its shapes and key artifacts; the model is
@@ -401,15 +401,15 @@ The publisher draws the overview from the model's
 [statement](overview.md): the course across the first band, each step as
 wide as what it holds, and the blocks in the order stated, in halves and thirds
 chosen by measured height. A point or a block that names its view is followed by
-its plate's number, a link in the edition. A text of more than one line is
+its plate's number, a link in the plates. A text of more than one line is
 justified. A page too tall at the house's spacing is set closer, at the same
 sizes, and one too tall at both is refused with `overview_too_tall`,
 naming the first block that does not fit; the rows share the height they leave,
 so the page is full. The page is drawn in a root Typst may not leave, with the
 house faces, Noto Sans CJK SC and no package; each text's glyph box must stay 48
 pt from either side and 16 pt from the top and the bottom, over no other text
-and under no line or ring (`overview_text_over_line`). The print edition sets
-the page in place with the edition's foot, so its text stays text; it is
+and under no line or ring (`overview_text_over_line`). The plates set
+the page in place with the plates' foot, so its text stays text; it is
 delivered as `images/00-overview.png` and at each other `--png` width, the same
 bytes from the same inputs.
 
@@ -456,33 +456,33 @@ now bundled); Archify's own guidance keeps a page to four native diagrams.
 
 <!-- delivery: written from src/delivery.json by tools/docs/references.mjs; do not edit -->
 
-| File                            | Written                                             | Content                                                                                                     |
-| ------------------------------- | --------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
-| `<model id>.pdf`                | unless excluded                                     | The print edition.                                                                                          |
-| `<model id>.html`               | unless excluded                                     | The standalone interactive page.                                                                            |
-| `<model id>-booklet.pdf`        | with --media booklet                                | The portrait booklet.                                                                                       |
-| `images/00-overview.png`        | with the edition, when the model states an overview | The overview's page at 3840 px wide.                                                                        |
-| `images/NN-<view>.png`          | with the edition, for each plate                    | Plate `NN`'s page at 3840 px wide, numbered from 01 in reading order.                                       |
-| `images/<name>-<width>.png`     | with the edition, at each other width `--png` names | The overview's or a plate's page at that width.                                                             |
-| `figures/NN-<view>.png`, `.svg` | with the edition, for each plate                    | Plate `NN`'s figure and key alone: a PNG on a transparent ground, and an SVG of shapes and outlined glyphs. |
-| `model.json`                    | in every delivery                                   | The model the build read, byte for byte.                                                                    |
-| `<model id>.json`               | in every delivery                                   | The pinned edition as [data](data.md).                                                                      |
-| `<model id>.md`                 | in every delivery                                   | The [reader file](data.md#the-reader-file).                                                                 |
-| `manifest.json`                 | in every delivery                                   | The build record, which names every file above with its digest.                                             |
-| `acceptance.json`               | once `archpub accept` has run                       | The acceptance record.                                                                                      |
-| `acceptance.sig`                | when the reviewer signs                             | The record's SSH signature.                                                                                 |
-| `colophon.pdf`                  | once `archpub accept` has run                       | The colophon page.                                                                                          |
+| File                            | Written                                            | Content                                                                                                     |
+| ------------------------------- | -------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| `<model id>.pdf`                | unless excluded                                    | The the plates.                                                                                             |
+| `<model id>.html`               | unless excluded                                    | The standalone interactive page.                                                                            |
+| `<model id>-booklet.pdf`        | with --media booklet                               | The portrait booklet.                                                                                       |
+| `images/00-overview.png`        | with the plates, when the model states an overview | The overview's page at 3840 px wide.                                                                        |
+| `images/NN-<view>.png`          | with the plates, for each plate                    | Plate `NN`'s page at 3840 px wide, numbered from 01 in reading order.                                       |
+| `images/<name>-<width>.png`     | with the plates, at each other width `--png` names | The overview's or a plate's page at that width.                                                             |
+| `figures/NN-<view>.png`, `.svg` | with the plates, for each plate                    | Plate `NN`'s figure and key alone: a PNG on a transparent ground, and an SVG of shapes and outlined glyphs. |
+| `model.json`                    | in every delivery                                  | The model the build read, byte for byte.                                                                    |
+| `<model id>.json`               | in every delivery                                  | The pinned plates as [data](data.md).                                                                       |
+| `<model id>.md`                 | in every delivery                                  | The [reader file](data.md#the-reader-file).                                                                 |
+| `manifest.json`                 | in every delivery                                  | The build record, which names every file above with its digest.                                             |
+| `acceptance.json`               | once `archpub accept` has run                      | The acceptance record.                                                                                      |
+| `acceptance.sig`                | when the reviewer signs                            | The record's SSH signature.                                                                                 |
+| `colophon.pdf`                  | once `archpub accept` has run                      | The colophon page.                                                                                          |
 
 <!-- end of delivery -->
 
 Nothing else is written at the top of the delivery.
 
 The manifest records its format and version 9, the publisher's name and version, the model id, title, language,
-digest, size and file, the declared repository, the build's quality and media, in `style` the edition's
+digest, size and file, the declared repository, the build's quality and media, in `style` the plates'
 palette's id (`custom` for the model's own) with its Chinese and English names and its resolved ground, ink, dye
 steps and accent, and where it draws strips the age bands' spans in seconds, the pin's date and the length in px its
 largest part is drawn at, in `sources` the binding's state and the count of the files it recorded, the digest of each
-bundled supply, each view with its tiers, members and plate number, the edition's file, page count, Typst version,
+bundled supply, each view with its tiers, members and plate number, the plates' file, page count, Typst version,
 house class digest, release, date and what dated it, each plate with its number, views, share of the body, reading,
 images, figure files, composition, measures and the gates it misses, with the booklet its file, page count, Typst
 version and house class digest, the page's file, quality profile and gates, a guide's draft
@@ -494,8 +494,8 @@ data's file with its counts of statements, facts, rows and cited ranges of evide
 matched figures, in `reader` the reader file's name, size in bytes and number of statements, and the path, size and
 SHA-256 of every artifact. The record of each cited file and the details, status and files of every component and
 relation stand once, in the [data](data.md), and no longer in the manifest. It contains no host path or user name,
-and the edition's date is the revision's commit or `SOURCE_DATE_EPOCH`, so building the same model with the same
-version on one platform reproduces every byte; without either, the edition is dated when it is typeset and differs
+and the plates' date is the revision's commit or `SOURCE_DATE_EPOCH`, so building the same model with the same
+version on one platform reproduces every byte; without either, the plates are dated when it is typeset and differs
 from build to build. `archpub check --json` carries the manifest's counts of the data under `data`.
 
 ## Acceptance and publication
@@ -509,7 +509,7 @@ an empty reviewer or an empty seal name is refused.
 Acceptance records who accepted which bytes and when; it does not certify that
 the architecture is correct.
 
-The colophon page is one page in the edition's size and language, set by the
+The colophon page is one page in the plates' size and language, set by the
 house class with the pinned Typst and the house faces. Its round mark in
 cinnabar carries the publisher's word for accepted, such as ACCEPTED or 验收,
 and the date on its rim, and the reviewer's name, or the seal name, across a

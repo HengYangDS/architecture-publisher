@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { readerWordsOf } from "../src/reader-words.mjs";
-import { editionData, serializeData } from "../src/pinned/data.mjs";
+import { platesData, serializeData } from "../src/pinned/data.mjs";
 import { evidenceTable } from "../src/pinned/evidence.mjs";
 import { readerFile } from "../src/pinned/reader.mjs";
 import { blockTitles } from "../src/map/guide.mjs";
@@ -106,7 +106,7 @@ async function shopText(locale) {
     citations: CITATIONS,
     read: READ,
   });
-  const data = editionData({ ...built.input, evidence, guide: GUIDE });
+  const data = platesData({ ...built.input, evidence, guide: GUIDE });
   const guide = guideText(PARSED, {
     locale,
     titles: new Map([["core-map", "The core"]]),

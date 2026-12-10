@@ -14,7 +14,7 @@ import { parsedGuide } from "./map/guide-parse.mjs";
 import { guideText } from "./map/guide-text.mjs";
 import { MODEL_FORMAT, MODEL_VERSION } from "./model/load.mjs";
 import { DELIVERY_ROWS, MODEL, TAKEN, filesOf } from "./names.mjs";
-import { dataCounts, editionData, serializeData } from "./pinned/data.mjs";
+import { dataCounts, platesData, serializeData } from "./pinned/data.mjs";
 import { evidenceTable } from "./pinned/evidence.mjs";
 import { plateEntry, plateScales } from "./pinned/face.mjs";
 import {
@@ -29,9 +29,9 @@ import { readAtPin } from "./sources/bind.mjs";
 import { DELIVERY_FORMAT, DELIVERY_VERSION, overviewImages, plateSummary } from "./manifest.mjs";
 
 /**
- * The pinned edition of one build: what the build holds, handed as values to the unit that writes the data and the
+ * The pinned plates of one build: what the build holds, handed as values to the unit that writes the data and the
  * reader file, and held to the model and to itself before anything is written. A check gathers it to report its
- * counts; a build gathers it again when the edition is typeset, with each plate's page, and writes it.
+ * counts; a build gathers it again when the plates are typeset, with each plate's page, and writes it.
  */
 
 /** What a refusal calls each file of a delivery whose name is fixed or the model's id, by role: the table's. */
@@ -147,9 +147,9 @@ function pageProjections(page, views) {
 }
 
 /**
- * Gather the pinned edition, hold it to its invariants and return it as the delivery's files. The reader file's
+ * Gather the pinned plates, hold it to its invariants and return it as the delivery's files. The reader file's
  * statement ids are the model's, each plate's face is its view's statement set, and no projection holds what the
- * data lacks: a difference refuses, before anything is written. Without the pages of a typeset edition no plate
+ * data lacks: a difference refuses, before anything is written. Without the pages of a typeset plates no plate
  * carries one.
  * @param {{ loaded: { content: Uint8Array, sha256: string, bytes: number }, model: any, binding: any, facts: any,
  *   views: readonly any[], plates: readonly any[], styleRecord: Record<string, any>, media: readonly string[],
@@ -157,7 +157,7 @@ function pageProjections(page, views) {
  *   what the build prepared: the model as read and validated, the binding, the layer of facts, the plan, the plates
  *   as drawn, the style's record, the media, the overview when one is set, the page when one is prepared, the
  *   guide, and the publisher's version
- * @param {readonly number[]} widths the widths the edition's images are rendered at
+ * @param {readonly number[]} widths the widths the plates' images are rendered at
  * @param {ReadonlyArray<{ number: number, page: number }> | null} [platePages] each plate's page in the PDF
  */
 export function pinnedEdition(held, widths, platePages = null) {
@@ -169,7 +169,7 @@ export function pinnedEdition(held, widths, platePages = null) {
   });
   const pages = new Map(platePages?.map(({ number, page }) => [number, page]));
   const scales = plateScales({ longest: held.styleRecord.longest, scale: facts.scale });
-  const data = editionData({
+  const data = platesData({
     delivery: { format: DELIVERY_FORMAT, version: DELIVERY_VERSION },
     publisher: { name: "architecture-publisher", version: held.publisher },
     model,
@@ -225,7 +225,7 @@ export function pinnedEdition(held, widths, platePages = null) {
     counts: dataCounts(data),
     reader,
     statements: components.length + relations.length + groups.length,
-    /** The three files of the pinned edition, by name, as the delivery holds them. */
+    /** The three files of the pinned plates, by name, as the delivery holds them. */
     files: /** @type {Array<[string, Uint8Array]>} */ ([
       [MODEL, held.loaded.content],
       [named.data, json],

@@ -12,10 +12,12 @@ import { DENSE, denseModel } from "./fixtures/matrix.mjs";
 import { icons, typefaces } from "./fixtures/strips.mjs";
 
 /**
- * The booklet's figures: each view is composed for the frame the page leaves, in the form the composition rules read
- * for the tall frame — not locked to the landscape plate's form (8.3: the adapter passes no `kind`). The record names
- * the form actually drawn. A view the frame's height refuses is composed again in a raised frame, and every SVG is
- * cropped to its drawing's own box, which the page scales to the block's width. The landscape plates keep their bytes.
+ * The booklet's figures: each view is composed for the band the page leaves, in the form its model declares or in
+ * rows — not locked to the landscape plate's form (8.3: the adapter passes no `kind`). The record names the form
+ * actually drawn. A view no form holds at the band is composed again in a frame enlarged, uniformly, by the house's
+ * declared reductions, and the page draws it at the block's width, smaller than composed: no page loses its figure.
+ * Every SVG is cropped to its drawing's own box, which the page scales to the block's width. The landscape plates
+ * keep their bytes.
  */
 
 const LIGHT = ["cli", "build"];
@@ -72,7 +74,7 @@ test("a view declared as a matrix is drawn as one", async () => {
   assert.equal(figures.get("dense")?.kind, "matrix");
 });
 
-test("a figure is composed inside its band and never raised; a frame too short is refused", async () => {
+test("a view the band holds is composed at the band's own measure; the engine refuses a frame too short", async () => {
   const { figures, model, views } = await figuresOf(null);
   const frame = figureFrame();
   const scene = { model, typefaces, icons, style: HOUSE_STYLE };
@@ -84,9 +86,8 @@ test("a figure is composed inside its band and never raised; a frame too short i
       kind: "rows",
       stretch: 1,
     });
-  // The band is the page's own and is not raised: a view the band holds is drawn inside it (the committee's decision
-  // of 2026-12-09, 1 and 3), so the dense view composes at the band's own height and its drawing never stands above
-  // the band.
+  // The band is the page's own: a view the band holds is composed at it (the committee's decision of 2026-12-09, 1),
+  // so the dense view composes at the band's own height and its drawing never stands above the band.
   assert.equal(at(frame.height).refused, undefined, "the band's own height refuses the dense view");
   const figure = figures.get("dense");
   assert.ok(figure, "the dense view has no figure");
@@ -94,7 +95,8 @@ test("a figure is composed inside its band and never raised; a frame too short i
     figure.height <= frame.height + 0.01,
     `the drawing is ${figure.height} pt tall, above the band's ${frame.height} pt`,
   );
-  // A frame that cannot hold the view refuses it with what it needs, rather than being raised to fit it.
+  // The composer itself refuses a frame that cannot hold the view; the driver's enlargement is the page's rule for
+  // that case, not the engine's.
   const short = at(Math.round(frame.height / 4));
   assert.equal(typeof short.refused, "string", "a frame a quarter as tall still holds the view");
 });
@@ -221,8 +223,65 @@ test("a dense view's drawing fills most of the block's width; a light view's sta
   for (const figure of figures.values()) assert.ok(figure && !("reduction" in figure));
 });
 
+test("a view no form holds at the band keeps its figure, composed in an enlarged frame and drawn at the block's width", async () => {
+  // Nine members and ten relations: rows hold it at neither the band's width nor its height, and the driver composes
+  // it again in a frame enlarged, uniformly, by the house's next reduction (the specification, "A view no measure
+  // holds keeps its figure"; the holder, 2026-12-05: 「组件多就缩小啊，怎么会放不下？」).
+  const crowded = [];
+  for (let i = 0; i < DENSE.length; i += 1)
+    for (let j = i + 1; j < DENSE.length && crowded.length < 10; j += 1)
+      crowded.push({
+        id: `c${crowded.length}`,
+        from: DENSE[i],
+        to: DENSE[j],
+        label: `${DENSE[i]} 读取 ${DENSE[j]} 的记录`,
+        files: ["src/a.mjs"],
+      });
+  const model = denseModel({}, { views: [{ id: "dense", members: DENSE }], relations: crowded });
+  const views = await planViews(model, async () => ({ fits: true, width: 1, height: 1 }));
+  const frame = figureFrame();
+  const scene = { model, typefaces, icons, style: HOUSE_STYLE };
+  const pageScene = {
+    ...scene,
+    style: { ...scene.style, omits: HOUSE.book.figures.omits },
+  };
+  const dense = views.find((view) => view.id === "dense");
+  const at = (/** @type {number} */ width) =>
+    composePortraitFigure(pageScene, dense, {
+      width,
+      height: frame.height,
+      kind: "rows",
+      stretch: 1,
+      details: false,
+    });
+  // The band's own measure refuses the view...
+  assert.equal(
+    typeof at(Math.round(frame.width - HOUSE.book.figures.disc.radius)).refused,
+    "string",
+    "the band's own width holds the crowded view",
+  );
+  // ...and the driver keeps its figure, composed in a wider frame, for the page to draw at the block's width.
+  const outDir = await fs.mkdtemp(path.join(os.tmpdir(), "archpub-booklet-reduced-"));
+  try {
+    const figures = await composeBookletFigures(scene, views, { outDir });
+    const figure = figures.get("dense");
+    assert.ok(figure, "the crowded view lost its figure");
+    assert.ok(
+      figure.width > frame.width,
+      `the crowded figure is ${figure.width} pt across, not composed in an enlarged frame`,
+    );
+    assert.deepEqual(
+      figure.cards.map((card) => card.id).sort(),
+      [...DENSE].sort(),
+      "the crowded figure draws a card for each part it holds",
+    );
+  } finally {
+    await fs.rm(outDir, { recursive: true, force: true });
+  }
+});
+
 test("a page draws the line into its hub heavier, and leaves the strip and the count undrawn", async () => {
-  // The plate and the page are two faces of one figure: the page holds the edition's measured facts and its composition
+  // The plate and the page are two faces of one figure: the page holds the plates' measured facts and its composition
   // decides what it draws, so a mark that takes no room on the page is still drawn (the holder, 2026-12-09:
   // 「纵版只是不画，不画是因为排不下，为什么不算呢」). Only the strip and the count of cited files are left out.
   const model = denseModel({}, { views: [{ id: "dense", members: DENSE }] });

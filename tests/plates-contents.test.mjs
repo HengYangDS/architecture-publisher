@@ -1,14 +1,14 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { editionWordsOf } from "../src/edition/words.mjs";
+import { platesWordsOf } from "../src/plates/words.mjs";
 import { LOCALES } from "../src/locale.mjs";
 import { validateModel } from "../src/model/load.mjs";
 import { HOUSE, HOUSE_BODY } from "../src/house.mjs";
-import { SET, evalEdition, plateOf, recordOf } from "./fixtures/edition-typeset.mjs";
+import { SET, evalPlates, plateOf, recordOf } from "./fixtures/plates-typeset.mjs";
 import { minimalModel } from "./fixtures/models.mjs";
 import { everyBlock } from "./fixtures/overview-statements.mjs";
 
-const { contentsRows } = HOUSE.edition;
+const { contentsRows } = HOUSE.plates;
 const { y: bodyTop, height: BODY } = HOUSE_BODY;
 const MARGIN = HOUSE.page.margin;
 /** A page of rows has two halves, a gap of 56 points between them. */
@@ -88,7 +88,7 @@ test("the overview is no row: its entry opens the left half, and the rows are th
   assert.equal("facts" in record, false, "the contents set no facts beside the rows");
   assert.equal("rows" in record, false, "the rows are stated twice");
 
-  const set = await evalEdition(t, { model, plates: plates(contentsRows) }, SET);
+  const set = await evalPlates(t, { model, plates: plates(contentsRows) }, SET);
   // Title page, one page of contents, the overview, the plates, the index.
   assert.equal(set.pages, 1 + 1 + 1 + contentsRows + 1);
   const pageOf = new Map(set.outlined);
@@ -113,7 +113,7 @@ test("the overview is no row: its entry opens the left half, and the rows are th
   const blocks = blocksOn(set, 2);
   assert.deepEqual(
     blocks.map(({ text }) => text),
-    ["OVERVIEW", "SCOPE", "WHAT IT LEAVES OUT", "READING THIS EDITION"],
+    ["OVERVIEW", "SCOPE", "WHAT IT LEAVES OUT", "READING THIS PLATES"],
   );
   // The entry is headed as the notes are, and no number on the page stands outside a row: a number in a plate's
   // form beside the rows reads as a plate.
@@ -161,7 +161,7 @@ test("a half takes ten rows at one pitch; the eleventh stands alone on a second 
   const pitch = BODY / contentsRows;
   // Without an overview the left half begins with the scope, on the first row's line.
   const model = modelOf({ overview: undefined });
-  const set = await evalEdition(t, { model, plates: plates(contentsRows + 1) }, SET);
+  const set = await evalPlates(t, { model, plates: plates(contentsRows + 1) }, SET);
   assert.equal(set.pages, 1 + 2 + (contentsRows + 1) + 1);
   const [first, second] = [rowsOn(set, 2), rowsOn(set, 3)];
   assert.deepEqual(halves(first), [[], range(1, contentsRows)]);
@@ -175,19 +175,19 @@ test("a half takes ten rows at one pitch; the eleventh stands alone on a second 
     { page: 2, half: "right", lines: contentsRows, length: `0% + ${HALF}pt` },
     { page: 3, half: "left", lines: 1, length: `0% + ${HALF}pt` },
   ]);
-  // Each page says how many plates the edition has: which of them it lists, its rows show.
+  // Each page says how many plates the plates have: which of them it lists, its rows show.
   const texts = (page) => set.boxes.filter((box) => box.page === page).map(({ text }) => text);
   for (const page of [2, 3]) assert.ok(texts(page).includes("11 plates"), texts(page).join(" | "));
   assert.deepEqual(
     blocksOn(set, 2).map(({ text }) => text),
-    ["SCOPE", "WHAT IT LEAVES OUT", "READING THIS EDITION"],
+    ["SCOPE", "WHAT IT LEAVES OUT", "READING THIS PLATES"],
   );
   assert.ok(near(blocksOn(set, 2)[0].top, bodyTop + pitch / 2 - 2));
 });
 
 test("fewer rows than a half takes keep its pitch: the rest of the half stays empty", async (t) => {
   const pitch = BODY / contentsRows;
-  const set = await evalEdition(t, { model: modelOf(), plates: plates(6) }, SET);
+  const set = await evalPlates(t, { model: modelOf(), plates: plates(6) }, SET);
   assert.equal(set.pages, 1 + 1 + 1 + 6 + 1);
   const rows = rowsOn(set, 2);
   assert.deepEqual(halves(rows), [[], range(1, 6)]);
@@ -201,7 +201,7 @@ test("fewer rows than a half takes keep its pitch: the rest of the half stays em
 
 test("28 plates take two pages of contents, each with its foot and the plates it lists", async (t) => {
   const model = modelOf();
-  const set = await evalEdition(t, { model, plates: plates(28) }, SET);
+  const set = await evalPlates(t, { model, plates: plates(28) }, SET);
   assert.equal(set.pages, 1 + 2 + 1 + 28 + 1);
   const pitch = BODY / 10;
   const numbers = (rows, left) =>
@@ -252,7 +252,7 @@ test("blocks that need more lines than a half has begin on half lines, the entry
         .trim(),
     ),
   });
-  const set = await evalEdition(t, { model, plates: plates(3) }, SET);
+  const set = await evalPlates(t, { model, plates: plates(3) }, SET);
   const lines = blocksOn(set, 2).map(({ top }) => (top - bodyTop - (pitch / 2 - 2)) / pitch);
   // The entry's name stands on the baseline of the first row's title, and every block on a line or a half line.
   assert.ok(near(lines[0] * pitch, 0), `the entry begins on line ${lines[0]}`);
@@ -279,7 +279,7 @@ test("blocks that need nearly the whole height share what is left, the entry sti
         .trim(),
     ),
   });
-  const set = await evalEdition(t, { model, plates: plates(3) }, SET);
+  const set = await evalPlates(t, { model, plates: plates(3) }, SET);
   const lines = blocksOn(set, 2).map(({ top }) => (top - bodyTop - (pitch / 2 - 2)) / pitch);
   assert.ok(near(lines[0] * pitch, 0), `the entry begins on line ${lines[0]}`);
   assert.ok(
@@ -295,7 +295,7 @@ test("blocks that need nearly the whole height share what is left, the entry sti
 });
 
 test("the page's name in the reading note is one word, which no line breaks", async (t) => {
-  const whole = await evalEdition(
+  const whole = await evalPlates(
     t,
     { model: modelOf(), plates: plates(3) },
     "query(<archpub-page-name>).map(it => it.location().page())",
@@ -311,22 +311,22 @@ test("a left half set too tall for the page is refused", async (t) => {
         .trim(),
     ),
   });
-  await assert.rejects(evalEdition(t, { model, plates: plates(3) }, SET), (error) =>
-    /edition_front_too_long/u.test(error.stderr),
+  await assert.rejects(evalPlates(t, { model, plates: plates(3) }, SET), (error) =>
+    /plates_front_too_long/u.test(error.stderr),
   );
 });
 
 test("the reading note names the index, and the page in a browser by the word the index's facts use", () => {
   assert.equal(
-    editionWordsOf("en").readingNote("minimal.html"),
+    platesWordsOf("en").readingNote("minimal.html"),
     "Each plate answers the question under its title. A card's title links to its component in the index at the end, which gives its kind, details and relations and names the plates that draw it. The page minimal.html gives sources for the claims.",
   );
   assert.equal(
-    editionWordsOf("zh-CN").readingNote("minimal.html"),
+    platesWordsOf("zh-CN").readingNote("minimal.html"),
     "每幅图版回答其标题下方的问题。卡片标题链接到册末索引中的该组件；索引按名称写出每个组件的类别、说明和关系，并列出其所在图版。陈述的出处见网页 minimal.html。",
   );
   for (const locale of LOCALES) {
-    const words = editionWordsOf(locale);
+    const words = platesWordsOf(locale);
     const note = words.readingNote("minimal.html").toLowerCase();
     // The word that labels the page under the index stands directly before the page's name.
     assert.ok(note.includes(`${words.page.toLowerCase()} minimal.html`), `${locale}: ${note}`);

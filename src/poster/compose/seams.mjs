@@ -1,7 +1,7 @@
 /**
  * What a build says of a plate whose figure is set at the smallest type step: composing found no larger step for it,
  * and the publisher does not split the view, since a view is its author's question. The plate is drawn as composed;
- * the warning names the seams the model itself gives a view its author declared: its tiers, as the edition names them,
+ * the warning names the seams the model itself gives a view its author declared: its tiers, as the plates name them,
  * where it declares more than one, else the model's groups that hold some of its own parts and not all of them, each
  * with how many it holds. A view the publisher generated, where the model declares no views, has no author to split
  * it: its warning says that declaring views is the way. The warning reads what composing recorded, each plate's kind

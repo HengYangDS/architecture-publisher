@@ -1,28 +1,28 @@
 import assert from "node:assert/strict";
 import fs from "node:fs/promises";
 import test from "node:test";
-import { editionFacts } from "../src/facts/edition.mjs";
+import { platesFacts } from "../src/facts/plates.mjs";
 import { paletteStyle } from "../src/style.mjs";
 
 const HOUSE = JSON.parse(await fs.readFile(new URL("../src/house.json", import.meta.url), "utf8"));
 
 const DAY = 86400;
 
-/** A model with two parts, `a` owning files and `b` none, and its optional edition choice. */
-const modelOf = (edition, palette) => ({
+/** A model with two parts, `a` owning files and `b` none, and its optional plates choice. */
+const modelOf = (plates, palette) => ({
   components: [{ id: "a" }, { id: "b" }],
   groups: [],
-  ...(edition ? { edition } : {}),
+  ...(plates ? { plates } : {}),
   ...(palette ? { palette } : {}),
 });
 
 const pinTime = 1_000 * DAY;
-/** The pin's commit facts. Its date is the one its committer recorded, which the edition's foot prints: a day after the UTC date here. */
+/** The pin's commit facts. Its date is the one its committer recorded, which the plates' foot prints: a day after the UTC date here. */
 const PIN = Object.freeze({ date: "1972-09-28", time: pinTime, release: null });
 
 /** The style of a model whose binding the layer measures: at the pin for a checkout, and without one. */
 const styleOf = (model, binding) =>
-  paletteStyle(model, editionFacts(model, binding, binding.state === "verified" ? PIN : null));
+  paletteStyle(model, platesFacts(model, binding, binding.state === "verified" ? PIN : null));
 
 /** A verified binding of `a`'s files, each changed `days` before the pin, with its size. */
 function bound(files) {
@@ -96,7 +96,7 @@ test("a part's strip is drawn from its files in path order, with one scale and o
     [0, 1, 3],
     "a file changed hours, days and a year before the pin falls in three of four bands",
   );
-  // Every edition dates its files from its pin by the same spans, and names the pin's day.
+  // The plates date their files from the pin by the same spans, and name the pin's day.
   assert.deepEqual(record.bands, { spans: [7 * DAY, 30 * DAY, 90 * DAY], reference: "1972-09-28" });
   assert.equal(style.facts.date, "1972-09-28");
   assert.ok(style.tokens.dye.oldest.startsWith("#"));
