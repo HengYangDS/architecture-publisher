@@ -9,7 +9,7 @@
   },
   "model_invalid": {
     "section": "refusal",
-    "meaning": "The model breaks the schema; each problem has its own `model_*` code, such as `model_field_retired` for `edition.marks`, which is to be removed."
+    "meaning": "The model breaks the schema; each problem has its own `model_*` code, such as `model_field_unknown` for a field the plates do not take."
   },
   "model_unreadable": {
     "section": "refusal",
@@ -410,22 +410,30 @@
   },
   "model_object_required": {
     "section": "problem",
-    "carriedBy": ["model_invalid"],
+    "carriedBy": [
+      "model_invalid"
+    ],
     "meaning": "A value that must be an object is not one: the model itself, `/kinds`, a component, relation, group, view, tier, kind or other record."
   },
   "model_field_required": {
     "section": "problem",
-    "carriedBy": ["model_invalid"],
+    "carriedBy": [
+      "model_invalid"
+    ],
     "meaning": "A field the record needs is absent; the path names it."
   },
   "model_field_unknown": {
     "section": "problem",
-    "carriedBy": ["model_invalid"],
+    "carriedBy": [
+      "model_invalid"
+    ],
     "meaning": "The record holds a field the model does not define; the message names the nearest field it does."
   },
   "model_version_unsupported": {
     "section": "problem",
-    "carriedBy": ["model_invalid"],
+    "carriedBy": [
+      "model_invalid"
+    ],
     "meaning": "`/format` or `/version` is not the one this publisher reads; a model of an earlier version is told to run `archpub migrate <model> --out <file>`."
   },
   "model_format_unsupported": {
@@ -433,57 +441,79 @@
   },
   "model_id_invalid": {
     "section": "problem",
-    "carriedBy": ["model_invalid"],
+    "carriedBy": [
+      "model_invalid"
+    ],
     "meaning": "An id does not match the model's pattern for ids. The model's, components', relations', groups', views', tiers', kinds' and the overview's ids are checked, and the keys of `/kinds`."
   },
   "model_id_unportable": {
     "section": "problem",
-    "carriedBy": ["model_invalid"],
+    "carriedBy": [
+      "model_invalid"
+    ],
     "meaning": "The model's `/id` is a device name that Windows reserves (`con`, `nul`, `com1` and the like, alone or before an extension) or ends with a dot, so it cannot name a directory on every file system."
   },
   "model_id_duplicate": {
     "section": "problem",
-    "carriedBy": ["model_invalid"],
+    "carriedBy": [
+      "model_invalid"
+    ],
     "meaning": "Two items of one list share an id: components, relations, groups, views, the tiers of a view, or the steps and stations of the overview course. The path names the second."
   },
   "model_text_invalid": {
     "section": "problem",
-    "carriedBy": ["model_invalid"],
+    "carriedBy": [
+      "model_invalid"
+    ],
     "meaning": "A text field is not a string, is blank, holds a NUL character or is longer than the model's limit for a text."
   },
   "model_locale_unsupported": {
     "section": "problem",
-    "carriedBy": ["model_invalid"],
+    "carriedBy": [
+      "model_invalid"
+    ],
     "meaning": "`/locale` is not one of the locales the product sets."
   },
   "model_editors_invalid": {
     "section": "problem",
-    "carriedBy": ["model_invalid"],
+    "carriedBy": [
+      "model_invalid"
+    ],
     "meaning": "`/editors` is not a non-empty list; each editor is checked as an object with `name` and optional `url`."
   },
   "model_license_invalid": {
     "section": "problem",
-    "carriedBy": ["model_invalid"],
+    "carriedBy": [
+      "model_invalid"
+    ],
     "meaning": "`/license` is not an SPDX licence expression (identifiers joined by `AND`, `OR` or `WITH`)."
   },
   "model_limits_invalid": {
     "section": "problem",
-    "carriedBy": ["model_invalid"],
+    "carriedBy": [
+      "model_invalid"
+    ],
     "meaning": "`/limits` is not a list; each item must be text, which `model_text_invalid` checks."
   },
   "model_browse_invalid": {
     "section": "problem",
-    "carriedBy": ["model_invalid"],
+    "carriedBy": [
+      "model_invalid"
+    ],
     "meaning": "`repository.browse` is not a string that holds both the placeholders `{revision}` and `{path}`."
   },
   "model_revision_invalid": {
     "section": "problem",
-    "carriedBy": ["model_invalid"],
+    "carriedBy": [
+      "model_invalid"
+    ],
     "meaning": "`repository.revision` is not a full commit id in lower-case hexadecimal."
   },
   "model_category_invalid": {
     "section": "problem",
-    "carriedBy": ["model_invalid"],
+    "carriedBy": [
+      "model_invalid"
+    ],
     "meaning": "A kind's `category` is not one of the model's categories, or its `icon` is not a lower-case name of an icon in the bundled Lucide artwork."
   },
   "model_icon_unknown": {
@@ -491,17 +521,23 @@
   },
   "model_list_invalid": {
     "section": "problem",
-    "carriedBy": ["model_invalid"],
+    "carriedBy": [
+      "model_invalid"
+    ],
     "meaning": "A field that must be a list is not one, or holds fewer items than the model reference requires: `/components`, `/views` and the overview's lists."
   },
   "model_status_invalid": {
     "section": "problem",
-    "carriedBy": ["model_invalid"],
+    "carriedBy": [
+      "model_invalid"
+    ],
     "meaning": "A component's or relation's `status` is not one of the model's statuses."
   },
   "model_details_invalid": {
     "section": "problem",
-    "carriedBy": ["model_invalid"],
+    "carriedBy": [
+      "model_invalid"
+    ],
     "meaning": "`details` is not an object, a detail's name breaks the model's rule for detail names, or a detail is not text or a non-empty list of text."
   },
   "model_detail_name_invalid": {
@@ -512,22 +548,30 @@
   },
   "model_endpoint_unknown": {
     "section": "problem",
-    "carriedBy": ["model_invalid"],
+    "carriedBy": [
+      "model_invalid"
+    ],
     "meaning": "A relation's `from` or `to` names no declared component."
   },
   "model_relation_self": {
     "section": "problem",
-    "carriedBy": ["model_invalid"],
+    "carriedBy": [
+      "model_invalid"
+    ],
     "meaning": "A relation's `from` and `to` are the same component."
   },
   "model_files_invalid": {
     "section": "problem",
-    "carriedBy": ["model_invalid"],
+    "carriedBy": [
+      "model_invalid"
+    ],
     "meaning": "A component's or relation's `files` is not a list."
   },
   "model_file_glob": {
     "section": "problem",
-    "carriedBy": ["model_invalid"],
+    "carriedBy": [
+      "model_invalid"
+    ],
     "meaning": "A claimed or cited path holds `*`, `?` or `[`, so it is a glob (`model_file_glob`); or it is not a relative path inside the repository: absolute, with a backslash, with an empty, `.` or `..` segment, or longer than the model's limit for a path (`model_file_path_invalid`)."
   },
   "model_file_path_invalid": {
@@ -535,12 +579,16 @@
   },
   "model_relation_file_directory": {
     "section": "problem",
-    "carriedBy": ["model_invalid"],
+    "carriedBy": [
+      "model_invalid"
+    ],
     "meaning": "A relation's `files` names a directory (a path ending in a slash); a relation cites single files, a component alone may claim a directory."
   },
   "model_file_duplicate": {
     "section": "problem",
-    "carriedBy": ["model_invalid"],
+    "carriedBy": [
+      "model_invalid"
+    ],
     "meaning": "The same path is listed twice in one `files`, or a path a component claims is already claimed by another component or earlier in the model; the message names where."
   },
   "model_file_claimed_twice": {
@@ -548,17 +596,23 @@
   },
   "model_group_id_conflict": {
     "section": "problem",
-    "carriedBy": ["model_invalid"],
+    "carriedBy": [
+      "model_invalid"
+    ],
     "meaning": "A group's id is also a component's id."
   },
   "model_references_invalid": {
     "section": "problem",
-    "carriedBy": ["model_invalid"],
+    "carriedBy": [
+      "model_invalid"
+    ],
     "meaning": "A list of ids that must be non-empty (a group's, a view's or a tier's `members`, or a view's `tiers`) is missing, empty or not a list."
   },
   "model_reference_unknown": {
     "section": "problem",
-    "carriedBy": ["model_invalid"],
+    "carriedBy": [
+      "model_invalid"
+    ],
     "meaning": "An id in `members`, `tiers`, an overview `part`, `at`, line end or `view` names no declared component, group, view, step or station; or a list names the same id twice."
   },
   "model_reference_duplicate": {
@@ -566,17 +620,23 @@
   },
   "model_group_overlap": {
     "section": "problem",
-    "carriedBy": ["model_invalid"],
+    "carriedBy": [
+      "model_invalid"
+    ],
     "meaning": "A component belongs to two groups; the message names the first group."
   },
   "model_coverage_invalid": {
     "section": "problem",
-    "carriedBy": ["model_invalid"],
+    "carriedBy": [
+      "model_invalid"
+    ],
     "meaning": "`/coverage/include` is not a non-empty list, or `/coverage/exclude` is not a list."
   },
   "model_coverage_path_invalid": {
     "section": "problem",
-    "carriedBy": ["model_invalid"],
+    "carriedBy": [
+      "model_invalid"
+    ],
     "meaning": "A coverage scope path is not a relative file path or a directory path ending in a slash (either may be a glob), or repeats another path of the scope."
   },
   "model_coverage_path_duplicate": {
@@ -584,22 +644,30 @@
   },
   "model_view_shape_invalid": {
     "section": "problem",
-    "carriedBy": ["model_invalid"],
+    "carriedBy": [
+      "model_invalid"
+    ],
     "meaning": "A view declares both `tiers` and `members`, or neither; exactly one is needed."
   },
   "model_tier_overlap": {
     "section": "problem",
-    "carriedBy": ["model_invalid"],
+    "carriedBy": [
+      "model_invalid"
+    ],
     "meaning": "A component sits in a second tier of one view."
   },
   "model_composition_invalid": {
     "section": "problem",
-    "carriedBy": ["model_invalid"],
+    "carriedBy": [
+      "model_invalid"
+    ],
     "meaning": "A view's `composition` is not one of the compositions a plate is drawn in."
   },
   "model_overview_composition_retired": {
     "section": "problem",
-    "carriedBy": ["model_invalid"],
+    "carriedBy": [
+      "model_invalid"
+    ],
     "meaning": "The model names an overview composition, which is retired, or states an overview the statement's form refuses."
   },
   "model_overview_invalid": {
@@ -607,17 +675,16 @@
   },
   "model_guide_invalid": {
     "section": "problem",
-    "carriedBy": ["model_invalid"],
+    "carriedBy": [
+      "model_invalid"
+    ],
     "meaning": "`/guide` is not a relative path to a `.archify.md` draft; the file must also lie within the model's directory, which a later check refuses."
-  },
-  "model_field_retired": {
-    "section": "problem",
-    "carriedBy": ["model_invalid"],
-    "meaning": "The model holds a field the plates no longer takes: `edition.marks` is the only one, and is to be removed."
   },
   "model_palette_unknown": {
     "section": "problem",
-    "carriedBy": ["model_invalid"],
+    "carriedBy": [
+      "model_invalid"
+    ],
     "meaning": "`edition.palette` is neither a built-in palette name nor an object; or a role of a custom palette (`ground`, `ink`, `dye/<i>`, `accent`) is not a `#rrggbb` colour."
   },
   "model_color_invalid": {
@@ -625,22 +692,37 @@
   },
   "model_palette_rejected": {
     "section": "problem",
-    "carriedBy": ["model_invalid"],
+    "carriedBy": [
+      "model_invalid"
+    ],
     "meaning": "A custom palette does not hold the `dye` colours the model reference requires, or a colour breaks one of the palette's measured rules; the message gives the measure and its bound."
+  },
+  "model_style_unknown": {
+    "section": "problem",
+    "carriedBy": [
+      "model_invalid"
+    ],
+    "meaning": "`edition.style` is not the name of a page style of the house; the message lists them."
   },
   "claim_unmatched": {
     "section": "problem",
-    "carriedBy": ["files_unresolved"],
+    "carriedBy": [
+      "files_unresolved"
+    ],
     "meaning": "A component's claimed file or directory owns no file in the scope at the pinned commit, because another claim is more specific or the path is absent or outside the scope; the path is `/components/<i>/files/<j>`. `--against` also lists it under the currency worklist's `refused` entries."
   },
   "relation_file_missing": {
     "section": "problem",
-    "carriedBy": ["files_unresolved"],
+    "carriedBy": [
+      "files_unresolved"
+    ],
     "meaning": "A file a relation cites at `/relations/<i>/files/<j>` is not a tracked file at the commit. `--against` also lists it under the currency worklist's `refused` entries, with the file's new name when it moved."
   },
   "glyph_missing": {
     "section": "problem",
-    "carriedBy": ["glyphs_missing"],
+    "carriedBy": [
+      "glyphs_missing"
+    ],
     "meaning": "Text at the path has characters the bundled fonts cannot draw (`glyph_missing`), or characters of a right-to-left or shaped script the posters do not set (`script_unsupported`); the message lists the characters."
   },
   "script_unsupported": {
@@ -648,12 +730,16 @@
   },
   "view_not_admitted": {
     "section": "problem",
-    "carriedBy": ["plan_not_admitted"],
+    "carriedBy": [
+      "plan_not_admitted"
+    ],
     "meaning": "The view at `/views/<id>` composes but does not fit the plates' plate; the message gives its component and relation counts and the plate size, and says to split the view or reduce its components."
   },
   "layout_wire_diagonal": {
     "section": "problem",
-    "carriedBy": ["layout_untidy"],
+    "carriedBy": [
+      "layout_untidy"
+    ],
     "meaning": "A wire segment is neither horizontal nor vertical; two relations share a vertical or horizontal run; a wire passes through a card; or a relation label overlaps another label, a card, another relation's wire or the system boundary. The same codes appear in the problems of `page_layout_refused` for a diagram."
   },
   "layout_wire_shared": {
@@ -667,7 +753,10 @@
   },
   "archify_failed": {
     "section": "problem",
-    "carriedBy": ["page_diagram_refused", "guide_unparsed"],
+    "carriedBy": [
+      "page_diagram_refused",
+      "guide_unparsed"
+    ],
     "meaning": "Archify's own diagnostics, copied as problems under Archify's codes. `archify_failed` is the publisher's: the Archify process gave no JSON answer or did not finish within its limit. `archify` names a diagnostic of Archify's that carries no code."
   },
   "archify": {
@@ -675,12 +764,16 @@
   },
   "likec4_error": {
     "section": "problem",
-    "carriedBy": ["likec4_invalid"],
+    "carriedBy": [
+      "likec4_invalid"
+    ],
     "meaning": "One error of the LikeC4 workspace, with the file and line as its path (`workspace` when it names none) and the parser's message."
   },
   "reader_lacks": {
     "section": "problem",
-    "carriedBy": ["reader_ids_differ"],
+    "carriedBy": [
+      "reader_ids_differ"
+    ],
     "meaning": "A component, relation or group of the model has no item in the reader file (`reader_lacks`), the reader file names one the model lacks (`model_lacks`), or it holds one item twice (`reader_repeats`); the path is `/<list>/<id>`."
   },
   "model_lacks": {
@@ -691,7 +784,9 @@
   },
   "face_only": {
     "section": "problem",
-    "carriedBy": ["data_face_differs"],
+    "carriedBy": [
+      "data_face_differs"
+    ],
     "meaning": "A plate draws a component, relation or group its view does not select (`face_only`), leaves out one its view selects (`view_only`), or sets a relation's text other than the model's (`relation_text`); the path is `/plates/<n>`."
   },
   "view_only": {
@@ -702,7 +797,9 @@
   },
   "statement_unknown": {
     "section": "problem",
-    "carriedBy": ["projection_fact_unknown"],
+    "carriedBy": [
+      "projection_fact_unknown"
+    ],
     "meaning": "A plate or the page names a component, relation or group the data's statements lack, or a plate draws a relation that ends at neither a component nor a group (`statement_unknown`); or a plate draws a scale of a property in a unit the data's catalogue does not list (`property_unknown`)."
   },
   "property_unknown": {

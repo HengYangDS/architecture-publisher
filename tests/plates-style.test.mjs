@@ -49,19 +49,24 @@ test("the plates chooses from the house's palettes, in its order", () => {
 
 test("the published schema states a palette of the model's own as the house reads it", async () => {
   const schema = await readJson(new URL("../src/model/schema.json", import.meta.url));
-  const { palette } = schema.properties;
+  const { palette, style } = schema.properties;
   assert.deepEqual(palette.enum ?? [], []);
   const [, custom] = palette.oneOf;
+  assert.deepEqual(style.enum, ["register"]);
   assert.deepEqual(custom.required, ["ground", "ink", "dye"]);
   assert.deepEqual(Object.keys(custom.properties), ["ground", "ink", "dye", "accent"]);
   assert.equal(custom.additionalProperties, false);
 });
 
-test("a model names its palette, and the plates it leaves out is null", () => {
+test("a model names its palette and its page style, and each it leaves out is null", () => {
   assert.equal(paletteOf("persimmon"), "persimmon");
-  const model = validateModel(minimalModel());
-  assert.equal(model.palette, null);
-  assert.ok(Object.isFrozen(model));
+  const named = validateModel(minimalModel({ palette: "persimmon", style: "register" }));
+  assert.equal(named.palette, "persimmon");
+  assert.equal(named.style, "register");
+  const bare = validateModel(minimalModel());
+  assert.equal(bare.palette, null);
+  assert.equal(bare.style, null);
+  assert.ok(Object.isFrozen(bare));
 });
 
 test("a custom palette is kept as given, in lower case", () => {
@@ -257,6 +262,15 @@ test("the palette's shape, name and colours are checked before its rules", () =>
       "model_field_unknown /palette/tone: is not a model field",
       "model_color_invalid /palette/dye/1: must be a #rrggbb colour",
     ],
+  );
+});
+
+test("a page style the house does not hold is refused with the names it holds", () => {
+  assert.deepEqual(problemsOf(minimalModel({ style: "cards" })), ["model_style_unknown /style"]);
+  assert.throws(
+    () => validateModel(minimalModel({ style: "cards" })),
+    ({ problems }) =>
+      problems[0].message === "must be one of register" && problems[0].path === "/style",
   );
 });
 

@@ -148,6 +148,10 @@ const REACHED = Object.freeze({
   "plates.fromBottom": {
     by: ["(?:HOUSE|house|_house)\\.plates\\.fromBottom", "_e\\.fromBottom"],
   },
+  // The page styles' names are data, as a palette's are: the schema lists them and the model checks one
+  // against the list. A style's entry is its declarations, merged over the register's values.
+  styles: { whole: true },
+  "styles.*": { whole: true },
   // The notes' least size and step, and the body's twelve-module grid with the figure's share of it, are the
   // engine's: the plates' composition reads them, and no page sets them.
   "plates.notes": { by: ["(?:HOUSE|house|_house)\\.plates\\.notes"] },

@@ -201,11 +201,11 @@ test("a cell is tinted as its line by the table of lines, its edge dashed when p
   const cells = cellsOf(one);
   const { dye, figure, palette } = HOUSE_TOKENS;
   for (const id of ["r5", "r6", "r8"])
-    assert.deepEqual(cells.get(id), { fill: dye.old, opacity: TINT, edge: null }, id);
+    assert.deepEqual(cells.get(id), { fill: dye.oldest, opacity: TINT, edge: null }, id);
   assert.deepEqual(cells.get("r7"), {
-    fill: dye.old,
+    fill: dye.oldest,
     opacity: TINT,
-    edge: { color: dye.old, weight: 2.4, dash: "7 3" },
+    edge: { color: dye.oldest, weight: 2.4, dash: "7 3" },
   });
   assert.deepEqual(cells.get("r11"), {
     fill: figure.retired,
@@ -236,7 +236,7 @@ test("a cell is tinted as its line by the table of lines, its edge dashed when p
       .map(({ label, tint, count }) => [label, tint, count ?? null]),
     [
       ["cited files", palette.mid, 3],
-      ["to Model store", dye.old, null],
+      ["to Model store", dye.oldest, null],
     ],
   );
   assert.ok(!key.some(({ shape: mark }) => ["count", "hub"].includes(mark)));

@@ -41,12 +41,17 @@ as the matrix when the landscape draws tiers; a reference block continued onto a
 
 - `edition-delivery`: the Media requirement names the media a build accepts; it gains `booklet` without changing
   the default or any other media's output.
+- `architecture-model`: a model's palette and page style are top-level fields, `palette` and `style`, and `edition`
+  is gone; the model's version is 4, and `archpub migrate` moves a version 3 model's `edition.palette` to `palette`.
+  A palette states four dye steps, one per age band.
 
 ## Impact
 
 New: `src/booklet/` (the record, the class and the tall-frame figure composition), a Typst class under the
-house's renderer, the booklet's words, and the `book` token group in `src/house.json`. Changed: the command
-line's media option and the build's medium dispatch, the delivery writer, the manifest's media records, tests and
-the product contract's Outputs section. No dependency changes.
+house's renderer, the booklet's words, `src/type.mjs` for the type ladder, and the `book` token group in
+`src/house.json`. Changed: the command line's media option and the build's medium dispatch, the delivery writer,
+the manifest's media records, the model's schema and its readers (`palette.mjs`, `style.mjs`, `load.mjs`, the
+importer's version 3 migration), the house's `edition` token group renamed `plates`, tests and the product
+contract's Outputs section. No dependency changes.
 
 Queue: `portrait-edition`.

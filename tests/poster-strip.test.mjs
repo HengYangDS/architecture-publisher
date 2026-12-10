@@ -134,11 +134,11 @@ test("a strip's files keep their shares of its length, a sliver merging into its
   const length = lengthOf(strip);
   assert.ok(Math.abs(figure.width + 1 - 0.75 * length) <= 0.15, `${figure.width} of ${length}`);
   assert.ok(Math.abs(platePart.width - 0.25 * length) <= 0.15, `${platePart.width} of ${length}`);
-  assert.deepEqual([figure.fill, platePart.fill], [INDIGO.dye.new, INDIGO.dye.old]);
+  assert.deepEqual([figure.fill, platePart.fill], [INDIGO.dye.newest, INDIGO.dye.older]);
   // A file narrower than a pixel merges into its neighbour of the same band.
   const record = stripOf(plate, "record");
   assert.equal(record.length, 1);
-  assert.equal(record[0].fill, INDIGO.dye.old);
+  assert.equal(record[0].fill, INDIGO.dye.older);
   // A part far smaller than the largest is still a visible strip.
   assert.ok(lengthOf(stripOf(plate, "words")) >= 2);
   const tiny = new Map(PARTS);
@@ -163,9 +163,11 @@ test("the lines into the hub are twice as heavy, in the oldest dye, each ending 
   const { relation, emphasis } = TABLE.rows;
   const heavy = wires.filter(({ width }) => width === relation.stroke * emphasis.factor);
   const light = wires.filter(({ width }) => width === relation.stroke);
-  assert.equal(heavy.length + light.length, wires.length);
+  // The edge of the described repository is not a relation: it is drawn once, at its own stroke.
+  const boundary = wires.filter(({ width }) => width === TABLE.rows.boundary.stroke);
+  assert.equal(heavy.length + light.length + boundary.length, wires.length);
   assert.ok(heavy.length > 0 && light.length > 0);
-  for (const { stroke, dash } of heavy) assert.deepEqual([stroke, dash], [INDIGO.dye.old, null]);
+  for (const { stroke, dash } of heavy) assert.deepEqual([stroke, dash], [INDIGO.dye.oldest, null]);
   for (const { stroke } of light) assert.equal(stroke, INDIGO.palette.mid);
   // The lines into the hub end on an edge of its card: its top, or a side where a part shares its row.
   const hub = outlineOf(plate, "supplies");
@@ -183,7 +185,7 @@ test("the lines into the hub are twice as heavy, in the oldest dye, each ending 
   const [ordinary, ...further] = [...new Set(others.map(({ size }) => size))];
   assert.deepEqual(further, []);
   for (const arrow of into) {
-    assert.equal(arrow.fill, INDIGO.dye.old);
+    assert.equal(arrow.fill, INDIGO.dye.oldest);
     assert.equal(arrow.size, Math.round(ordinary * emphasis.arrow * 10) / 10);
     // A heavy line stops half a head short of the tip, inside the head, and no line's round cap reaches the tip.
     assert.ok(heavy.some((wire) => endsAt(wire, arrow, arrow.size / 2)));
@@ -206,7 +208,7 @@ test("a planned relation into the hub is heavy in its dashes, and a retired one 
   const retired = wires.filter(({ dash }) => dash === DASH.retired);
   assert.ok(planned.length > 0 && retired.length > 0);
   for (const { stroke, width } of planned)
-    assert.deepEqual([stroke, width], [INDIGO.dye.old, relation.stroke * emphasis.factor]);
+    assert.deepEqual([stroke, width], [INDIGO.dye.oldest, relation.stroke * emphasis.factor]);
   for (const { stroke, width } of retired)
     assert.deepEqual([stroke, width], [INDIGO.figure.retired, relation.stroke]);
   // The retired line keeps the arrowhead of every other line, in its own colour.

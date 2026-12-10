@@ -88,10 +88,10 @@ const {
 
 test("a plate drawn from a false hub draws the lines into it heavy, and its key names it", () => {
   assert.equal(held.view(views[0]).hub, null, "the model's relations give the view no hub");
-  const heavy = wiresOf(plate.svg).filter(({ stroke }) => stroke === INDIGO.dye.old);
+  const heavy = wiresOf(plate.svg).filter(({ stroke }) => stroke === INDIGO.dye.oldest);
   assert.ok(heavy.length >= 1, "no line is drawn into the layer's hub");
   assert.ok(heavy.every(({ width }) => width === 3.2));
-  assert.ok(arrowsOf(plate.svg).some(({ fill }) => fill === INDIGO.dye.old));
+  assert.ok(arrowsOf(plate.svg).some(({ fill }) => fill === INDIGO.dye.oldest));
   assert.deepEqual(
     plate.legend.filter(({ shape }) => shape === "hub").map(({ label }) => label),
     ["to Beta"],

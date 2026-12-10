@@ -306,5 +306,8 @@
       "lines": 3,
       "least": 8
     }
+  },
+  "styles": {
+    "register": {}
   }
 }

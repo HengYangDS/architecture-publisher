@@ -3,6 +3,7 @@ import { createHash } from "node:crypto";
 import { LOCALES } from "../locale.mjs";
 import { refuse } from "../refusal.mjs";
 import { readPalette } from "./palette.mjs";
+import { readStyle } from "./style.mjs";
 import { unknownField } from "./nearest-name.mjs";
 import { normalize } from "./normalize.mjs";
 import { readOverview } from "./overview.mjs";
@@ -378,6 +379,7 @@ export function validateModel(model, options = {}) {
       "must be a relative path to a .archify.md draft within the model's directory",
     );
   const palette = readPalette(value.palette, problems);
+  const style = readStyle(value.style, problems);
   const views =
     value.views === undefined ? null : checkViews(problems, value.views, componentIds, groupIds);
   // Tiers are resolved in the same pass, so a tier overlap is reported with
@@ -389,7 +391,7 @@ export function validateModel(model, options = {}) {
   }));
   if (problems.items.length) refuse("model_invalid", "The model is invalid.", problems.items);
   const parts = { kinds, components, relations, groups, views: resolved ?? null };
-  return Object.freeze({ ...normalize(value, parts), palette });
+  return Object.freeze({ ...normalize(value, parts), palette, style });
 }
 
 function checkViews(problems, value, componentIds, groupIds) {

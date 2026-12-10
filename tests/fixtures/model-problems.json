@@ -35,7 +35,7 @@
       {
         "code": "model_version_unsupported",
         "path": "/version",
-        "message": "version 2 models are converted by `archpub migrate <model> --out <file>`; the supported version is 3"
+        "message": "version 2 models are converted by `archpub migrate <model> --out <file>`; the supported version is 4"
       }
     ]
   },
@@ -45,7 +45,7 @@
       {
         "code": "model_version_unsupported",
         "path": "/version",
-        "message": "supported version is 3"
+        "message": "supported version is 4"
       }
     ]
   },
@@ -644,43 +644,43 @@
       }
     ]
   },
-  "edition field retired": {
+  "edition field unknown": {
     "code": "model_invalid",
     "problems": [
       {
-        "code": "model_field_retired",
-        "path": "/edition/marks",
-        "message": "is no longer a model field: every part is drawn as one card, with its strip where it owns files; remove it"
+        "code": "model_field_unknown",
+        "path": "/edition",
+        "message": "is not a model field"
       }
     ]
   },
-  "edition palette name": {
+  "palette name unknown": {
     "code": "model_invalid",
     "problems": [
       {
         "code": "model_palette_unknown",
-        "path": "/edition/palette",
+        "path": "/palette",
         "message": "must be one of indigo, persimmon, soot, patina, or an object of ground, ink, dye and accent"
       }
     ]
   },
-  "edition palette colour": {
+  "palette colour": {
     "code": "model_invalid",
     "problems": [
       {
         "code": "model_color_invalid",
-        "path": "/edition/palette/ground",
+        "path": "/palette/ground",
         "message": "must be a #rrggbb colour"
       }
     ]
   },
-  "edition palette dyes": {
+  "palette dyes": {
     "code": "model_invalid",
     "problems": [
       {
         "code": "model_palette_rejected",
-        "path": "/edition/palette/dye",
-        "message": "must list three colours, from new to old"
+        "path": "/palette/dye",
+        "message": "must list 4 colours, from new to old"
       }
     ]
   },
@@ -904,22 +904,22 @@
       }
     ]
   },
-  "edition unknown field": {
+  "palette field unknown": {
     "code": "model_invalid",
     "problems": [
       {
         "code": "model_field_unknown",
-        "path": "/edition/palete",
+        "path": "/palete",
         "message": "is not a model field; did you mean palette?"
       }
     ]
   },
-  "edition palette unknown field": {
+  "palette unknown field": {
     "code": "model_invalid",
     "problems": [
       {
         "code": "model_field_unknown",
-        "path": "/edition/palette/accnet",
+        "path": "/palette/accnet",
         "message": "is not a model field; did you mean accent?"
       }
     ]

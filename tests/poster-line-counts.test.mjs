@@ -30,14 +30,14 @@ test("a line carries the number of files its relation cites, once, in the line's
   // Every relation into the supplies cites three files or more and is numbered in the hub's dye.
   assert.deepEqual(
     counts
-      .filter(({ color }) => color === INDIGO.dye.old)
+      .filter(({ color }) => color === INDIGO.dye.oldest)
       .map(({ text }) => text)
       .sort(),
     ["3", "3", "3", "4"],
   );
   for (const { size, color } of counts) {
     assert.equal(size, POSTER.floor);
-    assert.ok([INDIGO.dye.old, INDIGO.palette.mid].includes(color), color);
+    assert.ok([INDIGO.dye.oldest, INDIGO.palette.mid].includes(color), color);
   }
   // A tick was a stroke across a line: a path that names its stroke before any fill.
   assert.doesNotMatch(plate.svg, /<path d="[^"]+" stroke=/u);

@@ -75,17 +75,18 @@ guide as prose.
    with a line range at the revision, and keep to four native diagrams. Check it
    with `archpub check model.json --repo <checkout>` until Archify's strict
    writing checks and its repository checks pass.
-8. Choose the edition's palette only if the user asks: an `edition` object
-   with a `palette` (配色), a built-in palette listed at the end by its id or
-   the user's own colours, which the check holds to printable
-   contrast, chroma, lightness and hue and refuses with
-   `model_palette_rejected` at the colour that fails. A model chooses no way
-   of drawing its parts: each is one card of its name, the strip of the files
-   it owns, as long as they are large and dyed by age, its kind and the number
-   and size of its files, with its details where its plate has the room. A build
-   without `--repo`, or of a model that claims no files, draws the cards
-   without strips and raises no warning of it. A model that names
-   `edition.marks` is refused with `model_field_retired`: remove the field.
+8. Choose the palette only if the user asks: a top-level `palette` (配色), a
+   built-in palette listed at the end by its id or the user's own colours,
+   which the check holds to printable contrast, chroma, lightness and hue and
+   refuses with `model_palette_rejected` at the colour that fails. A model
+   chooses no way of drawing its parts: each is one card of its name, the strip
+   of the files it owns, as long as they are large and dyed by age, its kind
+   and the number and size of its files, with its details where its plate has
+   the room. A build without `--repo`, or of a model that claims no files,
+   draws the cards without strips and raises no warning of it. A model of
+   version 3 states its palette inside `edition`, which `archpub migrate`
+   moves to the top level; a model of version 4 that names `edition` is
+   refused with `model_field_unknown`.
 9. Run `archpub build model.json --repo <checkout> --out <new-directory>`. Look
    at the edition's every page, its plates and the overview, and at the page
    before showing them to the user. `--media edition` or `--media page` builds

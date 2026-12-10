@@ -128,15 +128,17 @@ export const BAD_MODELS = Object.freeze({
   "coverage path": minimalModel({ coverage: { include: ["/src"] } }),
   "coverage path duplicate": minimalModel({ coverage: { include: ["src/", "src/"] } }),
   guide: minimalModel({ guide: "guide.md" }),
-  "edition field retired": minimalModel({ edition: { marks: true } }),
-  "edition palette name": minimalModel({ edition: { palette: "red" } }),
-  "edition palette colour": minimalModel({
-    edition: {
-      palette: { ground: "white", ink: "#111111", dye: ["#222222", "#333333", "#444444"] },
+  "edition field unknown": minimalModel({ edition: { marks: true } }),
+  "palette name unknown": minimalModel({ palette: "red" }),
+  "palette colour": minimalModel({
+    palette: {
+      ground: "white",
+      ink: "#111111",
+      dye: ["#222222", "#333333", "#444444", "#555555"],
     },
   }),
-  "edition palette dyes": minimalModel({
-    edition: { palette: { ground: "#ffffff", ink: "#111111", dye: ["#222222"] } },
+  "palette dyes": minimalModel({
+    palette: { ground: "#ffffff", ink: "#111111", dye: ["#222222"] },
   }),
   "group member twice": minimalModel({ groups: [{ id: "g", label: "G", members: ["a", "a"] }] }),
   "overview a string": minimalModel({ overview: "tiers" }),
@@ -188,15 +190,13 @@ export const BAD_MODELS = Object.freeze({
   "tier without members": withView({ tiers: [{ id: "t", label: "T" }] }),
   "coverage unknown field": minimalModel({ coverage: { include: ["src/"], exlude: [] } }),
   "coverage exclusion without reason": minimalModel({ coverage: { exclude: [{ path: "src/" }] } }),
-  "edition unknown field": minimalModel({ edition: { palete: "soot" } }),
-  "edition palette unknown field": minimalModel({
-    edition: {
-      palette: {
-        ground: "#f6f5f1",
-        ink: "#25282c",
-        dye: ["#b7d8db", "#7099ae", "#334965"],
-        accnet: "#ff0000",
-      },
+  "palette field unknown": minimalModel({ palete: "soot" }),
+  "palette unknown field": minimalModel({
+    palette: {
+      ground: "#f6f5f1",
+      ink: "#25282c",
+      dye: ["#b7d8db", "#7099ae", "#507089", "#334965"],
+      accnet: "#ff0000",
     },
   }),
   "overview unknown field": withOverview({ blokcs: [] }),

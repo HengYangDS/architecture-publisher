@@ -525,6 +525,11 @@
         }
       ]
     },
+    "style": {
+      "description": "A page style of the house; the first is the style of a model that names none.",
+      "type": "string",
+      "enum": ["register"]
+    },
     "$schema": {
       "description": "The schema an editor checks the model against; the publisher ignores it.",
       "type": "string"

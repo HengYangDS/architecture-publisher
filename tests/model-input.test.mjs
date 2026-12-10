@@ -26,7 +26,8 @@ test("a minimal model normalizes with defaults", () => {
     kind: null,
   });
   assert.equal(model.views, null);
-  assert.deepEqual(model.edition, { palette: null });
+  assert.equal(model.palette, null);
+  assert.equal(model.style, null);
   assert.ok(Object.isFrozen(model.components[0]));
 });
 
@@ -80,7 +81,7 @@ test("top-level fields, repository and limits are validated", () => {
   const problems = problemsOf({
     ...minimalModel(),
     format: "other",
-    version: 4,
+    version: 5,
     id: "Bad Id",
     limits: "none",
     repository: { name: "x", revision: "abc", extra: 1 },
@@ -433,18 +434,15 @@ test("a misspelt field names the field it is nearest to", () => {
     "is not a model field; did you mean label?",
   );
   assert.equal(
-    messageAt(minimalModel({ plates: {} }), "/plates"),
-    "is not a model field; did you methe plates?",
-  );
-  assert.equal(
-    messageAt(minimalModel({ edition: { palettes: "indigo" } }), "/edition/palettes"),
+    messageAt(minimalModel({ palettes: "indigo" }), "/palettes"),
     "is not a model field; did you mean palette?",
   );
-  // An edition takes a palette alone, and `mark` is near no field of it.
   assert.equal(
-    messageAt(minimalModel({ edition: { mark: "strip" } }), "/edition/mark"),
-    "is not a model field",
+    messageAt(minimalModel({ styles: "register" }), "/styles"),
+    "is not a model field; did you mean style?",
   );
+  // `mark` is near no top-level field.
+  assert.equal(messageAt(minimalModel({ mark: "strip" }), "/mark"), "is not a model field");
   // Nothing in the model format is near enough to suggest.
   assert.equal(messageAt(minimalModel({ extra: true }), "/extra"), "is not a model field");
 });

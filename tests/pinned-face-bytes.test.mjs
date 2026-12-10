@@ -116,11 +116,11 @@ test("a plate's frame and scale place an element of its face on the plate's imag
   const { box } = face.components.find(({ id }) => id === "supplies");
   assert.ok(first.x > box.x && first.x - box.x <= 24, `${first.x} in a box from ${box.x}`);
   const inside = pixel(first.x + first.width / 2, first.y + first.height / 2);
-  assert.equal(near(inside, rgb(INDIGO.dye.old)), true, `the strip's dye, not ${inside}`);
+  assert.equal(near(inside, rgb(INDIGO.dye.oldest)), true, `the strip's dye, not ${inside}`);
   // A little left of the part's box, and a little above its strip, the dye does not stand.
   for (const [x, y] of [
     [box.x - 5, first.y + first.height / 2],
     [first.x + first.width / 2, first.y - 5],
   ])
-    assert.equal(near(pixel(x, y), rgb(INDIGO.dye.old)), false, `no dye at ${x}, ${y}`);
+    assert.equal(near(pixel(x, y), rgb(INDIGO.dye.oldest)), false, `no dye at ${x}, ${y}`);
 });

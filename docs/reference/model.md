@@ -85,6 +85,7 @@ kinds, details and views.
 | `overview`   | no       | The overview: what one page after the contents says, as blocks without positions, which the publisher lays out.                                                                  |
 | `guide`      | no       | The guide: an Archify explainer draft, named by its path from the model, which the page delivers in place of the one the publisher writes.                                       |
 | `palette`    | no       | The palette every presentation draws in: a built-in palette, or the model's own, which must pass the publisher's contrast, chroma, lightness and hue rules. `indigo` by default. |
+| `style`      | no       | A page style of the house; the first is the style of a model that names none. One of `register`.                                                                                 |
 | `$schema`    | no       | The schema an editor checks the model against; the publisher ignores it.                                                                                                         |
 
 <!-- end of fields -->
@@ -320,16 +321,16 @@ and it never refuses the check.
 
 ## Parts and palette
 
-The print edition draws every part as one card, and the optional `edition`
-object names the palette it is drawn in. The page keeps Archify's own themes.
+The print edition draws every part as one card, and the model names the
+palette it is drawn in. The page keeps Archify's own themes.
 
 ```json
-"edition": { "palette": "indigo" }
+"palette": "indigo"
 ```
 
-`edition` holds a palette and nothing else. A model that names `marks` there
-is refused with `model_field_retired` at `/edition/marks`: the field is
-retired, since every part is one card, and is to be removed.
+A model of version 3 stated its palette inside an `edition` object; `archpub
+migrate` moves it to the top level and drops `edition`. A model that names
+`edition` now is refused with `model_field_unknown` at `/edition`.
 
 A card is made of regions, from its top: its part's name; the strip of the
 files the part owns; a caption, the kind's icon before the kind's label and
@@ -436,7 +437,7 @@ passes these rules:
 "palette": { "ground": "#f5efe7", "ink": "#271c19", "dye": ["#d8b5a8", "#a87062", "#673e36"], "accent": "#316354" }
 ```
 
-A model that names no palette, or no `edition`, is drawn in `indigo`.
+A model that names no palette is drawn in `indigo`.
 
 The overview is drawn in the same palette: the class's `paper` is the ground,
 `ink` the ink, `green` the oldest dye and `ochre` the accent.

@@ -112,7 +112,7 @@ test("a part that owns files is one card: its outline, its name, its strip, its 
   // Its strip lies within the outline, on the plates' one scale: 21 KB where the largest part's 56 KB is 320 px.
   const strip = stripOf(plate, "builder");
   assert.ok(Math.abs(lengthOf(strip) - (320 * 21000) / 56000) <= 0.15, String(lengthOf(strip)));
-  assert.equal(strip[0].fill, INDIGO.dye.new);
+  assert.equal(strip[0].fill, INDIGO.dye.newest);
   const pad = strip[0].x - box.x;
   assert.ok(pad >= 8, String(pad));
   // The caption stands under the strip: the kind's icon from the strip's left and the kind's label after it, the
@@ -226,29 +226,26 @@ test("a build without a checkout draws every part's outline and no strip, and wa
   ]);
 });
 
-test("a model that names edition.marks is refused, by the field's name", async () => {
-  for (const marks of ["strip", "card", "loom"])
+test("a model that states its palette inside an edition is refused, by the field's name", async () => {
+  // Every part is one card, so `edition.marks` went with the object: a model of this version names its palette and its
+  // page style at the top level, and `archpub migrate` moves a version 3 model's palette there.
+  for (const edition of [{ marks: "strip" }, { palette: "soot" }, { style: "register" }])
     assert.throws(
-      () => validateModel(minimalModel({ edition: { marks, palette: "soot" } })),
+      () => validateModel(minimalModel({ edition })),
       ({ code, problems }) => {
         assert.equal(code, "model_invalid");
         assert.deepEqual(problems, [
-          {
-            code: "model_field_retired",
-            path: "/edition/marks",
-            message:
-              "is no longer a model field: every part is drawn as one card, with its strip where it owns files; remove it",
-          },
+          { code: "model_field_unknown", path: "/edition", message: "is not a model field" },
         ]);
         return true;
       },
     );
-  // The published schema takes a palette and nothing else.
+  // The published schema takes a palette, a page style and nothing else from them.
   const schema = JSON.parse(
     await fs.readFile(new URL("../src/model/schema.json", import.meta.url), "utf8"),
   );
-  assert.deepEqual(Object.keys(schema.properties.edition.properties), ["palette"]);
-  assert.deepEqual(validateModel(minimalModel({ edition: {} })).edition, { palette: null });
+  assert.equal("edition" in schema.properties, false);
+  assert.deepEqual(schema.properties.style.enum, ["register"]);
 });
 
 test("a card narrower than its kind and its count on one line sets the count under the kind", () => {

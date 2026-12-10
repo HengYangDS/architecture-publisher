@@ -340,6 +340,18 @@ form inherited per view (4.1), and the sample comparison's floor (6.1).
       browser test finds no Chromium), none of which loads a changed module. Lint and format green; type errors 12,
       one fewer than HEAD's 13, since `stripLength` passed no `tracks` and read the strip scale of a frameless column.
 
+- [x] 8.16 The lane takes the candidate branch, which landed `establish-the-page-style-layer` on the same model files.
+      Merged on 2026-12-10 by ETHOS `lane refresh-base --strategy merge` after its rebase stopped on 7 files. The two
+      changes met on one contract: that Change states an edition's page style as `edition.style`, while 8.15's lane had
+      moved a model's palette out of `edition` to top-level `palette` and bumped the model to version 4. The merge keeps
+      both: `palette` and `style` are top-level, `edition` is refused as `model_field_unknown`, `archpub migrate` moves
+      a version 3 model's `edition.palette` to `palette`, and `readStyle` lives in `src/model/style.mjs` beside the
+      palette reader so neither module reads the other's table. The change states that contract in a new delta,
+      `specs/architecture-model/spec.md`, and `src/refusal.json` drops `model_field_retired`, which no producer emitted
+      once every part became one card. Red to green: `model-problems` 118 cases hold; `plates-style`, `model-input`,
+      `poster-part`, `poster-strip`, `poster-line-counts`, `facts-substitution`, `one-source-tokens`, `one-source`,
+      `data-schema` and the booklet files pass; `openspec validate --all --strict` 14 passed.
+
 **Paused, 2026-12-09 21:2x**, on the holder's words relayed from the styles-inventory session (「booklet 可以先放一放，你把这些样式、线型、组件、关系、颜色等，以及之前讨论的设计的各个维度，全盘重新盘点思考下，要落产品化」): the booklet's remaining tasks (8.11's rebuild after the samples, 8.13's acceptance, and the 8.14 follow-up) wait until the design system is re-inventoried and its productized form is chosen; this change then re-derives from it. The worktree keeps its uncommitted work as it stands: nothing is committed, pushed or discarded.
 
 ## 9. The landscape edition after the owner's words of 2026-12-05
