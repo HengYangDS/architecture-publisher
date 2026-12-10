@@ -22,3 +22,14 @@ test("a directory's files are hashed in path order, and an entry that is neither
   await fs.symlink("missing", path.join(root, "dangling"));
   await assert.rejects(digestTree(root), (error) => error.code === "delivery_entry_invalid");
 });
+
+test("a nested directory is walked and its files hashed at their paths", async (t) => {
+  const root = await fs.mkdtemp(path.join(os.tmpdir(), "archpub-digest-"));
+  t.after(() => fs.rm(root, { recursive: true, force: true }));
+  await fs.mkdir(path.join(root, "sub", "deep"), { recursive: true });
+  await fs.writeFile(path.join(root, "sub", "deep", "x.txt"), "x");
+  assert.deepEqual(
+    (await digestTree(root)).map(({ path: at, bytes }) => [at, bytes]),
+    [["sub/deep/x.txt", 1]],
+  );
+});

@@ -170,6 +170,9 @@ test("the house tokens are one read-only object, read from the file the house st
   assert.deepEqual(HOUSE, resolvedTokens(JSON.parse(await fs.readFile(HOUSE_FILE, "utf8"))));
   assert.ok(Object.isFrozen(HOUSE) && Object.isFrozen(HOUSE.faces));
   assert.ok(Object.isFrozen(HOUSE.lines.rows.boundary.dash));
+  // A house that states no type ladder is read as it stands.
+  const plain = { sizes: { text: 12.5 } };
+  assert.deepEqual(resolvedTokens(plain), plain);
   assert.throws(() => {
     HOUSE.page.width += 1;
   }, TypeError);

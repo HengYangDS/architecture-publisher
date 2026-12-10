@@ -123,6 +123,19 @@ test("each cited range is the same, shifted, moved, touched or gone at the named
   ]);
 });
 
+test("a whole-file citation is moved with its file, or the same where the file stays", async (t) => {
+  const { root, pinned } = await repinRepository(t);
+  const cite = (where, file) => ({ where, path: file, lines: null });
+  const worklist = worklistOf(validateModel(repinJson(pinned)), root, [
+    cite("@source moved", "docs/move.md"),
+    cite("@source same", "docs/same.md"),
+  ]);
+  assert.deepEqual(worklist.citations, [
+    { ...cite("@source moved", "docs/move.md"), fate: "moved", to: "docs/moved.md" },
+    { ...cite("@source same", "docs/same.md"), fate: "same" },
+  ]);
+});
+
 test("check reads a guide's citations for the worklist and prints it", async (t) => {
   const { root, pinned, head } = await repinRepository(t);
   const directory = await temporaryDirectory(t, "archpub-repin-model-");

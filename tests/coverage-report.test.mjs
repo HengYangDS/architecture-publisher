@@ -153,6 +153,26 @@ test("without a declared scope the whole repository is measured", async (t) => {
   );
 });
 
+test("an include that names one file fixes no directory to count", async (t) => {
+  const { root, pinned } = await historyRepository(t);
+  // Every claim and citation must hold within the declared scope, so the model names one file alone.
+  const report = measure(
+    historyModel(pinned, {
+      coverage: { include: ["src/a.mjs"] },
+      components: [
+        { id: "a", label: "Alpha", files: ["src/a.mjs"] },
+        { id: "b", label: "Beta" },
+      ],
+      relations: [
+        { id: "a-b", from: "a", to: "b", label: "calls" },
+        { id: "b-a", from: "b", to: "a", label: "answers" },
+      ],
+    }),
+    root,
+  );
+  assert.deepEqual(report.largestUncovered, []);
+});
+
 test("currency reads each cited file's fate and the commits since the pin", async (t) => {
   const { root, git, pinned, head } = await historyRepository(t);
   const before = await snapshot(root, git);
