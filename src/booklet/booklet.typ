@@ -408,7 +408,7 @@
       let hit = lines.find(l => l.from.step == i and l.from.lane == k)
       if hit == none { none } else {
         let up = hit.to.any(t => t <= i)
-        (glyph: if up { "↺" } else { "↳" }, label: hit.label)
+        (glyph: if up { "↗" } else { "↘" }, label: hit.label)
       }
     }
     // The rows a step sets: its name, then its words, or its lanes one under another.
@@ -622,7 +622,7 @@
       if need <= pick.room { sw } else { calc.min(sw, pick.room / nat-h) }
     } else { 0 }
     if f != none and s * f.type.name < roles.foot.size.pt() {
-      panic("booklet_view_scaled: view " + vw.number + " " + vw.title + " is drawn at " + str(calc.round(s * 100)) + "%, and the page leaves " + str(int(calc.round(pick.room.pt()))) + "pt for a drawing " + str(int(calc.round(nat_h.pt()))) + "pt tall")
+      panic("booklet_view_scaled: view " + vw.number + " " + vw.title + " is drawn at " + str(calc.round(s * 100)) + "%, and the page leaves " + str(int(calc.round(pick.room.pt()))) + "pt for a drawing " + str(int(calc.round(nat-h.pt()))) + "pt tall")
     }
     let figh = nat-h * s
     // The paper the page does not put into its plate stands between the figure and the answer, so the answer's last
