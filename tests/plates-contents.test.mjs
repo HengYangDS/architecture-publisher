@@ -113,7 +113,7 @@ test("the overview is no row: its entry opens the left half, and the rows are th
   const blocks = blocksOn(set, 2);
   assert.deepEqual(
     blocks.map(({ text }) => text),
-    ["OVERVIEW", "SCOPE", "WHAT IT LEAVES OUT", "READING THIS PLATES"],
+    ["OVERVIEW", "SCOPE", "WHAT IT LEAVES OUT", "READING THESE PLATES"],
   );
   // The entry is headed as the notes are, and no number on the page stands outside a row: a number in a plate's
   // form beside the rows reads as a plate.
@@ -180,7 +180,7 @@ test("a half takes ten rows at one pitch; the eleventh stands alone on a second 
   for (const page of [2, 3]) assert.ok(texts(page).includes("11 plates"), texts(page).join(" | "));
   assert.deepEqual(
     blocksOn(set, 2).map(({ text }) => text),
-    ["SCOPE", "WHAT IT LEAVES OUT", "READING THIS PLATES"],
+    ["SCOPE", "WHAT IT LEAVES OUT", "READING THESE PLATES"],
   );
   assert.ok(near(blocksOn(set, 2)[0].top, bodyTop + pitch / 2 - 2));
 });

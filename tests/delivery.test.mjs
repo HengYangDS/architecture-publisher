@@ -24,7 +24,7 @@ const INDIGO = { "zh-CN": "靛蓝", en: "Indigo" };
 const SAPPAN = {
   ground: "#f6f1f1",
   ink: "#312124",
-  dye: ["#e2c5cf", "#b38294", "#76475c"],
+  dye: ["#e2c5cf", "#b38294", "#76475c", "#392124"],
   accent: "#306751",
 };
 
@@ -194,7 +194,7 @@ test("check reports the plan without writing and invalid models leave no partial
   );
   await assert.rejects(buildDelivery(bad, path.join(root, "never")), { code: "model_invalid" });
   // A model no longer chooses how its parts are drawn: one that names `edition.marks` is refused as invalid.
-  const strips = await writeModel(t, minimalModel());
+  const strips = await writeModel(t, minimalModel({ edition: { marks: "strip" } }));
   await assert.rejects(checkModel(strips), { code: "model_invalid" });
   await assert.rejects(buildDelivery(strips, path.join(root, "never")), { code: "model_invalid" });
   assert.deepEqual(await fs.readdir(root), []);
@@ -209,7 +209,7 @@ test("files verified against the checkout are recorded and cited on the page at 
     t,
     pageModel({
       repository: { name: "fixture", url, revision },
-      plates: { palette: SAPPAN },
+      palette: SAPPAN,
       components: components.map((component, index) =>
         index ? component : { ...component, files: ["src/"] },
       ),
@@ -253,11 +253,11 @@ test("files verified against the checkout are recorded and cited on the page at 
     names: null,
     roles: SAPPAN,
     bands: {
-      spans: [7 * 86400, 90 * 86400],
+      spans: [7 * 86400, 30 * 86400, 90 * 86400],
       reference: git("show", "-s", "--format=%cs", revision),
     },
     // Its largest part is drawn at the longest length, since every view holds its strips at that length.
-    longest: 320,
+    longest: 208,
   });
   assert.equal(manifest.page.quality, "showcase");
   assert.deepEqual(data.statements.components[0].files, ["src/"]);

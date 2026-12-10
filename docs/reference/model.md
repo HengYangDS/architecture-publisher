@@ -32,7 +32,7 @@ kinds, details and views.
 ```json
 {
   "format": "architecture-publisher.model",
-  "version": 3,
+  "version": 4,
   "id": "shop",
   "title": "Shop",
   "question": "How does an order reach the warehouse?",

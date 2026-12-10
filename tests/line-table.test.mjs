@@ -10,7 +10,7 @@ import {
   heavier,
   rounded,
 } from "./fixtures/line-tables.mjs";
-import { platesIn, stripModel, stripStyle, wiresOf } from "./fixtures/strips.mjs";
+import { INDIGO, platesIn, stripModel, stripStyle, wiresOf } from "./fixtures/strips.mjs";
 
 // The table of line values: its rows, and that a plate draws its lines from it alone.
 
@@ -48,14 +48,18 @@ test("no value of one channel stands under two meanings, and weight holds two le
   assert.throws(() => assertOneMeaning(BROKEN.secondMeaning), /rows emphasis and echo both draw/u);
 });
 
-/** The strokes a plate of the small work draws: its relations' lines and its boundary. */
+/**
+ * The strokes a plate of the small work draws: its relations' lines and its boundary. A stepped boundary is one
+ * stroked path, so the wires are read without the boundary's own colour, which figure.mjs paints its path in.
+ */
 async function strokesIn(lines) {
   const {
     plates: [plate],
   } = await platesIn(stripModel(), { ...stripStyle(), ...(lines ? { lines } : {}) });
   const boundary = /stroke-width="([\d.]+)" stroke-dasharray="([\d. ]+)"/u.exec(plate.svg);
+  const wires = wiresOf(plate.svg).filter(({ stroke }) => stroke !== INDIGO.figure.boundary);
   return {
-    wires: [...new Set(wiresOf(plate.svg).map(({ width }) => rounded(width)))].sort(),
+    wires: [...new Set(wires.map(({ width }) => rounded(width)))].sort(),
     boundary: [rounded(Number(boundary[1])), boundary[2]],
   };
 }
@@ -128,16 +132,17 @@ test("each row of the table of lines says what it answers and what a delivery's 
   );
 });
 
-test("a model cannot name a line value: the plates hold no weight and no pattern", async () => {
+test("a model cannot name a line value: its edition holds no weight and no pattern", async () => {
+  // The retired `edition` object is refused whole, at its own path: none of its inner names is read, so no model
+  // states a line's weight, stroke, dash or pattern anywhere (the table of lines is the house's alone).
   const model = JSON.parse(await fs.readFile("examples/big-bank/model.json", "utf8"));
   for (const field of ["weight", "stroke", "dash", "pattern", "lines"])
     assert.throws(
-      () => validateModel({ ...model, plates: { [field]: 3 } }),
+      () => validateModel({ ...model, edition: { [field]: 3 } }),
       ({ code, problems }) =>
         code === "model_invalid" &&
         problems.some(
-          ({ path, message }) =>
-            path === `/plates/${field}` && /is not a model field/u.test(message),
+          ({ path, message }) => path === "/edition" && /is not a model field/u.test(message),
         ),
       field,
     );

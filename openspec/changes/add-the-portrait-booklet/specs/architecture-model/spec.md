@@ -25,7 +25,7 @@ other value SHALL be refused at its field, naming the nearest valid one. A versi
 #### Scenario: The retired field
 
 - **WHEN** a model of the current version names an `edition` object, which version 3 models stated their palette in
-- **THEN** the check refuses the model at `/plates` with `model_field_unknown`, and `archpub migrate` moves a
+- **THEN** the check refuses the model at `/edition` with `model_field_unknown`, and `archpub migrate` moves a
   version 3 model's palette to the top level
 
 #### Scenario: A version 3 palette's fourth step

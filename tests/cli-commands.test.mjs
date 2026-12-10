@@ -183,7 +183,7 @@ test("check, build, accept, publish and import run end to end", async (t) => {
   // the nine modules they leave.
   assert.match(
     report[6][2],
-    /^architecture · figure 74% of the body, its reading and its parts' notes beside it( · misses [a-zA-Z0-9., ()-]+)?$/u,
+    /^architecture · figure 70% of the body, its reading and its parts' notes beside it( · misses [a-zA-Z0-9., ()-]+)?$/u,
   );
 
   const out = path.join(root, "delivery");
@@ -363,11 +363,11 @@ test("check names each plate's share of the body and a plate that left its readi
   // The overview's parts' notes stand beside its figure in four modules, its summary at their head.
   assert.match(
     plate("01"),
-    /^overview · figure 74% of the body, its reading and its parts' notes beside it/u,
+    /^overview · figure 70% of the body, its reading and its parts' notes beside it/u,
   );
   assert.match(
     plate("02"),
-    /^proof · figure 74% of the body, its reading and its parts' notes beside it/u,
+    /^proof · figure 70% of the body, its reading and its parts' notes beside it/u,
   );
 });
 
@@ -393,12 +393,12 @@ test("scaffold guide writes a starting guide and says where", async (t) => {
   assert.deepEqual([again.exitCode, again.body.code], [1, "scaffold_output_exists"]);
 });
 
-test("migrate writes a version 3 model, says where and refuses a file that exists", async (t) => {
+test("migrate writes a version 4 model, says where and refuses a file that exists", async (t) => {
   const input = await writeModel(t, minimalModel({ version: 2, scope: "All" }));
   const out = path.join(await temporaryDirectory(t, "archpub-cli-migrate-"), "model.json");
   const { exitCode, output } = await runCli(["migrate", input, "--out", out]);
   assert.equal(exitCode, 0);
-  assert.equal(JSON.parse(await fs.readFile(out, "utf8")).version, 3);
+  assert.equal(JSON.parse(await fs.readFile(out, "utf8")).version, 4);
   const lines = reportLines(output);
   assert.deepEqual(
     lines.map(([kind, label]) => [kind, label]),

@@ -334,7 +334,11 @@ test("the command to run next quotes a path that holds a space and leaves any ot
   const written = { out: "/work/my shop.json", components: 1, relations: 0, warnings: [] };
   assert.equal(closing("import likec4", written, "w"), 'Next: archpub check "/work/my shop.json"');
   assert.equal(
-    closing("migrate", { out: "/work/my shop.json", claims: 0, cited: 0, moved: [] }, "m"),
+    closing(
+      "migrate",
+      { out: "/work/my shop.json", claims: 0, cited: 0, moved: [], stated: [] },
+      "m",
+    ),
     'Next: archpub check "/work/my shop.json"',
   );
 });

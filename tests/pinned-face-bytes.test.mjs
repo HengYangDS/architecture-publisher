@@ -36,20 +36,20 @@ const typeset = await typesetWork(works.grouped);
  * digest of them is held here: `archpub compare` of whole plates, before and after, holds them.
  */
 const BEFORE = Object.freeze({
-  "strips/01-architecture.svg": "6aded5251d071121f84db440710bc391671dbb3f8cb418df7197cb6a6eca9feb",
-  "strips/01-architecture.runs": "3250f660e9c99640b21a419b51cceda440b81b468f313138b00f18343328b9ec",
+  "strips/01-architecture.svg": "ba6426c87356ca69928d5029f8ee624890294f7b059c257ee1b765cd4e308432",
+  "strips/01-architecture.runs": "94160eebce04ca1e4338886dc78ca13faaa1fc3e87acbb095e153d8c003824bf",
   "strips/01-architecture.legend":
-    "6dcc1e499f1678301160a7f50b7ada8c8c4e9b678c3390f37dca111a94c57b79",
-  "cards/01-architecture.svg": "8b67036fc4713a11c6fc9cfe807c76d10f60bedcf378727dc0f4324fae4095b8",
-  "cards/01-architecture.runs": "3a2f0bf59409225870e72abcb9cabdf0d5d1b4b9be4aa391bcaa88abcd035d9c",
+    "dfc117cfc29241d1bd0bcdf98263cdc78e36b9efcd1fa08c0b854858310e2717",
+  "cards/01-architecture.svg": "9fd3060b056ac2fde8d1b53db7b43c6b7951f6fa4ed3e61a7b0dead7563bffbf",
+  "cards/01-architecture.runs": "4655b85c6dbb501036024b0559d0d03da1c96213e77884e70dd2c10c53af65b2",
   "cards/01-architecture.legend":
-    "1987865c915ebec6910a993eb4b7cd8a9eb1020d662f8fef0ac3c446cf968ce5",
-  "grouped/01-overview.svg": "57e11a156f1955bf6c59cae049dee010ee78a5c3ec149e3dcfd69db82d9c5149",
-  "grouped/01-overview.runs": "bde7f1513c2a0cd1d2c27c9f7174edccfdda7dbe9e260750f248f4cd0dff14ac",
-  "grouped/01-overview.legend": "a9337644cd8f3f2a7c1897a5ca8afec6627f333118cde4756eb8e7167e9181d0",
-  "grouped/02-pipeline.svg": "d1ba3f943a49207a75d5b3eca2df8d9c33cc14b39b395a20ddb841dc7799f69d",
-  "grouped/02-pipeline.runs": "3250f660e9c99640b21a419b51cceda440b81b468f313138b00f18343328b9ec",
-  "grouped/02-pipeline.legend": "80fc8e22bbd998355f9d48d665224226589751a808b1ccd96e6cbb53359ba991",
+    "f0a8349549dad455f7d611466eaa3b30d8d8088cc0e40619b87df8c97a69053a",
+  "grouped/01-overview.svg": "291f9660495c9ef65cf1bc7729e8acd635bb15faf584a63923ded17e0291d859",
+  "grouped/01-overview.runs": "5554cbb904281bd5947c3ae85303f095f9d4aac5af0744f799b83735474bd83b",
+  "grouped/01-overview.legend": "27f6f52e55fae642f498bf622f6cf6c076612ccb277a4a26f1004927b9d9cb11",
+  "grouped/02-pipeline.svg": "2f739e7cc5c3ebb8dc31ecd6301ee19f18aeda9917c15c3b990afe7acf61a2fe",
+  "grouped/02-pipeline.runs": "94160eebce04ca1e4338886dc78ca13faaa1fc3e87acbb095e153d8c003824bf",
+  "grouped/02-pipeline.legend": "f2e0f56030bebb1ac57c1a78fe93fc3426103b64f997191215115f9307cdf26d",
 });
 
 test("a drawing that reports what it drew draws the same bytes: shapes, runs and keys", () => {
@@ -110,17 +110,17 @@ test("a plate's frame and scale place an element of its face on the plate's imag
   };
   const rgb = (hex) => [1, 3, 5].map((at) => parseInt(hex.slice(at, at + 2), 16));
   const near = (a, b) => a.every((value, index) => Math.abs(value - b[index]) <= 3);
-  // The supplies' strip starts with a file of the oldest band, one padding inside the part's box: its dye stands
+  // The supplies' strip starts with a file of the older band, one padding inside the part's box: its dye stands
   // where the frame says it does.
   const [first] = stripOf(plate, "supplies");
   const { box } = face.components.find(({ id }) => id === "supplies");
   assert.ok(first.x > box.x && first.x - box.x <= 24, `${first.x} in a box from ${box.x}`);
   const inside = pixel(first.x + first.width / 2, first.y + first.height / 2);
-  assert.equal(near(inside, rgb(INDIGO.dye.oldest)), true, `the strip's dye, not ${inside}`);
+  assert.equal(near(inside, rgb(INDIGO.dye.older)), true, `the strip's dye, not ${inside}`);
   // A little left of the part's box, and a little above its strip, the dye does not stand.
   for (const [x, y] of [
     [box.x - 5, first.y + first.height / 2],
     [first.x + first.width / 2, first.y - 5],
   ])
-    assert.equal(near(pixel(x, y), rgb(INDIGO.dye.oldest)), false, `no dye at ${x}, ${y}`);
+    assert.equal(near(pixel(x, y), rgb(INDIGO.dye.older)), false, `no dye at ${x}, ${y}`);
 });

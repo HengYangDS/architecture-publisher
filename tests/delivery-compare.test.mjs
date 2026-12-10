@@ -231,7 +231,7 @@ async function recorded(name, files, plates) {
     await fs.writeFile(path.join(directory, file), text);
   const manifest = {
     format: "architecture-publisher.delivery",
-    ...(plates ? { plates } : {}),
+    ...(plates ? { plates: { pages: plates } } : {}),
     artifacts: await digestTree(directory),
   };
   await fs.writeFile(path.join(directory, "manifest.json"), JSON.stringify(manifest));
