@@ -53,4 +53,4 @@ house's renderer, the booklet's words, `src/type.mjs` for the type ladder, and t
 the manifest's media records, the model's schema and its readers (`palette.mjs`, `style.mjs`, `load.mjs`, the
 importer's version 3 migration), tests and the product contract's Outputs section. No dependency changes.
 
-Queue: `portrait-plates`.
+Queue: `portrait-edition`.
