@@ -17,7 +17,7 @@ import { POSTER, colorsOf, figureMetrics, figureStyles, fixed, linesOf } from ".
  *     rule: string, ochre: string },
  *   figure: { card: string, cardStroke: string, outside: string, outsideStroke: string,
  *     outsideMark: string, boundary: string, retired: string, shadow: string },
- *   dye: { new: string, mid: string, old: string } }} Tokens
+ *   dye: { newest: string, newer: string, older: string, oldest: string } }} Tokens
  * @typedef {{ bytes: number,
  *   files: ReadonlyArray<{ path: string, bytes: number, band: number, share: number }> }} Part
  *   A part as the layer holds it for a strip: its bytes and its files in path order, each with its bytes, its age
@@ -258,11 +258,13 @@ export function stripKey(model, view, style, drawn) {
   const bands = measures["file-age-band"];
   // Every band after the newest and before the oldest is named by both its bounds, so no reader takes one to hold a
   // neighbour's files.
-  const names = [
-    bands.newest(spans[0]),
-    ...spans.slice(1).map((day, index) => bands.middle(spans[index], day)),
-    bands.oldest(spans.at(-1)),
-  ];
+  const names = [bands.newest(spans[0])];
+  for (const [index, from] of spans.slice(0, -1).entries()) {
+    const day = spans[index + 1];
+    if (day !== undefined) names.push(bands.middle(from, day));
+  }
+  const last = spans.at(-1);
+  if (last !== undefined) names.push(bands.oldest(last));
   // The pin's date leads the bands it dates, so that the bands' own words are a bound and a unit and no more.
   /** @type {Array<{ shape: string, label: string, [field: string]: unknown }>} */
   const key =

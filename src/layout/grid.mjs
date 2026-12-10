@@ -29,6 +29,7 @@ import { LABELLED_ROW_LIMIT, ROW_LIMIT, viewRows } from "./rows.mjs";
  *   clearTurns?: boolean,
  *   trunked?: boolean,
  *   sideLanes?: number,
+ *   fillColumns?: boolean,
  *   gaps?: "pitch" | "all",
  *   heading?: number,
  *   arrow?: number,

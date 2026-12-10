@@ -23,7 +23,7 @@ bytes of all three.
 
 <!-- taken: written from src/delivery.json by tools/docs/references.mjs; do not edit -->
 
-A model whose id is `model`, `manifest`, `acceptance` or `colophon` would give two files of its delivery one name: `model.json` would be both its data and the model the build read, `manifest.json` would be both its data and the manifest, `acceptance.json` would be both its data and the record an acceptance writes and `colophon.pdf` would be both the plates and the colophon page an acceptance writes.
+A model whose id is `model`, `manifest`, `acceptance` or `colophon` would give two files of its delivery one name: `model.json` would be both its data and the model the build read, `manifest.json` would be both its data and the manifest, `acceptance.json` would be both its data and the record an acceptance writes and `colophon.pdf` would be both its the plates and the colophon page an acceptance writes.
 
 <!-- end of taken -->
 

@@ -8,7 +8,7 @@ import { HOUSE } from "../house.mjs";
  */
 
 /** The house's page styles, in the house's order; the first is the style of a model that names none. */
-export const STYLES = Object.freeze(Object.keys(HOUSE.styles));
+const STYLES = Object.freeze(Object.keys(HOUSE.styles));
 
 /**
  * Validate a model's `style`: one of the house's styles, or null when it names none and every

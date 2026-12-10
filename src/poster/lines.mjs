@@ -304,7 +304,12 @@ export function lineLook(
   return {
     status,
     heavy,
-    color: status === "retired" ? colors.faint : heavy ? colors.dye.at(-1) : colors.line,
+    color:
+      status === "retired"
+        ? colors.faint
+        : heavy
+          ? (colors.dye.at(-1) ?? colors.line)
+          : colors.line,
     weight: lines.stroke(heavy),
     dash: status ? lines.status(status) : null,
     rows: [heavy ? "emphasis" : "relation", ...(status ? [status] : [])],

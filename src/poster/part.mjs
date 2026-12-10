@@ -314,7 +314,7 @@ export function drawCard(part, inset, draw) {
  *   text: ReturnType<ReturnType<typeof partBoxes>["text"]>, styles: any, card: any, icons: any,
  *   colors: ReturnType<typeof import("./tokens.mjs").colorsOf>,
  *   lines: ReturnType<typeof import("./tokens.mjs").linesOf>,
- *   row?: { name: number, strip: number, caption: number, details: number } }} part
+ *   row?: { name: number, nameSize: number, strip: number, caption: number, details: number } }} part
  *   `card` is the card metrics at the figure's step; `row` the regions of the part's row, at whose tops its own
  *   regions stand
  * @param {{ text: Function, shapes: string[], rects: any[], typefaces: any }} draw

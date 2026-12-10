@@ -27,7 +27,7 @@ const leadingOf = (bands, size) => {
  * @param {Ladder} type
  * @param {number} rung
  */
-export const sizeOfRung = (type, rung) => Math.round(type.anchor * type.ratio ** rung);
+const sizeOfRung = (type, rung) => Math.round(type.anchor * type.ratio ** rung);
 
 /**
  * The pitch of a size: its size times its leading, to the nearest whole `grid` step, so every line box stands on the
@@ -36,7 +36,7 @@ export const sizeOfRung = (type, rung) => Math.round(type.anchor * type.ratio **
  * @param {number} size
  * @param {number} grid
  */
-export const pitchOf = (type, size, grid = 1) =>
+const pitchOf = (type, size, grid = 1) =>
   grid * Math.round((size * leadingOf(type.leading, size)) / grid);
 
 /**
@@ -52,11 +52,3 @@ export const resolveRungs = (type, rungs, grid = 1) =>
       return [role, Object.freeze({ size, pitch: pitchOf(type, size, grid) })];
     }),
   );
-
-/**
- * A medium's role table resolved to sizes alone, for a reader that sets its own pitch.
- * @param {Ladder} type
- * @param {Rungs} rungs
- */
-export const sizesOfRungs = (type, rungs) =>
-  Object.fromEntries(Object.entries(rungs).map(([role, rung]) => [role, sizeOfRung(type, rung)]));

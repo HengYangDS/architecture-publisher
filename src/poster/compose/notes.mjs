@@ -123,7 +123,8 @@ export const notedParts = (view) => view.components.filter((component) => compon
  * whose parts carry no notes, and one whose notes stand, is not refused.
  * @param {{ why?: string } | undefined} record
  */
-export const notesRefused = (record) => Boolean(record?.why) && record.why !== "none";
+export const notesRefused = (record) =>
+  record !== undefined && record.why !== undefined && record.why !== "none";
 
 /**
  * The lines of one note in a column `width` points wide, each its runs: the name in ink, the details in the soft ink.
