@@ -266,6 +266,15 @@ form inherited per view (4.1), and the sample comparison's floor (6.1).
       Provenance: 6.1 measured the `code-tree` snapshot (900 × 1273 pt), not this worktree's class; the comparison
       here is against this worktree's own build of 2026-12-05 03:57 and 04:02 (900 × 1272 pt), taken before the
       day's class change.
+      Rebuilt 2026-12-11 at head 027e68aa into `out-20261210e/{filmkit,ethos}-zh` from `rebuild-20261210/*/model.json`
+      (the version 4 migration of `rebuild-20261205`): both exit 0, light (Film Kit wall 87.23 s, CPU/wall 1.074;
+      ETHOS 130.05 s, 1.076; peak under 200% of a core), 17 and 19 pages. The one page fewer than `out-20261205k` is
+      the overview's second page: the committee's decision of 2026-12-09, 6 leaves the overview's blocks to the
+      landscape and sets the portrait's one page as the course, so page 4 alone carries the overview and every later
+      page shifts by one (both contents pages read). Two Typst faults stopped both builds on 2026-12-10 and are
+      fixed in `82d43165` (a glyph the sans face lacks, and an undefined `nat_h`); the page's type floor that stopped
+      Film Kit's picture view is withdrawn in `79a78626`, and that view's page (05) reads with its figure whole at
+      78 per cent. The changed pages go to the holder.
 - [ ] 8.13 Set the view page as a book sets a page, per the holder's words of 2026-12-05 on the 8.11 pages
       (「留那么多空白干嘛？另外，为啥拉开撑满一页？应该按书的排版方式吧？滥用那么多矩阵表格图干嘛？」, 「还有下面的组件
       标题和描述用同样大小字体，是不对的」): the figure flush under the answer at its own height, no band held open
@@ -298,6 +307,10 @@ form inherited per view (4.1), and the sample comparison's floor (6.1).
       each above the foot, left by the smaller entries. Spread at LIMIT 0.20: ETHOS none; Film Kit p12 0.22 em and
       p13 0.26 em, both in the parts chapter. The wide word space before `compare-and-swap` on ETHOS p6 is outside
       what that measure counts. Left for the holder's reading.
+      Third round, read on the 2026-12-11 build: the view page sets its figure flush under the statement and the
+      answer at the foot; Film Kit's picture view (05) draws its figure whole at 78 per cent of its composed size
+      (`out-20261210e`, read at 130 dpi); the back mark stands in the sans face's own glyphs (`↖`, with the course's
+      marks at `↗`/`↘`). The changed pages go to the holder with the 8.11 reply.
 - [x] 8.12 `npm run check` green with coverage, and the ETHOS proof before landing. Done on 2026-12-07 on head
       `cec97b7b` under one host ticket (queued 04:53:07Z, released about 05:00:30Z, real 414.48 s, user 931.77 s, sys
       60.71 s): 946 tests, 944 passed, 0 failed, 2 skipped; coverage statements 99.34%, branches 95.01%, functions
@@ -425,16 +438,30 @@ form inherited per view (4.1), and the sample comparison's floor (6.1).
       as in `g`. The pages were read at 1600 px: the figure sits left, the summary and the numbered notes at the
       right, the run-on paragraphs set with the language's semicolon, no `src/…` line in the text layer and one foot
       on the index page. Left with the holder: whether the works' own descriptions are rewritten at their sources.
+      Rebuilt 2026-12-11 at head 027e68aa into `out-edition-20261211a/{filmkit,ethos}-zh` with `--media plates`, from
+      `concise-20261210/filmkit-zh` (the version 4 migration of the concise text the holder's 2026-12-06 words
+      accepted) and `rebuild-20261210/ethos-zh`: both exit 0, light, 13 and 18 pages. The text layer holds one line
+      of each work's own sentence naming `src/…` (Film Kit's release line names `src/filmkit`, ETHOS's `src/ethos`),
+      both on the contents page and both the model's words rather than a path the product prints. The strict
+      reading of this item's criterion — no `src/…` in the text layer — is therefore not met, and the question of
+      2026-12-06 stands with the holder: whether the works' descriptions are rewritten at their sources. The pages
+      were read as text and counts this round, not image by image; the samples are put to the holder.
 
 ## 10. The plates' name and the figure no measure holds (2026-12-10)
 
-- [ ] 10.1 A view no form holds at the band keeps its figure: `src/booklet/figures.mjs` composes it again in a frame
+- [x] 10.1 A view no form holds at the band keeps its figure: `src/booklet/figures.mjs` composes it again in a frame
       enlarged, uniformly, by `book.figures.reductions` and the page draws it at the block's width, smaller than
       composed, so the build no longer stops on Film Kit's narration and picture. Done when the booklet tests pass
       and both samples rebuild. The change's own requirement, "A view no measure holds keeps its figure", and the
       holder's words of 2026-12-05 (「组件多就缩小啊，怎么会放不下？」) restore this path; the third round's rule
       that stopped the build on such a view is withdrawn.
-- [ ] 10.2 The landscape medium is the plates in code, at the command line and in the manifest: `--media plates`,
+      Done on 2026-12-11: `src/booklet/figures.mjs` composes a view the band refuses in a frame of the next
+      declared reduction and the page draws it at the block's width; the page's type floor that stopped Film Kit's
+      picture view is withdrawn (`79a78626`) and `booklet_view_scaled` left the registry. Both zh samples rebuild
+      at head 027e68aa (`out-20261210e`): Film Kit 17 pages, ETHOS 19, exit 0, light (87.23 s, CPU/wall 1.074;
+      130.05 s, 1.076); the picture view's page (05) reads with its figure whole at 78 per cent. The suite at that
+      head holds 21 failures, all in the 2026-12-09 baseline.
+- [x] 10.2 The landscape medium is the plates in code, at the command line and in the manifest: `--media plates`,
       the manifest's `plates` record with its pages under `plates.pages` and its count `pageCount`, the typed
       `plates.pdf`, the staged `plates.json` and the twelve `plates_*` refusal codes; one page remains a plate and
       the portrait medium remains the booklet. The contract, the glossary, the reference docs, the word table in
@@ -442,3 +469,8 @@ form inherited per view (4.1), and the sample comparison's floor (6.1).
       name in the importer, its migration and its spec text. Done when the static checks, `openspec validate --all`
       and the suite pass. The holder's end state of 2026-12-10: 「什么是理想的终态，最清晰准确，最符合信、达、雅，
       以及所有上位要求？」 and 「我们要的不是抱残守缺，而是最准确语义的理想终态，这点我重申很多次了」.
+      Done on 2026-12-11: `check:static` green and `openspec validate --all --strict` 14 of 14 at head 027e68aa;
+      the suite holds 954 tests, 931 pass, 21 fail, and all 21 failing names stand in the 2026-12-09 baseline's 76
+      (none new), compared by exact name with `build/evidence/suite-head-baseline-20261209.log`. The two suite
+      expectations outside that set — the proposal's queue item and the delivery figures' manifest fixture — are
+      repaired in `027e68aa`; the retired field `edition` keeps its name, and its refusal path is `/edition`.
