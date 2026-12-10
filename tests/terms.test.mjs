@@ -91,7 +91,7 @@ test("every key the term table names uses its concept's word in every language, 
     findings([edition], (key, locale) =>
       key === "edition.edition" && locale === "en" ? "Architecture volume" : edition.words[locale],
     ),
-    ['edition.edition names edition without "plates" in en: Architecture volume'],
+    ['edition.edition names edition without "edition" in en: Architecture volume'],
   );
 });
 

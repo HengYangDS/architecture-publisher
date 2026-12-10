@@ -134,7 +134,7 @@ export async function measuresBlocks(root) {
       name: "strip-lengths",
       source: STRIP,
       text: () =>
-        `The largest part is ${longest} px long; a strip is never shortened to fit its column, so the plates one of whose views cannot hold its strips draws them all at ${fallback}.`,
+        `The largest part is ${longest} px long; a strip is never shortened to fit its column, so a plate one of whose views cannot hold its strips draws them all at ${fallback}.`,
     },
     {
       file: "docs/reference/model.md",

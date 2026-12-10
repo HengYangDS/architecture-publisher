@@ -358,7 +358,7 @@ long, and every strip has the same thickness.
 
 <!-- strip-lengths: written from src/poster/strip.mjs by tools/docs/references.mjs; do not edit -->
 
-The largest part is 320 px long; a strip is never shortened to fit its column, so the plates one of whose views cannot hold its strips draws them all at 208 px.
+The largest part is 320 px long; a strip is never shortened to fit its column, so a plate one of whose views cannot hold its strips draws them all at 208 px.
 
 <!-- end of strip-lengths -->
 

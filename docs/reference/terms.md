@@ -15,16 +15,16 @@ Each word is set as code, as the product's words write it.
 
 | Concept           | `en`                | `zh-CN`    | `zh-TW`    | Keys                                                                                                                                     |
 | ----------------- | ------------------- | ---------- | ---------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
-| edition           | `edition`           | `图册`     | `圖冊`     | `edition.edition`, `edition.attached`, `edition.license`, `edition.colophonNote`, `reader.noEdition`                                     |
-| plate             | `plate`             | `图版`     | `圖版`     | `edition.plateCount`, `edition.plate`, `edition.readingNote`, `edition.indexLead`, `reader.unplated`, `reader.noEdition`, `reader.plate` |
+| edition           | `edition`           | `图册`     | `圖冊`     | `edition.edition`, `edition.attached`, `edition.license`, `edition.colophonNote`                                     |
+| plate             | `plate`             | `图版`     | `圖版`     | `edition.plateCount`, `edition.plate`, `edition.readingNote`, `edition.indexLead`, `reader.unplated`, `reader.noPalette`, `reader.plate` |
 | overview          | `overview`          | `总览`     | `總覽`     | `edition.overview`, `reader.notCarried`                                                                                                  |
 | view              | `view`              | `视图`     | `視圖`     | `page.overview`, `reader.unselected`, `reader.view`                                                                                      |
 | component         | `component`         | `组件`     | `元件`     | `page.component`, `edition.indexLead`, `reader.beyond`, `edition.readingNote`, `reader.component`                                        |
 | group             | `group`             | `分组`     | `分組`     | `page.group`, `reader.beyond`, `reader.group`                                                                                            |
 | relation          | `relation`          | `关系`     | `關係`     | `page.relations`, `reader.beyond`, `reader.relation`                                                                                     |
-| statement         | `statement`         | `陈述`     | `陳述`     | `reader.statements`, `reader.unselected`, `reader.unplated`, `reader.noEdition`, `reader.beyond`                                         |
+| statement         | `statement`         | `陈述`     | `陳述`     | `reader.statements`, `reader.unselected`, `reader.unplated`, `reader.noPalette`, `reader.beyond`                                         |
 | guide             | `guide`             | `导读`     | `導讀`     | `reader.guide`, `reader.noGuide`, `reader.notCarried`                                                                                    |
-| delivery          | `delivery`          | `交付物`   | `交付物`   | `reader.delivery`, `reader.noEdition`, `reader.verify`                                                                                   |
+| delivery          | `delivery`          | `交付物`   | `交付物`   | `reader.delivery`, `reader.noPalette`, `reader.verify`                                                                                   |
 | manifest          | `manifest`          | `清单`     | `清單`     | `edition.manifest`, `edition.colophonNote`, `reader.verify`                                                                              |
 | pinned commit     | `pin`               | `固定提交` | `固定提交` | `reader.pin`, `reader.noCheckout`, `reader.check`                                                                                        |
 | checkout          | `checkout`          | `检出目录` | `簽出目錄` | `reader.noCheckout`, `reader.check`                                                                                                      |
