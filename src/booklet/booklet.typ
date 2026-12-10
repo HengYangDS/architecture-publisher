@@ -49,7 +49,7 @@
 #let answer-edge = book.answer.edge * _k
 #let answer-inset = book.answer.inset * _k
 #let answer-lift = book.answer.lift * _k
-#let gapless = book.split.gap * 1pt
+#let gapless = gap.xl * _k
 #let hair = book.rules.hair * 1pt
 // Every role of the house's `book.sizes`, read once: the sizes the pages set their text in, by name.
 #let roles = (
@@ -74,6 +74,7 @@
     linebreaks: "optimized", justification-limits: limits)
   body
 }
+
 /// The text column at the block's left and, beside it, the margin column.
 // One block of text across the whole block; the margin column of v5 is gone (2026-12-03, ASKS 139–145): every
 // answer and every part's details is set to the page's full measure, so no side of the page is left empty.
@@ -211,22 +212,53 @@
 ]
 
 // 3. Before reading: what the booklet covers and leaves out, and how to read a figure — the booklet's only key.
-// A page draws no measured facts: its cards carry a name, a kind and their details, so the key shows those and the
-// lines, and explains no strip, no age and no count of cited files (the holder, 2026-12-08).
+// A page draws no measured facts: a card carries its name and its kind, and its details stand in the parts chapter, so
+// the key draws a card at the size and type the figures draw one, in the order they set it, and explains no strip, no
+// age and no count of cited files (the holder, 2026-12-08; the committee's decision of 2026-12-09, 4 and 8).
+// The key draws at the figures' own size: a figure is drawn in px, `pixelsPerPoint` of them to the point, and the
+// strokes of its cards, cells and boundary are the house's in px.
+#let px = 1pt / _house.plate.pixelsPerPoint
 #let key-card() = {
-  box(width: 260pt, height: 74pt, fill: rgb(_house.figure.card), stroke: _house.strokes.card * _k + rgb(_house.figure.cardStroke), radius: 3pt)[
-    #place(left + top, dy: 10pt, rect(width: 4pt, height: 54pt, fill: accent))
-    #place(left + top, dx: 16pt, dy: 10pt, text(font: sans, size: roles.keyCard.size, weight: "bold", fill: ink)[#_w.cardName])
-    #place(left + top, dx: 16pt, dy: 34pt, text(font: sans, size: roles.keyMeta.size, fill: soft)[#_w.cardDetails])
-    #place(left + top, dx: 16pt, dy: 50pt, text(font: sans, size: roles.keyMeta.size, fill: soft)[#_w.cardKind])
-  ]
+  let c = _record.at("card", default: none)
+  if c != none {
+    let k = book.keyCard
+    let edge = k.edge * _k
+    let inset = k.inset * _k
+    box(width: c.width * 1pt, height: c.height * 1pt, fill: rgb(_house.figure.card),
+      stroke: _house.strokes.card * px + rgb(_house.figure.cardStroke), radius: k.radius * _k)[
+      #place(left + top, dx: inset, dy: inset,
+        rect(width: edge, height: c.height * 1pt - 2 * inset, fill: accent))
+      #place(left + top, dx: 2 * inset, dy: inset,
+        text(font: sans, size: roles.keyCard.size, weight: "bold", fill: ink)[#_w.cardName])
+      #place(left + top, dx: 2 * inset, dy: inset + roles.keyCard.size + k.nameGap * _k,
+        text(font: sans, size: roles.keyMeta.size, fill: soft)[#_w.cardKind])
+    ]
+  }
 }
-#let key-line(stroke, words, arrow: true) = grid(columns: (110pt, 1fr), column-gutter: 16pt, align: horizon,
-  box(width: 110pt, height: 16pt, {
-    place(left + horizon, line(length: 100pt, stroke: stroke))
-    if arrow { place(right + horizon, dx: -4pt, polygon(fill: stroke.paint, (0pt, -4.5pt), (8pt, 0pt), (0pt, 4.5pt))) }
-  }),
-  in-role("caption", face: sans, justify: false)[#words])
+// The key's samples, each as wide as its column (`book.keyLine`). A row is one paragraph, set as the plates' key sets
+// a mark (`_mark` of `overview/house.typ`): the sample in a box of no height on the caption's first line, centred on
+// the middle of a capital there (`mark.middle`), so a line, its arrowhead and the words beside them share one middle,
+// and a caption of two lines hangs under its first, clear of the sample's column. A region's sample is one line of the
+// caption tall; the rows stand one caption pitch apart, as the lines of a paragraph do, and a small gap more, so no
+// sample reaches the next.
+#let key-length = book.keyLine.length * _k
+#let key-row(sample, words) = in-role("caption", face: sans, justify: false, hyphenate: false, {
+  set par(hanging-indent: key-length + sp-m)
+  box(width: key-length, height: 0pt, place(left + horizon, dy: -_house.mark.middle * 1em, sample))
+  h(sp-m)
+  words
+})
+/// A relation's line as the figures draw it (the record's `key.wire`): its stroke and colour, and the arrowhead it ends
+/// inside, as long as it is tall, so that the line runs into the head's middle and the head's tip ends the sample.
+#let key-wire(look) = {
+  let (weight, arrow, paint) = (look.stroke * _k, look.arrow * _k, rgb(look.color))
+  box(width: key-length, height: arrow, {
+    place(left + horizon, line(length: key-length - arrow + weight, stroke: weight + paint))
+    place(left + top, dx: key-length - arrow, polygon(fill: paint, (0pt, 0pt), (arrow, arrow / 2), (0pt, arrow)))
+  })
+}
+/// A region as the figures draw one: one line of the caption tall, at the card's radius.
+#let key-region(..style) = rect(width: key-length, height: roles.caption.size, radius: book.keyCard.radius * _k, ..style)
 #let before() = page[
   #page-title("before")[#_w.before]
   #let w = _record.work
@@ -240,127 +272,277 @@
   #line(length: 100%, stroke: hair + rule)
   #v(gapless)
   #titled("marks", in-role("reading", face: sans, weight: "bold", justify: false)[#_w.marks])
-  #v(16pt)
-  // The key's weights and dashes are the table of lines' own rows: a relation's stroke, a relation into the hub at
-  // its factor, the boundary's stroke and its dash.
-  #let row = _house.lines.rows.emphasis
+  #v(sp-m)
+  // The key draws every row of the table of lines its figures can draw: a relation's line and one into the hub
+  // (`key.wire`), a part or a relation planned or retired, in the dash its row names for the key, the boundary's
+  // region at its stroke and dash, and a part outside as its card is drawn. The figure's card carries a planned or a
+  // retired part in the same dash, so the row is the key's own. A row no figure of this book draws is not named.
+  #let drawn(row) = _record.at("lines", default: ()).contains(row)
+  #let wire = _record.at("wire", default: none)
   #let relation = _house.lines.rows.relation
   #let boundary = _house.lines.rows.boundary
-  #grid(columns: (1fr, 1fr), column-gutter: 32pt,
-    [#key-card()],
-    [#key-line(relation.stroke * _k + ink, _w.relation)
-     #v(4pt)
-     #key-line(relation.stroke * row.factor * _k + ink, _w.hub)
-     #v(4pt)
-     #key-line((paint: ink, thickness: relation.stroke * _k, dash: _house.lines.rows.planned.dash.map(l => l * _k)), _w.planned)
-     #v(4pt)
-     #key-line((paint: ink, thickness: relation.stroke * _k, dash: _house.lines.rows.retired.dash.map(l => l * _k)), _w.retired)
-     #v(4pt)
-     #key-line((paint: rgb(_house.figure.boundary), thickness: boundary.stroke * _k, dash: boundary.dash.map(l => l * _k)), [#_w.boundary (#_record.key.boundary)], arrow: false)
-     #v(4pt)
-     #grid(columns: (110pt, 1fr), column-gutter: 16pt, align: horizon,
-       box(width: 100pt, height: 22pt, fill: rgb(_house.figure.outside), stroke: _house.strokes.card * _k + rgb(_house.figure.outsideStroke), radius: 3pt),
-       in-role("caption", face: sans, justify: false)[#_w.outsidePart])
-     // The matrix's own line, where the work draws a figure as one.
+  #let state(name, paint) = line(length: key-length, stroke: (paint: paint, thickness: relation.stroke * px,
+    dash: _house.lines.rows.at(name).keyDash))
+  #let shown(name) = _house.lines.rows.at(name).key != none
+  #let rows = (
+    if wire != none and drawn("relation") { (key-wire(wire.plain), _w.relation) },
+    if wire != none and drawn("emphasis") { (key-wire(wire.heavy), _w.hub) },
+    if shown("planned") { (state("planned", rgb(_house.palette.mid)), _w.planned) },
+    if shown("retired") { (state("retired", rgb(_house.figure.retired)), _w.retired) },
+    if drawn("boundary") {
+      (key-region(stroke: (paint: rgb(_house.figure.boundary), thickness: boundary.stroke * px,
+        dash: boundary.dash.map(length => length * px))), [#_w.boundary (#box[#_record.key.boundary])])
+    },
+    (key-region(fill: rgb(_house.figure.outside), stroke: _house.strokes.card * px + rgb(_house.figure.outsideStroke)),
+      _w.outsidePart),
+  ).filter(row => row != none)
+  #grid(columns: (1fr, 1fr), column-gutter: gap.xl * _k,
+    [#key-card()
+     #if _record.at("card", default: none) != none [#v(sp-s) #in-role("caption", face: sans, fill: soft, hyphenate: false)[#_w.cardSample]]],
+    [#rows.map(((sample, words)) => key-row(sample, words)).join(v(sp-s))
+     // The matrix's own sample, where the work draws a figure as one: four columns of two cells, ruled as a matrix
+     // rules its cells, set at the top of its caption, which runs over several lines.
      #if _record.views.any(vw => vw.figure != none and vw.figure.at("kind", default: none) == "matrix") {
-       v(10pt)
-       grid(columns: (110pt, 1fr), column-gutter: 16pt, align: top,
-         grid(columns: (25pt,) * 4, rows: (11pt,) * 2, stroke: _house.strokes.cellRule * _k + rgb(_house.figure.cardStroke),
+       v(sp-s)
+       grid(columns: (key-length, 1fr), column-gutter: sp-m, align: top,
+         grid(columns: (key-length / 4,) * 4, rows: (key-length / 8,) * 2,
+           stroke: _house.strokes.cellRule * px + rgb(_house.figure.cardStroke),
            ..range(8).map(i => if i == 2 or i == 5 { rect(width: 100%, height: 100%, fill: rgb(_house.figure.outside), stroke: none) } else { [] })),
          in-role("caption", face: sans, justify: false)[#_w.matrix])
      }])
-  #v(22pt)
+  #v(sp-l)
   #in-role("caption", face: sans, fill: soft)[#_w.zoom]
 ]
 
-// 4. The overview: the claim as the chapter's title, its lead, then the course read down the text column — each step's
-// label and text, its stations, with the view it leads to in the margin — then the statement's further blocks.
+// 4. The overview: one page of course chart. The claim is the chapter's title, its lead one passage of reading, and
+// the course a line of steps down the page: each step's name and words, the stations it runs in parallel as lanes
+// across to the text, and every line the statement draws leaving a station for the steps it reaches — down the page's
+// right rail for the steps below it, back up the left for the steps above. All of it is the model's structure set at
+// one step of the house's type: the largest step whose rows fit the band, and a chart no step holds is refused by
+// name, never scaled (the committee's decision of 2026-12-09, 6). Every coordinate is measured or read from a token.
+#let course = book.overview
 #let view-number(id) = {
   let found = _record.views.find(one => one.id == id)
   if found == none { none } else { found.number }
 }
-#let to-view(id) = if id != none and view-number(id) != none {
-  link(label("view-" + id), in-role("caption", face: sans, justify: false)[#text(fill: soft)[→] #text(weight: "bold")[#view-number(id)]])
+/// One step of the chart's type: its roles from the house's reading role times the step, and the measures those
+/// imply, each a declared ratio in `book.overview`.
+#let course-roles(step) = {
+  let body = roles.reading.size * step
+  (
+    body: body,
+    name: body * course.name,
+    note: body * course.note,
+    lane: body * course.lane,
+    gap: body * course.gap,
+    node: body * 0.6,
+    spine: body * 1.75,
+    text: body * 3.85,
+    rail: body * 2,
+    width: block-width - body * 7.35,
+  )
 }
-#let overview-station(st) = in-role("reading", justify: false)[
-  #box(baseline: -.1em, circle(radius: 3.2pt, stroke: _house.weights.smallRing * _k + accent, fill: paper))
-  #h(7pt)
-  #text(weight: "bold")[#st.label]
-  #if st.at("note", default: none) != none { text(font: sans, size: roles.caption.size, fill: soft)[#st.at("note")] }
-  #if st.at("view", default: none) != none and view-number(st.view) != none {
-    link(label("view-" + st.view))[#text(font: sans, size: roles.caption.size)[#view-number(st.view)]]
-  }]
-#let overview-block(b) = block(breakable: true, width: 100%, above: 0pt, below: 20pt, {
-  block(sticky: true, above: 0pt, below: 0pt, in-role("reading", justify: false)[#text(weight: "bold")[#b.title]])
-  if b.at("note", default: none) != none { v(3pt); in-role("caption", face: sans, fill: soft)[#b.note] }
-  if b.at("items", default: ()).len() > 0 {
-    v(5pt)
-    grid(columns: (auto, 1fr), column-gutter: 12pt, row-gutter: 5pt,
-      ..b.items.map(((term, value)) => (
-        in-role("caption", face: sans, weight: "bold", fill: soft, justify: false)[#term],
-        in-role("caption", face: sans)[#value])).flatten())
-  }
-  for st in b.at("stations", default: ()) {
-    v(5pt)
-    overview-station(st)
-    let pass = b.pass
-    if pass != none and pass.after == st.id { v(2pt); in-role("caption", face: sans, fill: accent, justify: false)[↓ #pass.label] }
-    let aside = b.aside
-    if aside != none and aside.from == st.id { v(2pt); in-role("caption", face: sans, fill: accent, justify: false)[↘ #aside.label] }
-  }
-  if b.at("text", default: none) != none { v(5pt); in-role("reading")[#b.text] }
-})
+/// A step's name: its label, its note, and the view it leads to, linked where the document sets that page.
+#let course-name(st, R) = block(width: 100%, above: 0pt, below: 0pt)[
+  #text(font: sans, weight: "bold", size: R.name, fill: accent)[#st.label]
+  #if st.at("note", default: none) != none [#h(.4em)#text(font: sans, size: R.note, fill: soft)[#st.note]]
+  #if st.at("view", default: none) != none and view-number(st.view) != none [
+    #h(.6em)#link(label("view-" + st.view))[#text(font: sans, size: R.note, fill: soft)[#_w.viewMark #view-number(st.view)]]
+  ]
+]
+/// A step's own words, one passage under its name.
+#let course-text(st, R) = if st.at("text", default: none) == none { none } else {
+  block(width: 100%, above: 0pt, below: 0pt,
+    par(justify: true, leading: R.body * 0.5, linebreaks: "optimized", justification-limits: limits,
+      text(font: serif, size: R.body, fill: soft, lang: lang)[#st.text]))
+}
+/// A station of a step that runs in parallel: one lane's name and words, and the line that leaves it, if one does.
+#let course-lane(t, R, mark) = block(width: 100%, above: 0pt, below: 0pt)[
+  #grid(columns: (R.name * 2.2, 1fr), column-gutter: R.note * .6,
+    align: (left + horizon, left + horizon),
+    text(font: sans, weight: "bold", size: R.note, fill: ink)[#t.label],
+    {
+      text(font: sans, size: R.note * .92, fill: soft)[#t.at("note", default: "")]
+      if t.at("view", default: none) != none and view-number(t.view) != none [
+        #h(.5em)#link(label("view-" + t.view))[#text(font: sans, size: R.note * .92, fill: soft)[#_w.viewMark #view-number(t.view)]]
+      ]
+    })
+  #if mark != none [
+    #v(R.note * .18)
+    #text(font: sans, size: R.note * .88, fill: rgb(_house.figure.boundary))[#mark.glyph #mark.label]
+  ]
+]
+/// A lane's height: the lane, and the line's own row where one leaves it.
+#let course-lane-height(R, mark) = R.lane + (if mark == none { 0pt } else { R.note * 1.9 })
+
 #let overview-chapter() = {
   pagebreak(weak: true)
   let o = _record.overview
-  let f = _record.at("overviewFigure", default: none)
   let head-c = titled("overview", title-text(o.claim))
   context {
     let head = block(width: block-width, head-c)
     let head-h = on-grid(measure(head).height)
-    // The overview is one page, in both media: the same claim, lead, course and blocks the landscape sets, and the
-    // page's own arrangement of them — the figure at the block's width, the steps under it, the blocks in two
-    // columns. A page that cannot hold them at that size sets the whole of it smaller, as a landscape plate shrinks
-    // its figure, rather than continue on a second page (the holder, 2026-12-08).
-    let content = block(width: block-width, {
-      in-role("reading")[#o.lead]
-      v(18pt)
-      if f != none {
-        let nat-w = f.width * 1pt
-        let nat-h = f.height * 1pt
-        let s = block-width / nat-w
-        let fig-w = nat-w * s
-        let figh = nat-h * s
-        block(width: 100%, height: figh, above: 0pt, below: 0pt, breakable: false,
-          place(left + top, dx: (block-width - fig-w) / 2, dy: 0pt,
-            image(f.file, width: fig-w, height: figh, alt: f.at("alt", default: none))))
-        v(22pt)
+    let lead = block(width: block-width, in-role("reading")[#o.lead])
+    let lead-h = on-grid(measure(lead).height)
+    let band = body-height - head-h - lead-h - 2 * sp-l
+    let steps = o.course.steps
+    // Each line leaves one point of the course; the point is a station (or the step itself), and its targets are steps.
+    let point-of(id) = {
+      for (i, st) in steps.enumerate() {
+        if st.id == id { return (step: i, lane: -1) }
+        for (k, t) in st.at("stations", default: ()).enumerate() {
+          for p in t.at("branches", default: (t,)) { if p.id == id { return (step: i, lane: k) } }
+        }
       }
-      for (i, s) in o.course.steps.enumerate() {
-        block(breakable: false, width: 100%, above: 0pt, below: 10pt, [
-          #in-role("reading", justify: false)[#text(weight: "bold", fill: accent)[#str(i + 1)]#h(12pt)#text(weight: "bold")[#s.label] #to-view(s.at("view", default: none))]
-          #if s.at("note", default: none) != none { v(2pt); in-role("caption", face: sans, fill: soft)[#s.note] }
-        ])
-      }
-      if o.blocks.len() > 0 {
-        v(10pt)
-        line(length: 100%, stroke: book.rules.rule * _k + rule)
-        v(14pt)
-        columns(2, gutter: 24pt, {
-          for b in o.blocks { overview-block(b) }
-          none
-        })
-      }
-    })
-    let h = measure(content).height
-    let room = body-height - head-h - 16pt
-    head
-    v(16pt)
-    if h > room and room > 0pt {
-      scale(content, 100% * (room / h), reflow: true, origin: top + left)
-    } else {
-      content
+      none
     }
+    // The lines, each with the point it leaves, the steps it reaches, and the side it runs on: right for the steps
+    // below it, left for the steps above.
+    let lines = o.course.at("lines", default: ()).map(l => {
+      let from = point-of(l.from)
+      let to = l.to.map(id => point-of(id)).filter(p => p != none).map(p => p.step)
+      (label: l.label, from: from, to: to)
+    }).filter(l => l.from != none and l.to.len() > 0)
+    // The line a station carries, if one leaves it: its glyph turns up or down with the steps it reaches.
+    let mark-at(i, k) = {
+      let hit = lines.find(l => l.from.step == i and l.from.lane == k)
+      if hit == none { none } else {
+        let up = hit.to.any(t => t <= i)
+        (glyph: if up { "↺" } else { "↳" }, label: hit.label)
+      }
+    }
+    // The rows a step sets: its name, then its words, or its lanes one under another.
+    // A step is measured at the column it is set in (`R.width`), not at the block's: set narrower than it is
+    // measured, a name wraps to more lines than its row holds and the course's rows run into one another.
+    let rows-at(R) = steps.enumerate().map(((i, st)) => {
+      let nh = measure(block(width: R.width, course-name(st, R))).height
+      let lanes = st.at("stations", default: ())
+      let under = if lanes.len() > 0 {
+        lanes.enumerate().map(((k, t)) => course-lane-height(R, mark-at(i, k))).sum()
+      } else {
+        let tb = course-text(st, R)
+        if tb == none { 0pt } else { R.name * .4 + measure(block(width: R.width, tb)).height }
+      }
+      nh + under
+    })
+    // The largest step whose rows and gaps fit the band: the type grows to the page before the paper does.
+    let pick = none
+    for step in course.steps {
+      let R = course-roles(step)
+      let rows = rows-at(R)
+      if rows.sum() + R.gap * (steps.len() - 1) <= band { pick = (R: R, rows: rows) }
+    }
+    // A course too long for the band at every step is set smaller as a whole, as a landscape plate shrinks its
+    // figure, and never continued on a second page (the holder, 2026-12-10: 「预览我没有允许多页。必须是一页，但
+    // 是允许像横版那样缩小」). It keeps the smallest step's roles, its gaps at their own measure, and one scale.
+    if pick == none {
+      let R = course-roles(course.steps.last())
+      pick = (R: R, rows: rows-at(R))
+    }
+    let R = pick.R
+    let rows-h = pick.rows.sum()
+    // What the rows leave goes into the steps' own gaps, so the course runs from under the lead to the block's foot;
+    // a course of one step has no gap to distribute. The gaps give way before the rows do: a course longer than its
+    // band tightens them first, as the landscape tightens its own spacing, and keeps its type and its width; only rows
+    // that overrun the band by themselves are set smaller as a whole, never continued on a second page (the holder,
+    // 2026-12-10: 「预览我没有允许多页。必须是一页，但是允许像横版那样缩小」).
+    let gap-h = if steps.len() > 1 { calc.max(0pt, (band - rows-h) / (steps.len() - 1)) } else { 0pt }
+    let tight = rows-h > band
+    let share = if tight { (band / rows-h) * 100% } else { 100% }
+    let room = if tight { rows-h } else { band }
+    let tops = ()
+    let y = 0pt
+    for r in pick.rows { tops.push(y); y += r + gap-h }
+    let name-hs = steps.enumerate().map(((i, st)) => measure(block(width: R.width, course-name(st, R))).height)
+    // Each lane's top inside its step: under the name, one lane after another.
+    let lane-tops(i, R) = {
+      let out = ()
+      let y = tops.at(i) + name-hs.at(i) + R.name * .4
+      for (k, t) in steps.at(i).at("stations", default: ()).enumerate() {
+        out.push(y)
+        y += course-lane-height(R, mark-at(i, k))
+      }
+      out
+    }
+    // A point's height on the page: its step's top plus the lane's own middle, or the step's name line.
+    let point-y(p, R) = if p.lane < 0 { tops.at(p.step) + R.node } else {
+      lane-tops(p.step, R).at(p.lane) + R.lane / 2
+    }
+    let dot = (paint: rgb(_house.figure.boundary), thickness: book.course.dot * _k, dash: "densely-dotted")
+    let point = rgb(_house.figure.boundary)
+    let arrow(x, y, dir) = place(top + left, dx: x, dy: y - R.note * .22, polygon(
+      fill: point,
+      (if dir < 0 { R.note * .62 } else { 0pt }, 0pt),
+      (if dir < 0 { 0pt } else { R.note * .62 }, R.note * .22),
+      (if dir < 0 { R.note * .62 } else { 0pt }, R.note * .44),
+    ))
+    let arrow-down(x, y) = place(top + left, dx: x - R.note * .22, dy: y, polygon(
+      fill: point,
+      (0pt, 0pt), (R.note * .44, 0pt), (R.note * .22, R.note * .62),
+    ))
+    [#metadata((view: "overview", page: here().page(), step: R.body.pt(), height: band.pt(), fit: float(share / 100%))) <booklet-overview>]
+    let course-body = block(width: block-width, height: room, {
+        // The course's spine: from the first step's node to the last, an arrow at its foot.
+        place(top + left, line(
+          start: (R.spine, tops.first() + R.node),
+          end: (R.spine, tops.last() + R.node),
+          stroke: book.course.track * _k + accent,
+        ))
+        arrow-down(R.spine, tops.last() + R.node + R.note * .35)
+        for (i, st) in steps.enumerate() {
+          // The node: a rounded square where the step runs in parallel, a ring otherwise.
+          let lanes = st.at("stations", default: ()).len() > 0
+          place(top + left, dx: R.spine - R.node, dy: tops.at(i), block(
+            width: 2 * R.node, height: 2 * R.node,
+            radius: if lanes { R.node * .22 } else { 100% },
+            stroke: book.course.stem * _k + accent,
+            fill: if lanes { accent } else { paper },
+          )[#align(center + horizon, text(font: display, size: R.note + 2pt, fill: if lanes { paper } else { accent })[#(i + 1)])])
+          place(top + left, dx: R.text, dy: tops.at(i), block(width: R.width, course-name(st, R)))
+          if lanes {
+            for (k, t) in st.at("stations", default: ()).enumerate() {
+              let ly = lane-tops(i, R).at(k) + R.lane / 2
+              place(top + left, line(start: (R.spine, ly), end: (R.text - R.note * .8, ly), stroke: book.course.lane * _k + soft))
+              place(top + left, dx: R.text, dy: lane-tops(i, R).at(k), block(width: R.width, course-lane(t, R, mark-at(i, k))))
+            }
+          } else {
+            let tb = course-text(st, R)
+            if tb != none {
+              place(top + left, dx: R.text, dy: tops.at(i) + name-hs.at(i) + R.name * .4, block(width: R.width, tb))
+            }
+          }
+        }
+        // Every line the statement draws: out of its point, down the right rail to the steps below it and back up the
+        // left for the steps above, each target short-circuited into its node.
+        let rail-x = R.text + R.width + R.rail
+        for l in lines {
+          let y0 = point-y(l.from, R)
+          let down = l.to.filter(t => t > l.from.step)
+          let up = l.to.filter(t => t <= l.from.step)
+          if down.len() > 0 {
+            let y1 = tops.at(down.last()) + R.node
+            place(top + left, line(start: (R.spine, y0), end: (rail-x, y0), stroke: dot))
+            place(top + left, line(start: (rail-x, y0), end: (rail-x, y1), stroke: dot))
+            for t in down {
+              let yb = tops.at(t) + R.node
+              place(top + left, line(start: (rail-x - R.node * 1.9, yb), end: (rail-x, yb), stroke: dot))
+            }
+          }
+          if up.len() > 0 {
+            let y2 = tops.at(up.first()) + R.node
+            place(top + left, line(start: (R.spine, y0), end: (R.node * .7, y0), stroke: dot))
+            place(top + left, line(start: (R.node * .7, y0), end: (R.node * .7, y2), stroke: dot))
+            place(top + left, line(start: (R.node * .7, y2), end: (R.spine - R.node - R.note * .6, y2), stroke: dot))
+            arrow(R.spine - R.node - R.note * .62, y2, -1)
+          }
+        }
+    })
+    block(width: block-width, height: body-height, breakable: false, {
+      place(top + left, head)
+      place(top + left, dy: head-h + sp-l, lead)
+      place(top + left, dy: head-h + lead-h + 2 * sp-l,
+        if tight { scale(origin: top + left, x: share, y: share, course-body) } else { course-body })
+    })
   }
 }
 
@@ -430,13 +612,18 @@
     if pick.room < 0pt {
       panic("booklet_view_overflow: view " + vw.number + " " + vw.title + " leaves the page " + str(int(calc.round((0pt - pick.room).pt()))) + "pt short of the room it needs")
     }
-    // The figure fills the block's width; its height follows the drawing, so a page that cannot hold the drawing at
-    // its own height shrinks it proportionally as the last resort — the words have already given all they can. A view
-    // the composer refuses keeps no figure, and takes no band either: its answer follows the statement at once.
+    // The composer already draws the figure inside the band this page leaves, or in a frame raised by the house's
+    // declared ladder and set on the page reduced by the same share, and crops it to its own ink: the page places the
+    // drawing once and is no second compositor. A page that would have to set the figure's own type below the page's
+    // smallest printed type is refused by name with what it needs and what the page holds (the committee's decision
+    // of 2026-12-09, 2). A view the composer refuses keeps no figure and no band.
     let s = if f != none {
       let sw = block-width / nat-w
       if need <= pick.room { sw } else { calc.min(sw, pick.room / nat-h) }
     } else { 0 }
+    if f != none and s * f.type.name < roles.foot.size.pt() {
+      panic("booklet_view_scaled: view " + vw.number + " " + vw.title + " is drawn at " + str(calc.round(s * 100)) + "%, and the page leaves " + str(int(calc.round(pick.room.pt()))) + "pt for a drawing " + str(int(calc.round(nat_h.pt()))) + "pt tall")
+    }
     let figh = nat-h * s
     // The paper the page does not put into its plate stands between the figure and the answer, so the answer's last
     // line closes on the block's foot: the page reads from the statement down to one bottom edge, and the slack is

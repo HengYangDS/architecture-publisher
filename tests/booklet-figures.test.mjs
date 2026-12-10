@@ -7,7 +7,7 @@ import { composeBookletFigures, figureFrame } from "../src/booklet/figures.mjs";
 import { HOUSE } from "../src/house.mjs";
 import { composePortraitFigure } from "../src/poster/compose/portrait-figure.mjs";
 import { planViews } from "../src/plan/views.mjs";
-import { HOUSE_STYLE } from "../src/poster/tokens.mjs";
+import { figureMetrics, figureStyles, HOUSE_STYLE, POSTER } from "../src/poster/tokens.mjs";
 import { DENSE, denseModel } from "./fixtures/matrix.mjs";
 import { icons, typefaces } from "./fixtures/strips.mjs";
 
@@ -72,7 +72,7 @@ test("a view declared as a matrix is drawn as one", async () => {
   assert.equal(figures.get("dense")?.kind, "matrix");
 });
 
-test("a view the frame's height refuses is composed in a frame raised by a declared step", async () => {
+test("a figure is composed inside its band and never raised; a frame too short is refused", async () => {
   const { figures, model, views } = await figuresOf(null);
   const frame = figureFrame();
   const scene = { model, typefaces, icons, style: HOUSE_STYLE };
@@ -84,19 +84,19 @@ test("a view the frame's height refuses is composed in a frame raised by a decla
       kind: "rows",
       stretch: 1,
     });
-  // The dense view's drawing stands taller than the frame the page leaves, so the composer refused it at the frame's
-  // own height and the figure was composed again in a raised one: the record keeps the drawing's box, not the frame.
-  assert.notEqual(
-    at(frame.height).refused,
-    undefined,
-    "the frame's own height already holds the view, so the raised frame is not tried",
-  );
+  // The band is the page's own and is not raised: a view the band holds is drawn inside it (the committee's decision
+  // of 2026-12-09, 1 and 3), so the dense view composes at the band's own height and its drawing never stands above
+  // the band.
+  assert.equal(at(frame.height).refused, undefined, "the band's own height refuses the dense view");
   const figure = figures.get("dense");
-  assert.ok(figure, "the raised frame refuses the view too");
+  assert.ok(figure, "the dense view has no figure");
   assert.ok(
-    figure.height > frame.height,
-    `the drawing is ${figure.height} pt tall, not taller than the frame's ${frame.height} pt`,
+    figure.height <= frame.height + 0.01,
+    `the drawing is ${figure.height} pt tall, above the band's ${frame.height} pt`,
   );
+  // A frame that cannot hold the view refuses it with what it needs, rather than being raised to fit it.
+  const short = at(Math.round(frame.height / 4));
+  assert.equal(typeof short.refused, "string", "a frame a quarter as tall still holds the view");
 });
 
 test("each card carries its number's disc, one a card, in the figure's reading order", async () => {
@@ -148,14 +148,15 @@ test("each card carries its number's disc, one a card, in the figure's reading o
 test("each figure's box is the drawing's own, cut to it and never wider than the block", async () => {
   const { figures, written, model, svgs } = await figuresOf(null);
   const frame = figureFrame();
-  const { page, split } = HOUSE.book;
+  const { page, sizes, gaps } = HOUSE.book;
   const ppp = HOUSE.plate.pixelsPerPoint;
-  // The frame is the block across, and the room above the split less the space under it.
+  // The band is the block across, and the body less the head's tallest form, the question's two lines, the answer's
+  // three lines and the three gaps between them (the committee's decision of 2026-12-09, 1).
   assert.equal(frame.width + 2 * page.side, page.width);
-  assert.equal(
-    frame.height + split.space,
-    Math.floor((page.height - page.head - page.foot - split.gap) / 2),
-  );
+  const body = page.height - page.head - page.foot;
+  const head = Math.ceil(sizes.title.pitch * 2 + gaps.m + sizes.question.pitch * 2);
+  const answer = Math.ceil(sizes.answer.pitch * 3);
+  assert.equal(frame.height, body - head - answer - gaps.l - 2 * gaps.m);
   assert.deepEqual(written, ["dense.svg", "light.svg"]);
   for (const view of model.views) {
     const figure = figures.get(view.id);
@@ -218,4 +219,64 @@ test("a dense view's drawing fills most of the block's width; a light view's sta
   );
   // The file is the figure's own size: the class reads it whole, with no reduction applied.
   for (const figure of figures.values()) assert.ok(figure && !("reduction" in figure));
+});
+
+test("a page draws the line into its hub heavier, and leaves the strip and the count undrawn", async () => {
+  // The plate and the page are two faces of one figure: the page holds the plates' measured facts and its composition
+  // decides what it draws, so a mark that takes no room on the page is still drawn (the holder, 2026-12-09:
+  // 「纵版只是不画，不画是因为排不下，为什么不算呢」). Only the strip and the count of cited files are left out.
+  const model = denseModel({}, { views: [{ id: "dense", members: DENSE }] });
+  const views = await planViews(model, async () => ({ fits: true, width: 1, height: 1 }));
+  const view = views.find(({ id }) => id === "dense");
+  assert.ok(view, "the dense view is planned");
+  const facts = {
+    part: () => ({ bytes: 10, files: [{ path: "a.mjs", bytes: 10, band: 0, share: 1 }] }),
+    scale: 10,
+    date: "2026-12-09",
+    spans: [7, 30],
+    view: () => ({
+      hub: "store",
+      cited: () => 3,
+      bands: new Set([0]),
+    }),
+  };
+  const outDir = await fs.mkdtemp(path.join(os.tmpdir(), "archpub-booklet-hub-"));
+  try {
+    const scene = { model, typefaces, icons, style: { ...HOUSE_STYLE, facts } };
+    const figures = await composeBookletFigures(scene, [view], { outDir });
+    const figure = figures.get("dense");
+    assert.ok(figure);
+    assert.ok(figure.lines.includes("emphasis"), "the page draws the line into its hub");
+    assert.ok(!figure.lines.includes("citations"), "the page draws no count of cited files");
+    const svg = await fs.readFile(path.join(outDir, "dense.svg"), "utf8");
+    const px = (pt) => (pt * HOUSE.plate.pixelsPerPoint).toFixed(1);
+    const weight = px(figure.wire.heavy.stroke);
+    assert.ok(
+      svg.includes(`stroke-width="${weight}"`),
+      "a heavy line is stroked at the hub line's weight",
+    );
+    const plain = px(figure.wire.plain.stroke);
+    assert.notEqual(plain, weight, "the plain line and the hub's line differ in weight");
+  } finally {
+    await fs.rm(outDir, { recursive: true, force: true });
+  }
+});
+
+test("a card is never narrower than the house's smallest card, whatever the frame's width", async () => {
+  // The card's own width comes from its column and its content: the house keeps a card at least 200 pt wide and at
+  // least as wide as its longest line (`narrowest`, placement.mjs), and a frame that cannot hold that sets fewer
+  // columns rather than narrower cards. A tall frame is a frame of the same house, not one of its own (the holder,
+  // 2026-12-10: 「卡片宽度以及布局，需要有更上位本质且优雅的方案」).
+  const { figures } = await figuresOf(null);
+  const least = figureMetrics(figureStyles(/** @type {any} */ (POSTER.steps.at(-1)))).card
+    .minimumWidth;
+  const ppp = HOUSE.plate.pixelsPerPoint;
+  for (const [id, figure] of figures) {
+    assert.ok(figure, `view ${id} is refused at every measure`);
+    for (const card of figure.cards)
+      assert.ok(
+        Math.round(card.w * ppp) >= least,
+        `view ${id}: ${card.id} stands ${Math.round(card.w * ppp)} px wide, under the house's ${least} px`,
+      );
+  }
 });

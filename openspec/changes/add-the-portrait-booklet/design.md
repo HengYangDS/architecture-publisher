@@ -47,6 +47,15 @@ acceptance path — the delivery's existing manifest and checks own those.
   it rather than wherever the shape rule would (the holder, 2026-12-05: the matrix is overused); the record names the
   form drawn (rows is rows). Alternative — inherit the landscape's kind per view — was ASKS 143 and 146, and the
   shape rule's own choice for the tall frame was ASKS 146 again on 2026-12-05.
+- **A page holds the plate's measured facts and decides only what it draws.** The page and the landscape plate are
+  two faces of one figure; their composition decides which of its marks are drawn where, never whether the facts
+  exist (the holder, 2026-12-09: 「横版和纵版本质上是一个东西的一体两面，只是因为构图排版，为了美观，才决定哪些画还是
+  不画，以及摆在哪里吧」, 「纵版只是不画，不画是因为排不下，为什么不算呢」). The style's `omits`
+  (`book.figures.omits`) names the marks a form leaves undrawn — the card's strip and a relation's count of cited
+  files, both of which stand as specks at a page's scale (2026-12-08: 线旁的数字和文件条是噪声) — and each reader of
+  those facts asks `factsFor` for its own mark, so the line into the view's hub is drawn heavy on the page as on the
+  plate, and the key names it. Alternative — pass no facts to the page — refused: it erased the hub, a mark that takes
+  no room, under the name of the two that do.
 - **Card numbers and entry numbers are one series.** Every card carries a disc centred on its top-left corner; its entry
   carries the same number in its gutter, in the figure's reading order. The number indexes the figure to the words.
 - **Entries take one of three forms, chosen by measurement.** A term grid with the page's widest term as its column

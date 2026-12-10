@@ -1,6 +1,6 @@
 import { BANDS } from "../facts/ages.mjs";
 import { wordsOf } from "../locale.mjs";
-import { filesOf, shortRevision, two } from "../names.mjs";
+import { filesOf, shortRevision, shortRevisions, two } from "../names.mjs";
 import { refuse } from "../refusal.mjs";
 import { bookletWordsOf } from "./words.mjs";
 
@@ -11,77 +11,63 @@ import { bookletWordsOf } from "./words.mjs";
  */
 
 /**
- * The overview's statement as the booklet draws it down the page: every label resolved (a station or step that names
- * a part takes the part's name), every count of tracks spelled, and what the statement says of one point of the
- * course (a line to other points, a spur beside it, a label on the stretch after it, the parallel tracks it starts)
- * attached to the step that holds that point.
+ * The overview's statement as the booklet draws it down the page: its claim, its lead, and the course as a run of
+ * steps — each step's label and words, the stations it runs in parallel, and the lines that leave a station for other
+ * steps. Every label is resolved (a station or step that names a part takes the part's name) and every line's targets
+ * are steps of the course, so the class draws the rails from the structure rather than searching for them. What the
+ * statement carries that the chart does not draw — spurs, passes, its blocks — stays in the model for the landscape,
+ * which sets it; the portrait's one page is the course (the committee's decision of 2026-12-09, 6).
  * @param {any} overview
  * @param {Map<string, any>} byId
- * @param {string} locale
  */
-function overviewOf(overview, byId, locale) {
+function overviewOf(overview, byId) {
   if (!overview) return null;
   const course = overview.course;
-  const named = (item) => ({
+  const named = (/** @type {any} */ item) => ({
     ...item,
     label: item.label ?? byId.get(item.part)?.label ?? item.part ?? item.id,
   });
-  const station = (item) => (item.branches ? { branches: item.branches.map(named) } : named(item));
-  const steps = course.steps.map((step) => ({
+  // A station keeps its own name and words, and a station that runs branches keeps theirs: a lane is named by its
+  // own label even where it splits.
+  const station = (/** @type {any} */ item) => ({
+    ...named(item),
+    ...(item.branches ? { branches: item.branches.map(named) } : {}),
+  });
+  const steps = course.steps.map((/** @type {any} */ step) => ({
     ...named(step),
     stations: (step.stations ?? []).map(station),
   }));
-  const points = steps.map((step) => [
-    step.id,
-    ...step.stations.flatMap((one) => (one.branches ? one.branches.map((b) => b.id) : [one.id])),
-  ]);
-  const holder = (id) => points.findIndex((ids) => ids.includes(id));
-  const labelOf = (id) => {
-    for (const step of steps) {
-      if (step.id === id) return step.label;
-      for (const one of step.stations)
-        for (const s of one.branches ?? [one]) if (s.id === id) return s.label;
-    }
-    return id;
-  };
-  const tracks = (value) =>
-    Array.isArray(value)
-      ? value.join(" · ")
-      : locale.startsWith("zh")
-        ? `${value} 条并行`
-        : `${value} tracks`;
-  const at = steps.map(() => ({ lines: [], spurs: [], passes: [], tracks: [], within: false }));
-  for (const line of course.lines ?? [])
-    at[holder(line.from)]?.lines.push({
-      label: line.label,
-      from: labelOf(line.from),
-      to: line.to.map(labelOf),
-    });
-  for (const spur of course.spurs ?? []) at[holder(spur.at)]?.spurs.push(named(spur));
-  for (const pass of course.passes ?? [])
-    at[holder(pass.after)]?.passes.push({ label: pass.label, after: labelOf(pass.after) });
-  for (const stretch of course.parallel ?? []) {
-    const [from, to] = [holder(stretch.from), holder(stretch.to)];
-    at[from]?.tracks.push(tracks(stretch.tracks));
-    for (let i = from; i >= 0 && i < to; i++) at[i].within = true;
+  // Every point a line can start from or reach: a step, or a station of a step.
+  const holders = new Map();
+  for (const step of steps) {
+    holders.set(step.id, step.id);
+    for (const one of step.stations)
+      for (const point of one.branches ?? [one]) holders.set(point.id, step.id);
   }
-  return {
-    claim: overview.claim,
-    lead: overview.lead,
-    course: { steps: steps.map((step, i) => ({ ...step, ...at[i] })), text: course.text ?? null },
-    blocks: (overview.blocks ?? []).map((block) => ({
-      ...block,
-      stations: (block.stations ?? []).map(named),
-      pass: block.pass ? { ...block.pass } : null,
-      aside: block.aside ? { ...block.aside } : null,
-    })),
-  };
+  // A line joins the station it leaves to the steps it reaches; a line whose ends the course does not name is kept
+  // with the names the course gives, as the statement writes them.
+  const lines = (course.lines ?? []).map((/** @type {any} */ line) => ({
+    label: line.label,
+    from: line.from,
+    to: [...new Set(line.to.map((/** @type {string} */ id) => holders.get(id) ?? id))],
+  }));
+  return { claim: overview.claim, lead: overview.lead, course: { steps, lines } };
+}
+
+/**
+ * The value most of `values` take, the least of them where two are taken as often.
+ * @param {number[]} values
+ * @returns {number}
+ */
+function modeOf(values) {
+  const counts = new Map();
+  for (const value of values) counts.set(value, (counts.get(value) ?? 0) + 1);
+  return [...counts.entries()].sort(([a, na], [b, nb]) => nb - na || a - b)[0][0];
 }
 
 /**
  * The record of one work's booklet.
- * @param {{ model: any, data: any, figures: Map<string, { file: string, width: number, height: number,
- *   cards: Array<{ id: string, x: number, y: number, w: number, h: number, number: number }> } | null>,
+ * @param {{ model: any, data: any, figures: Map<string, import("./figures.mjs").BookletFigure | null>,
  *   views: readonly { id: string }[], publisher: { name: string, version: string } }} input
  */
 export function bookletRecord({ model, data, figures, views, publisher }) {
@@ -179,7 +165,7 @@ export function bookletRecord({ model, data, figures, views, publisher }) {
       number: two(at + 1),
       title: stated.title,
       question: stated.question,
-      summary: stated.summary ?? null,
+      summary: shortRevisions(stated.summary) ?? null,
       step: step ? { id: step.id, label: step.label } : null,
       figure,
       relations,
@@ -256,9 +242,9 @@ export function bookletRecord({ model, data, figures, views, publisher }) {
     work: {
       title: model.title,
       question: model.question,
-      summary: model.summary,
-      scope: model.scope ?? null,
-      limits: model.limits ?? [],
+      summary: shortRevisions(model.summary),
+      scope: shortRevisions(model.scope) ?? null,
+      limits: (model.limits ?? []).map(shortRevisions),
       repository: pin.repository?.name ?? model.repository?.name ?? null,
       url: pin.repository?.url ?? model.repository?.url ?? null,
       release: pin.release ?? null,
@@ -273,15 +259,30 @@ export function bookletRecord({ model, data, figures, views, publisher }) {
       [bookletWordsOf(locale).page]: files.page,
       [bookletWordsOf(locale).data]: files.data,
     },
-    overview: overviewOf(model.overview, partById, locale),
-    // The overview's own figure, drawn as a page draws one: the statement's course is its picture, and the page sets
-    // the two together (the holder, 2026-12-08: 总览应该是一页图 + 文的设计).
-    overviewFigure: (() => {
-      const figure = figures.get("overview");
-      // A figure is an image in a tagged PDF, so it carries its alt text: the statement's claim and its lead.
-      return figure && model.overview
-        ? { ...figure, alt: own.figure(model.overview.claim, model.overview.lead) }
-        : figure;
+    overview: overviewOf(model.overview, partById),
+    // The key's sample card, drawn as the figures draw one: the size most of their cards take and the type they stand
+    // in, so a reader learns the card the page actually sets (the committee's decision of 2026-12-09, 8).
+    card: (() => {
+      const drawn = [...figures.values()].flatMap((figure) => figure?.cards ?? []);
+      if (!drawn.length) return null;
+      const typed = [...figures.values()].flatMap((figure) => (figure?.type ? [figure.type] : []));
+      if (!typed.length) return null;
+      return {
+        width: modeOf(drawn.map((card) => card.w)),
+        height: modeOf(drawn.map((card) => card.h)),
+        name: modeOf(typed.map((one) => one.name)),
+        kind: modeOf(typed.map((one) => one.kind)),
+      };
+    })(),
+    // The key's lines, drawn as the figures draw them: the rows of the table of lines any figure draws, and a
+    // relation's line, plain and into the hub, at the arrowhead most figures draw (the holder, 2026-12-09:
+    // 「图例中剪头对齐不对」). A line's stroke is the table's at every step; only its arrowhead grows with the step.
+    lines: [...new Set([...figures.values()].flatMap((figure) => figure?.lines ?? []))],
+    wire: (() => {
+      const wires = [...figures.values()].flatMap((figure) => (figure?.wire ? [figure.wire] : []));
+      if (!wires.length) return null;
+      const arrow = modeOf(wires.map((wire) => wire.plain.arrow));
+      return wires.find((wire) => wire.plain.arrow === arrow) ?? null;
     })(),
     views: shown,
     kinds,

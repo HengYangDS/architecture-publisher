@@ -1,5 +1,6 @@
 import { execFile } from "node:child_process";
 import fs from "node:fs/promises";
+import { resolvedTokens } from "../../src/house.mjs";
 import os from "node:os";
 import path from "node:path";
 import { promisify } from "node:util";
@@ -137,6 +138,9 @@ const figuresFor = (model) =>
           file: `figures/${view.id}.svg`,
           width: 800,
           height: 600,
+          // The type a figure's card stands in, as the composer records it: the page refuses a figure it would have to
+          // set below its own smallest printed type.
+          type: { name: 14, kind: 11 },
           cards: cards.map((card) => ({ ...card, number: numbers.get(card.id) })),
         },
       ];
@@ -168,9 +172,15 @@ export async function stage(record, model = MODEL) {
     ["src/booklet/booklet.typ", "booklet.typ"],
     ["src/overview/house.typ", "house.typ"],
     ["src/shared.json", "shared.json"],
-    ["src/house.json", "house.json"],
   ])
     await fs.copyFile(path.join(root, from), path.join(dir, to));
+  // The tokens are staged as the build stages them: every role resolved from its rung, never as the file states it.
+  await fs.writeFile(
+    path.join(dir, "house.json"),
+    JSON.stringify(
+      resolvedTokens(JSON.parse(await fs.readFile(path.join(root, "src/house.json"), "utf8"))),
+    ),
+  );
   await fs.mkdir(path.join(dir, "figures"));
   for (const view of record.views)
     if (view.figure)

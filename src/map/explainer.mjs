@@ -5,6 +5,7 @@ import path from "node:path";
 import { SPACE } from "../breaks.mjs";
 import { DEFAULT_LOCALE, detailsText, sentences, wordsOf } from "../locale.mjs";
 import { refuse } from "../refusal.mjs";
+import { shortRevisions } from "../names.mjs";
 import { archifyIds, keptAnswer, runArchify, viewCaption } from "./archify.mjs";
 import { chooseDiagram } from "./choice.mjs";
 
@@ -133,8 +134,8 @@ export function explainerDraft(
   const scope = sentences(
     words,
     [
-      model.scope,
-      ...model.limits,
+      shortRevisions(model.scope),
+      ...model.limits.map(shortRevisions),
       model.editors.length ? words.editors(model.editors.map(({ name }) => name)) : null,
     ]
       .filter(Boolean)

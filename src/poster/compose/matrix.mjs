@@ -3,7 +3,7 @@ import { presentation } from "../../kinds.mjs";
 import { measureWordsOf, wordsOf } from "../../locale.mjs";
 import { lineLook } from "../lines.mjs";
 import { MARK } from "../part.mjs";
-import { measuredOf, stripKey, stripOf } from "../strip.mjs";
+import { factsFor, stripKey, stripOf } from "../strip.mjs";
 import { POSTER, colorsOf, figureMetrics, figureStyles, linesOf } from "../tokens.mjs";
 import { flowOrder } from "./flow.mjs";
 import { JOINED, TINT, drawMatrix } from "./matrix-draw.mjs";
@@ -414,9 +414,11 @@ function plan(scene, view, field, index) {
         styles.edge,
       ),
     ) + below;
-  const seen = measuredOf(style)?.view(view) ?? null;
+  // The hub's cells and the counts are drawn where the form draws them (`factsFor`): each reads its own facts.
+  const seen = factsFor(style, "emphasis")?.view(view) ?? null;
+  const cites = factsFor(style, "citations")?.view(view) ?? null;
   const counted = (relations) =>
-    seen ? relations.reduce((sum, relation) => sum + (seen.cited(relation) ?? 0), 0) : 0;
+    cites ? relations.reduce((sum, relation) => sum + (cites.cited(relation) ?? 0), 0) : 0;
   const corner = wordsOf(model.locale).matrix.corner;
   if (typefaces.measure(corner, styles.detail) > left - bracket - gap) return null;
   // The heads of the columns take as few lines as their names need, and the labels they say once as few as theirs:
@@ -434,12 +436,23 @@ function plan(scene, view, field, index) {
       const columnLabels = new Map(
         [...said.columns].map(([at, { label, keys }]) => [
           at,
-          { keys, lines: setLines(typefaces, label, inner, styles.edge, labelLines) },
+          {
+            keys,
+            lines: setLines(typefaces, label, inner, styles.edge, labelLines),
+          },
         ]),
       );
       if (names.some((lines) => !lines) || [...columnLabels.values()].some(({ lines }) => !lines))
         continue;
-      const marks = marksOf({ typefaces, styles, metrics, pairs, said, counted, cell });
+      const marks = marksOf({
+        typefaces,
+        styles,
+        metrics,
+        pairs,
+        said,
+        counted,
+        cell,
+      });
       if (!marks) continue;
       const width = left + parts.length * cell.width;
       const height = top + parts.length * cell.height;
@@ -553,7 +566,7 @@ export function matrixKey(model, view, style, drawn, { side }) {
       size: POSTER.floor,
       label: measures["cited-files"],
     });
-  const hub = measuredOf(style)?.view(view).hub;
+  const hub = factsFor(style, "emphasis")?.view(view).hub;
   if (drawn.includes("emphasis") && hub) {
     // The hub is a part of the view: its facts measure it from the view's own relations.
     const { label } = /** @type {{ label: string }} */ (
@@ -583,5 +596,13 @@ export function matrixSample(style, { side }, row) {
   if (row === "boundary") return { shape: "bracket" };
   const C = colorsOf(style.tokens);
   const { color } = lineLook([{ to: "", status: row }], null, linesOf(style.lines), C);
-  return { shape: "cell", side, tint: color, clear: 1 - TINT, rule: C.rule, color, status: row };
+  return {
+    shape: "cell",
+    side,
+    tint: color,
+    clear: 1 - TINT,
+    rule: C.rule,
+    color,
+    status: row,
+  };
 }

@@ -1,4 +1,5 @@
 import fs from "node:fs";
+import { resolveRungs } from "./type.mjs";
 
 /**
  * The house tokens: the page, the faces, the palettes and the table of lines that the house class sets every page
@@ -18,8 +19,23 @@ const frozen = (value) => {
   return Object.freeze(value);
 };
 
-/** The house tokens, read once. */
-export const HOUSE = frozen(JSON.parse(fs.readFileSync(HOUSE_FILE, "utf8")));
+/**
+ * The house tokens with every role resolved from its rung: the plates' `sizes` as lengths, and the booklet's
+ * `book.sizes` as the size and pitch of each role. `src/house.json` states each role as a rung of the type ladder, so
+ * a size is chosen once for every medium; this is where a rung becomes the size a page sets.
+ * @param {any} house
+ */
+export const resolvedTokens = (house) =>
+  house.type
+    ? {
+        ...house,
+        sizes: house.sizes,
+        book: { ...house.book, sizes: resolveRungs(house.type, house.book.sizes, house.book.grid) },
+      }
+    : house;
+
+/** The house tokens, read and resolved once. */
+export const HOUSE = frozen(resolvedTokens(JSON.parse(fs.readFileSync(HOUSE_FILE, "utf8"))));
 
 /**
  * The house tokens as staged for one medium: the supply's file, with its palette, figure colours and dye replaced by
@@ -31,10 +47,10 @@ export const HOUSE = frozen(JSON.parse(fs.readFileSync(HOUSE_FILE, "utf8")));
  * @returns {Buffer}
  */
 export const stagedTokens = (supplied, tokens) => {
-  if (!tokens) return supplied;
   const house = JSON.parse(supplied.toString("utf8"));
-  const { palette, figure, dye } = tokens;
-  return Buffer.from(`${JSON.stringify({ ...house, palette, figure, dye }, null, 2)}\n`);
+  const { palette, figure, dye } = tokens ?? {};
+  const staged = tokens ? { ...house, palette, figure, dye } : house;
+  return Buffer.from(`${JSON.stringify(resolvedTokens(staged), null, 2)}\n`);
 };
 
 /**
@@ -45,7 +61,7 @@ export const stagedTokens = (supplied, tokens) => {
  * so on a page of another size they move with that edge. It follows from the page and the plates, so no token
  * states it.
  * @param {{ page: { width: number, height: number, margin: number },
- *   edition: { bodyTop: number, fromBottom: { body: number, key: number, rule: number, foot: number } } }} house
+ *   plates: { bodyTop: number, fromBottom: { body: number, key: number, rule: number, foot: number } } }} house
  */
 export const frameOf = ({ page, plates }) => {
   const up = (/** @type {number} */ distance) => page.height - distance;

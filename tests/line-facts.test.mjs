@@ -58,6 +58,7 @@ function drawn(targets, table = TABLE, cited = {}, marks = []) {
   const runs = [];
   const { touching } = drawLines(layout, {
     facts: lineFacts({ relations }),
+    counts: lineFacts({ relations }),
     view: { relations },
     styles,
     metrics,

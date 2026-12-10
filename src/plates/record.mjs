@@ -1,4 +1,12 @@
-import { OVERVIEW_KEY, filesOf, plateKey, shortRevision, stagedPlate, two } from "../names.mjs";
+import {
+  OVERVIEW_KEY,
+  filesOf,
+  plateKey,
+  shortRevisions,
+  shortRevision,
+  stagedPlate,
+  two,
+} from "../names.mjs";
 import { backOf } from "./back.mjs";
 import { platesWordsOf } from "./words.mjs";
 
@@ -181,9 +189,9 @@ export function platesRecord(input) {
     locale: model.locale,
     title: model.title,
     question: model.question,
-    summary: model.summary,
-    scope: model.scope,
-    limits: model.limits,
+    summary: shortRevisions(model.summary),
+    scope: shortRevisions(model.scope),
+    limits: (model.limits ?? []).map(shortRevisions),
     editors,
     keywords: [...new Set([model.id, repository?.name ?? model.id])],
     committed:

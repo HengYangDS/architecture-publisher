@@ -25,6 +25,10 @@ remain pre-release contracts and may contain incompatible changes.
   tiers at step 0 are warned of, since none at step 0 is a radial figure or a spine: Architecture Publisher's English
   and Chinese `overview` with their five tiers, and the six others, whose models declare neither tiers nor groups,
   with no seam.
+- A portrait page holds the same measured facts as the landscape plate and its composition decides only which of
+  their marks it draws: the line into a view's hub is drawn heavy on the page as on the plate, and the page's key
+  names it, while the card's strip of file ages and a relation's count of cited files stay undrawn
+  (`book.figures.omits`). A form leaves a mark out for its composition, never by dropping the fact.
 
 ### Fixed
 

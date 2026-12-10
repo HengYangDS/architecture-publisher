@@ -183,3 +183,15 @@ export const stagedPlate = (page) => `${SHARED.plates}/${two(page)}.svg`;
  * @param {string} revision
  */
 export const shortRevision = (revision) => revision.slice(0, 7);
+
+/**
+ * Text as a reader is shown it: a hexadecimal run long enough to be a revision is cut to `shortRevision`, so a full
+ * hash never runs inside a sentence. A list is shortened item by item; any other value is returned as it stands. Only
+ * the prose a page prints is shortened; the model and the delivery's data keep the full value.
+ * @param {string | readonly string[] | null | undefined} text
+ */
+export function shortRevisions(text) {
+  if (Array.isArray(text)) return text.map(shortRevisions);
+  if (typeof text !== "string") return text;
+  return text.replace(/\b(?:[0-9a-f]{64}|[0-9a-f]{40})\b/giu, shortRevision);
+}

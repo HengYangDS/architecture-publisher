@@ -30,8 +30,9 @@ import { POSTER, colorsOf, figureMetrics, figureStyles, fixed, linesOf } from ".
  *   The plates' measured facts as a plate reads them: each part, the bytes of the largest part, which is the
  *   scale of every strip, the pin's date, the two spans of the age bands, and each view's facts.
  * @typedef {{ tokens: Tokens, facts?: Facts, longest?: number, lines?: { rows: Record<string, any> },
- *   head?: (typefaces: any, model: any, view: any) => string[] | null }} Style
- *   The style every plate of the plates is drawn in: its tokens and the plates' measured facts. `lines` is a
+ *   omits?: readonly Mark[], head?: (typefaces: any, model: any, view: any) => string[] | null }} Style
+ *   The style every plate of the plates is drawn in: its tokens and the plates' measured facts. `omits` names the
+ *   marks the style's form leaves undrawn for its composition, though its facts hold them. `lines` is a
  *   table of lines to draw with in place of the house's own. `head` gives the lines a view's summary takes in its
  *   plate's head where the page has one (`src/plates/head.mjs`), or null where the head cannot hold it; a style
  *   without it plans a plate with no head to hold a summary.
@@ -77,6 +78,25 @@ export function measuredOf(style) {
 }
 
 /**
+ * @typedef {"strip" | "citations" | "emphasis"} Mark
+ *   A mark drawn from the measured facts: a part's strip, a relation's count of cited files, a line into the hub.
+ */
+
+/**
+ * The measured facts a mark is drawn from: the plates' facts, as `measuredOf` gives them, unless the style's form
+ * leaves the mark undrawn. A form leaves a mark undrawn for its composition, never by dropping the fact: the
+ * landscape plate and the portrait page are two faces of one figure, and what each draws, and where, is decided by
+ * its composition (the holder, 2026-12-09: 「横版和纵版本质上是一个东西的一体两面，只是因为构图排版，为了美观，
+ * 才决定哪些画还是不画，以及摆在哪里吧」).
+ * @param {Style} style
+ * @param {Mark} mark
+ * @returns {Facts | null}
+ */
+export function factsFor(style, mark) {
+  return style.omits?.includes(mark) ? null : measuredOf(style);
+}
+
+/**
  * How long the plates draws its largest part, in px: the length the build chose, or the longest it may.
  * @param {Style} style
  */
@@ -96,7 +116,7 @@ export const longestOf = (style) => style.longest ?? STRIP_LENGTHS[0];
  * @returns {Promise<T>}
  */
 export async function withStripLength(style, plan, fits = () => true, lengths = STRIP_LENGTHS) {
-  if (!measuredOf(style)) return plan(style);
+  if (!factsFor(style, "strip")) return plan(style);
   const [longest, ...shorter] = lengths;
   let result;
   try {
@@ -116,7 +136,7 @@ export async function withStripLength(style, plan, fits = () => true, lengths = 
  * @returns {Strip | null}
  */
 export function stripOf(style, component) {
-  const facts = measuredOf(style);
+  const facts = factsFor(style, "strip");
   const part = facts?.part(component);
   if (!facts || !part?.files.length) return null;
   const scale = /** @type {number} */ (facts.scale);

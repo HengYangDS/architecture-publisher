@@ -1,9 +1,9 @@
-import { HOUSE, HOUSE_BODY } from "../../house.mjs";
-import { presentation } from "../../kinds.mjs";
+import { HOUSE } from "../../house.mjs";
 import { laneReserve } from "../../layout/corridors.mjs";
 import { ROW_LIMIT } from "../../layout/rows.mjs";
 import { compare, platesOf } from "../plate.mjs";
-import { POSTER, figureMetrics, figureStyles, fixed } from "../tokens.mjs";
+import { factsFor } from "../strip.mjs";
+import { POSTER, colorsOf, figureMetrics, figureStyles, fixed, linesOf } from "../tokens.mjs";
 import { byMatrixRule, compositionOf, shapesOf } from "./composition.mjs";
 import { narrowMatrix } from "./matrix-narrow.mjs";
 import { extentOf } from "./plates.mjs";
@@ -11,7 +11,8 @@ import { rings } from "./radial.mjs";
 
 /**
  * A view's figure composed for a tall, narrow frame: the portrait plates' figure, read down the page (the portrait
- * design, "Figures for the tall frame"). Its rows hold as many cards as the frame's width does (`rowLimitFor`), three
+ * design, "Figures for the tall frame"). Its rows hold as many cards as keep a card the house's minimum width
+ * (`columnLimitFor`), each card a column of that share of the measure; a relation that passes a row runs in a lane at
  * at 804 pt, each card a column of that share of the measure; a relation that passes a row runs in a lane at the
  * figure's left or right side; a declared tier's label stands as a heading above its first row, so every row has the
  * whole measure. A view the landscape draws as a matrix is drawn as the narrow matrix, its columns headed by numbers
@@ -42,11 +43,20 @@ const PORTRAIT = Object.freeze({
 const STRIP_GRID = 8;
 
 /**
- * How many cards a row of a frame `width` pt wide holds: the landscape body's share of a card, its width over the row
- * limit, as many times as the frame holds it, and at least one.
- * @param {number} width
+ * How many cards a row of a frame `width` pt wide holds: the most columns the frame can carry while a card keeps the
+ * house's smallest card's width, and at least one. The column count follows from the card the house keeps rather than
+ * from the landscape's body, so a tall frame sets its own columns by the same rule a wide one does (the holder,
+ * 2026-12-10). The smallest type step sets the widest columns, so it admits the most: a step whose columns fall short
+ * is refused by the layout (`narrowest`, placement.mjs) and the figure falls to fewer columns.
+ * @param {{ width: number }} frame the frame in px
  */
-const rowLimitFor = (width) => Math.max(1, Math.floor((ROW_LIMIT * width) / HOUSE_BODY.width));
+const columnLimitFor = (frame) => {
+  const metrics = figureMetrics(figureStyles(/** @type {any} */ (POSTER.steps.at(-1))));
+  for (let limit = ROW_LIMIT; limit > 1; limit -= 1)
+    if (columnFor(frame.width, limit, metrics, PORTRAIT.tracks) >= metrics.card.minimumWidth)
+      return limit;
+  return 1;
+};
 
 /**
  * The width of a column of a narrow frame at one step, in px: the frame less the lanes at both sides and the gaps
@@ -66,7 +76,7 @@ const columnFor = (frame, limit, { spacing }, tracks) =>
  */
 function stripLength(frame, limit) {
   const metrics = figureMetrics(figureStyles(/** @type {any} */ (POSTER.steps.at(-1))));
-  const inner = columnFor(frame, limit, metrics) - 2 * metrics.card.pad;
+  const inner = columnFor(frame, limit, metrics, PORTRAIT.tracks) - 2 * metrics.card.pad;
   return Math.floor(inner / STRIP_GRID) * STRIP_GRID;
 }
 
@@ -90,7 +100,7 @@ const narrowStyle = (/** @type {any} */ style, /** @type {number} */ longest) =>
  * @param {number} limit
  * @param {number} depth how far a narrow frame's channels deepen toward the frame's height
  */
-function rowsFigure(scene, view, frame, limit, depth) {
+function rowsFigure(scene, view, frame, limit, depth, details) {
   const { model } = scene;
   /** @type {Record<string, number>} */
   const reasons = {};
@@ -99,10 +109,8 @@ function rowsFigure(scene, view, frame, limit, depth) {
     tracks: PORTRAIT.tracks,
     nameLines: PORTRAIT.nameLines,
     stretch: depth,
-    column: (/** @type {any} */ metrics) => columnFor(frame.width, limit, metrics, PORTRAIT.tracks),
     key: `${limit}|${frame.width}|${depth}`,
   };
-  const outside = view.components.some((component) => presentation(model, component).outside);
   const input = {
     model,
     typefaces: scene.typefaces,
@@ -111,10 +119,9 @@ function rowsFigure(scene, view, frame, limit, depth) {
     tierLabels: "column",
     style: scene.style,
     portrait,
-    // The portrait page's cards carry what their parts state: every detail a part has stands in its card, so a card is
-    // as tall as its name and its details, and the figure fills the page's height (the holder, 2026-12-05: the page
-    // gives more room down the page, so the part's description belongs in the component).
-    details: true,
+    // A card carries what its caller asks (the committee's decision of 2026-12-09, 4): the page sets a card's name
+    // and kind, and its details stand in the parts chapter, so a card is a row of a figure rather than a paragraph.
+    details,
     refused: (/** @type {string} */ reason) => (reasons[reason] = (reasons[reason] ?? 0) + 1),
   };
   const plate = { view, field: { x: 0, y: 0, ...frame }, labelColumn: null };
@@ -134,8 +141,6 @@ function rowsFigure(scene, view, frame, limit, depth) {
                 ...portrait,
                 gaps,
                 tracks,
-                column: (/** @type {any} */ metrics) =>
-                  columnFor(frame.width, limit, metrics, tracks),
                 key: `${portrait.key}|${gaps}|${tracks}`,
               },
               centring,
@@ -155,7 +160,11 @@ function rowsFigure(scene, view, frame, limit, depth) {
             });
   found.sort((a, b) => compare(a.rank, b.rank));
   const largest = Math.max(-1, ...found.map(({ one }) => one.step));
-  return { best: found[0]?.one ?? null, reasons, largest: largest < 0 ? null : largest };
+  return {
+    best: found[0]?.one ?? null,
+    reasons,
+    largest: largest < 0 ? null : largest,
+  };
 }
 
 /**
@@ -214,6 +223,37 @@ function svgOf(figure, frame, typefaces) {
 }
 
 /**
+ * A relation's line as a figure drawn at a type step draws it (`lineLook` and `drawLines` of `../lines.mjs`), in pt: the
+ * table of lines' stroke, the step's arrowhead, which the line ends inside, and its colour; plain, and into the hub.
+ * @param {{ lines?: any, tokens: any }} style
+ * @param {number} step
+ * @param {(px: number) => number} pt
+ */
+function wireOf(style, step, pt) {
+  const lines = linesOf(style.lines);
+  const colors = colorsOf(style.tokens);
+  const { arrow } = figureMetrics(
+    figureStyles(/** @type {any} */ (POSTER.steps[step] ?? POSTER.steps[0])),
+  ).wire;
+  // Weight carries emphasis, drawn where the figure draws the line into the hub (`factsFor` of `../strip.mjs`):
+  // where it does not, every line is drawn alike.
+  const weighted = Boolean(factsFor(style, "emphasis"));
+  const line = (/** @type {boolean} */ heavy) =>
+    weighted
+      ? {
+          stroke: pt(lines.stroke(heavy)),
+          arrow: pt(arrow * lines.arrow(heavy)),
+          color: heavy ? colors.dye.at(-1) : colors.line,
+        }
+      : {
+          stroke: pt(lines.stroke(false)),
+          arrow: pt(arrow),
+          color: colors.line,
+        };
+  return { plain: line(false), heavy: line(true) };
+}
+
+/**
  * Compose a view's figure for a tall frame. `width` and `height` are the frame's, in pt; `kind` the composition the
  * caller asks for — the view's declared composition, or the one the composition rules read from the view and the
  * frame's own figure in rows when it is not given (`compositionOf`); a view in tiers the matrix's rule reads is drawn
@@ -224,18 +264,25 @@ function svgOf(figure, frame, typefaces) {
  * size at that step and its rows. A view no figure fits is refused with the reasons its candidates gave.
  * @param {{ model: any, typefaces: any, icons: any, style: import("../strip.mjs").Style }} scene
  * @param {import("../../plan/views.mjs").View} view
- * @param {{ width: number, height: number, kind?: string, stretch?: number }} frame
+ * @param {{ width: number, height: number, kind?: string, stretch?: number, details?: boolean }} frame
  */
-export function composePortraitFigure(scene, view, { width, height, kind, stretch }) {
+export function composePortraitFigure(scene, view, { width, height, kind, stretch, details }) {
   const ppp = HOUSE.plate.pixelsPerPoint;
-  const frame = { width: Math.round(width * ppp), height: Math.round(height * ppp) };
+  const frame = {
+    width: Math.round(width * ppp),
+    height: Math.round(height * ppp),
+  };
   const depth = stretch ?? PORTRAIT.stretch;
-  const limit = rowLimitFor(width);
-  const narrow = { ...scene, style: narrowStyle(scene.style, stripLength(frame.width, limit)) };
+  const limit = columnLimitFor(frame);
+  const narrow = {
+    ...scene,
+    style: narrowStyle(scene.style, stripLength(frame.width, limit)),
+  };
   const shapes = shapesOf(scene.model, view);
   /** @type {{ rows: ReturnType<typeof rowsFigure> | null }} */
   const drawnRows = { rows: null };
-  const inRows = () => (drawnRows.rows ??= rowsFigure(narrow, view, frame, limit, depth));
+  const inRows = () =>
+    (drawnRows.rows ??= rowsFigure(narrow, view, frame, limit, depth, details ?? true));
   // The route defects of the frame's figure in rows; rows it cannot wire weigh as more than any.
   const routes = () => inRows().best?.layout.measures.routes ?? Infinity;
   const asked = kind ?? compositionOf(view, routes(), shapes);
@@ -289,6 +336,17 @@ export function composePortraitFigure(scene, view, { width, height, kind, stretc
         }
       : {}),
     natural: { width: pt(natural.width), height: pt(natural.height) },
+    // The type this figure's cards stand in, in pt: the key draws its sample card at the size a real card is drawn
+    // (the committee's decision of 2026-12-09, 8).
+    type: {
+      name: pt(POSTER.steps[one.step]?.name ?? POSTER.steps[0].name),
+      kind: pt(POSTER.steps[one.step]?.detail ?? POSTER.steps[0].detail),
+    },
+    // The rows of the table of lines this figure draws, and a relation's line as it draws one, in pt: its stroke and
+    // its arrowhead, plain and with emphasis. The key draws a line only for a row a figure draws, and draws it as the
+    // figure does (the holder, 2026-12-09: 「图例中剪头对齐不对」).
+    lines: one.figure?.lines ?? [],
+    wire: wireOf(scene.style, one.step, pt),
     // The drawing's own box inside the frame, in pt: what a caller crops the SVG to when the frame leaves room the
     // figure does not use.
     // A card's stroke and shadow stand outside its box, so the crop keeps a hair of air: without it the outermost
@@ -299,8 +357,10 @@ export function composePortraitFigure(scene, view, { width, height, kind, stretc
       width: pt(extent.width + 2 * air),
       height: pt(extent.height + 2 * air),
     },
-    // How much of the frame's height the figure as drawn takes.
+    // How much of the frame's height the figure as drawn takes, and how wide its ink stands: the width gate reads the
+    // second, the record keeps both.
     fill: Math.round((extent.height / frame.height) * 100) / 100,
+    ink: pt(extent.width),
     ...(one.rows ? { rows: one.rows.map(({ members }) => members.length) } : {}),
     ...(drawnRows.rows ? { largest: drawnRows.rows.largest } : {}),
   };

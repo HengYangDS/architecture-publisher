@@ -168,8 +168,9 @@ function candidateMetrics(input) {
   const spacing = narrow ? narrow.spacing : metrics.spacing;
   const words = wordsOf(model.locale);
   const boxes = partBoxes({ model, typefaces, styles, card, style, details, caption });
-  // A narrow frame's card is as wide as its column at least (`column`, portrait-figure.mjs).
-  const minWidth = input.portrait ? input.portrait.column(metrics) : card.minimumWidth;
+  // A card is the house's card in either frame: at least the house's smallest card and at least as wide as its own
+  // longest line (`narrowest`, placement.mjs). A frame too narrow for that sets fewer columns, never narrower cards.
+  const minWidth = card.minimumWidth;
   return {
     // The field already excludes the tier-label column, so it is the content width.
     contentWidth: () => field.width,

@@ -93,7 +93,13 @@ export function citationRuns(cited, layout) {
  * stands 9 px from the line, and a count is clear of another mark when 2 px of
  * paper lie between them. Its figures stand on their baseline, 0.7 em tall.
  */
-const COUNT = Object.freeze({ from: 12, step: 5, clear: 9, paper: 2, figures: 0.7 });
+const COUNT = Object.freeze({
+  from: 12,
+  step: 5,
+  clear: 9,
+  paper: 2,
+  figures: 0.7,
+});
 
 /**
  * The places a count may take along a run, nearest its first point first:
@@ -118,7 +124,11 @@ export function placesAlong(points, radius) {
     const end = start + length - (index < points.length - 1 ? radius : COUNT.from);
     for (; at <= end; at += COUNT.step) {
       const share = (at - start) / length;
-      places.push({ x: x1 + (x2 - x1) * share, y: y1 + (y2 - y1) * share, vertical });
+      places.push({
+        x: x1 + (x2 - x1) * share,
+        y: y1 + (y2 - y1) * share,
+        vertical,
+      });
     }
     start += length;
   }
@@ -319,14 +329,16 @@ const toward = ([x, y], [tx, ty], by) => {
  * gives those lines the emphasis in place of the lines into the hub, with
  * strips or without, so that its heavy line means one thing.
  * @param {any} layout
- * @param {{ view: any, facts?: import("./strip.mjs").Facts | null, styles: any, metrics: any,
+ * @param {{ view: any, facts?: import("./strip.mjs").Facts | null,
+ *   counts?: import("./strip.mjs").Facts | null, styles: any, metrics: any,
  *   typefaces: any,
  *   colors: any, lines: ReturnType<typeof import("./tokens.mjs").linesOf>,
  *   at: (x: number) => number, down: (y: number) => number,
  *   text: Function, shapes: string[], rects: any[],
  *   marks: Array<{ x: number, y: number, width: number, height: number }> }} scene
- *   `marks` are the parts, labels and frame a count may not touch; `facts` are the plates' measured facts where
- *   it draws strips, which the lines read their view's hub and counts from, or none.
+ *   `marks` are the parts, labels and frame a count may not touch; `facts` are the plates' measured facts the
+ *   lines read their view's hub from, and `counts` those they read each relation's count from, each none where the
+ *   figure does not draw that mark (`factsFor` of `./strip.mjs`).
  * @returns {{ rows: Set<string>, touching: string[],
  *   paths: Array<{ relations: ReturnType<typeof named>[], points: number[][] }> }} the rows of the table drawn, the
  *   relations whose count has no clear place, and each path stroked, in the order drawn, with the relations it is
@@ -378,9 +390,14 @@ export function drawLines(layout, scene) {
     const xs = corners.map(([x]) => x);
     const ys = corners.map(([, y]) => y);
     const [x, y] = [Math.min(...xs), Math.min(...ys)];
-    marks.push({ x, y, width: Math.max(...xs) - x, height: Math.max(...ys) - y });
+    marks.push({
+      x,
+      y,
+      width: Math.max(...xs) - x,
+      height: Math.max(...ys) - y,
+    });
   }
-  const runs = seen ? citationRuns(seen.cited, layout) : new Map();
+  const runs = scene.counts ? citationRuns(scene.counts.view(view).cited, layout) : new Map();
   /** @type {string[]} */
   const touching = [];
   const standsOn = partAt(layout);
@@ -388,7 +405,10 @@ export function drawLines(layout, scene) {
   for (const [index, { relations, heavy, moved, weight }] of paths.entries()) {
     const { color, dash: pattern, rows: marked } = look(relations, layout.paths[index].line);
     const dash = pattern ? ` stroke-dasharray="${pattern}"` : "";
-    const ink = { kind: "stroke", weight: DARKNESS.stroke * darkness(color, C.paper) };
+    const ink = {
+      kind: "stroke",
+      weight: DARKNESS.stroke * darkness(color, C.paper),
+    };
     for (const row of marked) rows.add(row);
     // A heavy line stops half a head short of each tip it carries, inside the head.
     const headAt = (point) =>
@@ -412,7 +432,13 @@ export function drawLines(layout, scene) {
       points: drawn.map(([x, y]) => [fixed(x), fixed(y)]),
     });
     for (const [x, y] of moved)
-      rects.push({ x: x - weight, y: y - weight, width: 2 * weight, height: 2 * weight, ...ink });
+      rects.push({
+        x: x - weight,
+        y: y - weight,
+        width: 2 * weight,
+        height: 2 * weight,
+        ...ink,
+      });
     // A wire fills its whole run, not just its corners: a long horizontal or
     // vertical stretch is ink a reader sees, so the balance measure counts it.
     for (let place = 1; place < moved.length; place += 1) {

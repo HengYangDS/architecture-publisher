@@ -108,6 +108,11 @@ Each value of these kinds, wherever it stands in the model, keeps to its rule.
 A model file is at most 4 MiB. Unknown fields are refused, so a misspelt field
 never disappears silently.
 
+A sentence of `scope` or `limits` cites a revision in its short form, seven
+characters as `git log --oneline` prints it, and never carries the full hash: the
+full value stands once, in `repository.revision`, and a long unbroken token in a
+sentence is what makes a page's line open its spaces.
+
 ## Language
 
 The publisher sets the few words it writes itself in the model's language: the

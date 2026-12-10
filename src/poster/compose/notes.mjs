@@ -84,9 +84,6 @@ function notesType(size) {
   });
 }
 
-/** The notes' type at the house's text size, which every plate tries first. */
-const TYPE = notesType(HOUSE.sizes.text);
-
 /**
  * The notes' spacing in points, each baseline from the body's top: a column's first, a summary's pitch below it as
  * the reading's; a note's lowest at the body's foot less a descent, where the figure ends too; from a summary's last

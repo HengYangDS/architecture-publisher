@@ -479,3 +479,50 @@ test("every page's foot names the release and the day at the left and the page's
     await fs.rm(dir, { recursive: true, force: true });
   }
 });
+
+test("an overview whose course is longer than its page is set on one page, smaller", async () => {
+  // The holder, 2026-12-10: 「预览我没有允许多页。必须是一页，但是允许像横版那样缩小」. A course too long for the band
+  // at every type step is set smaller as a whole and keeps its page; the overview never continues on a second page.
+  const record = recordOf((one) => {
+    one.overview.course.steps = Array.from({ length: 30 }, (_, index) => ({
+      id: `s${index + 1}`,
+      label:
+        `The ${index + 1}th movement of a course whose names run well past one line of the column, ` +
+        "and whose every step says what it does and what it leaves to the steps after it",
+      view: index % 2 === 0 ? "reading" : "writing",
+      stations: [],
+    }));
+    return one;
+  });
+  const dir = await stage(record);
+  try {
+    await typeset(dir, [
+      "compile",
+      ...flags(dir),
+      path.join(dir, "booklet.typ"),
+      path.join(dir, "booklet.pdf"),
+    ]);
+    const { stdout } = await typeset(dir, [
+      "eval",
+      "(overview: query(<booklet-overview>).first().location().page(), first: query(<view-reading>).first().location().page(), fit: query(<booklet-overview>).first().value.fit)",
+      "--in",
+      path.join(dir, "booklet.typ"),
+      ...flags(dir),
+      "--format",
+      "json",
+    ]);
+    const facts = JSON.parse(stdout);
+    assert.equal(
+      facts.first,
+      facts.overview + 1,
+      `the overview stands on page ${facts.overview} and the first view on page ${facts.first}`,
+    );
+    // The course was set smaller than the band, not squeezed into it: the whole of it stands at one scale under 1.
+    assert.ok(
+      facts.fit < 1,
+      `the course is set at ${facts.fit} of its own size on a band it overruns`,
+    );
+  } finally {
+    await fs.rm(dir, { recursive: true, force: true });
+  }
+});

@@ -4,6 +4,15 @@
     "height": 900,
     "margin": 48
   },
+  "type": {
+    "ratio": 1.2,
+    "anchor": 16,
+    "leading": [
+      [28, 1.5],
+      [48, 1.3],
+      [0, 1.08]
+    ]
+  },
   "sizes": {
     "title": 34,
     "head": 18,
@@ -91,7 +100,10 @@
   },
   "palettes": {
     "indigo": {
-      "name": { "zh-CN": "靛蓝", "en": "Indigo" },
+      "name": {
+        "zh-CN": "靛蓝",
+        "en": "Indigo"
+      },
       "colours": "Indigo blues on a warm white, with a brown accent.",
       "ground": "#f6f5f1",
       "ink": "#25282c",
@@ -99,7 +111,10 @@
       "accent": "#7a5534"
     },
     "persimmon": {
-      "name": { "zh-CN": "柿漆", "en": "Persimmon" },
+      "name": {
+        "zh-CN": "柿漆",
+        "en": "Persimmon"
+      },
       "colours": "Persimmon-tannin browns, with a slate blue accent.",
       "ground": "#f6f4ef",
       "ink": "#2b2622",
@@ -107,7 +122,10 @@
       "accent": "#3e5873"
     },
     "soot": {
-      "name": { "zh-CN": "松烟", "en": "Soot" },
+      "name": {
+        "zh-CN": "松烟",
+        "en": "Soot"
+      },
       "colours": "The greys of pine-soot ink, with a warm grey accent.",
       "ground": "#f5f5f3",
       "ink": "#232527",
@@ -115,7 +133,10 @@
       "accent": "#66625a"
     },
     "patina": {
-      "name": { "zh-CN": "铜绿", "en": "Patina" },
+      "name": {
+        "zh-CN": "铜绿",
+        "en": "Patina"
+      },
       "colours": "The green that grows on bronze, with a brown accent.",
       "ground": "#f3f3ec",
       "ink": "#192724",
@@ -183,48 +204,107 @@
     "alonePad": 16
   },
   "book": {
-    "page": { "width": 900, "height": 1272, "side": 64, "head": 88, "foot": 72 },
-    "split": { "gap": 26, "space": 36 },
+    "page": {
+      "width": 900,
+      "height": 1272,
+      "side": 64,
+      "head": 88,
+      "foot": 72
+    },
     "grid": 2,
-    "gaps": { "s": 8, "m": 14, "l": 24 },
-    "terms": { "widest": 6 },
+    "gaps": {
+      "s": 8,
+      "m": 14,
+      "l": 24,
+      "xl": 26
+    },
+    "terms": {
+      "widest": 6
+    },
     "sizes": {
-      "cover": { "size": 96, "pitch": 104 },
-      "coverQuestion": { "size": 24, "pitch": 32 },
-      "title": { "size": 34, "pitch": 44 },
-      "reading": { "size": 16, "pitch": 24 },
-      "question": { "size": 17, "pitch": 26 },
-      "answer": { "size": 20, "pitch": 30 },
-      "answerSmall": { "size": 18, "pitch": 28 },
-      "entryLabel": { "size": 14, "pitch": 20 },
-      "viewNumber": { "size": 12, "pitch": 16 },
-      "caption": { "size": 13, "pitch": 20 },
-      "table": { "size": 14, "pitch": 22 },
-      "running": { "size": 11, "pitch": 16 },
-      "foot": { "size": 11, "pitch": 16 },
-      "contentsNumber": { "size": 22, "pitch": 30 },
-      "keyCard": { "size": 16, "pitch": 22 },
-      "keyMeta": { "size": 12, "pitch": 16 }
+      "cover": 10,
+      "coverQuestion": 2,
+      "title": 4,
+      "reading": 0,
+      "question": 1,
+      "answer": 2,
+      "answerSmall": 1,
+      "entryLabel": 0,
+      "viewNumber": -2,
+      "caption": -1,
+      "table": -1,
+      "running": -2,
+      "foot": -2,
+      "contentsNumber": 2,
+      "keyCard": 0,
+      "keyMeta": -2
     },
     "figures": {
-      "enlarge": [1.25, 1.5, 1.75, 2, 2.5],
-      "disc": { "radius": 8, "size": 9.5 }
+      "disc": {
+        "radius": 8,
+        "size": 9.5
+      },
+      "raise": [1, 1.25, 1.5, 2, 2.5],
+      "omits": ["strip", "citations"]
     },
-    "answer": { "edge": 2.4, "inset": 18, "lift": 12 },
-    "rules": { "hair": 0.5, "rule": 1.2 }
+    "overview": {
+      "steps": [1, 1.15, 1.3, 1.45],
+      "name": 1.35,
+      "note": 0.68,
+      "lane": 1.57,
+      "gap": 2.4
+    },
+    "answer": {
+      "edge": 2.4,
+      "inset": 18,
+      "lift": 12
+    },
+    "rules": {
+      "hair": 0.5
+    },
+    "course": {
+      "dot": 0.8,
+      "track": 1.1,
+      "stem": 1.4,
+      "lane": 1.6
+    },
+    "keyCard": {
+      "edge": 2.4,
+      "inset": 12,
+      "nameGap": 6,
+      "radius": 3
+    },
+    "keyLine": {
+      "length": 96
+    }
   },
   "plates": {
     "cover": 120,
-    "notes": { "least": 10, "step": 0.5 },
-    "grid": { "gutter": 40, "figure": 0.7 },
+    "notes": {
+      "least": 10,
+      "step": 0.5
+    },
+    "grid": {
+      "gutter": 40,
+      "figure": 0.7
+    },
     "claim": 124,
     "column": 680,
     "bodyTop": 112,
-    "fromBottom": { "body": 74, "key": 50, "rule": 34, "foot": 14 },
+    "fromBottom": {
+      "body": 74,
+      "key": 50,
+      "rule": 34,
+      "foot": 14
+    },
     "measure": 32,
     "contentsRows": 10,
     "indexRows": 20,
     "back": 24,
-    "answer": { "after": 48, "lines": 3, "least": 8 }
+    "answer": {
+      "after": 48,
+      "lines": 3,
+      "least": 8
+    }
   }
 }

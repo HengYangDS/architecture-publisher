@@ -3,7 +3,7 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
-import { HOUSE, HOUSE_FILE } from "../src/house.mjs";
+import { HOUSE, HOUSE_FILE, resolvedTokens } from "../src/house.mjs";
 import { browseOf } from "../src/model/normalize.mjs";
 import * as NAMES from "../src/names.mjs";
 import { code, escaped, modules, root } from "./fixtures/source.mjs";
@@ -167,7 +167,7 @@ test("a repetition is found however it is written, and a word in a comment or a 
 });
 
 test("the house tokens are one read-only object, read from the file the house states", async () => {
-  assert.deepEqual(HOUSE, JSON.parse(await fs.readFile(HOUSE_FILE, "utf8")));
+  assert.deepEqual(HOUSE, resolvedTokens(JSON.parse(await fs.readFile(HOUSE_FILE, "utf8"))));
   assert.ok(Object.isFrozen(HOUSE) && Object.isFrozen(HOUSE.faces));
   assert.ok(Object.isFrozen(HOUSE.lines.rows.boundary.dash));
   assert.throws(() => {
@@ -221,7 +221,7 @@ test("a name written again is found however it is written, and a placeholder, a 
 
 test("the names a delivery's files take are the ones it has always delivered", () => {
   assert.deepEqual(NAMES.filesOf("work"), {
-    edition: "work.pdf",
+    plates: "work.pdf",
     page: "work.html",
     booklet: "work-booklet.pdf",
     data: "work.json",
@@ -239,6 +239,22 @@ test("the names a delivery's files take are the ones it has always delivered", (
   assert.deepEqual([NAMES.plateKey(7), NAMES.OVERVIEW_KEY], ["plate-07", "plate-00"]);
   assert.deepEqual([NAMES.plateNumber(NAMES.plateKey(7)), NAMES.plateNumber("plate-12")], [7, 12]);
   assert.equal(NAMES.shortRevision("37848a34c0ffee"), "37848a3");
+  assert.equal(
+    NAMES.shortRevisions(
+      "Selected at source revision 546fe89343860904fec9e6fcd047552a3b1b203801dbe462c6978ad243c75c9e; curated",
+    ),
+    "Selected at source revision 546fe89; curated",
+  );
+  assert.equal(NAMES.shortRevisions("at 68876f0632acf6b0c66493800757ea70ecaef84d"), "at 68876f0");
+  assert.equal(
+    NAMES.shortRevisions("a hash of four characters: abcd"),
+    "a hash of four characters: abcd",
+  );
+  assert.equal(
+    NAMES.shortRevisions("id abc546fe89343860904fec9e6fcd047552a3b1b203801dbe4"),
+    "id abc546fe89343860904fec9e6fcd047552a3b1b203801dbe4",
+  );
+  assert.equal(NAMES.shortRevisions(null), null);
 });
 
 test("the labels, a plate's key and the files staged for Typst are named in the table the JavaScript and the class share", async () => {

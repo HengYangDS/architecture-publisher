@@ -86,6 +86,7 @@ const figuresFor = (members = {}) =>
           height: 400,
           kind: "rows",
           cards: cards.map((card) => ({ ...card, number: nums.get(card.id) })),
+          type: { name: 13.3, kind: 10.7 },
         },
       ];
     }),
@@ -266,7 +267,7 @@ test("a figure that draws no card for a part the view holds is refused", () => {
   );
 });
 
-test("the overview's statement is drawn down the page: labels resolved, tracks spelled, each point's marks on its step", () => {
+test("the overview's course is drawn from its steps: labels resolved, and each line joined to the steps it reaches", () => {
   const overview = {
     claim: "One call, answered.",
     lead: "A small course.",
@@ -289,69 +290,77 @@ test("the overview's statement is drawn down the page: labels resolved, tracks s
       ],
       spurs: [{ at: "left", label: "beside the ledger" }],
       passes: [{ label: "after", after: "done" }],
-      parallel: [
-        { from: "call", to: "answer", tracks: ["one", "two"] },
-        { from: "answer", to: "done", tracks: 2 },
-      ],
+      parallel: [{ from: "call", to: "answer", tracks: ["one", "two"] }],
       text: "The course in words.",
     },
-    blocks: [
-      {
-        title: "The call",
-        stations: [{ part: "gate" }, { label: "Named" }],
-        pass: { label: "on" },
-        aside: { label: "note" },
-      },
-      { title: "The answer" },
-    ],
+    blocks: [{ title: "The call" }],
   };
-  for (const [locale, spelled] of [
-    ["en", "2 tracks"],
-    ["zh-CN", "2 条并行"],
-  ]) {
-    const { overview: drawn } = bookletRecord({
-      model: { ...MODEL, locale, overview },
-      data: DATA,
-      figures: figuresFor(),
-      views: VIEWS,
-      publisher: DATA.publisher,
-    });
-    assert.deepEqual(
-      drawn.course.steps.map(({ id, label }) => [id, label]),
-      [
-        ["call", "Gate"],
-        ["answer", "answer"],
-        ["done", "Done"],
-      ],
-    );
-    assert.deepEqual(drawn.course.steps[1].lines, [
-      { label: "traces", from: "Index", to: ["Gate", "Done"] },
-      { label: "books", from: "Ledger", to: ["answer"] },
-      // A line that ends where the course names nothing prints the name as the course gives it.
-      { label: "strays", from: "Ledger", to: ["elsewhere"] },
-    ]);
-    assert.deepEqual(drawn.course.steps[1].spurs, [{ at: "left", label: "beside the ledger" }]);
-    assert.deepEqual(drawn.course.steps[2].passes, [{ label: "after", after: "Done" }]);
-    assert.deepEqual(drawn.course.steps[0].tracks, ["one · two"]);
-    assert.deepEqual(drawn.course.steps[1].tracks, [spelled]);
-    assert.deepEqual(
-      drawn.course.steps.map(({ within }) => within),
-      [true, true, false],
-    );
-    assert.equal(drawn.course.text, "The course in words.");
-    assert.deepEqual(drawn.blocks[0], {
-      title: "The call",
-      stations: [{ part: "gate", label: "Gate" }, { label: "Named" }],
-      pass: { label: "on" },
-      aside: { label: "note" },
-    });
-    assert.deepEqual(drawn.blocks[1], {
-      title: "The answer",
-      stations: [],
-      pass: null,
-      aside: null,
-    });
-  }
+  const { overview: drawn, card } = bookletRecord({
+    model: { ...MODEL, locale: "en", overview },
+    data: DATA,
+    figures: figuresFor(),
+    views: VIEWS,
+    publisher: DATA.publisher,
+  });
+  assert.deepEqual(
+    drawn.course.steps.map(({ id, label }) => [id, label]),
+    [
+      ["call", "Gate"],
+      ["answer", "answer"],
+      ["done", "Done"],
+    ],
+  );
+  // The stations keep the labels the course gives them, and a branch keeps its own.
+  assert.deepEqual(
+    drawn.course.steps[1].stations.map((one) => one.label),
+    ["Ledger", "Right"],
+  );
+  // Each line names the point it leaves and the steps it reaches, a branch resolved to the step that holds it; a line
+  // whose end the course does not name keeps the name the course gives, as a statement may cite a step it does not set.
+  assert.deepEqual(drawn.course.lines, [
+    { label: "traces", from: "r1", to: ["call", "done"] },
+    { label: "books", from: "left", to: ["answer"] },
+    { label: "strays", from: "left", to: ["elsewhere"] },
+  ]);
+  // What the chart does not draw stays out of the portrait's record rather than travelling unused.
+  assert.equal(drawn.blocks, undefined);
+  assert.equal(drawn.course.steps[0].tracks, undefined);
+  assert.equal(drawn.course.steps[0].within, undefined);
+  // The key draws its sample card at the size the figures draw one: the cards' 200 × 40 pt and the type they stand in.
+  assert.deepEqual(card, { width: 200, height: 40, name: 13.3, kind: 10.7 });
+});
+
+test("the key draws the rows of the table of lines its figures draw, and their line at the arrowhead most draw", () => {
+  const look = (arrow) => ({
+    plain: { stroke: 1.1, arrow, color: "#617465" },
+    heavy: { stroke: 2.1, arrow: arrow * 1.45, color: "#324f3e" },
+  });
+  // Three figures: two draw the smaller arrowhead, one the larger; each draws its own rows. A figure into the hub
+  // draws the emphasis row only in an edition whose style holds the measured facts; this is that edition's record.
+  const drawn = [
+    { lines: ["relation", "boundary"], wire: look(5.3) },
+    { lines: ["relation", "emphasis"], wire: look(5.3) },
+    { lines: ["relation", "planned"], wire: look(10.7) },
+  ];
+  const base = figuresFor().get(VIEWS[0].id);
+  const figures = new Map([
+    ...[...figuresFor()],
+    ...drawn.map((one, at) => [`more-${at}`, { ...base, ...one }]),
+  ]);
+  for (const view of VIEWS) figures.delete(view.id);
+  const { lines, wire } = bookletRecord({
+    model: { ...MODEL, views: [] },
+    data: DATA,
+    figures: new Map([...figures]),
+    views: [],
+    publisher: DATA.publisher,
+  });
+  // Every row any figure draws, each once; a row no figure draws is not named.
+  assert.deepEqual(lines.toSorted(), ["boundary", "emphasis", "planned", "relation"]);
+  // The line most figures draw: its stroke, its arrowhead and its colour, plain and into the hub.
+  assert.deepEqual(wire, look(5.3));
+  // A book with no figure draws no line in its key.
+  assert.deepEqual(record(new Map(VIEWS.map((view) => [view.id, null]))).wire, null);
 });
 
 test("the chapter sets an entry for a part that names no kind and for a plan group node, and every card names one", () => {

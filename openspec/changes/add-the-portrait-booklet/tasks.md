@@ -318,6 +318,29 @@ form inherited per view (4.1), and the sample comparison's floor (6.1).
       the right column reads that column as blank paper. The film view's plate records `emptyShare` 0.142 against the
       0.12 limit and a 136 pt blank band against 96 with its notes beside it. Recorded, not refused, and not repaired
       here: a gate measured over the figure and its notes is a change to the gates, not to this Change.
+- [x] 8.14 A page holds the plate's measured facts and its composition decides only what it draws, per the holder's
+      words of 2026-12-09: `Style.omits` (`book.figures.omits` = strip, citations) names the marks a form leaves
+      undrawn, `factsFor(style, mark)` is the one reader of a mark's facts, and `drawLines` reads the hub and the
+      counts separately; the page draws the line into its hub heavy and its key names it. Red to green:
+      `booklet-figures` fails on the page drawing no emphasis line, passes now; the nine booklet and strip test files
+      35 of 35; lint, format, imports green; type errors the same 13 as HEAD.
+- [x] 8.15 The page keeps one card and one page, per the holder's words of 2026-12-10:
+      「预览我没有允许多页。必须是一页，但是允许像横版那样缩小」 and 「卡片宽度以及布局，需要有更上位本质且优雅的方案」.
+      A card's width is the house's in either frame: `minWidth` is `card.minimumWidth` for the tall frame as for the
+      wide one, so a frame too narrow for it sets fewer columns rather than narrower cards; the column count is the
+      most the frame carries while a card keeps that width (`columnLimitFor`), not a share of the landscape's body.
+      The overview's course is one page: the rows are measured at the column they are set in, the gaps tighten to
+      nothing before a row does, and rows that overrun the band by themselves are set at one scale under the whole
+      band and recorded (`fit` on `<booklet-overview>`); the panic that refused a long course is gone. Red to green:
+      `booklet-figures` fails on a `cli` card 170.7 px wide under the house's 200, passes now, and `booklet-page`
+      fails on a 30-step course that panics at 2,289 pt in a 1,012 pt band, passes now at fit < 1 and one page.
+      Broader: the seven booklet files and `card-rows` 46 of 46; the full suite 950 tests, 872 pass, 78 fail, and
+      the failures are the baseline's (77 at HEAD on 2026-12-09) plus three in this host's own packaging and browser
+      runs (`devEngines` requires node 26.13.1, this host runs 26.15.0; the Big Bank sample is a version 3 model; the
+      browser test finds no Chromium), none of which loads a changed module. Lint and format green; type errors 12,
+      one fewer than HEAD's 13, since `stripLength` passed no `tracks` and read the strip scale of a frameless column.
+
+**Paused, 2026-12-09 21:2x**, on the holder's words relayed from the styles-inventory session (「booklet 可以先放一放，你把这些样式、线型、组件、关系、颜色等，以及之前讨论的设计的各个维度，全盘重新盘点思考下，要落产品化」): the booklet's remaining tasks (8.11's rebuild after the samples, 8.13's acceptance, and the 8.14 follow-up) wait until the design system is re-inventoried and its productized form is chosen; this change then re-derives from it. The worktree keeps its uncommitted work as it stands: nothing is committed, pushed or discarded.
 
 ## 9. The landscape edition after the owner's words of 2026-12-05
 

@@ -2,7 +2,7 @@ import { atoms } from "../../breaks.mjs";
 import { presentation } from "../../kinds.mjs";
 import { wordsOf } from "../../locale.mjs";
 import { MARK } from "../part.mjs";
-import { measuredOf, stripOf } from "../strip.mjs";
+import { factsFor, stripOf } from "../strip.mjs";
 import { POSTER, figureMetrics, figureStyles } from "../tokens.mjs";
 import { flowOrder } from "./flow.mjs";
 import {
@@ -158,9 +158,11 @@ function plan(scene, view, field, index, stretch) {
   const above = bounded ? styles.boundary.line + spacing.labelRowGap : 0;
   const below = spacing.labelRowGap;
   const top = above + styles.name.line + below;
-  const seen = measuredOf(style)?.view(view) ?? null;
+  // The hub's cells and the counts are drawn where the form draws them (`factsFor`): each reads its own facts.
+  const seen = factsFor(style, "emphasis")?.view(view) ?? null;
+  const cites = factsFor(style, "citations")?.view(view) ?? null;
   const counted = (relations) =>
-    seen ? relations.reduce((sum, relation) => sum + (seen.cited(relation) ?? 0), 0) : 0;
+    cites ? relations.reduce((sum, relation) => sum + (cites.cited(relation) ?? 0), 0) : 0;
   const corner = wordsOf(model.locale).matrix.corner;
   const pairs = pairsOf(view);
   const gap = card.pad;

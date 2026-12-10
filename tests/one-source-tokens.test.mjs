@@ -140,6 +140,9 @@ const REACHED = Object.freeze({
     entries: ["table\\.rows"],
     documents: { by: ["row"], keys: ["answers", "page"] },
   },
+  // The type ladder: every role is a rung of it, resolved to a size only in `src/type.mjs`.
+  type: { by: ["(?:HOUSE|house|_house|type)\\.type", "\\btype"] },
+  "type.leading": { whole: true },
   plate: { by: ["(?:HOUSE|house|_house)\\.plate"] },
   plates: { by: ["(?:HOUSE|house|_house)\\.plates", "_e"] },
   "plates.fromBottom": {
@@ -176,6 +179,12 @@ const REACHED = Object.freeze({
   "book.answer": {
     by: ["(?:HOUSE|house|_house)\\.book\\.answer", "\\bbook\\.answer"],
   },
+  "book.overview": {
+    by: ["(?:HOUSE|house|_house)\\.book\\.overview", "\\bbook\\.overview", "\\bcourse"],
+  },
+  "book.course": { by: ["(?:HOUSE|house|_house)\\.book\\.course", "\\bbook\\.course"] },
+  "book.keyCard": { by: ["(?:HOUSE|house|_house)\\.book\\.keyCard", "\\bbook\\.keyCard", "\\bk"] },
+  "book.keyLine": { by: ["(?:HOUSE|house|_house)\\.book\\.keyLine", "\\bbook\\.keyLine"] },
 });
 
 /**

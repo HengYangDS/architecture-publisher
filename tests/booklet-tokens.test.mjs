@@ -35,9 +35,9 @@ test("the page's bands stand on the grid", () => {
     assert.equal(value % book.grid, 0, `${name} ${value} is off the ${book.grid} pt grid`);
 });
 
-test("the answer is set at 20/30, and 18/28 on a page that drops details", () => {
-  assert.deepEqual(book.sizes.answer, { size: 20, pitch: 30 });
-  assert.deepEqual(book.sizes.answerSmall, { size: 18, pitch: 28 });
+test("the answer is set at 23/34, and 19/28 on a page that drops details", () => {
+  assert.deepEqual(book.sizes.answer, { size: 23, pitch: 34 });
+  assert.deepEqual(book.sizes.answerSmall, { size: 19, pitch: 28 });
 });
 
 test("the foot has a role of its own beside the running line", () => {
@@ -51,11 +51,12 @@ test("an entry's term column is capped at six characters", () => {
 
 test("the figure fills the block's width, so its tokens are the disc's size and the steps a short frame rises by", () => {
   // A page sets its figure at the block's width at the height the drawing asks (the holder, 2026-12-05:
-  // 「图先撑满宽度，高度跟着等比」), so the figure needs no ladder of measures: a view the frame's height refuses is
-  // composed again in a frame raised by one of the declared steps, and an SVG cropped to its drawing.
+  // 「图先撑满宽度，高度跟着等比」), so the figure needs no ladder of measures: a view the band's height refuses is
+  // composed again in a frame raised by one of the declared steps and set on the page reduced by the same share, and
+  // an SVG cropped to its drawing. The page never sets the figure's type below its own smallest printed type.
   assert.deepEqual(book.figures.disc, { radius: 8, size: 9.5 });
-  const { enlarge } = book.figures;
-  assert.ok(enlarge.length > 0 && enlarge[0] > 1, "no step raises the frame");
-  for (let at = 1; at < enlarge.length; at++)
-    assert.ok(enlarge[at] > enlarge[at - 1], `step ${at} does not raise the frame further`);
+  const { raise } = book.figures;
+  assert.equal(raise[0], 1, "the first step is the band itself");
+  for (let at = 1; at < raise.length; at++)
+    assert.ok(raise[at] > raise[at - 1], `step ${at} does not raise the frame further`);
 });
