@@ -87,13 +87,20 @@ test("a figure moved to balance its ink keeps its boundary within its plate", as
     x >= 0 && x + width <= plate.width,
     `the figure draws from ${x} to ${x + width} on a plate ${plate.width} wide`,
   );
-  // The frame (the one rect drawn with a radius of 18) has its stroke centred on its outline, so half of the stroke
-  // lies outside the frame.
-  const frame = plate.svg.match(/<rect\b[^>]*rx="18"[^>]*>/)?.[0];
+  // The frame is stroked in the figure's boundary colour: a rounded rect where its region steps nowhere, a path
+  // where the rows layer under a narrower limit and it steps between columns. Its stroke is centred on its outline,
+  // so half of the stroke lies outside the frame.
+  const edge = INDIGO.figure.boundary;
+  const frame =
+    plate.svg.match(new RegExp(`<rect\\b[^>]*stroke="${edge}"[^>]*>`))?.[0] ??
+    plate.svg.match(new RegExp(`<path d="[^"]+" fill="none" stroke="${edge}"[^>]*>`))?.[0];
   assert.ok(frame, "the figure draws its boundary");
   const value = (name) => Number(frame.match(new RegExp(` ${name}="([^"]*)"`))?.[1]);
   const half = value("stroke-width") / 2;
-  const [from, to] = [value("x") - half, value("x") + value("width") + half];
+  const points = [...frame.matchAll(/(-?[\d.]+),(-?[\d.]+)/gu)].map(([, x]) => Number(x));
+  const [from, to] = frame.startsWith("<rect")
+    ? [value("x") - half, value("x") + value("width") + half]
+    : [Math.min(...points) - half, Math.max(...points) + half];
   assert.ok(
     from >= 0 && to <= plate.width,
     `the boundary's stroke reaches from ${from} to ${to} on a plate ${plate.width} wide`,
