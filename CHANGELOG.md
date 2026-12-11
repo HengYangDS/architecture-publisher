@@ -8,6 +8,16 @@ remain pre-release contracts and may contain incompatible changes.
 
 ## [Unreleased]
 
+### Fixed
+
+- A build no longer refuses plates it has laid out. The plates drew their largest part at 320 px and, where a view
+  could not hold its strips or a plate lost its notes to them, at 208 px; where no view could be laid out at 208 px,
+  the build was refused with `plate_unfittable` although every view had been laid out at 320 px. The Chinese edition
+  of the Architecture Publisher work was refused so at its `overview`. The plates now take the longest of 320, 264 and
+  208 px at which every view lays out and every plate keeps its notes, else the longest at which every view lays out,
+  and are refused only where no length lays out every view; that `overview` keeps its notes at 264 px. An edition
+  that fell back to 208 px draws 264 px where its views lay out and keep their notes there.
+
 ## [0.26.0] - 2026-12-11
 
 ### Changed

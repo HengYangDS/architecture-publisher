@@ -49,15 +49,15 @@ const spoken = (/** @type {number} */ days) => {
 export async function measuresBlocks(root) {
   // The lengths, longest first, stand beside the code that tries them in turn; the drawing's modules change only under
   // an item of the evolution queue (tests/fixtures/evolution-queue.mjs), so the writer imports the drawing's constant
-  // rather than move it into a table. The sentence names the lengths the plates fall back to, so it needs one.
-  const [longest, ...shorter] = numbers(
+  // rather than move it into a table. The sentence names the lengths the plates choose among, so it needs a shorter
+  // one.
+  const lengths = numbers(
     STRIP,
     await exported(root, STRIP, "STRIP_LENGTHS"),
     "lengths in STRIP_LENGTHS",
   );
-  if (!shorter.length)
+  if (lengths.length < 2)
     throw new Error(`references_set_missing: ${STRIP} states no shorter length in STRIP_LENGTHS`);
-  const fallback = `${shorter.length > 1 ? "the longest its views hold of " : ""}${either(shorter.map(String))} px`;
 
   // The sentence names a middle band, as a plate's key does, so it is written for three bands, of two spans. Each
   // bound is said in the words its whole days give; a month has no fixed number of days.
@@ -134,7 +134,7 @@ export async function measuresBlocks(root) {
       name: "strip-lengths",
       source: STRIP,
       text: () =>
-        `The largest part is ${longest} px long; a strip is never shortened to fit its column, so a plate one of whose views cannot hold its strips draws them all at ${fallback}.`,
+        `A strip is never shortened to fit its column: the plates draw their largest part at the longest of ${either(lengths.map(String))} px at which every view holds its strips and keeps its notes, or else at the longest at which every view holds its strips.`,
     },
     {
       file: "docs/reference/model.md",

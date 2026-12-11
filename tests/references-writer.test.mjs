@@ -55,7 +55,7 @@ test("the writer refuses a table changed by hand, naming its document, and write
       ["docs/reference/data.md", "`acceptance` or `colophon`", "`acceptance`"],
       ["docs/reference/data.md", "pin: `verified` or `unverified`.", "pin."],
       ["docs/reference/data.md", "| `media`      |", "| `formats`    |"],
-      ["docs/reference/model.md", "draws them all at 208 px.", "draws them all at 240 px."],
+      ["docs/reference/model.md", "of 320, 264 or 208 px", "of 320 or 208 px"],
       ["docs/reference/model.md", "and within 90 days, and", "and within three months, and"],
       ["docs/reference/model.md", "steps, one per age band, from", "steps from"],
       ["docs/reference/lines.md", "0.4 px of one 960 px wide", "0.5 px of one 960 px wide"],

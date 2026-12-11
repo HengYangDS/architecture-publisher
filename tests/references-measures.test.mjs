@@ -30,7 +30,7 @@ test("the writer writes a palette's colours, the strip's lengths, the age bands,
       return `${JSON.stringify(schema, null, 2)}\n`;
     });
     await edit("src/poster/strip.mjs", (text) =>
-      text.replace("Object.freeze([320, 208])", "Object.freeze([320, 264, 208])"),
+      text.replace("Object.freeze([320, 264, 208])", "Object.freeze([320, 288, 208])"),
     );
     await edit("src/facts/ages.mjs", (text) =>
       text.replace("[7 * DAY, 30 * DAY, 90 * DAY]", "[7 * DAY, 14 * DAY, 30 * DAY]"),
@@ -59,7 +59,7 @@ test("the writer writes a palette's colours, the strip's lengths, the age bands,
     const model = await read("docs/reference/model.md");
     for (const sentence of [
       "A palette of your own names a ground, an ink, four dye steps, one per age band, from new to old and an accent:",
-      "The largest part is 320 px long; a strip is never shortened to fit its column, so a plate one of whose views cannot hold its strips draws them all at the longest its views hold of 264 or 208 px.",
+      "A strip is never shortened to fit its column: the plates draw their largest part at the longest of 320, 288 or 208 px at which every view holds its strips and keeps its notes, or else at the longest at which every view holds its strips.",
       "The plates sort their files into the same four age bands, counted back from the pin's commit: changed within a week, over a week and within two weeks, over two weeks and within 30 days, and earlier; the key names each middle band by both bounds.",
     ])
       assert.ok(model.includes(`\n\n${sentence}\n\n`), sentence);
@@ -92,7 +92,7 @@ test("the writer stops on a module that lacks a constant it prints, or states a 
     ],
     [
       "src/poster/strip.mjs",
-      "Object.freeze([320, 208])",
+      "Object.freeze([320, 264, 208])",
       "Object.freeze([320])",
       /references_set_missing: src\/poster\/strip\.mjs states no shorter length in STRIP_LENGTHS/u,
     ],

@@ -50,15 +50,18 @@ const STRIP = Object.freeze({ shortest: 2, thickness: 12 });
 
 /**
  * The lengths, in px, the plates may draw their largest part at, longest first: a strip is never shortened to fit
- * its column, so the plates whose views cannot hold their strips draw them all shorter, on one scale still.
+ * its column, so the plates whose views cannot hold their strips, or lose their notes to them, draw them all shorter,
+ * on one scale still (`withStripLength`).
  *
  * A strip stands within its card's padding, so a card is wider than its strip by twice the padding, 32 px at the
  * two densest type steps. Bare strips ran 360 px, and a row of six columns, 328 and 321 px at those steps, held
  * any strip as long as a column. 320 px is the longest length on the 8 px grid at which the same strip, on the
  * shorter scale and inside its card, still stands in that column; 208 px keeps the ratio for the shorter scale,
- * which was 240 px.
+ * which was 240 px. 264 px, midway between the two on the 8 px grid, holds what the two skip: the Chinese overview
+ * of the Architecture Publisher work loses its notes at 320 px and down to 272 px, keeps them at 264 px and below,
+ * and cannot be laid out at 208 px.
  */
-export const STRIP_LENGTHS = Object.freeze([320, 208]);
+export const STRIP_LENGTHS = Object.freeze([320, 264, 208]);
 
 /**
  * The paper between two files of a strip, in px. A file narrower than it would
@@ -103,29 +106,43 @@ export function factsFor(style, mark) {
 export const longestOf = (style) => style.longest ?? STRIP_LENGTHS[0];
 
 /**
- * Plan and compose the plates at the first strip length that lays out every view and whose result \`fits\`: a view
- * that cannot be laid out with the strips at one length, or a result the predicate refuses — the notes a view lost
- * to the strips' width — is tried again with all of them shorter. The shortest length's result is taken even when
- * it does not fit, so a page that cannot hold its notes still prints. The plates that draw no strip are planned
+ * Plan and compose the plates at the longest strip length that lays out every view and whose result `fits`: the
+ * predicate refuses a result whose notes a view lost to the strips' width, which a shorter strip may mend. Where no
+ * length gives a result that fits, the longest that lays out every view is taken, so a page that cannot hold its
+ * notes still prints; only where no length lays out every view is the last refusal passed on. A layout of every view
+ * is never given up for a shorter length that lays out none: a view laid out at a shorter length need not lay out at
+ * a still shorter one. A plan starts the build's page for its views, so the result taken is always the last plan's;
+ * where the length kept was not the last planned, it is planned again. The plates that draw no strip are planned
  * once.
  * @template T
  * @param {Style} style
  * @param {(style: Style) => Promise<T>} plan
  * @param {(result: T) => boolean} [fits] whether a result is taken as it stands
- * @param {readonly number[]} [lengths] the lengths still to try, longest first
+ * @param {readonly number[]} [lengths] the lengths to try, longest first
  * @returns {Promise<T>}
  */
 export async function withStripLength(style, plan, fits = () => true, lengths = STRIP_LENGTHS) {
   if (!factsFor(style, "strip")) return plan(style);
-  const [longest, ...shorter] = lengths;
-  let result;
-  try {
-    result = await plan({ ...style, longest });
-  } catch (error) {
-    if (/** @type {any} */ (error)?.code !== "plate_unfittable" || !shorter.length) throw error;
-    return withStripLength(style, plan, fits, shorter);
+  /** @type {{ longest: number, result: T, call: number } | null} */
+  let kept = null;
+  let calls = 0;
+  /** @type {unknown} */
+  let refusal;
+  for (const longest of lengths) {
+    calls += 1;
+    let result;
+    try {
+      result = await plan({ ...style, longest });
+    } catch (error) {
+      if (/** @type {any} */ (error)?.code !== "plate_unfittable") throw error;
+      refusal = error;
+      continue;
+    }
+    if (fits(result)) return result;
+    kept ??= { longest, result, call: calls };
   }
-  return shorter.length && !fits(result) ? withStripLength(style, plan, fits, shorter) : result;
+  if (!kept) throw refusal;
+  return kept.call === calls ? kept.result : plan({ ...style, longest: kept.longest });
 }
 
 /**
