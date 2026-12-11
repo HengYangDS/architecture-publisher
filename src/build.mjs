@@ -4,6 +4,7 @@ import {
   deliveryManifest,
   diagramSummary,
   overviewSummary,
+  platePages,
   plateSummary,
   PNG_WIDTHS,
   publisherVersion,
@@ -43,7 +44,7 @@ import { commitDate, commitOf, commitTime, releaseOf } from "./sources/git.mjs";
 import { paletteStyle } from "./style.mjs";
 import { verifySupply } from "./supply.mjs";
 
-export { DELIVERY_FORMAT, PNG_WIDTHS } from "./manifest.mjs";
+export { DELIVERY_FORMAT, PNG_WIDTHS, platePages } from "./manifest.mjs";
 /** The media a delivery may carry: the plates with its images, the interactive page and the portrait booklet. */
 const MEDIA = Object.freeze(["plates", "page", "booklet"]);
 /** The media a build delivers unless it names its own: the booklet is opt-in. */
@@ -609,7 +610,7 @@ export async function buildDelivery(modelPath, out, options = {}, listener = () 
       model: manifest.model,
       media: prepared.media,
       views: manifest.views.map(({ id }) => id),
-      plates: manifest.plates?.pages.length ?? 0,
+      plates: platePages(manifest).pages.length,
       artifacts: manifest.artifacts.length,
       warnings: prepared.warnings,
     };

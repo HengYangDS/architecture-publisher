@@ -18,7 +18,7 @@ const COMMIT = Object.freeze({
   time: Date.UTC(2026, 10, 10) / 1000,
   release: "v1.2.0",
 });
-export const DELIVERY = Object.freeze({ format: "architecture-publisher.delivery", version: 9 });
+export const DELIVERY = Object.freeze({ format: "architecture-publisher.delivery", version: 10 });
 export const PUBLISHER = Object.freeze({ name: "architecture-publisher", version: "0.15.0" });
 
 export const sha256 = (bytes) => createHash("sha256").update(bytes).digest("hex");

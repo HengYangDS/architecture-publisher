@@ -477,3 +477,55 @@ test("a work that states none of the optional facts sets none, and names a kind 
     [{ id: "ghost", label: "ghost", what: "reads" }],
   );
 });
+
+test("a view's step names itself by its part where the course gives it no label, as the course's own steps do", () => {
+  // The schema lets a step name a part instead of a label (`overviewStep`'s anyOf). `booklet.typ` reads
+  // `vw.step.label` on a non-`none` step, so a step that named only its part left the key out of the JSON and the
+  // build failed with "key not found": the record resolves it as `overviewOf` resolves the course's own steps.
+  const bare = {
+    ...MODEL,
+    components: [{ id: "ledger", label: "Ledger", kind: "store", files: [] }],
+    relations: [],
+    views: [
+      { id: "one", title: "One", question: "What?", summary: "One view.", members: ["ledger"] },
+    ],
+    overview: { course: { steps: [{ id: "s1", view: "one", part: "ledger" }] } },
+  };
+  const figures = new Map([
+    [
+      "one",
+      {
+        file: "figures/one.svg",
+        width: 800,
+        height: 400,
+        kind: "rows",
+        cards: [{ id: "ledger", x: 0, y: 0, w: 200, h: 40, number: 1 }],
+      },
+    ],
+  ]);
+  const drawn = bookletRecord({
+    model: bare,
+    data: { pin: {}, publisher: DATA.publisher },
+    figures,
+    views: bare.views,
+    publisher: DATA.publisher,
+  });
+  assert.deepEqual(drawn.views[0].step, { id: "s1", label: "Ledger" });
+});
+
+test("a work that states no summary carries a null one, as every other optional field of the work does", () => {
+  // `model.summary` is optional in the schema and `load.mjs` checks it as optional, while `booklet.typ` reads
+  // `w.summary` directly: an absent key aborts the build with "dictionary does not contain key".
+  const bare = { ...MODEL, summary: undefined };
+  const { work } = bookletRecord({
+    model: bare,
+    data: DATA,
+    figures: figuresFor(),
+    views: VIEWS,
+    publisher: DATA.publisher,
+  });
+  assert.equal(work.summary, null);
+  for (const key of ["scope", "license", "release", "date", "url"]) {
+    assert.notEqual(work[key], undefined, key);
+  }
+});

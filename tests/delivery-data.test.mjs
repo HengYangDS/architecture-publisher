@@ -106,7 +106,7 @@ test("a delivery holds the model, the data and the reader file, and its manifest
   const delivered = await fs.readFile(path.join(out, "model.json"));
   assert.ok(delivered.equals(await fs.readFile(model)));
   assert.equal(sha256(delivered), manifest.model.sha256);
-  assert.equal(manifest.version, 9);
+  assert.equal(manifest.version, 10);
   assert.deepEqual(
     [manifest.model.file, manifest.data.file, manifest.reader.file],
     ["model.json", "page.json", "page.md"],
@@ -116,7 +116,7 @@ test("a delivery holds the model, the data and the reader file, and its manifest
   assert.equal("evidence" in manifest, false);
   const data = await readJson(path.join(out, "page.json"));
   assert.deepEqual(formatProblems(data), []);
-  assert.deepEqual(data.delivery, { format: manifest.format, version: 9 });
+  assert.deepEqual(data.delivery, { format: manifest.format, version: 10 });
   assert.deepEqual(data.model, {
     file: "model.json",
     sha256: manifest.model.sha256,

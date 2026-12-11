@@ -3,7 +3,7 @@ import { createHash } from "node:crypto";
 import fs from "node:fs/promises";
 import path from "node:path";
 import { promisify } from "node:util";
-import { DELIVERY_FORMAT, digestTree } from "./build.mjs";
+import { DELIVERY_FORMAT, digestTree, platePages } from "./build.mjs";
 import { typesetColophon } from "./plates/colophon.mjs";
 import { ACCEPTANCE, COLOPHON, MANIFEST, SIGNATURE } from "./names.mjs";
 import { refuse } from "./refusal.mjs";
@@ -90,7 +90,7 @@ export async function compareDeliveries(first, second) {
   // records no plate's images or figures leaves them among the files of the whole plates.
   const plateOf = new Map(
     deliveries.flatMap(({ manifest }) =>
-      (manifest.plates?.pages ?? []).flatMap((plate) =>
+      platePages(manifest).pages.flatMap((plate) =>
         [...(plate.images ?? []), ...(plate.figures ?? [])].map(({ file }) => [file, plate]),
       ),
     ),
@@ -187,12 +187,13 @@ export async function acceptDelivery(
   const acceptedAt = acceptanceTime();
   // The slip names the signing key, so the key is read before the page is set.
   const signer = sign ? await fingerprintOf(sign) : null;
+  const plates = platePages(manifest);
   const { pdf } = await typesetColophon({
     locale: manifest.model.locale,
     title: manifest.model.title,
     revision: manifest.repository?.revision ?? null,
-    release: manifest.plates?.release ?? null,
-    date: manifest.plates?.date ?? null,
+    release: plates.release,
+    date: plates.date,
     reviewer,
     sealName,
     note,

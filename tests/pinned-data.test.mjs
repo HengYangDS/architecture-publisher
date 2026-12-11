@@ -41,7 +41,7 @@ test("the data holds its members in one order, and only those the build holds", 
     stated.filter((member) => member !== "overview"),
   );
   assert.deepEqual(formatProblems(data), []);
-  assert.deepEqual(data.delivery, { format: "architecture-publisher.delivery", version: 9 });
+  assert.deepEqual(data.delivery, { format: "architecture-publisher.delivery", version: 10 });
   assert.deepEqual(data.publisher, { name: "architecture-publisher", version: "0.15.0" });
   assert.deepEqual(data.model, { file: "model.json", ...input.file });
   assert.deepEqual(data.media, ["plates", "page"]);

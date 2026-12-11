@@ -120,11 +120,14 @@ export const notedParts = (view) => view.components.filter((component) => compon
 /**
  * Whether a view's notes were tried and given up, which a shorter strip can mend: a note whose lines overflow the
  * reading column, or a figure that leaves no room for them, may fit once the strips take less of the body. A view
- * whose parts carry no notes, and one whose notes stand, is not refused.
+ * whose parts carry no notes, and one whose notes stand, is not refused. Neither is a plate drawn in another
+ * composition: `composePlates` records `kind` for a matrix, a radial figure or a spine, where notes were never
+ * attempted, so that reason is not a refusal a shorter strip could mend.
  * @param {{ why?: string } | undefined} record
  */
+const NOT_REFUSED = Object.freeze(["none", "kind"]);
 export const notesRefused = (record) =>
-  record !== undefined && record.why !== undefined && record.why !== "none";
+  record !== undefined && record.why !== undefined && !NOT_REFUSED.includes(record.why);
 
 /**
  * The lines of one note in a column `width` points wide, each its runs: the name in ink, the details in the soft ink.

@@ -35,7 +35,7 @@ test("a delivery holds the plates, its images, its figures alone, the page and a
   assert.deepEqual(built.views, ["containers-tiers", "containers-automatic"]);
   const manifest = await readJson(path.join(out, "manifest.json"));
   assert.equal(manifest.format, "architecture-publisher.delivery");
-  assert.equal(manifest.version, 9);
+  assert.equal(manifest.version, 10);
   // Without a checkout no part has a strip, which is no fallback to warn of; the palette is the default.
   const { palette, names, bands } = manifest.style;
   assert.deepEqual([palette, names, bands], ["indigo", INDIGO, null]);

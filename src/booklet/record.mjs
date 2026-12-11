@@ -166,7 +166,14 @@ export function bookletRecord({ model, data, figures, views, publisher }) {
       title: stated.title,
       question: stated.question,
       summary: shortRevisions(stated.summary) ?? null,
-      step: step ? { id: step.id, label: step.label } : null,
+      // A step names itself by its label or, as the course's own steps do, by the part it names: the schema lets a
+      // step carry either, and the class reads this label on every step it sets.
+      step: step
+        ? {
+            id: step.id,
+            label: step.label ?? partById.get(step.part)?.label ?? step.part ?? step.id,
+          }
+        : null,
       figure,
       relations,
       // The parts this page sets: every part the view holds, in the figure's reading order where the figure states
@@ -242,7 +249,9 @@ export function bookletRecord({ model, data, figures, views, publisher }) {
     work: {
       title: model.title,
       question: model.question,
-      summary: shortRevisions(model.summary),
+      // A work that states no summary sets a null one: the class reads `w.summary` on every page it sets, and every
+      // other optional field of the work falls back to null here for the same reason.
+      summary: shortRevisions(model.summary) ?? null,
       scope: shortRevisions(model.scope) ?? null,
       limits: (model.limits ?? []).map(shortRevisions),
       repository: pin.repository?.name ?? model.repository?.name ?? null,

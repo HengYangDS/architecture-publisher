@@ -5,7 +5,14 @@ import { HOUSE, HOUSE_BODY } from "../src/house.mjs";
 import { loadModel, validateModel } from "../src/model/load.mjs";
 import { planViews } from "../src/plan/views.mjs";
 import { admitsView, composePlates } from "../src/poster/compose/plates.mjs";
-import { DISC, cardNumbers, notedParts, notesOf, setBeside } from "../src/poster/compose/notes.mjs";
+import {
+  DISC,
+  cardNumbers,
+  notedParts,
+  notesOf,
+  notesRefused,
+  setBeside,
+} from "../src/poster/compose/notes.mjs";
 import { compare } from "../src/poster/plate.mjs";
 import { minimalModel } from "./fixtures/models.mjs";
 import { icons, typefaces } from "./fixtures/strips.mjs";
@@ -292,4 +299,17 @@ test("a disc whose card has no clear corner stands on its top left corner, and t
   );
   assert.deepEqual(moved, []);
   assert.deepEqual(touching, ["a"]);
+});
+
+test("a plate whose composition keeps no notes was never refused, so it does not shorten every plate", () => {
+  // `composePlates` records `{ why: "kind" }` for a matrix, a radial figure or a spine: notes were not attempted, by
+  // design. `notesRefused` read every reason but "none" as a refusal, so a document drawing one such plate was laid out
+  // again at the shortest strip length even though nothing was refused.
+  assert.equal(notesRefused({ why: "kind" }), false);
+  assert.equal(notesRefused({ why: "none" }), false);
+  assert.equal(notesRefused(undefined), false);
+  // A reason the notes gave a note up for still shortens the strips.
+  for (const why of ["length", "type", "wiring", "unmatched", "order"]) {
+    assert.equal(notesRefused({ why }), true, why);
+  }
 });
