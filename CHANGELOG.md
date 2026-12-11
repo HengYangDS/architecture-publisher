@@ -6,6 +6,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/), and versions
 [Semantic Versioning](https://semver.org/). Versions below `1.0.0`
 remain pre-release contracts and may contain incompatible changes.
 
+## [Unreleased]
+
 ## [0.26.0] - 2026-12-11
 
 ### Changed
