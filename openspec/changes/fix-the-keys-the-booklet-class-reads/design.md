@@ -2,6 +2,9 @@
 
 ## Context
 
+Rests on: `docs/research/part-notes.md` (the notes' refusal and the strips a page retries) and
+`docs/research/figure-language.md` (the step a course names and how a view's page points back).
+
 See `proposal.md` for the four defects and why each is reachable. The constraints that shape the fix:
 
 - `booklet.typ` reads a record the JavaScript hands it, and fails the whole build when a key it reads is absent.

@@ -52,4 +52,4 @@ None.
 Change is version 10; every delivery a reader already holds stays readable, version 9 by its array and later ones by
 their object. `tasks.md` is the sole progress ledger.
 
-Queue: `maintenance`.
+Queue: `portrait-edition`.
