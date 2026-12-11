@@ -35,5 +35,5 @@ host ticket. No task changes a pipeline, gate, Skill or other declaration.
 - [x] 4.2 The repository's full suite passes. Done when `npm test` exits 0 with no failure under one host ticket.
       Met 2026-12-11 12:53 CST: 971 tests, 969 passed, 2 skipped, 0 failed, exit 0, under ticket
       `01796964546026770000-19262-d2d44826fba152fd` (queued 04:49:06Z, released 04:53:59Z).
-- [ ] 4.3 The Change is proven at its head under one host ticket. Done when `ethos prove --full --execute
-      --change fix-the-keys-the-booklet-class-reads` reports `proven`.
+- [ ] 4.3 The Change is proven at its head under one host ticket. Done when the full proof of the Change
+      reports `proven`.
