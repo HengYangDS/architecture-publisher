@@ -26,13 +26,7 @@ import {
 import { readerFile } from "./pinned/reader.mjs";
 import { refuse } from "./refusal.mjs";
 import { readAtPin } from "./sources/bind.mjs";
-import {
-  DELIVERY_FORMAT,
-  DELIVERY_VERSION,
-  overviewImages,
-  platePages,
-  plateSummary,
-} from "./manifest.mjs";
+import { DELIVERY_FORMAT, DELIVERY_VERSION, overviewImages, plateSummary } from "./manifest.mjs";
 
 /**
  * The pinned plates of one build: what the build holds, handed as values to the unit that writes the data and the
