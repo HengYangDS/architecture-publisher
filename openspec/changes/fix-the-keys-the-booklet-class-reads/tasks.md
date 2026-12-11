@@ -50,7 +50,10 @@ host ticket. No task changes a pipeline, gate, Skill or other declaration.
       `git:commit:e54831bd7a910d9fe96f10ae9e47f87db2cdfe4f`, under ticket
       `01796968351316902000-34111-9baf60984f9885d7` (queued 05:52:31Z, released 06:00:23Z). An earlier
       ticket the same afternoon ran all 13 gates green and then hit an expired Lane Lease before its
-      attestation; the lease was resumed, so this run is the one that stands.
+      attestation; the lease was resumed, so this run is the one that stands. Proven again after the review's
+      fixes, 2026-12-11 15:57 CST: 13 gates pass, `proven`, attestation
+      `b3e219ea8a3c833b6195911bf6fff8c86bb47e1477a2480bc099bf7950523a20` on
+      `git:commit:982a8502`, under ticket queued 07:41:18Z.
 
 ## 5. The review
 
