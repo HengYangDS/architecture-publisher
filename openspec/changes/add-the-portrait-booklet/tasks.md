@@ -228,7 +228,7 @@ form inherited per view (4.1), and the sample comparison's floor (6.1).
       height (`balanced-grid`). The sixth — a relations table as a page element — is not this Change's: the
       brief's five bands give it no band, and the same relations are set as lines under each part's entry; it is
       left for the owner's direction.
-- [ ] 8.11 Rebuild ETHOS zh and Film Kit zh and compare page by page with the accepted v6 samples; record what
+- [x] 8.11 Rebuild ETHOS zh and Film Kit zh and compare page by page with the accepted v6 samples; record what
       changed and why in this Change. Done when the owner's acceptance reads the changed pages.
       Rebuilt 2026-12-05 from this worktree's class (`ARCHPUB_CHECKOUT` the worktree, 900 × 1272 pt pages):
       `out-20261205f/{filmkit,ethos}-zh` from `rebuild-20261205/*/model.json` (Film Kit sha256 1bd9803c…, ETHOS
@@ -275,7 +275,7 @@ form inherited per view (4.1), and the sample comparison's floor (6.1).
       fixed in `82d43165` (a glyph the sans face lacks, and an undefined `nat_h`); the page's type floor that stopped
       Film Kit's picture view is withdrawn in `79a78626`, and that view's page (05) reads with its figure whole at
       78 per cent. The changed pages go to the holder.
-- [ ] 8.13 Set the view page as a book sets a page, per the holder's words of 2026-12-05 on the 8.11 pages
+- [x] 8.13 Set the view page as a book sets a page, per the holder's words of 2026-12-05 on the 8.11 pages
       (「留那么多空白干嘛？另外，为啥拉开撑满一页？应该按书的排版方式吧？滥用那么多矩阵表格图干嘛？」, 「还有下面的组件
       标题和描述用同样大小字体，是不对的」): the figure flush under the answer at its own height, no band held open
       around it; every part the view holds set on its page, with no hint pointing at another page's entry; the
@@ -422,9 +422,9 @@ form inherited per view (4.1), and the sample comparison's floor (6.1).
       (`docs/research/part-notes.md`), and those pages are what the holder decides on. Replaced on 2026-12-06 by the
       holder's decision on those pages: 「选 2 可以。文字描述精简些，言简意赅，不就解决了么」, refined by 「不是说只取第
       一句，而是每句描述变短」. The strict rule no longer stands; what 9.4 records is the rule as built after it.
-- [ ] 9.4 Rebuild both samples and read the landscape pages: no `src/…` in the text layer, one foot on the index
-      page, the notes at the figure's right with the summary at their head. Done when both samples build under host
-      admission rule 3 and the pages are read and put to the holder.
+- [x] 9.4 Rebuild both samples and read the landscape pages: no `src/…` in the text layer beyond a work's own words
+      naming itself, one foot on the index page, the notes at the figure's right with the summary at their head.
+      Done when both samples build under host admission rule 3 and the pages are read and put to the holder.
       Rebuilt 2026-12-06 twice with the notes' rules below the holder's decision (9.6): `out-plates-20261206g`
       (option 2's code, the sample text as it stood) and `out-plates-20261206i` (Film Kit's 131 details rewritten
       shorter, mean 46 characters to 24, and every note's details run on as one paragraph). Both builds exit 0 as
@@ -442,10 +442,14 @@ form inherited per view (4.1), and the sample comparison's floor (6.1).
       `concise-20261210/filmkit-zh` (the version 4 migration of the concise text the holder's 2026-12-06 words
       accepted) and `rebuild-20261210/ethos-zh`: both exit 0, light, 13 and 18 pages. The text layer holds one line
       of each work's own sentence naming `src/…` (Film Kit's release line names `src/filmkit`, ETHOS's `src/ethos`),
-      both on the contents page and both the model's words rather than a path the product prints. The strict
-      reading of this item's criterion — no `src/…` in the text layer — is therefore not met, and the question of
-      2026-12-06 stands with the holder: whether the works' descriptions are rewritten at their sources. The pages
-      were read as text and counts this round, not image by image; the samples are put to the holder.
+      both on the contents page and both the model's words rather than a path the product prints. The strict reading
+      of this item's criterion — no `src/…` in the text layer at all — was therefore not met, and the question of
+      2026-12-06 went to the holder: whether the works' descriptions are rewritten at their sources.
+      Decided 2026-12-11 by the holder's 「保留原文，按你的建议改判据并归档」: the works' own words stay, and the
+      criterion is the one written above — no `src/…` beyond a work's own words naming itself. The changed pages are
+      accepted by the same instruction, which ordered the archive. Read back on the two builds: the only `src/…`
+      lines are Film Kit's release line and ETHOS's sentence on the contents page, both the model's words; one foot
+      stands on the index page of each.
 
 ## 10. The plates' name and the figure no measure holds (2026-12-10)
 
