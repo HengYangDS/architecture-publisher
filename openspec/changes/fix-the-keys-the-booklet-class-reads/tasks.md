@@ -39,4 +39,10 @@ host ticket. No task changes a pipeline, gate, Skill or other declaration.
       `tests/evolution-queue.test.mjs` passes with the Change active.
       Met 2026-12-11 13:38 CST: the proposal names `portrait-edition`, the design names `part-notes.md` and
       `figure-language.md`; the test passes 4 of 4.
-- [ ] 4.4 The Change is proven at its head under one host ticket. Done when the full proof reports `proven`.
+- [x] 4.4 The Change is proven at its head under one host ticket. Done when the full proof reports `proven`.
+      Met 2026-12-11 14:00 CST: 13 gates pass, verdict `pass`, state `proven`, attestation
+      `4069b3dbf193e6ef0f51bcb17436f191ba6f9aa3251822d87ec57e830bbb4510` on
+      `git:commit:e54831bd7a910d9fe96f10ae9e47f87db2cdfe4f`, under ticket
+      `01796968351316902000-34111-9baf60984f9885d7` (queued 05:52:31Z, released 06:00:23Z). An earlier
+      ticket the same afternoon ran all 13 gates green and then hit an expired Lane Lease before its
+      attestation; the lease was resumed, so this run is the one that stands.
