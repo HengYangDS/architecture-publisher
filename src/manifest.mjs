@@ -17,7 +17,7 @@ import {
 
 export const DELIVERY_FORMAT = "architecture-publisher.delivery";
 // Version 10 moved the plates from a top-level array to an object with `pages`, and their release and date from
-// `edition` into that object; `platePages` reads both shapes, each by its own version.
+// `edition` into that object; `platePages` reads both shapes.
 export const DELIVERY_VERSION = 10;
 /** The widths the plates' images are rendered at by default: the one whose image is named without its width. */
 export const PNG_WIDTHS = Object.freeze([DEFAULT_WIDTH]);
@@ -79,16 +79,17 @@ export function diagramSummary(diagram) {
 }
 
 /**
- * A delivery's plates, its release and its date, read from either shape: version 9 recorded the plates as a top-level
- * array and the release and date on `edition`, and the current version records all three on `plates`. One accessor
- * reads both, so a manifest of either version keeps its plates and its release.
+ * A delivery's plates, its release and its date, read from either shape: the deliveries before version 10 recorded
+ * the plates as a top-level array and the release and date on `edition`, and the current version records all three
+ * on `plates`. The shape decides, not the version, because a version 9 manifest exists in both: one accessor reads
+ * both, so a manifest of any version keeps its plates and its release.
  * @param {any} manifest
  */
 export function platePages(manifest) {
   const plates = manifest?.plates ?? null;
-  if (manifest?.version === 9) {
+  if (Array.isArray(plates)) {
     return {
-      pages: Array.isArray(plates) ? plates : [],
+      pages: plates,
       release: manifest.edition?.release ?? null,
       date: manifest.edition?.date ?? null,
     };

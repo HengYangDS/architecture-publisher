@@ -477,8 +477,9 @@ now bundled); Archify's own guidance keeps a page to four native diagrams.
 
 Nothing else is written at the top of the delivery.
 
-The manifest records its format and version 10 (version 9 recorded the plates as a top-level array and their release
-on `edition`; `platePages` in `src/manifest.mjs` reads either shape), the publisher's name and version, the model id, title, language,
+The manifest records its format and version 10 (the deliveries before it recorded the plates as a top-level array and
+their release on `edition`; `platePages` in `src/manifest.mjs` reads either shape, telling them apart by the shape
+rather than the version), the publisher's name and version, the model id, title, language,
 digest, size and file, the declared repository, the build's quality and media, in `style` the plates'
 palette's id (`custom` for the model's own) with its Chinese and English names and its resolved ground, ink, dye
 steps and accent, and where it draws strips the age bands' spans in seconds, the pin's date and the length in px its

@@ -27,22 +27,19 @@ function overviewOf(overview, byId) {
     ...item,
     label: item.label ?? byId.get(item.part)?.label ?? item.part ?? item.id,
   });
-  // A station keeps its own name and words, and a station that runs branches keeps theirs: a lane is named by its
-  // own label even where it splits.
-  const station = (/** @type {any} */ item) => ({
-    ...named(item),
-    ...(item.branches ? { branches: item.branches.map(named) } : {}),
-  });
+  // A station keeps its own name and words. A fork carries no name of its own — the schema gives it its branches and
+  // nothing else — so each branch takes the lane its name and words, in the order the fork sets them.
+  const station = (/** @type {any} */ item) =>
+    item.branches ? item.branches.map(named) : [named(item)];
   const steps = course.steps.map((/** @type {any} */ step) => ({
     ...named(step),
-    stations: (step.stations ?? []).map(station),
+    stations: (step.stations ?? []).flatMap(station),
   }));
   // Every point a line can start from or reach: a step, or a station of a step.
   const holders = new Map();
   for (const step of steps) {
     holders.set(step.id, step.id);
-    for (const one of step.stations)
-      for (const point of one.branches ?? [one]) holders.set(point.id, step.id);
+    for (const one of step.stations) holders.set(one.id, step.id);
   }
   // A line joins the station it leaves to the steps it reaches; a line whose ends the course does not name is kept
   // with the names the course gives, as the statement writes them.

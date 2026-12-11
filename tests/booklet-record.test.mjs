@@ -278,7 +278,12 @@ test("the overview's course is drawn from its steps: labels resolved, and each l
           id: "answer",
           stations: [
             { id: "left", part: "ledger" },
-            { id: "right", label: "Right", branches: [{ id: "r1", part: "index" }] },
+            {
+              branches: [
+                { id: "r1", part: "index" },
+                { id: "r2", label: "Right" },
+              ],
+            },
           ],
         },
         { id: "done", label: "Done" },
@@ -310,10 +315,11 @@ test("the overview's course is drawn from its steps: labels resolved, and each l
       ["done", "Done"],
     ],
   );
-  // The stations keep the labels the course gives them, and a branch keeps its own.
+  // A station keeps the label the course gives it, and a fork, which has none of its own, sets each of its branches
+  // as a lane named by its label or by the part it names.
   assert.deepEqual(
     drawn.course.steps[1].stations.map((one) => one.label),
-    ["Ledger", "Right"],
+    ["Ledger", "Index", "Right"],
   );
   // Each line names the point it leaves and the steps it reaches, a branch resolved to the step that holds it; a line
   // whose end the course does not name keeps the name the course gives, as a statement may cite a step it does not set.

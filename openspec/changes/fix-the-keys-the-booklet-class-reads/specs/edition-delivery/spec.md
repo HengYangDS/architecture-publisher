@@ -29,13 +29,14 @@ path, size and digest.
 
 ## ADDED Requirements
 
-### Requirement: A version 9 delivery keeps its plates
+### Requirement: A delivery's plates are read by their shape
 
-A manifest of version 9 SHALL be read by its own shape: its plates as a top-level array, and its release and date in
-`edition`. One accessor SHALL read both shapes, so no reader of a delivery names a shape itself.
+A manifest SHALL be read for its plates by the shape it records, not by its version: an array at `plates` with the
+release and date on `edition`, or an object at `plates` with `pages`, `release` and `date`. One accessor SHALL read
+both shapes, so no reader of a delivery names a shape itself.
 
-#### Scenario: A version 9 delivery
+#### Scenario: A delivery written before version 10
 
 - **WHEN** `archpub verify`, `archpub accept`, `archpub compare` or `archpub publish` is given a delivery whose
-  manifest states version 9, with its plates as an array and its release and date in `edition`
+  manifest records its plates as a top-level array, with its release and date in `edition`
 - **THEN** it reads that delivery's plates, release and date from that shape rather than finding them absent

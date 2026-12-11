@@ -9,6 +9,10 @@ host ticket. No task changes a pipeline, gate, Skill or other declaration.
 - [x] 1.2 A work that states no summary carries a null one. Done when `work.summary` is `null` rather than absent,
       and every sibling optional field is not `undefined`.
       Met 2026-12-11: `record.mjs` falls it back to `null`; the new case checks it and its five siblings.
+- [x] 1.3 A fork sets its branches as lanes. Done when a station that carries only `branches` yields one lane per
+      branch, each with the label or the part's label, so the class reads no label a fork does not have.
+      Met 2026-12-11: the review found a fork's lane reached the class with no `label` key; `overviewOf` now flattens
+      a fork into its branches, and the course case in `tests/booklet-record.test.mjs` holds a fork of two branches.
 
 ## 2. The strips a refused note shortens
 
@@ -18,10 +22,11 @@ host ticket. No task changes a pipeline, gate, Skill or other declaration.
 
 ## 3. The delivery version
 
-- [x] 3.1 The manifest's version follows its shape. Done when the version is 10 and one accessor reads a version 9
-      array with `edition`'s release and date, and the current object with its own.
-      Met 2026-12-11: `manifest.mjs` raises `DELIVERY_VERSION` to 10 and adds `platePages`; `tests/manifest.test.mjs`
-      holds both shapes, and the four assertions that named version 9 now name 10.
+- [x] 3.1 The manifest's version follows its shape. Done when the version is 10 and one accessor reads a top-level
+      array with `edition`'s release and date, and an object with its own, whichever version records it.
+      Met 2026-12-11: `manifest.mjs` raises `DELIVERY_VERSION` to 10 and adds `platePages`, which tells the shapes
+      apart by the shape; `tests/manifest.test.mjs` holds both, at versions 8, 9 and 10, and the four assertions that
+      named version 9 now name 10.
 - [x] 3.2 The plates are read in one place. Done when no module reads `manifest.plates` directly and the module
       boundary gate passes.
       Met 2026-12-11: `build.mjs` re-exports `platePages` and `delivery.mjs` imports it from `build`, which the
@@ -46,3 +51,15 @@ host ticket. No task changes a pipeline, gate, Skill or other declaration.
       `01796968351316902000-34111-9baf60984f9885d7` (queued 05:52:31Z, released 06:00:23Z). An earlier
       ticket the same afternoon ran all 13 gates green and then hit an expired Lane Lease before its
       attestation; the lease was resumed, so this run is the one that stands.
+
+## 5. The review
+
+- [x] 5.1 The change has one independent review before its archive. Done when a reviewer that has not seen the change
+      reads the whole of it and answers in findings.
+      Met 2026-12-11: a fresh agent session read `854943e7..e54831bd` read-only against the class, the schemas, the
+      specs and the history; five findings, its report kept in `build/evidence/review-20261211/`.
+- [x] 5.2 The review's findings are answered in code or in the design. Done when every finding holds or is answered.
+      Met 2026-12-11: the high finding (a fork's lane read a label it never had) is `1.3`; the medium one (the
+      accessor read by version, so a version 7 or 8 delivery lost its plates) and the low ones over the same
+      discriminator are `3.1` and the design's decision; the coverage finding is answered by the tests in `1.3` and
+      `3.1`; the wording finding is the spec's requirement, now stated by shape.

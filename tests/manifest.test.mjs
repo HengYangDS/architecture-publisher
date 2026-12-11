@@ -41,23 +41,34 @@ test("a plate's record names its images and its figure's two files, lists the ba
   assert.deepEqual(missing.misses, misses);
 });
 
-test("a delivery's plates are read by one accessor, which reads the version 9 array and the current object", () => {
-  // Delivery version 9 recorded the plates as a top-level array and the release and date on `edition`; the portrait
-  // booklet's delivery records them as an object with `pages`, `release` and `date`. The version rose to 10 when the
-  // shape changed, so a version 9 delivery is read by its own shape rather than losing its plates and its release.
+test("a delivery's plates are read by one accessor, which reads the array and the object shape alike", () => {
+  // The deliveries before version 10 recorded the plates as a top-level array and the release and date on `edition`;
+  // the current version records them as an object with `pages`, `release` and `date`. The shape decides, not the
+  // version: version 8 and version 9 both wrote the array (a version 9 object also stands in this worktree's own
+  // build output), so a reader that keyed on the version would lose a version 8 delivery's plates and its release.
   assert.equal(DELIVERY_VERSION, 10);
   const pages = [{ page: 1, views: ["one"] }];
+  for (const version of [8, 9, 10]) {
+    assert.deepEqual(
+      platePages({ version, plates: pages, edition: { release: "1.2.0", date: "2026-1-2" } }),
+      {
+        pages,
+        release: "1.2.0",
+        date: "2026-1-2",
+      },
+      `version ${version}`,
+    );
+  }
   assert.deepEqual(
-    platePages({ version: 9, plates: pages, edition: { release: "1.2.0", date: "2026-1-2" } }),
-    {
-      pages,
-      release: "1.2.0",
-      date: "2026-1-2",
-    },
+    platePages({
+      version: 10,
+      plates: { pages, release: "1.3.0", date: "2026-2-3" },
+    }),
+    { pages, release: "1.3.0", date: "2026-2-3" },
   );
   assert.deepEqual(
     platePages({
-      version: DELIVERY_VERSION,
+      version: 9,
       plates: { pages, release: "1.3.0", date: "2026-2-3" },
     }),
     { pages, release: "1.3.0", date: "2026-2-3" },
