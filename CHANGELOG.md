@@ -6,7 +6,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/), and versions
 [Semantic Versioning](https://semver.org/). Versions below `1.0.0`
 remain pre-release contracts and may contain incompatible changes.
 
-## [Unreleased]
+## [0.26.0] - 2026-12-11
 
 ### Changed
 
@@ -44,6 +44,9 @@ remain pre-release contracts and may contain incompatible changes.
   least a day old: Node 26.14.0, the OpenSpec CLI 2.3.0, globals 17.15.0, knip 6.53.0, `playwright-core` 1.65.2 and
   Prettier 3.10.2, with `minimatch` at 11.0.10; the LikeC4 parser bundles fast-equals 6.4.3, immer 11.2.14 and
   tinyrainbow 3.2.1. The runtime dependencies do not change.
+- The delivery's manifest records version 10: the plates stand as an object with `pages`, `release` and `date`,
+  in place of a top-level array with the release and date on `edition`; `platePages` tells the two shapes apart
+  by the shape rather than the version, so a version 8 or 9 delivery keeps its plates and its release.
 
 ### Fixed
 
@@ -1779,6 +1782,7 @@ feedback_links=false` turns off; no text of a page is lost, and the edition, its
   during initial qualification.
 
 [in-toto Statement v1]: https://github.com/in-toto/attestation/blob/main/spec/v1/statement.md
+[0.26.0]: https://github.com/HengYangDS/architecture-publisher/releases/tag/v0.26.0
 [0.25.0]: https://github.com/HengYangDS/architecture-publisher/releases/tag/v0.25.0
 [0.24.0]: https://github.com/HengYangDS/architecture-publisher/releases/tag/v0.24.0
 [0.23.0]: https://github.com/HengYangDS/architecture-publisher/releases/tag/v0.23.0
