@@ -142,3 +142,19 @@ A build that does not ask for the booklet SHALL deliver every file byte for byte
 
 - **WHEN** a work built before the booklet existed is built again with the default media
 - **THEN** every file of the delivery keeps the digest it had
+
+### Requirement: The line back names its step
+
+Where the overview's course names the view, the view's question SHALL carry a line back to the overview naming the
+step. A step that names only a part SHALL NOT leave the line without words.
+
+#### Scenario: A step that names a part
+
+- **WHEN** an overview's course holds a step `{"id": "s1", "view": "one", "part": "ledger"}` and the part `ledger`
+  is labelled `Ledger`
+- **THEN** the page of the view `one` carries the line back to the overview naming `Ledger`
+
+#### Scenario: A step that names a label
+
+- **WHEN** a course's step gives its own label
+- **THEN** the line back names that label

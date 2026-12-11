@@ -55,7 +55,7 @@ manifest.
 
 ### Requirement: Manifest records
 
-The manifest SHALL record its format and version 9; the publisher's name and version; the model's id, title,
+The manifest SHALL record its format and version 10; the publisher's name and version; the model's id, title,
 language, SHA-256 and size; the declared repository; the build's quality and media; the binding's state and the
 number of files it recorded; the digests of the font, house, measuring and icon supplies and, when it delivers the
 page, Archify's; the plan, each view naming the number of its plate; each plate's record; and every artifact's
@@ -64,7 +64,7 @@ path, size and digest.
 #### Scenario: Identity fields
 
 - **WHEN** a model is built
-- **THEN** its manifest names the delivery format and version 9, the publisher's name and version and the model's
+- **THEN** its manifest names the delivery format and version 10, the publisher's name and version and the model's
   id, title, language, digest and size
 
 #### Scenario: A cited file's record
@@ -78,7 +78,7 @@ path, size and digest.
 
 - **WHEN** `archpub verify`, `archpub accept`, `archpub compare` or `archpub publish` is given a delivery whose
   manifest states version 7 or 8
-- **THEN** the command treats it as before this version, and refuses nothing for its version
+- **THEN** it is read as that version's record, each by its own shape
 
 ### Requirement: Check without output
 
@@ -1461,3 +1461,15 @@ end at the right margin, and its byline's rule SHALL stand at its distance above
 - **THEN** the body runs from 112 to 826 points, the key's baseline stands at 850 points, the rule over the foot at
   866 points and the foot's baseline at 886 points
 - **AND** the title page's summary band ends at 1552 points and its byline's rule stands at 760 points
+
+### Requirement: A delivery's plates are read by their shape
+
+A manifest SHALL be read for its plates by the shape it records, not by its version: an array at `plates` with the
+release and date on `edition`, or an object at `plates` with `pages`, `release` and `date`. One accessor SHALL read
+both shapes, so no reader of a delivery names a shape itself.
+
+#### Scenario: A delivery written before version 10
+
+- **WHEN** `archpub verify`, `archpub accept`, `archpub compare` or `archpub publish` is given a delivery whose
+  manifest records its plates as a top-level array, with its release and date in `edition`
+- **THEN** it reads that delivery's plates, release and date from that shape rather than finding them absent
