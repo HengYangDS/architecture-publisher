@@ -134,7 +134,7 @@ export async function measuresBlocks(root) {
       name: "strip-lengths",
       source: STRIP,
       text: () =>
-        `A strip is never shortened to fit its column: the plates draw their largest part at the longest of ${either(lengths.map(String))} px at which every view holds its strips and keeps its notes, or else at the longest at which every view holds its strips.`,
+        `A strip is never shortened to fit its column: the plates draw their largest part at whichever of ${either(lengths.map(String))} px lets every view hold its strips and the fewest plates lose their notes, the longest of those that tie.`,
     },
     {
       file: "docs/reference/model.md",

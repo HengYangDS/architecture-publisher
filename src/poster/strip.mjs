@@ -106,29 +106,27 @@ export function factsFor(style, mark) {
 export const longestOf = (style) => style.longest ?? STRIP_LENGTHS[0];
 
 /**
- * Plan and compose the plates at the longest strip length that lays out every view and whose result `fits`: the
- * predicate refuses a result whose notes a view lost to the strips' width, which a shorter strip may mend. Where no
- * length gives a result that fits, the longest that lays out every view is taken, so a page that cannot hold its
- * notes still prints; only where no length lays out every view is the last refusal passed on. A layout of every view
- * is never given up for a shorter length that lays out none: a view laid out at a shorter length need not lay out at
- * a still shorter one. A plan starts the build's page for its views, so the result taken is always the last plan's;
- * where the length kept was not the last planned, it is planned again. The plates that draw no strip are planned
- * once.
+ * Plan and compose the plates at the strip length that lays out every view and leaves the fewest plates without their
+ * notes, the longest of those that tie: `lost` counts the plates whose notes a view lost to the strips' width, which
+ * a shorter strip may mend. The lengths are tried longest first, so one at which no plate loses its notes ends the
+ * search. Only where no length lays out every view is the last refusal passed on: a layout of every view is never
+ * given up for a shorter length that lays out none, since a view laid out at one length need not lay out at a shorter
+ * one. A plan starts the build's page for its views, so the result taken is always the last plan's; where the length
+ * taken was not the last planned, it is planned again. The plates that draw no strip are planned once.
  * @template T
  * @param {Style} style
  * @param {(style: Style) => Promise<T>} plan
- * @param {(result: T) => boolean} [fits] whether a result is taken as it stands
- * @param {readonly number[]} [lengths] the lengths to try, longest first
+ * @param {(result: T) => number} [lost] how many plates of a result lost their notes
  * @returns {Promise<T>}
  */
-export async function withStripLength(style, plan, fits = () => true, lengths = STRIP_LENGTHS) {
+export async function withStripLength(style, plan, lost = () => 0) {
   if (!factsFor(style, "strip")) return plan(style);
-  /** @type {{ longest: number, result: T, call: number } | null} */
-  let kept = null;
+  /** @type {{ longest: number, result: T, lost: number, call: number } | null} */
+  let best = null;
   let calls = 0;
   /** @type {unknown} */
   let refusal;
-  for (const longest of lengths) {
+  for (const longest of STRIP_LENGTHS) {
     calls += 1;
     let result;
     try {
@@ -138,11 +136,12 @@ export async function withStripLength(style, plan, fits = () => true, lengths = 
       refusal = error;
       continue;
     }
-    if (fits(result)) return result;
-    kept ??= { longest, result, call: calls };
+    const count = lost(result);
+    if (count === 0) return result;
+    if (!best || count < best.lost) best = { longest, result, lost: count, call: calls };
   }
-  if (!kept) throw refusal;
-  return kept.call === calls ? kept.result : plan({ ...style, longest: kept.longest });
+  if (!best) throw refusal;
+  return best.call === calls ? best.result : plan({ ...style, longest: best.longest });
 }
 
 /**

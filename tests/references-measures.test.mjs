@@ -59,7 +59,7 @@ test("the writer writes a palette's colours, the strip's lengths, the age bands,
     const model = await read("docs/reference/model.md");
     for (const sentence of [
       "A palette of your own names a ground, an ink, four dye steps, one per age band, from new to old and an accent:",
-      "A strip is never shortened to fit its column: the plates draw their largest part at the longest of 320, 288 or 208 px at which every view holds its strips and keeps its notes, or else at the longest at which every view holds its strips.",
+      "A strip is never shortened to fit its column: the plates draw their largest part at whichever of 320, 288 or 208 px lets every view hold its strips and the fewest plates lose their notes, the longest of those that tie.",
       "The plates sort their files into the same four age bands, counted back from the pin's commit: changed within a week, over a week and within two weeks, over two weeks and within 30 days, and earlier; the key names each middle band by both bounds.",
     ])
       assert.ok(model.includes(`\n\n${sentence}\n\n`), sentence);

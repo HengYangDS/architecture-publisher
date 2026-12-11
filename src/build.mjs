@@ -341,8 +341,8 @@ async function preparing(modelPath, options, listener, deliver, begunPage) {
       return { style: drawn, views: planned, plates: laid };
     },
     // The plates' strips take their width from the body; a view that loses its parts' notes at one length is laid
-    // out again with all of them shorter before the page is accepted without them.
-    ({ plates }) => plates.every((plate) => !notesRefused(plate.composition?.notes)),
+    // out again with all of them shorter, and the length at which the fewest plates lose their notes is taken.
+    ({ plates }) => plates.filter((plate) => notesRefused(plate.composition?.notes)).length,
   );
   // The booklet draws each view in the form its landscape plate has, so it needs the plates laid out; they are
   // delivered with the plates alone.

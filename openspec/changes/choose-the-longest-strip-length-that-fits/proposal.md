@@ -17,12 +17,13 @@ Of the eleven other editions built with v0.26.0, nine draw their strips at 208 p
 
 ## What Changes
 
-- `src/poster/strip.mjs`: `STRIP_LENGTHS` declares 264 px between 320 and 208 px. `withStripLength` takes the
-  longest declared length at which every view lays out and every plate keeps its notes; where none keeps them, the
-  longest at which every view lays out; it refuses only when no length lays out every view. The result it returns is
-  always that of the last plan, so a page the plan starts belongs to the strips the plates draw.
+- `src/poster/strip.mjs`: `STRIP_LENGTHS` declares 264 px between 320 and 208 px. Of the lengths at which every
+  view lays out, `withStripLength` takes the one at which the fewest plates lose their notes, the longest of those
+  that tie, and refuses only when no length lays out every view. The result it returns is always that of the last
+  plan, so a page the plan starts belongs to the strips the plates draw. Its unused `lengths` parameter goes.
+- `src/build.mjs`: the plan's predicate counts the plates whose notes are refused, where it said whether none was.
 - `openspec/specs/poster-composition/spec.md`: the requirement "Strips keep to their boxes" names the three lengths,
-  and a new requirement, "The longest strip length that holds", states the choice among them.
+  and a new requirement, "The strip length that loses the fewest notes", states the choice among them.
 - `tools/docs/references/measures.mjs` and `docs/reference/model.md`: the reference's sentence on the strip's
   lengths names both reasons for a shorter length and the lengths it may take.
 - The tests that state the lengths, the order they are tried in, and the length a built fixture records.
@@ -39,14 +40,15 @@ None.
 
 ### Modified Capabilities
 
-`poster-composition`: the plates' strip length is the longest declared length that lays out every view and keeps
-every plate's notes, else the longest that lays out every view.
+`poster-composition`: of the declared strip lengths that lay out every view, the plates take the one at which the
+fewest plates lose their notes, the longest of those that tie.
 
 ## Impact
 
-`src/poster/strip.mjs`, the requirement, the reference writer and its generated sentence, and the tests named above.
-An edition whose plates now fall back to 208 px draws its strips at 264 px where its views lay out and keep their
-notes there; an edition that holds 320 px is unchanged. A plan takes about 30 seconds for the Architecture Publisher
-work; an edition that does not hold 264 px plans once more than before. `tasks.md` is the sole progress ledger.
+`src/poster/strip.mjs`, one line of `src/build.mjs`, the requirements, the reference writer and its generated
+sentence, and the tests named above. An edition that holds 320 px plans once, as before, and is unchanged. One that
+fell back to 208 px draws 264 px where its views lay out and keep their notes there, and plans twice, as before; one
+whose plates lose notes at every length plans each length and then the one it takes again, four plans where it made
+two. A plan takes 30 seconds to a minute for the published works. `tasks.md` is the sole progress ledger.
 
 Queue: `portrait-edition`.

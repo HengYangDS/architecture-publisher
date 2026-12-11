@@ -15,19 +15,18 @@ and plan their views again at each length they try.
 
 #### Scenario: A shorter scale for the plates
 
-- **WHEN** a view cannot be laid out with strips of 320 px for the largest part
-  and can at 264 px
+- **WHEN** a view cannot be laid out with strips of 320 px for the largest part,
+  and at 264 px every view can be laid out and no plate's notes are refused
 - **THEN** every plate of the plates draws its strips at 264 px for the largest
   part, and each key's sample strip shows that scale
 
 ## ADDED Requirements
 
-### Requirement: The longest strip length that holds
+### Requirement: The strip length that loses the fewest notes
 
-The plates SHALL take the longest of their strip lengths at which every view
-can be laid out and no plate's notes are refused; where no length keeps every
-plate's notes, the longest at which every view can be laid out. The plates
-SHALL be refused only when no length lays out every view.
+Of the strip lengths at which every view can be laid out, the plates SHALL take
+the one at which the fewest plates' notes are refused, and the longest of those
+that tie. The plates SHALL be refused only when no length lays out every view.
 
 #### Scenario: A shorter scale that keeps the notes
 
@@ -36,9 +35,15 @@ SHALL be refused only when no length lays out every view.
   refused
 - **THEN** the plates draw their strips at 264 px for the largest part
 
+#### Scenario: Fewer notes lost at a shorter scale
+
+- **WHEN** every view can be laid out at each length, three plates' notes are
+  refused at 320 px and one plate's at 264 and at 208 px
+- **THEN** the plates draw their strips at 264 px for the largest part
+
 #### Scenario: A layout kept when no shorter scale lays out
 
-- **WHEN** every view can be laid out at 320 px and at 264 px, a plate's notes
+- **WHEN** every view can be laid out at 320 px and at 264 px, one plate's notes
   are refused at both, and a view cannot be laid out at 208 px
 - **THEN** the plates draw their strips at 320 px for the largest part, without
   the refused notes, and the build is not refused
