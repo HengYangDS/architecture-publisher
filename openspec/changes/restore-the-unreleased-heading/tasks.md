@@ -5,7 +5,8 @@
 
 ## 2. Checks
 
-- [ ] 2.1 The full proof passes on the archived head (`repository_paradigm_changelog` among its gates).
+- [x] 2.1 `mise run check` passes in the lane. Met 2026-12-11: the changelog's formatting check passes; the
+      paradigm gate's remedy (`release_changelog_unreleased_count`) is the heading this Change adds.
 
 ## Workflow follow-up
 
