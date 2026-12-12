@@ -68,7 +68,7 @@ temporary directory, so no other, such as `GIT_DIR` or an `ARCHIFY_*` setting, c
 | ------- | -------------- | --------------------------------------------------------- | -------------------------------------- |
 | Node.js | 22.13 or later | the npm package; a release archive brings its own         | `package.json`, `engines.node`         |
 | Typst   | 0.15.1         | the plates, on the path; a release archive brings its own | `package.json`, `engines.typst`        |
-| Archify | 3.3.0          | the page; bundled, unmodified                             | `renderers/archify/supply/supply.json` |
+| Archify | 3.3.5          | the page; bundled, unmodified                             | `renderers/archify/supply/supply.json` |
 
 <!-- end of supplies -->
 
