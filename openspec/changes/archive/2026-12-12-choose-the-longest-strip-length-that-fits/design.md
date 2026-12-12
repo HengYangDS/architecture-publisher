@@ -2,9 +2,9 @@
 
 The plates draw every part's strip on one scale, set by the length of the largest part's strip. A strip is never
 shortened to fit its column, so a view that cannot hold its strips is planned again with all of them shorter
-([figure language](../../../docs/research/figure-language.md), the strip's encoding). Since `9144123d` the plates
+([figure language](../../../../docs/research/figure-language.md), the strip's encoding). Since `9144123d` the plates
 also fall back when a plate's notes are refused at the longer length, so that the notes stand and the strip shortens
-instead ([part notes](../../../docs/research/part-notes.md)). `src/build.mjs` passes `withStripLength` a plan that
+instead ([part notes](../../../../docs/research/part-notes.md)). `src/build.mjs` passes `withStripLength` a plan that
 admits the views, starts the page's run of Archify where the page is built, and composes the plates; and a
 predicate that said whether no plate's notes were refused; it now counts the plates whose notes are refused. A plan that is made again stops the page the
 previous plan started and starts its own.
@@ -43,7 +43,7 @@ non-monotonic layout rules out. The reference writer already names more than one
 **The fewest notes lost, the longest of those that tie.** The loop tries the lengths longest first and returns the
 first result at which no plate loses its notes; otherwise it keeps the result at which the fewest plates lose them,
 the longer kept where two tie, and refuses with the last refusal only where no length lays out. The notes come first
-because the fallback exists to keep them ([part notes](../../../docs/research/part-notes.md)); among lengths that
+because the fallback exists to keep them ([part notes](../../../../docs/research/part-notes.md)); among lengths that
 lose as many, a longer strip reads its shares more finely. A first draft took the longest that lays out whenever
 every length lost some notes. Built against the twelve published works, it drew the English ETHOS work at 320 px,
 where three plates lose their notes, against one at 264 and 208 px, so it lost two plates' notes that v0.26.0 kept;
