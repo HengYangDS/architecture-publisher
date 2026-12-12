@@ -53,6 +53,18 @@ with lifecycle scripts disabled, then checks the resulting archive through
 publint's tarball API. Its temporary archive is removed on success or failure.
 Run it through npm so Node's bundled npm cannot replace the selected version.
 
+`npm pack` copies the install tree without reading the lock, so a pack made
+before `mise run bootstrap` carries the dependencies and the LikeC4 parser of
+an earlier lock. `tools/checks/locked-pack.mjs` refuses such an archive by
+comparing it with the checkout and the lock: every packed file is the
+checkout's, byte for byte; every package under `node_modules/` in the archive
+is a lock entry marked `inBundle` at the version the archive states; its files
+equal the installed ones; and `node_modules/.package-lock.json` holds every
+entry the lock installs, at the lock's integrity, with a platform-skipped
+`optional` entry the only one allowed to be absent. `npm run check:package`
+runs it on the archive it packs, and `tools/release/archive.mjs assemble`
+refuses a `--package` that fails it before it reads a platform.
+
 The supply checks bind each bundled supply to its recorded identity:
 `node tools/supply/likec4.mjs --check` and `node tools/supply/icons.mjs --check`.
 Archify's complete release archive is retained under `tools/supply/archives/`,

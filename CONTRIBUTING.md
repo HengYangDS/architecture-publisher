@@ -85,7 +85,11 @@ SHA-256 values are the Release's. The plate in the [README](README.md) is
 built by the released version from the publisher's own work.
 
 A Release holds the npm package, the command's archives and their declaration,
-with `SHA256SUMS`. On macOS, from the tag's package:
+with `SHA256SUMS`. Pack it from an install `mise run bootstrap` has just made:
+`npm pack` copies the install tree without reading the lock, and the release
+tooling refuses an archive whose files, bundled packages or generated parser
+differ from the checkout and the lock (`npm run check:package`,
+`tools/checks/locked-pack.mjs`). On macOS, from the tag's package:
 
 ```sh
 SOURCE_DATE_EPOCH=$(git log -1 --format=%ct vX.Y.Z) node tools/release/archive.mjs assemble \
