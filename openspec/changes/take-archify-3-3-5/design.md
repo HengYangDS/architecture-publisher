@@ -66,3 +66,38 @@ digest `9bd02384334090925b39bd08475b08853969c123bd8d120e85eefcc11c903277`.
   released publisher, and lies outside this change.
 - **Vendoring a release copies its whole surface.** That is the existing arrangement and the reason the contract
   names every bundled byte; the trade-off is a larger diff per version bump in exchange for provenance.
+
+## Review
+
+An independent review read the change before its archive in two passes, both through ocr 1.14.11 on the provider
+`ucloud` with model `claude-fable-5-2`.
+
+The first pass read the range `d6d3241684ad..4c2ddf3ff333` — the archive, the supply, the contract, the docs and the
+changelog — and ended `partial`: 101 of its 145 selected items could not be read (14 of 1409 model requests failed
+and two were cancelled), and it raised 40 findings. It reads no Markdown, so the design, the changelog and the
+documentation of this range were not part of it. All 40 findings sit inside `renderers/archify/supply/`, the
+vendored release, whose bytes this change copies unmodified. The non-goal answers them: the release is taken as
+published and not patched, and each finding belongs to Archify upstream. The one that bears on what this change
+bundles is answered here:
+
+- **`locales/manifest.json` enrolls `th`, with no `th.json` bundled** (finding 40, the only high one). Read against
+  both releases: 3.3.0's manifest enrolls `ar` and `ru`, and 3.3.0's bundle carries neither; 3.3.5's manifest enrolls
+  `ar`, `ru` and `th`, and this bundle carries none of the three. The selection rule takes the paths the bundled code
+  reaches, not the files a manifest names, so the shape is 3.3.0's, inherited unchanged rather than introduced here.
+  The works name `en` and `zh-CN` only, both bundled, so the gap is inert for every publication; a later change could
+  take the catalogs the manifest enrolls.
+
+The second pass scanned `tests/map-choice.test.mjs`, the one file the range review did not reach, and raised five
+findings on it. Each is answered in code:
+
+1. Six casts of one view to `any`, one per call, are now one `chosenOf` helper, which states why the cast is there.
+2. The zeroed-measure literal repeated in two ranking tests is now one `CLEAN_METRICS` constant, so a measure added
+   to the ranking is added in one place.
+3. A pinned label's connection is asserted present before its offsets are read, so a missing id names itself instead
+   of failing as a `TypeError` without it.
+4. The layout test's comment named five parts while its probe covered two; the probe now covers all five.
+5. The per-test `card` and `route` builders are kept: each test states only the shape it builds, and the two that
+   compare measures share the constant in 2.
+
+These answers came after both passes, so neither read the final test file; the suite and the change's gates read it
+instead.

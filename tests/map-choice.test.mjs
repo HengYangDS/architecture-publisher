@@ -26,10 +26,30 @@ const fits = async () => ({ fits: true, width: 2400, height: 1350 });
 const viewsOf = (model) => planViews(model, fits);
 const firstView = async (model) => (await viewsOf(model))[0];
 
+/** Every measure the ranking reads, at zero: the base each hand-made measure starts from. */
+const CLEAN_METRICS = {
+  tangles: 0,
+  joins: 0,
+  hugs: 0,
+  crossings: 0,
+  mislabels: 0,
+  doubles: 0,
+  routesOverTwoBends: 0,
+  labels: 0,
+  crowded: 0,
+  maxStretch: 0,
+};
+
+/**
+ * One view's chosen diagram. The plan types a view for the planner and the choice reads the same object by its
+ * parts, so the one cast is held here.
+ */
+const chosenOf = (model, view) => chooseDiagram(model, /** @type {any} */ (view));
+
 test("Archify chooses every side when the grid's sides cross on its routes", async () => {
   const { model } = await loadModel(BROWSER_USE_MODEL);
   const action = (await viewsOf(model)).find(({ id }) => id === "action");
-  const chosen = await chooseDiagram(model, /** @type {any} */ (action));
+  const chosen = await chosenOf(model, action);
   assert.equal(chosen.sides, "archify");
   assert.deepEqual([chosen.metrics.crossings, chosen.metrics.tangles], [0, 0]);
   assert.ok(chosen.candidates > diagramCandidates(model, /** @type {any} */ (action)).length);
@@ -357,7 +377,7 @@ test("a view that stands above its steps at every width takes rows of two beside
   // beside them and misreads none.
   const { model } = await loadModel(CONTEXT_MODE_MODEL);
   const sandbox = (await viewsOf(model)).find(({ id }) => id === "sandbox");
-  const chosen = await chooseDiagram(model, /** @type {any} */ (sandbox));
+  const chosen = await chosenOf(model, sandbox);
   const { crossings, tangles, joins, hugs, mislabels } = chosen.metrics;
   assert.deepEqual([crossings, tangles, joins, hugs, mislabels], [0, 0, 0, 0, 0]);
   assert.equal(chosen.beside, true);
@@ -367,12 +387,13 @@ test("a view that stands above its steps at every width takes rows of two beside
 test("a pinned label carries an offset from Archify's anchor, not an anchor of its own", async () => {
   const { model } = await loadModel(BROWSER_USE_MODEL);
   const perception = (await viewsOf(model)).find(({ id }) => id === "perception");
-  const chosen = await chooseDiagram(model, /** @type {any} */ (perception));
+  const chosen = await chosenOf(model, perception);
   assert.equal(chosen.metrics.mislabels, 0);
   assert.ok(chosen.pinned.length > 0, "the view pins a label");
   // The pin is an offset from Archify's anchor, which keeps the route's ends spread.
   for (const id of chosen.pinned) {
     const pinned = chosen.document.connections.find((connection) => connection.id === id);
+    assert.ok(pinned, `the document carries connection ${id}`);
     assert.ok(Number.isInteger(pinned.labelDx) && Number.isInteger(pinned.labelDy), id);
     assert.equal("labelAt" in pinned, false, id);
   }
@@ -382,20 +403,8 @@ test("a label read as another's outranks a preview beside its steps", () => {
   // Archify 3.3.5 lays AIGW's narrow adapter preview clean on every measure ranked before the place a preview takes,
   // so the view now takes that preview beside its steps (measured 2026-12-13); the order is held on hand-made
   // measures, as the review of 2026-11-24 held the one above it.
-  const clean = {
-    tangles: 0,
-    joins: 0,
-    hugs: 0,
-    crossings: 0,
-    mislabels: 0,
-    doubles: 0,
-    routesOverTwoBends: 0,
-    labels: 0,
-    crowded: 0,
-    maxStretch: 0,
-  };
   const candidate = (index, metrics, width) => ({
-    metrics: { ...clean, ...metrics },
+    metrics: { ...CLEAN_METRICS, ...metrics },
     width: 960,
     height: 540,
     drawing: { width, smallest: 11 },
@@ -418,7 +427,7 @@ test("the AIGW adapters view takes its narrow preview beside the steps on 3.3.5"
   // diagram is unchanged (measured 2026-12-13).
   const { model } = await loadModel(AIGW_MODEL);
   const adapters = (await viewsOf(model)).find(({ id }) => id === "adapters");
-  const chosen = await chooseDiagram(model, /** @type {any} */ (adapters));
+  const chosen = await chosenOf(model, adapters);
   assert.deepEqual(
     [chosen.metrics.crossings, chosen.metrics.mislabels, chosen.metrics.hugs],
     [0, 0, 0],
@@ -432,14 +441,14 @@ test("labels Archify stacks in one gap are each chosen clearly their own route's
   // events" 5 px apart between their two routes.
   const { model } = await loadModel(CONTEXT_MODE_MODEL);
   const overview = (await viewsOf(model)).find(({ id }) => id === "overview");
-  const chosen = await chooseDiagram(model, /** @type {any} */ (overview));
+  const chosen = await chosenOf(model, overview);
   assert.deepEqual([chosen.metrics.mislabels, chosen.metrics.crossings], [0, 0]);
 });
 
 test("the connections that cross take other sides when that clears their crossings", async () => {
   const { model } = await loadModel(CONTEXT_MODE_MODEL);
   const retrieval = (await viewsOf(model)).find(({ id }) => id === "retrieval");
-  const chosen = await chooseDiagram(model, /** @type {any} */ (retrieval));
+  const chosen = await chosenOf(model, retrieval);
   assert.deepEqual([chosen.metrics.crossings, chosen.metrics.tangles], [0, 0]);
   assert.ok(chosen.resided.length > 0);
 });
@@ -475,7 +484,7 @@ test("an Archify answer without a route measure the choice ranks by is refused, 
   };
   assert.equal(routeLayout(layout, 1), layout);
   assert.throws(() => routeLayout(layout, 2), { code: "page_measures_missing" });
-  for (const part of ["viewBox", "labels"])
+  for (const part of ["viewBox", "components", "boundaries", "labels", "connections"])
     assert.throws(() => routeLayout({ ...layout, [part]: undefined }, 1), {
       code: "page_measures_missing",
     });
@@ -527,20 +536,8 @@ test("a preview stands beside its steps when its smallest text reaches the floor
 test("among candidates that all misread, the one that misreads least ranks first, before fewer crossings", () => {
   // Since Archify 3.3.0 no fixture of the suite has every candidate misread (the review of 2026-11-24), so the
   // ranking is held on hand-made measures: routes a reader takes for one outrank a crossing.
-  const clean = {
-    tangles: 0,
-    joins: 0,
-    hugs: 0,
-    crossings: 0,
-    mislabels: 0,
-    doubles: 0,
-    routesOverTwoBends: 0,
-    labels: 0,
-    crowded: 0,
-    maxStretch: 0,
-  };
   const candidate = (index, metrics) => ({
-    metrics: { ...clean, ...metrics },
+    metrics: { ...CLEAN_METRICS, ...metrics },
     width: 960,
     height: 540,
     drawing: { width: 600, smallest: 11 },
