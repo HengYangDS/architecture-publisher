@@ -378,16 +378,53 @@ test("a pinned label carries an offset from Archify's anchor, not an anchor of i
   }
 });
 
-test("a label read as another's outranks a preview beside its steps", async () => {
-  // The best of AIGW's adapter diagrams that Archify's reader sets beside their
-  // steps sets "realized by" on the corner of Codex, the card it points to, and
-  // "guards" 2 px from the card it guards; the best above its steps sets every
-  // label where it reads as its own route's.
+test("a label read as another's outranks a preview beside its steps", () => {
+  // Archify 3.3.5 lays AIGW's narrow adapter preview clean on every measure ranked before the place a preview takes,
+  // so the view now takes that preview beside its steps (measured 2026-12-13); the order is held on hand-made
+  // measures, as the review of 2026-11-24 held the one above it.
+  const clean = {
+    tangles: 0,
+    joins: 0,
+    hugs: 0,
+    crossings: 0,
+    mislabels: 0,
+    doubles: 0,
+    routesOverTwoBends: 0,
+    labels: 0,
+    crowded: 0,
+    maxStretch: 0,
+  };
+  const candidate = (index, metrics, width) => ({
+    metrics: { ...clean, ...metrics },
+    width: 960,
+    height: 540,
+    drawing: { width, smallest: 11 },
+    index,
+  });
+  const [above, mislabelled] = [candidate(0, {}, 960), candidate(1, { mislabels: 1 }, 600)].sort(
+    compare,
+  );
+  assert.equal(above.drawing.width, 960);
+  assert.equal(mislabelled.drawing.width, 600);
+  const [beside, wide] = [candidate(2, {}, 600), candidate(3, {}, 960)].sort(compare);
+  assert.equal(beside.drawing.width, 600);
+  assert.equal(wide.drawing.width, 960);
+});
+
+test("the AIGW adapters view takes its narrow preview beside the steps on 3.3.5", async () => {
+  // On Archify 3.3.0 the best narrow preview of this view crowded one card side and crossed one route, so the view
+  // took its wide diagram above its steps. 3.3.5 lays that preview clean on every measure ranked before the place a
+  // preview takes, and that place then outranks the two doubled routes and one crowded label it keeps; the wide
+  // diagram is unchanged (measured 2026-12-13).
   const { model } = await loadModel(AIGW_MODEL);
   const adapters = (await viewsOf(model)).find(({ id }) => id === "adapters");
   const chosen = await chooseDiagram(model, /** @type {any} */ (adapters));
-  assert.deepEqual([chosen.metrics.crossings, chosen.metrics.mislabels], [0, 0]);
-  assert.equal(chosen.beside, false);
+  assert.deepEqual(
+    [chosen.metrics.crossings, chosen.metrics.mislabels, chosen.metrics.hugs],
+    [0, 0, 0],
+  );
+  assert.equal(chosen.beside, true);
+  assert.equal(chosen.width, 600);
 });
 
 test("labels Archify stacks in one gap are each chosen clearly their own route's", async () => {

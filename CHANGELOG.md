@@ -17,6 +17,8 @@ remain pre-release contracts and may contain incompatible changes.
   plus every module they reach through a static import or a literal `import()` target, 214 files in all; 3.3.5's
   CLI loads its command modules that way, so the closure follows the released CLI rather than static imports alone.
   `modules/` and `story/cli.mjs` stay out as companion trees no publisher path runs. No bundled file is edited.
+  In one measured view the narrow preview now reads clean where 3.3.0's crowded a card and crossed a route, so that
+  view's diagram stands beside its steps.
 - The release tools refuse a package archive that does not match the checkout and the lock it was packed from.
   `npm pack` copies the install tree without reading the lock, so a pack made before an install for the current
   lock carried an older `sisteransi` and LikeC4 parser into the 0.26.1 release. `npm run check:package` and

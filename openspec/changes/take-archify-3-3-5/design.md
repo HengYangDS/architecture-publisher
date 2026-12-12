@@ -50,6 +50,13 @@ digest `9bd02384334090925b39bd08475b08853969c123bd8d120e85eefcc11c903277`.
 - **Take the release archive, not a patch.** The bundle is the unmodified release; a local patch to 3.3.0 would take
   on a vendor modification with its own provenance and maintenance. Keeping 3.3.0 was rejected because the fix the
   works waits on exists only in 3.3.5.
+- **One view's choice moves with 3.3.5's layout, and its rule is held on hand-made measures.** On 3.3.0 the best
+  narrow preview of AIGW's adapters view crowded one card side and crossed one route, so the view took its wide
+  diagram above its steps. 3.3.5 lays that preview clean on every measure ranked before the place a preview takes,
+  and that place then outranks the two doubled routes and one crowded label the preview keeps; the wide diagram is
+  unchanged (measured 2026-12-13, each layout's group on its own). The tests that encoded a release's placement are
+  restated with that measurement, and the ordering rule itself is pinned on hand-made measures so a later release's
+  layout cannot silently retire it.
 
 ## Risks / Trade-offs
 
