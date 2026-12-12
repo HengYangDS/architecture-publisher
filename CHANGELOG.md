@@ -8,6 +8,8 @@ remain pre-release contracts and may contain incompatible changes.
 
 ## [Unreleased]
 
+## [0.26.1] - 2026-12-12
+
 ### Fixed
 
 - A build no longer refuses plates it has laid out. The plates drew their largest part at 320 px and, where a view
@@ -1796,6 +1798,7 @@ feedback_links=false` turns off; no text of a page is lost, and the edition, its
   during initial qualification.
 
 [in-toto Statement v1]: https://github.com/in-toto/attestation/blob/main/spec/v1/statement.md
+[0.26.1]: https://github.com/HengYangDS/architecture-publisher/releases/tag/v0.26.1
 [0.26.0]: https://github.com/HengYangDS/architecture-publisher/releases/tag/v0.26.0
 [0.25.0]: https://github.com/HengYangDS/architecture-publisher/releases/tag/v0.25.0
 [0.24.0]: https://github.com/HengYangDS/architecture-publisher/releases/tag/v0.24.0
