@@ -19,5 +19,6 @@
 
 ## 2. The full check
 
-- [ ] 2.1 Run the full check on the change head under one host ticket; done when every gate passes and the change
-      is proven.
+- [x] 2.1 Run the full check on the change head under one host ticket; done when every gate passes and the change
+      is proven. Met 2026-12-12: head `a36c7bb5` passed all 13 gates under one host ticket queued 18:24:02Z and
+      released 18:45:38Z, attestation `8eed928a…bfa`.
