@@ -65,6 +65,62 @@ integrity_gate = "source-integrity"
   "tools/supply/archives/archify-3.3.5.zip#sha256:9bd02384334090925b39bd08475b08853969c123bd8d120e85eefcc11c903277",
   "archify/bin/archify.mjs",
 ]
+"renderers/archify/supply/bin/cli/artifact-commands.mjs" = [
+  "tools/supply/archives/archify-3.3.5.zip#sha256:9bd02384334090925b39bd08475b08853969c123bd8d120e85eefcc11c903277",
+  "archify/bin/cli/artifact-commands.mjs",
+]
+"renderers/archify/supply/bin/cli/browser-evidence.mjs" = [
+  "tools/supply/archives/archify-3.3.5.zip#sha256:9bd02384334090925b39bd08475b08853969c123bd8d120e85eefcc11c903277",
+  "archify/bin/cli/browser-evidence.mjs",
+]
+"renderers/archify/supply/bin/cli/compare-command.mjs" = [
+  "tools/supply/archives/archify-3.3.5.zip#sha256:9bd02384334090925b39bd08475b08853969c123bd8d120e85eefcc11c903277",
+  "archify/bin/cli/compare-command.mjs",
+]
+"renderers/archify/supply/bin/cli/delivery-command.mjs" = [
+  "tools/supply/archives/archify-3.3.5.zip#sha256:9bd02384334090925b39bd08475b08853969c123bd8d120e85eefcc11c903277",
+  "archify/bin/cli/delivery-command.mjs",
+]
+"renderers/archify/supply/bin/cli/delivery-journal.mjs" = [
+  "tools/supply/archives/archify-3.3.5.zip#sha256:9bd02384334090925b39bd08475b08853969c123bd8d120e85eefcc11c903277",
+  "archify/bin/cli/delivery-journal.mjs",
+]
+"renderers/archify/supply/bin/cli/delivery-ownership.mjs" = [
+  "tools/supply/archives/archify-3.3.5.zip#sha256:9bd02384334090925b39bd08475b08853969c123bd8d120e85eefcc11c903277",
+  "archify/bin/cli/delivery-ownership.mjs",
+]
+"renderers/archify/supply/bin/cli/delivery-paths.mjs" = [
+  "tools/supply/archives/archify-3.3.5.zip#sha256:9bd02384334090925b39bd08475b08853969c123bd8d120e85eefcc11c903277",
+  "archify/bin/cli/delivery-paths.mjs",
+]
+"renderers/archify/supply/bin/cli/delivery-provenance.mjs" = [
+  "tools/supply/archives/archify-3.3.5.zip#sha256:9bd02384334090925b39bd08475b08853969c123bd8d120e85eefcc11c903277",
+  "archify/bin/cli/delivery-provenance.mjs",
+]
+"renderers/archify/supply/bin/cli/delivery-target-state.mjs" = [
+  "tools/supply/archives/archify-3.3.5.zip#sha256:9bd02384334090925b39bd08475b08853969c123bd8d120e85eefcc11c903277",
+  "archify/bin/cli/delivery-target-state.mjs",
+]
+"renderers/archify/supply/bin/cli/delivery-transaction.mjs" = [
+  "tools/supply/archives/archify-3.3.5.zip#sha256:9bd02384334090925b39bd08475b08853969c123bd8d120e85eefcc11c903277",
+  "archify/bin/cli/delivery-transaction.mjs",
+]
+"renderers/archify/supply/bin/cli/finalize-command.mjs" = [
+  "tools/supply/archives/archify-3.3.5.zip#sha256:9bd02384334090925b39bd08475b08853969c123bd8d120e85eefcc11c903277",
+  "archify/bin/cli/finalize-command.mjs",
+]
+"renderers/archify/supply/bin/cli/maintenance-commands.mjs" = [
+  "tools/supply/archives/archify-3.3.5.zip#sha256:9bd02384334090925b39bd08475b08853969c123bd8d120e85eefcc11c903277",
+  "archify/bin/cli/maintenance-commands.mjs",
+]
+"renderers/archify/supply/bin/cli/runtime.mjs" = [
+  "tools/supply/archives/archify-3.3.5.zip#sha256:9bd02384334090925b39bd08475b08853969c123bd8d120e85eefcc11c903277",
+  "archify/bin/cli/runtime.mjs",
+]
+"renderers/archify/supply/bin/cli/staging.mjs" = [
+  "tools/supply/archives/archify-3.3.5.zip#sha256:9bd02384334090925b39bd08475b08853969c123bd8d120e85eefcc11c903277",
+  "archify/bin/cli/staging.mjs",
+]
 "renderers/archify/supply/bin/delivery-update.mjs" = [
   "tools/supply/archives/archify-3.3.5.zip#sha256:9bd02384334090925b39bd08475b08853969c123bd8d120e85eefcc11c903277",
   "archify/bin/delivery-update.mjs",
@@ -324,6 +380,50 @@ integrity_gate = "source-integrity"
 "renderers/archify/supply/package.json" = [
   "tools/supply/archives/archify-3.3.5.zip#sha256:9bd02384334090925b39bd08475b08853969c123bd8d120e85eefcc11c903277",
   "archify/package.json",
+]
+"renderers/archify/supply/pr/attach-common.mjs" = [
+  "tools/supply/archives/archify-3.3.5.zip#sha256:9bd02384334090925b39bd08475b08853969c123bd8d120e85eefcc11c903277",
+  "archify/pr/attach-common.mjs",
+]
+"renderers/archify/supply/pr/attach-gitlab.mjs" = [
+  "tools/supply/archives/archify-3.3.5.zip#sha256:9bd02384334090925b39bd08475b08853969c123bd8d120e85eefcc11c903277",
+  "archify/pr/attach-gitlab.mjs",
+]
+"renderers/archify/supply/pr/attach.mjs" = [
+  "tools/supply/archives/archify-3.3.5.zip#sha256:9bd02384334090925b39bd08475b08853969c123bd8d120e85eefcc11c903277",
+  "archify/pr/attach.mjs",
+]
+"renderers/archify/supply/pr/build.mjs" = [
+  "tools/supply/archives/archify-3.3.5.zip#sha256:9bd02384334090925b39bd08475b08853969c123bd8d120e85eefcc11c903277",
+  "archify/pr/build.mjs",
+]
+"renderers/archify/supply/pr/cli.mjs" = [
+  "tools/supply/archives/archify-3.3.5.zip#sha256:9bd02384334090925b39bd08475b08853969c123bd8d120e85eefcc11c903277",
+  "archify/pr/cli.mjs",
+]
+"renderers/archify/supply/pr/errors.mjs" = [
+  "tools/supply/archives/archify-3.3.5.zip#sha256:9bd02384334090925b39bd08475b08853969c123bd8d120e85eefcc11c903277",
+  "archify/pr/errors.mjs",
+]
+"renderers/archify/supply/pr/manifest.mjs" = [
+  "tools/supply/archives/archify-3.3.5.zip#sha256:9bd02384334090925b39bd08475b08853969c123bd8d120e85eefcc11c903277",
+  "archify/pr/manifest.mjs",
+]
+"renderers/archify/supply/pr/markdown.mjs" = [
+  "tools/supply/archives/archify-3.3.5.zip#sha256:9bd02384334090925b39bd08475b08853969c123bd8d120e85eefcc11c903277",
+  "archify/pr/markdown.mjs",
+]
+"renderers/archify/supply/pr/metadata.mjs" = [
+  "tools/supply/archives/archify-3.3.5.zip#sha256:9bd02384334090925b39bd08475b08853969c123bd8d120e85eefcc11c903277",
+  "archify/pr/metadata.mjs",
+]
+"renderers/archify/supply/pr/preflight.mjs" = [
+  "tools/supply/archives/archify-3.3.5.zip#sha256:9bd02384334090925b39bd08475b08853969c123bd8d120e85eefcc11c903277",
+  "archify/pr/preflight.mjs",
+]
+"renderers/archify/supply/pr/story-svg.mjs" = [
+  "tools/supply/archives/archify-3.3.5.zip#sha256:9bd02384334090925b39bd08475b08853969c123bd8d120e85eefcc11c903277",
+  "archify/pr/story-svg.mjs",
 ]
 "renderers/archify/supply/renderers/architecture/architecture-boundaries.mjs" = [
   "tools/supply/archives/archify-3.3.5.zip#sha256:9bd02384334090925b39bd08475b08853969c123bd8d120e85eefcc11c903277",
@@ -641,6 +741,14 @@ integrity_gate = "source-integrity"
   "tools/supply/archives/archify-3.3.5.zip#sha256:9bd02384334090925b39bd08475b08853969c123bd8d120e85eefcc11c903277",
   "archify/renderers/shared/spatial-grid.mjs",
 ]
+"renderers/archify/supply/renderers/shared/svg-bake.mjs" = [
+  "tools/supply/archives/archify-3.3.5.zip#sha256:9bd02384334090925b39bd08475b08853969c123bd8d120e85eefcc11c903277",
+  "archify/renderers/shared/svg-bake.mjs",
+]
+"renderers/archify/supply/renderers/shared/svg-export.mjs" = [
+  "tools/supply/archives/archify-3.3.5.zip#sha256:9bd02384334090925b39bd08475b08853969c123bd8d120e85eefcc11c903277",
+  "archify/renderers/shared/svg-export.mjs",
+]
 "renderers/archify/supply/renderers/shared/svg-path-analysis.mjs" = [
   "tools/supply/archives/archify-3.3.5.zip#sha256:9bd02384334090925b39bd08475b08853969c123bd8d120e85eefcc11c903277",
   "archify/renderers/shared/svg-path-analysis.mjs",
@@ -769,9 +877,17 @@ integrity_gate = "source-integrity"
   "tools/supply/archives/archify-3.3.5.zip#sha256:9bd02384334090925b39bd08475b08853969c123bd8d120e85eefcc11c903277",
   "archify/scripts/check-render-output.mjs",
 ]
+"renderers/archify/supply/scripts/check-update.mjs" = [
+  "tools/supply/archives/archify-3.3.5.zip#sha256:9bd02384334090925b39bd08475b08853969c123bd8d120e85eefcc11c903277",
+  "archify/scripts/check-update.mjs",
+]
 "renderers/archify/supply/scripts/update-contract.mjs" = [
   "tools/supply/archives/archify-3.3.5.zip#sha256:9bd02384334090925b39bd08475b08853969c123bd8d120e85eefcc11c903277",
   "archify/scripts/update-contract.mjs",
+]
+"renderers/archify/supply/story/output.mjs" = [
+  "tools/supply/archives/archify-3.3.5.zip#sha256:9bd02384334090925b39bd08475b08853969c123bd8d120e85eefcc11c903277",
+  "archify/story/output.mjs",
 ]
 "renderers/archify/supply/story/vendor/html-parser.mjs" = [
   "tools/supply/archives/archify-3.3.5.zip#sha256:9bd02384334090925b39bd08475b08853969c123bd8d120e85eefcc11c903277",

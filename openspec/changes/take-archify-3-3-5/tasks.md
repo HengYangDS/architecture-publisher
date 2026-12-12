@@ -7,12 +7,14 @@
       `scripts/build-zip.sh` under Node 22.23.5 produced 511 files with sha256 `9bd02384…3277`, the same bytes the
       tag commits.
 - [x] 1.2 Replace the archive with `archify-3.3.5.zip` and write the supply files: the 132 paths the 3.3.0 supply
-      holds plus every module they import statically, taken from the new archive, none edited; `supply.json`
-      restates the version, the source commit, the archive digest and each file's digest. Done when every bundled
-      file equals its archive member and the closure has no unresolved import. Done: 185 files, each digest
-      recomputed and equal to its archive member; 53 added, 0 dropped, 0 unresolved.
+      holds plus every module they reach through a static import or a literal `import()` target, taken from the new
+      archive, none edited; `modules/` and `story/cli.mjs` stay out as companion trees no publisher path runs.
+      `supply.json` restates the version, the source commit, the archive digest and each file's digest. Done when
+      every bundled file equals its archive member and the closure has no unresolved import. Done: 214 files, each
+      digest recomputed and equal to its archive member; 82 added, 0 dropped, 0 unresolved; the CLI starts and runs
+      `validate`.
 - [x] 1.3 Name the new archive and its members in the upstream source contract and regenerate the supplies table;
-      done when `check:generated`, `check:docs` and the source-integrity gate pass. Done: the contract names 185
+      done when `check:generated`, `check:docs` and the source-integrity gate pass. Done: the contract names 214
       members under the archive digest, `tools/docs/references.mjs --write` restates 3.3.5, and both checks pass.
 
 ## 2. The full check

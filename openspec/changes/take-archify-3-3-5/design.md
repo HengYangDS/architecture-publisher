@@ -34,11 +34,19 @@ digest `9bd02384334090925b39bd08475b08853969c123bd8d120e85eefcc11c903277`.
 
 - **The archive is the single source.** Every carrier is updated from one verified artifact, so the version, the
   digests and the bytes cannot disagree.
+- **The closure follows what the CLI loads, not only static imports.** The first attempt resolved static imports
+  alone, took 185 files, and proved the point: `node-behavior` failed 61 tests because the bundled CLI could not
+  start — `bin/archify.mjs` loads `bin/cli/*` through literal `import()` calls, and 3.3.0 had no such directory.
+  The gate caught it before the change landed; the rule now includes those literals.
 - **The selection rule.** The bundle holds the 132 paths the 3.3.0 supply already holds plus every module they
-  import statically, resolved inside the 3.3.5 archive. That is the rule the 3.3.0 take used, so the bundle's shape
-  stays stable across a version bump: files the new release adds to the closure are included, files it drops from
-  it are absent from both the bundle and the contract, and no bundled file is edited. The closure adds 53 files and
-  drops none, so the bundle holds 185 files.
+  reach inside the 3.3.5 archive: their static imports, and the literal `import()` targets the CLI loads at
+  start-up. 3.3.5 splits the command surface into `bin/cli/*`, so a static-only closure leaves the CLI unable to
+  start; the released CLI names each of those modules as a string literal, which is what makes them findable. Two
+  companion trees stay out because no bundled path reaches them on a path the publisher runs: `modules/` is the
+  Code Analysis product shipped for its own command, and `story/cli.mjs` is the story command's entry. The rule
+  keeps the bundle's shape stable across a version bump: files the new release adds to the closure are included,
+  files it drops are absent from both the bundle and the contract, and no bundled file is edited. The closure holds
+  214 files, 82 more than 3.3.0's 132, and drops none.
 - **Take the release archive, not a patch.** The bundle is the unmodified release; a local patch to 3.3.0 would take
   on a vendor modification with its own provenance and maintenance. Keeping 3.3.0 was rejected because the fix the
   works waits on exists only in 3.3.5.

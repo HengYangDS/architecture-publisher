@@ -14,8 +14,10 @@ has the publisher take the release and the works move. The owner accepted the sw
   v3.3.5 tag (sha256 `9bd02384…3277`), rebuilt from that tag with the canonical Node 22 toolchain and
   byte-identical to the release artifact.
 - `renderers/archify/supply/` takes the 3.3.5 bytes for the 132 files the 3.3.0 supply holds and every module they
-  import statically; no file is edited. `supply.json` states version 3.3.5, source commit `9045d283…`, the archive
-  digest and each file's digest.
+  reach: their static imports and the literal `import()` targets the CLI loads at start-up, resolved inside the
+  archive, 214 files in all; no file is edited. Two companion trees stay out: `modules/` (Code Analysis, shipped
+  for a separate product) and the story command entry `story/cli.mjs`. `supply.json` states version 3.3.5, source
+  commit `9045d283…`, the archive digest and each file's digest.
 - The upstream source contract in `.ethos/profile.toml` names the new archive and its members; the supplies table
   in `docs/reference/operations.md` regenerates from `supply.json`; `CHANGELOG.md` records the version.
 - No renderer or publisher behavior changes beyond the bundled version. The release version is set after the full

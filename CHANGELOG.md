@@ -13,9 +13,10 @@ remain pre-release contracts and may contain incompatible changes.
 - The bundled Archify moves from 3.3.0 to 3.3.5, the first stable release whose explainer meta accepts
   `feedback_links`. The archive, `renderers/archify/supply/supply.json` and the upstream source contract in
   `.ethos/profile.toml` are taken from one verified artifact: the official v3.3.5 tag (`9045d283`), rebuilt byte for
-  byte from its own build toolchain (`9bd02384…3277`). The bundle keeps the 3.3.0 selection rule, so it holds the
-  132 paths that supply already held plus the 53 modules they import statically, 185 files in all, and no bundled
-  file is edited.
+  byte from its own build toolchain (`9bd02384…3277`). The bundle holds the 132 paths the 3.3.0 supply already held
+  plus every module they reach through a static import or a literal `import()` target, 214 files in all; 3.3.5's
+  CLI loads its command modules that way, so the closure follows the released CLI rather than static imports alone.
+  `modules/` and `story/cli.mjs` stay out as companion trees no publisher path runs. No bundled file is edited.
 - The release tools refuse a package archive that does not match the checkout and the lock it was packed from.
   `npm pack` copies the install tree without reading the lock, so a pack made before an install for the current
   lock carried an older `sisteransi` and LikeC4 parser into the 0.26.1 release. `npm run check:package` and
