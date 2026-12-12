@@ -8,6 +8,8 @@ remain pre-release contracts and may contain incompatible changes.
 
 ## [Unreleased]
 
+## [0.27.0] - 2026-12-13
+
 ### Changed
 
 - The bundled Archify moves from 3.3.0 to 3.3.5, the first stable release whose explainer meta accepts
@@ -1816,6 +1818,7 @@ feedback_links=false` turns off; no text of a page is lost, and the edition, its
   during initial qualification.
 
 [in-toto Statement v1]: https://github.com/in-toto/attestation/blob/main/spec/v1/statement.md
+[0.27.0]: https://github.com/HengYangDS/architecture-publisher/releases/tag/v0.27.0
 [0.26.1]: https://github.com/HengYangDS/architecture-publisher/releases/tag/v0.26.1
 [0.26.0]: https://github.com/HengYangDS/architecture-publisher/releases/tag/v0.26.0
 [0.25.0]: https://github.com/HengYangDS/architecture-publisher/releases/tag/v0.25.0
