@@ -42,9 +42,17 @@ gate, Skill or other declaration.
       2.5 cores, so it runs again in the full proof's suite rather than alone.
 - [x] 3.2 `npm run check:static` passes in the lane. Done when it exits 0.
       Met 2026-12-12: exit 0, every step run.
-- [ ] 3.3 The twelve published works build with the lane's code as booklets: each delivery records its strip length,
+- [x] 3.3 The twelve published works build with the lane's code as booklets: each delivery records its strip length,
       and the Chinese Architecture Publisher work is no longer refused. Done when the twelve lengths are recorded here
       beside v0.26.0's.
+      Met 2026-12-12 at `76ec1833`, the works at architecture-publications `422fbd90`, one build at a time at nice 10:
+      all twelve built, each about 1.1 cores. The strip length each records, v0.26.0's first:
+      Architecture Publisher zh refused, 264; en 208, 208. AIGW Client zh 208, 320; en 320, 320. DDWG zh 208, 264;
+      en 208, 320. ETHOS zh 208, 264; en 208, 264. Film Kit zh 208, 264; en 320, 320. OpenAI Responses proxy zh
+      208, 264; en 208, 320. The four at 320 that drew 208 lose one plate's notes at every length, the same plate
+      at each; ETHOS en loses three at 320 px and one at 264 and 208 px. The twelve took 1186 s, where v0.26.0's
+      eleven and its refusal took 961 s. The first build of this Change, at `7d7e5652`, drew ETHOS en at 320 px and so
+      lost two plates' notes; that is why the count replaced the predicate.
 - [x] 3.4 One independent review of the whole change by a reviewer that has not seen it. Done when each finding is
       answered in code or in the design.
       Met 2026-12-12: a fresh agent reviewed `7b85cd7a..7d7e5652` and found no defect in the loop against its caller,
