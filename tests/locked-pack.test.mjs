@@ -231,6 +231,75 @@ test("files of a bundled package that differ or are missing on either side are r
   );
 });
 
+test("a scoped or nested bundled package is checked at its own path", async (t) => {
+  const { directory, pack, write } = await checkout(t);
+  const scoped = {
+    "node_modules/@scope/lib/package.json": '{"name":"@scope/lib","version":"1.0.0"}\n',
+    "node_modules/@scope/lib/index.js": "export const lib = () => 1;\n",
+  };
+  const nested = {
+    "node_modules/commander/node_modules/nested/package.json":
+      '{"name":"nested","version":"2.0.0"}\n',
+    "node_modules/commander/node_modules/nested/index.js": "export const nested = () => 2;\n",
+  };
+  await write({ ...scoped, ...nested });
+  await write({
+    "package-lock.json": {
+      ...LOCK,
+      packages: {
+        ...LOCK.packages,
+        "node_modules/@scope/lib": { version: "1.0.0", integrity: "sha512-scope", inBundle: true },
+        "node_modules/commander/node_modules/nested": {
+          version: "2.0.0",
+          integrity: "sha512-nested",
+          inBundle: true,
+        },
+      },
+    },
+  });
+  const installed = installedLock();
+  installed.packages["node_modules/@scope/lib"] = {
+    version: "1.0.0",
+    integrity: "sha512-scope",
+    inBundle: true,
+  };
+  installed.packages["node_modules/commander/node_modules/nested"] = {
+    version: "2.0.0",
+    integrity: "sha512-nested",
+    inBundle: true,
+  };
+  await write({ "node_modules/.package-lock.json": installed });
+  const bundled = ["node_modules/commander", "node_modules/@scope/lib"];
+  assert.deepEqual(await problemsOf(directory, pack({ bundled })), []);
+  // Each package is read at its own path, not folded into the package that contains it.
+  await write({
+    "node_modules/@scope/lib/package.json": '{"name":"@scope/lib","version":"1.0.1"}\n',
+  });
+  assert.deepEqual(await problemsOf(directory, pack({ bundled })), [
+    "bundle_version_differs:node_modules/@scope/lib:1.0.1:1.0.0",
+  ]);
+  await write({
+    "node_modules/@scope/lib/package.json": scoped["node_modules/@scope/lib/package.json"],
+  });
+  await write({
+    "node_modules/commander/node_modules/nested/package.json":
+      '{"name":"nested","version":"2.0.1"}\n',
+  });
+  assert.deepEqual(await problemsOf(directory, pack({ bundled })), [
+    "bundle_version_differs:node_modules/commander/node_modules/nested:2.0.1:2.0.0",
+  ]);
+});
+
+test("an archive that carries no package manifest is refused", async (t) => {
+  const { directory } = await checkout(t);
+  const empty = gzip(writeTar([], 0));
+  assert.ok((await problemsOf(directory, empty)).includes("packed_manifest_absent"));
+  const foreign = gzip(
+    writeTar([{ path: "other/package.json", mode: 0o644, data: Buffer.from('{"name":"x"}\n') }], 0),
+  );
+  assert.ok((await problemsOf(directory, foreign)).includes("packed_manifest_absent"));
+});
+
 test("an installed tree that differs from the lock is reported, and a skipped optional package is not", async (t) => {
   const { directory, pack, write } = await checkout(t);
   const archive = await pack();

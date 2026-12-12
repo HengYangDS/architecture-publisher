@@ -19,34 +19,9 @@ const NODE_MODULES = "node_modules/";
 /** One lock reading: its packages, each by the path npm installs it at. */
 const packagesOf = (lock) => lock?.packages ?? {};
 
-/** The path of a lock entry without the leading `node_modules/`, or null when the path is not an installed package. */
-const installedName = (lockPath) =>
-  lockPath.startsWith(NODE_MODULES) ? lockPath.slice(NODE_MODULES.length) : null;
-
-/**
- * The lock entries npm marks as bundled, and every entry reachable from them: the packages whose files `npm pack`
- * copies out of the install tree.
- * @param {Record<string, any>} packages
- */
-function bundledClosure(packages) {
-  const closure = new Set(
-    Object.keys(packages).filter((lockPath) => packages[lockPath].inBundle === true),
-  );
-  const pending = [...closure];
-  while (pending.length) {
-    const entry = packages[pending.pop()];
-    for (const dependency of [
-      ...Object.keys(entry?.dependencies ?? {}),
-      ...Object.keys(entry?.optionalDependencies ?? {}),
-    ]) {
-      if (packages[dependency] && !closure.has(dependency)) {
-        closure.add(dependency);
-        pending.push(dependency);
-      }
-    }
-  }
-  return closure;
-}
+/** The lock entries npm marks as bundled: the packages whose files `npm pack` copies out of the install tree. */
+const bundledPathsOf = (packages) =>
+  Object.keys(packages).filter((lockPath) => packages[lockPath].inBundle === true);
 
 /** The regular files of the archive, each by its path below the package directory. */
 function filesOf(archive) {
@@ -58,9 +33,12 @@ function filesOf(archive) {
   return files;
 }
 
-/** The directory a path below the package directory names inside the installed tree, or "" for its own files. */
+/**
+ * The install directories of the archive's packages, each by the path the lock installs it at. The last
+ * `node_modules/` segment is taken, so a package nested inside another is read at its own path.
+ */
 function installedDirectory(file) {
-  const index = file.indexOf(NODE_MODULES);
+  const index = file.lastIndexOf(NODE_MODULES);
   if (index === -1) return "";
   const rest = file.slice(index + NODE_MODULES.length).split("/");
   const name = rest[0].startsWith("@") ? `${rest[0]}/${rest[1]}` : rest[0];
@@ -88,10 +66,12 @@ export async function lockedPackProblems({ root, archive, lock }) {
   };
   const packages = packagesOf(lock ?? (await readJson("package-lock.json")));
   const files = filesOf(archive);
+  const installed = packagesOf(await readJson("node_modules/.package-lock.json"));
   const problems = [];
+  // A pack always carries the package's own manifest; an archive without one is not this checkout.
+  if (!files.has("package.json")) problems.push("packed_manifest_absent");
 
   // The archive is the checkout: every file outside the bundled closure is the checkout's own file, byte for byte.
-  const closure = bundledClosure(packages);
   for (const [file, data] of files) {
     if (file.startsWith(NODE_MODULES)) continue;
     const source = await read(file);
@@ -111,27 +91,29 @@ export async function lockedPackProblems({ root, archive, lock }) {
       problems.push(`bundle_version_differs:${directory}:${version}:${entry.version}`);
   }
 
-  // Each locked bundled package is the installed one: no file differs, and none is missing on either side.
-  for (const lockPath of [...closure].sort()) {
-    const files = await filesUnder(root, lockPath);
+  // Each bundled package is packed whole from the installed tree: no file differs, and none is missing on either side.
+  for (const lockPath of bundledPathsOf(packages).sort()) {
+    const installedFiles = await filesUnder(root, lockPath);
     const packedFiles = new Map(
-      [...filesOf(archive)]
+      [...files]
         .filter(([file]) => file.startsWith(`${lockPath}/`))
         .map(([file, data]) => [file.slice(lockPath.length + 1), data]),
     );
-    for (const [file, data] of files) {
+    for (const [file, data] of installedFiles) {
       const packedData = packedFiles.get(file);
       if (!packedData) problems.push(`bundle_file_absent_from_pack:${lockPath}/${file}`);
       else if (!same(packedData, data)) problems.push(`bundle_file_differs:${lockPath}/${file}`);
     }
     for (const file of packedFiles.keys())
-      if (!files.has(file)) problems.push(`bundle_file_missing_from_checkout:${lockPath}/${file}`);
+      if (!installedFiles.has(file))
+        problems.push(`bundle_file_missing_from_checkout:${lockPath}/${file}`);
   }
 
-  // The install tree is the lock's: every package it installs is there, at the integrity the lock records.
-  const installed = packagesOf(await readJson("node_modules/.package-lock.json"));
+  // The install tree is the lock's: every entry the lock installs is there at the integrity it records. A lock
+  // entry absent from the installed tree is a problem unless the lock marks it `optional`; npm records no hidden
+  // entry for a package the platform skipped.
   for (const [lockPath, entry] of Object.entries(packages)) {
-    if (!installedName(lockPath) || entry.optional === true) continue;
+    if (!lockPath.startsWith(NODE_MODULES) || entry.optional === true) continue;
     const present = installed[lockPath];
     if (!present) problems.push(`installed_entry_absent:${lockPath}`);
     else if (present.integrity !== entry.integrity)

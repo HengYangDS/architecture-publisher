@@ -52,19 +52,21 @@ does not record, and a generated parser built from an earlier install.
      absent from the archive is not a problem: the manifest's `files` selection and `.npmignore` decide what is
      packed, and restating that choice here would give the selection a second owner. A file in the archive that
      the checkout does not hold, or holds differently, is a problem.
-   - **The packed bundled closure is the lock's.** For each directory directly under `package/node_modules/` or
-     `package/node_modules/@scope/`, the lock must have the entry at the same path with `inBundle: true` and the
-     `version` the packed `package.json` states; and every file under that directory must equal the file of the
-     same relative path under `<root>/node_modules/`, with no file missing on either side. Nested
-     `node_modules/` directories inside a bundled package are covered by the same rule at their own path.
+   - **The packed bundled closure is the lock's.** For each package directory the archive carries under
+     `package/node_modules/` (a scoped package directory or a nested `node_modules/` included), the lock must have
+     the entry at the same path with `inBundle: true` and the `version` the packed `package.json` states; and every
+     file of each lock entry marked `inBundle` must be in the archive at that path and equal the installed file,
+     with no file missing on either side. An archive with no `package/package.json` is reported
+     (`packed_manifest_absent`): it is not the checkout.
    - **The installed tree is the lock's.** `<root>/node_modules/.package-lock.json` must exist and, for every lock
-     entry marked `inBundle` and every entry reachable from it through `dependencies`/`optionalDependencies`
-     within the lock, present that path with the lock's `integrity`; and it must hold no path the lock does not.
-     A lock entry absent from the installed tree is a problem unless the lock marks it `optional`; npm records no
-     hidden entry for a package the platform skipped, and the failing 0.26.1 tree had none absent.
+     entry under `node_modules/` that is not `optional`, present that path with the lock's `integrity`; and it
+     must hold no path the lock does not. A lock entry absent from the installed tree is a problem unless the lock
+     marks it `optional`; npm records no hidden entry for a package the platform skipped, and the failing 0.26.1
+     tree had none absent.
    - Chosen because: these rules name the three carriers that already exist and catch both observed failures. On
-     the current checkout the installed tree holds 376 entries against the lock's 463; the 87 absent are all
-     `optional` platform builds, which is why the optional rule is needed and sufficient.
+     the current checkout the lock installs 462 entries below `node_modules/` and the installed tree holds 376; the
+     86 absent are all `optional` development entries (platform builds), which is why the optional rule is needed
+     and sufficient.
 3. **`check:package` and `archive.mjs assemble` both fail on any problem, and both report every problem, not the
    first.** `check:package` prints each problem and exits 1; `assemble` throws
    `archive_pack_mismatch:<first problem>` after listing them, before it reads a single platform.
@@ -85,5 +87,29 @@ does not record, and a generated parser built from an earlier install.
   right for a release gate.
 - [A checkout with uncommitted changes is packed] → rule 1 compares against the checkout, not `HEAD`; that is the
   archive's stated origin. A release is packed from the accepted head, and `ethos prove` binds that commit.
-- [Extra cost per check] → on the 0.26.1 archive, 341 entries and 7 bundled packages; the compare is one stat and
-  one hash per file, and the suite's `check:package` grows by that much.
+- [Extra cost per check] → on the 0.26.1 archive, 341 entries and 7 bundled packages; the archive is read once,
+  and the compare is one stat and one hash per file, and the suite's `check:package` grows by that much.
+
+## Review
+
+An independent review read the whole change before its archive and raised nine minor findings; each is answered
+here or in code.
+
+1. A nested `node_modules/` path was read as its containing package's. Answered in code: `installedDirectory`
+   takes the last `node_modules/` segment, so each package is checked at its own path; a test packs a scoped and a
+   nested package and reads each one's version.
+2. The walk that extended the bundled set looked dependencies up by bare name and never matched an install path.
+   Answered in code: the walk is removed; npm marks every bundled member `inBundle`, and rule 2 takes that set.
+   Rule 3 checks every non-optional installed entry, which subsumes any reachable entry.
+3. An archive with no `package/` entry passed when the lock bundled nothing. Answered in code: an archive without
+   `package/package.json` is reported as `packed_manifest_absent`.
+4. An archive carrying a symlink, or a file that is not gzip, makes `readTar` or `gunzip` fail the command instead
+   of returning a problem. Kept: the gate refuses such an archive by failing, and the shared reader is unchanged.
+5. The archive was gunzipped once per bundled package. Answered in code: one reading serves every rule.
+6. No test covered a scoped or nested bundled package. Answered in code: the test named in 1 covers both.
+7. This design and `docs/reference/development.md` overstated nested coverage and miscounted the installed tree.
+   Answered: rules 2 and 3 above state what the code checks, and the counts are 462 against 376, 86 absent.
+8. The changelog said the check runs before an archive is published; publication installs from the lock with
+   `npm ci` and does not run this check. Answered: the entry says the archive is assembled.
+9. `process.cwd()` names the checkout only when the command runs through npm at the package root. Answered in
+   `docs/reference/development.md`, which says the working directory is read as the checkout.

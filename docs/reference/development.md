@@ -57,13 +57,17 @@ Run it through npm so Node's bundled npm cannot replace the selected version.
 before `mise run bootstrap` carries the dependencies and the LikeC4 parser of
 an earlier lock. `tools/checks/locked-pack.mjs` refuses such an archive by
 comparing it with the checkout and the lock: every packed file is the
-checkout's, byte for byte; every package under `node_modules/` in the archive
-is a lock entry marked `inBundle` at the version the archive states; its files
-equal the installed ones; and `node_modules/.package-lock.json` holds every
-entry the lock installs, at the lock's integrity, with a platform-skipped
-`optional` entry the only one allowed to be absent. `npm run check:package`
-runs it on the archive it packs, and `tools/release/archive.mjs assemble`
-refuses a `--package` that fails it before it reads a platform.
+checkout's, byte for byte, and an archive without `package/package.json` is
+refused; every package directory the archive carries under `node_modules/`,
+nested and scoped ones included, is a lock entry marked `inBundle` at the
+version the archive states, and every file of each bundled package equals the
+installed one; and `node_modules/.package-lock.json` holds every non-optional
+entry the lock installs, at the lock's integrity, with an `optional` entry the
+only one allowed to be absent. The check reads the working directory as the
+checkout, so run it through `npm run check:package` or from the package root.
+`npm run check:package` runs it on the archive it packs, and
+`tools/release/archive.mjs assemble` refuses a `--package` that fails it before
+it reads a platform.
 
 The supply checks bind each bundled supply to its recorded identity:
 `node tools/supply/likec4.mjs --check` and `node tools/supply/icons.mjs --check`.

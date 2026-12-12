@@ -9,7 +9,8 @@
       reported; a bundled file that differs or is missing on either side is reported; a hidden package lock that
       omits an entry the lock installs, records a wrong integrity, or holds an entry the lock lacks is reported,
       and one that omits only an `optional` entry is not. The first run failed with `ERR_MODULE_NOT_FOUND` for the
-      module; the file now passes all seven checks.
+      module; the file now passes all nine checks, the last two holding a scoped and a nested bundled package, and
+      an archive that carries no manifest.
 - [x] 1.2 Implement `tools/checks/locked-pack.mjs` with `lockedPackProblems({root, archive, lock?})` and verify
       1.1's test passes. Done when the test file passes and the module reads the archive with
       `tools/release/archive/tar.mjs`. The file passes; the module imports that reader.

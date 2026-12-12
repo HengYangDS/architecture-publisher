@@ -14,8 +14,8 @@ remain pre-release contracts and may contain incompatible changes.
   `npm pack` copies the install tree without reading the lock, so a pack made before an install for the current
   lock carried an older `sisteransi` and LikeC4 parser into the 0.26.1 release. `npm run check:package` and
   `tools/release/archive.mjs assemble` now compare every packed file with the checkout, every bundled package
-  with its `inBundle` lock entry and installed files, and the installed tree with the lock's, before an archive
-  is published or assembled.
+  with its `inBundle` lock entry and installed files, and the installed tree with the lock's, before a release
+  archive is assembled.
 
 ## [0.26.1] - 2026-12-12
 
