@@ -4,7 +4,7 @@ import { insideLength, measureLayout, measureSheet } from "../../layout/measure.
 import { wordsOf } from "../../locale.mjs";
 import { drawFigure } from "../figure.mjs";
 import { partBoxes } from "../part.mjs";
-import { POSTER, cased, figureMetrics, figureStyles } from "../tokens.mjs";
+import { POSTER, cased, figureMetrics, figureStyles, labelLeadOf } from "../tokens.mjs";
 import { balanceOfPlate, gateFailures } from "./gates.mjs";
 
 /**
@@ -97,6 +97,9 @@ export function cardsAt(scene, view, index, details) {
    * A relation's label box, as the grid sets it: its label and its details wrapped within the widest label, or
    * within a narrower `most` where its line has less room. `broken` where a word of the label is wider than that.
    */
+  // A drawing sheet rings each relation's mark at its label's left; the label's box holds that room, so the layout
+  // keeps cards, wires and the frame out of it and the text is set after it (tokens.mjs, labelLeadOf).
+  const lead = labelLeadOf(style);
   const label = (relation, most = wire.maximumLabel) => {
     const width = Math.min(most, wire.maximumLabel);
     // The label as it is set: a style that sets labels in capitals breaks them at the capitals' widths.
@@ -115,9 +118,10 @@ export function cardsAt(scene, view, index, details) {
       ),
     );
     return {
-      width: Math.ceil(measured) + 2 * wire.labelPadX,
+      width: Math.ceil(measured) + 2 * wire.labelPadX + lead,
       height: lines.length * styles.edge.line + 2 * wire.labelPadY,
       lines,
+      ...(lead ? { lead } : {}),
       broken: atoms(text).some(({ text }) => typefaces.measure(text, styles.edge) > width),
     };
   };

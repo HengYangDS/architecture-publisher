@@ -1219,6 +1219,8 @@ export function wireColumns(cards, placement, relations, field, boundaryName, wi
       relations: [relation],
       ...placedBox,
       lines: sized.lines,
+      // The room the sheet rings a relation's mark in, at the label's left, set before the text (figure.mjs).
+      ...(sized.lead ? { lead: sized.lead } : {}),
       ...(branch === null ? {} : { branch }),
     });
     return true;
