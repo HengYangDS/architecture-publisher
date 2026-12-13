@@ -5,7 +5,7 @@
 The queue item `palettes-and-styles`, queued on 2026-11-19 from the owner's asks, says that the built-in palettes
 take in those the research of 2026-11-13 held to the print rules. That research drew twelve palettes, each with a
 ground, an ink, three dye steps and an accent, and named for each a dated source and a story; it is recorded in
-[the figure prototypes](../../../docs/research/figure-prototypes.md), with the drawing of all sixteen. The committee
+[the figure prototypes](../../../../docs/research/figure-prototypes.md), with the drawing of all sixteen. The committee
 of the same day kept the twelve out of the house, for two reasons: some were too close to the built-in palettes, and
 in some the hue jumped from step to step and read as a category.
 

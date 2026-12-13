@@ -395,13 +395,13 @@ chroma at most 0.12.
 #### Scenario: A grey ink
 
 - **WHEN** a custom palette's ink is `#8a8a8a` on a white ground
-- **THEN** the check refuses it with `model_palette_rejected` at `/edition/palette/ink`
+- **THEN** the check refuses it with `model_palette_rejected` at `/palette/ink`
   and reports its contrast and the bound 7
 
 #### Scenario: The built-in palettes
 
-- **WHEN** each built-in palette is checked by the custom palette rules
-- **THEN** all four pass
+- **WHEN** each built-in palette the house lists is checked by the custom palette rules
+- **THEN** every one passes
 
 ### Requirement: Custom palette dyes
 
@@ -416,7 +416,7 @@ as one colour aging.
 #### Scenario: A loud dye
 
 - **WHEN** a custom palette's oldest dye is `#c00000`
-- **THEN** the check refuses it with `model_palette_rejected` at `/edition/palette/dye/2`
+- **THEN** the check refuses it with `model_palette_rejected` at `/palette/dye/3`
   and reports its chroma and the bound 0.08
 
 ### Requirement: A model states no position
@@ -437,7 +437,7 @@ height. A test SHALL refuse a schema that holds one.
 
 ### Requirement: Plates palette
 
-A model MAY name its palette as top-level `palette`: one of `indigo`, `persimmon`, `soot` and `patina`, or an
+A model MAY name its palette as top-level `palette`: a built-in palette's key in the house file's `palettes`, or an
 object of `ground`, `ink`, a `dye` of four colours from new to old and an optional `accent`, each `#rrggbb`. Any
 other value SHALL be refused at its field, naming the nearest valid one. A version 3 model stated its palette in
 `edition`; `archpub migrate` moves it to the top level, drops `edition`, and states the fourth dye colour.
