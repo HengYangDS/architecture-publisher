@@ -16,6 +16,7 @@
       Met 2026-12-14: `npm run check:static` passes, `openspec validate --strict` included.
 - [x] 3.2 Run the suite under one host ticket. Done when it passes.
       Met 2026-12-14 at e2fff381 under one ticket (admitted 06:15:58, released 06:23:12): 935 tests, 933 pass, 0 fail, 2 skipped; lines 99.34%, branches 95.42% (`build/evidence/take-in-the-research-palettes/suite/`).
-- [ ] 3.3 Build one work's plates in each of the four palettes under one host ticket. Done when the four builds exit 0 and their plates are kept in the lane's evidence for a reader to compare.
+- [x] 3.3 Build one work's plates in each of the four palettes under one host ticket. Done when the four builds exit 0 and their plates are kept in the lane's evidence for a reader to compare.
+      Met 2026-12-14 at a2a9b2ab: openai-responses-proxy-zh built in its own palette and the four new ones, 5 of 5 exit 0 (ticket admitted 06:26:27, released 06:29:13), and in the four left out by closeness as palettes of its own, 4 of 4 (06:30:53 to 06:32:40); plates and a comparison in `build/evidence/take-in-the-research-palettes/`.
 - [x] 3.4 Have the whole change reviewed once by a reviewer that has not seen it, and answer each finding in code or in the design.
       Met 2026-12-14: eight findings on `014f08fc..e2fff381`, none a wrong colour or number; each is answered in `design.md` under Review.
