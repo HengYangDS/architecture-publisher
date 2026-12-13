@@ -128,7 +128,6 @@ async function linesIn(table) {
   const shapes = [];
   drawLines(layout, {
     facts: lineFacts({ relations }),
-    counts: lineFacts({ relations }),
     view: { relations },
     styles,
     metrics: figureMetrics(styles),

@@ -334,16 +334,14 @@ const toward = ([x, y], [tx, ty], by) => {
  * gives those lines the emphasis in place of the lines into the hub, with
  * strips or without, so that its heavy line means one thing.
  * @param {any} layout
- * @param {{ view: any, facts?: import("./strip.mjs").Facts | null,
- *   counts?: import("./strip.mjs").Facts | null, styles: any, metrics: any,
+ * @param {{ view: any, facts?: import("./strip.mjs").Facts | null, styles: any, metrics: any,
  *   typefaces: any,
  *   colors: any, lines: ReturnType<typeof import("./tokens.mjs").linesOf>,
  *   at: (x: number) => number, down: (y: number) => number,
  *   text: Function, shapes: string[], rects: any[],
  *   marks: Array<{ x: number, y: number, width: number, height: number }> }} scene
- *   `marks` are the parts, labels and frame a count may not touch; `facts` are the plates' measured facts the
- *   lines read their view's hub from, and `counts` those they read each relation's count from, each none where the
- *   figure does not draw that mark (`factsFor` of `./strip.mjs`).
+ *   `marks` are the parts, labels and frame a count may not touch; `facts` are the plates' measured facts where
+ *   it draws strips, which the lines read their view's hub and counts from, or none.
  * @returns {{ rows: Set<string>, touching: string[],
  *   paths: Array<{ relations: ReturnType<typeof named>[], points: number[][] }> }} the rows of the table drawn, the
  *   relations whose count has no clear place, and each path stroked, in the order drawn, with the relations it is
@@ -402,7 +400,7 @@ export function drawLines(layout, scene) {
       height: Math.max(...ys) - y,
     });
   }
-  const runs = scene.counts ? citationRuns(scene.counts.view(view).cited, layout) : new Map();
+  const runs = seen ? citationRuns(seen.cited, layout) : new Map();
   /** @type {string[]} */
   const touching = [];
   const standsOn = partAt(layout);

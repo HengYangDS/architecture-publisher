@@ -1,6 +1,6 @@
 import { drawLines } from "./lines.mjs";
 import { cardLift, drawPart } from "./part.mjs";
-import { factsFor } from "./strip.mjs";
+import { measuredOf } from "./strip.mjs";
 import { colorsOf, fixed, linesOf } from "./tokens.mjs";
 
 /**
@@ -293,8 +293,7 @@ export function drawFigure(layout, input) {
     });
   const { rows, touching, paths } = drawLines(layout, {
     view,
-    facts: factsFor(input.style, "emphasis"),
-    counts: factsFor(input.style, "citations"),
+    facts: measuredOf(input.style),
     styles,
     metrics,
     typefaces,

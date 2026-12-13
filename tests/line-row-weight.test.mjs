@@ -76,7 +76,6 @@ function figureOf() {
     { cards: new Map(), paths, arrows: [] },
     {
       facts: lineFacts({ relations }),
-      counts: lineFacts({ relations }),
       view: { relations },
       styles,
       metrics: figureMetrics(styles),

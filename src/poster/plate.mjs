@@ -413,8 +413,7 @@ const TOO_WIDE = new Set(["too_wide", "layout_row_too_wide"]);
  * composition is laid out with each count beside its kind, and where a card has not the room for that line, or the
  * cards so sized are too wide for the field, it is laid out again with every count under its kind. Unless `trunks`
  * is false, each set of rows that gives a trunk is laid out with it as well as without; a layout that split its trunk
- * is the plain figure on a placement costed for a trunk, and is dropped. `refused`, where given, is told the reason
- * each candidate was rejected for.
+ * is the plain figure on a placement costed for a trunk, and is dropped.
  */
 export function platesOf(input, plate) {
   const found = [];
@@ -475,8 +474,6 @@ export function platesOf(input, plate) {
           ? captionsMixed(fitted.fields, fitted.made.layout)
           : TOO_WIDE.has(fitted.rejected?.reason ?? "");
         const tried = under ? candidate("under") : fitted;
-        // A caller that asks why candidates were rejected is told each reason (`refused`).
-        if (tried.rejected) input.refused?.(tried.rejected.reason, rows, index);
         const { made } = tried;
         if (!made || (trunked && !made.layout.trunked)) continue;
         const drawn = JSON.stringify(made.layout.paths);

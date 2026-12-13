@@ -34,8 +34,8 @@ own scale, 14 to 48 (`src/poster/tokens.mjs`), in one of five steps, densest fir
 and a sparse one a later, larger step, its cards and gaps scaled with its text, and no step reaches the plate's
 heading.
 
-The type ladder the portrait booklet set its roles on (anchor 16, ratio 1.2) left the product with the booklet in
-0.28.0; 0.27.0 holds it, should the plates' type be revised onto a ladder.
+The type ladder the portrait booklet set its roles on (anchor 16, ratio 1.2) left the product with the booklet;
+0.27.0 is the last release that holds it, should the plates' type be revised onto a ladder.
 
 **Strokes.** A card's border, a tier's ring, an icon's stroke and a matrix's cell rules and diagonal are named
 strokes; the rules, hairlines, rings and the cover's bar are named weights. A dash is stated with its line row, in
