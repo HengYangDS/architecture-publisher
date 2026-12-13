@@ -5,12 +5,14 @@
 
 ## 2. The booklet leaves the source
 
-- [ ] 2.1 Remove `src/booklet/`, the narrow frame (`src/poster/compose/portrait-figure.mjs`, `matrix-narrow.mjs` and the plate's `portrait` input), the `booklet` medium of the build, the command line, the manifest and the delivery's file table, its refusal codes, and the booklet's tests and fixture. Done when `npm run lint`, `npm run typecheck` and `knip` pass and no file outside `openspec/changes/archive/`, `docs/research/` and `CHANGELOG.md`'s released sections names the booklet.
+- [x] 2.1 Remove `src/booklet/`, the narrow frame (`src/poster/compose/portrait-figure.mjs`, `matrix-narrow.mjs` and the plate's `portrait` input), the `booklet` medium of the build, the command line, the manifest and the delivery's file table, its refusal codes, and the booklet's tests and fixture. Done when `npm run check:lint`, `npm run check:types` and `npm run check:dead-code` pass and no source, test, tool or configuration file names the booklet but the test that its name is refused; a document names it only to say it left.
+      Met 2026-12-13: lint, types and both knip passes clean; `tests/cli-commands.test.mjs` alone names it, and `docs/reference/design.md`, `operations.md` and the contract say it left.
 - [ ] 2.2 Remove each branch, option and token that no plate, figure or page reaches once the booklet is gone. Done when the suite's coverage shows no uncovered branch in `src/poster/` or `src/layout/` that the Change left behind.
 
 ## 3. The documents
 
-- [ ] 3.1 Regenerate the reference tables from the source and say in `docs/reference/` and `CHANGELOG.md` that the media are the plates and the page. Done when the check of generated references reports no drift.
+- [x] 3.1 Regenerate the reference tables from the source and say in `docs/reference/` and `CHANGELOG.md` that the media are the plates and the page. Done when the check of generated references reports no drift.
+      Met 2026-12-13: `tools/docs/references.mjs --check` verifies the tables; `design.md` names the two forms, and Prettier and markdownlint pass.
 
 ## 4. Verification
 

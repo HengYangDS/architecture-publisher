@@ -20,7 +20,6 @@ import { asAuthored } from "./map/guide-figures.mjs";
 import { guidePage, guideSummary } from "./map/guide.mjs";
 import { loadModel } from "./model/load.mjs";
 import { FIGURES, IMAGES, MANIFEST, TYPST_VERSION, filesOf, two } from "./names.mjs";
-import { typesetBooklet } from "./booklet/typeset.mjs";
 import { headLinesOf } from "./plates/head.mjs";
 import { platesRecord } from "./plates/record.mjs";
 import { platesWordsOf } from "./plates/words.mjs";
@@ -45,9 +44,9 @@ import { paletteStyle } from "./style.mjs";
 import { verifySupply } from "./supply.mjs";
 
 export { DELIVERY_FORMAT, PNG_WIDTHS, platePages } from "./manifest.mjs";
-/** The media a delivery may carry: the plates with its images, the interactive page and the portrait booklet. */
-const MEDIA = Object.freeze(["plates", "page", "booklet"]);
-/** The media a build delivers unless it names its own: the booklet is opt-in. */
+/** The media a delivery may carry: the plates with its images and the interactive page. */
+const MEDIA = Object.freeze(["plates", "page"]);
+/** The media a build delivers unless it names its own. */
 const DEFAULT_MEDIA = Object.freeze(["plates", "page"]);
 /** The quality profiles a build may hold its media to. */
 const QUALITIES = Object.freeze(["showcase", "standard"]);
@@ -262,10 +261,8 @@ async function preparing(modelPath, options, listener, deliver, begunPage) {
   requireDeliveryNames(model.id);
   const { media } = options;
   const printed = media.includes("plates");
-  const booklet = media.includes("booklet");
-  // The plates and the booklet are typeset by the pinned Typst; the page needs none.
+  // The plates are typeset by the pinned Typst; the page needs none.
   if (printed) await typstVersion("typst", "plates");
-  if (booklet) await typstVersion("typst", "booklet");
   requireGlyphs(typefaces, drawnTexts(model));
   listener("verifying files");
   const binding = bindSources(model, options.repo);
@@ -315,11 +312,7 @@ async function preparing(modelPath, options, listener, deliver, begunPage) {
   // can hold them, and its head measured as the plates' page sets it.
   listener("planning views");
   const planning = { ...chosen, head: headLinesOf };
-  const {
-    style,
-    views,
-    plates: composed,
-  } = await withStripLength(
+  const { style, views, plates } = await withStripLength(
     planning,
     async (drawn) => {
       const planned = await planViews(model, async (view) =>
@@ -335,7 +328,7 @@ async function preparing(modelPath, options, listener, deliver, begunPage) {
         begunPage.stop = new AbortController();
         begunPage.work = (await begun(pageOf(planned, begunPage.stop.signal))).work;
       }
-      if (!printed && !booklet) return { style: drawn, views: planned, plates: [] };
+      if (!printed) return { style: drawn, views: planned, plates: [] };
       listener("laying out the plates");
       const laid = composePlates(model, planned, typefaces, icons, drawn);
       return { style: drawn, views: planned, plates: laid };
@@ -344,14 +337,6 @@ async function preparing(modelPath, options, listener, deliver, begunPage) {
     // out again with all of them shorter, and the length at which the fewest plates lose their notes is taken.
     ({ plates }) => plates.filter((plate) => notesRefused(plate.composition?.notes)).length,
   );
-  // The booklet draws each view in the form its landscape plate has, so it needs the plates laid out; they are
-  // delivered with the plates alone.
-  const landscape = new Map(
-    composed.flatMap((plate) =>
-      plate.views.map((view) => [view, plate.composition?.kind ?? "tiers"]),
-    ),
-  );
-  const plates = printed ? composed : [];
   warnings.push(
     ...lineWarnings(plates, style),
     ...compositionWarnings(plates),
@@ -394,7 +379,6 @@ async function preparing(modelPath, options, listener, deliver, begunPage) {
     media,
     views,
     plates,
-    landscape,
     page,
     overview,
     commit,
@@ -555,23 +539,6 @@ export async function buildDelivery(modelPath, out, options = {}, listener = () 
       for (const { file, bytes } of plates.figures)
         await fs.writeFile(path.join(staging, file), bytes);
     }
-    // The booklet is typeset from the same plan and the plates' forms, and delivers no image of the plates.
-    const bookleted = prepared.media.includes("booklet");
-    if (bookleted) listener("typesetting the booklet");
-    const booklet = !bookleted
-      ? null
-      : await typesetBooklet({
-          model,
-          modelBytes: prepared.loaded.content,
-          views: prepared.views,
-          publisher: prepared.publisher,
-          icons: prepared.icons,
-          typefaces: prepared.typefaces,
-          style: prepared.style,
-          pin: { release: prepared.commit?.release ?? null, date: prepared.commit?.date ?? null },
-          time: dated.time,
-        });
-    if (booklet) await fs.writeFile(path.join(staging, files.booklet), booklet.pdf);
     // The page was started once its views were planned, beside the plates' layout and the plates' typesetting.
     prepared.page = await prepared.pageWork;
     if (prepared.page) listener("delivering the page");
@@ -595,7 +562,6 @@ export async function buildDelivery(modelPath, out, options = {}, listener = () 
       prepared,
       chosen,
       plates,
-      booklet,
       page,
       dated,
       publisher: prepared.publisher,

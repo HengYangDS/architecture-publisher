@@ -28,10 +28,6 @@ import { LABELLED_ROW_LIMIT, ROW_LIMIT, viewRows } from "./rows.mjs";
  *   lanes?: boolean,
  *   clearTurns?: boolean,
  *   trunked?: boolean,
- *   sideLanes?: number,
- *   fillColumns?: boolean,
- *   gaps?: "pitch" | "all",
- *   heading?: number,
  *   arrow?: number,
  *   spacing: { column: number, columnSpread?: number, inset: number, stub: number, track: number, bandGap: number,
  *     arrowStub: number, labelGap: number, labelRowGap: number, portSpacing: number, portMargin: number,
@@ -116,14 +112,7 @@ export function layoutView(view, metrics, options = {}) {
   const rows = options.rows ?? viewRows(view, ROW_LIMIT, external);
   const placement = options.placement ?? placementOf(view, rows, metrics);
   const drawn = drawLayout(view, metrics, rows, placement, options.boundaryName);
-  // A narrow figure keeps its lanes at its sides from the first (`sideLanes`), so there is no wider inset to try.
-  if (
-    !metrics.lanes ||
-    metrics.sideLanes !== undefined ||
-    !drawn.measures.crossings ||
-    !placement.relations.long.length
-  )
-    return drawn;
+  if (!metrics.lanes || !drawn.measures.crossings || !placement.relations.long.length) return drawn;
   const { spacing } = metrics;
   // A lane keeps twice two wires' separation from the outermost card or
   // boundary and its clearance from the content's edge.
@@ -159,12 +148,11 @@ function drawLayout(view, metrics, rows, placement, boundaryName) {
   const { labelled, contentWidth } = placement;
   const { width: cardWidth, pitch, interval } = placement;
   const order = placement.order;
-  // A page's figure fills its field: a card takes the whole of its column, so two cards across are half the page and
-  // the drawing reaches the field's edges (the holder, 2026-12-08: 图太小、两侧空白太多). A plate keeps its cards at
-  // the width their own text needs, and the gap beside a short card grows instead.
-  const fill = metrics.fillColumns === true;
-  // A card is as wide as its own text needs, within its lattice slot, and the cards one column holds take the
-  // widest of them.
+  // A card is as wide as its own text needs, within its lattice slot, and the
+  // cards one column holds take the widest of them, so every column keeps one
+  // left and one right edge from row to row and its centre on the lattice. A
+  // short card is not a panel of paper around one line; the gap beside it grows
+  // instead.
   const natural = (id) =>
     Math.min(
       cardWidth,
@@ -175,11 +163,7 @@ function drawLayout(view, metrics, rows, placement, boundaryName) {
   for (const [id, position] of placement.position)
     columnWidths.set(position, Math.max(columnWidths.get(position) ?? 0, natural(id)));
   const widthOf = (id) =>
-    fill
-      ? cardWidth
-      : /** @type {number} */ (
-          columnWidths.get(/** @type {number} */ (placement.position.get(id)))
-        );
+    /** @type {number} */ (columnWidths.get(/** @type {number} */ (placement.position.get(id))));
   // Every card of a row is as tall as the row's tallest text, so a row reads on
   // one line; rows differ, so a row of names is not as tall as the row with the
   // most detail. Where the cards' regions stand on shared lines across a row,
@@ -197,8 +181,14 @@ function drawLayout(view, metrics, rows, placement, boundaryName) {
   const box = new Map(
     [...placement.position].map(([id, position]) => {
       const width = widthOf(id);
-      const x = fill ? columnX(position) : columnX(position) + (cardWidth - width) / 2;
-      return [id, { x, cx: columnX(position) + cardWidth / 2, width }];
+      return [
+        id,
+        {
+          x: columnX(position) + (cardWidth - width) / 2,
+          cx: columnX(position) + cardWidth / 2,
+          width,
+        },
+      ];
     }),
   );
   const internal = rows.map((_, index) => order[index].some((id) => !external(id)));
@@ -252,9 +242,6 @@ function drawLayout(view, metrics, rows, placement, boundaryName) {
     label: metrics.label,
     straights,
     lanes: metrics.lanes,
-    ...(metrics.sideLanes !== undefined
-      ? { sideLanes: metrics.sideLanes, gaps: metrics.gaps }
-      : {}),
   });
   // A one-row view's U wires run in a trailing channel below the row, inside the boundary.
   const trailing = wiring.channels.length === rows.length;
@@ -264,9 +251,6 @@ function drawLayout(view, metrics, rows, placement, boundaryName) {
     channel.edges =
       frame && ((channel.index >= first && channel.index < last) || trailing) ? frame : [];
     channel.beside = { upper: cardsOf(channel.index), lower: cardsOf(channel.index + 1) };
-    // In a narrow figure a label stands within the field, clear of its edges: its lanes run close to them.
-    if (metrics.sideLanes !== undefined)
-      channel.within = [spacing.clear, contentWidth - spacing.clear];
   }
   spreadPorts(wiring.sides, box, spacing, spacing.portSpacing);
   straighten(wiring.wires, wiring.sides, box, spacing);
@@ -282,19 +266,16 @@ function drawLayout(view, metrics, rows, placement, boundaryName) {
     ),
   );
 
-  // Rows and channels from top to bottom; the boundary edge adds its padding to the channel it crosses, and in a
-  // narrow figure a tier's heading its band above the tier's first row (`heading`).
+  // Rows and channels from top to bottom; the boundary edge adds its padding to the channel it crosses.
   const head = bounded ? spacing.boundaryPad + spacing.boundaryHead : 0;
-  const headed = (/** @type {number} */ index) =>
-    metrics.heading && rows[index].label ? metrics.heading : 0;
   const rowTop = [];
   const offsets = [];
-  let cursor = spacing.rowPad + (bounded && first === 0 ? head : 0) + headed(0);
+  let cursor = spacing.rowPad + (bounded && first === 0 ? head : 0);
   for (let index = 0; index < rows.length; index += 1) {
     rowTop[index] = cursor;
     if (index < rows.length - 1) {
       const above = bounded && index === last ? spacing.boundaryBottom + 8 : 0;
-      const below = (bounded && index + 1 === first ? head + 8 : 0) + headed(index + 1);
+      const below = bounded && index + 1 === first ? head + 8 : 0;
       offsets.push(above);
       cursor += rowHeights[index] + above + solutions[index].height + below;
     }
@@ -391,7 +372,7 @@ function drawLayout(view, metrics, rows, placement, boundaryName) {
     // The boundary is the region around the parts inside: every inside card's frame with one padding, its first tier
     // free to open a notch. The drawing takes the bands from the cards as drawn (figure.mjs), so here only the
     // region's extent and which cards stand outside it are settled.
-    const y = rowTop[first] - head - headed(first);
+    const y = rowTop[first] - head;
     boundary = {
       x: frame[0],
       y,
@@ -413,7 +394,6 @@ function drawLayout(view, metrics, rows, placement, boundaryName) {
       members: order[index],
       top: rowTop[index],
       height: rowHeights[index],
-      ...(headed(index) ? { heading: headed(index) } : {}),
     })),
     cards,
     paths,

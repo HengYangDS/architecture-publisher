@@ -488,8 +488,8 @@
 
 /// Prose sets its quotations in corner brackets: the model's words reach a page with Western curly quotes, and every
 /// page of every presentation sets them as a Chinese book does (the holder, 2026-12-08: 「用「名词」这种」). The one rule
-/// lives here, and a class applies it to its own content: the plates through `overview`, the booklet through `#show:
-/// corner-quotes`, and the colophon page, which sets no prose, applies neither.
+/// lives here, and a class applies it to its own content: the plates through `overview`, and the colophon page, which
+/// sets no prose, does not.
 #let corner-quotes(body) = {
   show "“": "「"
   show "”": "」"
@@ -656,12 +656,12 @@
 /// taller than the body is refused, since text is never shrunk.
 #let _reading(p, x, w, height) = {
   let (size, pitch) = (_view-summary.size, _view-summary.pitch)
-  // The reading stands on tinted paper with an accent edge at its left, as a page's answer does (the holder,
-  // 2026-12-08: 横版的文字说明也应该用底色块).
-  let inset = _house.book.answer.inset * 1pt
-  let lift = _house.book.answer.lift * 1pt
+  // The reading stands on tinted paper with an accent edge at its left (the holder, 2026-12-08:
+  // 横版的文字说明也应该用底色块).
+  let inset = _house.plates.panel.inset * 1pt
+  let lift = _house.plates.panel.lift * 1pt
   let reading-column() = block(width: w, fill: rgb(_house.figure.tint),
-    inset: (x: inset, y: lift), stroke: (left: _house.book.answer.edge * _pt + green), {
+    inset: (x: inset, y: lift), stroke: (left: _house.plates.panel.edge * _pt + green), {
     set block(spacing: 0pt)
     if p.summary != none { prose(w - 2 * inset, p.summary, size: size, font: serif, pitch: pitch) }
   })
@@ -723,8 +723,8 @@
 /// measure is spread to it, as a card's detail is. A line wider than its column is refused, since text is never shrunk.
 #let _notes(n) = {
   let body-top = _e.bodyTop * 1pt
-  let inset = _house.book.answer.inset * 1pt
-  let lift = _house.book.answer.lift * 1pt
+  let inset = _house.plates.panel.inset * 1pt
+  let lift = _house.plates.panel.lift * 1pt
   let set-run(r) = text(font: sans, size: r.size * 1pt, weight: if r.weight >= 600 { "semibold" } else { "regular" },
     fill: if r.fill == "ink" { ink } else { soft }, hyphenate: false, top-edge: "baseline", bottom-edge: "baseline",
     r.text)
@@ -756,7 +756,7 @@
       let band-bottom = foot + descent + lift
       place(left + top, dx: x - inset, dy: band-top,
         pdf.artifact(rect(width: w + 2 * inset, height: band-bottom - band-top,
-          fill: rgb(_house.figure.tint), stroke: (left: _house.book.answer.edge * _pt + green))))
+          fill: rgb(_house.figure.tint), stroke: (left: _house.plates.panel.edge * _pt + green))))
       if fits {
         place(left + top, dx: x, dy: y, justified)
       } else {

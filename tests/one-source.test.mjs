@@ -3,7 +3,7 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
-import { HOUSE, HOUSE_FILE, resolvedTokens } from "../src/house.mjs";
+import { HOUSE, HOUSE_FILE } from "../src/house.mjs";
 import { browseOf } from "../src/model/normalize.mjs";
 import * as NAMES from "../src/names.mjs";
 import { code, escaped, modules, root } from "./fixtures/source.mjs";
@@ -167,12 +167,9 @@ test("a repetition is found however it is written, and a word in a comment or a 
 });
 
 test("the house tokens are one read-only object, read from the file the house states", async () => {
-  assert.deepEqual(HOUSE, resolvedTokens(JSON.parse(await fs.readFile(HOUSE_FILE, "utf8"))));
+  assert.deepEqual(HOUSE, JSON.parse(await fs.readFile(HOUSE_FILE, "utf8")));
   assert.ok(Object.isFrozen(HOUSE) && Object.isFrozen(HOUSE.faces));
   assert.ok(Object.isFrozen(HOUSE.lines.rows.boundary.dash));
-  // A house that states no type ladder is read as it stands.
-  const plain = { sizes: { text: 12.5 } };
-  assert.deepEqual(resolvedTokens(plain), plain);
   assert.throws(() => {
     HOUSE.page.width += 1;
   }, TypeError);
@@ -226,7 +223,6 @@ test("the names a delivery's files take are the ones it has always delivered", (
   assert.deepEqual(NAMES.filesOf("work"), {
     plates: "work.pdf",
     page: "work.html",
-    booklet: "work-booklet.pdf",
     data: "work.json",
     reader: "work.md",
   });

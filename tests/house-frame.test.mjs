@@ -10,8 +10,8 @@ import { code, modules, root } from "./fixtures/source.mjs";
 // foot, the foot's line and the overview check's area are derived from them, so that a page of another size needs
 // only its size declared. No page is typeset here.
 
-/** The house's tokens with another page's size: the portrait page's width, at the reference tablet's height. */
-const portrait = Object.freeze({
+/** The house's tokens with another page's size, taller than it is wide. */
+const other = Object.freeze({
   ...HOUSE,
   page: Object.freeze({ ...HOUSE.page, width: 1200, height: 1600 }),
 });
@@ -35,8 +35,8 @@ test("the house's own page keeps every position it has always had", () => {
 });
 
 test("a page of another size moves the body, the key, the rule, the foot and the check's area with it", () => {
-  const frame = frameOf(portrait);
-  const { width, height, margin } = portrait.page;
+  const frame = frameOf(other);
+  const { width, height, margin } = other.page;
   // Each line of the foot keeps its distance from the page's bottom edge; the body keeps its top and its margins.
   const lower = height - HOUSE.page.height;
   assert.deepEqual([frame.width, frame.height], [width, height]);
@@ -53,10 +53,10 @@ test("a page of another size moves the body, the key, the rule, the foot and the
     [frame.key, frame.rule, frame.foot],
     [HOUSE_FRAME.key + lower, HOUSE_FRAME.rule + lower, HOUSE_FRAME.foot + lower],
   );
-  assert.deepEqual(bodyOf(portrait), frame.body);
+  assert.deepEqual(bodyOf(other), frame.body);
   const live = liveAreaOf(HOUSE);
   assert.deepEqual(
-    { ...liveAreaOf(portrait) },
+    { ...liveAreaOf(other) },
     { left: margin, right: width - margin, top: live.top, bottom: live.bottom + lower },
   );
 });

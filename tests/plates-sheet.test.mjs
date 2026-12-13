@@ -83,8 +83,8 @@ test("the locator holds every part that a plate draws once under the first plate
 });
 
 test("a plate with notes records them, and no page states where a part lives", () => {
-  // The owner's words of 2026-12-05: no source location on a booklet page. The record carries the notes the engine
-  // set and no list of paths.
+  // The owner's words of 2026-12-05: no page states a source location. The record carries the notes the engine set
+  // and no list of paths.
   const model = validateModel(
     minimalModel({
       components: [

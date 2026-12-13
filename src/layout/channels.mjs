@@ -17,8 +17,7 @@ import { corridor } from "./corridors.mjs";
  *   label their own branch, named by its hub, the side of the channel the hub stands on and its status
  * @typedef {{ id: string, x: number, width: number }} Beside
  * @typedef {{ index: number, wires: Wire[], edges?: number[],
- *   beside?: { upper: Beside[], lower: Beside[] }, within?: [number, number] }} Channel `within`: in a narrow
- *   figure, the span its labels stand within
+ *   beside?: { upper: Beside[], lower: Beside[] } }} Channel
  */
 
 /**
@@ -67,10 +66,7 @@ export function straightArrows(input) {
  * @param {{ order: string[][], classes: any, box: Map<string, { x: number, cx: number, width: number }>, cardWidth: number,
  *   rowHeights: number[], contentWidth: number, columns: number, pitch: number, gridLeft: number, slots: number,
  *   frame: [number, number] | null, spacing: any, label: (relation: any, maxWidth?: number) => LabelBox,
- *   straights: Straight[], lanes?: boolean, sideLanes?: number, gaps?: "pitch" | "all" }} input `lanes` when the
- *   medium draws its own wires; `sideLanes` and `gaps` in a narrow figure, whose long relations run in that many lanes
- *   at each of its sides or in its gaps (corridors.mjs)
- *   (`corridor`) and set their labels in the channels where they turn, the first or the last they pass
+ *   straights: Straight[], lanes?: boolean }} input `lanes` when the medium draws its own wires
  */
 export function buildWires(input) {
   const { order, classes, box, straights } = input;
@@ -168,9 +164,7 @@ export function buildWires(input) {
     // The label sits in the channel holding the fewest labels so far, a trunk
     // holding one on each labelled branch, the one nearest the relation's
     // source when several hold as few.
-    const passed = Array.from({ length: last - first }, (_, index) => first + index).filter(
-      (channel) => input.sideLanes === undefined || channel === first || channel === last - 1,
-    );
+    const passed = Array.from({ length: last - first }, (_, index) => first + index);
     const labels = (channel) =>
       channels[channel].wires
         .flatMap((made) => [made, ...made.top, ...made.bottom])

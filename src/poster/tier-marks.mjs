@@ -1,13 +1,12 @@
 import { HOUSE } from "../house.mjs";
 import { DARKNESS, darkness } from "./balance.mjs";
-import { POSTER, fixed } from "./tokens.mjs";
+import { fixed } from "./tokens.mjs";
 
 /** The colours a figure draws in, as `colorsOf` names them. */
 /** @typedef {ReturnType<typeof import("./tokens.mjs").colorsOf>} Colors */
 
 /**
- * A figure's tiers, marked: the lettered labels before a wide figure's rows and the headings above a narrow figure's,
- * and the ink a label is measured as. They are drawn into the figure the caller passes (`draw`), so this module reads
+ * A figure's tiers, marked: the lettered labels before its rows, and the ink a label is measured as. They are drawn into the figure the caller passes (`draw`), so this module reads
  * no layout of its own and holds no page: `figure.mjs` composes the figure and sets these marks on it.
  */
 
@@ -22,8 +21,6 @@ const stroke = (color, paper) => ({
 const TIER_GAP = 24;
 /** A tier bracket stands this far before its label's marker and turns in this far at each end. */
 const BRACKET = Object.freeze({ gap: 6, tick: 8 });
-/** A tier's mark stands with its ring's centre this far from the label's left, and its text this far: as a column's. */
-const HEADING = Object.freeze({ ring: 18, text: 42 });
 
 /**
  * A tier's mark: a capital letter in reading order, A to Z and then AA, AB and on, as a drawing sheet marks its
@@ -190,75 +187,5 @@ export function tierLabels(layout, input, draw) {
       `<path d="M${fixed(from)},${fixed(mark.y)} H${fixed(to)} V${fixed(mark.y + mark.height)} H${fixed(from)}" fill="none" stroke="${C.muted}" stroke-width="${HOUSE.strokes.tier}"/>`,
     );
     rects.push({ ...mark, ...stroke(C.muted, C.paper), tier: true });
-  });
-}
-
-/**
- * Set the tiers' lettered labels of a narrow figure as headings, each in the band its layout keeps above the first row
- * of its tier (`heading`, grid.mjs), so every row keeps the whole measure: the tier's mark in its ring and its label
- * on one line, from the text edge of the row's first card, or further right by steps of the baseline grid where a
- * wire passes down through the band there, so no wire runs through a heading; where none is clear, from the text edge.
- * @param {any} layout the layout, its channels deepened to its field
- * @param {any} input the figure's input
- * @param {{ at: (x: number) => number, down: (y: number) => number,
- *   text: Function, shapes: string[], rects: any[], colors: Colors }} draw
- */
-export function tierHeadings(layout, input, draw) {
-  const { styles, typefaces, metrics } = input;
-  const { at, down, text, shapes, rects, colors: C } = draw;
-  const verticals = layout.paths.flatMap(({ points }) =>
-    points.slice(1).flatMap((point, index) => {
-      const prior = points[index];
-      return Math.abs(point[0] - prior[0]) < 0.5
-        ? [
-            {
-              x: point[0],
-              low: Math.min(point[1], prior[1]),
-              high: Math.max(point[1], prior[1]),
-            },
-          ]
-        : [];
-    }),
-  );
-  const tiers = layout.rows.filter((row) => row.label && row.heading);
-  tiers.forEach((row, index) => {
-    const cards = row.members.map((id) => layout.cards.get(id));
-    const start = Math.min(...cards.map(({ x }) => x)) + metrics.card.pad;
-    const end = Math.max(...cards.map(({ x, width }) => x + width));
-    const width = HEADING.text + typefaces.measure(row.label, styles.tier);
-    const top = row.top - row.heading + (row.heading - styles.tier.line) / 2;
-    const crossed = (x) =>
-      verticals.some(
-        (wire) =>
-          wire.low < row.top &&
-          wire.high > top &&
-          wire.x > x - metrics.spacing.clear &&
-          wire.x < x + width + metrics.spacing.clear,
-      );
-    let x = start;
-    while (crossed(x) && x + width + POSTER.grid.baseline <= end) x += POSTER.grid.baseline;
-    if (crossed(x)) x = start;
-    const [left, y] = [at(x), down(top)];
-    shapes.push(
-      `<circle cx="${fixed(left + HEADING.ring)}" cy="${fixed(y + styles.tier.line / 2)}" r="14" fill="none" stroke="${C.muted}" stroke-width="${HOUSE.strokes.tier}"/>`,
-    );
-    const letter = tierMark(index);
-    text(
-      "figure",
-      letter,
-      left + HEADING.ring - typefaces.measure(letter, styles.note) / 2,
-      y + (styles.tier.line - styles.note.line) / 2,
-      styles.note,
-      C.muted,
-    );
-    text("figure", row.label, left + HEADING.text, y, styles.tier, C.muted);
-    rects.push({
-      x: left,
-      y,
-      width,
-      height: styles.tier.line,
-      ...MASS,
-      tier: true,
-    });
   });
 }

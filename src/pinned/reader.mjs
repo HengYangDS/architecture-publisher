@@ -155,11 +155,7 @@ export function readerFile(data, { sha256, guide }) {
       .join(FIELD)}`,
     `- ${words.delivery}${marks.colon}${[
       ...data.media.flatMap((medium) =>
-        medium === "plates"
-          ? [files.plates, `${IMAGES}/`, `${FIGURES}/`]
-          : medium === "booklet"
-            ? [files.booklet]
-            : [files.page],
+        medium === "plates" ? [files.plates, `${IMAGES}/`, `${FIGURES}/`] : [files.page],
       ),
       MANIFEST,
     ]

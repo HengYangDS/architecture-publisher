@@ -126,7 +126,7 @@ export function plateSummary(plate, widths) {
  * and the number of files it recorded.
  * @param {{
  *   prepared: any, chosen: { quality: string, png: readonly number[] },
- *   plates: any, page: any, booklet?: { pages: number, typst: string, house: string } | null,
+ *   plates: any, page: any,
  *   dated: { by: string }, publisher: string,
  *   supplies: { fonts: { sha256: string }, house: { sha256: string }, opentype: { sha256: string } },
  *   pinned: { counts: object, reader: Uint8Array, statements: number },
@@ -135,7 +135,7 @@ export function plateSummary(plate, widths) {
  *   verified; the pinned plates it wrote; and the digest records of every file staged
  */
 export function deliveryManifest(build) {
-  const { prepared, chosen, plates, page, booklet, dated, pinned } = build;
+  const { prepared, chosen, plates, page, dated, pinned } = build;
   const { fonts, house, opentype } = build.supplies;
   const { overview, model } = prepared;
   const files = filesOf(model.id);
@@ -177,16 +177,6 @@ export function deliveryManifest(build) {
           pages: prepared.plates.map((plate) => plateSummary(plate, chosen.png)),
         }
       : null,
-    ...(booklet
-      ? {
-          booklet: {
-            file: files.booklet,
-            pages: booklet.pages,
-            typst: booklet.typst,
-            house: booklet.house,
-          },
-        }
-      : {}),
     page:
       !page || !prepared.page
         ? null

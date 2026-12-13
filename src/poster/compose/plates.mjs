@@ -375,7 +375,7 @@ function bestWithin(scene, view, width, height = BODY.height, cards = {}, over =
 }
 
 /** The box a composition's figure draws in: its rectangles, its text and its boundary, in the figure's px. */
-export function extentOf(one, typefaces) {
+function extentOf(one, typefaces) {
   const boxes = [
     ...one.figure.rects,
     ...one.figure.runs.map((run) => ({

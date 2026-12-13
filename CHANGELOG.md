@@ -8,6 +8,19 @@ remain pre-release contracts and may contain incompatible changes.
 
 ## [Unreleased]
 
+### Removed
+
+- **Breaking:** The portrait booklet. On 2026-12-13 the owner set the portrait edition aside: it draws the same
+  figures as the plates in another form, and building it beside the landscape plates and the page slowed both.
+  `--media` now takes `plates` and `page` alone, and `--media booklet`, as any other name, is refused with
+  `build_media_invalid` before anything is written; a build that never named the booklet delivers what it delivered.
+  With it go the booklet's source, its seven `booklet_*` refusals, its `book` and `type` house tokens (the edge, inset
+  and lift of the plates' reading panel, which the plates read from `book`, move to `plates.panel` unchanged), the
+  narrow-frame branches it added to the shared layout (side lanes, labels beside their verticals, band clearance, tier
+  headings, a narrow matrix's own column widths and row heights), its tests, and Poppler, which only its tests read.
+  The delivery format keeps version 10: a delivery never carried a booklet unless the build named it. 0.27.0 is the
+  last release that makes the booklet.
+
 ## [0.27.0] - 2026-12-13
 
 ### Changed

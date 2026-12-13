@@ -41,7 +41,7 @@ const TABLE = fileURLToPath(SHARED_FILE);
 /** The bundled face that sets Han characters on the overview as on the posters. */
 export const CJK = "noto-sans-cjk-sc";
 
-/** @typedef {"overview" | "plates" | "colophon" | "booklet"} Medium */
+/** @typedef {"overview" | "plates" | "colophon"} Medium */
 
 /**
  * Typst's version, or a refusal naming the version the overview needs.
@@ -182,7 +182,7 @@ export function typstProblems(stderr, roots = [], medium = "overview") {
       line: Number(match[2]),
     }));
     const own = places.filter(({ file }) => !file.startsWith(`${STAGED}/`)).at(-1) ?? places[0];
-    const code = /((?:overview|plates|booklet)_[a-z_]+): /u.exec(message)?.[1];
+    const code = /((?:overview|plates)_[a-z_]+): /u.exec(message)?.[1];
     return {
       // A class's own refusal names its code; the registry test holds every one the Typst classes raise.
       code: /** @type {import("../refusal.mjs").Code} */ (

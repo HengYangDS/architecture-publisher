@@ -39,7 +39,6 @@ test("every name the source forms is the table's", () => {
   assert.deepEqual(filesOf(id), {
     plates: row.plates.replace("{id}", id),
     page: row.page.replace("{id}", id),
-    booklet: row.booklet.replace("{id}", id),
     data: row.data.replace("{id}", id),
     reader: row.reader.replace("{id}", id),
   });

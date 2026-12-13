@@ -140,9 +140,6 @@ const REACHED = Object.freeze({
     entries: ["table\\.rows"],
     documents: { by: ["row"], keys: ["answers", "page"] },
   },
-  // The type ladder: every role is a rung of it, resolved to a size only in `src/type.mjs`.
-  type: { by: ["(?:HOUSE|house|_house|type)\\.type", "\\btype"] },
-  "type.leading": { whole: true },
   plate: { by: ["(?:HOUSE|house|_house)\\.plate"] },
   plates: { by: ["(?:HOUSE|house|_house)\\.plates", "_e"] },
   "plates.fromBottom": {
@@ -158,37 +155,7 @@ const REACHED = Object.freeze({
   "plates.grid": { by: ["(?:HOUSE|house|_house)\\.plates\\.grid"] },
   "plates.grid.figure": { by: ["(?:HOUSE|house|_house)\\.plates\\.grid\\.figure"] },
   "plates.answer": { by: ["(?:HOUSE|house|_house)\\.plates\\.answer", "_e\\.answer"] },
-  // The portrait booklet's own group: its class takes the tokens from the house class and reads the page, the split
-  // and the rules by name; the sizes it reads whole, one role at a time, its numbers read once.
-  book: { by: ["(?:HOUSE|house|_house)\\.book", "\\bbook"] },
-  "book.page": { by: ["(?:HOUSE|house|_house)\\.book\\.page", "\\bbook\\.page"] },
-  "book.split": {
-    by: ["(?:HOUSE|house|_house)\\.book\\.split", "\\bbook\\.split", "\\bsplit"],
-  },
-  "book.gaps": { by: ["\\bgap"] },
-  "book.sizes": { whole: true },
-  "book.sizes.*": { whole: true },
-  "book.figures": {
-    by: ["(?:HOUSE|house|_house)\\.book\\.figures", "\\bbook\\.figures"],
-  },
-  "book.rules": { by: ["(?:HOUSE|house|_house)\\.book\\.rules", "\\bbook\\.rules"] },
-  "book.grid": { by: ["(?:HOUSE|house|_house)\\.book\\.grid", "\\bbook\\.grid"] },
-  "book.terms": { by: ["(?:HOUSE|house|_house)\\.book\\.terms", "\\bbook\\.terms"] },
-  "book.terms.widest": {
-    by: ["(?:HOUSE|house|_house)\\.book\\.terms\\.widest", "\\bbook\\.terms\\.widest"],
-  },
-  "book.figures.disc": {
-    by: ["(?:HOUSE|house|_house)\\.book\\.figures\\.disc", "\\bbook\\.figures\\.disc"],
-  },
-  "book.answer": {
-    by: ["(?:HOUSE|house|_house)\\.book\\.answer", "\\bbook\\.answer"],
-  },
-  "book.overview": {
-    by: ["(?:HOUSE|house|_house)\\.book\\.overview", "\\bbook\\.overview", "\\bcourse"],
-  },
-  "book.course": { by: ["(?:HOUSE|house|_house)\\.book\\.course", "\\bbook\\.course"] },
-  "book.keyCard": { by: ["(?:HOUSE|house|_house)\\.book\\.keyCard", "\\bbook\\.keyCard", "\\bk"] },
-  "book.keyLine": { by: ["(?:HOUSE|house|_house)\\.book\\.keyLine", "\\bbook\\.keyLine"] },
+  "plates.panel": { by: ["(?:HOUSE|house|_house)\\.plates\\.panel"] },
 });
 
 /**

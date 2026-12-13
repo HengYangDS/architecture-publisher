@@ -87,10 +87,8 @@ export function measuredOf(style) {
 
 /**
  * The measured facts a mark is drawn from: the plates' facts, as `measuredOf` gives them, unless the style's form
- * leaves the mark undrawn. A form leaves a mark undrawn for its composition, never by dropping the fact: the
- * landscape plate and the portrait page are two faces of one figure, and what each draws, and where, is decided by
- * its composition (the holder, 2026-12-09: 「横版和纵版本质上是一个东西的一体两面，只是因为构图排版，为了美观，
- * 才决定哪些画还是不画，以及摆在哪里吧」).
+ * leaves the mark undrawn. A form leaves a mark undrawn for its composition, never by dropping the fact: what a
+ * figure draws, and where, is decided by its composition.
  * @param {Style} style
  * @param {Mark} mark
  * @returns {Facts | null}

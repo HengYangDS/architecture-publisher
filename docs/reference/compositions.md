@@ -129,15 +129,3 @@ then route defects, then gates missed, then the largest step, recording `kind: "
 each of its `rows` and, as `tiers.step`, its tiers figure's step. Where none is drawn, or the rule's would set smaller
 type, the plate records `refused` with `kind: "spine"` and a `why` from the radial figure's list, `parts` meaning a
 main path too short to fold; a spine the rule took falls to the matrix's rule.
-
-## The booklet's figures
-
-The portrait booklet draws each view's figure again for the band its page leaves: the block across and, down, the
-body less the head, the question, the answer and the three gaps between them, every measure from the house's `book`
-tokens. A view is drawn in rows unless its model declares a matrix or a radial figure, and a declared form the band
-refuses gives way to rows. A view no form holds at the band is composed again in the frame enlarged, uniformly, by the
-next of `book.figures.reductions`, and the page draws it at the block's width, smaller than composed, so that no page
-loses its figure; the share the page drew it at stands in the page's `booklet-form` metadata. The SVG is
-cropped to the drawing's own box, so it is its content and no more. The SVG carries the box of each card, which the
-booklet links to the part's entry; a figure that draws no card for a part its view holds is refused with
-`booklet_figure_cards_mismatch`. The landscape plates are not composed again and keep their bytes.

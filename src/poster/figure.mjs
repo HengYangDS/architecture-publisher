@@ -13,7 +13,7 @@ import { colorsOf, fixed, linesOf } from "./tokens.mjs";
  * relation label with its box, in the order drawn and the numbers the SVG writes.
  */
 
-import { MASS, tierHeadings, tierLabels } from "./tier-marks.mjs";
+import { MASS, tierLabels } from "./tier-marks.mjs";
 
 /**
  * @param {any} layout the layout's geometry, in its own coordinates
@@ -24,9 +24,8 @@ import { MASS, tierHeadings, tierLabels } from "./tier-marks.mjs";
  *   offset?: number,
  *   style: import("./strip.mjs").Style,
  *   cardText: (component: any, width: number) => any,
- *   cardRow?: (cards: Array<{ component: any, width: number }>) => any, headings?: boolean }} input
- *   `offset` moves the figure across its field; its tier labels follow their rows. `headings` sets a narrow
- *   figure's tier labels as headings above their rows (`tierHeadings`).
+ *   cardRow?: (cards: Array<{ component: any, width: number }>) => any }} input
+ *   `offset` moves the figure across its field; its tier labels follow their rows.
  *   `style` holds the tokens the figure is drawn in and the plates' measured facts.
  */
 export function drawFigure(layout, input) {
@@ -77,8 +76,6 @@ export function drawFigure(layout, input) {
   // page measure as full, hiding exactly the blank bands this page forbids.
   if (layout.labelled && input.labelColumn)
     tierLabels(layout, input, { at, down, text, shapes, rects, colors: C });
-  else if (layout.labelled && input.headings)
-    tierHeadings(layout, input, { at, down, text, shapes, rects, colors: C });
   /** Where the lines' group opens: it is opened once every hole is known and closed after the last arrowhead. */
   const broken = shapes.length;
 
