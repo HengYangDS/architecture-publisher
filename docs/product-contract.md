@@ -95,8 +95,8 @@ A delivery holds the print edition as `<model id>.pdf`; the interactive page as
 one standalone `<model id>.html`; in `images/`, the overview's page as
 `00-overview.png` and each plate's page as `NN-<view>.png`, at 3840 px or the
 widths the caller names; in `figures/`, each plate's figure and key alone as
-`NN-<view>.png`, on a transparent ground, and `NN-<view>.svg`; and `manifest.json`. With `--media booklet`, the
-portrait booklet as `<model id>-booklet.pdf` instead. A build may deliver any medium alone. The
+`NN-<view>.png`, on a transparent ground, and `NN-<view>.svg`; and `manifest.json`. A build may deliver either
+medium alone. The
 [operations reference](reference/operations.md#the-delivery) lists the manifest fields.
 
 Every delivery, whichever media it carries, also holds `model.json`, the model
@@ -205,7 +205,7 @@ product depends on which kind of holder it is.
 - `archpub check` reports what a model draws, cites and covers of its
   repository, and how far the repository has moved since its revision. These
   are counts for the author and the reviewer; they never refuse a model.
-- The media are the plates, the page and the booklet. The plates' pages are
+- The media are the plates and the page. The plates' pages are
   landscape pages made to be shown as slides; no file of a slide program and no
   mobile layout is produced.
 - A build needs no network, account or credential. Publication copies files
@@ -246,12 +246,11 @@ edition comes out, and no page of it is placed by hand.
   and every plate fill their page; the contents and the index are lists, whose rows keep their height and take
   the pages they need, the last not filled. A text of more than one line is justified.
 - One palette for a work, and a house style.
-- Three carriers drawn from one model, each for what its reader does with it: the landscape edition for a room
-  that looks while someone speaks, a figure a page; the portrait edition for one reader, the same figures laid
-  out anew for the tall page with the words a speaker would say, the reading and each part's details; the page in
-  a browser for a reader who questions and checks, the guide with its sources. They share the work's question and
-  claim, the views' numbers and names, one vocabulary and one pin, and each leads to the others. None holds what
-  another could not: a thing stands on a carrier for what its reader does there.
+- Two carriers drawn from one model, each for what its reader does with it: the landscape edition for a room that
+  looks while someone speaks, a figure a page; the page in a browser for a reader who questions and checks, the
+  guide with its sources. They share the work's question and claim, the views' numbers and names, one vocabulary
+  and one pin, and each leads to the other. Neither holds what the other could not: a thing stands on a carrier for
+  what its reader does there.
 - Tidiness is held by the publisher's gates and not by a reader's eye: a plate that misses one is composed another
   way or refused.
 
@@ -344,6 +343,14 @@ was ready: it moves before `page-figures`, by the same rule.
 On 2026-12-02 `page-figures` still waited for that release, and `portrait-edition`, which needs nothing from it,
 was ready: it moves before `page-figures`, by the same rule.
 
+On 2026-12-13 the owner set the portrait edition aside (「如果只是单纯换个形式展示，则我认为纵版 pdf 的投入产出比不合理」;
+「横版上，我们还有很多样式未实现，还有诸多设计上的想法待落地。同时设计开发有独特价值的纵版，力不从心，性价比不高，且拖慢进度」).
+Its item had said that the booklet holds nothing another carrier could not hold, and the booklet that 0.26.0
+shipped is the same figures in another form, so it leaves the list, and the booklet leaves the product with it.
+`landscape-and-page` joins before `page-figures` to carry that out, and `palettes-and-styles` moves forward to follow
+`page-figures`, since the owner put the landscape edition's styles first. That moves `page` and every item between it
+and `palettes-and-styles` back by one.
+
 - [x] `carrier`: this queue and its test, the roles named without a kind of holder, and a README that claims no
       more than the check proves.
 - [x] `command-line`: commands, help and status output built on established libraries, for readers at a terminal
@@ -410,17 +417,16 @@ was ready: it moves before `page-figures`, by the same rule.
       and no longer only recorded. What a census of a built page still finds untidy and no gate holds, more
       styles or stroke weights on a page than the house allows and one mark drawn in two weights, becomes a gate
       or is dropped with its reason.
-- [ ] `portrait-edition`: the edition for one reader, as a booklet read on a screen: the overview recomposed for
-      the tall page from the same statement, then one page a view, its figure laid out anew for that page and under
-      it the reading and a table with a row for each part the figure draws, and the index. It carries the words a
-      speaker would say beside the landscape edition's figures, and nothing that another carrier could not hold.
-      With it the name "print edition" leaves the product's words and documents: an edition is landscape or
-      portrait, and both are made for a screen.
+- [ ] `landscape-and-page`: the product's media are the landscape edition and the page. The portrait booklet leaves
+      the source, the schema, the command line and the documents, and every plate, image, figure and page a build
+      delivers keeps its bytes.
 - [ ] `page-figures`: the page's diagrams are laid out by the publisher. A diagram file of a guide states parts and
       relations and no position, size, row or column; the publisher lays out each kind of diagram and refuses a
       file that places anything. The published works' diagram files lose the positions they hold. A diagram
       file states no repository and no pin either: the publisher fills them from the model, and the works'
       files lose that block.
+- [ ] `palettes-and-styles`: style moves beside the model; the built-in palettes take in those the research of
+      2026-11-13 held to the print rules; and the house gains further styles, one of them the owner's own.
 - [ ] `page`: the page in a browser for a reader who questions and checks. It shares the work's question and
       claim, its terms, its pin and the plates' numbers with the editions, gives each view and part a stable
       address, and is checked against the model for them; then it is measured against what Archify offers, and
@@ -445,8 +451,6 @@ was ready: it moves before `page-figures`, by the same rule.
       author's notes on parts and relations, and a figure of what the work covers and where it is silent. What a
       work is asked to cover follows the kind of repository it describes, and a page that is mostly text is
       composed of tables, lists and code blocks in a layout, never of paragraphs alone.
-- [ ] `palettes-and-styles`: style moves beside the model; the built-in palettes take in those the research of
-      2026-11-13 held to the print rules; and the house gains further styles, one of them the owner's own.
 - [ ] `roles-and-records`: an acceptance records the role, its holder, the delegation and what was judged; the
       reviewer's Skill.
 - [ ] `foreign-work`: one work on a repository that is not the maintainer's, written by an agent from the Skill
