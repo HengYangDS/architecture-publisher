@@ -79,6 +79,15 @@ coded as a test, which would need a second OKLab conversion or a new export from
 check; the numbers above were computed on 2026-12-14 with the conversion and rounding of `src/model/palette.mjs`,
 and every palette taken in is held to the rules by the suite's existing test that every built-in palette passes them.
 
+### Two works draw research palettes as their own
+
+The publications' `dev` at `c2de9ae` has two works whose palettes are research palettes stated as their own, each
+with the fourth step `archpub migrate` gave it: filmkit draws sappan, and openai-responses-proxy draws chestnut,
+whose fourth step is its ink. This Change changes neither. The built-in `chestnut` differs from
+openai-responses-proxy's in its two middle steps and its oldest, which is the research's `#673e36` rather than the
+ink; a work that names `chestnut` draws the house's, as every built-in palette's oldest step is a colour of its own
+and not its ink. Whether a work names a built-in palette is its author's choice.
+
 ### Names, from the research
 
 Each palette keeps the research's key and its Chinese name: 紫根 `gromwell`, 薰衣 `lavender`, 栗壳 `chestnut` and 刈安
