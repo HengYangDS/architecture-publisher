@@ -417,7 +417,7 @@ and `palettes-and-styles` back by one.
       and no longer only recorded. What a census of a built page still finds untidy and no gate holds, more
       styles or stroke weights on a page than the house allows and one mark drawn in two weights, becomes a gate
       or is dropped with its reason.
-- [ ] `landscape-and-page`: the product's media are the landscape edition and the page. The portrait booklet leaves
+- [x] `landscape-and-page`: the product's media are the landscape edition and the page. The portrait booklet leaves
       the source, the schema, the command line and the documents, and every plate, image, figure and page a build
       delivers keeps its bytes.
 - [ ] `page-figures`: the page's diagrams are laid out by the publisher. A diagram file of a guide states parts and
