@@ -1704,6 +1704,7 @@
           for run in p.runs {
             let set-run = text.with(font: if run.at("face", default: "sans") == "mono" { mono } else { sans },
               size: run.size * _k, weight: if run.weight >= 600 { "semibold" } else { "regular" },
+              style: if run.at("italic", default: false) { "italic" } else { "normal" },
               fill: rgb(run.color), top-edge: "baseline", bottom-edge: "baseline")
             place(top + left, dx: run.x * _k - x, dy: run.baseline * _k - y,
               if "measure" in run { _spread(set-run(run.text), run.measure * _k, run.text) } else { set-run(run.text) })
