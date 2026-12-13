@@ -222,5 +222,152 @@
     "indexRows": 20,
     "back": 24,
     "answer": { "after": 48, "lines": 3, "least": 8 }
+  },
+  "styles": {
+    "register": { "name": { "zh-CN": "考工", "en": "Register" } },
+    "drawing": {
+      "name": { "zh-CN": "图样", "en": "Drawing" },
+      "palette": {
+        "ground": "#ffffff",
+        "ink": "#11406b",
+        "dye": ["#d4dfea", "#8fa8c2", "#3f6489"],
+        "accent": "#11406b"
+      },
+      "faces": {
+        "sans": "IBM Plex Sans",
+        "serif": "IBM Plex Sans",
+        "display": "IBM Plex Sans",
+        "mono": "IBM Plex Mono"
+      },
+      "page": {
+        "frame": { "columns": 8, "rows": 4, "outer": 20, "band": 16, "heavy": 1.2, "fine": 1.2 },
+        "foot": "sheet",
+        "body": { "top": 48, "bottom": 576, "left": 48, "right": 1552 },
+        "sheet": {
+          "top": 664,
+          "bottom": 864,
+          "first": 470,
+          "second": 1100,
+          "caption": 603,
+          "question": 631,
+          "captionSize": 18,
+          "captionTracking": 1.2,
+          "questionSize": 12,
+          "markSize": 9,
+          "markWidth": 17,
+          "markHeight": 11,
+          "relationWidth": 21,
+          "relationGap": 6,
+          "key": null,
+          "block": {
+            "text": 10.5,
+            "head": 9,
+            "headTracking": 1,
+            "label": 9,
+            "labelTracking": 0.6,
+            "cell": 0.8,
+            "frame": 1.2,
+            "hair": 0.5,
+            "inset": 14,
+            "notes": { "head": 20, "first": 42, "indent": 18, "pitch": 14, "after": 21 },
+            "schedule": {
+              "head": 16,
+              "ruleA": 22,
+              "names": 34,
+              "ruleB": 40,
+              "first": 53,
+              "pitch": 17,
+              "foot": 8,
+              "pad": 8,
+              "columns": [0, 54, 254, 360]
+            },
+            "title": {
+              "inset": 16,
+              "work": 28,
+              "workSize": 18,
+              "workTracking": 1.2,
+              "view": 49,
+              "viewTracking": 0.8,
+              "fields": 60,
+              "rule": 0.6,
+              "pitch": 35,
+              "pad": 10,
+              "label": 11,
+              "value": 28,
+              "valueSize": 12
+            }
+          }
+        }
+      },
+      "figure": {
+        "box": true,
+        "radius": 0,
+        "fill": "paper",
+        "stroke": "ink",
+        "lift": false,
+        "weight": 1.6,
+        "bar": false,
+        "icon": false,
+        "strip": false,
+        "count": false,
+        "caps": true,
+        "mark": "square",
+        "line": "ink",
+        "hub": "ink",
+        "nameWeight": 700,
+        "cardCentre": true,
+        "cardType": 12,
+        "cardLeast": 190,
+        "cardTall": 58,
+        "cardRoom": { "side": 0.85, "above": 0.35 },
+        "bandLines": {
+          "first": 0.1932,
+          "last": 0.7992,
+          "edge": 3,
+          "foot": 4,
+          "side": 32,
+          "gap": 38,
+          "stack": 38
+        },
+        "cardDetailMono": true,
+        "outsideDash": "10 6",
+        "boundaryMono": true,
+        "composition": "columns"
+      }
+    },
+    "monograph": {
+      "name": { "zh-CN": "书志", "en": "Monograph" },
+      "palette": {
+        "ground": "#ffffff",
+        "ink": "#161616",
+        "dye": ["#dcdcdc", "#a3a3a3", "#5c5c5c"],
+        "accent": "#a3171b"
+      },
+      "faces": {
+        "sans": "Source Serif 4",
+        "serif": "Source Serif 4",
+        "display": "Source Serif 4 Subhead",
+        "han": "Noto Serif SC"
+      },
+      "page": { "frame": null, "foot": "line" },
+      "figure": {
+        "box": false,
+        "radius": 0,
+        "fill": "none",
+        "stroke": "none",
+        "weight": 0,
+        "lift": false,
+        "bar": false,
+        "icon": false,
+        "strip": false,
+        "count": false,
+        "caps": false,
+        "italic": true,
+        "mark": "number",
+        "line": "mid",
+        "hub": "accent",
+        "nameWeight": 400
+      }
+    }
   }
 }

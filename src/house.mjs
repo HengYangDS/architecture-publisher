@@ -26,14 +26,18 @@ export const HOUSE = frozen(JSON.parse(fs.readFileSync(HOUSE_FILE, "utf8")));
  * the work's resolved palette when it names one, so the class sets every page in the palette the work chose. The
  * edition's page and the portrait booklet both stage their tokens here, so one palette reaches every medium.
  * @param {Buffer} supplied the house tokens as supplied
- * @param {{ palette: object, figure: object, dye: object } | null | undefined} tokens
+ * @param {{ palette: object, figure: object, dye: object, style?: { faces?: object } | null } | null | undefined} tokens
  * @returns {Buffer}
  */
 export const stagedTokens = (supplied, tokens) => {
   if (!tokens) return supplied;
   const house = JSON.parse(supplied.toString("utf8"));
-  const { palette, figure, dye } = tokens;
-  return Buffer.from(`${JSON.stringify({ ...house, palette, figure, dye }, null, 2)}\n`);
+  const { palette, figure, dye, style } = tokens;
+  // A page style sets the faces it names and stands in the staged tokens as `style`, which the class reads.
+  const faces = style ? style.faces : house.faces;
+  return Buffer.from(
+    `${JSON.stringify({ ...house, faces, palette, figure, dye, style: style ?? null }, null, 2)}\n`,
+  );
 };
 
 /**

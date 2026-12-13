@@ -5,7 +5,7 @@ import { detailText, wordsOf, writtenUnspaced } from "../locale.mjs";
 import { DARKNESS } from "./balance.mjs";
 import { spreadOf } from "./spread.mjs";
 import { drawSegments, kilobytes, stripOf } from "./strip.mjs";
-import { POSTER, fixed, measureWidth } from "./tokens.mjs";
+import { POSTER, cased, fixed, measureWidth } from "./tokens.mjs";
 
 /**
  * One part: a card whose regions compose. From its top, a part is its outline on its ground, which says whether it
@@ -63,8 +63,14 @@ export function partBoxes({
     name: measureWidth(typefaces, styles.name),
     detail: measureWidth(typefaces, styles.detail),
   };
-  /** What stands before a kind's label in a caption: the kind's icon, as large as the name's type. */
-  const before = styles.name.size + MARK.gap;
+  /** The look of the edition's style: which of a card's regions it draws. */
+  const look = style.tokens?.style?.figure ?? null;
+  /** A part's name as its card sets it. */
+  const named = (component) => cased(component.label, styles.name);
+  // A centred card keeps a band over its name, in proportion to the name's type, that its code stands in.
+  const roomAbove = styles.card?.room ? Math.round(styles.card.room.above * styles.name.size) : 0;
+  /** What stands before a kind's label in a caption: the kind's icon, as large as the name's type, or nothing. */
+  const before = look?.icon === false ? 0 : styles.name.size + MARK.gap;
   /**
    * What each part has to show beside its text: its strip, or none, and its caption's two ends.
    * @type {Map<any, { strip: import("./strip.mjs").Strip | null,
@@ -74,11 +80,15 @@ export function partBoxes({
   const factsOf = (component) => {
     let facts = known.get(component);
     if (!facts) {
-      const strip = stripOf(style, component);
-      const count = strip
-        ? words.files(strip.part.files.length, kilobytes(strip.part.bytes))
-        : null;
-      facts = { strip, caption: { kind: presentation(model, component).label, count } };
+      const strip = look?.strip === false ? null : stripOf(style, component);
+      const count =
+        strip && look?.count !== false
+          ? words.files(strip.part.files.length, kilobytes(strip.part.bytes))
+          : null;
+      facts = {
+        strip,
+        caption: { kind: cased(presentation(model, component).label, styles.name), count },
+      };
       known.set(component, facts);
     }
     return facts;
@@ -122,7 +132,7 @@ export function partBoxes({
       detailLines(words, key, values, measured, styles.detail),
     );
     return {
-      name: typefaces.wrap(component.label, Math.min(inner, lines.name), styles.name),
+      name: typefaces.wrap(named(component), Math.min(inner, lines.name), styles.name),
       strip,
       caption,
       captionLines: captionLines(caption, inner),
@@ -149,23 +159,32 @@ export function partBoxes({
     width: (component) => {
       const { strip, caption } = factsOf(component);
       const inner = Math.max(
-        Math.min(measure(component.label, styles.name), POSTER.cardMeasure.name * styles.name.size),
+        Math.min(
+          measure(named(component), styles.name),
+          POSTER.cardMeasure.name * styles.name.size,
+        ),
         strip ? strip.length : 0,
         captionWidth(caption),
         ...detailTexts(component).map((detail) =>
           Math.min(measure(detail, styles.detail), POSTER.cardMeasure.detail * styles.detail.size),
         ),
       );
-      return Math.ceil(Math.max(card.minimumWidth, inner + 2 * card.pad) / 8) * 8;
+      // A centred card keeps a margin each side in proportion to its name's type.
+      const side = styles.card?.room ? styles.card.room.side * styles.name.size : 0;
+      return Math.ceil(Math.max(card.minimumWidth, inner + 2 * card.pad + 2 * side) / 8) * 8;
     },
     height: (component, width) => {
       const { name, strip, details, captionLines: caption } = text(component, width);
-      return (
-        2 * card.pad +
-        name.length * styles.name.line +
-        (strip ? card.detailGap + strip.thickness : 0) +
-        card.detailGap +
-        (caption + details.length) * styles.detail.line
+      // A style that states the least height its cards print at keeps that height at every type step, as it keeps
+      // their least width: a card stands at its text's height or at the style's, whichever is greater.
+      return Math.max(
+        card.minimumHeight ?? 0,
+        roomAbove +
+          2 * card.pad +
+          name.length * styles.name.line +
+          (strip ? card.detailGap + strip.thickness : 0) +
+          card.detailGap +
+          (caption + details.length) * styles.detail.line,
       );
     },
     row,
@@ -177,6 +196,7 @@ export function partBoxes({
     rowHeight: (cards) => {
       const { name, strip, caption, details } = row(cards);
       return (
+        roomAbove +
         2 * card.pad +
         name +
         (strip ? card.detailGap + strip : 0) +
@@ -193,7 +213,7 @@ export function partBoxes({
     broken: (component, width) => {
       const inner = width - 2 * card.pad;
       const units = [
-        ...atoms(component.label).map(({ text: unit }) => ({
+        ...atoms(named(component)).map(({ text: unit }) => ({
           reason: "label_broken",
           measured: measure(unit, styles.name),
           room: Math.min(inner, lines.name),
@@ -262,12 +282,20 @@ export function drawCard(part, inset, draw) {
     component.status && component.status !== "implemented"
       ? ` stroke-dasharray="${part.lines.status(component.status)}"`
       : "";
-  draw.shapes.push(
-    `<rect x="${fixed(x)}" y="${fixed(y)}" width="${width}" height="${height}" rx="${card.radius}" ` +
-      `fill="${muted ? C.external : C.card}" stroke="${muted ? C.externalStroke : C.cardStroke}" stroke-width="${HOUSE.strokes.card}" filter="url(#lift)"${dash}/>`,
-    `<rect x="${fixed(x)}" y="${fixed(y + inset)}" width="${card.bar}" ` +
-      `height="${fixed(height - 2 * inset)}" rx="${card.bar / 2}" fill="${hue}"/>`,
-  );
+  // The edition's style says whether a card has an outline, how round and heavy it is, whether it is lifted, and
+  // whether it carries its category's bar.
+  const L = C.look;
+  if (L?.box !== false)
+    draw.shapes.push(
+      `<rect x="${fixed(x)}" y="${fixed(y)}" width="${width}" height="${height}" rx="${L ? L.radius : card.radius}" ` +
+        `fill="${muted ? C.external : C.card}" stroke="${muted ? C.externalStroke : C.cardStroke}" ` +
+        `stroke-width="${L?.weight ?? HOUSE.strokes.card}"${L?.lift === false ? "" : ' filter="url(#lift)"'}${dash}/>`,
+    );
+  if (L?.bar !== false)
+    draw.shapes.push(
+      `<rect x="${fixed(x)}" y="${fixed(y + inset)}" width="${card.bar}" ` +
+        `height="${fixed(height - 2 * inset)}" rx="${card.bar / 2}" fill="${hue}"/>`,
+    );
   draw.rects.push({ x, y, width, height, kind: "mass", weight: DARKNESS.card });
   return { look, hue };
 }
@@ -294,9 +322,21 @@ export function drawPart(part, draw) {
   const { look, hue } = drawCard(part, card.pad, draw);
   const left = x + card.pad;
   let top = y + card.pad;
+  // A card that centres its text centres the name and the kind as one block in the card's box, so the cards of a row,
+  // all as tall as its tallest, keep their blank above and below the block alike.
+  const centre = styles.card?.centre === true;
   const ink = component.status === "retired" ? C.muted : C.ink;
-  for (const [index, line] of text.name.entries())
-    draw.text("cards", line, left, top + index * styles.name.line, styles.name, ink, component.id);
+  if (centre) {
+    const lines =
+      text.name.length * styles.name.line + card.detailGap + text.captionLines * styles.detail.line;
+    // Under the band the card keeps over its name for its code.
+    const above = styles.card.room ? Math.round(styles.card.room.above * styles.name.size) : 0;
+    top = y + above + (height - above - lines) / 2;
+  }
+  for (const [index, line] of text.name.entries()) {
+    const at = centre ? x + (width - draw.typefaces.measure(line, styles.name)) / 2 : left;
+    draw.text("cards", line, at, top + index * styles.name.line, styles.name, ink, component.id);
+  }
   // Each region starts where the row's region starts, so the cards of a row are read across on shared lines.
   const { row } = part;
   top += row ? row.name : text.name.length * styles.name.line;
@@ -312,8 +352,12 @@ export function drawPart(part, draw) {
   // mid-line.
   const size = styles.name.size;
   const middle = draw.typefaces.baseline(top, styles.detail) - MARK.middle * styles.detail.size;
-  draw.shapes.push(iconMarkup(part.icons, look.icon, left, middle - size / 2, size, hue));
-  draw.text("cards", kind, left + size + MARK.gap, top, styles.detail, C.muted);
+  const icon = C.look?.icon !== false;
+  if (icon) draw.shapes.push(iconMarkup(part.icons, look.icon, left, middle - size / 2, size, hue));
+  const kindX = centre
+    ? x + (width - draw.typefaces.measure(kind, styles.detail)) / 2
+    : left + (icon ? size + MARK.gap : 0);
+  draw.text("cards", kind, kindX, top, styles.detail, C.muted);
   const captionTop = top;
   if (count && text.captionLines === 2) {
     // The count under the kind, from the card's left padding, as a line of the caption.

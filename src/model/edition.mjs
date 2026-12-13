@@ -26,7 +26,20 @@ const OLDEST = DYES - 1;
 
 /** The built-in palettes, in the house's order. */
 export const PALETTES = Object.freeze(Object.keys(HOUSE.palettes));
-const NO_EDITION = Object.freeze({ palette: null });
+/** The house's page styles, in the house's order; the first is the style of an edition that names none. */
+export const STYLES = Object.freeze(Object.keys(HOUSE.styles));
+
+/**
+ * One page style as the house declares it: its names, the palette it draws in unless the model names one, the faces
+ * it sets its text in at the page and in a figure, and the look either takes; `register` is the house's own, which
+ * declares nothing and so takes every value below it.
+ * @param {string} name one of `STYLES`
+ */
+export const declaredStyle = (name) => HOUSE.styles[name];
+
+/** The faces every page style starts from: the house's own, which a style replaces where it names its own. */
+export const HOUSE_FACES = Object.freeze(HOUSE.faces);
+const NO_EDITION = Object.freeze({ palette: null, style: null });
 /**
  * The fields an edition once took and no longer takes, each with what its refusal says: `marks` chose between a
  * strip and a card for every part, which are now one part.
@@ -305,8 +318,13 @@ export function readEdition(value, problems) {
     taken = Object.fromEntries(Object.entries(given).filter(([field]) => !(field in RETIRED)));
   }
   if (!problems.fields(taken, "/edition", FIELDS.edition)) return NO_EDITION;
-  const edition = /** @type {{ palette?: unknown }} */ (taken);
-  return Object.freeze({ palette: readPalette(edition.palette, problems) });
+  const edition = /** @type {{ palette?: unknown, style?: unknown }} */ (taken);
+  // The page style: one of the house's styles, named; the schema's enum holds their names.
+  const style =
+    typeof edition.style === "string" && STYLES.includes(edition.style) ? edition.style : null;
+  if (edition.style !== undefined && style === null)
+    problems.add("model_style_unknown", "/edition/style", `must be one of ${STYLES.join(", ")}`);
+  return Object.freeze({ palette: readPalette(edition.palette, problems), style });
 }
 
 /** A palette's tokens mixed from its roles, named as the 0.12 house names them. */

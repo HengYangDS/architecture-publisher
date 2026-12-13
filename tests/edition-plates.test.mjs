@@ -271,6 +271,47 @@ test("a long summary is set at the notes' head, and one too long for the three-m
   );
 });
 
+test("a page drawn as a sheet draws a view its body refuses at the plate's step at a denser one", async () => {
+  // The prototype's sheet puts a body 1504 points wide under the head; its height is a token, so a test takes it as
+  // the sheet's own: at 360 points the fixture's proof view is not laid out at the plate's step, at 528 it is.
+  const sheetOf = (height) => ({
+    ...HOUSE_STYLE,
+    tokens: {
+      ...HOUSE_STYLE.tokens,
+      style: {
+        ...HOUSE_STYLE.tokens.style,
+        page: { foot: "sheet", body: { top: 48, bottom: 48 + height, left: 48, right: 1552 } },
+      },
+    },
+  });
+  const model = await loaded(ETHOS_PROOF_PLANE_MODEL);
+  const planned = await planViews(model, async (view) =>
+    admitsView(model, view, typefaces, icons, sheetOf(528)),
+  );
+  const proof = planned.find(({ id }) => id === "proof");
+  // Narrower than the plate's own step admits it, the fit states the step, and the drawing fills the body at it.
+  const tight = admitsView(model, proof, typefaces, icons, sheetOf(360));
+  assert.equal(tight.fits, true);
+  assert.ok(tight.scale > 1, `the proof view is drawn at a denser step; got ${tight.scale}`);
+  assert.equal(tight.height, 360 * 1.5 * tight.scale);
+  // The same view at the prototype's own body keeps the plate's step, as does a page not drawn as a sheet.
+  assert.equal(admitsView(model, proof, typefaces, icons, sheetOf(528)).scale, 1);
+  assert.equal(admitsView(model, proof, typefaces, icons, HOUSE_STYLE).scale, 1);
+  // A body no step admits is still refused.
+  assert.throws(() => admitsView(model, proof, typefaces, icons, sheetOf(240)), {
+    code: "plate_unfittable",
+  });
+  // The plate carries the step it drew at.
+  const {
+    plates: [plate],
+  } = await platesOf(
+    validateModel(JSON.parse(await fs.readFile(ETHOS_PROOF_PLANE_MODEL, "utf8"))),
+    ["proof"],
+  );
+  assert.equal(plate.scale, undefined);
+  assert.ok(plate.height > 0);
+});
+
 test("the ETHOS proof plane is an edition plate of its own", async () => {
   const { views: planned, plates } = await platesOf(await loaded(ETHOS_PROOF_PLANE_MODEL));
   assert.deepEqual(

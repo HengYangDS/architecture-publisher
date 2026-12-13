@@ -32,6 +32,9 @@ export function normalize(value, parts) {
       label: parts.kinds.get(id)?.label ?? id,
       category: parts.kinds.get(id)?.category ?? DEFAULT_CATEGORY,
       icon: parts.kinds.get(id)?.icon ?? null,
+      // The design letter a drawing sheet gives this kind's parts, where the kind states one; a kind that states none
+      // takes its category's.
+      letter: parts.kinds.get(id)?.letter ?? null,
     }));
   const element = (entry) => ({
     id: entry.id,

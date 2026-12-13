@@ -7,7 +7,7 @@ import { wordsOf } from "../locale.mjs";
 import { drawFigure } from "./figure.mjs";
 import { justify } from "./justify.mjs";
 import { partBoxes } from "./part.mjs";
-import { POSTER, figureMetrics, figureStyles } from "./tokens.mjs";
+import { POSTER, cased, figureMetrics, figureStyles, labelLeadOf } from "./tokens.mjs";
 
 /**
  * One plate: one view's figure in the edition's body. The plate tries every
@@ -168,8 +168,10 @@ function candidateMetrics(input) {
   const spacing = narrow ? narrow.spacing : metrics.spacing;
   const words = wordsOf(model.locale);
   const boxes = partBoxes({ model, typefaces, styles, card, style, details, caption });
-  // A narrow frame's card is as wide as its column at least (`column`, portrait-figure.mjs).
+  // A narrow frame's card is as wide as its column at least (`column`, portrait-figure.mjs); every other card is as
+  // wide as its own text, and a figure that spreads its cards in columns draws each at that width.
   const minWidth = input.portrait ? input.portrait.column(metrics) : card.minimumWidth;
+  const lead = labelLeadOf(style);
   return {
     // The field already excludes the tier-label column, so it is the content width.
     contentWidth: () => field.width,
@@ -193,7 +195,7 @@ function candidateMetrics(input) {
       const width = Math.min(maxWidth, wire.maximumLabel);
       const lines = [
         ...typefaces
-          .wrap(relation.label, width, styles.edge)
+          .wrap(cased(relation.label, styles.edge), width, styles.edge)
           .map((text) => ({ text, role: "label" })),
         ...relation.details.flatMap(([key, values]) =>
           typefaces
@@ -207,9 +209,10 @@ function candidateMetrics(input) {
         ),
       );
       return {
-        width: Math.ceil(measured) + 2 * wire.labelPadX,
+        width: Math.ceil(measured) + 2 * wire.labelPadX + lead,
         height: lines.length * styles.edge.line + 2 * wire.labelPadY,
         lines,
+        ...(lead ? { lead } : {}),
       };
     },
     external: (component) => presentation(model, component).outside,
@@ -503,7 +506,7 @@ export function platesOf(input, plate) {
   const details = input.details === true;
   for (const [index, step] of POSTER.steps.entries()) {
     if (input.steps && !input.steps.includes(index)) continue;
-    const styles = figureStyles(step);
+    const styles = figureStyles(step, input.style?.tokens?.style?.figure);
     const metrics = figureMetrics(styles);
     for (const [order, wrapping] of wrappingsOf(
       input.model,

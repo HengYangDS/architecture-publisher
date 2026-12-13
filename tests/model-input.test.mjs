@@ -26,7 +26,7 @@ test("a minimal model normalizes with defaults", () => {
     kind: null,
   });
   assert.equal(model.views, null);
-  assert.deepEqual(model.edition, { palette: null });
+  assert.deepEqual(model.edition, { palette: null, style: null });
   assert.ok(Object.isFrozen(model.components[0]));
 });
 
@@ -43,9 +43,11 @@ test("kinds keep declared order, then first appearance, with default categories"
       ],
     }),
   );
+  // A kind keeps the design letter it states, and takes null where it states none: a drawing sheet letters a part by
+  // its kind first and by the kind's category after.
   assert.deepEqual(model.kinds, [
-    { id: "store", label: "Store", category: "database", icon: "database" },
-    { id: "service", label: "service", category: "backend", icon: null },
+    { id: "store", label: "Store", category: "database", icon: "database", letter: null },
+    { id: "service", label: "service", category: "backend", icon: null, letter: null },
   ]);
   assert.deepEqual(model.components[1].details, [
     ["owns", ["x", "y"]],

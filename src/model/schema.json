@@ -131,6 +131,11 @@
           "icon": {
             "type": "string",
             "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+          },
+          "letter": {
+            "$comment": "The design letter a drawing sheet gives this kind's parts, one capital; a kind that states none takes its category's.",
+            "type": "string",
+            "pattern": "^[A-Z]$"
           }
         }
       }
@@ -491,10 +496,15 @@
       ]
     },
     "edition": {
-      "description": "The print edition's palette.",
+      "description": "The edition's page style and palette.",
       "type": "object",
       "additionalProperties": false,
       "properties": {
+        "style": {
+          "description": "The edition's page style; each brings its own faces, frame, figure and default palette.",
+          "default": "register",
+          "enum": ["register", "drawing", "monograph"]
+        },
         "palette": {
           "description": "A built-in palette, or the model's own, which must pass the publisher's contrast, chroma, lightness and hue rules.",
           "default": "indigo",

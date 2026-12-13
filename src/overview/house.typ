@@ -18,6 +18,24 @@
 #let sans = (_house.faces.sans, _house.faces.han)
 #let serif = (_house.faces.serif, _house.faces.han)
 #let display = (_house.faces.display, _house.faces.han)
+// A drawing set sets its marks, the frame's divisions, its labels and its fields in a fixed-pitch face, as a drafting
+// office letters a sheet; a style that names no such face sets them in its sans.
+#let mono = (_house.faces.at("mono", default: _house.faces.sans), _house.faces.han)
+// The edition's style (src/house.json `styles`), as the engine staged it: its page and its figure's look, or none for
+// the house's own.
+#let _look = _house.at("style", default: none)
+#let _page-look = if _look == none { none } else { _look.at("page", default: none) }
+#let _mark-look = if _look == none or _look.at("figure", default: none) == none { "disc" } else {
+  _look.figure.at("mark", default: "disc")
+}
+#let _foot-look = if _page-look == none or _page-look.at("foot", default: none) == none { "title-block" } else { _page-look.foot }
+// A page drawn as a sheet (`foot: "sheet"`) states its own body and its sheet's lines, in points from the page's top
+// edge and left edge: the figure fills the body, the view's caption and question stand under it, and the sheet's three
+// cells, its notes, its schedule of parts and its drawing block, close the page.
+#let _sheet-look = if _foot-look == "sheet" { _page-look.sheet } else { none }
+#let _sheet-body = if _foot-look == "sheet" { _page-look.body } else { none }
+// A style whose quiet text is italic sets a plate's question so, in the serif its title is set in.
+#let _quiet-look = _look != none and _look.at("figure", default: none) != none and _look.figure.at("italic", default: false)
 
 // The tokens' measures in points: the four type sizes of the house style; the pitch and the leading of text; the
 // baselines of a page's head; a view summary's size and pitch on its plate; and the weights of a rule (across the
@@ -539,7 +557,8 @@
   // The lead stands under the title, where the title begins.
   let x = if label == none { margin } else { _e.claim * 1pt }
   tx(x, _baseline.title, title, size: "title", font: display)
-  if lead != none { tx(x, _baseline.lead, lead, fill: soft) }
+  if lead != none { tx(x, _baseline.lead, lead, fill: soft, font: if _quiet-look { serif } else { sans },
+    style: if _quiet-look { "italic" } else { "normal" }) }
 }
 
 /// A key entry's mark: a kind's icon, drawn as the figure draws it, or the style of the boundary, an outside system or
@@ -694,9 +713,16 @@
 /// paper's colour.
 #let _disc(x, y, number, d) = {
   let r = d.radius * 1pt
-  place(top + left, dx: x - r, dy: y - r, pdf.artifact(circle(radius: r, fill: green)))
+  // A drawing set marks a number in a square ruled in ink, a monograph sets the number alone, the house in a disc.
+  if _mark-look == "square" {
+    place(top + left, dx: x - r, dy: y - r, pdf.artifact(rect(width: 2 * r, height: 2 * r, fill: paper,
+      stroke: _line.rule + ink)))
+  } else if _mark-look == "disc" {
+    place(top + left, dx: x - r, dy: y - r, pdf.artifact(circle(radius: r, fill: green)))
+  }
   place(top + left, dx: x - r, dy: y - r, box(width: 2 * r, height: 2 * r, align(center + horizon,
-    text(font: sans, size: d.size * 1pt, weight: "semibold", fill: paper, str(number)))))
+    text(font: sans, size: d.size * 1pt, weight: if _mark-look == "number" { "regular" } else { "semibold" },
+      fill: if _mark-look == "disc" { paper } else { ink }, str(number)))))
 }
 
 /// A plate's part notes as the engine set them (src/poster/compose/notes.mjs), each column at its place in the body.
@@ -746,6 +772,57 @@
   }
 }
 
+/// The drawing set's zone frame (src/house.json `styles.drawing.page.frame`): a border in the page's margin and a band
+/// beside it divided into numbered columns and lettered rows, as a sheet's grid reference. The frame closes on the
+/// title block's rule, which draws its bottom edge; a foot that is no title block leaves the frame to close itself.
+#let _zone-frame(f) = pdf.artifact({
+  let (outer, band) = (f.outer * 1pt, f.band * 1pt)
+  // The frame's two weights as lengths, converted once: a stroke's width is a token, never a number of its own.
+  let (heavy, fine) = (f.heavy * 1pt, f.fine * 1pt)
+  let inner = outer + band
+  // A sheet's frame closes a band below its sheet, at the page's own margin; any other frame on the foot's rule.
+  let bottom = if _sheet-look != none { page-height - outer } else { _frame.rule }
+  // Two borders across the top and down both sides, and the inner one along the title block's rule.
+  seg((outer, outer), (page-width - outer, outer), w: heavy, c: ink)
+  seg((inner, inner), (page-width - inner, inner), w: fine, c: ink)
+  seg((outer, outer), (outer, bottom), w: heavy, c: ink)
+  seg((page-width - outer, outer), (page-width - outer, bottom), w: heavy, c: ink)
+  seg((inner, inner), (inner, bottom), w: fine, c: ink)
+  seg((page-width - inner, inner), (page-width - inner, bottom), w: fine, c: ink)
+  if _foot-look != "title-block" {
+    seg((outer, bottom), (page-width - outer, bottom), w: heavy, c: ink)
+    seg((inner, bottom), (page-width - inner, bottom), w: fine, c: ink)
+  }
+  let mark(t) = text(font: mono, size: band * 0.56, fill: ink, t)
+  // The columns above: a number in each, its divisions crossing the band.
+  let across = (page-width - 2 * inner) / f.columns
+  for i in range(f.columns) {
+    if i > 0 { seg((inner + i * across, outer), (inner + i * across, inner), w: fine, c: ink) }
+    place(top + left, dx: inner + i * across, dy: outer, box(width: across, height: band,
+      align(center + horizon, mark(str(i + 1)))))
+  }
+  // A sheet numbers its columns along the bottom band as well, as a drawing sheet does.
+  if _sheet-look != none {
+    for i in range(f.columns) {
+      if i > 0 { seg((inner + i * across, bottom - band), (inner + i * across, bottom), w: fine, c: ink) }
+      place(top + left, dx: inner + i * across, dy: bottom - band, box(width: across, height: band,
+        align(center + horizon, mark(str(i + 1)))))
+    }
+  }
+  // The rows down both sides: a letter in each.
+  let down = (bottom - inner) / f.rows
+  for j in range(f.rows) {
+    if j > 0 {
+      seg((outer, inner + j * down), (inner, inner + j * down), w: fine, c: ink)
+      seg((page-width - inner, inner + j * down), (page-width - outer, inner + j * down), w: fine, c: ink)
+    }
+    for x in (outer, page-width - inner) {
+      place(top + left, dx: x, dy: inner + j * down, box(width: band, height: down,
+        align(center + horizon, mark("ABCDEFGH".at(j)))))
+    }
+  }
+})
+
 /// A plate's title block in place of the foot (ISO 7200's data fields, as `sheetOf` in src/edition/record.mjs gives
 /// them): under the foot's rule, on the foot's baseline, each field's label in capitals and its value, a hair rule
 /// between two fields, the work's title a link to the contents. At the right margin the locator: its label, then each
@@ -753,7 +830,15 @@
 /// those this plate draws inked. A block wider than the body is refused, since text is never shrunk.
 #let _title-block(p) = {
   let s = p.sheet
-  hrule(_frame.rule)
+  // A drawing set rules its title block in ink, as heavy as its frame's inner border is fine; a style without a
+  // frame has no heavy rule to give it, so it keeps the house's foot.
+  let drawn = _foot-look == "title-block" and _page-look != none and _page-look.frame != none
+  let block-hair = if drawn { ink } else { rule }
+  if drawn {
+    let heavy = _page-look.frame.heavy * 1pt
+    seg((margin, _frame.rule), (page-width - margin, _frame.rule), w: heavy, c: ink)
+  }
+  else { hrule(_frame.rule) }
   let y = _frame.foot
   let (gap, between, side, step, group) = (20pt, 5pt, 5pt, 7pt, 9pt)
   let name(t) = text(size: sizes.small, weight: "semibold", fill: soft, tracking: _tracking, top-edge: "baseline",
@@ -762,12 +847,16 @@
     fill: if own { ink } else { soft }, top-edge: "baseline", bottom-edge: "baseline", t)
   let cell(c) = box[#name(c.label)#h(between)#text(size: sizes.small, fill: ink, top-edge: "baseline", bottom-edge: "baseline", c.value)]
   let hair(x) = place(top + left, dx: x, dy: _frame.rule + 6pt, pdf.artifact(line(length: page-height - _frame.rule - 14pt,
-    angle: 90deg, stroke: _line.hair + rule)))
+    angle: 90deg, stroke: _line.hair + block-hair)))
   let squares(g) = if g.inked.len() == 0 { 0pt } else { 3pt + calc.ceil(g.inked.len() / 2) * step - (step - side) }
   context {
     let widths = s.cells.map(c => measure(cell(c)).width)
-    let numbers = s.locator.groups.map(g => measure(value(g.number, own: g.own)).width)
-    let locator = measure(name(s.locator.label)).width + between + numbers.sum() + s.locator.groups.map(squares).sum() + (s.locator.groups.len() - 1) * group
+    // A drawing set's plate cell already names the sheet among all of them (SHEET 1 OF 6), as its prototype does, so
+    // it draws no locator; the house's title block adds the locator and sets the plate cell as a position.
+    let numbers = if drawn { () } else { s.locator.groups.map(g => measure(value(g.number, own: g.own)).width) }
+    let locator = if drawn { 0pt } else {
+      measure(name(s.locator.label)).width + between + numbers.sum() + s.locator.groups.map(squares).sum() + (s.locator.groups.len() - 1) * group
+    }
     if widths.sum() + gap * s.cells.len() + locator > page-width - 2 * margin {
       panic("edition_title_block_too_long: " + p.title)
     }
@@ -777,21 +866,23 @@
       place(top + left, dx: x, dy: y, if i == 0 { link(<archpub-contents>, cell(c)) } else { cell(c) })
       x += widths.at(i) + gap
     }
-    let lx = page-width - margin - locator
-    hair(lx - gap / 2)
-    place(top + left, dx: lx, dy: y, name(s.locator.label))
-    let middle = y - _house.mark.middle * sizes.small
-    let gx = lx + measure(name(s.locator.label)).width + between
-    for (i, g) in s.locator.groups.enumerate() {
-      place(top + left, dx: gx, dy: y, value(g.number, own: g.own))
-      let sx = gx + numbers.at(i) + 3pt
-      for (j, on) in g.inked.enumerate() {
-        let (column, row) = (calc.floor(j / 2), calc.rem(j, 2))
-        place(top + left, dx: sx + column * step, dy: middle - step + (step - side) / 2 + row * step,
-          pdf.artifact(rect(width: side, height: side, fill: if on { green } else { none },
-            stroke: if on { none } else { _line.rule + mid })))
+    if not drawn {
+      let lx = page-width - margin - locator
+      hair(lx - gap / 2)
+      place(top + left, dx: lx, dy: y, name(s.locator.label))
+      let middle = y - _house.mark.middle * sizes.small
+      let gx = lx + measure(name(s.locator.label)).width + between
+      for (i, g) in s.locator.groups.enumerate() {
+        place(top + left, dx: gx, dy: y, value(g.number, own: g.own))
+        let sx = gx + numbers.at(i) + 3pt
+        for (j, on) in g.inked.enumerate() {
+          let (column, row) = (calc.floor(j / 2), calc.rem(j, 2))
+          place(top + left, dx: sx + column * step, dy: middle - step + (step - side) / 2 + row * step,
+            pdf.artifact(rect(width: side, height: side, fill: if on { green } else { none },
+              stroke: if on { none } else { _line.rule + mid })))
+        }
+        gx += numbers.at(i) + squares(g) + group
       }
-      gx += numbers.at(i) + squares(g) + group
     }
   }
 }
@@ -812,39 +903,304 @@
 /// cuts it off. It shows as many of the figure's px as it is wide in points at the figure's scale, so the figure
 /// keeps its size and its place, in the PDF too.
 #let _hair = 0.01pt
-#let _plate(p) = {
+#let _plate(p, body-top: _e.bodyTop * 1pt, body-bottom: _frame.body-bottom, body-left: margin) = {
   let body = page-width - 2 * margin
-  let width = p.figureWidth * _k
+  // The plate's step, densified where a sheet draws this figure smaller on the same plate.
+  let scale = p.at("scale", default: none)
+  let k = 1pt / (_house.plate.pixelsPerPoint * if scale == none { 1 } else { scale })
+  let width = p.figureWidth * k
   let whole = p.standfirst == none
-  let height = if whole { _frame.body-bottom - _e.bodyTop * 1pt } else { p.figureHeight * _k }
-  let figure-top = if whole { _e.bodyTop * 1pt } else { _frame.body-bottom - height }
+  let height = if whole { body-bottom - body-top } else { p.figureHeight * k }
+  let figure-top = if whole { body-top } else { body-bottom - height }
   if p.notes != none { _notes(p.notes) }
-  if width < body - 1pt and p.notes == none {
+  // A sheet draws its key down the right margin; no reading column stands beside a sheet's figure.
+  if _sheet-look == none and width < body - 1pt and p.notes == none {
     _reading(p, margin + width + 40pt, body - width - 40pt, height)
   }
   if p.standfirst != none { _standfirst(p.standfirst, p.summary) }
-  place(top + left, dx: margin, dy: figure-top, figure(alt: p.alt, box(width: width, height: height, {
+  place(top + left, dx: body-left, dy: figure-top, figure(alt: p.alt, box(width: width, height: height, {
     let canvas = (width: page-width - _hair, height: page-width - _hair)
-    let shown = (canvas.width / _k, canvas.height / _k).map(str)
-    place(top + left, dx: -margin, dy: -figure-top, pdf.artifact(image(bytes("<svg xmlns='http://www.w3.org/2000/svg' width='"
-      + shown.at(0) + "' height='" + shown.at(1) + "' viewBox='-" + str(margin / _k) + " -" + str(figure-top / _k) + " "
+    let shown = (canvas.width / k, canvas.height / k).map(str)
+    place(top + left, dx: -body-left, dy: -figure-top, pdf.artifact(image(bytes("<svg xmlns='http://www.w3.org/2000/svg' width='"
+      + shown.at(0) + "' height='" + shown.at(1) + "' viewBox='-" + str(body-left / k) + " -" + str(figure-top / k) + " "
       + shown.join(" ") + "'>" + read(p.file) + "</svg>"), format: "svg", width: canvas.width, height: canvas.height)))
     for r in p.runs {
-      let set-run = text.with(font: sans, size: r.size * _k, weight: if r.weight >= 600 { "semibold" } else { "regular" },
+      let set-run = text.with(font: if r.at("face", default: "sans") == "mono" { mono } else { sans },
+        size: r.size * k, weight: if r.weight >= 600 { "semibold" } else { "regular" },
+        style: if r.at("italic", default: false) { "italic" } else { "normal" },
         fill: rgb(r.color), top-edge: "baseline", bottom-edge: "baseline")
-      place(top + left, dx: r.x * _k, dy: r.baseline * _k,
-        if "measure" in r { _spread(set-run(r.text), r.measure * _k, r.text) } else { set-run(r.text) })
+      place(top + left, dx: r.x * k, dy: r.baseline * k,
+        if r.at("measure", default: none) != none { _spread(set-run(r.text), r.measure * k, r.text) } else { set-run(r.text) })
       // A spread run is checked against its measure where it is set; any other against the width the engine measured.
-      context if "measure" not in r and measure(set-run(r.text)).width > r.width * _k + 0.5pt { panic("edition_text_wider: " + r.text) }
+      context if r.at("measure", default: none) == none and measure(set-run(r.text)).width > r.width * k + 0.5pt { panic("edition_text_wider: " + r.text) }
       // A part's name leads to its paragraph in the index, whose paths lead to the source.
       if "component" in r and r.component in p.parts {
-        place(top + left, dx: r.x * _k, dy: (r.baseline - r.size) * _k,
-          link(label(p.parts.at(r.component)), box(width: r.width * _k, height: r.size * 1.3 * _k)))
+        place(top + left, dx: r.x * k, dy: (r.baseline - r.size) * k,
+          link(label(p.parts.at(r.component)), box(width: r.width * k, height: r.size * 1.3 * k)))
       }
     }
   })))
-  // Each noted card's number, on the corner the engine found clear, as its note's.
-  for d in p.discs { _disc(margin + d.x * _k, figure-top + d.y * _k, d.number, p.notes.disc) }
+  // Each noted card's number, on the corner the engine found clear, as its note's; a monograph sets it as a
+  // superior figure after the first line of the card's name instead.
+  if _mark-look == "number" {
+    for d in p.discs {
+      let first = p.runs.find(r => r.at("component", default: none) == d.id)
+      if first != none {
+        let set-run = text.with(font: sans, size: first.size * k, weight: if first.weight >= 600 { "semibold" } else { "regular" })
+        context place(top + left, dx: body-left + first.x * k + measure(set-run(first.text)).width + _line.smallRing,
+          dy: figure-top + (first.baseline - first.size * 0.42) * k,
+          text(font: sans, size: first.size * 0.6 * k, fill: ink, top-edge: "baseline", bottom-edge: "baseline", str(d.number)))
+      }
+    }
+  } else {
+    for d in p.discs { _disc(body-left + d.x * k, figure-top + d.y * k, d.number, p.notes.disc) }
+  }
+}
+
+/// A sheet's marks on its figure: a part's design code in a ruled square at the corner of its card, as a drawing set
+/// numbers what it draws, and a relation's mark in a ruled square before its label. Both read as the schedule does, so
+/// a code found on a card is found in the schedule by the same letters and number.
+#let _sheet-marks(p) = {
+  let sh = _sheet-look
+  let (x0, y0) = (_sheet-body.left * 1pt, _sheet-body.top * 1pt)
+  let k = 1pt / (_house.plate.pixelsPerPoint * p.at("scale", default: 1))
+  let size = sh.markSize * 1pt
+  let height = sh.markHeight * 1pt
+  // A mark's box is its capitals' own height, so that the box centres the letters inside the square or ring, not
+  // their baseline.
+  let set-mark(it) = text(font: mono, size: size, weight: "bold", fill: ink, top-edge: "cap-height",
+    bottom-edge: "baseline", it)
+  let plaque(w, it) = pdf.artifact(box(width: w, height: height, fill: paper, stroke: _line.rule + ink,
+    align(center + horizon, set-mark(it))))
+  // A relation's mark is a circle, its number inside, as a drawing set rings the mark on a line.
+  let ring-mark(size, it) = pdf.artifact(box(width: size, height: size, radius: 50%, fill: paper,
+    stroke: _line.rule + ink, align(center + horizon, set-mark(it))))
+  // A part's code: a square in the card's own corner, inside its outline, as the prototype sets it.
+  for c in p.schedule {
+    place(top + left, dx: x0 + c.x * k, dy: y0 + c.y * k, plaque(sh.markWidth * 1pt, c.code))
+  }
+  // A relation's mark: its ring's middle on the middle of the label it names, a gap before the label.
+  for m in p.relationMarks {
+    let middle = y0 + (m.box.y + m.box.height / 2) * k
+    let circle = sh.relationWidth * 1pt
+    place(top + left, dx: x0 + m.box.x * k - circle - sh.relationGap * 1pt, dy: middle - circle / 2,
+      ring-mark(circle, m.mark))
+  }
+}
+
+/// A sheet's caption under its figure: the view's number and name, centred on the page, a rule under them, and the
+/// view's question in italic below. The caption is the plate's name on a sheet, which rules no head above the figure.
+#let _sheet-caption(p) = {
+  let sh = _sheet-look
+  let s = p.sheet
+  let (cap-b, ask-b) = (sh.caption * 1pt, sh.question * 1pt)
+  // The view's number and title in capitals, ruled under, and its question under them, both centred on the sheet.
+  let head = upper(s.view + " " + p.number) + h(14pt) + upper(p.title)
+  let set-cap = text.with(font: sans, size: sh.captionSize * 1pt, weight: "bold", fill: ink,
+    tracking: sh.captionTracking * 1pt, top-edge: "baseline", bottom-edge: "baseline")
+  let set-ask = text.with(font: sans, size: sh.questionSize * 1pt, fill: soft, top-edge: "baseline",
+    bottom-edge: "baseline")
+  context {
+    let w = measure(set-cap(head)).width
+    let x = (page-width - w) / 2
+    place(top + left, dx: x, dy: cap-b, set-cap(head))
+    seg((x, cap-b + 6pt), (x + w, cap-b + 6pt), w: _line.rule, c: ink)
+    let ask = measure(set-ask(p.question)).width
+    if ask > page-width - 2 * margin { panic("edition_text_wider: " + p.question) }
+    place(top + left, dx: (page-width - ask) / 2, dy: ask-b, set-ask(p.question))
+  }
+}
+
+/// A sheet's block under its caption (`styles.drawing.page.sheet`): the general notes in the first cell, the schedule
+/// of parts in the second and the drawing block in the third, divided where the tokens divide them. The notes are the
+/// view's own words, one numbered note a sentence; the schedule names each part it draws by its design code, its
+/// name, its kind and the files it owns at the revision, named as the prototype's schedule names them;
+/// the drawing block states the work, the view, and the sheet's number, place, revision, date, scale and drafter, and
+/// closes with its acceptance.
+#let _sheet-block(p) = {
+  let sh = _sheet-look
+  let g = sh.block
+  let s = p.sheet
+  let (block-top, block-bottom) = (sh.top * 1pt, sh.bottom * 1pt)
+  let (block-left, block-right) = (_sheet-body.left * 1pt, _sheet-body.right * 1pt)
+  let (first, second) = (sh.first * 1pt, sh.second * 1pt)
+  let pt(n) = n * 1pt
+  // Every line of the block sits on its baseline, as the prototype's sheet sets it: a run's top and bottom are its
+  // baseline, so `dy` is the baseline's distance from the page's top edge.
+  let on(x, y, it) = place(top + left, dx: x, dy: y, it)
+  let run(it, font: sans, size: g.text, weight: "regular", fill: ink, tracking: 0) = text(font: font,
+    size: pt(size), weight: weight, fill: fill, tracking: pt(tracking), top-edge: "baseline", bottom-edge: "baseline", it)
+  let cap(name) = run(upper(name), size: g.head, weight: "bold", tracking: g.headTracking)
+  let label(name) = run(upper(name), font: mono, size: g.label, fill: soft, tracking: g.labelTracking)
+  let ruled(x0, x1, y, w) = seg((x0, y), (x1, y), w: pt(w), c: ink)
+  // The three cells: the notes and the schedule ruled at the rule's weight, the drawing block at the frame's.
+  for (x0, x1, w) in ((block-left, first, g.cell), (first, second, g.cell), (second, block-right, g.frame)) {
+    ruled(x0, x1, block-top, w)
+    ruled(x0, x1, block-bottom, w)
+    seg((x0, block-top), (x0, block-bottom), w: pt(w), c: ink)
+    seg((x1, block-top), (x1, block-bottom), w: pt(w), c: ink)
+  }
+  // General notes: one numbered note a sentence, its number in the fixed-pitch face and its lines hanging beside it.
+  let inset = pt(g.inset)
+  on(block-left + inset, block-top + pt(g.notes.head), cap(s.generalNotes))
+  context {
+    let width = first - block-left - inset - pt(g.notes.indent) - inset
+    let y = block-top + pt(g.notes.first)
+    for (i, note) in p.at("generalNotes", default: ()).enumerate() {
+      on(block-left + inset, y, run(str(i + 1) + ".", font: mono, size: g.label))
+      let body = block(width: width, {
+        // A line set on its baseline has no height of its own, so the leading is the whole pitch between baselines.
+        set par(leading: pt(g.notes.pitch), spacing: 0pt)
+        text(font: sans, size: pt(g.text), fill: ink, top-edge: "baseline", bottom-edge: "baseline", note)
+      })
+      on(block-left + inset + pt(g.notes.indent), y, body)
+      y += measure(body).height + pt(g.notes.after)
+    }
+  }
+  // Schedule of parts: its columns ruled apart, their names over a rule, and a row for each part the sheet draws.
+  on(first + inset, block-top + pt(g.schedule.head), cap(s.schedule))
+  let cols = g.schedule.columns.map(x => first + pt(x))
+  let rule-a = block-top + pt(g.schedule.ruleA)
+  let rule-b = block-top + pt(g.schedule.ruleB)
+  ruled(first, second, rule-a, g.hair)
+  ruled(first, second, rule-b, g.hair)
+  for x in cols.slice(1) { seg((x, rule-a), (x, block-bottom), w: pt(g.hair), c: ink) }
+  let pad = pt(g.schedule.pad)
+  for (x, name) in cols.zip((s.design, s.item, s.kind, s.owns + " " + s.revShort)) {
+    on(x + pad, block-top + pt(g.schedule.names), label(name))
+  }
+  // A schedule is read row by row: a part's files are set on one line, as many as the column holds, and the files
+  // held back are counted, as the prototype writes "src/ethos/cli.py +2". A first file wider than the column keeps
+  // its last segments, as "…/git_effect_admission.py +1", so the row names the file rather than collapsing to "…".
+  let owns-width = second - cols.at(3) - 2 * pad
+  let owns(paths) = context {
+    let set-path(it) = run(it, font: mono, size: g.label)
+    let width(it) = measure(set-path(it)).width
+    let phrase(items, rest) = items.join(" ") + if rest > 0 { " +" + str(rest) } else { "" }
+    if paths.len() == 0 { return set-path("—") }
+    // Whole files first; the count keeps its own room on the row, so the row stands no taller than any other.
+    let whole = ()
+    for it in paths {
+      if width(phrase(whole + (it,), paths.len() - whole.len() - 1)) <= owns-width { whole.push(it) } else { break }
+    }
+    if whole.len() == paths.len() { return set-path(phrase(whole, 0)) }
+    if whole.len() > 0 { return set-path(phrase(whole, paths.len() - whole.len())) }
+    // The longest run of trailing segments of the first file that leaves room for the count.
+    let segments = paths.at(0).split("/")
+    let kept = none
+    for k in range(2, segments.len() + 1) {
+      let short = "…/" + segments.slice(k - 1).join("/")
+      if width(phrase((short,), paths.len() - 1)) <= owns-width { kept = short } else { break }
+    }
+    if kept == none { set-path("…") } else { set-path(phrase((kept,), paths.len() - 1)) }
+  }
+  // A schedule of more parts than the prototype's nine keeps its rows inside the block: the pitch gives way to the
+  // count, and never narrows under the room the last row needs above the block's floor.
+  let rows = calc.max(p.schedule.len(), 1)
+  let pitch = calc.min(pt(g.schedule.pitch), (block-bottom - block-top - pt(g.schedule.foot) - pt(g.schedule.first)) / calc.max(rows - 1, 1))
+  for (k, row) in p.schedule.enumerate() {
+    let y = block-top + pt(g.schedule.first) + k * pitch
+    on(cols.at(0) + pad, y, run(row.code, font: mono, size: g.label, weight: "bold"))
+    on(cols.at(1) + pad, y, run(row.item))
+    on(cols.at(2) + pad, y, run(if row.kind == none { "—" } else { row.kind }))
+    on(cols.at(3) + pad, y, owns(row.owns))
+  }
+  // The drawing block: the work and the view over a rule, then the sheet's fields two to a row, a hairline between
+  // rows and down the middle, each field's name over its value. Its last field is the acceptance: blank until a
+  // record accepts the delivery, whose colophon states who accepted which bytes and when.
+  let t = g.title
+  on(second + pt(t.inset), block-top + pt(t.work), run(upper(s.work), size: t.workSize, weight: "bold",
+    tracking: t.workTracking))
+  on(second + pt(t.inset), block-top + pt(t.view), run(upper(p.title), size: g.text, fill: soft,
+    tracking: t.viewTracking))
+  let fields-top = block-top + pt(t.fields)
+  ruled(second, block-right, fields-top, g.cell)
+  let fields = s.drawing + ((label: s.accepted, value: ""),)
+  let rows = calc.ceil(fields.len() / 2)
+  let half = (block-right - second) / 2
+  seg((second + half, fields-top), (second + half, block-bottom), w: pt(t.rule), c: ink)
+  for k in range(rows) {
+    let y = fields-top + k * pt(t.pitch)
+    if k > 0 { ruled(second, block-right, y, t.rule) }
+    for j in range(2) {
+      if 2 * k + j < fields.len() {
+        let field = fields.at(2 * k + j)
+        let x = second + j * half + pt(t.pad)
+        on(x, y + pt(t.label), label(field.label))
+        on(x, y + pt(t.value), run(field.value, font: mono, size: t.valueSize))
+      }
+    }
+  }
+}
+
+/// A sheet's key down its right margin (`styles.<name>.page.sheet.key`): a ruled box under its title, listing what
+/// the figure shows and cannot say where it stands — each kind the sheet draws, by a sample of its design code and
+/// the count of it; the sheet's relations, ringed `Rn`; and the package boundary, a chain line as the figure draws it.
+#let _sheet-key(p) = {
+  let sh = _sheet-look
+  let kk = sh.key
+  let s = p.sheet
+  let pt(n) = n * 1pt
+  let (x0, x1) = (_sheet-body.right * 1pt - pt(kk.width), _sheet-body.right * 1pt)
+  // The box stands on the body's floor and is as tall as its rows, never taller than the token's height; a sheet
+  // with more kinds than that keeps its rows inside it, as the schedule does.
+  let rows = p.sheetKey.kinds.len() + (if p.sheetKey.boundary { 2 } else { 1 })
+  let pitch = pt(kk.pitch)
+  let needed = pt(kk.first) + (rows - 1) * pitch + pt(kk.foot)
+  let height = calc.min(pt(kk.height), needed)
+  let (y0, y1) = (_sheet-body.bottom * 1pt - height, _sheet-body.bottom * 1pt)
+  let on(x, y, it) = place(top + left, dx: x, dy: y, it)
+  let set-text(it) = text(font: sans, size: pt(kk.text), weight: "regular", fill: ink,
+    top-edge: "baseline", bottom-edge: "baseline", it)
+  // The box, its title, and the rule under the title.
+  for (a, b) in (((x0, y0), (x1, y0)), ((x0, y1), (x1, y1)), ((x0, y0), (x0, y1)), ((x1, y0), (x1, y1))) {
+    seg(a, b, w: pt(sh.block.frame), c: ink)
+  }
+  on(x0 + pt(kk.inset), y0 + pt(kk.title), text(font: sans, size: pt(sh.block.head + 1.5), weight: "bold",
+    fill: ink, tracking: pt(sh.block.headTracking), top-edge: "baseline", bottom-edge: "baseline", upper(s.key)))
+  seg((x0, y0 + pt(kk.rule)), (x1, y0 + pt(kk.rule)), w: pt(sh.block.hair), c: ink)
+  // A sample is an artifact: the label beside it says what it stands for.
+  let set-mark(it) = text(font: mono, size: pt(kk.mark), weight: "bold", fill: ink, top-edge: "cap-height",
+    bottom-edge: "baseline", it)
+  let swatch(it) = pdf.artifact(box(width: pt(kk.swatchWidth), height: pt(kk.swatchHeight), fill: paper,
+    stroke: _line.rule + ink, align(center + horizon, set-mark(it))))
+  let ring(it) = pdf.artifact(box(width: pt(sh.relationWidth), height: pt(sh.relationWidth), radius: 50%,
+    fill: paper, stroke: _line.rule + ink, align(center + horizon, set-mark(it))))
+  // The package boundary as the figure draws its edge: the weight, the dash and the gap of its row of lines.
+  let edge() = pdf.artifact({
+    let row = _house.lines.rows.boundary
+    line(length: pt(kk.swatchWidth) + 4pt, stroke: (paint: rgb(_house.figure.boundary),
+      thickness: row.stroke * _k, dash: row.dash.map(length => length * _k)))
+  })
+  // A sheet with more kinds than the box holds keeps its rows inside it, as the schedule does.
+  let fit = calc.min(pitch, (y1 - y0 - pt(kk.first) - pt(kk.foot)) / calc.max(rows - 1, 1))
+  let label-x = x0 + pt(kk.inset) + pt(kk.swatchWidth) + pt(12)
+  let y = y0 + pt(kk.first)
+  for k in p.sheetKey.kinds {
+    on(x0 + pt(kk.inset), y - pt(13), swatch(k.letter + "n"))
+    on(label-x, y, set-text(k.label + " × " + str(k.count)))
+    y += fit
+  }
+  on(x0 + pt(kk.inset), y - pt(14.5), ring("Rn"))
+  on(label-x, y, set-text(s.relation + " × " + str(p.sheetKey.relations)))
+  if p.sheetKey.boundary {
+    y += fit
+    on(x0 + pt(kk.inset), y - pt(5), edge())
+    on(label-x, y, set-text(s.package))
+  }
+}
+
+/// One page of the edition drawn as a sheet: the figure beside its key, its caption and question under it, and the
+/// sheet's block closing the page.
+#let _sheet-page(p) = {
+  let body = _sheet-body
+  _plate(p, body-top: body.top * 1pt, body-bottom: body.bottom * 1pt, body-left: body.left * 1pt)
+  _sheet-marks(p)
+  // A sheet that states no key draws none: the prototype's sheet keeps its key in the schedule of parts under the
+  // figure, and the figure has the whole body's width.
+  if _sheet-look.key != none { _sheet-key(p) }
+  _sheet-caption(p)
+  _sheet-block(p)
 }
 
 /// The two halves of a page of rows, the gap between them, and the four columns the facts under the index stand at.
@@ -1145,7 +1501,8 @@
   }
   set document(title: r.title + ": " + words.edition, author: r.editors, description: r.summary,
     keywords: r.keywords, date: date)
-  set page(width: page-width, height: page-height, margin: 0pt, fill: paper)
+  set page(width: page-width, height: page-height, margin: 0pt, fill: paper,
+    background: if _page-look != none and _page-look.frame != none { _zone-frame(_page-look.frame) })
   set text(lang: r.locale.split("-").first(), region: if "-" in r.locale { r.locale.split("-").last() } else { none },
     font: sans, size: sizes.text, fill: ink, stretch: 100%)
   set par(leading: _text.leading, spacing: _text.leading)
@@ -1211,6 +1568,9 @@
     context if measure(text(font: display, size: sizes.title, p.title)).width > page-width - margin - _e.claim * 1pt {
       panic("edition_title_too_long: " + p.title)
     }
+    // A page drawn as a sheet rules no head and sets no key or title block: its caption, its schedule and its
+    // drawing block stand in their place.
+    if _foot-look == "sheet" { _sheet-page(p) } else {
     _head(p.number, p.title, lead: p.question, label-style: (size: "title", font: display, fill: green))
     // The line back: after the question, on its line, the overview's element that names this plate's view. Where it
     // passes the margin it gives way to the overview's word, and where that passes too there is none: a long question
@@ -1261,7 +1621,10 @@
     }
     _plate(p)
     _key(p.marks, p.title)
-    _title-block(p)
+    // A sheet draws its foot in its title block alone (ISO 7200's fields); an edition's own foot line would run
+    // through the zone frame's band, so a sheet page draws none.
+    if _foot-look == "line" { edition-foot() } else if _foot-look != "sheet" { _title-block(p) }
+    }
   }
 
   // The last pages: the index of the parts, and under it what the edition was built from. The mark after the
@@ -1303,7 +1666,8 @@
             + shown.at(1) + "' viewBox='" + number(x / _k) + " " + number(y / _k) + " " + shown.join(" ") + "'>" + read(p.file)
             + "</svg>"), format: "svg", width: width, height: height))
           for run in p.runs {
-            let set-run = text.with(font: sans, size: run.size * _k, weight: if run.weight >= 600 { "semibold" } else { "regular" },
+            let set-run = text.with(font: if run.at("face", default: "sans") == "mono" { mono } else { sans },
+              size: run.size * _k, weight: if run.weight >= 600 { "semibold" } else { "regular" },
               fill: rgb(run.color), top-edge: "baseline", bottom-edge: "baseline")
             place(top + left, dx: run.x * _k - x, dy: run.baseline * _k - y,
               if "measure" in run { _spread(set-run(run.text), run.measure * _k, run.text) } else { set-run(run.text) })

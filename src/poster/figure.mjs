@@ -3,7 +3,7 @@ import { DARKNESS, darkness } from "./balance.mjs";
 import { drawLines } from "./lines.mjs";
 import { cardLift, drawPart } from "./part.mjs";
 import { measuredOf } from "./strip.mjs";
-import { POSTER, colorsOf, fixed, linesOf } from "./tokens.mjs";
+import { POSTER, cased, colorsOf, fixed, linesOf } from "./tokens.mjs";
 
 /**
  * Draw one laid-out figure into SVG shapes and text runs, and report the
@@ -317,7 +317,8 @@ export function drawFigure(layout, input) {
       width: boundary.width,
       height: boundary.height + 14,
     };
-    const tabWidth = typefaces.measure(boundary.name, styles.boundary) + 24;
+    const named = cased(boundary.name, styles.boundary);
+    const tabWidth = typefaces.measure(named, styles.boundary) + 24;
     const crossings = layout.paths.flatMap(({ points }) =>
       points.slice(1).flatMap((point, i) => {
         const prior = points[i];
@@ -346,10 +347,10 @@ export function drawFigure(layout, input) {
     while (crossings.some((x) => at(x) > tabX - 12 && at(x) < tabX + tabWidth + 12)) tabX += 12;
     shapes.push(
       `<rect x="${fixed(at(boundary.x))}" y="${fixed(down(boundary.y))}" width="${fixed(boundary.width)}" ` +
-        `height="${fixed(boundary.height)}" rx="18" fill="none" stroke="${C.boundary}" stroke-width="${edge.stroke}" stroke-dasharray="${edge.dash}"/>`,
+        `height="${fixed(boundary.height)}" rx="${C.look ? C.look.radius : 18}" fill="none" stroke="${C.boundary}" stroke-width="${edge.stroke}" stroke-dasharray="${edge.dash}"/>`,
     );
     gaps.push({ x: tabX, y: down(boundary.y) - 14, width: tabWidth, height: 28, radius: 7 });
-    text("figure", boundary.name, tabX + 12, down(boundary.y) - 13, styles.boundary, C.ink);
+    text("figure", named, tabX + 12, down(boundary.y) - 13, styles.boundary, C.ink);
     rects.push({ x: tabX, y: down(boundary.y) - 14, width: tabWidth, height: 28, ...MASS });
     const [left, top] = [at(boundary.x), down(boundary.y)];
     marks.push(
@@ -472,20 +473,24 @@ function drawLabels(layout, draw, input) {
   /** @type {Array<{ relations: string[], box: { x: number, y: number, width: number, height: number } }>} */
   const set = [];
   for (const label of layout.labels) {
-    const x = at(label.x);
+    // A label sized with room for a sheet's ring keeps that room at its left: the line is cleared under all of it,
+    // and the text and the box the page rings are set after it.
+    const lead = label.lead ?? 0;
+    const x = at(label.x) + lead;
+    const width = label.width - lead;
     const y = down(label.y);
     set.push({
       relations: label.relations.map(({ id }) => id),
-      box: { x: fixed(x), y: fixed(y), width: fixed(label.width), height: fixed(label.height) },
+      box: { x: fixed(x), y: fixed(y), width: fixed(width), height: fixed(label.height) },
     });
-    rects.push({ x, y, width: label.width, height: label.height, ...MASS });
+    rects.push({ x: x - lead, y, width: label.width, height: label.height, ...MASS });
     let top = y + metrics.wire.labelPadY;
     for (const line of label.lines) {
       const style = line.role === "label" ? styles.edge : styles.edgeDetail;
       top = text(
         "labels",
         line.text,
-        x + (label.width - typefaces.measure(line.text, style)) / 2,
+        x + (width - typefaces.measure(line.text, style)) / 2,
         top,
         style,
         line.role === "label" ? C.ink : C.muted,

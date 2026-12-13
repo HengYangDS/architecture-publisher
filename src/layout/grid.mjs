@@ -32,7 +32,7 @@ import { LABELLED_ROW_LIMIT, ROW_LIMIT, viewRows } from "./rows.mjs";
  *   gaps?: "pitch" | "all",
  *   heading?: number,
  *   arrow?: number,
- *   spacing: { column: number, columnSpread?: number, inset: number, stub: number, track: number, bandGap: number,
+ *   spacing: { column: number, columnSpread?: number, columnStep?: number, inset: number, stub: number, track: number, bandGap: number,
  *     arrowStub: number, labelGap: number, labelRowGap: number, portSpacing: number, portMargin: number,
  *     separation: number, labelClear: number, minJog: number, clear: number, minChannel: number,
  *     rowPad: number, boundaryPad: number, boundaryBottom: number, boundaryHead: number, join?: number,
@@ -90,6 +90,7 @@ export function placementOf(view, rows, metrics) {
     card: metrics.card,
     columnGap: spacing.column,
     spread: spacing.columnSpread ?? 1,
+    step: spacing.columnStep ?? 1,
     inset: spacing.inset,
     clearance: spacing.clear,
     labelWidth: (relation, maxWidth) => metrics.label(relation, maxWidth).width,
@@ -382,6 +383,7 @@ function drawLayout(view, metrics, rows, placement, boundaryName) {
       width: label.width,
       height: label.height,
       lines: label.lines,
+      ...(label.lead ? { lead: label.lead } : {}),
       row,
     });
   }

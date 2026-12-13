@@ -249,6 +249,7 @@ test("files verified against the checkout are recorded and cited on the page at 
   // The edition draws a strip in each part that owns files, in the model's own palette, with the fixed bands dated
   // by the pin's day as its committer recorded it, the day the edition's foot prints.
   assert.deepEqual(manifest.style, {
+    style: "register",
     palette: "custom",
     names: null,
     roles: SAPPAN,

@@ -201,7 +201,7 @@ test("a build without a checkout draws every part's outline and no strip, and wa
   assert.deepEqual(Object.keys(styled), ["style", "record"]);
   const { style, record } = styled;
   assert.deepEqual(Object.keys(style), ["tokens", "facts"]);
-  assert.deepEqual(Object.keys(record), ["palette", "names", "roles", "bands"]);
+  assert.deepEqual(Object.keys(record), ["style", "palette", "names", "roles", "bands"]);
   assert.equal(record.bands, null);
   const {
     plates: [plate],
@@ -243,12 +243,15 @@ test("a model that names edition.marks is refused, by the field's name", async (
         return true;
       },
     );
-  // The published schema takes a palette and nothing else.
+  // The published schema takes a page style and a palette, and nothing else.
   const schema = JSON.parse(
     await fs.readFile(new URL("../src/model/schema.json", import.meta.url), "utf8"),
   );
-  assert.deepEqual(Object.keys(schema.properties.edition.properties), ["palette"]);
-  assert.deepEqual(validateModel(minimalModel({ edition: {} })).edition, { palette: null });
+  assert.deepEqual(Object.keys(schema.properties.edition.properties), ["style", "palette"]);
+  assert.deepEqual(validateModel(minimalModel({ edition: {} })).edition, {
+    palette: null,
+    style: null,
+  });
 });
 
 test("a card narrower than its kind and its count on one line sets the count under the kind", () => {

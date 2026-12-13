@@ -148,15 +148,27 @@ export const HOUSE_STYLE = Object.freeze({ tokens: HOUSE_TOKENS });
  * newest age band to the oldest.
  * @param {import("./strip.mjs").Tokens} tokens
  */
-export function colorsOf({ palette, figure, dye }) {
+export function colorsOf({ palette, figure, dye, style = null }) {
+  // A style's figure names its colours by role: the ink, the palette's middle grey, its accent, the paper, or none.
+  const look = style?.figure ?? null;
+  const role = (name, otherwise) =>
+    ({
+      ink: palette.ink,
+      mid: palette.mid,
+      accent: palette.ochre,
+      paper: palette.paper,
+      none: "none",
+    })[name] ?? otherwise;
   return Object.freeze({
+    look,
     paper: palette.paper,
     ink: palette.ink,
     muted: palette.soft,
     faint: figure.retired,
-    line: palette.mid,
-    card: figure.card,
-    cardStroke: figure.cardStroke,
+    line: role(look?.line, palette.mid),
+    hub: role(look?.hub, dye.old),
+    card: role(look?.fill, figure.card),
+    cardStroke: role(look?.stroke, figure.cardStroke),
     external: figure.outside,
     externalStroke: figure.outsideStroke,
     boundary: figure.boundary,
@@ -237,34 +249,93 @@ function style(size, extra = {}) {
  * A figure's text at one type step. Every size comes from the type scale, so a
  * sparse view is set larger and a dense one smaller without ever leaving it.
  * @param {{ name: number, detail: number, edge: number }} step
+ * @param {any} [look] the figure a style declares (`styles.<name>.figure`), or none for the house's figure
  */
-export function figureStyles(step) {
+export function figureStyles(step, look = null) {
+  // A style that sets names in capitals sets a part's, a relation's and the boundary's so; its names may be regular.
+  const caps = look?.caps === true ? { caps: true } : {};
+  // A style whose quiet text is italic sets a card's caption and details and a relation's label so.
+  const quiet = look?.italic === true ? { italic: true } : {};
   return Object.freeze({
-    name: style(step.name, { weight: 700 }),
-    detail: style(step.detail),
+    name: style(step.name, { weight: look?.nameWeight ?? 700, ...caps }),
+    // A drawing style letters a card's kind in its fixed-pitch face, as a drafting office letters the kind under a
+    // card's name; every other style leaves it in its sans.
+    detail: style(step.detail, {
+      ...quiet,
+      ...(look?.cardDetailMono === true ? { face: "mono" } : {}),
+    }),
     // Parts carry their names alone in bold, so a relation's name, set
     // regular, reads under the parts it joins rather than as loud as them.
-    edge: style(step.edge),
-    edgeDetail: style(step.detail),
+    edge: style(step.edge, { ...caps, ...quiet }),
+    edgeDetail: style(step.detail, quiet),
     tier: style(step.detail, { weight: 700 }),
     note: style(POSTER.floor, { weight: 700 }),
     count: style(POSTER.floor),
-    boundary: style(Math.min(24, Math.max(step.name, 20)), { weight: 700 }),
+    // A drawing style letters the boundary's name in its fixed-pitch face, as a drawing set letters the edge of a
+    // package, in capitals and tracked; every other style leaves it in its sans.
+    boundary: style(Math.min(24, Math.max(step.name, 20)), {
+      weight: 700,
+      ...caps,
+      ...(look?.boundaryMono === true ? { face: "mono", caps: true } : {}),
+    }),
+    // A card sets its name and the kind under it in the card's middle where the style asks, as a drafting office
+    // letters a card; elsewhere against its left padding, at its top.
+    card: Object.freeze({
+      centre: look?.cardCentre === true,
+      // A style that rules its cards as a drafting sheet does gives them one width and one grid of whole columns.
+      align: look?.uniformCards === true,
+      // A card that centres its text keeps room around it in proportion to its name, as a drafting card is drawn: a
+      // margin each side and a band over the name that the card's code stands in (`styles.<name>.figure.cardRoom`).
+      room: look?.cardRoom ?? null,
+      // The size a card's name prints at, in points, and the least width a card prints at, in points: a drawing style
+      // sets them as its prototype's sheet does, 12 pt names in cards of 190 pt at the narrowest. The figure is drawn
+      // in px at its scale, so both follow the name's own type and hold their printed size at any scale.
+      type: look?.cardType ?? null,
+      least: look?.cardLeast ?? null,
+      // The least height a card prints at, in points of the sheet: a drawing style sets it with the width, so that a
+      // card keeps the prototype's proportions at every type step.
+      tall: look?.cardTall ?? null,
+      // The share of the field's height at which a drawing's outermost band lines stand, from the field's top edge:
+      // the prototype's sheet sets two bands at 0.195 and 0.8 of the body and spreads every card about them.
+      bandLines: look?.bandLines ?? null,
+    }),
   });
 }
+
+/**
+ * The room a relation's label keeps at its left for the mark a drawing sheet rings there (`styles.<name>.page.sheet`,
+ * its ring and the gap before the label, in points), in the figure's px; none on a page that is not drawn as a sheet.
+ * The layout keeps cards, wires and the frame out of that room, and the label's text is set after it.
+ * @param {any} style the edition's style
+ */
+export function labelLeadOf(style) {
+  const sheet = style?.tokens?.style?.page?.sheet ?? null;
+  if (!sheet) return 0;
+  return Math.ceil((sheet.relationWidth + sheet.relationGap) * HOUSE.plate.pixelsPerPoint);
+}
+
+/** A name as a text style sets it: in capitals where the style says so. */
+export const cased = (text, textStyle) => (textStyle?.caps ? text.toLocaleUpperCase("en") : text);
 
 /** A figure's card and wire metrics at one type step, rounded to 8 px. */
 export function figureMetrics(styles) {
   const unit = styles.name.size / 24;
   const round = (value) => Math.max(8, Math.round(value / 8) * 8);
   const separation = Math.max(POSTER.spacing.separation, round(2 * POSTER.wire.arrow * unit));
+  // A style that names the size its card's name prints at, and the least width a card prints at, states them in points
+  // of the sheet, as the prototype's does: a card of 190 pt set with a name of 12 pt keeps that share of its name's
+  // type at every step, so a denser figure's cards keep the sheet's proportions.
+  const declared =
+    styles.card?.type && styles.card?.least ? styles.card.least / styles.card.type : null;
+  const tall = styles.card?.type && styles.card?.tall ? styles.card.tall / styles.card.type : null;
   return Object.freeze({
     card: Object.freeze({
       pad: round(20 * unit),
       radius: round(10 * unit),
       detailGap: round(6 * unit),
       bar: round(4 * unit),
-      minimumWidth: 200,
+      minimumWidth: declared ? round(declared * styles.name.size) : 200,
+      minimumHeight: tall ? round(tall * styles.name.size) : 0,
       maximumWidth: 760,
     }),
     wire: Object.freeze({
@@ -278,6 +349,8 @@ export function figureMetrics(styles) {
       ...POSTER.spacing,
       column: round(64 * unit),
       columnSpread: POSTER.gapBound,
+      alignedColumns: styles.card?.align === true,
+      columnStep: styles.card?.align === true ? 2 : 1,
       inset: round(28 * unit),
       stub: round(16 * unit),
       track: Math.max(POSTER.spacing.separation, round(16 * unit)),

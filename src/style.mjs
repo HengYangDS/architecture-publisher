@@ -1,4 +1,14 @@
-import { resolvePalette } from "./model/edition.mjs";
+import { HOUSE_FACES, STYLES, declaredStyle, resolvePalette } from "./model/edition.mjs";
+
+/** The page style a model names, the house's first (考工, `register`) when it names none. */
+const styleNameOf = (model) => model.edition?.style ?? STYLES[0];
+
+/**
+ * The faces a page style sets its text in: the house's, with the style's own in their place where it names them.
+ * @param {any} model the validated model
+ */
+export const facesOf = (model) =>
+  Object.freeze({ ...HOUSE_FACES, ...(declaredStyle(styleNameOf(model)).faces ?? {}) });
 
 /**
  * The print edition's style: the palette the model chooses, and the edition's measured facts, which the drawing reads
@@ -16,10 +26,25 @@ import { resolvePalette } from "./model/edition.mjs";
  * @param {ReturnType<typeof import("./facts/edition.mjs").editionFacts>} facts the edition's measured facts
  */
 export function editionStyle(model, facts) {
-  const palette = resolvePalette(model.edition?.palette ?? null);
-  const style = { tokens: palette.tokens, facts };
+  const name = styleNameOf(model);
+  const declared = declaredStyle(name);
+  // A model's palette is the one it names; one that names none takes its page style's own, then the schema's default.
+  const palette = resolvePalette(model.edition?.palette ?? declared.palette ?? null);
+  const look = Object.freeze({
+    name,
+    faces: facesOf(model),
+    page: declared.page ?? null,
+    figure: declared.figure ?? null,
+  });
+  const style = { tokens: Object.freeze({ ...palette.tokens, style: look }), facts };
   // The pin's date as its committer recorded it, the date the edition's foot prints beside the commit.
   const bands = facts.scale === null ? null : { spans: [...facts.spans], reference: facts.date };
-  const record = { palette: palette.name, names: palette.names, roles: palette.roles, bands };
+  const record = {
+    style: name,
+    palette: palette.name,
+    names: palette.names,
+    roles: palette.roles,
+    bands,
+  };
   return { style, record };
 }

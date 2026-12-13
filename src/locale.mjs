@@ -47,6 +47,7 @@ export function keyedByLanguage(name, table) {
  *   files: (count: number, size: string) => string, ownsNoFiles: string,
  *   matrix: Readonly<{ corner: string }>,
  *   spine: Readonly<{ path: string }>,
+ *   packageTag: string,
  *   measures: Readonly<MeasureWords>,
  * }} Words
  *   `matrix` holds what a plate drawn as a matrix says of itself: the mark in its empty corner that tells its rows,
@@ -92,6 +93,7 @@ const WORDS = Object.freeze({
     ownsNoFiles: "owns no files",
     matrix: Object.freeze({ corner: "from ↓ to →" }),
     spine: Object.freeze({ path: "main path" }),
+    packageTag: "PACKAGE",
     measures: Object.freeze({
       "file-age-band": Object.freeze({
         newest: (days) => `≤ ${days} d`,
@@ -128,6 +130,7 @@ const WORDS = Object.freeze({
     ownsNoFiles: "没有所属文件",
     matrix: Object.freeze({ corner: "从 ↓ 到 →" }),
     spine: Object.freeze({ path: "主线" }),
+    packageTag: "包",
     measures: Object.freeze({
       "file-age-band": Object.freeze({
         newest: (days) => `≤ ${days} 天`,
@@ -163,6 +166,7 @@ const WORDS = Object.freeze({
     ownsNoFiles: "沒有所屬檔案",
     matrix: Object.freeze({ corner: "從 ↓ 到 →" }),
     spine: Object.freeze({ path: "主線" }),
+    packageTag: "包",
     measures: Object.freeze({
       "file-age-band": Object.freeze({
         newest: (days) => `≤ ${days} 天`,
@@ -198,6 +202,7 @@ const WORDS = Object.freeze({
     ownsNoFiles: "no posee archivos",
     matrix: Object.freeze({ corner: "de ↓ a →" }),
     spine: Object.freeze({ path: "recorrido principal" }),
+    packageTag: "PAQUETE",
     measures: Object.freeze({
       "file-age-band": Object.freeze({
         newest: (days) => `≤ ${days} d`,
@@ -234,6 +239,7 @@ const WORDS = Object.freeze({
     ownsNoFiles: "소유한 파일 없음",
     matrix: Object.freeze({ corner: "↓에서 →로" }),
     spine: Object.freeze({ path: "주 경로" }),
+    packageTag: "패키지",
     measures: Object.freeze({
       "file-age-band": Object.freeze({
         newest: (days) => `≤ ${days}일`,

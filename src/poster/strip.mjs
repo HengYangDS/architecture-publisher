@@ -17,7 +17,8 @@ import { POSTER, colorsOf, figureMetrics, figureStyles, fixed, linesOf } from ".
  *     rule: string, ochre: string },
  *   figure: { card: string, cardStroke: string, outside: string, outsideStroke: string,
  *     outsideMark: string, boundary: string, retired: string, shadow: string },
- *   dye: { new: string, mid: string, old: string } }} Tokens
+ *   dye: { new: string, mid: string, old: string },
+ *   style?: { name: string, faces?: Record<string, any>, page?: any, figure?: any } | null }} Tokens
  * @typedef {{ bytes: number,
  *   files: ReadonlyArray<{ path: string, bytes: number, band: number, share: number }> }} Part
  *   A part as the layer holds it for a strip: its bytes and its files in path order, each with its bytes, its age

@@ -130,6 +130,14 @@ const REACHED = Object.freeze({
   dye: { by: ["dye"] },
   seal: { by: ["(?:HOUSE|_house)\\.seal"] },
   "seal.weights": { by: ["(?:HOUSE|_house)\\.seal\\.weights"] },
+  // The page styles' names are data, as a palette's are: the schema lists them and the model checks one against them.
+  styles: { whole: true },
+  "styles.*": { whole: true },
+  "styles.*.*": { whole: true },
+  "styles.*.*.*": { whole: true },
+  // A drawing sheet's block nests its cells' measures two tables deeper (styles.drawing.page.sheet.block.notes).
+  "styles.*.*.*.*": { whole: true },
+  "styles.*.*.*.*.*": { whole: true },
   palettes: { whole: true },
   "palettes.*": { by: ["given"], documents: { by: ["each"], keys: ["colours"] } },
   "palettes.*.name": { whole: true },

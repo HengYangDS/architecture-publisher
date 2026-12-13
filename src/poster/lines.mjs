@@ -136,8 +136,9 @@ const touches = (a, b) =>
 
 /**
  * Set a relation's count beside its run: at the first place along it where
- * its figures touch no other mark, right of a stretch that falls and above
- * one that crosses, in its line's colour and the smallest type. A count with
+ * its figures touch no other mark, on either side of the line — right then
+ * left of a stretch that falls, above then below one that crosses, each side
+ * at two distances — in its line's colour and the smallest type. A count with
  * no clear place stands at the first and is reported. The count is text to
  * the balance measure.
  * @param {{ points: number[][], count: number, color: string, radius: number, style: any }} run
@@ -150,11 +151,28 @@ export function drawCount(run, marks, draw) {
   const value = String(run.count);
   const width = draw.typefaces.measure(value, style);
   const figures = COUNT.figures * style.size;
-  const boxes = placesAlong(run.points, run.radius).map(({ x, y, vertical }) =>
-    vertical
-      ? { x: x + COUNT.clear, y: y - style.line / 2 }
-      : { x: x - width / 2, y: y - COUNT.clear - style.line },
-  );
+  // Both sides of the line at two distances, so a count close to another mark on one side takes the other.
+  const boxes = placesAlong(run.points, run.radius).flatMap(({ x, y, vertical }) => {
+    const near = vertical
+      ? [
+          { x: x + COUNT.clear, y: y - style.line / 2 },
+          { x: x - COUNT.clear - width, y: y - style.line / 2 },
+        ]
+      : [
+          { x: x - width / 2, y: y - COUNT.clear - style.line },
+          { x: x - width / 2, y: y + COUNT.clear },
+        ];
+    const far = vertical
+      ? [
+          { x: x + COUNT.clear + 6, y: y - style.line / 2 },
+          { x: x - COUNT.clear - 6 - width, y: y - style.line / 2 },
+        ]
+      : [
+          { x: x - width / 2, y: y - COUNT.clear - style.line - 6 },
+          { x: x - width / 2, y: y + COUNT.clear + 6 },
+        ];
+    return [...near, ...far];
+  });
   // What a reader sees of a count is its figures, from their tops to the baseline, not its line box.
   const figuresOf = ({ x, y }) => ({
     x,
@@ -278,7 +296,7 @@ const statusOf = (relations) =>
  * @param {ReadonlyArray<{ to: string, status?: string | null }>} relations
  * @param {string | null} hub the view's hub, or none where the edition draws no strips
  * @param {ReturnType<typeof import("./tokens.mjs").linesOf>} lines
- * @param {{ faint: string, line: string, dye: readonly string[] }} colors
+ * @param {{ faint: string, line: string, hub: string }} colors
  * @param {boolean} [marked] whether the mark carries emphasis where it is not retired: by default, where it leads
  *   into the hub
  */
@@ -294,7 +312,7 @@ export function lineLook(
   return {
     status,
     heavy,
-    color: status === "retired" ? colors.faint : heavy ? colors.dye[2] : colors.line,
+    color: status === "retired" ? colors.faint : heavy ? colors.hub : colors.line,
     weight: lines.stroke(heavy),
     dash: status ? lines.status(status) : null,
     rows: [heavy ? "emphasis" : "relation", ...(status ? [status] : [])],

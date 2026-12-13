@@ -84,7 +84,7 @@ kinds, details and views.
 | `coverage`   | no       | The repository paths the model describes and those it leaves out.                                                                          |
 | `overview`   | no       | The overview: what one page after the contents says, as blocks without positions, which the publisher lays out.                            |
 | `guide`      | no       | The guide: an Archify explainer draft, named by its path from the model, which the page delivers in place of the one the publisher writes. |
-| `edition`    | no       | The print edition's palette.                                                                                                               |
+| `edition`    | no       | The edition's page style and palette.                                                                                                      |
 | `$schema`    | no       | The schema an editor checks the model against; the publisher ignores it.                                                                   |
 
 <!-- end of fields -->
@@ -549,7 +549,9 @@ takes at the full width from the rows the engine draws has at least two route
 defects, and a matrix fits; every other view is drawn in tiers, with no more
 route defects than the rule read. A matrix, a radial figure or a spine that a
 view names and that cannot be drawn in its plate is drawn in tiers, and the
-build reports `plate_composition_unfitted`. Where a view's plate, in tiers, as a
+build reports `plate_composition_unfitted`.
+
+Where a view's plate, in tiers, as a
 radial figure or as a spine, has its figure at the smallest type step, the build
 reports `plate_type_smallest` with the seams its author could split the view
 along: the tiers it declares, where it declares more than one, or else the
