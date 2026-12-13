@@ -12,8 +12,9 @@ remain pre-release contracts and may contain incompatible changes.
 
 - Four built-in palettes from the research of 2026-11-13: 紫根 `gromwell`, 薰衣 `lavender`, 栗壳 `chestnut` and 刈安
   `kariyasu`. Each keeps the research's ground, ink, accent and its newest and oldest dye; its two middle steps lie
-  evenly between those two. They are the research palettes that pass the rules a model's own palette is held to and
-  are no closer to another palette than the built-in indigo is to soot. A model names one as its `palette`, as it
+  evenly between those two. They are the largest set of research palettes that pass the rules a model's own palette
+  is held to and of which none is closer to another palette, built in or taken in, than the built-in indigo is to
+  soot. A model names one as its `palette`, as it
   names the four that were built in already, which do not change.
 
 ## [0.28.0] - 2026-12-14

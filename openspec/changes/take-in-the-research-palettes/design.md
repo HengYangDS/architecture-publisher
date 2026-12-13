@@ -51,8 +51,9 @@ levels; patina's lie up to eleven levels off them; indigo kept its research midd
 ### Closeness: no nearer than indigo is to soot
 
 Two palettes are compared by the mean OKLab distance between their corresponding colours over the four dye steps and
-the accent. The ground and the ink are left out: the rules hold both near neutral, so they are alike in every palette
-and do not tell one from another on a plate. The house's closest pair is indigo and soot, at 0.0549, and the house
+the accent, each palette in its four-step form derived as above, the palettes left out included. The ground and the
+ink are left out: the rules hold both near neutral, and the measure compares what a plate colours by age and by
+accent. The house's closest pair is indigo and soot, at 0.0549, and the house
 accepts them; a palette taken in is at least that far from every built-in palette and from every other palette taken
 in. Of the subsets that meet this, one is the largest, and it is taken in whole.
 
@@ -107,7 +108,25 @@ the colour by; it has no common Chinese name that could be verified on 2026-12-1
 
 The requirement "Plates palette" named the four built-in palettes. It now says a model names one of the house's
 built-in palettes; the schema, the refusal of an unknown name, the model reference and the agent Skill already read
-the list from `src/house.json`, so the house file is the list's one source.
+the list from `src/house.json`, so the house file is the list's one source. The scenario of "Custom palette contrast"
+that held all four built-in palettes to the rules holds every one the house lists.
+
+## Review
+
+The whole change, `014f08fc..e2fff381`, was read on 2026-12-14 by a reviewer that had not seen it. It recomputed the
+four palettes' colours, the distances, the rule failures, the largest set and the precedents, and found them as
+stated. Its findings, and how each is answered:
+
+| Finding                                                                                                                                                                                 | Answer                                                                                                         |
+| --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
+| The scenario "The built-in palettes" under "Custom palette contrast" still said all four pass, and repeated the new sentence of "Plates palette"                                        | The scenario stays where it is and says every one the house lists passes; "Plates palette" no longer states it |
+| Pre-existing: the scenarios of "Custom palette contrast" and "Custom palette dyes" cited `/edition/palette/ink` and `/edition/palette/dye/2`, which the retired `edition` no longer has | Each cites where the loader reports it today, `/palette/ink` and `/palette/dye/3`, read on 2026-12-14          |
+| The changelog read as if every palette that passes both tests was taken in                                                                                                              | It names the largest set                                                                                       |
+| The closeness table did not say that the palettes left out were compared in their derived form                                                                                          | Said under "Closeness"                                                                                         |
+| The reason for leaving out the ground and the ink was loose: some grounds are visibly tinted                                                                                            | Restated as what the measure compares                                                                          |
+| A dangling "since" in the proposal                                                                                                                                                      | Reworded                                                                                                       |
+| The delta rewords the requirement's sentence on `archpub migrate`                                                                                                                       | The sentence is the requirement's own again, word for word                                                     |
+| Pre-existing: the problems record (`tests/fixtures/model-problems.json`) states the list of names                                                                                       | Kept: the record holds each refusal's exact words so that a change to one shows, as this one does              |
 
 ## Outside this Change
 

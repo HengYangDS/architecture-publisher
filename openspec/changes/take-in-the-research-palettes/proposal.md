@@ -13,8 +13,8 @@ holds two palettes, indigo and soot, as close as it accepts.
 
 - Four palettes join the house, after the four it holds: 紫根 `gromwell`, 薰衣 `lavender`, 栗壳 `chestnut` and 刈安
   `kariyasu`. Each keeps the research's ground, ink, accent and its newest and oldest dye, and takes the two middle
-  steps a third and two thirds of the way between those two in OKLab, which is where soot's middle steps sit, to
-  within one level of one channel, since 2026-12-09.
+  steps a third and two thirds of the way between those two in OKLab. Soot's middle steps, set on 2026-12-09, sit
+  there to within one level of one channel.
 - The other seven are left out, each for a measured reason the design gives: three break the rules, three are
   closer to a built-in palette than indigo is to soot, and one is that close to a palette taken in. The twelfth,
   bronze, is the built-in `patina` already.
@@ -30,7 +30,8 @@ None.
 ### Modified Capabilities
 
 - `architecture-model`: a model's `palette` names one of the house's built-in palettes, which the house lists,
-  rather than one of four the requirement names.
+  rather than one of four the requirement names; the custom palette rules hold every built-in palette, not four; and
+  their scenarios cite the paths the loader reports today rather than those under the retired `edition`.
 
 ## Impact
 

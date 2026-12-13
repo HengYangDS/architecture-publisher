@@ -14,6 +14,8 @@
 
 - [x] 3.1 Run the repository's static checks. Done when `npm run check:static` passes.
       Met 2026-12-14: `npm run check:static` passes, `openspec validate --strict` included.
-- [ ] 3.2 Run the suite under one host ticket. Done when it passes.
+- [x] 3.2 Run the suite under one host ticket. Done when it passes.
+      Met 2026-12-14 at e2fff381 under one ticket (admitted 06:15:58, released 06:23:12): 935 tests, 933 pass, 0 fail, 2 skipped; lines 99.34%, branches 95.42% (`build/evidence/take-in-the-research-palettes/suite/`).
 - [ ] 3.3 Build one work's plates in each of the four palettes under one host ticket. Done when the four builds exit 0 and their plates are kept in the lane's evidence for a reader to compare.
-- [ ] 3.4 Have the whole change reviewed once by a reviewer that has not seen it, and answer each finding in code or in the design.
+- [x] 3.4 Have the whole change reviewed once by a reviewer that has not seen it, and answer each finding in code or in the design.
+      Met 2026-12-14: eight findings on `014f08fc..e2fff381`, none a wrong colour or number; each is answered in `design.md` under Review.
