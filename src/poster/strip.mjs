@@ -82,6 +82,14 @@ export function measuredOf(style) {
 }
 
 /**
+ * Whether the plates' form draws a part's strip at all: a form may withhold strips (`figure.strip: false`), as a
+ * drawing sheet's cards carry the name and the kind alone. The card drawing and the key read this one look, so the
+ * key never names a mark its plate does not draw.
+ * @param {Style} style
+ */
+export const drawStrips = (style) => style?.tokens?.style?.figure?.strip !== false;
+
+/**
  * @typedef {"strip" | "citations" | "emphasis"} Mark
  *   A mark drawn from the measured facts: a part's strip, a relation's count of cited files, a line into the hub.
  */
@@ -268,7 +276,8 @@ export function stripKey(model, view, style, drawn) {
   const measures = measureWordsOf(model.locale);
   const C = colorsOf(style.tokens);
   const seen = facts.view(view);
-  const shown = seen.bands;
+  // Only the bands a strip would carry count: a form that withholds strips shows none of them, as its cards do not.
+  const shown = drawStrips(style) ? seen.bands : new Set();
   // A band is named by its days before the commit, never by a calendar word
   // such as "this week", which would read from the day the plate is read.
   const spans = facts.spans.map((span) => Math.round(span / 86400));

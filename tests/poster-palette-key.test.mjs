@@ -27,6 +27,20 @@ import {
 
 // The key and words of a plate whose parts carry strips, and the colours a palette gives a plate.
 
+// A form that withholds strips (a drawing sheet's cards carry the name and the kind alone) keys none of their
+// marks: the bands, the sample of bytes and the pin's date are marks its plate does not draw, and the key must not
+// name them.
+test("a plate whose form withholds strips lists none of their marks in its key", async () => {
+  const bare = { ...INDIGO, style: { figure: { strip: false } } };
+  const {
+    plates: [plate],
+  } = await platesIn(stripModel(), stripStyle(bare));
+  assert.deepEqual(
+    plate.legend.filter(({ shape }) => ["reference", "band", "length"].includes(shape)),
+    [],
+  );
+});
+
 test("a plate's key lists exactly the marks it shows, each with a real sample", async () => {
   const {
     plates: [plate],

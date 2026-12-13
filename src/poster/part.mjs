@@ -4,7 +4,7 @@ import { presentation } from "../kinds.mjs";
 import { detailText, wordsOf, writtenUnspaced } from "../locale.mjs";
 import { DARKNESS } from "./balance.mjs";
 import { spreadOf } from "./spread.mjs";
-import { drawSegments, kilobytes, stripOf } from "./strip.mjs";
+import { drawSegments, drawStrips, kilobytes, stripOf } from "./strip.mjs";
 import { POSTER, cased, fixed, measureWidth } from "./tokens.mjs";
 
 /**
@@ -93,7 +93,7 @@ export function partBoxes({
   const factsOf = (component) => {
     let facts = known.get(component);
     if (!facts) {
-      const strip = look?.strip === false ? null : stripOf(style, component);
+      const strip = drawStrips(style) ? stripOf(style, component) : null;
       const count =
         strip && look?.count !== false
           ? words.files(strip.part.files.length, kilobytes(strip.part.bytes))

@@ -134,6 +134,7 @@ function sheetOf({
     work: model.title,
     view: labels.view,
     generalNotes: labels.generalNotes,
+    relations: labels.relations,
     schedule: labels.schedule,
     design: labels.design,
     item: labels.item,
@@ -255,6 +256,20 @@ export function platesRecord(input) {
       },
       // A drawing set's marks on its relations: R and the label's place in reading order, with the box it stands in.
       relationMarks: plate.relationMarks ?? [],
+      // The sheet's relation schedule: each mark its figure rings, the parts the relation joins and the words it
+      // sets, so a long relation reads here rather than on its wire.
+      relations: (plate.relationMarks ?? []).flatMap((mark) => {
+        const relation = model.relations.find((one) => one.id === (mark.relations ?? [])[0]);
+        if (!relation) return [];
+        return [
+          {
+            mark: mark.mark,
+            from: labelOf(relation.from),
+            to: labelOf(relation.to),
+            label: relation.label ?? "",
+          },
+        ];
+      }),
       // A figure that keeps the full body and sets no summary above it: the answer stands in the plate's head.
       answer: plate.reading === "omitted" ? (plate.summary ?? null) : null,
       // The lines the engine broke that answer into, measuring the head as the page sets it; none where it does not fit.

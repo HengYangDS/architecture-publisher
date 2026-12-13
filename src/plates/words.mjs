@@ -30,7 +30,7 @@ import { DEFAULT_LOCALE, keyedByLanguage } from "../locale.mjs";
  * @typedef {{
  *   title: string, plate: string, date: string, language: string, license: string, parts: string,
  *   of: (one: string, all: string) => string,
- *   generalNotes: string, view: string, schedule: string, design: string, item: string, kind: string, owns: string,
+ *   generalNotes: string, relations: string, view: string, schedule: string, design: string, item: string, kind: string, owns: string,
  *   drawing: string, sheetNumber: string, revision: string, scale: string, notToScale: string, drawn: string,
  *   accepted: string, key: string, relation: string, package: string,
  * }} SheetWords
@@ -88,6 +88,7 @@ const WORDS = Object.freeze({
       `The acceptance record published with these plates (${signature ? `${record} and ${signature}` : record}) holds the SHA-256 of this page and the manifest; check it with archpub verify.`,
     sheet: Object.freeze({
       generalNotes: "General notes",
+      relations: "Relations",
       view: "View",
       schedule: "Schedule of parts",
       design: "Design",
@@ -156,6 +157,7 @@ const WORDS = Object.freeze({
       `随本图册出版的验收记录（${signature ? `${record} 与 ${signature}` : record}）载有本页与清单的 SHA-256，可用 archpub verify 核验。`,
     sheet: Object.freeze({
       generalNotes: "说明",
+      relations: "关系",
       view: "视图",
       schedule: "部件清单",
       design: "设计号",
@@ -224,6 +226,7 @@ const WORDS = Object.freeze({
       `隨本圖冊出版的驗收記錄（${signature ? `${record} 與 ${signature}` : record}）載有本頁與清單的 SHA-256，可用 archpub verify 核驗。`,
     sheet: Object.freeze({
       generalNotes: "說明",
+      relations: "關係",
       view: "視圖",
       schedule: "元件清單",
       design: "設計號",
@@ -294,6 +297,7 @@ const WORDS = Object.freeze({
       `El registro de aceptación publicado con estas láminas (${signature ? `${record} y ${signature}` : record}) contiene el SHA-256 de esta página y del manifiesto; compruébelo con archpub verify.`,
     sheet: Object.freeze({
       generalNotes: "Notas generales",
+      relations: "Relaciones",
       view: "Vista",
       schedule: "Lista de piezas",
       design: "Referencia",
@@ -363,6 +367,7 @@ const WORDS = Object.freeze({
       `이 도판과 함께 발행된 승인 기록(${signature ? `${record} 및 ${signature}` : record})에는 이 쪽과 매니페스트의 SHA-256이 담겨 있으며, archpub verify로 확인할 수 있습니다.`,
     sheet: Object.freeze({
       generalNotes: "일반 사항",
+      relations: "관계",
       view: "보기",
       schedule: "구성 요소 목록",
       design: "도면 번호",

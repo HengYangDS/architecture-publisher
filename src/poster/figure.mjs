@@ -251,7 +251,7 @@ export function drawFigure(layout, input) {
     } else {
       shapes.push(
         `<path d="${outline(boundary)}" fill="none" stroke="${C.boundary}" stroke-width="${edge.stroke}" ` +
-          `stroke-dasharray="${edge.dash}" stroke-linejoin="${C.look && !C.look.radius ? "miter" : "round"}"/>`,
+          `stroke-dasharray="${edge.dash}" stroke-linejoin="${C.look?.wireJoin ?? (C.look && !C.look.radius ? "miter" : "round")}"/>`,
       );
     }
     gaps.push({

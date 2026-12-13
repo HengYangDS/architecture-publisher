@@ -85,6 +85,14 @@ export function figureBoxOf(style, scale = 1) {
   const key = style?.tokens?.style?.page?.sheet?.key ?? null;
   const right =
     (stated.right ?? (HOUSE_BODY.x + HOUSE_BODY.width) / px) - (key ? key.width + key.gap : 0);
+  // A sheet that states its grid splits its body 7:3: the figure keeps that share of the body's width, and its box
+  // ends where the sheets' band begins, so the reading column and the band keep their fixed blocks.
+  const grid = style?.tokens?.style?.page?.sheet?.grid ?? null;
+  if (grid)
+    return Object.freeze({
+      width: Math.round((right - left) * grid.figure * px * scale),
+      height: Math.round((stated.bottom - stated.top) * px * scale),
+    });
   return Object.freeze({
     width: Math.round((right - left) * px * scale),
     height: Math.round((stated.bottom - stated.top) * px * scale),
@@ -408,7 +416,7 @@ export function admitsView(model, view, typefaces, icons, style = HOUSE_STYLE) {
 /** The scales a page draws a figure at, from the plate's own step: a page drawn as a sheet that its body refuses at
  * the plate's step draws the figure smaller on the same plate, as a drafting sheet draws a busier drawing smaller. A
  * page not drawn as a sheet draws at one scale, as it always has. */
-const SHEET_SCALES = Object.freeze([1.05, 1.1, 1.2, 1.3, 1.4, 1.5, 1.75, 2]);
+const SHEET_SCALES = Object.freeze([0.88, 0.94, 0.97, 1.05, 1.1, 1.2, 1.3, 1.4, 1.5, 1.75, 2]);
 
 function* plateScales(style) {
   yield 1;
@@ -447,6 +455,10 @@ export function plateScaleOf(model, view, typefaces, icons, style = HOUSE_STYLE)
       const drawn = columnsPlate({ ...scene, scale }, styled, box);
       if ("fault" in drawn) continue;
       const printed = printedAt(POSTER.steps[drawn.one.step].name, scale);
+      // The sheet's type never prints under the size its style declares, and between sizes the figure fills its
+      // field: a scale under 1 draws the figure larger on the same plate, and the plateau the declared size gives
+      // is taken from above only.
+      if (declared !== null && printed < declared - 1e-9) continue;
       if (!best || nearer(printed, best.printed, declared)) best = { scale, printed };
       continue;
     }
