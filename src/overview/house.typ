@@ -1659,7 +1659,7 @@
     _key(p.marks, p.title)
     // A sheet draws its foot in its title block alone (ISO 7200's fields); an edition's own foot line would run
     // through the zone frame's band, so a sheet page draws none.
-    if _foot-look == "line" { edition-foot() } else if _foot-look != "sheet" { _title-block(p) }
+    if _foot-look == "line" { plates-foot() } else if _foot-look != "sheet" { _title-block(p) }
     }
   }
 
