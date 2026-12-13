@@ -400,12 +400,16 @@ named for the dye or pigment its colours come from:
 
 <!-- palettes: written from src/house.json and src/model/schema.json by tools/docs/references.mjs; do not edit -->
 
-| `palette`   | Name           | Colours                                                         |
-| ----------- | -------------- | --------------------------------------------------------------- |
-| `indigo`    | 靛蓝 Indigo    | Indigo blues on a warm white, with a brown accent; the default. |
-| `persimmon` | 柿漆 Persimmon | Persimmon-tannin browns, with a slate blue accent.              |
-| `soot`      | 松烟 Soot      | The greys of pine-soot ink, with a warm grey accent.            |
-| `patina`    | 铜绿 Patina    | The green that grows on bronze, with a brown accent.            |
+| `palette`   | Name           | Colours                                                              |
+| ----------- | -------------- | -------------------------------------------------------------------- |
+| `indigo`    | 靛蓝 Indigo    | Indigo blues on a warm white, with a brown accent; the default.      |
+| `persimmon` | 柿漆 Persimmon | Persimmon-tannin browns, with a slate blue accent.                   |
+| `soot`      | 松烟 Soot      | The greys of pine-soot ink, with a warm grey accent.                 |
+| `patina`    | 铜绿 Patina    | The green that grows on bronze, with a brown accent.                 |
+| `gromwell`  | 紫根 Gromwell  | Gromwell-root purples, with a haze-wood gold accent.                 |
+| `lavender`  | 薰衣 Lavender  | The purples of Werner's Nomenclature, with a verdigris green accent. |
+| `chestnut`  | 栗壳 Chestnut  | Red-black lacquer browns, with a sunken green lacquer accent.        |
+| `kariyasu`  | 刈安 Kariyasu  | Kariyasu yellows that age to green, with a deep indigo accent.       |
 
 <!-- end of palettes -->
 

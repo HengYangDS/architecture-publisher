@@ -495,7 +495,16 @@
       "default": "indigo",
       "oneOf": [
         {
-          "enum": ["indigo", "persimmon", "soot", "patina"]
+          "enum": [
+            "indigo",
+            "persimmon",
+            "soot",
+            "patina",
+            "gromwell",
+            "lavender",
+            "chestnut",
+            "kariyasu"
+          ]
         },
         {
           "type": "object",

@@ -243,8 +243,7 @@ test("the palette's shape, name and colours are checked before its rules", () =>
     "model_field_required /palette/dye: is required",
     "model_field_unknown /palette/tone: is not a model field",
   ]);
-  const unknown =
-    "model_palette_unknown /palette: must be one of indigo, persimmon, soot, patina, or an object of ground, ink, dye and accent";
+  const unknown = `model_palette_unknown /palette: must be one of ${PALETTES.join(", ")}, or an object of ground, ink, dye and accent`;
   assert.deepEqual(refusalOf("sakura"), [unknown]);
   assert.deepEqual(refusalOf("cards"), [unknown]);
   assert.deepEqual(refusalOf({ ink: "black", dye: ["#ffffff", "#000000"], accent: "#12345" }), [

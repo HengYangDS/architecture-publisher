@@ -660,7 +660,7 @@
       {
         "code": "model_palette_unknown",
         "path": "/palette",
-        "message": "must be one of indigo, persimmon, soot, patina, or an object of ground, ink, dye and accent"
+        "message": "must be one of indigo, persimmon, soot, patina, gromwell, lavender, chestnut, kariyasu, or an object of ground, ink, dye and accent"
       }
     ]
   },

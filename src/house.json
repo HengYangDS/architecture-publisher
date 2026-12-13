@@ -133,6 +133,50 @@
       "ink": "#192724",
       "dye": ["#bcd2b7", "#8aad8d", "#508a74", "#1a655d"],
       "accent": "#754d36"
+    },
+    "gromwell": {
+      "name": {
+        "zh-CN": "紫根",
+        "en": "Gromwell"
+      },
+      "colours": "Gromwell-root purples, with a haze-wood gold accent.",
+      "ground": "#f4f3f7",
+      "ink": "#2b1f2d",
+      "dye": ["#dec5da", "#b699b2", "#8e708c", "#694868"],
+      "accent": "#8a6429"
+    },
+    "lavender": {
+      "name": {
+        "zh-CN": "薰衣",
+        "en": "Lavender"
+      },
+      "colours": "The purples of Werner's Nomenclature, with a verdigris green accent.",
+      "ground": "#f0f3f7",
+      "ink": "#212635",
+      "dye": ["#d0c4e0", "#a09dbf", "#72779f", "#47527f"],
+      "accent": "#246e62"
+    },
+    "chestnut": {
+      "name": {
+        "zh-CN": "栗壳",
+        "en": "Chestnut"
+      },
+      "colours": "Red-black lacquer browns, with a sunken green lacquer accent.",
+      "ground": "#f5efe7",
+      "ink": "#271c19",
+      "dye": ["#d8b5a8", "#b18b80", "#8c645a", "#673e36"],
+      "accent": "#316354"
+    },
+    "kariyasu": {
+      "name": {
+        "zh-CN": "刈安",
+        "en": "Kariyasu"
+      },
+      "colours": "Kariyasu yellows that age to green, with a deep indigo accent.",
+      "ground": "#f4f3ea",
+      "ink": "#22291c",
+      "dye": ["#d4d9ac", "#a1b38d", "#6f8f70", "#3d6c54"],
+      "accent": "#1c587c"
     }
   },
   "lines": {

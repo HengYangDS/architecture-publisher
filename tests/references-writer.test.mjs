@@ -60,7 +60,11 @@ test("the writer refuses a table changed by hand, naming its document, and write
       ["docs/reference/model.md", "steps, one per age band, from", "steps from"],
       ["docs/reference/lines.md", "0.4 px of one 960 px wide", "0.5 px of one 960 px wide"],
       ["skills/architecture-publisher/SKILL.md", "`messagebus` and `security`", "`messagebus`"],
-      ["skills/architecture-publisher/SKILL.md", "松烟 `soot` and 铜绿 `patina`", "松烟 `soot`"],
+      [
+        "skills/architecture-publisher/SKILL.md",
+        "栗壳 `chestnut` and 刈安 `kariyasu`",
+        "栗壳 `chestnut`",
+      ],
     ]) {
       const target = path.join(dir, file);
       const before = await fs.readFile(target, "utf8");

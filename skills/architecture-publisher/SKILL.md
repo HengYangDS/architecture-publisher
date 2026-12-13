@@ -144,6 +144,6 @@ Where a plate is drawn in rows of cards, a tier's row holds at most five cards a
 
 <!-- palettes: written from src/house.json by tools/docs/references.mjs; do not edit -->
 
-The built-in palettes are 靛蓝 `indigo`, 柿漆 `persimmon`, 松烟 `soot` and 铜绿 `patina`.
+The built-in palettes are 靛蓝 `indigo`, 柿漆 `persimmon`, 松烟 `soot`, 铜绿 `patina`, 紫根 `gromwell`, 薰衣 `lavender`, 栗壳 `chestnut` and 刈安 `kariyasu`.
 
 <!-- end of palettes -->
