@@ -351,6 +351,11 @@ shipped is the same figures in another form, so it leaves the list, and the book
 `page-figures`, since the owner put the landscape edition's styles first. That moves `page` and every item between it
 and `palettes-and-styles` back by one.
 
+On 2026-12-14 `page-figures` was marked finished. Its last step had landed in the publications on 2026-12-11
+(`2d2ad75`), which removed from the guides' diagrams the 603 keys the publisher sets; 0.28.0 refuses none of the
+78 diagram files of their `dev` and builds every work from it. What the files still hold, a tree's direction and
+groups by lane, is the author's.
+
 - [x] `carrier`: this queue and its test, the roles named without a kind of holder, and a README that claims no
       more than the check proves.
 - [x] `command-line`: commands, help and status output built on established libraries, for readers at a terminal
@@ -420,7 +425,7 @@ and `palettes-and-styles` back by one.
 - [x] `landscape-and-page`: the product's media are the landscape edition and the page. The portrait booklet leaves
       the source, the schema, the command line and the documents, and every plate, image, figure and page a build
       delivers keeps its bytes.
-- [ ] `page-figures`: the page's diagrams are laid out by the publisher. A diagram file of a guide states parts and
+- [x] `page-figures`: the page's diagrams are laid out by the publisher. A diagram file of a guide states parts and
       relations and no position, size, row or column; the publisher lays out each kind of diagram and refuses a
       file that places anything. The published works' diagram files lose the positions they hold. A diagram
       file states no repository and no pin either: the publisher fills them from the model, and the works'
