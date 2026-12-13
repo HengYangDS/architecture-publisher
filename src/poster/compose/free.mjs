@@ -1,10 +1,10 @@
 import { atoms } from "../../breaks.mjs";
 import { presentation } from "../../kinds.mjs";
-import { insideLength, measureLayout } from "../../layout/measure.mjs";
+import { insideLength, measureLayout, measureSheet } from "../../layout/measure.mjs";
 import { wordsOf } from "../../locale.mjs";
 import { drawFigure } from "../figure.mjs";
 import { partBoxes } from "../part.mjs";
-import { POSTER, figureMetrics, figureStyles } from "../tokens.mjs";
+import { POSTER, cased, figureMetrics, figureStyles } from "../tokens.mjs";
 import { balanceOfPlate, gateFailures } from "./gates.mjs";
 
 /**
@@ -36,19 +36,28 @@ export const FAULTS = Object.freeze(["cards", "boundary", "lines", "labels"]);
  *   labels: Array<{ relations: Array<{ id: string }>, x: number, y: number, width: number, height: number }>,
  *   arrows: Array<{ relations: Array<{ id: string }>, x: number, y: number }>, arrow: number,
  *   boundary: { x: number, y: number, width: number, height: number } | null, unplaced: string[] }} layout
+ * @param {{ width: number, height: number } | null} [field] the field the figure is drawn in, for the sheet's measure
+ * @param {((id: string) => boolean) | null} [inside] whether a part is inside the package, for the boundary's measure
  */
-export function measureFree(layout) {
+export function measureFree(layout, field = null, inside = null) {
   const { crossings, bends, defects, routes } = measureLayout(layout, { slanting: true });
   /** @type {Set<string>} */
   const faults = new Set(
     defects.map(({ code }) => (code === "layout_label_collision" ? "labels" : "lines")),
   );
   if (layout.unplaced.length) faults.add("labels");
+  // What the route measure does not see: a wire along a card's outline reads as the card's edge, a label away from
+  // its wire names nothing, and a wire between two parts inside the boundary that leaves it says they are not. A
+  // figure that draws any of them is not drawn.
+  const sheet = field ? measureSheet(layout, field, inside ? { inside } : {}) : null;
+  if (sheet && sheet.away.length) faults.add("labels");
+  if (sheet && sheet.leaving) faults.add("boundary");
   return {
     crossings,
     bends,
     routes: routes.length,
     routeDefects: routes,
+    outline: sheet ? sheet.outline : 0,
     fault: FAULTS.find((fault) => faults.has(fault)) ?? null,
   };
 }
@@ -64,7 +73,7 @@ export function measureFree(layout) {
  */
 export function cardsAt(scene, view, index, details) {
   const { model, typefaces, style } = scene;
-  const styles = figureStyles(POSTER.steps[index]);
+  const styles = figureStyles(POSTER.steps[index], style?.tokens?.style?.figure);
   const metrics = figureMetrics(styles);
   const boxes = partBoxes({
     model,
@@ -90,10 +99,10 @@ export function cardsAt(scene, view, index, details) {
    */
   const label = (relation, most = wire.maximumLabel) => {
     const width = Math.min(most, wire.maximumLabel);
+    // The label as it is set: a style that sets labels in capitals breaks them at the capitals' widths.
+    const text = cased(relation.label, styles.edge);
     const lines = [
-      ...typefaces
-        .wrap(relation.label, width, styles.edge)
-        .map((text) => ({ text, role: "label" })),
+      ...typefaces.wrap(text, width, styles.edge).map((text) => ({ text, role: "label" })),
       ...relation.details.flatMap(([key, values]) =>
         typefaces
           .detailLines(words, key, values, width, styles.edgeDetail)
@@ -109,9 +118,7 @@ export function cardsAt(scene, view, index, details) {
       width: Math.ceil(measured) + 2 * wire.labelPadX,
       height: lines.length * styles.edge.line + 2 * wire.labelPadY,
       lines,
-      broken: atoms(relation.label).some(
-        ({ text }) => typefaces.measure(text, styles.edge) > width,
-      ),
+      broken: atoms(text).some(({ text }) => typefaces.measure(text, styles.edge) > width),
     };
   };
   const outside = (id) =>

@@ -4,7 +4,7 @@ import { measureWordsOf, wordsOf } from "../../locale.mjs";
 import { lineLook } from "../lines.mjs";
 import { MARK } from "../part.mjs";
 import { factsFor, stripKey, stripOf } from "../strip.mjs";
-import { POSTER, colorsOf, figureMetrics, figureStyles, linesOf } from "../tokens.mjs";
+import { POSTER, cased, colorsOf, figureMetrics, figureStyles, linesOf } from "../tokens.mjs";
 import { flowOrder } from "./flow.mjs";
 import { JOINED, TINT, drawMatrix } from "./matrix-draw.mjs";
 
@@ -240,7 +240,7 @@ function saidOnce(pairs, order) {
 function headsOf({ typefaces, style }, parts, styles, card) {
   const measure = POSTER.cardMeasure.name * styles.name.size;
   const names = parts.map((part) =>
-    setLines(typefaces, part.label, measure, styles.name, MATRIX.nameLines),
+    setLines(typefaces, cased(part.label, styles.name), measure, styles.name, MATRIX.nameLines),
   );
   if (names.some((lines) => !lines)) return null;
   const set = /** @type {string[][]} */ (names);
@@ -301,7 +301,7 @@ export function marksOf({
     const tail = figures
       ? typefaces.measure(JOINED, styles.edge) + typefaces.measure(figures, styles.count)
       : 0;
-    const text = said.covered.has(key) ? "" : labelOf(relations);
+    const text = said.covered.has(key) ? "" : cased(labelOf(relations), styles.edge);
     const lines = text ? setLines(typefaces, text, inner, styles.edge, most, tail) : [];
     if (!lines || tail > inner) return null;
     const height = lines.length ? lines.length * styles.edge.line : figures ? styles.count.line : 0;
@@ -353,7 +353,7 @@ function nameAt({ width, field, run: [first, last], grid, cell, tick, clear }) {
  */
 function plan(scene, view, field, index) {
   const { model, typefaces, style } = scene;
-  const styles = figureStyles(POSTER.steps[index]);
+  const styles = figureStyles(POSTER.steps[index], style?.tokens?.style?.figure);
   const metrics = figureMetrics(styles);
   const { card, spacing, wire } = metrics;
   const parts = flowOrder(view);
@@ -431,7 +431,7 @@ function plan(scene, view, field, index) {
       if (!cell) continue;
       const inner = cell.width - 2 * wire.labelPadX;
       const names = parts.map((part) =>
-        setLines(typefaces, part.label, inner, styles.name, nameLines),
+        setLines(typefaces, cased(part.label, styles.name), inner, styles.name, nameLines),
       );
       const columnLabels = new Map(
         [...said.columns].map(([at, { label, keys }]) => [

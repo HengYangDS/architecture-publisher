@@ -3,7 +3,7 @@ import { presentation } from "../../kinds.mjs";
 import { wordsOf } from "../../locale.mjs";
 import { MARK } from "../part.mjs";
 import { factsFor, stripOf } from "../strip.mjs";
-import { POSTER, figureMetrics, figureStyles } from "../tokens.mjs";
+import { POSTER, cased, figureMetrics, figureStyles } from "../tokens.mjs";
 import { flowOrder } from "./flow.mjs";
 import {
   KEY_SIDE,
@@ -56,7 +56,7 @@ const NARROW = Object.freeze({
  */
 function headsOf({ model, typefaces, style }, parts, styles, card, measure, below) {
   const names = parts.map((part) =>
-    setLines(typefaces, part.label, measure, styles.name, MATRIX.nameLines),
+    setLines(typefaces, cased(part.label, styles.name), measure, styles.name, MATRIX.nameLines),
   );
   if (names.some((lines) => !lines)) return null;
   const set = /** @type {string[][]} */ (names);
@@ -144,7 +144,7 @@ function columnWidths(typefaces, styles, wire, { pairs, order, counted, number, 
  */
 function plan(scene, view, field, index, stretch) {
   const { model, typefaces, style } = scene;
-  const styles = figureStyles(POSTER.steps[index]);
+  const styles = figureStyles(POSTER.steps[index], style?.tokens?.style?.figure);
   const metrics = figureMetrics(styles);
   const { card, spacing, wire } = metrics;
   const parts = flowOrder(view);

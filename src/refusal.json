@@ -285,6 +285,10 @@
     "section": "refusal",
     "meaning": "A bundled supply failed its digest."
   },
+  "typeface_missing": {
+    "section": "refusal",
+    "meaning": "A face a page style names is in neither the house's supply nor the fonts' supply."
+  },
   "delivery_exists": {
     "section": "refusal",
     "meaning": "`--out` already exists."
@@ -718,7 +722,7 @@
   },
   "plate_type_smallest": {
     "section": "warning",
-    "meaning": "In the `warnings` of a build or check with the plates: a view's plate, other than a matrix, is set at the smallest type step; the message names the seams to split it along, says it has none, or asks for declared views."
+    "meaning": "In the `warnings` of a build or check with the plates: a view's plate, other than a matrix, is set at the smallest type step, or prints its card's name under the size its page style states; the message names the seams to split it along, says it has none, or asks for declared views."
   },
   "repo_unused": {
     "section": "warning",

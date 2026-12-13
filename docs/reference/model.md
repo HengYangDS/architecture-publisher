@@ -85,7 +85,7 @@ kinds, details and views.
 | `overview`   | no       | The overview: what one page after the contents says, as blocks without positions, which the publisher lays out.                                                                  |
 | `guide`      | no       | The guide: an Archify explainer draft, named by its path from the model, which the page delivers in place of the one the publisher writes.                                       |
 | `palette`    | no       | The palette every presentation draws in: a built-in palette, or the model's own, which must pass the publisher's contrast, chroma, lightness and hue rules. `indigo` by default. |
-| `style`      | no       | A page style of the house; the first is the style of a model that names none. One of `register`.                                                                                 |
+| `style`      | no       | A page style of the house; the first is the style of a model that names none. One of `register`, `drawing`, `monograph`.                                                         |
 | `$schema`    | no       | The schema an editor checks the model against; the publisher ignores it.                                                                                                         |
 
 <!-- end of fields -->
@@ -558,7 +558,9 @@ takes at the full width from the rows the engine draws has at least two route
 defects, and a matrix fits; every other view is drawn in tiers, with no more
 route defects than the rule read. A matrix, a radial figure or a spine that a
 view names and that cannot be drawn in its plate is drawn in tiers, and the
-build reports `plate_composition_unfitted`. Where a view's plate, in tiers, as a
+build reports `plate_composition_unfitted`.
+
+Where a view's plate, in tiers, as a
 radial figure or as a spine, has its figure at the smallest type step, the build
 reports `plate_type_smallest` with the seams its author could split the view
 along: the tiers it declares, where it declares more than one, or else the

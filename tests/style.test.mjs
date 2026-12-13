@@ -49,6 +49,7 @@ test("a build without file facts has no strip to draw, which is no fallback and 
   const { name, colours, ...indigo } = HOUSE.palettes.indigo;
   assert.ok(colours);
   assert.deepEqual(record, {
+    style: "register",
     palette: "indigo",
     names: name,
     roles: indigo,
@@ -68,6 +69,7 @@ test("a custom palette is recorded as custom, with its resolved roles and no nam
   };
   const { record, style } = styleOf(modelOf(null, palette), bound([]));
   assert.deepEqual(record, {
+    style: "register",
     palette: "custom",
     names: null,
     roles: { ...palette, accent: "#5c5c5c" },

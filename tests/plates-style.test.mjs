@@ -52,7 +52,7 @@ test("the published schema states a palette of the model's own as the house read
   const { palette, style } = schema.properties;
   assert.deepEqual(palette.enum ?? [], []);
   const [, custom] = palette.oneOf;
-  assert.deepEqual(style.enum, ["register"]);
+  assert.deepEqual(style.enum, ["register", "drawing", "monograph"]);
   assert.deepEqual(custom.required, ["ground", "ink", "dye"]);
   assert.deepEqual(Object.keys(custom.properties), ["ground", "ink", "dye", "accent"]);
   assert.equal(custom.additionalProperties, false);
@@ -270,8 +270,21 @@ test("a page style the house does not hold is refused with the names it holds", 
   assert.throws(
     () => validateModel(minimalModel({ style: "cards" })),
     ({ problems }) =>
-      problems[0].message === "must be one of register" && problems[0].path === "/style",
+      problems[0].message === "must be one of register, drawing, monograph" &&
+      problems[0].path === "/style",
   );
+});
+
+test("a model may name each of the house's page styles, and the schema lists them", async () => {
+  assert.deepEqual(Object.keys(HOUSE.styles), ["register", "drawing", "monograph"]);
+  for (const style of Object.keys(HOUSE.styles))
+    assert.equal(validateModel(minimalModel({ style })).style, style);
+  // A name that is an Object's own key is no style: the house's styles are read own-property only.
+  assert.deepEqual(problemsOf(minimalModel({ style: "constructor" })), [
+    "model_style_unknown /style",
+  ]);
+  const schema = await readJson(new URL("../src/model/schema.json", import.meta.url));
+  assert.deepEqual(schema.properties.style.enum, Object.keys(HOUSE.styles));
 });
 
 test("a model may name its palette", () => {

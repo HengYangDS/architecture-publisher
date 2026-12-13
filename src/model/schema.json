@@ -131,6 +131,11 @@
           "icon": {
             "type": "string",
             "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+          },
+          "letter": {
+            "$comment": "The design letter a drawing sheet gives this kind's parts, one capital; a kind that states none takes its category's.",
+            "type": "string",
+            "pattern": "^[A-Z]$"
           }
         }
       }
@@ -528,7 +533,7 @@
     "style": {
       "description": "A page style of the house; the first is the style of a model that names none.",
       "type": "string",
-      "enum": ["register"]
+      "enum": ["register", "drawing", "monograph"]
     },
     "$schema": {
       "description": "The schema an editor checks the model against; the publisher ignores it.",

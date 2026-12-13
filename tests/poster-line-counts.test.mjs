@@ -261,17 +261,28 @@ test("a count takes the first place where its figures touch no mark, and with no
   // The count's figures are a mark the next count keeps clear of.
   assert.equal(free.marks.length, 1);
   assert.equal(free.marks[0].x, 109);
-  // A label over the first two places: the count stands at the third.
+  // A label over the place right of the line: the count takes the same place left of it.
   const moved = set([{ x: 105, y: 100, width: 40, height: 13 }]);
   assert.equal(moved.clear, true);
-  assert.deepEqual([moved.texts[0].x, moved.texts[0].top], [109, 112]);
+  const width = typefaces.measure("3", style);
+  assert.deepEqual([moved.texts[0].x, moved.texts[0].top], [100 - 9 - width, 102]);
   // A second count on the same run finds the first one's figures in its way and moves on.
   const second = drawCount(run, free.marks, { text: () => {}, rects: [], typefaces });
   assert.equal(second, true);
   assert.equal(free.marks.length, 2);
-  assert.ok(free.marks[1].y > free.marks[0].y + free.marks[0].height);
-  // A part beside the whole run: no place is clear, so the count stands at the first and is reported.
-  const blocked = set([{ x: 104, y: 90, width: 60, height: 120 }]);
+  // Either side of the line serves: what matters is that the two counts' figures do not touch.
+  const [first, next] = free.marks;
+  assert.ok(
+    next.x >= first.x + first.width ||
+      first.x >= next.x + next.width ||
+      next.y >= first.y + first.height ||
+      first.y >= next.y + next.height,
+  );
+  // Parts beside both sides of the whole run: no place is clear, so the count stands at the first and is reported.
+  const blocked = set([
+    { x: 60, y: 90, width: 100, height: 140 },
+    { x: 104, y: 90, width: 60, height: 140 },
+  ]);
   assert.equal(blocked.clear, false);
   assert.deepEqual([blocked.texts[0].x, blocked.texts[0].top], [109, 102]);
 });

@@ -9,7 +9,7 @@ import { setWidth } from "../spread.mjs";
 import { heavyLine, stripKey } from "../strip.mjs";
 import { compare, platesOf } from "../plate.mjs";
 import { HOUSE_STYLE, POSTER, figureStyles, linesOf } from "../tokens.mjs";
-import { matrixOf, radialOf, spineOf } from "./boxed.mjs";
+import { columnsPlate, matrixOf, radialOf, spineOf } from "./boxed.mjs";
 import {
   byMatrixRule,
   compositionOf,
@@ -28,9 +28,11 @@ import { takenPlan, termsOf } from "./terms.mjs";
  * are drawn in; `ranked` where the blank gate is weighed before the type step, for the terms a plate takes that on
  * (terms.mjs); `beside` where a summary keeps its place beside a figure that leaves blank there, for a plate drawn in
  * another composition than tiers (`composePlates`); `trunks: false` where no composition runs relations on a trunk
- * (`platesOf`, plate.mjs).
+ * (`platesOf`, plate.mjs); `box` the box a page style states for its figures, and `scale` the sheet's, where its
+ * page draws the figure denser than its plate (`figureBoxOf`).
  * @typedef {{ model: any, typefaces: any, icons: any, style: import("../strip.mjs").Style,
- *   ranked?: boolean, beside?: boolean, trunks?: boolean }} Scene
+ *   ranked?: boolean, beside?: boolean, trunks?: boolean, box: { width: number, height: number },
+ *   scale?: number }} Scene
  */
 
 /**
@@ -44,6 +46,90 @@ const BODY = Object.freeze({
   width: Math.round(HOUSE_BODY.width * HOUSE.plate.pixelsPerPoint),
   height: Math.round(HOUSE_BODY.height * HOUSE.plate.pixelsPerPoint),
 });
+
+/**
+ * A view as its page style draws it: the composition the style names (`styles.<name>.figure.composition`), where the
+ * view names none. A page drawn as a drawing sheet draws its parts as rows of cards joined by lines and schedules
+ * them under the figure, so the style that draws one names tiers, and a view the engine would otherwise weigh as a
+ * matrix, a radial figure or a spine is drawn as that sheet's schedule expects. A view that names its own composition
+ * keeps it.
+ * @param {any} view
+ * @param {import("../strip.mjs").Style} [style]
+ */
+export function styledView(view, style) {
+  const named = style?.tokens?.style?.figure?.composition ?? null;
+  return named && !view.composition ? { ...view, composition: named } : view;
+}
+
+/**
+ * The box a plate's figure is composed in, in the figure's px: the edition's body, or the box a page style states for
+ * its figures (`styles.<name>.page.body`, in points from the page's edges). A page drawn as a sheet rules its head
+ * away, so its figures take the box its own declaration names, which reaches the frame's inner border on every side.
+ * `scale` densifies the box for a page that draws its figure smaller on the same plate: the box grows in px and the
+ * page keeps its points, so every part of the drawing reaches the plate at one over `scale` of its size.
+ * @param {import("../strip.mjs").Style} [style]
+ * @param {number} [scale]
+ */
+export function figureBoxOf(style, scale = 1) {
+  const stated = style?.tokens?.style?.page?.body ?? null;
+  if (!stated)
+    return scale === 1
+      ? BODY
+      : Object.freeze({
+          width: Math.round(BODY.width * scale),
+          height: Math.round(BODY.height * scale),
+        });
+  const px = HOUSE.plate.pixelsPerPoint;
+  const left = stated.left ?? HOUSE_BODY.x / px;
+  // A sheet that sets a key down its right margin draws its figure beside the key, not under it.
+  const key = style?.tokens?.style?.page?.sheet?.key ?? null;
+  const right =
+    (stated.right ?? (HOUSE_BODY.x + HOUSE_BODY.width) / px) - (key ? key.width + key.gap : 0);
+  return Object.freeze({
+    width: Math.round((right - left) * px * scale),
+    height: Math.round((stated.bottom - stated.top) * px * scale),
+  });
+}
+
+/**
+ * The design code of each part a plate draws, as a drawing set's schedule names it: the letter of its kind's category
+ * (src/categories.json), counted in the order the parts stand on the sheet, reading across each row of cards. A plate
+ * that draws the parts of one category in two rows numbers them in reading order, so a reader finds the code of a card
+ * and the code of its line in the schedule by the same number.
+ * @param {any} model
+ * @param {Array<{ id: string, box: { x: number, y: number } }>} parts
+ * @returns {Array<{ id: string, code: string, x: number, y: number }>}
+ */
+function designCodesOf(model, parts) {
+  const ordered = [...parts].sort(
+    (one, other) => one.box.y - other.box.y || one.box.x - other.box.x,
+  );
+  const counts = new Map();
+  return ordered.map((part) => {
+    const component = model.components.find((/** @type {any} */ one) => one.id === part.id);
+    const letter = component ? presentation(model, component).letter : "S";
+    const count = (counts.get(letter) ?? 0) + 1;
+    counts.set(letter, count);
+    return { id: part.id, code: `${letter}${count}`, x: part.box.x, y: part.box.y };
+  });
+}
+
+/**
+ * The mark of each relation a plate draws with its label, as a drawing set numbers its relations: R and the label's
+ * place in reading order, with the box the label stands in.
+ * @param {Array<{ relations: string[], box: { x: number, y: number, width: number, height: number } }>} labels
+ * @returns {Array<{ relations: string[], mark: string, box: { x: number, y: number, width: number, height: number } }>}
+ */
+function relationMarksOf(labels) {
+  const ordered = [...labels].sort(
+    (one, other) => one.box.y - other.box.y || one.box.x - other.box.x,
+  );
+  return ordered.map((label, at) => ({
+    relations: label.relations,
+    mark: `R${at + 1}`,
+    box: label.box,
+  }));
+}
 
 /**
  * The width of the column that holds a figure's tier labels: the widest label at
@@ -158,8 +244,9 @@ const STANDFIRST = Object.freeze({
  */
 const BESIDE = HOUSE.plates.grid.figure;
 
-/** The share of the body's width a figure `width` px wide keeps, to three places: one number for every plate. */
-const shareOf = (/** @type {number} */ width) => Math.round((width / BODY.width) * 1000) / 1000;
+/** The share of a box's width a figure `width` px wide keeps, to three places: the body's unless a page style states its own box. */
+const shareOf = (/** @type {number} */ width, box = BODY) =>
+  Math.round((width / box.width) * 1000) / 1000;
 
 /**
  * What a build says of the compositions authors name: each view whose plate could not be drawn in the composition
@@ -196,7 +283,13 @@ export function compositionWarnings(plates) {
  * @param {number} [height]
  * @param {{ details?: boolean, steps?: number[] }} [cards] compact cards at every step unless said otherwise
  */
-function* compositions(scene, view, width = BODY.width, height = BODY.height, cards = {}) {
+function* compositions(
+  scene,
+  view,
+  width = scene.box.width,
+  height = scene.box.height,
+  cards = {},
+) {
   const plate = plateIn(scene, view, width, height);
   const column = plate.labelColumn?.width ?? 0;
   const outside = view.components.some((component) => presentation(scene.model, component).outside);
@@ -236,7 +329,13 @@ function* compositions(scene, view, width = BODY.width, height = BODY.height, ca
  */
 function inputOf(scene, centring, tierLabels, more) {
   const { model, typefaces, icons, style } = scene;
-  const boundaryName = model.repository?.name ?? model.title;
+  const named = model.repository?.name ?? model.title;
+  // A drawing style tags the boundary as a drawing set tags a package's edge, the word before the name; the key's
+  // entry keeps the name alone.
+  const boundaryName =
+    style?.tokens?.style?.figure?.boundaryMono === true
+      ? `${wordsOf(model.locale).packageTag}  ${named}`
+      : named;
   return {
     model,
     typefaces,
@@ -295,9 +394,74 @@ function unfittable(view) {
  * @param {import("../strip.mjs").Style} [style] the house tokens and no measured facts unless given
  */
 export function admitsView(model, view, typefaces, icons, style = HOUSE_STYLE) {
-  for (const { found } of compositions({ model, typefaces, icons, style }, view))
-    if (found.length) return { fits: true, width: BODY.width, height: BODY.height };
+  for (const scale of plateScales(style)) {
+    const box = figureBoxOf(style, scale);
+    for (const { found } of compositions(
+      { model, typefaces, icons, style, box },
+      styledView(view, style),
+    ))
+      if (found.length) return { fits: true, scale, width: box.width, height: box.height };
+  }
   return unfittable(view);
+}
+
+/** The scales a page draws a figure at, from the plate's own step: a page drawn as a sheet that its body refuses at
+ * the plate's step draws the figure smaller on the same plate, as a drafting sheet draws a busier drawing smaller. A
+ * page not drawn as a sheet draws at one scale, as it always has. */
+const SHEET_SCALES = Object.freeze([1.05, 1.1, 1.2, 1.3, 1.4, 1.5, 1.75, 2]);
+
+function* plateScales(style) {
+  yield 1;
+  if (style?.tokens?.style?.page?.foot !== "sheet") return;
+  yield* SHEET_SCALES;
+}
+
+/** A scale's figure as the plate prints it: the name's type over the scale, in points of the sheet. */
+const printedAt = (name, scale) => name / scale / HOUSE.plate.pixelsPerPoint;
+
+/** The scale a page draws a view at: 1 at the plate's own step, a denser one for a sheet whose body refuses the view
+ * at 1, and 1 again for a view no scale admits, which the plate then refuses as before. A style that states the size
+ * its card's name prints at (`styles.<name>.figure.cardType`) draws the view at the scale and step that print nearest
+ * that size, so the sheet keeps its prototype's type rather than filling the body with the largest it admits. */
+export function plateScaleOf(model, view, typefaces, icons, style = HOUSE_STYLE) {
+  const styled = styledView(view, style);
+  const scene = { model, typefaces, icons, style };
+  const declared = style?.tokens?.style?.figure?.cardType ?? null;
+  /** The smallest scale the grid of tiers lays the view out at, where one does. */
+  /** @type {number | null} */
+  let grid = null;
+  /** The scale whose figure prints its type as the style asks, and how far off it prints, where the style names a
+   * composition. */
+  /** @type {{ scale: number, printed: number } | null} */
+  let best = null;
+  // A style that names a composition needs a scale at which both that composition and the grid of tiers lay the view
+  // out: the grid is the plate's basis, and the composition gets the room its own figure needs. The page prints the
+  // figure at 1/scale of the box, so of the scales that draw it the one whose printed type is nearest the style's is
+  // taken; a style that states no size keeps the largest, as before.
+  for (const scale of plateScales(style)) {
+    const box = figureBoxOf(style, scale);
+    const fits = [...compositions({ ...scene, box }, styled)].some(({ found }) => found.length);
+    if (fits && grid === null) grid = scale;
+    if (styled.composition === "columns") {
+      if (!fits) continue;
+      const drawn = columnsPlate({ ...scene, scale }, styled, box);
+      if ("fault" in drawn) continue;
+      const printed = printedAt(POSTER.steps[drawn.one.step].name, scale);
+      if (!best || nearer(printed, best.printed, declared)) best = { scale, printed };
+      continue;
+    }
+    if (fits) return scale;
+  }
+  return best ? best.scale : (grid ?? 1);
+}
+
+/** Whether a figure printed at `printed` serves the style's declared card type better than one at `known`: nearest
+ * where the style states a size, and the larger where two print alike or the style states none. */
+function nearer(printed, known, declared) {
+  if (declared === null) return printed > known + 1e-9;
+  const away = Math.abs(printed - declared);
+  const kept = Math.abs(known - declared);
+  return Math.abs(away - kept) > 1e-9 ? away < kept : printed > known + 1e-9;
 }
 
 /** The compositions a plan weighs and their balance, per style, view and box (`bestWithin`). */
@@ -318,7 +482,7 @@ const weighings = new WeakMap();
  * @param {{ details?: boolean, steps?: number[] }} [cards]
  * @param {any} [over] the box's own figure, for the figure drawn in that box
  */
-function bestWithin(scene, view, width, height = BODY.height, cards = {}, over = null) {
+function bestWithin(scene, view, width, height = scene.box.height, cards = {}, over = null) {
   if (!weighings.has(scene.style)) weighings.set(scene.style, new WeakMap());
   const styled = weighings.get(scene.style);
   if (!styled.has(view)) styled.set(view, new Map());
@@ -402,8 +566,8 @@ function standfirstOf(scene, view) {
   const lines = scene.typefaces.wrap(view.summary, STANDFIRST.measure, STANDFIRST.style);
   const reserved =
     (lines.length * STANDFIRST.style.line + STANDFIRST.before) * HOUSE.plate.pixelsPerPoint;
-  const height = BODY.height - Math.round(reserved);
-  const shorter = height > 0 ? bestWithin(scene, view, BODY.width, height) : null;
+  const height = scene.box.height - Math.round(reserved);
+  const shorter = height > 0 ? bestWithin(scene, view, scene.box.width, height) : null;
   return shorter ? { chosen: shorter, share: 1, reading: "above", standfirst: { lines } } : null;
 }
 
@@ -444,7 +608,10 @@ export function aboveRatherThanBeside(beside, above) {
  *   head?: { lines: string[] } }}
  */
 function widthOf(scene, view, full) {
-  const within = (share) => bestWithin(scene, view, Math.round(BODY.width * share));
+  const within = (share) => bestWithin(scene, view, Math.round(scene.box.width * share));
+  // A page drawn as a sheet gives its figure the whole width and sets the view's summary in the sheet's notes.
+  if (scene.style?.tokens?.style?.page?.foot === "sheet")
+    return { chosen: full, share: 1, reading: "none" };
   if (view.summary) {
     const beside = within(BESIDE);
     // A view whose parts state details sets them beside its figure with the summary at their head (the holder's
@@ -521,7 +688,7 @@ function withDetails(scene, view, compact) {
  */
 function planOf(scene, view) {
   const full = /** @type {NonNullable<ReturnType<typeof bestWithin>>} */ (
-    bestWithin(scene, view, BODY.width)
+    bestWithin(scene, view, scene.box.width)
   );
   const { chosen, share, reading, standfirst, head } = widthOf(scene, view, full);
   const figure = bestWithin(scene, view, chosen.width, chosen.height, {}, chosen);
@@ -571,205 +738,244 @@ function tiersOf(scene, view) {
  */
 export function composePlates(model, views, typefaces, icons, style = HOUSE_STYLE) {
   const boundaryName = model.repository?.name ?? model.title;
-  const scene = { model, typefaces, icons, style };
-  return views.map((view, index) => {
-    // The matrix's rule reads the bare plan's own figure in tiers at the full width, of the rows its engine draws: a
-    // ranked layout is the tiers figure's, so a plate drawn in another composition takes the box, and is weighed
-    // against the type step, of its bare plan. That figure is the same whether the plan sets its summary beside or
-    // not, so the rules read it alone, and a view with none is refused there. A summary set above a figure that leaves
-    // blank beside it weighs the figure in tiers (`aboveRatherThanBeside`), so a view its author or a rule draws
-    // otherwise is planned with its summary beside.
-    const shapes = shapesOf(model, view);
-    const kindIn = (/** @type {Scene} */ planned) => {
-      const full = bestWithin(planned, view, BODY.width);
-      if (!full) return unfittable(view);
-      return { full, kind: compositionOf(view, full.one.layout.measures.routes, shapes) };
-    };
-    const planIn = (/** @type {Scene} */ planned, /** @type {string} */ kind) => {
-      const tiers = tiersOf(kind === "tiers" ? planned : { ...planned, beside: true }, view);
-      return { tiers, bare: tiers.plan({}), kind };
-    };
-    // A trunk chooses no composition: where the plan with trunks draws one, in its figure at the full width or in its
-    // box, and the rules read that figure, they read the plan without trunks, and the plate is composed without them
-    // unless both plans are drawn in tiers.
-    const plain = { ...scene, trunks: false };
-    const base = mayTrunk(view.relations) ? scene : plain;
-    const withTrunks = kindIn(base);
-    /** @type {ReturnType<typeof planIn> | null} */
-    let trunkPlan = null;
-    const decided = () => (trunkPlan ??= planIn(base, withTrunks.kind));
-    const drew =
-      readsTiers(view, withTrunks.kind) &&
-      Boolean(withTrunks.full.one.layout.trunked || decided().bare.tiers.one.layout.trunked);
-    const without = drew ? kindIn(plain).kind : withTrunks.kind;
-    const kept = !drew || (without === "tiers" && withTrunks.kind === "tiers");
-    /** The scene the plate is composed in. */
-    const settled = kept ? base : plain;
-    const { tiers, bare, kind } = kept ? decided() : planIn(plain, without);
-    const { routes } = bare.full.one.layout.measures;
-    // A radial figure or a spine its author names is drawn wherever one can be, at any type step; one a rule takes,
-    // where it sets its type no smaller than the figure in tiers would.
-    const free =
-      kind === "radial"
-        ? radialOf(settled, view, bare.tiers, shapes.ring())
-        : kind === "spine"
-          ? spineOf(settled, view, bare.tiers, shapes.path())
-          : null;
-    const refused =
-      free &&
-      (free.fault ?? (!view.composition && free.one.step < bare.tiers.one.step ? "type" : null));
-    // A radial figure or a spine a rule takes and the plate does not draw leaves the view to the matrix's rule; one
-    // its author names, to tiers, as a named matrix that does not fit.
-    const fallback = free && !view.composition ? byMatrixRule(view, routes) : kind;
-    const other =
-      free && !refused ? free : fallback === "matrix" ? matrixOf(settled, view, bare.tiers) : null;
-    // A plate drawn in tiers takes a ranked layout on its terms.
-    const { planned: plan, ranked } = other ? { planned: bare, ranked: false } : takenPlan(tiers);
-    // A plate in tiers sets its parts' notes where they fit, the figure giving up type and at most one wiring defect
-    // for them (notes.mjs); a plate drawn in another composition keeps its figure without them.
-    /** The type steps a figure beside the notes may take: every step its engine offers. */
-    const steps = [...POSTER.steps.keys()];
-    const noted = other
-      ? { record: { why: "kind" } }
-      : notesOf({
-          typefaces,
-          model,
-          view,
-          planned: {
-            ...plan.tiers,
-            ...plan.tiers.one.layout.measures,
-            step: plan.tiers.one.step,
-            reading: plan.reading,
-            details: plan.tiers.one.details,
-          },
-          // The figure a box beside the notes draws at any of the steps its engine offers: the best of the rows its
-          // engine draws at those steps, then over that figure, as `planOf` draws a plate's own. Its cards are asked
-          // for as the notes ask: without their details, which the notes carry.
-          figureIn: (/** @type {number} */ width, /** @type {number} */ height, cards = {}) => {
-            const own = bestWithin({ ...settled, ranked }, view, width, height, {
-              steps,
-              ...cards,
+  // Each view as this style draws it: a style that names a composition draws every view it can in that composition.
+  return views
+    .map((view) => styledView(view, style))
+    .map((view, index) => {
+      // A sheet draws a view its body refuses at the plate's own step at a denser one; every other page at the plate's.
+      const scale = plateScaleOf(model, view, typefaces, icons, style);
+      const scene = { model, typefaces, icons, style, scale, box: figureBoxOf(style, scale) };
+      // The matrix's rule reads the bare plan's own figure in tiers at the full width, of the rows its engine draws: a
+      // ranked layout is the tiers figure's, so a plate drawn in another composition takes the box, and is weighed
+      // against the type step, of its bare plan. That figure is the same whether the plan sets its summary beside or
+      // not, so the rules read it alone, and a view with none is refused there. A summary set above a figure that leaves
+      // blank beside it weighs the figure in tiers (`aboveRatherThanBeside`), so a view its author or a rule draws
+      // otherwise is planned with its summary beside.
+      const shapes = shapesOf(model, view);
+      const kindIn = (/** @type {Scene} */ planned) => {
+        const full = bestWithin(planned, view, planned.box.width);
+        if (!full) return unfittable(view);
+        return { full, kind: compositionOf(view, full.one.layout.measures.routes, shapes) };
+      };
+      const planIn = (/** @type {Scene} */ planned, /** @type {string} */ kind) => {
+        const tiers = tiersOf(kind === "tiers" ? planned : { ...planned, beside: true }, view);
+        return { tiers, bare: tiers.plan({}), kind };
+      };
+      // A trunk chooses no composition: where the plan with trunks draws one, in its figure at the full width or in its
+      // box, and the rules read that figure, they read the plan without trunks, and the plate is composed without them
+      // unless both plans are drawn in tiers.
+      const plain = { ...scene, trunks: false };
+      const base = mayTrunk(view.relations) ? scene : plain;
+      const withTrunks = kindIn(base);
+      /** @type {ReturnType<typeof planIn> | null} */
+      let trunkPlan = null;
+      const decided = () => (trunkPlan ??= planIn(base, withTrunks.kind));
+      const drew =
+        readsTiers(view, withTrunks.kind) &&
+        Boolean(withTrunks.full.one.layout.trunked || decided().bare.tiers.one.layout.trunked);
+      const without = drew ? kindIn(plain).kind : withTrunks.kind;
+      const kept = !drew || (without === "tiers" && withTrunks.kind === "tiers");
+      /** The scene the plate is composed in. */
+      const settled = kept ? base : plain;
+      const { tiers, bare, kind } = kept ? decided() : planIn(plain, without);
+      const { routes } = bare.full.one.layout.measures;
+      // A radial figure or a spine its author names is drawn wherever one can be, at any type step; one a rule takes,
+      // where it sets its type no smaller than the figure in tiers would.
+      const free =
+        kind === "radial"
+          ? radialOf(settled, view, bare.tiers, shapes.ring())
+          : kind === "spine"
+            ? spineOf(settled, view, bare.tiers, shapes.path())
+            : kind === "columns"
+              ? columnsPlate(settled, view, bare.tiers)
+              : null;
+      // A radial figure or a spine a rule takes is drawn only at a type step no smaller than the figure in tiers would
+      // take; one a style sets at its own printed size (`styles.<name>.figure.cardType`) is asked for at that size, so
+      // the step it prints at is the plate's and not a giving-up of type.
+      const set = settled.style?.tokens?.style?.figure?.cardType ?? null;
+      const refused =
+        free &&
+        (free.fault ??
+          (!view.composition && set === null && free.one.step < bare.tiers.one.step
+            ? "type"
+            : null));
+      // A radial figure or a spine a rule takes and the plate does not draw leaves the view to the matrix's rule; one
+      // its author names, to tiers, as a named matrix that does not fit.
+      const fallback = free && !view.composition ? byMatrixRule(view, routes) : kind;
+      const other =
+        free && !refused
+          ? free
+          : fallback === "matrix"
+            ? matrixOf(settled, view, bare.tiers)
+            : null;
+      // A plate drawn in tiers takes a ranked layout on its terms.
+      const { planned: plan, ranked } = other ? { planned: bare, ranked: false } : takenPlan(tiers);
+      // A plate in tiers sets its parts' notes where they fit, the figure giving up type and at most one wiring defect
+      // for them (notes.mjs); a plate drawn in another composition keeps its figure without them.
+      /** The type steps a figure beside the notes may take: every step its engine offers. */
+      const steps = [...POSTER.steps.keys()];
+      // A page drawn as a sheet sets the view's summary and its parts' notes in the sheet's own block, under the
+      // schedule, so its figure takes the whole body and no column stands beside it.
+      const sheet = settled.style?.tokens?.style?.page?.foot === "sheet";
+      const noted =
+        other || sheet
+          ? { record: { why: other ? "kind" : "sheet" } }
+          : notesOf({
+              typefaces,
+              model,
+              view,
+              planned: {
+                ...plan.tiers,
+                ...plan.tiers.one.layout.measures,
+                step: plan.tiers.one.step,
+                reading: plan.reading,
+                details: plan.tiers.one.details,
+              },
+              // The figure a box beside the notes draws at any of the steps its engine offers: the best of the rows its
+              // engine draws at those steps, then over that figure, as `planOf` draws a plate's own. Its cards are asked
+              // for as the notes ask: without their details, which the notes carry.
+              figureIn: (/** @type {number} */ width, /** @type {number} */ height, cards = {}) => {
+                const own = bestWithin({ ...settled, ranked }, view, width, height, {
+                  steps,
+                  ...cards,
+                });
+                return (
+                  own &&
+                  bestWithin({ ...settled, ranked }, view, width, height, { steps, ...cards }, own)
+                );
+              },
             });
-            return (
-              own &&
-              bestWithin({ ...settled, ranked }, view, width, height, { steps, ...cards }, own)
-            );
-          },
-        });
-    const notes = noted.block ?? null;
-    const standing = other ?? noted.chosen ?? plan.tiers;
-    // A plate that takes no notes still states what its parts state: its figure takes their descriptions, at whatever
-    // type step they need, rather than the plate dropping them (the holder, 2026-12-08: 组件说明不能在图上和右侧都没有).
-    const detailed =
-      !notes && notedParts(view).length && !standing.one.details
-        ? bestWithin(settled, view, standing.width, standing.height, { details: true })
-        : null;
-    const chosen = detailed ?? standing;
-    const {
-      one,
-      matrix,
-      radial: centre,
-      spine,
-      centring,
-      tierLabels,
-      balance,
-      width,
-      height,
-    } = chosen;
-    // A composition the view names and its plate is not drawn in.
-    const drawn = matrix ? "matrix" : centre ? "radial" : spine ? "spine" : "tiers";
-    const unfitted = view.composition === drawn ? null : view.composition;
-    // The notes take the reading's place, the summary at their head: the figure keeps its column and they the body's
-    // right (notes.mjs).
-    const { share, reading, standfirst, head } = notes
-      ? {
-          share: shareOf(width),
-          reading: "notes",
-          standfirst: null,
-          head: null,
-        }
-      : plan;
-    const legend = legendOf(model, view, boundaryName, style, one.figure.lines, {
-      matrix: one.figure.matrix,
-      spine: Boolean(spine),
-    });
-    return {
-      page: index + 1,
-      views: [view.id],
-      title: view.title,
-      question: view.question,
-      width,
-      height,
-      share,
-      reading,
-      ...(standfirst ? { standfirst } : {}),
-      ...(head ? { head } : {}),
-      summary: view.summary,
-      // The parts' notes, and the discs that number their cards in the figure's px.
-      ...(notes ? { notes, discs: noted.discs } : {}),
-      step: one.step,
-      svg: [
-        `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}">`,
-        ...one.figure.shapes,
-        "</svg>",
-        "",
-      ].join("\n"),
-      runs: one.figure.runs.map((run) => ({
-        text: run.value,
-        x: run.x,
-        baseline: typefaces.baseline(run.top, run.style),
-        size: run.style.size,
-        weight: run.style.weight,
-        color: run.color,
-        // A line laid out by the width Typst sets it in reports that width, so the plates hold Typst to it.
-        width: run.set ?? typefaces.measure(run.value, run.style),
-        ...(run.component ? { component: run.component } : {}),
-        ...(run.measure ? { measure: run.measure } : {}),
-      })),
-      legend,
-      // What the figure draws on, for the figure set alone: its rectangles, its text and its boundary.
-      extent: extentOf(one, typefaces),
-      lines: one.figure.lines,
-      touching: one.figure.touching,
-      report: one.figure.report,
-      ...(unfitted ? { unfitted } : {}),
-      composition: {
-        // A matrix records the route defects of the figure in tiers at the full width, which the rule weighs, and so
-        // does a plate in tiers whose view the rule weighed: the figure of the plan the plate is composed from.
-        ...(matrix ? { kind: "matrix", tiers: { routes } } : {}),
-        ...(drawn === "tiers" && readByMatrixRule(view) ? { tiers: { routes } } : {}),
-        // A radial figure records its centre and the type step of the figure in tiers it is weighed against.
-        ...(centre ? { kind: "radial", centre, tiers: { step: plan.tiers.one.step } } : {}),
-        // A spine records the stations it folds and how many stand in each row, and the type step of the figure in
-        // tiers it is weighed against.
-        ...(spine ? { kind: "spine", ...spine, tiers: { step: plan.tiers.one.step } } : {}),
-        step: one.step,
-        wrap: one.limit,
-        flat: one.flat,
-        // The lone cards set in a neighbouring row, and rows layered under a narrower limit than the plate's.
-        ...(one.moved ? { moved: one.moved } : {}),
-        ...(one.bounded ? { bounded: true } : {}),
+      const notes = noted.block ?? null;
+      const standing = other ?? noted.chosen ?? plan.tiers;
+      // A plate that takes no notes still states what its parts state: its figure takes their descriptions, at whatever
+      // type step they need, rather than the plate dropping them (the holder, 2026-12-08: 组件说明不能在图上和右侧都没有).
+      const detailed =
+        !notes && notedParts(view).length && !standing.one.details
+          ? bestWithin(settled, view, standing.width, standing.height, { details: true })
+          : null;
+      const chosen = detailed ?? standing;
+      const {
+        one,
+        matrix,
+        radial: centre,
+        spine,
+        columns,
         centring,
         tierLabels,
-        details: one.details,
-        // The ranked layout the plate takes on its terms.
-        ...(ranked ? { ranked: true } : {}),
-        // Where its parts' notes stand and what they hold, or why it has none; and what each earlier try lacked.
-        notes: noted.record,
-        // A radial figure or a spine its author or a rule asked for and the plate does not draw, and why.
-        ...(refused ? { refused: { kind, why: refused } } : {}),
-      },
-      measures: {
-        crossings: one.layout.measures.crossings,
-        routes: one.layout.measures.routes,
-        bends: one.layout.measures.bends,
-        emptyShare: balance.emptyShare,
-        emptyRectangle: balance.emptyRectangle,
-        blankBand: balance.band.height,
-        holes: balance.holes,
-        centroid: balance.centroid,
-      },
-      misses: gateFailures(balance),
-    };
-  });
+        balance,
+        width,
+        height,
+      } = chosen;
+      // A composition the view names and its plate is not drawn in.
+      const drawn = matrix
+        ? "matrix"
+        : centre
+          ? "radial"
+          : spine
+            ? "spine"
+            : columns
+              ? "columns"
+              : "tiers";
+      const unfitted = view.composition === drawn ? null : view.composition;
+      // The notes take the reading's place, the summary at their head: the figure keeps its column and they the body's
+      // right (notes.mjs).
+      const { share, reading, standfirst, head } = notes
+        ? {
+            share: shareOf(width, scene.box),
+            reading: "notes",
+            standfirst: null,
+            head: null,
+          }
+        : plan;
+      const legend = legendOf(model, view, boundaryName, style, one.figure.lines, {
+        matrix: one.figure.matrix,
+        spine: Boolean(spine),
+      });
+      return {
+        page: index + 1,
+        views: [view.id],
+        title: view.title,
+        question: view.question,
+        width,
+        height,
+        ...(scale === 1 ? {} : { scale }),
+        share,
+        reading,
+        ...(standfirst ? { standfirst } : {}),
+        ...(head ? { head } : {}),
+        summary: view.summary,
+        // The parts' notes, and the discs that number their cards in the figure's px.
+        ...(notes ? { notes, discs: noted.discs } : {}),
+        step: one.step,
+        svg: [
+          `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}">`,
+          ...one.figure.shapes,
+          "</svg>",
+          "",
+        ].join("\n"),
+        runs: one.figure.runs.map((run) => ({
+          text: run.value,
+          x: run.x,
+          baseline: typefaces.baseline(run.top, run.style),
+          size: run.style.size,
+          weight: run.style.weight,
+          ...(run.style.italic ? { italic: true } : {}),
+          ...(run.style.face ? { face: run.style.face } : {}),
+          ...(run.style.tracking ? { tracking: run.style.tracking } : {}),
+          color: run.color,
+          // A line laid out by the width Typst sets it in reports that width, so the plates hold Typst to it.
+          width: run.set ?? typefaces.measure(run.value, run.style),
+          ...(run.component ? { component: run.component } : {}),
+          ...(run.measure ? { measure: run.measure } : {}),
+        })),
+        legend,
+        // The design code of each card, and the mark of each relation's label: a drawing set's schedule and its marks.
+        codes: designCodesOf(model, one.figure.report.parts),
+        relationMarks: relationMarksOf(one.figure.report.labels),
+        // What the figure draws on, for the figure set alone: its rectangles, its text and its boundary.
+        extent: extentOf(one, typefaces),
+        lines: one.figure.lines,
+        touching: one.figure.touching,
+        report: one.figure.report,
+        ...(unfitted ? { unfitted } : {}),
+        composition: {
+          // A matrix records the route defects of the figure in tiers at the full width, which the rule weighs, and so
+          // does a plate in tiers whose view the rule weighed: the figure of the plan the plate is composed from.
+          ...(matrix ? { kind: "matrix", tiers: { routes } } : {}),
+          ...(drawn === "tiers" && readByMatrixRule(view) ? { tiers: { routes } } : {}),
+          // A radial figure records its centre and the type step of the figure in tiers it is weighed against.
+          ...(centre ? { kind: "radial", centre, tiers: { step: plan.tiers.one.step } } : {}),
+          // A spine records the stations it folds and how many stand in each row, and the type step of the figure in
+          // tiers it is weighed against.
+          ...(spine ? { kind: "spine", ...spine, tiers: { step: plan.tiers.one.step } } : {}),
+          ...(columns ? { kind: "columns" } : {}),
+          step: one.step,
+          wrap: one.limit,
+          flat: one.flat,
+          // The lone cards set in a neighbouring row, and rows layered under a narrower limit than the plate's.
+          ...(one.moved ? { moved: one.moved } : {}),
+          ...(one.bounded ? { bounded: true } : {}),
+          centring,
+          tierLabels,
+          details: one.details,
+          // The ranked layout the plate takes on its terms.
+          ...(ranked ? { ranked: true } : {}),
+          // Where its parts' notes stand and what they hold, or why it has none; and what each earlier try lacked.
+          notes: noted.record,
+          // A radial figure or a spine its author or a rule asked for and the plate does not draw, and why.
+          ...(refused ? { refused: { kind, why: refused } } : {}),
+        },
+        measures: {
+          crossings: one.layout.measures.crossings,
+          routes: one.layout.measures.routes,
+          bends: one.layout.measures.bends,
+          emptyShare: balance.emptyShare,
+          emptyRectangle: balance.emptyRectangle,
+          blankBand: balance.band.height,
+          holes: balance.holes,
+          centroid: balance.centroid,
+        },
+        misses: gateFailures(balance),
+      };
+    });
 }

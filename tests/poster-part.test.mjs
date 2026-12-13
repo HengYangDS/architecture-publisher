@@ -201,7 +201,7 @@ test("a build without a checkout draws every part's outline and no strip, and wa
   assert.deepEqual(Object.keys(styled), ["style", "record"]);
   const { style, record } = styled;
   assert.deepEqual(Object.keys(style), ["tokens", "facts"]);
-  assert.deepEqual(Object.keys(record), ["palette", "names", "roles", "bands"]);
+  assert.deepEqual(Object.keys(record), ["style", "palette", "names", "roles", "bands"]);
   assert.equal(record.bands, null);
   const {
     plates: [plate],
@@ -245,7 +245,7 @@ test("a model that states its palette inside `edition` is refused, by the field'
     await fs.readFile(new URL("../src/model/schema.json", import.meta.url), "utf8"),
   );
   assert.equal("plates" in schema.properties, false);
-  assert.deepEqual(schema.properties.style.enum, ["register"]);
+  assert.deepEqual(schema.properties.style.enum, ["register", "drawing", "monograph"]);
 });
 
 test("a card narrower than its kind and its count on one line sets the count under the kind", () => {

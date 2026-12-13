@@ -43,13 +43,23 @@ export const HOUSE = frozen(resolvedTokens(JSON.parse(fs.readFileSync(HOUSE_FILE
  * plates' page and the portrait booklet both stage their tokens here, so one palette reaches every medium. A
  * passage's paper is one of the figure's colours, so it follows the palette too.
  * @param {Buffer} supplied the house tokens as supplied
- * @param {{ palette: object, figure: object, dye: object } | null | undefined} tokens
+ * @param {{ palette: object, figure: object, dye: object, style?: { faces?: object } | null } | null | undefined} tokens
  * @returns {Buffer}
  */
 export const stagedTokens = (supplied, tokens) => {
   const house = JSON.parse(supplied.toString("utf8"));
-  const { palette, figure, dye } = tokens ?? {};
-  const staged = tokens ? { ...house, palette, figure, dye } : house;
+  const { palette, figure, dye, style } = tokens ?? {};
+  // A page style sets the faces it names and stands in the staged tokens as `style`, which the class reads.
+  const staged = tokens
+    ? {
+        ...house,
+        faces: style ? style.faces : house.faces,
+        palette,
+        figure,
+        dye,
+        style: style ?? null,
+      }
+    : house;
   return Buffer.from(`${JSON.stringify(resolvedTokens(staged), null, 2)}\n`);
 };
 

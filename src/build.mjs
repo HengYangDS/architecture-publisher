@@ -41,7 +41,7 @@ import { refuse } from "./refusal.mjs";
 import { bindSources } from "./sources/bind.mjs";
 import { measureCoverage, uncitedStatements } from "./sources/coverage.mjs";
 import { commitDate, commitOf, commitTime, releaseOf } from "./sources/git.mjs";
-import { paletteStyle } from "./style.mjs";
+import { facesOf, paletteStyle } from "./style.mjs";
 import { verifySupply } from "./supply.mjs";
 
 export { DELIVERY_FORMAT, PNG_WIDTHS, platePages } from "./manifest.mjs";
@@ -243,7 +243,7 @@ async function stopped(prepared) {
 async function admitted(modelPath) {
   const icons = await loadIcons();
   const loaded = await loadModel(modelPath, { icon: icons.has });
-  return { icons, loaded, typefaces: await loadTypefaces() };
+  return { icons, loaded, typefaces: await loadTypefaces(facesOf(loaded.model)) };
 }
 
 /**
@@ -355,7 +355,7 @@ async function preparing(modelPath, options, listener, deliver, begunPage) {
   warnings.push(
     ...lineWarnings(plates, style),
     ...compositionWarnings(plates),
-    ...seamWarnings(plates, views, model),
+    ...seamWarnings(plates, views, model, style),
   );
   // The overview is the plates' map: where a step or a block names a view, the page sets that view's plate number.
   const plateNumbers = Object.fromEntries(

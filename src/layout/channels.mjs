@@ -8,7 +8,7 @@ import { corridor } from "./corridors.mjs";
  */
 
 /**
- * @typedef {{ width: number, height: number, lines: Array<{ text: string, role: string }> }} LabelBox
+ * @typedef {{ width: number, height: number, lines: Array<{ text: string, role: string }>, lead?: number }} LabelBox
  * @typedef {{ id: string | null, x: number, arrow: boolean, wire: Wire, toward: number, relation?: any,
  *   label?: LabelBox | null, corridor?: number }} End `relation`, `label`: on a trunk's branch, the relation it
  *   carries and its label where this channel holds it; `corridor`: where a long relation's branch runs
@@ -411,10 +411,11 @@ export function channelGeometry(channel, solution, top, bottom, offset, spacing)
         width: box.width,
         height: box.height,
         lines: box.lines,
+        ...(box.lead ? { lead: box.lead } : {}),
       });
     }
     // A trunk's labels, each on its own branch.
-    for (const { leaf, x, width, height, lines } of option.labels ?? [])
+    for (const { leaf, x, width, height, lines, lead } of option.labels ?? [])
       labels.push({
         relations: [(made.type === "fan-down" ? made.bottom : made.top)[leaf].relation],
         x: x - width / 2,
@@ -422,6 +423,7 @@ export function channelGeometry(channel, solution, top, bottom, offset, spacing)
         width,
         height,
         lines,
+        ...(lead ? { lead } : {}),
         branch: made.trunk,
       });
     const jog = option.jog
