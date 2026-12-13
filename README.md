@@ -4,7 +4,7 @@ Architecture Publisher turns an explicit model of a repository's architecture
 into a the plates and an interactive page, and checks that every file its
 parts claim and its connections cite exists at one pinned commit.
 
-![Plate 01 of Architecture Publisher's own plates: the parts one build passes through, from the author's model to a published delivery](docs/images/architecture-publisher-plate-01.png)
+![Plate 01 of Architecture Publisher's own plates: the parts one build passes through, from the author's model to a published delivery](docs/architecture/architecture-publisher-plate-01.png)
 
 _Plate 01 of the publisher's own plates, built by 0.16.0 from
 [its model](https://github.com/HengYangDS/architecture-publications/blob/dev/publications/architecture-publisher/README.md)._
