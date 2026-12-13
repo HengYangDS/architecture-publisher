@@ -1042,7 +1042,7 @@
     place(top + left, dx: x, dy: cap-b, set-cap(head))
     seg((x, cap-b + 6pt), (x + w, cap-b + 6pt), w: _line.rule, c: ink)
     let ask = measure(set-ask(p.question)).width
-    if ask > page-width - 2 * margin { panic("edition_text_wider: " + p.question) }
+    if ask > page-width - 2 * margin { panic("plates_text_wider: " + p.question) }
     place(top + left, dx: (page-width - ask) / 2, dy: ask-b, set-ask(p.question))
   }
 }

@@ -4,7 +4,6 @@ import { ROUTE } from "../../layout/measure.mjs";
 import { viewRows } from "../../layout/rows.mjs";
 import { POSTER } from "../tokens.mjs";
 import { FAULTS, cardsAt, compareRanks, drawnRelations, drawFree, measureFree } from "./free.mjs";
-import { notedParts } from "./notes.mjs";
 import { labelSet, wireColumns } from "./wire-columns.mjs";
 
 /**
@@ -562,13 +561,10 @@ export function columnsOf(scene, view, field) {
   const reached = (/** @type {string} */ fault) => {
     furthest = Math.max(furthest, FAULTS.indexOf(fault));
   };
-  // A sheet sets no column of notes beside its figure, so a part whose model states details carries them on its card:
-  // they stand on the figure, as every plate keeps them somewhere (the holder, 2026-12-08: 组件说明不能在图上和右侧都没有).
-  const details = notedParts(view).length > 0;
   /** @type {any[]} */
   const figures = [];
   for (const index of POSTER.steps.keys()) {
-    const cards = cardsAt(scene, view, index, details);
+    const cards = cardsAt(scene, view, index, false);
     if (!cards) {
       reached("cards");
       continue;

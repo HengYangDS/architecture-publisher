@@ -108,15 +108,6 @@ test("the drawing's cards keep the prototype's proportion to their name's type",
       Math.abs(least - 190 * share) <= points(4, scale) + 1e-9,
       `plate ${plate.page} least ${least.toFixed(1)} pt`,
     );
-    // A sheet sets no notes beside its figure, so a part whose model states details carries them on its card (the
-    // holder, 2026-12-08: 组件说明不能在图上和右侧都没有); such a card is taller than the prototype's by its details.
-    const detailed = new Set(
-      model.components
-        .filter((/** @type {any} */ one) => one.details?.length)
-        .map((/** @type {any} */ one) => one.id),
-    );
-    if (plate.report.parts.some((/** @type {any} */ part) => detailed.has(part.id)))
-      assert.equal(plate.composition.details, true, `${plate.views[0]} draws its parts' details`);
     for (const /** @type {any} */ part of plate.report.parts) {
       const width = points(part.box.width, scale);
       const height = points(part.box.height, scale);
@@ -129,7 +120,7 @@ test("the drawing's cards keep the prototype's proportion to their name's type",
         `plate ${plate.page} draws a card ${width.toFixed(1)} pt wide`,
       );
       assert.ok(
-        detailed.has(part.id) || height <= 64 * share,
+        height <= 64 * share,
         `plate ${plate.page} draws a card ${height.toFixed(1)} pt tall at ${size.toFixed(1)} pt names`,
       );
     }

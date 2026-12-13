@@ -849,8 +849,12 @@ export function composePlates(model, views, typefaces, icons, style = HOUSE_STYL
       const standing = other ?? noted.chosen ?? plan.tiers;
       // A plate that takes no notes still states what its parts state: its figure takes their descriptions, at whatever
       // type step they need, rather than the plate dropping them (the holder, 2026-12-08: 组件说明不能在图上和右侧都没有).
+      // A drawing sheet is the exception: its parts' descriptions stand in the plates' index, each part once, and
+      // its schedule has no room for them (measured 2026-12-13: 252–434 pt against the block's 200), so its figure
+      // keeps the sheet's proportions and its stated type instead of a card tall enough to hold a description.
+      const sheetPage = settled.style?.tokens?.style?.page?.foot === "sheet";
       const detailed =
-        !notes && notedParts(view).length && !standing.one.details
+        !notes && !sheetPage && notedParts(view).length && !standing.one.details
           ? bestWithin(settled, view, standing.width, standing.height, { details: true })
           : null;
       const chosen = detailed ?? standing;
