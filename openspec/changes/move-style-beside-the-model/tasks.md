@@ -71,8 +71,10 @@
       Evidence: 14 of 14 items pass at 00:48 on 0cee9b6e.
 - [x] 6.2 The suite passes under a host ticket with coverage at or above the repository's floors. Done when its
       report shows no failure.
-      Evidence: 952 tests, 950 pass, 0 fail, 2 skipped on 4d19558a (ticket queued 03:07:34, released 03:11; the
-      suite took 218 s). The run before it, on e6ace01e, failed one file; 4d19558a answers it.
+      Evidence: 952 tests, 950 pass, 0 fail, 2 skipped on 4d19558a (ticket queued 03:07:34, released 03:11; 218 s),
+      and `npm run test:coverage` on 69807dc4 (ticket queued 04:24:23, released 04:30:26, exit 0): the same 952
+      tests and floors met, lines and statements 99.32%, branches 95.38%, functions 99.63%
+      (`build/evidence/move-style-beside-the-model/coverage/`).
 - [x] 6.3 The twelve published models, migrated in a copy and merged into one style file per work, build plates and
       pages identical to those their version 4 models build at `dev`. Done when every PNG and PDF page compares equal,
       or each difference is named and explained.
