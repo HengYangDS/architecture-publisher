@@ -1,6 +1,6 @@
 {
   "format": "architecture-publisher.model",
-  "version": 4,
+  "version": 5,
   "id": "aigw-client",
   "title": "AIGW Client Projection",
   "question": "How does AIGW turn one reviewed configuration into guarded client files in every admitted client?",
@@ -13,37 +13,29 @@
   "locale": "en",
   "kinds": {
     "interface": {
-      "category": "frontend",
-      "icon": "square-terminal"
+      "category": "frontend"
     },
     "coordinator": {
-      "category": "backend",
-      "icon": "workflow"
+      "category": "backend"
     },
     "observer": {
-      "category": "cloud",
-      "icon": "radar"
+      "category": "cloud"
     },
     "registry": {
-      "category": "messagebus",
-      "icon": "list-ordered"
+      "category": "messagebus"
     },
     "contract": {
-      "category": "security",
-      "icon": "file-cog"
+      "category": "security"
     },
     "boundary": {
-      "category": "security",
-      "icon": "shield-check"
+      "category": "security"
     },
     "authority": {
-      "category": "database",
-      "icon": "database"
+      "category": "database"
     },
     "client": {
       "label": "client adapter",
-      "category": "external",
-      "icon": "app-window"
+      "category": "external"
     }
   },
   "editors": [
@@ -298,5 +290,6 @@
         "platform"
       ]
     }
-  ]
+  ],
+  "style": "aigw-client-authority.style.json"
 }

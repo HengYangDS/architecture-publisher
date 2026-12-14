@@ -27,16 +27,6 @@ export async function modelBlocks(root) {
       default: (/** @type {any} */ table) => table.kindless,
     },
     {
-      at: "/properties/palette/oneOf/0",
-      from: "src/house.json",
-      members: (/** @type {any} */ table) => Object.keys(table.palettes),
-    },
-    {
-      at: "/properties/style",
-      from: "src/house.json",
-      members: (/** @type {any} */ table) => Object.keys(table.styles),
-    },
-    {
       at: "/properties/locale",
       from: "src/locales.json",
       members: (/** @type {any} */ table) => table.languages,
@@ -64,10 +54,7 @@ export async function modelBlocks(root) {
     return tables.get(file);
   };
   /** Fill a schema's enumerations from the tables, in place. */
-  const fill = async (
-    /** @type {any} */ target,
-    /** @type {typeof SETS} */ sets,
-  ) => {
+  const fill = async (/** @type {any} */ target, /** @type {typeof SETS} */ sets) => {
     for (const set of sets) {
       const node = set.at
         .split("/")
@@ -161,7 +148,8 @@ export async function modelBlocks(root) {
   /** A field of the house the writer prints, refused by name when the house lacks it. */
   const said = (/** @type {any} */ value, /** @type {string} */ where) =>
     stated("src/house.json", value, where);
-  const palette = schema.properties.palette;
+  // The style file's palette is the palette a work draws in: the tables and the sentence read it there.
+  const palette = styleSchema.properties.palette;
   const palettesTable = () =>
     table(
       ["`palette`", "Name", "Colours"],

@@ -4,6 +4,7 @@ import path from "node:path";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
 import SCHEMA from "../src/model/schema.json" with { type: "json" };
+import STYLE_SCHEMA from "../src/model/style.schema.json" with { type: "json" };
 import * as VOCABULARY from "../src/model/vocabulary.mjs";
 
 // The queue item `derived-references`: the patterns and limits a model's value is held to are stated once, in its
@@ -22,9 +23,15 @@ function stated(/** @type {string[]} */ keys, /** @type {unknown} */ node = SCHE
 }
 /** Each pattern as the schema writes it and as a regular expression's source writes it (a slash escaped). */
 const PATTERNS = new Set(
-  stated(["pattern"]).flatMap((source) => [source, new RegExp(source, "u").source]),
+  [SCHEMA, STYLE_SCHEMA]
+    .flatMap((schema) => stated(["pattern"], schema))
+    .flatMap((source) => [source, new RegExp(source, "u").source]),
 );
-const LIMITS = new Set(stated(["minLength", "maxLength", "minimum", "maximum", "const"]));
+const LIMITS = new Set(
+  [SCHEMA, STYLE_SCHEMA].flatMap((schema) =>
+    stated(["minLength", "maxLength", "minimum", "maximum", "const"], schema),
+  ),
+);
 
 /** Every pattern and number the vocabulary exports, in its objects too. */
 const exported = (/** @type {unknown} */ value) =>

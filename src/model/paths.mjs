@@ -3,7 +3,7 @@
  * and the scope its coverage declares.
  */
 
-import { GUIDE, PATH, fieldsOf, leastOf } from "./vocabulary.mjs";
+import { GUIDE, PATH, STYLE, fieldsOf, leastOf } from "./vocabulary.mjs";
 
 /** The fields of the coverage and of an exclusion, and the fewest included paths, as the schema states them. */
 const COVERAGE = "/properties/coverage";
@@ -26,6 +26,13 @@ export const isRelativePath = (value) =>
 
 /** A guide composition: a relative path to an Archify explainer draft within the model's directory. */
 export const isGuidePath = (value) => isRelativePath(value) && GUIDE.test(value);
+
+/**
+ * A style file: a relative path to a .json file in the model's directory or the one above it.
+ * @param {unknown} value
+ * @returns {value is string}
+ */
+export const isStylePath = (value) => typeof value === "string" && STYLE.test(value);
 
 /**
  * A scope path: a relative file path, or a directory path ending in a slash; either may be a

@@ -446,6 +446,7 @@ const RESULT = Object.freeze({
             passed("Claims", `components claim ${count(result.claims, "file")}`),
             passed("Citations", `relations cite ${count(result.cited, "file")}`),
             passed("File", near(result.out)),
+            ...(result.style ? [passed("Style", near(result.style))] : []),
             ...result.moved.map((entry) =>
               noted(
                 `Kept with ${entry.owner}`,

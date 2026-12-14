@@ -31,7 +31,7 @@ test("a catalog model becomes one whose components claim the files they cited", 
   const { model, moved } = await migrateModel(await writeModel(t, catalogModel()));
   assert.deepEqual(model, {
     format: "architecture-publisher.model",
-    version: 4,
+    version: 5,
     id: "minimal",
     title: "Minimal",
     question: "What is minimal?",
@@ -80,7 +80,7 @@ test("only a version 1 model whose sources resolve is migrated", async (t) => {
   );
 });
 
-test("a version 2 model becomes version 4, its attribution replaced by declared editors", async (t) => {
+test("a version 2 model becomes version 5, its attribution replaced by declared editors", async (t) => {
   const plain = await migrateModel(await writeModel(t, minimalModel({ version: 2, scope: "All" })));
   assert.deepEqual(plain.model, minimalModel({ scope: "All" }));
   const credited = await migrateModel(
@@ -93,25 +93,29 @@ test("a version 2 model becomes version 4, its attribution replaced by declared 
   assert.deepEqual(credited.model.editors, [{ name: "Yang HENG" }]);
 });
 
-test("a version 3 model's palette moves to the top level, its oldest band's colour stated", async (t) => {
+test("a version 3 model's palette moves to its style file, its oldest band's colour stated", async (t) => {
   const palette = {
     ground: "#f6f1f1",
     ink: "#312124",
     dye: ["#e2c5cf", "#b38294", "#76475c"],
   };
-  const { model: migrated, stated } = await migrateModel(
-    await writeModel(t, minimalModel({ version: 3, edition: { palette } })),
-  );
-  assert.equal(migrated.version, 4);
+  const {
+    model: migrated,
+    stated,
+    style,
+  } = await migrateModel(await writeModel(t, minimalModel({ version: 3, edition: { palette } })));
+  assert.equal(migrated.version, 5);
   assert.equal("edition" in migrated, false);
+  assert.equal("palette" in migrated, false);
+  assert.equal(migrated.style, "style.json");
   // One step on along the model's own ramp, each channel no darker than the ink: 0x39, 0x21, 0x24.
-  assert.deepEqual(migrated.palette, { ...palette, dye: [...palette.dye, "#392124"] });
-  assert.deepEqual(stated, [{ path: "/palette/dye/3", colour: "#392124" }]);
+  assert.deepEqual(style.palette, { ...palette, dye: [...palette.dye, "#392124"] });
+  assert.deepEqual(stated, [{ path: "/style/palette/dye/3", colour: "#392124" }]);
   // A palette named by one of the house's own keeps its name and states nothing.
   const own = await migrateModel(
     await writeModel(t, minimalModel({ version: 3, edition: { palette: "persimmon" } })),
   );
-  assert.equal(own.model.palette, "persimmon");
+  assert.equal(own.style.palette, "persimmon");
   assert.deepEqual(own.stated, []);
 });
 
@@ -145,11 +149,58 @@ test("migrate writes a new file and refuses one that exists", async (t) => {
     ["noted", "Kept with a", "README.md, no longer cited by b"],
     ["closing", `Next: archpub check ${out}`],
   ]);
-  assert.equal(JSON.parse(await fs.readFile(out, "utf8")).version, 4);
+  assert.equal(JSON.parse(await fs.readFile(out, "utf8")).version, 5);
   await fs.writeFile(out, "kept\n");
   const refused = await runCli(["migrate", input, "--out", out, "--json"]);
   assert.equal(refused.exitCode, 1);
   assert.equal(JSON.parse(refused.output).code, "migrate_output_exists");
   assert.equal(await fs.readFile(out, "utf8"), "kept\n");
   assert.equal((await runCli(["migrate", input])).exitCode, 2);
+});
+
+test("a version 4 model's look is written as style.json, which it names", async (t) => {
+  const model = minimalModel({
+    version: 4,
+    palette: "persimmon",
+    style: "register",
+    kinds: { store: { label: "Store", category: "database", icon: "database" } },
+    components: [
+      { id: "a", label: "Alpha", kind: "store" },
+      { id: "b", label: "Beta" },
+    ],
+  });
+  const { model: written, style } = await migrateModel(await writeModel(t, model));
+  assert.equal(written.version, 5);
+  assert.equal(written.style, "style.json");
+  assert.equal("palette" in written, false);
+  assert.deepEqual(style, {
+    palette: "persimmon",
+    house: "register",
+    kinds: { store: { icon: "database" } },
+  });
+  // The pair validates, and what the model drew before it draws now: its palette, its page style and its kind's icon.
+  const loaded = validateModel(written, {
+    styleFile: { path: "style.json", sha256: null, parsed: style },
+  });
+  assert.equal(loaded.palette, "persimmon");
+  assert.equal(loaded.style, "register");
+  assert.deepEqual(loaded.kinds[0], {
+    id: "store",
+    label: "Store",
+    category: "database",
+    icon: "database",
+  });
+});
+
+test("migration refuses an existing style.json and writes nothing", async (t) => {
+  const input = await writeModel(t, minimalModel({ version: 4, palette: "soot" }));
+  const directory = await temporaryDirectory(t, "archpub-migrate-");
+  const out = path.join(directory, "model.json");
+  const styleFile = path.join(directory, "style.json");
+  await fs.writeFile(styleFile, "{}\n");
+  const refused = await runCli(["migrate", input, "--out", out, "--json"]);
+  assert.equal(refused.exitCode, 1);
+  assert.equal(JSON.parse(refused.output).code, "migrate_style_exists");
+  await assert.rejects(fs.access(out));
+  assert.equal(await fs.readFile(styleFile, "utf8"), "{}\n");
 });

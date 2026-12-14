@@ -15,11 +15,12 @@ const detailList = (details) =>
   ]);
 
 /**
- * The normalized, frozen model of a valid model and its resolved parts.
+ * The normalized, frozen model of a valid model and its resolved parts, with the look its style file states.
  * @param {any} value
  * @param {{ kinds: Map<string, any>, components: any[], relations: any[], groups: any[], views: any[] | null }} parts
+ * @param {{ palette: any, style: string, styleFile: any, icons: Map<string, string> }} look
  */
-export function normalize(value, parts) {
+export function normalize(value, parts, look) {
   const order = [];
   for (const id of parts.kinds.keys()) order.push(id);
   for (const component of parts.components)
@@ -31,7 +32,7 @@ export function normalize(value, parts) {
       id,
       label: parts.kinds.get(id)?.label ?? id,
       category: parts.kinds.get(id)?.category ?? DEFAULT_CATEGORY,
-      icon: parts.kinds.get(id)?.icon ?? null,
+      icon: look.icons.get(id) ?? null,
     }));
   const element = (entry) => ({
     id: entry.id,
@@ -79,6 +80,9 @@ export function normalize(value, parts) {
     coverage: normalizeCoverage(value.coverage),
     overview: value.overview ?? null,
     guide: value.guide ?? null,
+    palette: look.palette,
+    style: look.style,
+    styleFile: look.styleFile,
   });
 }
 

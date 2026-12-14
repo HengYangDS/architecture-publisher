@@ -1,5 +1,4 @@
-import { validateModel } from "../../src/model/load.mjs";
-import { minimalModel } from "./models.mjs";
+import { minimalModel, validateStyled as validateModel } from "./models.mjs";
 import { files } from "./strips.mjs";
 
 // The views the matrix's tests draw: a dense view of nine parts whose relations meet in one hub.

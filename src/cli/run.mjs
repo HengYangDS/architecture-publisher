@@ -218,11 +218,40 @@ function commands({ version: current, write, action, listener }) {
     .requiredOption("--out <model.json>", "write the model into this new file")
     .action(
       action("migrate", async (input, { out }) => {
-        const { model, moved, stated } = await migrateModel(input);
-        await writeNew(out, `${JSON.stringify(model, null, 2)}\n`, "migrate_output_exists");
+        const { model, moved, stated, style } = await migrateModel(input);
+        const target = path.resolve(out);
+        const styleTarget = style ? path.join(path.dirname(target), "style.json") : null;
+        // Both files are checked before either is written, so a refusal leaves the directory as it was.
+        if (
+          await fs.access(target).then(
+            () => true,
+            () => false,
+          )
+        )
+          throw new Refusal("migrate_output_exists", `${target} already exists.`);
+        if (
+          styleTarget &&
+          (await fs.access(styleTarget).then(
+            () => true,
+            () => false,
+          ))
+        )
+          throw new Refusal("migrate_style_exists", `${styleTarget} already exists.`);
+        if (style && styleTarget)
+          await writeNew(
+            styleTarget,
+            `${JSON.stringify(
+              { $schema: "https://architecture-publisher.local/schemas/style.json", ...style },
+              null,
+              2,
+            )}\n`,
+            "migrate_style_exists",
+          );
+        await writeNew(target, `${JSON.stringify(model, null, 2)}\n`, "migrate_output_exists");
         const tally = (items) => items.reduce((sum, { files = [] }) => sum + files.length, 0);
         return {
-          out: path.resolve(out),
+          out: target,
+          style: styleTarget,
           claims: tally(model.components),
           cited: tally(model.relations),
           moved,

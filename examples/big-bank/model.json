@@ -1,6 +1,6 @@
 {
   "format": "architecture-publisher.model",
-  "version": 4,
+  "version": 5,
   "id": "big-bank",
   "title": "Internet Banking System",
   "question": "Which containers make up internet banking, and what do they call?",
@@ -18,43 +18,35 @@
   "kinds": {
     "person": {
       "label": "person",
-      "category": "person",
-      "icon": "user"
+      "category": "person"
     },
     "webapp": {
       "label": "web application",
-      "category": "frontend",
-      "icon": "globe"
+      "category": "frontend"
     },
     "spa": {
       "label": "single-page app",
-      "category": "frontend",
-      "icon": "app-window"
+      "category": "frontend"
     },
     "mobile": {
       "label": "mobile app",
-      "category": "frontend",
-      "icon": "smartphone"
+      "category": "frontend"
     },
     "api": {
       "label": "API",
-      "category": "backend",
-      "icon": "server"
+      "category": "backend"
     },
     "database": {
       "label": "database",
-      "category": "database",
-      "icon": "database"
+      "category": "database"
     },
     "system": {
       "label": "external system",
-      "category": "external",
-      "icon": "landmark"
+      "category": "external"
     },
     "email": {
       "label": "e-mail system",
-      "category": "external",
-      "icon": "mail"
+      "category": "external"
     }
   },
   "components": [
@@ -245,5 +237,6 @@
       "question": "The same containers, laid out with no editorial tiers",
       "members": ["customer", "web", "spa", "mobile", "api", "db", "mainframe", "email"]
     }
-  ]
+  ],
+  "style": "style.json"
 }

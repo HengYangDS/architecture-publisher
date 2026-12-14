@@ -1,0 +1,29 @@
+{
+  "$schema": "https://architecture-publisher.local/schemas/style.json",
+  "kinds": {
+    "interface": {
+      "icon": "square-terminal"
+    },
+    "authority": {
+      "icon": "database"
+    },
+    "observer": {
+      "icon": "radar"
+    },
+    "coordinator": {
+      "icon": "workflow"
+    },
+    "registry": {
+      "icon": "list-ordered"
+    },
+    "contract": {
+      "icon": "file-cog"
+    },
+    "boundary": {
+      "icon": "shield-check"
+    },
+    "client": {
+      "icon": "app-window"
+    }
+  }
+}

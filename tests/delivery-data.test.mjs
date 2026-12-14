@@ -122,7 +122,7 @@ test("a delivery holds the model, the data and the reader file, and its manifest
     sha256: manifest.model.sha256,
     bytes: delivered.length,
     format: "architecture-publisher.model",
-    version: 4,
+    version: 5,
   });
   // A path only the guide cites is read at the pin beside the binding's records.
   const where = (index) => `${DIAGRAM}/components/${index}/sources/0`;

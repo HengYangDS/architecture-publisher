@@ -26,7 +26,7 @@ export const SELF_MODEL = path.join(MODELS, "architecture-publisher.json");
 export function minimalModel(extra = {}) {
   return {
     format: "architecture-publisher.model",
-    version: 4,
+    version: 5,
     id: "minimal",
     title: "Minimal",
     question: "What is minimal?",
@@ -57,12 +57,12 @@ export function pageModel(extra = {}) {
     scope: "The request path of a small shop, from its customers to its store.",
     limits: ["An example written to test layout, not a real system."],
     kinds: {
-      person: { label: "person", category: "person", icon: "user" },
-      frontend: { label: "front end", category: "frontend", icon: "app-window" },
-      service: { label: "service", category: "backend", icon: "server" },
-      queue: { label: "queue", category: "backend", icon: "list" },
-      database: { label: "database", category: "database", icon: "database" },
-      external: { label: "external system", category: "external", icon: "landmark" },
+      person: { label: "person", category: "person" },
+      frontend: { label: "front end", category: "frontend" },
+      service: { label: "service", category: "backend" },
+      queue: { label: "queue", category: "backend" },
+      database: { label: "database", category: "database" },
+      external: { label: "external system", category: "external" },
     },
     components: [
       {
@@ -206,4 +206,24 @@ export function problemsOf(model, options) {
     return error.problems.map(({ code, path: where }) => `${code} ${where}`);
   }
   assert.fail("the model was accepted");
+}
+
+/**
+ * Validate a model that states its kinds' icons in the model, as a version 4 model did: the icons move into the style
+ * file beside it, as `archpub migrate` writes one, so the drawing a test measures stays the same.
+ * @param {any} model
+ * @param {{ icon?: (name: string) => boolean }} [options]
+ */
+export function validateStyled(model, options = {}) {
+  const kinds = {};
+  const copy = { ...model, kinds: {} };
+  for (const [id, kind] of Object.entries(model.kinds ?? {})) {
+    const { icon, ...rest } = kind;
+    copy.kinds[id] = rest;
+    if (icon !== undefined) kinds[id] = { icon };
+  }
+  const styleFile = Object.keys(kinds).length
+    ? { path: "style.json", sha256: null, parsed: { kinds } }
+    : undefined;
+  return validateModel(copy, styleFile ? { ...options, styleFile } : options);
 }

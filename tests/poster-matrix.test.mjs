@@ -2,7 +2,6 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { orphan } from "../src/breaks.mjs";
 import { HOUSE } from "../src/house.mjs";
-import { validateModel } from "../src/model/load.mjs";
 import { planViews } from "../src/plan/views.mjs";
 import { DARKNESS, balanceOf } from "../src/poster/balance.mjs";
 import { flowOrder } from "../src/poster/compose/flow.mjs";
@@ -11,7 +10,7 @@ import { TINT } from "../src/poster/compose/matrix-draw.mjs";
 import { matrices, matrixKey } from "../src/poster/compose/matrix.mjs";
 import { TABLE } from "./fixtures/line-tables.mjs";
 import { denseModel } from "./fixtures/matrix.mjs";
-import { minimalModel } from "./fixtures/models.mjs";
+import { minimalModel, validateStyled as validateModel } from "./fixtures/models.mjs";
 import { HOUSE_TOKENS, files, icons, part, stripStyle, typefaces } from "./fixtures/strips.mjs";
 
 // The matrix: a view whose figure in tiers would tangle, drawn as a design structure matrix, one row and one column

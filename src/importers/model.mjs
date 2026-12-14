@@ -7,11 +7,12 @@ import {
 } from "../model/load.mjs";
 import { refuse } from "../refusal.mjs";
 
-/** The model versions whose shape changed: 1 cites a source catalog, 2 names its editors in a free-text attribution, 3 states its palette under `edition`. */
+/** The model versions whose shape changed: 1 cites a source catalog, 2 names its editors in a free-text attribution, 3 states its palette under `edition`, 4 states its look in the model itself. */
 const {
   catalog: CATALOG_VERSION,
   attribution: ATTRIBUTION_VERSION,
   palette: PALETTE_VERSION,
+  style: STYLE_VERSION,
 } = EARLIER_VERSIONS;
 /** The versions `migrate` reads and the one it writes, for the command line, which does not read the model. */
 export const MIGRATION = Object.freeze({
@@ -56,6 +57,44 @@ function fourthDye(dye, ink) {
 }
 
 /**
+ * A model of the current version with its look split into the style file it will name: the palette, the page style
+ * and each kind's icon. The model states `style.json` beside it when it stated any of them, and nothing otherwise.
+ * @param {Record<string, any>} model
+ * @returns {{ model: Record<string, any>, style: Record<string, any> | null }}
+ */
+function splitLook(model) {
+  /** @type {Record<string, any>} */
+  const style = {};
+  const copy = { ...model };
+  if (copy.palette !== undefined) {
+    style.palette = copy.palette;
+    delete copy.palette;
+  }
+  if (typeof copy.style === "string") {
+    style.house = copy.style;
+    delete copy.style;
+  }
+  if (isRecord(copy.kinds)) {
+    /** @type {Record<string, any>} */
+    const kinds = {};
+    for (const [id, kind] of Object.entries(copy.kinds)) {
+      if (!isRecord(kind) || kind.icon === undefined) {
+        kinds[id] = kind;
+        continue;
+      }
+      const { icon, ...rest } = kind;
+      kinds[id] = rest;
+      if (!style.kinds) style.kinds = {};
+      style.kinds[id] = { icon };
+    }
+    copy.kinds = kinds;
+  }
+  if (Object.keys(style).length === 0) return { model: copy, style: null };
+  copy.style = "style.json";
+  return { model: copy, style };
+}
+
+/**
  * Read a model of an earlier version and write it as the current one. A version 1 model's
  * components and relations cite a source catalog: each component then claims the files its
  * sources name, in their order, and each relation cites its sources' files; a file several
@@ -63,7 +102,8 @@ function fourthDye(dye, ink) {
  * no longer cite it. A version 1 or 2 model's attribution is replaced by the editors its author
  * declares beside it: the attribution is free text, so it is never parsed into names, and a model
  * that has one and declares no editors is refused. Every other field is kept where it was, and the
- * written model is validated.
+ * look a version 3 or 4 model stated in itself is written as the style file `style.json` beside the
+ * written model, which names it. The written model is validated.
  * @param {string} file
  */
 export async function migrateModel(file) {
@@ -71,11 +111,11 @@ export async function migrateModel(file) {
   if (
     !isRecord(model) ||
     model.format !== MODEL_FORMAT ||
-    ![CATALOG_VERSION, ATTRIBUTION_VERSION, PALETTE_VERSION].includes(model.version)
+    ![CATALOG_VERSION, ATTRIBUTION_VERSION, PALETTE_VERSION, STYLE_VERSION].includes(model.version)
   )
     refuse(
       "migrate_version_unsupported",
-      `Only a version ${CATALOG_VERSION}, ${ATTRIBUTION_VERSION} or ${PALETTE_VERSION} ${MODEL_FORMAT} is migrated; this model is not one.`,
+      `Only a version ${CATALOG_VERSION}, ${ATTRIBUTION_VERSION}, ${PALETTE_VERSION} or ${STYLE_VERSION} ${MODEL_FORMAT} is migrated; this model is not one.`,
     );
   if (typeof model.attribution === "string" && model.editors === undefined)
     refuse(
@@ -84,19 +124,20 @@ export async function migrateModel(file) {
         "each with a name, move any provenance it states into the summary or limits, and migrate again.",
       [{ code: "attribution_not_migrated", path: "/attribution", message: model.attribution }],
     );
+  /** @type {Record<string, any>} */
+  let migrated;
+  /** @type {Array<{ path: string, owner: string, components: string[] }>} */
+  let moved = [];
+  /** @type {Array<{ path: string, colour: string }>} */
+  const stated = [];
   if (model.version === PALETTE_VERSION) {
     // Version 3 stated the work's palette inside `edition`; the field is top level now, and
     // `edition` itself is gone. A version 3 palette dyed three age bands; the fourth band's
     // colour is one step on along the palette's own ramp, never darker than its ink, and the
-    // written model names it.
+    // written style file names it.
     const edition = isRecord(model.edition) ? model.edition : {};
-    let migrated = replaced(
-      replaced(model, "version", ["version", MODEL_VERSION]),
-      "edition",
-      null,
-    );
+    migrated = replaced(replaced(model, "version", ["version", MODEL_VERSION]), "edition", null);
     if (edition.palette !== undefined) migrated = { ...migrated, palette: edition.palette };
-    const stated = [];
     const palette = migrated.palette;
     if (
       isRecord(palette) &&
@@ -106,74 +147,79 @@ export async function migrateModel(file) {
     ) {
       const colour = fourthDye(palette.dye, palette.ink);
       migrated = { ...migrated, palette: { ...palette, dye: [...palette.dye, colour] } };
-      stated.push({ path: "/palette/dye/3", colour });
+      stated.push({ path: "/style/palette/dye/3", colour });
     }
-    validateModel(migrated);
-    return { model: migrated, moved: [], stated };
-  }
-  if (model.version === ATTRIBUTION_VERSION) {
-    const migrated = replaced(
+  } else if (model.version === ATTRIBUTION_VERSION) {
+    migrated = replaced(
       replaced(model, "version", ["version", MODEL_VERSION]),
       "attribution",
       null,
     );
-    validateModel(migrated);
-    return { model: migrated, moved: [], stated: [] };
-  }
-  const catalog = isRecord(model.sources) ? model.sources : {};
-  const problems = [];
-  const pathsOf = (entry, where) =>
-    (Array.isArray(entry.sources) ? entry.sources : []).flatMap((id, index) => {
-      const source = catalog[id];
-      if (isRecord(source) && typeof source.path === "string") return [source.path];
-      problems.push({
-        code: "migrate_source_unknown",
-        path: `${where}/sources/${index}`,
-        message: `names no source with a path`,
+  } else if (model.version === STYLE_VERSION) {
+    migrated = replaced(model, "version", ["version", MODEL_VERSION]);
+  } else {
+    const catalog = isRecord(model.sources) ? model.sources : {};
+    const problems = [];
+    const pathsOf = (entry, where) =>
+      (Array.isArray(entry.sources) ? entry.sources : []).flatMap((id, index) => {
+        const source = catalog[id];
+        if (isRecord(source) && typeof source.path === "string") return [source.path];
+        problems.push({
+          code: "migrate_source_unknown",
+          path: `${where}/sources/${index}`,
+          message: `names no source with a path`,
+        });
+        return [];
       });
-      return [];
-    });
-  const owners = new Map();
-  const moved = new Map();
-  const components = (Array.isArray(model.components) ? model.components : []).map(
-    (component, index) => {
-      if (!isRecord(component)) return component;
-      const files = [];
-      for (const claim of pathsOf(component, `/components/${index}`)) {
-        if (!owners.has(claim)) {
-          owners.set(claim, component.id);
-          files.push(claim);
-        } else if (owners.get(claim) !== component.id) {
-          const entry = moved.get(claim) ?? {
-            path: claim,
-            owner: owners.get(claim),
-            components: [],
-          };
-          entry.components.push(component.id);
-          moved.set(claim, entry);
+    const owners = new Map();
+    /** @type {Map<string, { path: string, owner: string, components: string[] }>} */
+    const kept = new Map();
+    const components = (Array.isArray(model.components) ? model.components : []).map(
+      (component, index) => {
+        if (!isRecord(component)) return component;
+        const files = [];
+        for (const claim of pathsOf(component, `/components/${index}`)) {
+          if (!owners.has(claim)) {
+            owners.set(claim, component.id);
+            files.push(claim);
+          } else if (owners.get(claim) !== component.id) {
+            /** @type {{ path: string, owner: string, components: string[] }} */
+            const entry = kept.get(claim) ?? {
+              path: claim,
+              owner: owners.get(claim),
+              components: [],
+            };
+            entry.components.push(component.id);
+            kept.set(claim, entry);
+          }
         }
-      }
-      return replaced(component, "sources", files.length ? ["files", files] : null);
-    },
-  );
-  const relations = (Array.isArray(model.relations) ? model.relations : []).map(
-    (relation, index) => {
-      if (!isRecord(relation)) return relation;
-      const files = [...new Set(pathsOf(relation, `/relations/${index}`))];
-      return replaced(relation, "sources", files.length ? ["files", files] : null);
-    },
-  );
-  if (problems.length)
-    refuse(
-      "migrate_source_unknown",
-      "The model cites sources its catalog does not hold.",
-      problems,
+        return replaced(component, "sources", files.length ? ["files", files] : null);
+      },
     );
-  let migrated = replaced(model, "version", ["version", MODEL_VERSION]);
-  migrated = replaced(migrated, "attribution", null);
-  migrated = replaced(migrated, "sources", null);
-  migrated = replaced(migrated, "components", ["components", components]);
-  migrated = replaced(migrated, "relations", ["relations", relations]);
-  validateModel(migrated);
-  return { model: migrated, moved: [...moved.values()], stated: [] };
+    const relations = (Array.isArray(model.relations) ? model.relations : []).map(
+      (relation, index) => {
+        if (!isRecord(relation)) return relation;
+        const files = [...new Set(pathsOf(relation, `/relations/${index}`))];
+        return replaced(relation, "sources", files.length ? ["files", files] : null);
+      },
+    );
+    if (problems.length)
+      refuse(
+        "migrate_source_unknown",
+        "The model cites sources its catalog does not hold.",
+        problems,
+      );
+    migrated = replaced(model, "version", ["version", MODEL_VERSION]);
+    migrated = replaced(migrated, "attribution", null);
+    migrated = replaced(migrated, "sources", null);
+    migrated = replaced(migrated, "components", ["components", components]);
+    migrated = replaced(migrated, "relations", ["relations", relations]);
+    moved = [...kept.values()];
+  }
+  const { model: written, style } = splitLook(migrated);
+  validateModel(
+    written,
+    style ? { styleFile: { path: "style.json", sha256: null, parsed: style } } : {},
+  );
+  return { model: written, moved, stated, style };
 }

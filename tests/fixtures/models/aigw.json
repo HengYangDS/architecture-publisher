@@ -1,6 +1,6 @@
 {
   "format": "architecture-publisher.model",
-  "version": 4,
+  "version": 5,
   "id": "aigw-client-projection",
   "title": "AIGW Client Projection",
   "question": "How does AIGW turn operator intent into guarded native client projections?",
@@ -21,36 +21,28 @@
   },
   "kinds": {
     "interface": {
-      "category": "frontend",
-      "icon": "square-terminal"
+      "category": "frontend"
     },
     "authority": {
-      "category": "database",
-      "icon": "database"
+      "category": "database"
     },
     "observer": {
-      "category": "cloud",
-      "icon": "radar"
+      "category": "cloud"
     },
     "coordinator": {
-      "category": "backend",
-      "icon": "workflow"
+      "category": "backend"
     },
     "registry": {
-      "category": "messagebus",
-      "icon": "list-ordered"
+      "category": "messagebus"
     },
     "contract": {
-      "category": "security",
-      "icon": "file-cog"
+      "category": "security"
     },
     "boundary": {
-      "category": "security",
-      "icon": "shield-check"
+      "category": "security"
     },
     "client": {
-      "category": "external",
-      "icon": "app-window"
+      "category": "external"
     }
   },
   "components": [
@@ -347,5 +339,6 @@
         }
       ]
     }
-  ]
+  ],
+  "style": "aigw.style.json"
 }

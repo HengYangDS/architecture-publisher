@@ -1,6 +1,6 @@
 {
   "format": "architecture-publisher.model",
-  "version": 4,
+  "version": 5,
   "id": "architecture-publisher",
   "title": "Architecture Publisher",
   "question": "How does Architecture Publisher turn an architecture model into posters and a page?",
@@ -22,48 +22,39 @@
   "kinds": {
     "person": {
       "label": "person",
-      "category": "person",
-      "icon": "user-pen"
+      "category": "person"
     },
     "command": {
       "label": "command line",
-      "category": "frontend",
-      "icon": "square-terminal"
+      "category": "frontend"
     },
     "stage": {
       "label": "stage",
-      "category": "backend",
-      "icon": "workflow"
+      "category": "backend"
     },
     "check": {
       "label": "check",
-      "category": "security",
-      "icon": "shield-check"
+      "category": "security"
     },
     "engine": {
       "label": "layout engine",
-      "category": "backend",
-      "icon": "layout-grid"
+      "category": "backend"
     },
     "medium": {
       "label": "medium",
-      "category": "frontend",
-      "icon": "image"
+      "category": "frontend"
     },
     "supply": {
       "label": "vendored supply",
-      "category": "database",
-      "icon": "package"
+      "category": "database"
     },
     "repository": {
       "label": "repository",
-      "category": "external",
-      "icon": "git-branch"
+      "category": "external"
     },
     "store": {
       "label": "delivery store",
-      "category": "external",
-      "icon": "folder-open"
+      "category": "external"
     }
   },
   "components": [
@@ -525,5 +516,6 @@
         }
       ]
     }
-  ]
+  ],
+  "style": "architecture-publisher.style.json"
 }

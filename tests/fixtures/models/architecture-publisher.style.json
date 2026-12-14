@@ -1,0 +1,32 @@
+{
+  "$schema": "https://architecture-publisher.local/schemas/style.json",
+  "kinds": {
+    "person": {
+      "icon": "user-pen"
+    },
+    "command": {
+      "icon": "square-terminal"
+    },
+    "stage": {
+      "icon": "workflow"
+    },
+    "check": {
+      "icon": "shield-check"
+    },
+    "engine": {
+      "icon": "layout-grid"
+    },
+    "medium": {
+      "icon": "image"
+    },
+    "supply": {
+      "icon": "package"
+    },
+    "repository": {
+      "icon": "git-branch"
+    },
+    "store": {
+      "icon": "folder-open"
+    }
+  }
+}

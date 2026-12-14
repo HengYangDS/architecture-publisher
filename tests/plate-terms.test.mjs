@@ -1,10 +1,9 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { validateModel } from "../src/model/load.mjs";
 import { planViews } from "../src/plan/views.mjs";
 import { composePlates } from "../src/poster/compose/plates.mjs";
 import { takenPlan, takesRanked } from "../src/poster/compose/terms.mjs";
-import { minimalModel } from "./fixtures/models.mjs";
+import { minimalModel, validateStyled as validateModel } from "./fixtures/models.mjs";
 import { HOUSE_TOKENS, icons, part, stripStyle, typefaces } from "./fixtures/strips.mjs";
 
 // The terms on which a plate in tiers takes a ranked layout of its figure over the one it ranks by the type step

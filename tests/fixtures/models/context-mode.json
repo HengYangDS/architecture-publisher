@@ -1,6 +1,6 @@
 {
   "format": "architecture-publisher.model",
-  "version": 4,
+  "version": 5,
   "id": "context-mode",
   "title": "context-mode",
   "question": "How does context-mode keep bulky tool output out of an agent's context window while keeping it retrievable?",
@@ -23,43 +23,35 @@
   "kinds": {
     "host": {
       "label": "agent host",
-      "category": "external",
-      "icon": "bot"
+      "category": "external"
     },
     "hook": {
       "label": "hook script",
-      "category": "backend",
-      "icon": "webhook"
+      "category": "backend"
     },
     "server": {
       "label": "MCP server",
-      "category": "backend",
-      "icon": "server"
+      "category": "backend"
     },
     "module": {
       "label": "module",
-      "category": "backend",
-      "icon": "workflow"
+      "category": "backend"
     },
     "policy": {
       "label": "security policy",
-      "category": "security",
-      "icon": "shield-check"
+      "category": "security"
     },
     "store": {
       "label": "SQLite store",
-      "category": "database",
-      "icon": "database"
+      "category": "database"
     },
     "runtime": {
       "label": "language runtime",
-      "category": "external",
-      "icon": "terminal"
+      "category": "external"
     },
     "web": {
       "label": "web origin",
-      "category": "external",
-      "icon": "globe"
+      "category": "external"
     }
   },
   "components": [
@@ -381,5 +373,6 @@
         }
       ]
     }
-  ]
+  ],
+  "style": "context-mode.style.json"
 }

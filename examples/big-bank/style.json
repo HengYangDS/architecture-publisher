@@ -1,0 +1,29 @@
+{
+  "$schema": "https://architecture-publisher.local/schemas/style.json",
+  "kinds": {
+    "person": {
+      "icon": "user"
+    },
+    "webapp": {
+      "icon": "globe"
+    },
+    "spa": {
+      "icon": "app-window"
+    },
+    "mobile": {
+      "icon": "smartphone"
+    },
+    "api": {
+      "icon": "server"
+    },
+    "database": {
+      "icon": "database"
+    },
+    "system": {
+      "icon": "landmark"
+    },
+    "email": {
+      "icon": "mail"
+    }
+  }
+}

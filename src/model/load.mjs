@@ -1,13 +1,13 @@
 import fs from "node:fs/promises";
+import path from "node:path";
 import { createHash } from "node:crypto";
 import { LOCALES } from "../locale.mjs";
 import { refuse } from "../refusal.mjs";
-import { readPalette } from "./palette.mjs";
-import { readStyle } from "./style.mjs";
+import { DEFAULT_STYLE, readStyle, readStyleFile } from "./style.mjs";
 import { unknownField } from "./nearest-name.mjs";
 import { normalize } from "./normalize.mjs";
 import { readOverview } from "./overview.mjs";
-import { checkCoverage, isGuidePath, isRelativePath } from "./paths.mjs";
+import { checkCoverage, isGuidePath, isRelativePath, isStylePath } from "./paths.mjs";
 
 import {
   BROWSE,
@@ -15,7 +15,6 @@ import {
   COMPOSITIONS,
   DEFAULT_CATEGORY,
   DETAIL_NAME,
-  ICON,
   ID,
   LICENSE,
   MODEL_FORMAT,
@@ -32,8 +31,8 @@ import {
 } from "./vocabulary.mjs";
 
 export { CATEGORIES, DEFAULT_CATEGORY, ID, MODEL_FORMAT, MODEL_VERSION, TEXT };
-/** The earlier versions of the model `archpub migrate` converts: 1 cites a source catalog; 2 names its editors in a free-text attribution; 3 states its palette under `edition`. */
-export const EARLIER_VERSIONS = Object.freeze({ catalog: 1, attribution: 2, palette: 3 });
+/** The earlier versions of the model `archpub migrate` converts: 1 cites a source catalog; 2 names its editors in a free-text attribution; 3 states its palette under `edition`; 4 states its look in the model itself. */
+export const EARLIER_VERSIONS = Object.freeze({ catalog: 1, attribution: 2, palette: 3, style: 4 });
 const MAXIMUM_MODEL_BYTES = 4 * 1024 * 1024;
 
 /** The fields of the model's objects and the fewest items of its lists, as the schema states them. */
@@ -283,9 +282,10 @@ function checkStatus(problems, value, path) {
 
 /**
  * Validate a parsed model and return its normalized, frozen form. `icon`
- * tells whether a Lucide icon name exists in the bundled artwork.
+ * tells whether a Lucide icon name exists in the bundled artwork, and `styleFile` is the style file's record, read at
+ * this boundary, which the model's look comes from.
  * @param {unknown} model
- * @param {{ icon?: (name: string) => boolean }} [options]
+ * @param {{ icon?: (name: string) => boolean, styleFile?: { path: string, sha256: string | null, parsed: unknown } | null }} [options]
  */
 export function validateModel(model, options = {}) {
   const problems = new Problems();
@@ -296,17 +296,6 @@ export function validateModel(model, options = {}) {
     problems.text(entry.label, `${path}/label`, true);
     if (entry.category !== undefined && !CATEGORIES.includes(entry.category))
       problems.add("model_category_invalid", `${path}/category`, CATEGORIES.join(", "));
-    if (
-      entry.icon !== undefined &&
-      (typeof entry.icon !== "string" ||
-        !ICON.test(entry.icon) ||
-        options.icon?.(entry.icon) === false)
-    )
-      problems.add(
-        "model_icon_unknown",
-        `${path}/icon`,
-        "names no icon in the bundled Lucide artwork",
-      );
   });
   // Every claimed path, with where it is first claimed, so a second claim names the first.
   const claimed = new Map();
@@ -378,8 +367,12 @@ export function validateModel(model, options = {}) {
       "/guide",
       "must be a relative path to a .archify.md draft within the model's directory",
     );
-  const palette = readPalette(value.palette, problems);
-  const style = readStyle(value.style, problems);
+  const stylePath = readStyle(value.style, problems);
+  const look = readStyleFile(options.styleFile?.parsed, problems, {
+    file: stylePath ?? options.styleFile?.path ?? "its style file",
+    icon: options.icon,
+    declared: new Set(Object.keys(isRecord(value.kinds) ? value.kinds : {})),
+  });
   const views =
     value.views === undefined ? null : checkViews(problems, value.views, componentIds, groupIds);
   // Tiers are resolved in the same pass, so a tier overlap is reported with
@@ -391,7 +384,14 @@ export function validateModel(model, options = {}) {
   }));
   if (problems.items.length) refuse("model_invalid", "The model is invalid.", problems.items);
   const parts = { kinds, components, relations, groups, views: resolved ?? null };
-  return Object.freeze({ ...normalize(value, parts), palette, style });
+  return normalize(value, parts, {
+    palette: look.palette,
+    style: look.house ?? DEFAULT_STYLE,
+    styleFile: stylePath
+      ? Object.freeze({ path: stylePath, sha256: options.styleFile?.sha256 ?? null })
+      : null,
+    icons: look.icons,
+  });
 }
 
 function checkViews(problems, value, componentIds, groupIds) {
@@ -502,14 +502,52 @@ export async function readModel(file) {
 }
 
 /**
- * Read, parse and validate one model file.
+ * Read the style file a parsed model names, bounded in size as the model is, without validating it. A file that
+ * cannot be read or parsed is refused with its own code, naming it, before validation.
+ * @param {any} parsed the model's parsed value
+ * @param {string} modelFile
+ */
+async function styleFileOf(parsed, modelFile) {
+  const named = parsed?.style;
+  if (typeof named !== "string" || !isStylePath(named)) return null;
+  const file = path.join(path.dirname(modelFile), named);
+  let bytes;
+  try {
+    bytes = await fs.readFile(file);
+  } catch (error) {
+    refuse(
+      "style_unreadable",
+      `Cannot read the style file ${named}: ${/** @type {Error} */ (error).message}`,
+    );
+  }
+  if (bytes.length > MAXIMUM_MODEL_BYTES)
+    refuse("style_too_large", `The style file ${named} exceeds ${MAXIMUM_MODEL_BYTES} bytes.`);
+  let style;
+  try {
+    style = JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(bytes));
+  } catch (error) {
+    refuse(
+      "style_json_invalid",
+      `The style file ${named} is not valid UTF-8 JSON: ${/** @type {Error} */ (error).message}`,
+    );
+  }
+  return Object.freeze({
+    path: named,
+    sha256: createHash("sha256").update(bytes).digest("hex"),
+    parsed: style,
+  });
+}
+
+/**
+ * Read, parse and validate one model file and the style file it names.
  * @param {string} file
  * @param {{ icon?: (name: string) => boolean }} [options]
  */
 export async function loadModel(file, options = {}) {
   const { parsed, bytes } = await readModel(file);
+  const styleFile = await styleFileOf(parsed, file);
   return {
-    model: validateModel(parsed, options),
+    model: validateModel(parsed, { ...options, styleFile }),
     sha256: createHash("sha256").update(bytes).digest("hex"),
     bytes: bytes.length,
     content: bytes,

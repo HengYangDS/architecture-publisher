@@ -1,0 +1,50 @@
+{
+  "$schema": "https://architecture-publisher.local/schemas/style.json",
+  "kinds": {
+    "client": {
+      "icon": "app-window"
+    },
+    "provider": {
+      "icon": "cloud"
+    },
+    "host": {
+      "icon": "monitor-cog"
+    },
+    "endpoint": {
+      "icon": "radio-tower"
+    },
+    "interface": {
+      "icon": "square-terminal"
+    },
+    "relay": {
+      "icon": "arrow-right-left"
+    },
+    "transport": {
+      "icon": "cable"
+    },
+    "grammar": {
+      "icon": "file-check"
+    },
+    "gate": {
+      "icon": "shield-check"
+    },
+    "observer": {
+      "icon": "gauge"
+    },
+    "identity": {
+      "icon": "fingerprint"
+    },
+    "coordinator": {
+      "icon": "workflow"
+    },
+    "state": {
+      "icon": "database"
+    },
+    "supervisor": {
+      "icon": "heart-pulse"
+    },
+    "foundation": {
+      "icon": "package"
+    }
+  }
+}

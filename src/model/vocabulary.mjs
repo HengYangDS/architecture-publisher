@@ -9,6 +9,9 @@ import fs from "node:fs";
  * loader is the stricter for a character outside the Basic Multilingual Plane.
  */
 const SCHEMA = JSON.parse(fs.readFileSync(new URL("./schema.json", import.meta.url), "utf8"));
+const STYLE_SCHEMA = JSON.parse(
+  fs.readFileSync(new URL("./style.schema.json", import.meta.url), "utf8"),
+);
 
 /** The schema's value at a JSON pointer, refused at import unless it is of the kind the loader needs. */
 function at(/** @type {string} */ pointer, /** @type {(value: unknown) => boolean} */ kind) {
@@ -19,14 +22,40 @@ function at(/** @type {string} */ pointer, /** @type {(value: unknown) => boolea
   if (!kind(value)) throw new Error(`the model's schema states no such value at ${pointer}`);
   return value;
 }
+/** The style file's schema's value at a JSON pointer, refused at import unless it is of the kind the loader needs. */
+function styleAt(/** @type {string} */ pointer, /** @type {(value: unknown) => boolean} */ kind) {
+  const value = pointer
+    .split("/")
+    .slice(1)
+    .reduce((/** @type {any} */ node, key) => node?.[key], STYLE_SCHEMA);
+  if (!kind(value)) throw new Error(`the style file's schema states no such value at ${pointer}`);
+  return value;
+}
 /** A pattern of the schema as the loader tests it: the same expression, in Unicode mode. */
 const pattern = (/** @type {string} */ pointer) =>
   new RegExp(
     at(pointer, (value) => typeof value === "string"),
     "u",
   );
+/** A pattern of the style file's schema, as the loader tests it. */
+const stylePattern = (/** @type {string} */ pointer) =>
+  new RegExp(
+    styleAt(pointer, (value) => typeof value === "string"),
+    "u",
+  );
 const limit = (/** @type {string} */ pointer) =>
   /** @type {number} */ (at(pointer, Number.isInteger));
+const styleLimit = (/** @type {string} */ pointer) =>
+  /** @type {number} */ (styleAt(pointer, Number.isInteger));
+const styleNames = (/** @type {string} */ pointer) =>
+  Object.freeze(
+    /** @type {string[]} */ (
+      styleAt(
+        pointer,
+        (value) => Array.isArray(value) && value.every((each) => typeof each === "string"),
+      )
+    ),
+  );
 const names = (/** @type {string} */ pointer) =>
   Object.freeze(
     /** @type {string[]} */ (
@@ -51,10 +80,10 @@ export const DEFAULT_CATEGORY = /** @type {string} */ (
     CATEGORIES.includes(/** @type {string} */ (value)),
   )
 );
-/** The palette of the plates that names none: one of the house's palettes, which the schema's are written from. */
+/** The palette of the plates that names none: one of the house's palettes, which the style file's schema's are written from. */
 export const DEFAULT_PALETTE = /** @type {string} */ (
-  at("/properties/palette/default", (value) =>
-    names("/properties/palette/oneOf/0/enum").includes(/** @type {string} */ (value)),
+  styleAt("/properties/palette/default", (value) =>
+    styleNames("/properties/palette/oneOf/0/enum").includes(/** @type {string} */ (value)),
   )
 );
 /** The statuses a component or a relation takes. */
@@ -65,16 +94,19 @@ export const COMPOSITIONS = names("/properties/views/items/properties/compositio
 export const ID = pattern("/$defs/id/pattern");
 /** A model's id that a file system cannot hold as a directory: a device's name, or a final dot. */
 export const UNPORTABLE_ID = pattern("/properties/id/allOf/1/not/pattern");
-export const ICON = pattern("/properties/kinds/additionalProperties/properties/icon/pattern");
+/** A Lucide icon name, as the style file's schema states it. */
+export const ICON = stylePattern("/properties/kinds/additionalProperties/properties/icon/pattern");
 export const REVISION = pattern("/properties/repository/properties/revision/pattern");
 /** A browse address: one that holds both placeholders, `{revision}` and `{path}`. */
 export const BROWSE = pattern("/properties/repository/properties/browse/pattern");
 export const LICENSE = pattern("/properties/license/pattern");
 export const DETAIL_NAME = pattern("/$defs/details/propertyNames/pattern");
-/** A colour of a palette the model gives itself, `#rrggbb`. */
-export const COLOR = pattern("/$defs/color/pattern");
+/** A colour of a palette the style file gives itself, `#rrggbb`. */
+export const COLOR = stylePattern("/$defs/color/pattern");
 /** A guide's name: an Archify explainer draft. */
 export const GUIDE = pattern("/properties/guide/allOf/1/pattern");
+/** A style file's path: a relative `.json` in the model's directory or the one above it. */
+export const STYLE = pattern("/properties/style/pattern");
 
 /** A text: its length, the pattern it matches (not blank) and the pattern it may not match (a NUL). */
 export const TEXT = Object.freeze({
@@ -163,6 +195,49 @@ export function sizeOf(/** @type {string} */ pointer) {
   const size = leastOf(pointer);
   if (limit(`${pointer}/maxItems`) !== size)
     throw new Error(`the model's schema states no one length at ${pointer}`);
+  return size;
+}
+
+/**
+ * The fields an object of the style file takes, as its schema at a pointer states them: as `fieldsOf` does for the
+ * model. The model's pointers are kept apart, since a test holds them to every object of the model's own schema.
+ * @param {string} pointer
+ * @returns {Fields}
+ */
+export function styleFieldsOf(pointer) {
+  const object = styleAt(
+    pointer,
+    (value) => value !== null && typeof value === "object" && "properties" in value,
+  );
+  /** @type {readonly string[]} */
+  const required = "required" in object ? styleNames(`${pointer}/required`) : Object.freeze([]);
+  return Object.freeze({
+    required,
+    optional: Object.freeze(
+      Object.keys(object.properties).filter((key) => !required.includes(key)),
+    ),
+    read: READ,
+  });
+}
+
+/** The pointer of the one member of the style file's `oneOf` that requires a field: a palette's custom roles. */
+export function styleVariantOf(/** @type {string} */ pointer, /** @type {string} */ field) {
+  const members = styleAt(`${pointer}/oneOf`, Array.isArray);
+  const found = members.flatMap((member, index) =>
+    member?.required?.includes(field) ? [`${pointer}/oneOf/${index}`] : [],
+  );
+  if (found.length !== 1)
+    throw new Error(
+      `the style file's schema states no one member requiring ${field} at ${pointer}`,
+    );
+  return found[0];
+}
+
+/** The items of a list of one length in the style file's schema, refused unless the fewest and the most agree. */
+export function styleSizeOf(/** @type {string} */ pointer) {
+  const size = styleLimit(`${pointer}/minItems`);
+  if (styleLimit(`${pointer}/maxItems`) !== size)
+    throw new Error(`the style file's schema states no one length at ${pointer}`);
   return size;
 }
 

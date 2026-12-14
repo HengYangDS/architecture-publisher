@@ -1,6 +1,6 @@
 {
   "format": "architecture-publisher.model",
-  "version": 4,
+  "version": 5,
   "id": "ethos",
   "title": "ETHOS",
   "question": "How does ETHOS turn official intent and fresh facts into proven repository change, and what does it hold every repository to?",
@@ -14,28 +14,23 @@
   "kinds": {
     "surface": {
       "label": "surface",
-      "category": "frontend",
-      "icon": "square-terminal"
+      "category": "frontend"
     },
     "service": {
       "label": "ETHOS module",
-      "category": "backend",
-      "icon": "workflow"
+      "category": "backend"
     },
     "contract": {
       "label": "contract",
-      "category": "backend",
-      "icon": "file-cog"
+      "category": "backend"
     },
     "admission": {
       "label": "admission",
-      "category": "security",
-      "icon": "shield-check"
+      "category": "security"
     },
     "store": {
       "label": "Git-common store",
-      "category": "database",
-      "icon": "database"
+      "category": "database"
     }
   },
   "components": [
@@ -221,5 +216,6 @@
         "git-effects"
       ]
     }
-  ]
+  ],
+  "style": "ethos-lanes.style.json"
 }

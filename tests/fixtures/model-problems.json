@@ -35,7 +35,7 @@
       {
         "code": "model_version_unsupported",
         "path": "/version",
-        "message": "version 2 models are converted by `archpub migrate <model> --out <file>`; the supported version is 4"
+        "message": "version 2 models are converted by `archpub migrate <model> --out <file>`; the supported version is 5"
       }
     ]
   },
@@ -45,7 +45,7 @@
       {
         "code": "model_version_unsupported",
         "path": "/version",
-        "message": "supported version is 4"
+        "message": "supported version is 5"
       }
     ]
   },
@@ -278,9 +278,9 @@
     "code": "model_invalid",
     "problems": [
       {
-        "code": "model_icon_unknown",
+        "code": "model_field_unknown",
         "path": "/kinds/web/icon",
-        "message": "names no icon in the bundled Lucide artwork"
+        "message": "is not a model field"
       }
     ]
   },
@@ -658,9 +658,9 @@
     "code": "model_invalid",
     "problems": [
       {
-        "code": "model_palette_unknown",
+        "code": "model_field_unknown",
         "path": "/palette",
-        "message": "must be one of indigo, persimmon, soot, patina, gromwell, lavender, chestnut, kariyasu, or an object of ground, ink, dye and accent"
+        "message": "is not a model field"
       }
     ]
   },
@@ -668,9 +668,9 @@
     "code": "model_invalid",
     "problems": [
       {
-        "code": "model_color_invalid",
-        "path": "/palette/ground",
-        "message": "must be a #rrggbb colour"
+        "code": "model_field_unknown",
+        "path": "/palette",
+        "message": "is not a model field"
       }
     ]
   },
@@ -678,9 +678,9 @@
     "code": "model_invalid",
     "problems": [
       {
-        "code": "model_palette_rejected",
-        "path": "/palette/dye",
-        "message": "must list 4 colours, from new to old"
+        "code": "model_field_unknown",
+        "path": "/palette",
+        "message": "is not a model field"
       }
     ]
   },
@@ -910,7 +910,7 @@
       {
         "code": "model_field_unknown",
         "path": "/palete",
-        "message": "is not a model field; did you mean palette?"
+        "message": "is not a model field"
       }
     ]
   },
@@ -919,8 +919,8 @@
     "problems": [
       {
         "code": "model_field_unknown",
-        "path": "/palette/accnet",
-        "message": "is not a model field; did you mean accent?"
+        "path": "/palette",
+        "message": "is not a model field"
       }
     ]
   },

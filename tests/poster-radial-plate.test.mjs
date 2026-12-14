@@ -1,13 +1,12 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { validateModel } from "../src/model/load.mjs";
 import { planViews } from "../src/plan/views.mjs";
 import { compositionOf, shapesOf } from "../src/poster/compose/composition.mjs";
 import { composePlates, compositionWarnings } from "../src/poster/compose/plates.mjs";
 import { ringOf, rings } from "../src/poster/compose/radial.mjs";
 import { HOUSE_STYLE } from "../src/poster/tokens.mjs";
 import { insideLength } from "../src/layout/measure.mjs";
-import { minimalModel } from "./fixtures/models.mjs";
+import { minimalModel, validateStyled as validateModel } from "./fixtures/models.mjs";
 import { icons, typefaces } from "./fixtures/strips.mjs";
 
 // Which views are drawn round their centre (src/poster/compose/plates.mjs, radial.mjs): the radial rule reads the view

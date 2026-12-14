@@ -1,0 +1,20 @@
+{
+  "$schema": "https://architecture-publisher.local/schemas/style.json",
+  "kinds": {
+    "person": {
+      "icon": "user"
+    },
+    "module": {
+      "icon": "workflow"
+    },
+    "watchdog": {
+      "icon": "scan-eye"
+    },
+    "provider": {
+      "icon": "cloud"
+    },
+    "browser": {
+      "icon": "app-window"
+    }
+  }
+}

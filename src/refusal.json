@@ -251,6 +251,10 @@
   "migrate_output_exists": {
     "with": "migrate_version_unsupported"
   },
+  "migrate_style_exists": {
+    "section": "refusal",
+    "meaning": "A `style.json` already stands where migration would write one; nothing is written."
+  },
   "attribution_not_migrated": {
     "section": "refusal",
     "meaning": "The model's attribution names no editors; declare `editors` beside it first."
@@ -593,10 +597,30 @@
     "carriedBy": ["model_invalid"],
     "meaning": "A custom palette does not hold the `dye` colours the model reference requires, or a colour breaks one of the palette's measured rules; the message gives the measure and its bound."
   },
+  "model_style_invalid": {
+    "section": "problem",
+    "carriedBy": ["model_invalid"],
+    "meaning": "`style` is not a relative path to a `.json` file in the model's directory or the one above it, or a field of the style file is of another type than its schema states."
+  },
   "model_style_unknown": {
     "section": "problem",
     "carriedBy": ["model_invalid"],
-    "meaning": "`style` is not the name of a page style of the house; the message lists them."
+    "meaning": "`house` in the style file is not a page style of the house; the message lists them."
+  },
+  "style_kind_unknown": {
+    "section": "problem",
+    "carriedBy": ["model_invalid"],
+    "meaning": "The style file names a kind the model does not declare; the message names the kinds the model declares."
+  },
+  "style_unreadable": {
+    "section": "refusal",
+    "meaning": "The style file a model names cannot be read, is not JSON or exceeds 4 MiB."
+  },
+  "style_json_invalid": {
+    "with": "style_unreadable"
+  },
+  "style_too_large": {
+    "with": "style_unreadable"
   },
   "claim_unmatched": {
     "section": "problem",

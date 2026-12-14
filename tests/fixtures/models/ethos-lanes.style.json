@@ -1,0 +1,20 @@
+{
+  "$schema": "https://architecture-publisher.local/schemas/style.json",
+  "kinds": {
+    "surface": {
+      "icon": "square-terminal"
+    },
+    "service": {
+      "icon": "workflow"
+    },
+    "contract": {
+      "icon": "file-cog"
+    },
+    "admission": {
+      "icon": "shield-check"
+    },
+    "store": {
+      "icon": "database"
+    }
+  }
+}

@@ -27,7 +27,9 @@ test("a minimal model normalizes with defaults", () => {
   });
   assert.equal(model.views, null);
   assert.equal(model.palette, null);
-  assert.equal(model.style, null);
+  // A model that names no style file takes the house's first page style and records no file.
+  assert.equal(model.style, "register");
+  assert.equal(model.styleFile, null);
   assert.ok(Object.isFrozen(model.components[0]));
 });
 
@@ -35,7 +37,7 @@ test("kinds keep declared order, then first appearance, with default categories"
   const model = validateModel(
     minimalModel({
       kinds: {
-        store: { label: "Store", category: "database", icon: "database" },
+        store: { label: "Store", category: "database" },
         unused: { label: "Unused" },
       },
       components: [
@@ -45,7 +47,7 @@ test("kinds keep declared order, then first appearance, with default categories"
     }),
   );
   assert.deepEqual(model.kinds, [
-    { id: "store", label: "Store", category: "database", icon: "database" },
+    { id: "store", label: "Store", category: "database", icon: null },
     { id: "service", label: "service", category: "backend", icon: null },
   ]);
   assert.deepEqual(model.components[1].details, [
@@ -88,7 +90,6 @@ test("top-level fields, repository and limits are validated", () => {
   });
   assert.deepEqual(problems, [
     "model_format_unsupported /format",
-    "model_version_unsupported /version",
     "model_id_invalid /id",
     "model_limits_invalid /limits",
     "model_field_unknown /repository/extra",
@@ -124,9 +125,9 @@ test("kinds, details, statuses and references are validated", () => {
     { icon: (name) => name === "database" },
   );
   assert.deepEqual(problems, [
+    "model_field_unknown /kinds/k/icon",
     "model_field_unknown /kinds/k/size",
     "model_category_invalid /kinds/k/category",
-    "model_icon_unknown /kinds/k/icon",
     "model_id_invalid /kinds/Bad Kind",
     "model_detail_name_invalid /components/0/details/12",
     "model_detail_invalid /components/0/details/ok",
@@ -444,10 +445,7 @@ test("a misspelt field names the field it is nearest to", () => {
     messageAt(minimalModel({ components: [{ id: "a", labl: "Alpha" }] }), "/components/0/labl"),
     "is not a model field; did you mean label?",
   );
-  assert.equal(
-    messageAt(minimalModel({ palettes: "indigo" }), "/palettes"),
-    "is not a model field; did you mean palette?",
-  );
+  assert.equal(messageAt(minimalModel({ palett: "indigo" }), "/palett"), "is not a model field");
   assert.equal(
     messageAt(minimalModel({ styles: "register" }), "/styles"),
     "is not a model field; did you mean style?",

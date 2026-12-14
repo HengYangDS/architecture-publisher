@@ -4,11 +4,10 @@ import fs from "node:fs/promises";
 import { platesFacts } from "../../src/facts/plates.mjs";
 import { viewFacts } from "../../src/facts/view.mjs";
 import { loadIcons } from "../../src/icons.mjs";
-import { validateModel } from "../../src/model/load.mjs";
 import { planViews } from "../../src/plan/views.mjs";
 import { admitsView, composePlates } from "../../src/poster/compose/plates.mjs";
 import { loadTypefaces } from "../../src/poster/text.mjs";
-import { minimalModel } from "./models.mjs";
+import { minimalModel, validateStyled as validateModel } from "./models.mjs";
 export const [typefaces, icons] = await Promise.all([loadTypefaces(), loadIcons()]);
 const house = JSON.parse(
   await fs.readFile(new URL("../../src/house.json", import.meta.url), "utf8"),

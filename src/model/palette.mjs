@@ -1,12 +1,18 @@
 import { HOUSE } from "../house.mjs";
-import { COLOR, DEFAULT_PALETTE, fieldsOf, sizeOf, variantOf } from "./vocabulary.mjs";
+import {
+  COLOR,
+  DEFAULT_PALETTE,
+  styleFieldsOf,
+  styleSizeOf,
+  styleVariantOf,
+} from "./vocabulary.mjs";
 
-/** The fields of the plates and of a palette the model gives itself, and its dyes' count, as the schema states them. */
-const CUSTOM = variantOf("/properties/palette", "dye");
-const FIELDS = Object.freeze({ custom: fieldsOf(CUSTOM) });
+/** The fields of a palette the style file gives itself, and its dyes' count, as the style file's schema states them. */
+const CUSTOM = styleVariantOf("/properties/palette", "dye");
+const FIELDS = Object.freeze({ custom: styleFieldsOf(CUSTOM) });
 /** A palette's dye steps, from new to old: the house draws with each by name, so the schema's count is held to them. */
 const DYE_STEPS = Object.freeze(/** @type {const} */ (["newest", "newer", "older", "oldest"]));
-const DYES = sizeOf(`${CUSTOM}/properties/dye`);
+const DYES = styleSizeOf(`${CUSTOM}/properties/dye`);
 if (DYES !== DYE_STEPS.length)
   throw new Error(
     `the model's schema states a palette's dye otherwise than as ${DYE_STEPS.join(", ")}`,
@@ -194,8 +200,8 @@ function hueSpread(dye) {
  * oldest dye that read against it; dye steps that differ by lightness, keep one hue and stay
  * muted; and no colour near the seal's cinnabar.
  */
-function judgePalette(palette, problems) {
-  const at = (role) => `/palette/${role}`;
+function judgePalette(palette, problems, where) {
+  const at = (role) => `${where}/${role}`;
   const ground = measure(palette.ground);
   const ink = measure(palette.ink);
   const dye = palette.dye.map(measure);
@@ -234,8 +240,7 @@ function judgePalette(palette, problems) {
  * A custom palette's roles, in lower case, or null when one is missing or malformed; a
  * well-formed palette is held to the rules.
  */
-function readCustom(value, problems) {
-  const where = "/palette";
+function readCustom(value, problems, where) {
   problems.fields(value, where, FIELDS.custom);
   const dye = Array.isArray(value.dye) && value.dye.length === DYES ? value.dye : null;
   if (value.dye !== undefined && !dye)
@@ -261,33 +266,35 @@ function readCustom(value, problems) {
   if (!whole) return null;
   const palette = { ground: lower(value.ground), ink: lower(value.ink), dye: dye.map(lower) };
   if (value.accent !== undefined) palette.accent = lower(value.accent);
-  judgePalette(palette, problems);
+  judgePalette(palette, problems, where);
   return Object.freeze({ ...palette, dye: Object.freeze(palette.dye) });
 }
 
-/** A model's palette: a built-in name, custom roles, or null when it names none. */
-function paletteOf(value, problems) {
+/** A palette of the style file: a built-in name, custom roles, or null when it names none. */
+function paletteOf(value, problems, where) {
   if (value === undefined) return null;
-  if (isRecord(value)) return readCustom(value, problems);
+  if (isRecord(value)) return readCustom(value, problems, where);
   if (PALETTES.includes(value)) return value;
   problems.add(
     "model_palette_unknown",
-    "/palette",
+    where,
     `must be one of ${PALETTES.join(", ")}, or an object of ground, ink, dye and accent`,
   );
   return null;
 }
 
 /**
- * Validate a model's `palette`: a built-in name, the model's own roles, or null when the model
- * names none and every presentation draws in the schema's default. Problems are added to the
- * model's one collection, at JSON pointers under `/palette`.
+ * Validate a style file's `palette`: a built-in name, the work's own roles, or null when it names
+ * none and every presentation draws in the schema's default. Problems are added to the model's one
+ * collection, at JSON pointers under `where`, which is the field's place in the model: `/style`
+ * for a style file named `style.json` beside it.
  * @param {unknown} value
  * @param {Pick<import("./overview.mjs").Problems, "add" | "fields">} problems
+ * @param {string} [where]
  * @returns {string | Readonly<Roles> | null}
  */
-export function readPalette(value, problems) {
-  return paletteOf(value, problems);
+export function readPalette(value, problems, where = "/style") {
+  return paletteOf(value, problems, where);
 }
 
 /** A palette's tokens mixed from its roles, named as the 0.12 house names them. */

@@ -1,0 +1,29 @@
+{
+  "$schema": "https://architecture-publisher.local/schemas/style.json",
+  "kinds": {
+    "host": {
+      "icon": "bot"
+    },
+    "hook": {
+      "icon": "webhook"
+    },
+    "server": {
+      "icon": "server"
+    },
+    "module": {
+      "icon": "workflow"
+    },
+    "policy": {
+      "icon": "shield-check"
+    },
+    "store": {
+      "icon": "database"
+    },
+    "runtime": {
+      "icon": "terminal"
+    },
+    "web": {
+      "icon": "globe"
+    }
+  }
+}

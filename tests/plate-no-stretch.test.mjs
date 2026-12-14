@@ -1,13 +1,12 @@
 import assert from "node:assert/strict";
 import fs from "node:fs/promises";
 import test from "node:test";
-import { validateModel } from "../src/model/load.mjs";
 import { planViews } from "../src/plan/views.mjs";
 import { admitsView, composePlates } from "../src/poster/compose/plates.mjs";
 import { POSTER, figureMetrics, figureStyles } from "../src/poster/tokens.mjs";
 import { justify } from "../src/poster/justify.mjs";
 import { filmPlate } from "./fixtures/film.mjs";
-import { graphModel } from "./fixtures/models.mjs";
+import { graphModel, validateStyled as validateModel } from "./fixtures/models.mjs";
 import { icons, typefaces } from "./fixtures/strips.mjs";
 
 // No card is stretched to fill its plate: a card is as large as its content and its type step make it. A store the

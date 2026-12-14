@@ -1,0 +1,32 @@
+{
+  "$schema": "https://architecture-publisher.local/schemas/style.json",
+  "kinds": {
+    "command": {
+      "icon": "square-terminal"
+    },
+    "contract": {
+      "icon": "file-cog"
+    },
+    "check": {
+      "icon": "shield-check"
+    },
+    "narration": {
+      "icon": "mic"
+    },
+    "step": {
+      "icon": "workflow"
+    },
+    "adapter": {
+      "icon": "plug"
+    },
+    "film": {
+      "icon": "folder-git-2"
+    },
+    "tool": {
+      "icon": "wrench"
+    },
+    "reviewer": {
+      "icon": "user-check"
+    }
+  }
+}

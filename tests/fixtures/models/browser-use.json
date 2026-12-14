@@ -1,6 +1,6 @@
 {
   "format": "architecture-publisher.model",
-  "version": 4,
+  "version": 5,
   "id": "browser-use",
   "title": "browser-use",
   "question": "How does each Agent step turn a task and the live page into Chrome DevTools Protocol commands?",
@@ -23,13 +23,11 @@
   "kinds": {
     "person": {
       "label": "developer",
-      "category": "person",
-      "icon": "user"
+      "category": "person"
     },
     "module": {
       "label": "Python module",
-      "category": "backend",
-      "icon": "workflow"
+      "category": "backend"
     },
     "bus": {
       "label": "event bus",
@@ -37,8 +35,7 @@
     },
     "watchdog": {
       "label": "watchdog",
-      "category": "backend",
-      "icon": "scan-eye"
+      "category": "backend"
     },
     "guard": {
       "label": "security watchdog",
@@ -46,13 +43,11 @@
     },
     "provider": {
       "label": "LLM API",
-      "category": "external",
-      "icon": "cloud"
+      "category": "external"
     },
     "browser": {
       "label": "browser",
-      "category": "external",
-      "icon": "app-window"
+      "category": "external"
     }
   },
   "components": [
@@ -387,5 +382,6 @@
         "chrome-cdp"
       ]
     }
-  ]
+  ],
+  "style": "browser-use.style.json"
 }

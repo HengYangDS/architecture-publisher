@@ -1,7 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { validateModel } from "../src/model/load.mjs";
-import { minimalModel } from "./fixtures/models.mjs";
+import { minimalModel, validateStyled as validateModel } from "./fixtures/models.mjs";
 import { INDIGO, part, platesIn, stripStyle } from "./fixtures/strips.mjs";
 
 // A figure moves across its plate to bring its ink near the plate's centre line, but only as far as all it draws

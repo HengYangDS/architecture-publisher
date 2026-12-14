@@ -1,6 +1,6 @@
 {
   "format": "architecture-publisher.model",
-  "version": 4,
+  "version": 5,
   "id": "filmkit",
   "title": "Film Kit",
   "question": "How does Film Kit rebuild a film's plates from its tracked sources, and what holds each step to its inputs?",
@@ -15,48 +15,39 @@
   "kinds": {
     "command": {
       "label": "command",
-      "category": "frontend",
-      "icon": "square-terminal"
+      "category": "frontend"
     },
     "contract": {
       "label": "contract",
-      "category": "backend",
-      "icon": "file-cog"
+      "category": "backend"
     },
     "check": {
       "label": "check",
-      "category": "security",
-      "icon": "shield-check"
+      "category": "security"
     },
     "narration": {
       "label": "narration step",
-      "category": "backend",
-      "icon": "mic"
+      "category": "backend"
     },
     "step": {
       "label": "production step",
-      "category": "backend",
-      "icon": "workflow"
+      "category": "backend"
     },
     "adapter": {
       "label": "adapter",
-      "category": "messagebus",
-      "icon": "plug"
+      "category": "messagebus"
     },
     "film": {
       "label": "the film",
-      "category": "external",
-      "icon": "folder-git-2"
+      "category": "external"
     },
     "tool": {
       "label": "outside tool",
-      "category": "external",
-      "icon": "wrench"
+      "category": "external"
     },
     "reviewer": {
       "label": "reviewer",
-      "category": "person",
-      "icon": "user-check"
+      "category": "person"
     }
   },
   "components": [
@@ -231,5 +222,6 @@
         "picture-audits"
       ]
     }
-  ]
+  ],
+  "style": "filmkit-film.style.json"
 }
