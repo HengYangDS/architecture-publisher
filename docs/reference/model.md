@@ -322,8 +322,8 @@ and it never refuses the check.
 
 ## Parts and palette
 
-The plates draw every part as one card, and the work's style file names the
-palette it is drawn in and the page style. The page keeps Archify's own themes.
+The work's style file names the palette the plates are drawn in and their page
+style; the page keeps Archify's own themes.
 
 ```json
 "style": "style.json"
@@ -331,11 +331,9 @@ palette it is drawn in and the page style. The page keeps Archify's own themes.
 
 ### The style file
 
-The look of a work stands in one file, which the model names as `style`: a
-relative path to a `.json` file beside the model or one directory above it, so
-that the models of a work's languages name one file and share it. The file
-states the page style as `house`, the plates' `palette` and the look of each
-kind:
+The look of a work stands in one file, which the model names as `style`: a relative path to a `.json` file
+beside the model or one directory above it, so that the models of a work's languages name one file and share it.
+The file states the page style as `house`, the plates' `palette` and the look of each kind:
 
 ```json
 {
@@ -348,20 +346,15 @@ kind:
 It holds only `$schema`, `house`, `palette` and `kinds`. `house` is one of the
 page styles the house holds, `register` the first and today the only one; a
 style the house does not hold is refused at `/style/house`. A kind the file
-names must be one the model declares. A problem is reported at `/style`,
-followed by its place in the file, and its message names the file. A model that
-names no style file, or whose file names no page style, takes the house's first
-style.
+names must be one the model declares. A problem is reported at `/style` plus its
+place in the file, and its message names the file. A model naming no style file,
+or whose file names no page style, takes the house's first style.
 
-A model of version 4 stated its palette and its kinds' icons in itself, and a
-model of version 3 stated its palette inside an `edition` object; `archpub
-migrate` moves all of them into `style.json` beside the written model, which
-names it, and drops `edition`. A version 3 palette dyed three age
-bands, and the migration states the fourth band's colour — one step on along the
-model's own ramp, each channel never below the ink — and names it in its report.
-A model of the current version that names `palette` at its top level is refused
-with `model_field_unknown` at `/palette`, as one that names `edition` is at
-`/edition`.
+A version 4 model stated its palette and its kinds' icons in itself, a version 3
+model its palette inside `edition`; `archpub migrate` moves them into `style.json`
+beside the written model and drops `edition`. A version 3 palette dyed three age
+bands, and the migration states the fourth band's colour and names it in its
+report; a `palette` at a model's top level is refused at `/palette`.
 
 A card is made of regions, from its top: its part's name; the strip of the
 files the part owns; a caption, the kind's icon before the kind's label and
@@ -382,10 +375,9 @@ with no more crossings and, at equal crossings, no more route defects;
 otherwise none of its cards sets a detail. The data and the reader file hold
 every detail of every part.
 
-A strip is as long as the files its part owns are large, whatever their type,
-on one scale for the whole plates, so a part of 200 KB is ten times as long
-as a part of 20 KB on every plate; a part with any bytes is at least 2 px
-long, and every strip has the same thickness.
+A strip is as long as the files its part owns are large, on one scale for the whole plates, so a part of 200 KB
+is ten times as long as one of 20 KB on every plate; a part with any bytes is at least 2 px long, and every
+strip has the same thickness.
 
 <!-- strip-lengths: written from src/poster/strip.mjs by tools/docs/references.mjs; do not edit -->
 
@@ -472,10 +464,8 @@ passes these rules:
 "palette": { "ground": "#f5efe7", "ink": "#271c19", "dye": ["#d8b5a8", "#a87062", "#673e36"], "accent": "#316354" }
 ```
 
-A style file that names no palette leaves the plates in `indigo`.
-
-The overview is drawn in the same palette: the class's `paper` is the ground,
-`ink` the ink, `green` the oldest dye and `ochre` the accent.
+A style file that names no palette leaves the plates in `indigo`, and the overview is drawn in the same
+palette: `paper` its ground, `ink` its ink, `green` the oldest dye and `ochre` the accent.
 
 ## Overview
 
