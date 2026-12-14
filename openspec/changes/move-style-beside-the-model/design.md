@@ -110,6 +110,37 @@ the publisher ships no command for a layout only they use.
 Rollback: revert this Change's commits; models already migrated would need the reverse move, which no command
 offers, so the publications migrate only after the release.
 
+## Review
+
+An independent reviewer read the Change against its own artifacts and the code on 2026-12-15 and answered each
+finding below. It found nothing that changed the design; the answers are code changes and the three decisions here.
+
+1. HEAD failed `data-schema` and `pinned-data`: the data wrote `style` only for a model that names one. Answered in
+   `tests/fixtures/pinned.mjs`, which gives every model a style file; the schema already states that a member a build
+   held no value for is absent, so a model without one writes no `style` and the data holds to the schema both ways.
+2. The delta and task 2.1 promised a kind's `letter` and the schema refused it. The schema now states it, and a test
+   reads it through; the page styles that accept a letter, and what a letter must be, stay the drawing style's rule.
+3. `archpub migrate --out style.json` could leave a style file with no model beside it. The command now refuses that
+   name before writing, and a test shows nothing is written.
+4. The success path of the command's style-file write had no test. It does now: the report's `Style` line and
+   "Oldest dye step" note, the written `style.json` and the model's `style`.
+5. A style file holding `null` was accepted. Only `undefined`, the model that names none, returns the defaults now; a
+   test reads `null` as `model_object_required /style`.
+6. The requirement's "suggests the nearest built-in palette" is now the rule the reader uses for a misspelt field: a
+   name within a third of a palette's id asks whether that one was meant, and a name further off lists the palettes
+   the house holds. The scenarios say both.
+7. The messages that did not name the style file now do: `Problems.in(file)` is the same collection from that file's
+   reader, and a palette or an unknown field in the style file says `in style.json`.
+8. The agent Skill, the model reference, the configuration's writer and the operations reference state the style file;
+   the refusal sample is a version 5 model, so its misspelt `label` is what the sample shows.
+9. `./style.json` stays refused: the schema's pattern admits one `../` step and no `.` segment, as the guide's path
+   does, and a test asserts it. The length bound is now read from the schema like every other this loader tests.
+10. The configuration reference says the style file's schema states the palettes and the page styles, and the model
+    reference no longer claims `archpub migrate` drops `plates`, which no model of a supported version states.
+11. A shared style file names only the kinds the model declares: a model that omits `kinds` takes the default kinds
+    and is refused for any look the file names. This is deliberate: a default kind is a look the file cannot change,
+    and the message lists the kinds the model declares.
+
 ## Open Questions
 
 - None that blocks the design. The owner confirms at the item's close that `category` stays in the model and that

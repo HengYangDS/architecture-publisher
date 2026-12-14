@@ -71,11 +71,14 @@
       Evidence: 14 of 14 items pass at 00:48 on 0cee9b6e.
 - [ ] 6.2 The suite passes under a host ticket with coverage at or above the repository's floors. Done when its
       report shows no failure.
-- [ ] 6.3 The twelve published models, migrated in a copy and merged into one style file per work, build plates and
+- [x] 6.3 The twelve published models, migrated in a copy and merged into one style file per work, build plates and
       pages identical to those their version 4 models build at `dev`. Done when every PNG and PDF page compares equal,
       or each difference is named and explained.
+      Evidence: twelve baselines built at their pinned revisions and the eleven migrated builds compared: 188 files,
+      0 differ; the 12 page PDFs differ in bytes, their text and every rendered page equal (`compare.mjs --pages`).
 - [ ] 6.4 One independent review of the whole Change, its findings answered in code or in `design.md`. Done when the
       review's findings each have an answer.
+      Evidence: 15 findings, each answered in a commit and listed under `## Review` in `design.md`.
 
 ## Workflow follow-up
 

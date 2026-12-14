@@ -160,6 +160,44 @@ test("migrate writes a new file and refuses one that exists", async (t) => {
 
 test("the migrate command writes the style file beside the model and reports it", async (t) => {
   const model = minimalModel({
+    version: 3,
+    edition: {
+      palette: { ground: "#f6f1f1", ink: "#312124", dye: ["#e2c5cf", "#b38294", "#76475c"] },
+    },
+  });
+  const input = await writeModel(t, model);
+  const directory = await temporaryDirectory(t, "archpub-migrate-");
+  const out = path.join(directory, "model.json");
+  const written = await runCli(["migrate", input, "--out", out]);
+  assert.equal(written.exitCode, 0);
+  // The report names the file it wrote and the dye step the model did not state, as `result.stated` gives it.
+  const lines = reportLines(written.output);
+  assert.ok(
+    lines.some(
+      ([kind, label, fact]) =>
+        kind === "noted" &&
+        label === "Oldest dye step" &&
+        fact.startsWith("#392124, the fourth band's colour"),
+    ),
+    written.output,
+  );
+  assert.ok(
+    lines.some(([kind, label]) => kind === "passed" && label === "Style"),
+    written.output,
+  );
+  assert.deepEqual(JSON.parse(await fs.readFile(path.join(directory, "style.json"), "utf8")), {
+    $schema: "https://architecture-publisher.local/schemas/style.json",
+    palette: {
+      ground: "#f6f1f1",
+      ink: "#312124",
+      dye: ["#e2c5cf", "#b38294", "#76475c", "#392124"],
+    },
+  });
+  assert.equal(JSON.parse(await fs.readFile(out, "utf8")).style, "style.json");
+});
+
+test("migrate writes a version 4 model's look and its kind's icons beside it", async (t) => {
+  const model = minimalModel({
     version: 4,
     palette: "persimmon",
     kinds: { store: { label: "Store", category: "database", icon: "database" } },
@@ -173,9 +211,6 @@ test("the migrate command writes the style file beside the model and reports it"
   const out = path.join(directory, "model.json");
   const written = await runCli(["migrate", input, "--out", out]);
   assert.equal(written.exitCode, 0);
-  assert.ok(
-    reportLines(written.output).some(([kind, label]) => kind === "passed" && label === "Style"),
-  );
   assert.deepEqual(JSON.parse(await fs.readFile(path.join(directory, "style.json"), "utf8")), {
     $schema: "https://architecture-publisher.local/schemas/style.json",
     palette: "persimmon",
