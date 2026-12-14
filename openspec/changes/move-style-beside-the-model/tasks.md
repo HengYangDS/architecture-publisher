@@ -1,0 +1,59 @@
+# Tasks
+
+## 1. Before the code
+
+- [ ] 1.1 The drawing style's patch from the session 样式设计 has landed on `dev`, after the owner accepted it, and this
+      lane is rebased onto that `dev`. Done when `git merge-base --is-ancestor <that head> HEAD` succeeds in the lane.
+- [ ] 1.2 Bring `letter` into this Change's decisions and specification wherever they name `icon` for a kind. Done
+      when `design.md` and the delta name `letter` beside `icon`, and `openspec validate --strict` passes.
+
+## 2. The style file
+
+- [ ] 2.1 Write the style file's schema (`house`, `palette`, `kinds` with `icon` and `letter`, `$schema`) from the
+      house's tables, as the model's schema is written. Done when the check of generated inputs passes and fails
+      after one style is removed from `src/house.json` without rewriting the schema.
+- [ ] 2.2 Read the style file at the model's boundary in `loadModel`, bounded in size, and refuse an unreadable or
+      malformed file with its own code before validation. Done when a test shows both refusals naming the file.
+- [ ] 2.3 Validate the style file with the model: `house`, `palette` and each kind's look at `/style/...`, a kind
+      the model does not declare refused, the nearest-name messages kept. Done when tests cover each scenario of
+      the requirements "Plates palette", "Plates page style", "Kind categories and icons" and "Style file reference".
+- [ ] 2.4 Model version 5: `style` is a path within the model's directory or its parent; top-level `palette` and a
+      kind's `icon` are refused as unknown fields. Done when tests show the three refusals and the two accepted paths.
+
+## 3. The build and the delivery
+
+- [ ] 3.1 Draw from the style file: the page style, palette and icons a build uses come from it, and from the house's
+      defaults when the model names none. Done when the focused plate and style tests pass unchanged in what they
+      assert about the drawing.
+- [ ] 3.2 Record `style` (path and SHA-256) in the delivery's data beside `guide`, and in the data's schema. Done
+      when a test builds a model with a style file and reads both values, and the data reference is regenerated.
+
+## 4. Migration
+
+- [ ] 4.1 `archpub migrate`: a version 4 model is written as version 5 with `style.json` beside it; every earlier
+      version's branch ends in the same split; an existing `style.json` is refused with nothing written. Done when
+      tests cover the three scenarios of "Version 4 models migrate" and a version 3 palette ends in the style file.
+
+## 5. Documents
+
+- [ ] 5.1 Regenerate the model reference, the schema and the Skill's statements with
+      `node tools/docs/references.mjs --write`, and state the style file in the reference's prose and the how-to
+      guide. Done when the check of generated inputs passes.
+- [ ] 5.2 Record the format change under Unreleased in `CHANGELOG.md`, marked as breaking, with how to migrate.
+      Done when the entry stands under `### Changed`.
+
+## 6. Checks
+
+- [ ] 6.1 `npm run check:static` passes in the lane. Done when it exits 0.
+- [ ] 6.2 The suite passes under a host ticket with coverage at or above the repository's floors. Done when its
+      report shows no failure.
+- [ ] 6.3 The twelve published models, migrated in a copy and merged into one style file per work, build plates and
+      pages identical to those their version 4 models build at `dev`. Done when every PNG and PDF page compares equal,
+      or each difference is named and explained.
+- [ ] 6.4 One independent review of the whole Change, its findings answered in code or in `design.md`. Done when the
+      review's findings each have an answer.
+
+## Workflow follow-up
+
+- The full ETHOS proof runs on the archived head under one host ticket; the head lands and `dev` is published. The
+  release carries it with the four research palettes. The publications then migrate in their own lane.
