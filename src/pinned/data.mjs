@@ -116,6 +116,7 @@ export function platesData(build) {
     catalogue: catalogue.map((entry) => fieldsOf(nodeAt("/properties/catalogue/items"), entry)),
     facts: factsOf(facts, catalogue),
     evidence: build.evidence,
+    style: model.styleFile && { ...model.styleFile },
     guide: build.guide && fieldsOf(nodeAt("#/$defs/guide"), build.guide),
     // The overview's page is drawn from the model's statement in Typst, not by the engine, so it has images and no face.
     overview: build.overview && { ...build.overview, face: false },

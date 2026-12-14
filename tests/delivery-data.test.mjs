@@ -67,8 +67,8 @@ function citingModel(extra = {}) {
 }
 
 /** Write a model with the guide beside it, and return the model's path. */
-async function guidedModel(t, model) {
-  const file = await writeModel(t, { ...model, guide: "guide/guide.archify.md" });
+async function guidedModel(t, model, look) {
+  const file = await writeModel(t, { ...model, guide: "guide/guide.archify.md" }, look);
   const guide = path.join(path.dirname(file), "guide");
   await fs.mkdir(guide);
   await fs.writeFile(path.join(guide, "guide.archify.md"), DRAFT);
@@ -79,7 +79,8 @@ async function guidedModel(t, model) {
 test("a delivery holds the model, the data and the reader file, and its manifest names and seals them", async (t) => {
   const { root: checkout, revision } = await repository(t);
   const repositoryOf = { name: "fixture", url: "https://example.invalid/fixture.git", revision };
-  const model = await guidedModel(t, citingModel({ repository: repositoryOf }));
+  const styled = citingModel({ repository: repositoryOf, style: "style.json" });
+  const model = await guidedModel(t, styled, { palette: "soot" });
   const root = await temporaryDirectory(t, "archpub-data-");
   const [out, again] = [path.join(root, "first"), path.join(root, "second")];
   const options = { repo: checkout, media: ["plates"], png: [240] };
@@ -123,6 +124,11 @@ test("a delivery holds the model, the data and the reader file, and its manifest
     bytes: delivered.length,
     format: "architecture-publisher.model",
     version: 5,
+  });
+  // The data records the style file the model names, its path and its digest; the delivery does not carry it.
+  assert.deepEqual(data.style, {
+    path: "style.json",
+    sha256: sha256(await fs.readFile(path.join(path.dirname(model), "style.json"))),
   });
   // A path only the guide cites is read at the pin beside the binding's records.
   const where = (index) => `${DIAGRAM}/components/${index}/sources/0`;

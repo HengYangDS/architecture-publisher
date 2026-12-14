@@ -150,7 +150,7 @@ may not connect a component to itself.
 
 ## Kinds
 
-Each kind has an optional `label`, `category` and `icon`. A component without a
+Each kind has an optional `label` and `category`, as the model states it. A component without a
 kind, or with a kind the catalog does not declare, takes the default category;
 an undeclared kind is labelled with its id.
 
@@ -169,9 +169,11 @@ an undeclared kind is labelled with its id.
 
 <!-- end of categories -->
 
-`icon` names any icon in the bundled Lucide artwork, such as `server` or
-`database`; each category has the default the table names. An unknown icon is
-refused. The artwork's version stands in `.config/release/icons/policy.toml`.
+The style file gives a kind its `icon`: any icon in the bundled Lucide artwork,
+such as `server` or `database`; each category has the default the table names. An
+icon the artwork does not hold is refused at `/style/kinds/<kind>/icon`, and the
+message names the style file. The artwork's version stands in
+`.config/release/icons/policy.toml`.
 
 ## Files and the repository
 
@@ -320,19 +322,46 @@ and it never refuses the check.
 
 ## Parts and palette
 
-The plates draw every part as one card, and the model names the
-palette it is drawn in. The page keeps Archify's own themes.
+The plates draw every part as one card, and the work's style file names the
+palette it is drawn in and the page style. The page keeps Archify's own themes.
 
 ```json
-"palette": "indigo"
+"style": "style.json"
 ```
 
-A model of version 3 stated its palette inside an `edition` object; `archpub
-migrate` moves it to the top level and drops `plates`. A version 3 palette
-dyed three age bands, and the migration states the fourth band's colour — one
-step on along the model's own ramp, each channel never below the ink — and
-names it in its report. A model that names `plates` now is refused with
-`model_field_unknown` at `/plates`.
+### The style file
+
+The look of a work stands in one file, which the model names as `style`: a
+relative path to a `.json` file beside the model or one directory above it, so
+that the models of a work's languages name one file and share it. The file
+states the page style as `house`, the plates' `palette` and the look of each
+kind:
+
+```json
+{
+  "house": "register",
+  "palette": "indigo",
+  "kinds": { "service": { "icon": "server" } }
+}
+```
+
+It holds only `$schema`, `house`, `palette` and `kinds`. `house` is one of the
+page styles the house holds, `register` the first and today the only one; a
+style the house does not hold is refused at `/style/house`. A kind the file
+names must be one the model declares. A problem is reported at `/style`,
+followed by its place in the file, and its message names the file. A model that
+names no style file, or whose file names no page style, takes the house's first
+style.
+
+A model of version 4 stated its palette and its kinds' icons in itself, and a
+model of version 3 stated its palette inside an `edition` object; `archpub
+migrate` moves all of them into `style.json` beside the written model, which
+names it, and drops `plates` and `edition`. A version 3 palette dyed three age
+bands, and the migration states the fourth band's colour — one step on along the
+model's own ramp, each channel never below the ink — and names it in its report.
+A model of the current version that names `palette` at its top level is refused
+with `model_field_unknown` at `/palette`, as one that names `plates` is at
+`/plates`.
 
 A card is made of regions, from its top: its part's name; the strip of the
 files the part owns; a caption, the kind's icon before the kind's label and
@@ -394,10 +423,10 @@ the group, and the statuses. It lists no kind, since every card names its kind
 beside the kind's icon, and in the plates that draws no strip it holds no band,
 date, scale bar, count or hub.
 
-`palette` (配色) names a built-in palette or gives one of your own. Each built-in is
+The style file's `palette` (配色) names a built-in palette or gives one of your own. Each built-in is
 named for the dye or pigment its colours come from:
 
-<!-- palettes: written from src/house.json and src/model/schema.json by tools/docs/references.mjs; do not edit -->
+<!-- palettes: written from src/house.json and src/model/style.schema.json by tools/docs/references.mjs; do not edit -->
 
 | `palette`   | Name           | Colours                                                              |
 | ----------- | -------------- | -------------------------------------------------------------------- |
@@ -412,7 +441,7 @@ named for the dye or pigment its colours come from:
 
 <!-- end of palettes -->
 
-<!-- colours: written from src/model/schema.json by tools/docs/references.mjs; do not edit -->
+<!-- colours: written from src/model/style.schema.json by tools/docs/references.mjs; do not edit -->
 
 A palette of your own names a ground, an ink, four dye steps, one per age band, from new to old and an optional accent:
 
@@ -443,7 +472,7 @@ passes these rules:
 "palette": { "ground": "#f5efe7", "ink": "#271c19", "dye": ["#d8b5a8", "#a87062", "#673e36"], "accent": "#316354" }
 ```
 
-A model that names no palette is drawn in `indigo`.
+A style file that names no palette leaves the plates in `indigo`.
 
 The overview is drawn in the same palette: the class's `paper` is the ground,
 `ink` the ink, `green` the oldest dye and `ochre` the accent.

@@ -99,6 +99,34 @@ revision, and keep to four native diagrams. Run
 its repository checks pass; [the guide](reference/operations.md#the-guide)
 explains both.
 
+## Give a work its look
+
+The page style, the palette and each kind's icon stand in one style file, which
+the model names as `style`:
+
+```json
+"style": "style.json"
+```
+
+Write `style.json` beside the model, or one directory above it when the models
+of a work's languages share it:
+
+```json
+{
+  "house": "register",
+  "palette": "persimmon",
+  "kinds": { "service": { "icon": "server" }, "database": { "icon": "database" } }
+}
+```
+
+A file that names no palette draws the plates in `indigo`, and one that names no
+page style takes the house's first, `register`. `archpub check model.json`
+refuses a palette, a page style or an icon the house does not hold, at the field
+that names it and with the file's name in the message, and it refuses a kind the
+model does not declare. A model of an earlier version is migrated with
+`archpub migrate`, which writes the style file beside the written model and
+refuses an existing one.
+
 ## State an overview
 
 An overview is one page of the print edition, after its contents, that tells

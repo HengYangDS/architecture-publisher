@@ -1,4 +1,5 @@
 import { HOUSE } from "../house.mjs";
+import { nearestName } from "./nearest-name.mjs";
 import {
   COLOR,
   DEFAULT_PALETTE,
@@ -275,10 +276,11 @@ function paletteOf(value, problems, where) {
   if (value === undefined) return null;
   if (isRecord(value)) return readCustom(value, problems, where);
   if (PALETTES.includes(value)) return value;
+  const near = typeof value === "string" ? nearestName(value, PALETTES) : null;
   problems.add(
     "model_palette_unknown",
     where,
-    `must be one of ${PALETTES.join(", ")}, or an object of ground, ink, dye and accent`,
+    `must be one of ${PALETTES.join(", ")}, or an object of ground, ink, dye and accent${near ? `; did you mean ${near}?` : ""}`,
   );
   return null;
 }

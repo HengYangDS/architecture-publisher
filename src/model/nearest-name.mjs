@@ -24,7 +24,7 @@ function edits(from, to) {
  * @param {string} word
  * @param {readonly string[]} names
  */
-function nearestName(word, names) {
+export function nearestName(word, names) {
   /** @type {string | null} */
   let best = null;
   let distance = Infinity;

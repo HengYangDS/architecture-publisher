@@ -269,6 +269,19 @@
       "type": "array",
       "items": { "$ref": "#/$defs/evidenceRow" }
     },
+    "style": {
+      "description": "The style file the model names, as the build read it: its path, as the model names it, and its SHA-256. Absent when the model names none. The delivery does not carry the file.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["path", "sha256"],
+      "properties": {
+        "path": {
+          "description": "The path as the model names it, relative to the model's directory.",
+          "type": "string"
+        },
+        "sha256": { "description": "The file's SHA-256.", "type": "string" }
+      }
+    },
     "guide": {
       "description": "The guide's record, when the model names a guide.",
       "$ref": "#/$defs/guide"

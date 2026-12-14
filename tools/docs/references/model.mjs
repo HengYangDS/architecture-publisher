@@ -245,13 +245,13 @@ export async function modelBlocks(root) {
       {
         file: "docs/reference/model.md",
         name: "palettes",
-        source: "src/house.json and src/model/schema.json",
+        source: "src/house.json and src/model/style.schema.json",
         text: palettesTable,
       },
       {
         file: "docs/reference/model.md",
         name: "colours",
-        source: "src/model/schema.json",
+        source: "src/model/style.schema.json",
         text: coloursSentence,
       },
       {

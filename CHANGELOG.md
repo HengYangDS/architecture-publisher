@@ -17,6 +17,17 @@ remain pre-release contracts and may contain incompatible changes.
   soot. A model names one as its `palette`, as it
   names the four that were built in already, which do not change.
 
+### Changed
+
+- **Breaking:** The look of a model moves beside it, into a style file the model names. A model of version 5 states the
+  page style, the palette and its kinds' icons in a `.json` file beside it or one directory above it, named as `style`,
+  so that the models of a work's languages share one file; the file holds `$schema`, `house`, `palette` and `kinds`, and
+  a problem is reported at `/style/...` with the file's name in the message. A version 5 model that names a top-level
+  `palette`, an `edition` object or a kind's `icon` is refused with `model_field_unknown` at that field, so an earlier
+  model is migrated first: `archpub migrate` writes a version 4 model's palette, page style and icons into
+  `style.json` beside the written model, which names it, and refuses an existing `style.json` writing nothing. The
+  delivery's data records the style file's path and its SHA-256, and the delivery does not carry the file.
+
 ## [0.28.0] - 2026-12-14
 
 ### Removed

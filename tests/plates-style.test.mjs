@@ -293,3 +293,20 @@ test("a model may name its style file, and states no palette in itself", () => {
     "model_field_unknown /palettes",
   ]);
 });
+
+test("a style file's fields are refused at their field, a near-missed palette named", () => {
+  assert.deepEqual(problemsOf(styled(), options({ palettes: "indigo" })), [
+    "model_field_unknown /style/palettes",
+  ]);
+  assert.throws(
+    () => validateModel(styled(), options({ palettes: "indigo" })),
+    ({ problems }) => problems[0].message === "is not a model field; did you mean palette?",
+  );
+  // A name near a built-in one names it; one too far to guess lists the palettes the house holds.
+  assert.deepEqual(refusalOf("indgo"), [
+    `model_palette_unknown /style/palette: must be one of ${PALETTES.join(", ")}, or an object of ground, ink, dye and accent; did you mean indigo?`,
+  ]);
+  assert.deepEqual(refusalOf("verdant"), [
+    `model_palette_unknown /style/palette: must be one of ${PALETTES.join(", ")}, or an object of ground, ink, dye and accent`,
+  ]);
+});
