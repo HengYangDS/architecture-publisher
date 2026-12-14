@@ -41,56 +41,48 @@ export function readStyle(value, problems) {
  * Validate the style file and read what it states, or the house's defaults when the model names none. Problems are
  * added at the model's `/style` followed by the pointer inside the file, and each names the file.
  * @param {unknown} value the parsed style file, or null when the model names none
- * @param {Pick<import("./overview.mjs").Problems, "add" | "fields" | "text">} problems
+ * @param {import("./load.mjs").Problems} problems
  * @param {{ file: string, icon?: (name: string) => boolean, declared: ReadonlySet<string> }} context
  * @returns {{ house: string | null, palette: ReturnType<typeof readPalette>, icons: Map<string, string> }}
  */
 export function readStyleFile(value, problems, { file, icon, declared }) {
   /** @type {{ house: string | null, palette: ReturnType<typeof readPalette>, icons: Map<string, string> }} */
   const look = { house: null, palette: null, icons: new Map() };
-  if (value === undefined || value === null) return look;
-  if (!problems.fields(value, "/style", FILE)) return look;
+  if (value === undefined) return look;
+  const here = problems.in(file);
+  if (!here.fields(value, "/style", FILE)) return look;
   const style = /** @type {Record<string, any>} */ (value);
   if (style.house !== undefined) {
     if (typeof style.house === "string" && STYLES.includes(style.house)) look.house = style.house;
-    else
-      problems.add(
-        "model_style_unknown",
-        "/style/house",
-        `must be one of ${STYLES.join(", ")} in ${file}`,
-      );
+    else here.add("model_style_unknown", "/style/house", `must be one of ${STYLES.join(", ")}`);
   }
-  look.palette = readPalette(style.palette, problems, "/style/palette");
+  look.palette = readPalette(style.palette, here, "/style/palette");
   if (style.kinds === undefined) return look;
   if (style.kinds === null || typeof style.kinds !== "object" || Array.isArray(style.kinds)) {
-    problems.add(
-      "model_style_invalid",
-      "/style/kinds",
-      `must map a kind's id to its look in ${file}`,
-    );
+    here.add("model_style_invalid", "/style/kinds", "must map a kind's id to its look");
     return look;
   }
   for (const [id, entry] of Object.entries(style.kinds)) {
     const where = `/style/kinds/${id}`;
     if (!declared.has(id)) {
-      problems.add(
+      here.add(
         "style_kind_unknown",
         where,
-        `names no kind the model declares${declared.size ? `: ${[...declared].join(", ")}` : ""} in ${file}`,
+        `names no kind the model declares${declared.size ? `: ${[...declared].join(", ")}` : ""}`,
       );
       continue;
     }
     if (entry === null || typeof entry !== "object" || Array.isArray(entry)) {
-      problems.add("model_style_invalid", where, `must be an object in ${file}`);
+      here.add("model_style_invalid", where, "must be an object");
       continue;
     }
-    if (!problems.fields(entry, where, LOOK)) continue;
+    if (!here.fields(entry, where, LOOK)) continue;
     if (entry.icon !== undefined) {
       if (typeof entry.icon !== "string" || !ICON.test(entry.icon) || icon?.(entry.icon) === false)
-        problems.add(
+        here.add(
           "model_icon_unknown",
           `${where}/icon`,
-          `names no icon in the bundled Lucide artwork in ${file}`,
+          "names no icon in the bundled Lucide artwork",
         );
       else look.icons.set(id, entry.icon);
     }

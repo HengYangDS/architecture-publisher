@@ -107,6 +107,8 @@ export const COLOR = stylePattern("/$defs/color/pattern");
 export const GUIDE = pattern("/properties/guide/allOf/1/pattern");
 /** A style file's path: a relative `.json` in the model's directory or the one above it. */
 export const STYLE = pattern("/properties/style/pattern");
+/** The longest path the schema lets a style file's name take. */
+export const STYLE_MAXIMUM = limit("/properties/style/maxLength");
 
 /** A text: its length, the pattern it matches (not blank) and the pattern it may not match (a NUL). */
 export const TEXT = Object.freeze({

@@ -55,8 +55,8 @@ name outside the bundled Lucide artwork SHALL be refused.
 
 A style file MAY name the palette as `palette`: a built-in palette's key in the house file's `palettes`, or an object
 of `ground`, `ink`, a `dye` of four colours from new to old and an optional `accent`, each `#rrggbb`. Any other value
-SHALL be refused at its field, naming the nearest valid one. Version 3 models stated the palette in `edition`, version
-4 models at the model's top level; `archpub migrate` moves it to the style file.
+SHALL be refused at its field, listing the palettes the house holds. `archpub migrate` moves a version 3 model's
+palette from `edition`, and a version 4 model's top-level one, to the style file.
 
 #### Scenario: A named palette
 
@@ -65,8 +65,14 @@ SHALL be refused at its field, naming the nearest valid one. Version 3 models st
 
 #### Scenario: An unknown palette
 
+- **WHEN** a style file names `palette: "indgo"`
+- **THEN** the check refuses the model at `/style/palette`, listing the palettes the house holds and asking whether
+  `indigo` was meant
+
+#### Scenario: A palette name too far to guess
+
 - **WHEN** a style file names `palette: "verdant"`
-- **THEN** the check refuses the model at `/style/palette` and suggests the nearest built-in palette
+- **THEN** the check refuses the model at `/style/palette` and lists the palettes the house holds, suggesting none
 
 #### Scenario: An unknown field
 

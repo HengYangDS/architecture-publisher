@@ -3,7 +3,7 @@
  * and the scope its coverage declares.
  */
 
-import { GUIDE, PATH, STYLE, fieldsOf, leastOf } from "./vocabulary.mjs";
+import { GUIDE, PATH, STYLE, STYLE_MAXIMUM, fieldsOf, leastOf } from "./vocabulary.mjs";
 
 /** The fields of the coverage and of an exclusion, and the fewest included paths, as the schema states them. */
 const COVERAGE = "/properties/coverage";
@@ -32,7 +32,8 @@ export const isGuidePath = (value) => isRelativePath(value) && GUIDE.test(value)
  * @param {unknown} value
  * @returns {value is string}
  */
-export const isStylePath = (value) => typeof value === "string" && STYLE.test(value);
+export const isStylePath = (value) =>
+  typeof value === "string" && value.length <= STYLE_MAXIMUM && STYLE.test(value);
 
 /**
  * A scope path: a relative file path, or a directory path ending in a slash; either may be a

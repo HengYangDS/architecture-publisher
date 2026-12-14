@@ -45,6 +45,7 @@ export function shopModel(locale = "en", extra = {}) {
         ],
       },
       guide: "guide/guide.archify.md",
+      style: "style.json",
       kinds: { authority: { label: t("authority", "权威"), category: "database" } },
       components: [
         {
@@ -90,6 +91,8 @@ export function shopModel(locale = "en", extra = {}) {
       groups: [{ id: "core", label: t("Core", "核心"), members: ["sync", "store"] }],
       ...extra,
     }),
+    // The work's look stands in a style file, so the data holds every member its schema states.
+    { styleFile: { path: "style.json", sha256: sha256(Buffer.from("{}\n")), parsed: {} } },
   );
 }
 

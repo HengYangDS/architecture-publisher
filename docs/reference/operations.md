@@ -478,8 +478,9 @@ Nothing else is written at the top of the delivery.
 The manifest records its format and version 10 (the deliveries before it recorded the plates as a top-level array and
 their release on `edition`; `platePages` in `src/manifest.mjs` reads either shape, telling them apart by the shape
 rather than the version), the publisher's name and version, the model id, title, language,
-digest, size and file, the declared repository, the build's quality and media, in `style` the plates'
-palette's id (`custom` for the model's own) with its Chinese and English names and its resolved ground, ink, dye
+digest, size and file, the declared repository, the build's quality and media, in `style` the palette the plates
+are drawn in: the palette's id (`custom` for the work's own) with its Chinese and English names and its resolved
+ground, ink, dye
 steps and accent, and where it draws strips the age bands' spans in seconds, the pin's date and the length in px its
 largest part is drawn at, in `sources` the binding's state and the count of the files it recorded, the digest of each
 bundled supply, each view with its tiers, members and plate number, the plates' file, page count, Typst version,

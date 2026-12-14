@@ -67,6 +67,11 @@
             "description": "A Lucide icon of the bundled artwork.",
             "type": "string",
             "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+          },
+          "letter": {
+            "description": "The design letter the drawing style sets beside the kind's icon; the drawing style states its rule.",
+            "type": "string",
+            "minLength": 1
           }
         }
       }

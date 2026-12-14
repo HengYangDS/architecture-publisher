@@ -291,7 +291,7 @@ function paletteOf(value, problems, where) {
  * collection, at JSON pointers under `where`, which is the field's place in the model: `/style`
  * for a style file named `style.json` beside it.
  * @param {unknown} value
- * @param {Pick<import("./overview.mjs").Problems, "add" | "fields">} problems
+ * @param {Pick<import("./overview.mjs").Problems, "add" | "fields">} problems the collection `problems.in(file)` gives
  * @param {string} [where]
  * @returns {string | Readonly<Roles> | null}
  */

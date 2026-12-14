@@ -3,6 +3,7 @@ import fs from "node:fs/promises";
 import test from "node:test";
 import { platesFacts } from "../src/facts/plates.mjs";
 import { paletteStyle } from "../src/style.mjs";
+import { resolvePalette } from "../src/model/palette.mjs";
 
 const HOUSE = JSON.parse(await fs.readFile(new URL("../src/house.json", import.meta.url), "utf8"));
 
@@ -74,6 +75,11 @@ test("a custom palette is recorded as custom, with its resolved roles and no nam
     bands: null,
   });
   assert.equal(style.tokens.palette.paper, "#ffffff");
+});
+
+test("a work's plates are drawn in the palette its style file names", () => {
+  const { style } = styleOf(modelOf(null, "persimmon"), bound([]));
+  assert.deepEqual(style.tokens.palette, resolvePalette("persimmon").tokens.palette);
 });
 
 test("a part's strip is drawn from its files in path order, with one scale and one set of bands", () => {

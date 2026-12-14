@@ -75,18 +75,22 @@ guide as prose.
    with a line range at the revision, and keep to four native diagrams. Check it
    with `archpub check model.json --repo <checkout>` until Archify's strict
    writing checks and its repository checks pass.
-8. Choose the palette only if the user asks: a top-level `palette` (配色), a
-   built-in palette listed at the end by its id or the user's own colours,
-   which the check holds to printable contrast, chroma, lightness and hue and
-   refuses with `model_palette_rejected` at the colour that fails. A model
-   chooses no way of drawing its parts: each is one card of its name, the strip
-   of the files it owns, as long as they are large and dyed by age, its kind
-   and the number and size of its files, with its details where its plate has
-   the room. A build without `--repo`, or of a model that claims no files,
-   draws the cards without strips and raises no warning of it. A model of
-   version 3 states its palette inside `plates`, which `archpub migrate`
-   moves to the top level; a model of version 4 that names `plates` is
-   refused with `model_field_unknown`.
+8. Choose the look only if the user asks. A work's look stands in one style
+   file beside its models, which name it as `style`: a relative path to a
+   `.json` file in the model's directory or the one above it, so that one work's
+   languages share it. It carries the page style `house`, the plates' `palette`
+   (配色) and each kind's `icon` and `letter`. A palette is a built-in one by its
+   id or the user's own colours, which the check holds to printable contrast,
+   chroma, lightness and hue and refuses with `model_palette_rejected` at the
+   colour that fails. A model chooses no way of drawing its parts: each is one
+   card of its name, the strip of the files it owns, as long as they are large
+   and dyed by age, its kind and the number and size of its files, with its
+   details where its plate has the room. A build without `--repo`, or of a model
+   that claims no files, draws the cards without strips and raises no warning of
+   it. A version 4 model states its palette and its kinds' icons in itself, and a
+   version 3 model states its palette inside an `edition` object; `archpub
+migrate` moves all of them into `style.json` beside the written model, which
+   names it.
 9. Run `archpub build model.json --repo <checkout> --out <new-directory>`. Look
    at every page of the plates, the overview and the page, before showing
    them to the user. `--media plates` or `--media page` builds

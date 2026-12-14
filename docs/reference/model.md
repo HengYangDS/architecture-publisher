@@ -356,12 +356,12 @@ style.
 A model of version 4 stated its palette and its kinds' icons in itself, and a
 model of version 3 stated its palette inside an `edition` object; `archpub
 migrate` moves all of them into `style.json` beside the written model, which
-names it, and drops `plates` and `edition`. A version 3 palette dyed three age
+names it, and drops `edition`. A version 3 palette dyed three age
 bands, and the migration states the fourth band's colour — one step on along the
 model's own ramp, each channel never below the ink — and names it in its report.
 A model of the current version that names `palette` at its top level is refused
-with `model_field_unknown` at `/palette`, as one that names `plates` is at
-`/plates`.
+with `model_field_unknown` at `/palette`, as one that names `edition` is at
+`/edition`.
 
 A card is made of regions, from its top: its part's name; the strip of the
 files the part owns; a caption, the kind's icon before the kind's label and

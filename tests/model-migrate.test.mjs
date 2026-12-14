@@ -158,6 +158,49 @@ test("migrate writes a new file and refuses one that exists", async (t) => {
   assert.equal((await runCli(["migrate", input])).exitCode, 2);
 });
 
+test("the migrate command writes the style file beside the model and reports it", async (t) => {
+  const model = minimalModel({
+    version: 4,
+    palette: "persimmon",
+    kinds: { store: { label: "Store", category: "database", icon: "database" } },
+    components: [
+      { id: "a", label: "Alpha", kind: "store" },
+      { id: "b", label: "Beta" },
+    ],
+  });
+  const input = await writeModel(t, model);
+  const directory = await temporaryDirectory(t, "archpub-migrate-");
+  const out = path.join(directory, "model.json");
+  const written = await runCli(["migrate", input, "--out", out]);
+  assert.equal(written.exitCode, 0);
+  assert.ok(
+    reportLines(written.output).some(([kind, label]) => kind === "passed" && label === "Style"),
+  );
+  assert.deepEqual(JSON.parse(await fs.readFile(path.join(directory, "style.json"), "utf8")), {
+    $schema: "https://architecture-publisher.local/schemas/style.json",
+    palette: "persimmon",
+    kinds: { store: { icon: "database" } },
+  });
+  assert.equal(JSON.parse(await fs.readFile(out, "utf8")).style, "style.json");
+});
+
+test("migrate refuses to write the model where the style file goes, and writes nothing", async (t) => {
+  const input = await writeModel(t, minimalModel({ version: 4, palette: "soot" }));
+  const directory = await temporaryDirectory(t, "archpub-migrate-");
+  const out = path.join(directory, "style.json");
+  const refused = await runCli(["migrate", input, "--out", out, "--json"]);
+  assert.equal(refused.exitCode, 1);
+  assert.equal(JSON.parse(refused.output).code, "migrate_output_exists");
+  await assert.rejects(fs.access(out));
+});
+
+test("a version 4 model with no look of its own is written without a style file", async (t) => {
+  const { model, style } = await migrateModel(await writeModel(t, minimalModel({ version: 4 })));
+  assert.equal(model.version, 5);
+  assert.equal(model.style, undefined);
+  assert.equal(style, null);
+});
+
 test("a version 4 model's look is written as style.json, which it names", async (t) => {
   const model = minimalModel({
     version: 4,

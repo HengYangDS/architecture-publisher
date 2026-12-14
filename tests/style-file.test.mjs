@@ -61,6 +61,36 @@ test("a style path leaves the work, or names another format, and is refused at /
     assert.deepEqual(problemsOf(minimalModel({ style })), ["model_style_invalid /style"]);
 });
 
+test("a style file's content is an object, and a kind may name a letter", () => {
+  const model = minimalModel({ style: "style.json", kinds: { service: { label: "service" } } });
+  // A file whose content is `null` is refused as any other content that is not an object.
+  assert.deepEqual(
+    problemsOf(model, { styleFile: { path: "style.json", sha256: null, parsed: null } }),
+    ["model_object_required /style"],
+  );
+  assert.doesNotThrow(() =>
+    validateModel(model, {
+      styleFile: {
+        path: "style.json",
+        sha256: null,
+        parsed: { kinds: { service: { letter: "S" } } },
+      },
+    }),
+  );
+  // A path longer than the schema's bound is refused as any other value that is not a style path.
+  assert.deepEqual(problemsOf(minimalModel({ style: `${"a".repeat(1020)}.json` })), [
+    "model_style_invalid /style",
+  ]);
+});
+
+test("a style file that names a palette and no page style takes the house's first", () => {
+  const model = validateModel(minimalModel({ style: "style.json" }), {
+    styleFile: { path: "style.json", sha256: null, parsed: { palette: "soot" } },
+  });
+  assert.equal(model.style, "register");
+  assert.equal(model.palette, "soot");
+});
+
 test("a style file names only the kinds the model declares, and an icon the artwork holds", () => {
   const model = minimalModel({
     style: "style.json",

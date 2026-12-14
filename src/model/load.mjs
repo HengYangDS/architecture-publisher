@@ -60,16 +60,40 @@ const LEAST = Object.freeze({
 
 const isRecord = (value) => value !== null && typeof value === "object" && !Array.isArray(value);
 
+/**
+ * Whether `value` is an object, each required field present and no field unknown; problems for what is not.
+ * @param {Problems} problems
+ * @param {any} value
+ * @param {string} path
+ * @param {import("./vocabulary.mjs").Fields} fields
+ */
+function checkFields(problems, value, path, { required, optional }) {
+  if (!isRecord(value)) {
+    problems.add("model_object_required", path, "must be an object");
+    return false;
+  }
+  for (const key of required)
+    if (!(key in value)) problems.add("model_field_required", `${path}/${key}`, "is required");
+  for (const key of Object.keys(value))
+    if (!required.includes(key) && !optional.includes(key))
+      problems.add("model_field_unknown", `${path}/${key}`, unknownField(key, required, optional));
+  return true;
+}
+
 /** Collects every problem in one pass so authors fix them together. */
-class Problems {
-  constructor() {
-    /** @type {Array<import("../refusal.mjs").Problem & { path: string }>} */
-    this.items = [];
+export class Problems {
+  /**
+   * @param {Array<import("../refusal.mjs").Problem & { path: string }>} [items]
+   * @param {string | null} [file] the file whose reader adds the problems, named in each message
+   */
+  constructor(items = [], file = null) {
+    this.items = items;
+    this.file = file;
   }
 
   /** @param {import("../refusal.mjs").Code} code @param {string} path @param {string} message */
   add(code, path, message) {
-    this.items.push({ code, path, message });
+    this.items.push({ code, path, message: this.file ? `${message} in ${this.file}` : message });
   }
 
   /**
@@ -78,17 +102,17 @@ class Problems {
    * @param {string} path
    * @param {import("./vocabulary.mjs").Fields} fields
    */
-  fields(value, path, { required, optional }) {
-    if (!isRecord(value)) {
-      this.add("model_object_required", path, "must be an object");
-      return false;
-    }
-    for (const key of required)
-      if (!(key in value)) this.add("model_field_required", `${path}/${key}`, "is required");
-    for (const key of Object.keys(value))
-      if (!required.includes(key) && !optional.includes(key))
-        this.add("model_field_unknown", `${path}/${key}`, unknownField(key, required, optional));
-    return true;
+  fields(value, path, fields) {
+    return checkFields(this, value, path, fields);
+  }
+
+  /**
+   * The same collection as one file's reader sees it: every message added names `file`, so that a problem in the style
+   * file says which file it is in. The model's own problems, and another file's, are added to the same list.
+   * @param {string} file
+   */
+  in(file) {
+    return new Problems(this.items, file);
   }
 
   text(value, path, optional = false) {

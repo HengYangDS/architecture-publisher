@@ -93,8 +93,9 @@ A table, list or sentence of a document that restates the source stands on its
 own lines between two comment lines that name its source; besides the
 references, the README, the how-to guides and the bug report's form carry the
 release's platforms the same way. The model's schema
-states the categories, the palettes and the languages as the tables that own them do:
-`src/categories.json`, `src/house.json` and `src/locales.json`. The writer
+states the categories and the languages as the tables that own them do:
+`src/categories.json` and `src/locales.json`, and the style file's schema states
+the palettes and the page styles as `src/house.json` does. The writer
 reads declared files, and imports a module of the tree only for what that module
 states and no table holds: the ids a model may not take (`src/names.mjs`), the
 lengths a strip is drawn at (`src/poster/strip.mjs`), the age bands

@@ -28,13 +28,16 @@ const styled = () => minimalModel({ style: "style.json" });
 const options = (look) => ({ styleFile: { path: "style.json", sha256: null, parsed: look } });
 const paletteOf = (spec) => validateModel(styled(), options({ palette: spec })).palette;
 
-/** The refusal of a model with this palette, as `code path: message` lines. */
+/** The refusal of a model with this palette, as `code path: message` lines, each proven to name the style file. */
 function refusalOf(palette) {
   try {
     validateModel(styled(), options({ palette }));
   } catch (error) {
     assert.equal(error.code, "model_invalid");
-    return error.problems.map(({ code, path, message }) => `${code} ${path}: ${message}`);
+    return error.problems.map(({ code, path, message }) => {
+      assert.match(message, / in style\.json$/u);
+      return `${code} ${path}: ${message.replace(/ in style\.json$/u, "")}`;
+    });
   }
   assert.fail("the model was accepted");
 }
@@ -300,7 +303,8 @@ test("a style file's fields are refused at their field, a near-missed palette na
   ]);
   assert.throws(
     () => validateModel(styled(), options({ palettes: "indigo" })),
-    ({ problems }) => problems[0].message === "is not a model field; did you mean palette?",
+    ({ problems }) =>
+      problems[0].message === "is not a model field; did you mean palette? in style.json",
   );
   // A name near a built-in one names it; one too far to guess lists the palettes the house holds.
   assert.deepEqual(refusalOf("indgo"), [

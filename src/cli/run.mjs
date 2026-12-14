@@ -221,6 +221,13 @@ function commands({ version: current, write, action, listener }) {
         const { model, moved, stated, style } = await migrateModel(input);
         const target = path.resolve(out);
         const styleTarget = style ? path.join(path.dirname(target), "style.json") : null;
+        // The style file's name beside the model is the model's own if the output is called `style.json`: writing the
+        // style file first would leave it behind when the model's own write refuses.
+        if (styleTarget && path.basename(target).toLowerCase() === "style.json")
+          throw new Refusal(
+            "migrate_output_exists",
+            `${target} is the name of the style file migration writes beside the model.`,
+          );
         // Both files are checked before either is written, so a refusal leaves the directory as it was.
         if (
           await fs.access(target).then(
