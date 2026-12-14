@@ -209,7 +209,7 @@ test("files verified against the checkout are recorded and cited on the page at 
     t,
     pageModel({
       repository: { name: "fixture", url, revision },
-      palette: SAPPAN,
+      style: "style.json",
       components: components.map((component, index) =>
         index ? component : { ...component, files: ["src/"] },
       ),
@@ -217,6 +217,7 @@ test("files verified against the checkout are recorded and cited on the page at 
         index ? relation : { ...relation, files: ["src/main.mjs"] },
       ),
     }),
+    { palette: SAPPAN },
   );
   const out = path.join(await workspace(t), "linked");
   // The revision is tagged, so the plates name it as its release.
