@@ -84,6 +84,7 @@ const settle = async (
   } else await fs.writeFile(target, written);
 };
 await settle("src/model/schema.json", "json", JSON.stringify(model.schema, null, 2));
+await settle("src/model/style.schema.json", "json", JSON.stringify(model.styleSchema, null, 2));
 for (const file of [...new Set(BLOCKS.map((block) => block.file))]) {
   const form = formOf(file);
   let text = await fs.readFile(path.join(root, file), "utf8");

@@ -11,8 +11,10 @@ import { code, counted, listed, readJson, stated, table } from "./text.mjs";
  */
 export async function modelBlocks(root) {
   // The rules a model's value is held to, as its schema states them: the patterns and the limits are the schema's
-  // own; the words that say what each rule refuses are the writer's.
+  // own; the words that say what each rule refuses are the writer's. The style file's schema is written the same
+  // way, from the same tables, so that the page styles and the palettes are enumerated once each.
   const schema = await readJson(root, "src/model/schema.json");
+  const styleSchema = await readJson(root, "src/model/style.schema.json");
   // The schema's enumerations that a table of the source owns, each filled in from that table: its members in the
   // table's order, and its default where the table states one. The units that draw read these tables and not the
   // model, so a table, not the schema, is their one statement; the schema states the palettes' default itself, which
@@ -41,23 +43,45 @@ export async function modelBlocks(root) {
       default: (/** @type {any} */ table) => table.default,
     },
   ];
+  // The style file's own enumerations: the page styles, whose first is its default, and the built-in palettes.
+  const STYLE_SETS = [
+    {
+      at: "/properties/house",
+      from: "src/house.json",
+      members: (/** @type {any} */ table) => Object.keys(table.styles),
+      default: (/** @type {any} */ table) => Object.keys(table.styles)[0],
+    },
+    {
+      at: "/properties/palette/oneOf/0",
+      from: "src/house.json",
+      members: (/** @type {any} */ table) => Object.keys(table.palettes),
+    },
+  ];
   /** Each table of the source the writer reads, parsed once by its path. */
   const tables = new Map();
   const tableOf = async (/** @type {string} */ file) => {
     if (!tables.has(file)) tables.set(file, await readJson(root, file));
     return tables.get(file);
   };
-  for (const set of SETS) {
-    const node = set.at
-      .split("/")
-      .slice(1)
-      .reduce((/** @type {any} */ value, key) => value?.[key], schema);
-    if (!Array.isArray(node?.enum))
-      throw new Error(`references_set_missing: the schema states no enumeration at ${set.at}`);
-    const owner = await tableOf(set.from);
-    node.enum = set.members(owner);
-    if (set.default) node.default = set.default(owner);
-  }
+  /** Fill a schema's enumerations from the tables, in place. */
+  const fill = async (
+    /** @type {any} */ target,
+    /** @type {typeof SETS} */ sets,
+  ) => {
+    for (const set of sets) {
+      const node = set.at
+        .split("/")
+        .slice(1)
+        .reduce((/** @type {any} */ value, key) => value?.[key], target);
+      if (!Array.isArray(node?.enum))
+        throw new Error(`references_set_missing: the schema states no enumeration at ${set.at}`);
+      const owner = await tableOf(set.from);
+      node.enum = set.members(owner);
+      if (set.default) node.default = set.default(owner);
+    }
+  };
+  await fill(schema, SETS);
+  await fill(styleSchema, STYLE_SETS);
   const vocabularyTable = () =>
     table(
       ["Value", "Rule"],
@@ -210,6 +234,7 @@ export async function modelBlocks(root) {
 
   return {
     schema,
+    styleSchema,
     blocks: [
       {
         file: "docs/reference/model.md",
