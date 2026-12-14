@@ -32,11 +32,10 @@ test("the writer refuses a table changed by hand, naming its document, and write
       ["docs/reference/model.md", "between components. May be empty.", "between components."],
       ["docs/reference/model.md", "`planned`, `retired`", "`planned`"],
       ["docs/reference/model.md", "type; the default.", "type."],
-      ["docs/reference/command-line.md", "field; did you mean label?", "field."],
       [
         "docs/reference/command-line.md",
-        '`{ "ok": false, "code": "usage", "message" }`',
-        '`{ "ok": false, "code": "usage" }`',
+        "A usage error: the command line does not match the command's usage.",
+        "A usage error.",
       ],
       ["docs/reference/refusals.md", "2 for `usage`", "2 for `usage_error`"],
       ["src/model/schema.json", '"ko"]', '"ja"]'],
@@ -314,13 +313,13 @@ test("the writer stops on a table that lacks a field it prints, naming the field
       /references_text_missing: src\/environment\.json states no passed variables/u,
     ],
     [
-      "src/model/schema.json",
+      "src/model/style.schema.json",
       (/** @type {any} */ schema) =>
         delete schema.properties.palette.oneOf[1].properties.dye.maxItems,
       /references_set_missing: the schema fixes no count of a palette's dye/u,
     ],
     [
-      "src/model/schema.json",
+      "src/model/style.schema.json",
       (/** @type {any} */ schema) => schema.properties.palette.oneOf.pop(),
       /references_set_missing: the schema states no palette of a model's own/u,
     ],

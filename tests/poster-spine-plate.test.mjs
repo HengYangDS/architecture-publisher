@@ -1,6 +1,5 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { validateModel } from "../src/model/load.mjs";
 import { planViews } from "../src/plan/views.mjs";
 import { compositionOf, shapesOf } from "../src/poster/compose/composition.mjs";
 import { composePlates, compositionWarnings } from "../src/poster/compose/plates.mjs";
@@ -13,7 +12,7 @@ import {
   figureStyles,
   linesOf,
 } from "../src/poster/tokens.mjs";
-import { minimalModel } from "./fixtures/models.mjs";
+import { minimalModel, validateStyled as validateModel } from "./fixtures/models.mjs";
 import {
   INDIGO,
   arrowsOf,

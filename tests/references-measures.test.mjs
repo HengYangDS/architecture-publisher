@@ -24,7 +24,7 @@ test("the writer writes a palette's colours, the strip's lengths, the age bands,
     await fs.writeFile(target, after);
   };
   try {
-    await edit("src/model/schema.json", (text) => {
+    await edit("src/model/style.schema.json", (text) => {
       const schema = JSON.parse(text);
       schema.properties.palette.oneOf[1].required.push("accent");
       return `${JSON.stringify(schema, null, 2)}\n`;
@@ -180,7 +180,7 @@ test("the writer stops where a palette's dye steps are not one per band, naming 
         ages,
         (await fs.readFile(ages, "utf8")).replace("[7 * DAY, 30 * DAY, 90 * DAY]", String(spans)),
       );
-      const file = path.join(dir, "src/model/schema.json");
+      const file = path.join(dir, "src/model/style.schema.json");
       const schema = JSON.parse(await fs.readFile(file, "utf8"));
       const dye = schema.properties.palette.oneOf[1].properties.dye;
       dye.minItems = dye.maxItems = steps;

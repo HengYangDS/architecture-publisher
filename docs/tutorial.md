@@ -60,7 +60,7 @@ commit from step 1:
 ```json
 {
   "format": "architecture-publisher.model",
-  "version": 4,
+  "version": 5,
   "id": "shop",
   "title": "Shop",
   "question": "How does an order reach the store?",

@@ -394,12 +394,12 @@ test("scaffold guide writes a starting guide and says where", async (t) => {
   assert.deepEqual([again.exitCode, again.body.code], [1, "scaffold_output_exists"]);
 });
 
-test("migrate writes a version 4 model, says where and refuses a file that exists", async (t) => {
+test("migrate writes a version 5 model, says where and refuses a file that exists", async (t) => {
   const input = await writeModel(t, minimalModel({ version: 2, scope: "All" }));
   const out = path.join(await temporaryDirectory(t, "archpub-cli-migrate-"), "model.json");
   const { exitCode, output } = await runCli(["migrate", input, "--out", out]);
   assert.equal(exitCode, 0);
-  assert.equal(JSON.parse(await fs.readFile(out, "utf8")).version, 4);
+  assert.equal(JSON.parse(await fs.readFile(out, "utf8")).version, 5);
   const lines = reportLines(output);
   assert.deepEqual(
     lines.map(([kind, label]) => [kind, label]),

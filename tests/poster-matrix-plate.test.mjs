@@ -1,14 +1,17 @@
 import assert from "node:assert/strict";
 import fs from "node:fs/promises";
 import test from "node:test";
-import { validateModel } from "../src/model/load.mjs";
 import { planViews } from "../src/plan/views.mjs";
 import { matrices } from "../src/poster/compose/matrix.mjs";
 import { compositionOf, shapesOf } from "../src/poster/compose/composition.mjs";
 import { composePlates, compositionWarnings } from "../src/poster/compose/plates.mjs";
 import { HOUSE_STYLE, colorsOf } from "../src/poster/tokens.mjs";
 import { DENSE, denseModel } from "./fixtures/matrix.mjs";
-import { ETHOS_PROOF_PLANE_MODEL, minimalModel } from "./fixtures/models.mjs";
+import {
+  ETHOS_PROOF_PLANE_MODEL,
+  minimalModel,
+  validateStyled as validateModel,
+} from "./fixtures/models.mjs";
 import { icons, typefaces } from "./fixtures/strips.mjs";
 
 // Which composition a view's plate is drawn in: the one its author names, or by the matrix's rule a matrix where its

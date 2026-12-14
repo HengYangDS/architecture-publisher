@@ -22,12 +22,16 @@ const rolesOf = (id) => {
   return roles;
 };
 
-const paletteOf = (spec) => validateModel(minimalModel({ palette: spec })).palette;
+/** A model that names `style.json`, whose look these tests give it. */
+const styled = () => minimalModel({ style: "style.json" });
+/** The style file a test's look stands in, as loadModel would read it. */
+const options = (look) => ({ styleFile: { path: "style.json", sha256: null, parsed: look } });
+const paletteOf = (spec) => validateModel(styled(), options({ palette: spec })).palette;
 
 /** The refusal of a model with this palette, as `code path: message` lines. */
 function refusalOf(palette) {
   try {
-    validateModel(minimalModel({ palette }));
+    validateModel(styled(), options({ palette }));
   } catch (error) {
     assert.equal(error.code, "model_invalid");
     return error.problems.map(({ code, path, message }) => `${code} ${path}: ${message}`);
@@ -47,25 +51,29 @@ test("the plates choose from the house's palettes, in its order", () => {
   }
 });
 
-test("the published schema states a palette of the model's own as the house reads it", async () => {
-  const schema = await readJson(new URL("../src/model/schema.json", import.meta.url));
-  const { palette, style } = schema.properties;
-  assert.deepEqual(palette.enum ?? [], []);
-  const [, custom] = palette.oneOf;
-  assert.deepEqual(style.enum, ["register"]);
+test("the published schema states a palette of the work's own as the house reads it", async () => {
+  const schema = await readJson(new URL("../src/model/style.schema.json", import.meta.url));
+  const { palette, house } = schema.properties;
+  assert.deepEqual(palette.oneOf[0].enum, Object.keys(HOUSE.palettes));
+  const custom = palette.oneOf[1];
+  assert.deepEqual(house.enum, Object.keys(HOUSE.styles));
+  assert.equal(house.default, Object.keys(HOUSE.styles)[0]);
   assert.deepEqual(custom.required, ["ground", "ink", "dye"]);
   assert.deepEqual(Object.keys(custom.properties), ["ground", "ink", "dye", "accent"]);
   assert.equal(custom.additionalProperties, false);
 });
 
-test("a model names its palette and its page style, and each it leaves out is null", () => {
+test("a style file names its palette and its page style, and each it leaves out is null", () => {
   assert.equal(paletteOf("persimmon"), "persimmon");
-  const named = validateModel(minimalModel({ palette: "persimmon", style: "register" }));
+  const named = validateModel(styled(), options({ palette: "persimmon", house: "register" }));
   assert.equal(named.palette, "persimmon");
   assert.equal(named.style, "register");
+  assert.deepEqual(named.styleFile, { path: "style.json", sha256: null });
+  // A model that names no style file takes the house's first page style and no palette of its own.
   const bare = validateModel(minimalModel());
   assert.equal(bare.palette, null);
-  assert.equal(bare.style, null);
+  assert.equal(bare.style, "register");
+  assert.equal(bare.styleFile, null);
   assert.ok(Object.isFrozen(bare));
 });
 
@@ -104,8 +112,8 @@ test("every built-in palette derives its tokens from its roles, as a custom one 
   }
   // The 0.12 house colours stay the plates' own default, but no model can name them.
   assert.notDeepEqual(resolvePalette("patina").tokens.palette, HOUSE.palette);
-  assert.deepEqual(problemsOf(minimalModel({ palette: "forest" })), [
-    "model_palette_unknown /palette",
+  assert.deepEqual(problemsOf(styled(), options({ palette: "forest" })), [
+    "model_palette_unknown /style/palette",
   ]);
 });
 
@@ -166,7 +174,7 @@ test("a custom palette resolves its roles, its accent defaulting to its oldest d
 
 test("a custom palette is refused at the role that breaks a rule, with its measure and bound", () => {
   const refused = (change) => refusalOf({ ...GREYS, ...change });
-  const at = (role, message) => `model_palette_rejected /palette/${role}: ${message}`;
+  const at = (role, message) => `model_palette_rejected /style/palette/${role}: ${message}`;
   assert.deepEqual(refused({ ink: "#8a8a8a" }), [
     at("ink", "has contrast 3.45 against the ground; the bound is 7"),
   ]);
@@ -206,7 +214,7 @@ test("dye steps of any colour turn through at most 60 degrees of hue, measured t
   const dyed = (dye) => ({ ...GREYS, dye });
   // Pale blue, two olives and a green read as several colours, not one colour aging.
   assert.deepEqual(refusalOf(dyed(["#b4d5d8", "#aea581", "#887d54", "#38624c"])), [
-    "model_palette_rejected /palette/dye: has hue spread 108° among the steps above chroma 0.02; the bound is 60°",
+    "model_palette_rejected /style/palette/dye: has hue spread 108° among the steps above chroma 0.02; the bound is 60°",
   ]);
   // A near-grey step has no hue to speak of, so a warm grey may lead into blues.
   assert.deepEqual(paletteOf(dyed(["#d6d0c6", "#89afbb", "#5e879b", "#465c7a"])).dye, [
@@ -228,54 +236,58 @@ test("a measure that rounds onto its bound is shown one step past it", () => {
   const refused = (change) => refusalOf({ ...GREYS, ...change });
   // Contrast 6.9987 rounds to 7.00, and chroma 0.12008 to 0.120: neither shows as passing.
   assert.deepEqual(refused({ ink: "#3d5f5f" }), [
-    "model_palette_rejected /palette/ink: has contrast 6.99 against the ground; the bound is 7",
+    "model_palette_rejected /style/palette/ink: has contrast 6.99 against the ground; the bound is 7",
   ]);
   assert.deepEqual(refused({ accent: "#003675" }), [
-    "model_palette_rejected /palette/accent: has chroma 0.121; the bound is 0.12",
+    "model_palette_rejected /style/palette/accent: has chroma 0.121; the bound is 0.12",
   ]);
 });
 
 test("the palette's shape, name and colours are checked before its rules", () => {
   // A field the palette does not take is refused by name, whatever it holds.
   assert.deepEqual(refusalOf({ tone: 1 }), [
-    "model_field_required /palette/ground: is required",
-    "model_field_required /palette/ink: is required",
-    "model_field_required /palette/dye: is required",
-    "model_field_unknown /palette/tone: is not a model field",
+    "model_field_required /style/palette/ground: is required",
+    "model_field_required /style/palette/ink: is required",
+    "model_field_required /style/palette/dye: is required",
+    "model_field_unknown /style/palette/tone: is not a model field",
   ]);
-  const unknown = `model_palette_unknown /palette: must be one of ${PALETTES.join(", ")}, or an object of ground, ink, dye and accent`;
+  const unknown = `model_palette_unknown /style/palette: must be one of ${PALETTES.join(", ")}, or an object of ground, ink, dye and accent`;
   assert.deepEqual(refusalOf("sakura"), [unknown]);
   assert.deepEqual(refusalOf("cards"), [unknown]);
   assert.deepEqual(refusalOf({ ink: "black", dye: ["#ffffff", "#000000"], accent: "#12345" }), [
-    "model_field_required /palette/ground: is required",
-    "model_palette_rejected /palette/dye: must list 4 colours, from new to old",
-    "model_color_invalid /palette/ink: must be a #rrggbb colour",
-    "model_color_invalid /palette/accent: must be a #rrggbb colour",
+    "model_field_required /style/palette/ground: is required",
+    "model_palette_rejected /style/palette/dye: must list 4 colours, from new to old",
+    "model_color_invalid /style/palette/ink: must be a #rrggbb colour",
+    "model_color_invalid /style/palette/accent: must be a #rrggbb colour",
   ]);
   assert.deepEqual(refusalOf({ ground: "#ffffff", ink: "#000000" }), [
-    "model_field_required /palette/dye: is required",
+    "model_field_required /style/palette/dye: is required",
   ]);
   assert.deepEqual(
     refusalOf({ ...GREYS, dye: ["#d8d8d8", ["#a0a0a0"], "#888888", "#5c5c5c"], tone: 1 }),
     [
-      "model_field_unknown /palette/tone: is not a model field",
-      "model_color_invalid /palette/dye/1: must be a #rrggbb colour",
+      "model_field_unknown /style/palette/tone: is not a model field",
+      "model_color_invalid /style/palette/dye/1: must be a #rrggbb colour",
     ],
   );
 });
 
 test("a page style the house does not hold is refused with the names it holds", () => {
-  assert.deepEqual(problemsOf(minimalModel({ style: "cards" })), ["model_style_unknown /style"]);
+  assert.deepEqual(problemsOf(styled(), options({ house: "cards" })), [
+    "model_style_unknown /style/house",
+  ]);
   assert.throws(
-    () => validateModel(minimalModel({ style: "cards" })),
+    () => validateModel(styled(), options({ house: "cards" })),
     ({ problems }) =>
-      problems[0].message === "must be one of register" && problems[0].path === "/style",
+      problems[0].message === "must be one of register in style.json" &&
+      problems[0].path === "/style/house",
   );
 });
 
-test("a model may name its palette", () => {
-  const model = validateModel(minimalModel({ palette: "soot" }));
+test("a model may name its style file, and states no palette in itself", () => {
+  const model = validateModel(styled(), options({ palette: "soot" }));
   assert.equal(model.palette, "soot");
+  assert.deepEqual(problemsOf(minimalModel({ palette: "soot" })), ["model_field_unknown /palette"]);
   assert.deepEqual(problemsOf(minimalModel({ marks: "woven", palettes: "indigo" })), [
     "model_field_unknown /marks",
     "model_field_unknown /palettes",

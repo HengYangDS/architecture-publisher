@@ -60,7 +60,7 @@ export function readStyleFile(value, problems, { file, icon, declared }) {
         `must be one of ${STYLES.join(", ")} in ${file}`,
       );
   }
-  look.palette = readPalette(style.palette, problems);
+  look.palette = readPalette(style.palette, problems, "/style/palette");
   if (style.kinds === undefined) return look;
   if (style.kinds === null || typeof style.kinds !== "object" || Array.isArray(style.kinds)) {
     problems.add(

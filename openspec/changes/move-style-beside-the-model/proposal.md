@@ -45,4 +45,6 @@ None.
 - Order: the drawing style's patch from the session 样式设计 lands first, after the owner accepts it. It adds
   `letter` to a kind and two page styles, and this Change moves `letter` with `icon`.
 
-Queue: `palettes-and-styles`, first of its three parts (the palettes part landed in `take-in-the-research-palettes`).
+Queue: `palettes-and-styles`.
+
+It is the first of that item's three parts; the palettes part landed in `take-in-the-research-palettes`.

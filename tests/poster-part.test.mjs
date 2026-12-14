@@ -240,12 +240,14 @@ test("a model that states its palette inside `edition` is refused, by the field'
         return true;
       },
     );
-  // The published schema takes a palette, a page style and nothing else from them.
+  // The published schema takes neither a palette nor a kind's icon: both live in the style file the model names.
   const schema = JSON.parse(
     await fs.readFile(new URL("../src/model/schema.json", import.meta.url), "utf8"),
   );
   assert.equal("plates" in schema.properties, false);
-  assert.deepEqual(schema.properties.style.enum, ["register"]);
+  assert.equal(schema.properties.palette, undefined);
+  assert.equal(schema.properties.kinds.additionalProperties.properties.icon, undefined);
+  assert.equal(schema.properties.style.type, "string");
 });
 
 test("a card narrower than its kind and its count on one line sets the count under the kind", () => {

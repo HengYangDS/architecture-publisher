@@ -233,7 +233,12 @@ test("the house tokens draw the plates of no style given, pinned by their digest
   bank.components[2].status = "retired";
   bank.relations[0].status = "planned";
   bank.relations[1].status = "retired";
-  const model = validateModel(bank);
+  const style = JSON.parse(
+    await fs.readFile(new URL("../examples/big-bank/style.json", import.meta.url), "utf8"),
+  );
+  const model = validateModel(bank, {
+    styleFile: { path: "style.json", sha256: null, parsed: style },
+  });
   const digest = (plates) =>
     crypto
       .createHash("sha256")

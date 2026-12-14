@@ -187,13 +187,36 @@ export async function temporaryDirectory(t, prefix = "archpub-") {
 
 /**
  * Write a model to a fresh temporary file, removed when the test ends, and
- * return its path.
+ * return its path. A model that names a style file gets the fixture's own beside it, so that it keeps the look the
+ * fixture draws in; one whose file is unknown gets an empty style file, which states the house's defaults.
  * @param {import("node:test").TestContext} t
  * @param {unknown} model
  */
 export async function writeModel(t, model) {
-  const file = path.join(await temporaryDirectory(t, "archpub-model-"), "model.json");
+  const directory = await temporaryDirectory(t, "archpub-model-");
+  const file = path.join(directory, "model.json");
   await fs.writeFile(file, typeof model === "string" ? model : JSON.stringify(model));
+  if (model !== null && typeof model === "object" && typeof model.style === "string") {
+    const target = path.join(directory, model.style);
+    const name = path.basename(model.style);
+    const sources = [
+      path.join(MODELS, name),
+      fileURLToPath(new URL("../../examples/big-bank/", import.meta.url)) + name,
+    ];
+    let copied = false;
+    for (const source of sources)
+      if (
+        await fs.access(source).then(
+          () => true,
+          () => false,
+        )
+      ) {
+        await fs.cp(source, target);
+        copied = true;
+        break;
+      }
+    if (!copied) await fs.writeFile(target, "{}\n");
+  }
   return file;
 }
 

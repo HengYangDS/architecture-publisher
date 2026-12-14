@@ -1,5 +1,7 @@
 ## Context
 
+Rests on: `docs/research/one-source.md`, which holds the repository's rule that each fact has one statement.
+
 A model today states three kinds of look among what it claims about a system: `palette` (a built-in key or the
 model's own colours), `style` (one of the house's page styles, today only `register`) and, in each kind, `icon` (a
 Lucide name). The publications hold six works, each in two languages, so twelve models; in every work the two models

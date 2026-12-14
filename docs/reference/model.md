@@ -32,7 +32,7 @@ kinds, details and views.
 ```json
 {
   "format": "architecture-publisher.model",
-  "version": 4,
+  "version": 5,
   "id": "shop",
   "title": "Shop",
   "question": "How does an order reach the warehouse?",
@@ -52,7 +52,7 @@ kinds, details and views.
   ],
   "kinds": {
     "frontend": { "label": "web application", "category": "frontend" },
-    "service": { "label": "service", "icon": "server" },
+    "service": { "label": "service" },
     "store": { "label": "database", "category": "database" }
   }
 }

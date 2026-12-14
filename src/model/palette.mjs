@@ -293,7 +293,7 @@ function paletteOf(value, problems, where) {
  * @param {string} [where]
  * @returns {string | Readonly<Roles> | null}
  */
-export function readPalette(value, problems, where = "/style") {
+export function readPalette(value, problems, where = "/style/palette") {
   return paletteOf(value, problems, where);
 }
 
