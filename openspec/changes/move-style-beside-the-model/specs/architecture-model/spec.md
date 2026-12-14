@@ -31,9 +31,9 @@ contents.
 ### Requirement: Kind categories and icons
 
 A kind MAY declare in the model one of the categories `person`, `external`, `frontend`, `backend`, `database`,
-`cloud`, `messagebus` and `security`, and the model's style file MAY name a Lucide icon for it. Components whose kind
-category is `person` or `external` SHALL be treated as outside the described system. An icon name outside the bundled
-Lucide artwork SHALL be refused.
+`cloud`, `messagebus` and `security`, and the model's style file MAY name a Lucide icon and a design letter for it.
+Components whose kind category is `person` or `external` SHALL be treated as outside the described system. An icon
+name outside the bundled Lucide artwork SHALL be refused.
 
 #### Scenario: An external kind
 
@@ -135,7 +135,7 @@ it names SHALL be one the model declares. The delivery's data SHALL record the f
 
 #### Scenario: A kind the model does not declare
 
-- **WHEN** a style file names an icon for the kind `servcie` and the model declares no such kind
+- **WHEN** a style file names an icon or a letter for the kind `servcie` and the model declares no such kind
 - **THEN** the check refuses the model at `/style/kinds/servcie` and names the kinds the model declares
 
 #### Scenario: A style file that cannot be read

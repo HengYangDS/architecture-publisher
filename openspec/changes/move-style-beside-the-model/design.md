@@ -42,8 +42,10 @@ boundary and recorded in the delivery's data by path and SHA-256, while the deli
 
 `house` names one of the house's page styles and defaults to the first; `palette` takes exactly what the model's
 `palette` took in version 4; `kinds` maps a kind's id to its `icon` and, after the drawing style lands, its `letter`.
-`house` and not `style`, because the model's `style` now names the file, and one word should not mean a file in one
-place and a page style in the other; "house style" is the publishing term for a publisher's set look, and the
+A kind's `letter` is the drawing style's addition, so what letters a page style accepts and how it refuses one are
+that Change's rules; this Change carries each kind's letter through the style file beside its icon and restates
+neither. `house` and not `style`, because the model's `style` now names the file, and one word should not mean a file
+in one place and a page style in the other; "house style" is the publishing term for a publisher's set look, and the
 publisher already calls its tables the house. The file carries no format and version of its own: it is read only
 through a model, whose version governs both.
 
@@ -53,8 +55,8 @@ is refused at `/style`. A model without `style` is drawn as a version 4 model wi
 was: the house's first style, the default palette, each category's icon.
 
 **Where a problem in the style file is reported.** At the model's `/style` followed by the pointer inside the file:
-an unknown palette at `/style/palette`, an unknown icon at `/style/kinds/service/icon`, and the message names the
-file. One problem collection holds both files' problems, so a check reports all of them at once, as it does today.
+an unknown palette at `/style/palette`, an unknown icon at `/style/kinds/service/icon`, a letter the page style
+refuses at `/style/kinds/service/letter`, and the message names the file. One problem collection holds both files' problems, so a check reports all of them at once, as it does today.
 
 **A kind the style file names must be one the model declares.** A misspelt kind in a shared file would otherwise draw
 nothing and say nothing. Both languages of a work declare the same kinds, since they describe one system; a style file

@@ -4,8 +4,10 @@
 
 - [ ] 1.1 The drawing style's patch from the session 样式设计 has landed on `dev`, after the owner accepted it, and this
       lane is rebased onto that `dev`. Done when `git merge-base --is-ancestor <that head> HEAD` succeeds in the lane.
-- [ ] 1.2 Bring `letter` into this Change's decisions and specification wherever they name `icon` for a kind. Done
+- [x] 1.2 Bring `letter` into this Change's decisions and specification wherever they name `icon` for a kind. Done
       when `design.md` and the delta name `letter` beside `icon`, and `openspec validate --strict` passes.
+      Evidence: letter named beside icon in the style file decision, the problem report and the kind requirement;
+      `openspec validate move-style-beside-the-model --strict` valid (22:11).
 
 ## 2. The style file
 
