@@ -42,8 +42,9 @@ None.
 - Tests of the model's input, palette, page style, migration and the delivery's data.
 - The publications: their twelve models move to version 5 and gain one style file per work, in their own lane after
   this Change is released; their input checks admit the file.
-- Order: the drawing style's patch from the session 样式设计 lands first, after the owner accepts it. It adds
-  `letter` to a kind and two page styles, and this Change moves `letter` with `icon`.
+- Order: the drawing style's patch from the session 样式设计 lands after this Change, as the owner decided on
+  2026-12-15. It adds `letter` to a kind and two page styles, and this Change moves `letter` with `icon`; whoever
+  rewrites the patch rebases it onto the `dev` this Change leaves.
 
 Queue: `palettes-and-styles`.
 

@@ -7,7 +7,8 @@ model's own colours), `style` (one of the house's page styles, today only `regis
 Lucide name). The publications hold six works, each in two languages, so twelve models; in every work the two models
 state the same palette and the same icon for every kind (read 2026-12-14 at the publications' `e1a0621e`). The drawing
 style that the session 样式设计 is preparing adds a design letter to each kind (`letter`) and two page styles,
-`drawing` and `monograph`; its patch touches the same modules this Change does and lands first.
+`drawing` and `monograph`; its patch touches the same modules this Change does and lands after it, as the owner
+decided on 2026-12-15.
 
 A model already names a file beside it: `guide`, a relative path within the model's directory, read at the build's
 boundary and recorded in the delivery's data by path and SHA-256, while the delivery itself does not hold the file.
@@ -97,14 +98,18 @@ the publisher ships no command for a layout only they use.
   the other declares it or the file drops it. This is the point of sharing; the refusal names the kind and the file.
 - The style file's path may climb one directory → a model can read one file outside its own directory. Bounded to the
   parent and to `.json`, it reads no more than the author's own work holds.
-- The drawing style's patch must land first → this Change's code waits on another session and on the owner's
-  acceptance. Its design, specification and tasks are written now; its code starts when the patch has landed.
+- The drawing style's patch lands after this Change, not before → the owner took this order on 2026-12-15, when the
+  patch had no session to land it. Its base is 16 commits behind `dev` `23cf3a52`, 6 files conflict and 13 no longer
+  exist there, and `openspec/changes/add-the-drawing-style/` exists only inside the lane's `untracked.tar`. Waiting
+  would idle this Change for a rewrite nobody had started; whoever rewrites the patch rebases it onto this Change's
+  `dev` and rewrites the `src/model/style.mjs` it shares.
 
 ## Migration Plan
 
-1. The drawing style's patch lands on `dev`.
-2. This Change lands; the release that carries it states the format change in its changelog.
-3. The publications' lane migrates the twelve models, merges each work's two style files into one, admits
+1. This Change lands on `dev`; the owner took that order on 2026-12-15.
+2. The release that carries it states the format change in its changelog.
+3. The drawing style's patch is rewritten from the `dev` this Change leaves, sharing `src/model/style.mjs` with it.
+4. The publications' lane migrates the twelve models, merges each work's two style files into one, admits
    `style.json` in their input checks, and builds every work to show the plates unchanged.
 
 Rollback: revert this Change's commits; models already migrated would need the reverse move, which no command

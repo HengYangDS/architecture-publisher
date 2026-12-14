@@ -2,8 +2,12 @@
 
 ## 1. Before the code
 
-- [ ] 1.1 The drawing style's patch from the session 样式设计 has landed on `dev`, after the owner accepted it, and this
-      lane is rebased onto that `dev`. Done when `git merge-base --is-ancestor <that head> HEAD` succeeds in the lane.
+- [x] 1.1 The order against the drawing style's patch is settled: the owner chose this Change first on 2026-12-15, and
+      the patch rebases onto what it leaves on `dev`. Done when `design.md` and `proposal.md` state that order and no
+      session holds the patch to land ahead of this Change.
+      Evidence: owner's 「2」 at 05:5x on 2026-12-15, choosing "land this Change first"; 样式设计 answered that it is not
+      making the patch and will not land it (`local_303de655`, 05:4x). The patch's base is 16 commits behind `dev`
+      `23cf3a52`, 6 files conflict and 13 are gone from `dev`.
 - [x] 1.2 Bring `letter` into this Change's decisions and specification wherever they name `icon` for a kind. Done
       when `design.md` and the delta name `letter` beside `icon`, and `openspec validate --strict` passes.
       Evidence: letter named beside icon in the style file decision, the problem report and the kind requirement;
