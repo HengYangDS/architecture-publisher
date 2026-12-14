@@ -401,3 +401,25 @@ test("the writer refuses a schema whose enumeration differs from the table that 
     await fs.rm(dir, { recursive: true, force: true });
   }
 });
+
+test("the writer refuses a style schema whose page styles differ from the house's table, and writes it from the table", async () => {
+  const dir = await tree();
+  try {
+    const house = path.join(dir, "src/house.json");
+    const table = JSON.parse(await fs.readFile(house, "utf8"));
+    table.styles.registo = table.styles.register;
+    delete table.styles.register;
+    await fs.writeFile(house, `${JSON.stringify(table, null, 2)}\n`);
+    const refused = await writer("--check", dir);
+    assert.equal(refused.code, 1);
+    assert.match(refused.stderr, /references_drift: src\/model\/style\.schema\.json: run/u);
+    assert.equal((await writer("--write", dir)).code, 0);
+    const written = JSON.parse(
+      await fs.readFile(path.join(dir, "src/model/style.schema.json"), "utf8"),
+    );
+    assert.deepEqual(written.properties.house.enum, ["registo"]);
+    assert.equal(written.properties.house.default, "registo");
+  } finally {
+    await fs.rm(dir, { recursive: true, force: true });
+  }
+});
