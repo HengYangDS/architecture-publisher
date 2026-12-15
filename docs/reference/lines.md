@@ -67,6 +67,6 @@ Widths that are not a relation's line or the boundary are not in the table: a ti
 icon's strokes, and a matrix's cell rules and diagonal. They stand in `strokes` of `src/house.json`, in the figure's pixels.
 
 The key of a plate holds the sample of a row exactly when its figure draws the row; a plain relation's line has
-none. The sample of the `implied` row is a line at its own weight, in a line's colour and with its arrowhead; the key sets no line of the ordinary weight beside it, so its words say what the weight means. The sample of a planned or a retired row is a line at a relation's weight, as the figure draws one, in the
+none. The sample of the `implied` row is a line at its own weight, in a line's colour and with its arrowhead; the key sets no line of the ordinary weight beside it, so its words say what the weight means. A page drawn as a sheet sets the same sample in its own key, after the specimens of a design code and of a relation's number. The sample of a planned or a retired row is a line at a relation's weight, as the figure draws one, in the
 dash its row names for the key, Typst's `dashed` and `dotted`, not the dashes the figure draws. The page has no expression of emphasis or of the number of cited
 files; nothing refuses on that column.

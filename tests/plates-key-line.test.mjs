@@ -1,10 +1,12 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { platesFacts } from "../src/facts/plates.mjs";
 import { platesRecord } from "../src/plates/record.mjs";
 import { typesetPlates } from "../src/plates/typeset.mjs";
 import { loadIcons } from "../src/icons.mjs";
 import { validateModel } from "../src/model/load.mjs";
 import { HOUSE, HOUSE_BODY, HOUSE_FRAME } from "../src/house.mjs";
+import { paletteStyle } from "../src/style.mjs";
 import { minimalModel } from "./fixtures/models.mjs";
 import { readPng } from "./fixtures/png.mjs";
 import { recordFacts } from "./fixtures/record-facts.mjs";
@@ -52,17 +54,33 @@ const MATRIX = [
   { ...CELL, color: HOUSE.palette.ink, status: "retired", label: "HHHH" },
 ];
 
+/** A model's page style as a build without a checkout resolves it: its palette's tokens and the style's page. */
+const tokensOf = (model) =>
+  paletteStyle(
+    model,
+    platesFacts(
+      model,
+      { state: "none", records: [], owned: new Map(model.components.map(({ id }) => [id, []])) },
+      null,
+    ),
+  ).style.tokens;
+
 /**
  * A plates of one plate whose key holds the given marks, in a language, typeset at 2400 px: its record and what the
  * typesetting hands back. A model given a repository is pinned, and the plates dated by the date given; `alone`
  * asks for the plate's figure set alone too.
  */
-async function platesOf(legend, locale = "en", { repository, date = null, alone = false } = {}) {
+async function platesOf(
+  legend,
+  locale = "en",
+  { repository, date = null, alone = false, style } = {},
+) {
   const model = validateModel(
     minimalModel({
       locale,
       editors: [{ name: "Yang HENG" }],
       ...(repository ? { repository } : {}),
+      ...(style ? { style } : {}),
     }),
   );
   const plates = [
@@ -102,6 +120,7 @@ async function platesOf(legend, locale = "en", { repository, date = null, alone 
     time: 1793918078,
     widths: [2400],
     alone,
+    ...(style ? { tokens: tokensOf(model) } : {}),
   });
   return { record, typeset };
 }
@@ -424,4 +443,29 @@ test("a key whose one entry is wider than the body is refused, since an entry is
   // Four hundred capitals at the key's size are some 2500 points long, and the body 1504 points wide.
   const long = [{ shape: "planned", label: "H".repeat(400) }];
   await assert.rejects(pageOf(long), (error) => error.code === "plates_key_too_long");
+});
+
+test("a drawing sheet's key draws the lighter line where the plate's key holds one, and no key where the plate has no mark", async () => {
+  const { sheet } = HOUSE.styles.drawing.page;
+  const { caption, names, body } = sheet.block.rows;
+  const module = (sheet.edges.bottom - sheet.edges.top) / (caption + names + body);
+  // The specimen of the key's one mark: its row on the reading column's floor, between the cell's pad and its words.
+  const [top, bottom] = [sheet.edges.top - sheet.key.row * module, sheet.edges.top].map((y) =>
+    Math.round(y * PX),
+  );
+  const [left, right] = [sheet.block.pad, sheet.key.label].map((x) =>
+    Math.round((sheet.edges.drawing + x) * PX),
+  );
+  const inked = async (legend) => {
+    const { typeset } = await platesOf(legend, "en", { style: "drawing" });
+    const { width, channels, pixels } = readPng(typeset.png[0].bytes);
+    const paper = pixels[((top + 4) * width + left - 4) * channels];
+    let count = 0;
+    for (let y = top + 4; y < bottom - 4; y += 1)
+      for (let x = left - 2; x < right - 2; x += 1)
+        if (Math.abs(pixels[(y * width + x) * channels] - paper) > 24) count += 1;
+    return count;
+  };
+  assert.ok((await inked([STRIPS[6]])) > 0, "the sheet's key draws the lighter line");
+  assert.equal(await inked([]), 0);
 });

@@ -1057,8 +1057,9 @@
 /// key, when the style states one (`key`), a row for each mark the figure draws and cannot say in words. A key's
 /// specimen is cut from the figure's own hand, the sizes and strokes the figure draws that mark in, and is named by the
 /// schedule's column it is found under: a part's design code in its square, a relation's number in its ring, and the
-/// package boundary's chain line. The cells stand where the tokens put them, not where their words end: a question or
-/// notes longer than their cell stop the page rather than move a rule.
+/// package boundary's chain line; the lighter line of a relation other relations already lead to is the plate's own
+/// key entry, drawn and named as the plate's key draws and names it. The cells stand where the tokens put them, not
+/// where their words end: a question or notes longer than their cell stop the page rather than move a rule.
 #let _sheet-reading(p) = {
   let sh = _sheet-look
   let g = sh.block
@@ -1080,7 +1081,8 @@
     mid(x, y, y + g.rows.caption * m, run(upper(name), size: g.head, weight: "bold", tracking: g.headTracking))
     across(y + g.rows.caption * m, g.hair)
   }
-  // The marks the key names, in the order a reader meets them: the parts, the relations on their wires, the package.
+  // The marks the key names, in the order a reader meets them: the parts, the relations on their wires, the lighter
+  // line where the figure draws one, the package.
   let set-mark(it) = text(font: mono, size: sh.markSize * 1pt, weight: "bold", fill: ink, top-edge: "cap-height",
     bottom-edge: "baseline", it)
   let plaque(it) = pdf.artifact(box(width: sh.markWidth * 1pt, height: sh.markHeight * 1pt, fill: paper,
@@ -1094,6 +1096,8 @@
   if sh.key != none {
     if p.schedule.len() > 0 { marks.push((plaque(p.schedule.at(0).code), s.design)) }
     if p.relationMarks.len() > 0 { marks.push((ring(p.relationMarks.at(0).mark), s.mark)) }
+    let faint = p.marks.find(entry => entry.at("shape", default: none) == "implied")
+    if faint != none { marks.push((pdf.artifact(_sample(faint)), faint.label)) }
     if p.at("boundary", default: false) { marks.push((edge, s.package)) }
   }
   // The cells' rules: the notes' under the question's cell, the key's as deep over the floor as its rows need.
