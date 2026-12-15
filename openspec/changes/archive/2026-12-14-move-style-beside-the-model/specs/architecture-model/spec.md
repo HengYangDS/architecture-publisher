@@ -141,8 +141,8 @@ it names SHALL be one the model declares. The delivery's data SHALL record the f
 
 #### Scenario: A kind the model does not declare
 
-- **WHEN** a style file names an icon or a letter for the kind `servcie` and the model declares no such kind
-- **THEN** the check refuses the model at `/style/kinds/servcie` and names the kinds the model declares
+- **WHEN** a style file names an icon or a letter for the kind `services` and the model declares no such kind
+- **THEN** the check refuses the model at `/style/kinds/services` and names the kinds the model declares
 
 #### Scenario: A style file that cannot be read
 
