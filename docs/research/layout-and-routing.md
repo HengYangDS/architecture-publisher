@@ -476,23 +476,28 @@ crossing after, and that one is forced (the card's right side holds two wires an
 prototype sets 12. The new code at 12 pt, at 13.33 pt (`cardType` 13) and at 16 pt, on the same ten views
 (crossings / route defects / bends / jogs):
 
-| View        | 12 pt, before  | 12 pt, new code | 13.33 pt, chosen | 16 pt          |
-| ----------- | -------------- | --------------- | ---------------- | -------------- |
-| `status`    | 1 / 0 / 12 / 1 | 0 / 0 / 8 / 0   | 0 / 0 / 8 / 0    | 0 / 0 / 8 / 0  |
-| `intent`    | 0 / 0 / 7 / 0  | 0 / 0 / 4 / 0   | 0 / 0 / 5 / 0    | 0 / 0 / 5 / 0  |
-| `proof`     | 2 / 0 / 10 / 1 | not measured    | 2 / 0 / 10 / 0   | 2 / 0 / 13 / 0 |
-| `admission` | 0 / 0 / 12 / 1 | 0 / 0 / 12 / 0  | 1 / 0 / 8 / 0    | 0 / 0 / 12 / 0 |
-| `lanes`     | 2 / 0 / 10 / 0 | 1 / 0 / 13 / 0  | 2 / 0 / 9 / 0    | 1 / 0 / 12 / 0 |
-| `commits`   | 1 / 0 / 9 / 0  | 1 / 0 / 10 / 0  | 0 / 0 / 4 / 0    | 1 / 0 / 8 / 0  |
-| `peers`     | 0 / 0 / 15 / 1 | 1 / 0 / 6 / 0   | 1 / 0 / 7 / 0    | 3 / 0 / 12 / 1 |
-| `structure` | 0 / 0 / 4 / 0  | 0 / 0 / 5 / 0   | 0 / 0 / 4 / 0    | 0 / 0 / 4 / 0  |
-| `runtime`   | 1 / 1 / 11 / 3 | 1 / 0 / 7 / 0   | 1 / 0 / 7 / 0    | 1 / 0 / 4 / 0  |
-| `surfaces`  | 0 / 0 / 15 / 1 | 0 / 1 / 12 / 0  | 0 / 1 / 12 / 0   | 0 / 0 / 12 / 0 |
+| View        | 12 pt, before  | 12 pt, new code | 13.33 pt, before the shared-run price | 13.33 pt, committed | 16 pt          |
+| ----------- | -------------- | --------------- | ------------------------------------- | ------------------- | -------------- |
+| `status`    | 1 / 0 / 12 / 1 | 0 / 0 / 8 / 0   | 0 / 0 / 8 / 0                         | 0 / 0 / 8 / 0       | 0 / 0 / 8 / 0  |
+| `intent`    | 0 / 0 / 7 / 0  | 0 / 0 / 4 / 0   | 0 / 0 / 5 / 0                         | 0 / 0 / 5 / 0       | 0 / 0 / 5 / 0  |
+| `proof`     | 2 / 0 / 10 / 1 | not measured    | 2 / 0 / 10 / 0                        | 2 / 0 / 10 / 0      | 2 / 0 / 13 / 0 |
+| `admission` | 0 / 0 / 12 / 1 | 0 / 0 / 12 / 0  | 1 / 0 / 8 / 0                         | 1 / 0 / 8 / 0       | 0 / 0 / 12 / 0 |
+| `lanes`     | 2 / 0 / 10 / 0 | 1 / 0 / 13 / 0  | 2 / 0 / 9 / 0                         | 2 / 1 / 9 / 0       | 1 / 0 / 12 / 0 |
+| `commits`   | 1 / 0 / 9 / 0  | 1 / 0 / 10 / 0  | 0 / 0 / 4 / 0                         | 0 / 0 / 4 / 0       | 1 / 0 / 8 / 0  |
+| `peers`     | 0 / 0 / 15 / 1 | 1 / 0 / 6 / 0   | 1 / 0 / 7 / 0                         | 1 / 0 / 7 / 0       | 3 / 0 / 12 / 1 |
+| `structure` | 0 / 0 / 4 / 0  | 0 / 0 / 5 / 0   | 0 / 0 / 4 / 0                         | 0 / 0 / 7 / 0       | 0 / 0 / 4 / 0  |
+| `runtime`   | 1 / 1 / 11 / 3 | 1 / 0 / 7 / 0   | 1 / 0 / 7 / 0                         | 1 / 0 / 4 / 0       | 1 / 0 / 4 / 0  |
+| `surfaces`  | 0 / 0 / 15 / 1 | 0 / 1 / 12 / 0  | 0 / 1 / 12 / 0                        | 1 / 0 / 13 / 0      | 0 / 0 / 12 / 0 |
 
-Totals: 7 crossings, 105 bends and 8 jogs before; 7 crossings, 74 bends and no jog at 13.33 pt; 8 crossings, 90
-bends and one jog at 16 pt. No view draws two wires on one line at 13.33 pt; `lanes` does at 16 pt. The type rises
-11% at 13.33 pt and 33% at 16 pt. 13.33 pt is chosen: the same crossings the owner saw, a third fewer bends, no jog,
-no shared run, and the largest type the sheets carry without a new fault; 16 pt is one token away.
+Totals: 7 crossings, 105 bends and 8 jogs before; 7 crossings, 74 bends and no jog at 13.33 pt before the
+shared-run price; 8 crossings, 75 bends, one route defect and no jog at 13.33 pt as committed; 8 crossings, 90 bends
+and one jog at 16 pt. No view draws two wires on one line at 13.33 pt as committed; `lanes` does at 16 pt. The type
+rises 11% at 13.33 pt and 33% at 16 pt. 13.33 pt is chosen: a third fewer bends than the owner saw, no jog, no
+shared run, and the largest type the sheets carry without a new fault; 16 pt is one token away. The shared-run price
+costs one crossing and one bend: it forced `surfaces`' collinear pair apart, which put one crossing there, and
+`lanes` gained one route defect at the same time. That defect is an in-line gap the price does not see: two vertical
+wires end on one x, 40 px apart (`operation-catalog-lease` downward at 1448 from 372 to 421, `work-lane-git-effects`
+downward at 1448 from 148 to 332), and a reader sees one line with a break in it.
 
 **A larger type does not shrink the blank.** The mean share of the plate's field left empty is 9.43% at 12 pt, 9.48%
 at 13.33 pt and 10.1% at 16 pt: the blank is the margin around the cards and the gaps between them, not inside them,
@@ -503,9 +508,10 @@ two points apart and their heights 11 and 21 pt. Every specimen now stands centr
 widest of them (`relationWidth` 24), the plaque and the ring both 24 pt, the mark 10 pt and the key's text 12 pt;
 `status`'s marks and `relationWidth` grew with the type.
 
-**One route defect is the side change's, and stays open.** `surfaces` drew none at 12 pt before and one at 12 pt
-with the new sides, unchanged at 13.33 pt. It is recorded here as open rather than traded: the figure it blocks has
-neighbours this section's exchange cannot reach.
+**One route defect moves with the side change, and stays open.** `surfaces` drew none at 12 pt before and one at
+12 pt with the new sides, unchanged at 13.33 pt; with the shared-run price `surfaces` is clean and `lanes` carries
+one in-line gap instead. It is recorded here as open rather than traded: closing it needs a cost on collinear ends,
+which the rank does not have yet.
 
 **Tried and withdrawn: choosing the pairs at the drawn rows, over the cheapest few.** The rows are assigned twice
 (`seatPorts`), so the row a wire finally stands at may face another side than the one `takeSides` chose from its
