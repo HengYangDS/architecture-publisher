@@ -6,7 +6,7 @@ import { presentation } from "../src/kinds.mjs";
 import { measureSheet, ROUTE } from "../src/layout/measure.mjs";
 import { loadModel } from "../src/model/load.mjs";
 import { planViews } from "../src/plan/views.mjs";
-import { columnsOf } from "../src/poster/compose/columns.mjs";
+import { columnsOf, columnsStepOf } from "../src/poster/compose/columns.mjs";
 import {
   admitsView,
   figureBoxOf,
@@ -55,12 +55,13 @@ async function sheets() {
     const scale = plateScaleOf(model, raw, typefaces, icons, drawing);
     const field = figureBoxOf(drawing, scale);
     const chosen = columnsOf({ model, typefaces, icons, style: drawing, scale }, view, field);
+    const probe = columnsStepOf({ model, typefaces, icons, style: drawing, scale }, view, field);
     if (chosen.fault) return [];
     const { one } = chosen.figures[0];
     const outside = (/** @type {string} */ id) =>
       presentation(model, /** @type {any} */ (view.components.find((part) => part.id === id)))
         .outside;
-    return [{ view, field, one, wiring: one.layout.wiring, outside }];
+    return [{ view, field, one, wiring: one.layout.wiring, outside, probe }];
   });
 }
 
@@ -68,6 +69,12 @@ const drawn = await sheets();
 
 test("the self model has views drawn in columns on the drawing sheet, so the rules below read real sheets", () => {
   assert.ok(drawn.length > 0);
+});
+
+// The sheet's scale is chosen by the step a view draws at, asked without the search that chooses its figure
+// (`columnsStepOf`, `plateScaleOf`): the step it names is the one the figure is then drawn at.
+test("the step a sheet's scale is chosen by is the step its figure is drawn at", () => {
+  for (const { view, one, probe } of drawn) assert.equal(probe.step, one.step, view.id);
 });
 
 test("rule 1: the wires on one side of a card share it evenly", () => {

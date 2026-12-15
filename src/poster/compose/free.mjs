@@ -41,7 +41,12 @@ export const FAULTS = Object.freeze(["cards", "boundary", "lines", "labels"]);
  * @param {((id: string) => boolean) | null} [inside] whether a part is inside the package, for the boundary's measure
  */
 export function measureFree(layout, field = null, inside = null) {
-  const { crossings, bends, defects, routes, crossed } = measureLayout(layout, { slanting: true });
+  // A figure measured on its sheet is the drawing sheet's column figure, whose card sides share their length evenly
+  // among their wires (rule 1 of the sheet); a radial figure or a spine is measured without one.
+  const { crossings, bends, defects, routes, crossed } = measureLayout(layout, {
+    slanting: true,
+    evenSides: field !== null,
+  });
   /** @type {Set<string>} */
   const faults = new Set(
     defects.map(({ code }) => (code === "layout_label_collision" ? "labels" : "lines")),

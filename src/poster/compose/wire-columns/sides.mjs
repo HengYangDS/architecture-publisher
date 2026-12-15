@@ -187,7 +187,15 @@ export const takeSides = ({ boxOf, boxes, forced, plans }) => {
     if (plan.same) continue;
     const picks = pairsOf(plan);
     const at = picks.findIndex((pick) => pick.out === plan.exitSide && pick.in === plan.entrySide);
-    sides.push({ id: plan.relation.id, chosen: at < 0 ? 0 : at, picks });
+    // `pair` is the pair the wire took, and `pinnable` whether a held pair would move it: a trunk's branch keeps the
+    // side its trunk stands at (`holdSides`).
+    sides.push({
+      id: plan.relation.id,
+      chosen: at < 0 ? 0 : at,
+      picks,
+      pair: [plan.exitSide, plan.entrySide],
+      pinnable: !plan.outTrunk && !plan.inTrunk,
+    });
   }
   return sides;
 };

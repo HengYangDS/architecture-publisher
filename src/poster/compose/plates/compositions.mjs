@@ -9,7 +9,7 @@ import { ROW_LIMIT, viewRows } from "../../../layout/rows.mjs";
 import { refuse } from "../../../refusal.mjs";
 import { compare, platesOf } from "../../plate.mjs";
 import { HOUSE_STYLE, POSTER } from "../../tokens.mjs";
-import { columnsPlate } from "../boxed.mjs";
+import { columnsStepOf } from "../columns.mjs";
 import { gutterFor } from "./key.mjs";
 
 /**
@@ -251,13 +251,14 @@ export function plateScaleOf(model, view, typefaces, icons, style = HOUSE_STYLE)
   // A style that names a composition needs a scale at which both that composition and the grid of tiers lay the view
   // out: the grid is the plate's basis, and the composition gets the room its own figure needs. The page prints the
   // figure at 1/scale of the box, so of the scales that draw it the one whose printed type is nearest the style's is
-  // taken; a style that states no size keeps the largest, as before. The composition's own figure is asked first and
-  // the grid only of a scale that figure would take: the grid's search costs seconds a scale, the figure's milliseconds.
+  // taken; a style that states no size keeps the largest, as before. The composition is asked first, and only for the
+  // step it draws at (`columnsStepOf`), never for its figure: the search that chooses the figure is run once, at the
+  // scale taken. The grid is asked only of a scale that step would take.
   for (const scale of plateScales(style)) {
     if (styled.composition === "columns") {
-      const drawn = columnsPlate({ ...scene, scale }, styled, figureBoxOf(style, scale));
-      if ("fault" in drawn) continue;
-      const printed = printedAt(POSTER.steps[drawn.one.step].name, scale);
+      const drawn = columnsStepOf({ ...scene, scale }, styled, figureBoxOf(style, scale));
+      if (drawn.step === undefined) continue;
+      const printed = printedAt(POSTER.steps[drawn.step].name, scale);
       // The sheet's type never prints under the size its style declares, and between sizes the figure fills its
       // field: a scale under 1 draws the figure larger on the same plate, and the plateau the declared size gives
       // is taken from above only.

@@ -84,78 +84,80 @@ test("labels may not overlap labels, cards, other wires or the boundary edge", (
 
 test("route defects are counted, not refused", () => {
   const connecting = (id, from, ...points) => ({ relations: [{ id, from, to: "far" }], points });
-  const measured = measureLayout(
-    geometry({
-      cards: new Map([
-        ["beside", { x: 1000, y: 100, width: 100, height: 60 }],
-        ["fan", { x: 1450, y: 200, width: 250, height: 60 }],
-      ]),
-      paths: [
-        path("near-a", [0, 0], [0, 100]),
-        path("near-b", [12, 0], [12, 100]),
-        path("end-a", [200, 0], [200, 50]),
-        path("end-b", [200, 60], [200, 120]),
-        path("labelled", [400, 0], [400, 100]),
-        // 30 apart for 200: beyond the parallel spacing, but long enough to read as one.
-        path("bus-a", [800, 0], [800, 200]),
-        path("bus-b", [830, 0], [830, 200]),
-        // Each turns 30 above or below the card; only one connects it.
-        connecting("by-card", "near", [1050, 0], [1050, 70], [1200, 70]),
-        connecting("owned", "beside", [1080, 160], [1080, 190], [1200, 190]),
-        // The ports of one side of a card stand nearer than two wires may run: in and out of one card, and two out
-        // of one, are that side's own ports where they stand on it. The same two laid alongside away from the card
-        // are read as any two wires are.
-        {
-          relations: [{ id: "away-one", from: "fan", to: "one" }],
-          points: [
-            [2000, 0],
-            [2000, 200],
-          ],
-        },
-        {
-          relations: [{ id: "away-two", from: "fan", to: "two" }],
-          points: [
-            [2030, 0],
-            [2030, 200],
-          ],
-        },
-        {
-          relations: [{ id: "fan-in", from: "far", to: "fan" }],
-          points: [
-            [1500, 0],
-            [1500, 200],
-          ],
-        },
-        {
-          relations: [{ id: "fan-out", from: "fan", to: "far" }],
-          points: [
-            [1530, 0],
-            [1530, 200],
-          ],
-        },
-        {
-          relations: [{ id: "fan-one", from: "fan", to: "one" }],
-          points: [
-            [1600, 0],
-            [1600, 200],
-          ],
-        },
-        {
-          relations: [{ id: "fan-two", from: "fan", to: "two" }],
-          points: [
-            [1630, 0],
-            [1630, 200],
-          ],
-        },
-      ],
-      labels: [label("other", 410, 40)],
-      arrows: [
-        { relations: relation("head-a"), x: 600, y: 100 },
-        { relations: relation("head-b"), x: 610, y: 100 },
-      ],
-      arrow: 9,
-    }),
-  );
+  const sheet = geometry({
+    cards: new Map([
+      ["beside", { x: 1000, y: 100, width: 100, height: 60 }],
+      ["fan", { x: 1450, y: 200, width: 250, height: 60 }],
+    ]),
+    paths: [
+      path("near-a", [0, 0], [0, 100]),
+      path("near-b", [12, 0], [12, 100]),
+      path("end-a", [200, 0], [200, 50]),
+      path("end-b", [200, 60], [200, 120]),
+      path("labelled", [400, 0], [400, 100]),
+      // 30 apart for 200: beyond the parallel spacing, but long enough to read as one.
+      path("bus-a", [800, 0], [800, 200]),
+      path("bus-b", [830, 0], [830, 200]),
+      // Each turns 30 above or below the card; only one connects it.
+      connecting("by-card", "near", [1050, 0], [1050, 70], [1200, 70]),
+      connecting("owned", "beside", [1080, 160], [1080, 190], [1200, 190]),
+      // The ports of one side of a card stand nearer than two wires may run: in and out of one card, and two out
+      // of one, are that side's own ports where they stand on it. The same two laid alongside away from the card
+      // are read as any two wires are.
+      {
+        relations: [{ id: "away-one", from: "fan", to: "one" }],
+        points: [
+          [2000, 0],
+          [2000, 200],
+        ],
+      },
+      {
+        relations: [{ id: "away-two", from: "fan", to: "two" }],
+        points: [
+          [2030, 0],
+          [2030, 200],
+        ],
+      },
+      {
+        relations: [{ id: "fan-in", from: "far", to: "fan" }],
+        points: [
+          [1500, 0],
+          [1500, 200],
+        ],
+      },
+      {
+        relations: [{ id: "fan-out", from: "fan", to: "far" }],
+        points: [
+          [1530, 0],
+          [1530, 200],
+        ],
+      },
+      {
+        relations: [{ id: "fan-one", from: "fan", to: "one" }],
+        points: [
+          [1600, 0],
+          [1600, 200],
+        ],
+      },
+      {
+        relations: [{ id: "fan-two", from: "fan", to: "two" }],
+        points: [
+          [1630, 0],
+          [1630, 200],
+        ],
+      },
+    ],
+    labels: [label("other", 410, 40)],
+    arrows: [
+      { relations: relation("head-a"), x: 600, y: 100 },
+      { relations: relation("head-b"), x: 610, y: 100 },
+    ],
+    arrow: 9,
+  });
+  // The sides of a drawing sheet's cards share their length among their wires, so its ports are excused the room two
+  // wires keep alongside; the grid of tiers is measured without that, and reads the same ports as any two wires.
+  const measured = measureLayout(sheet, { evenSides: true });
+  assert.ok(measureLayout(sheet).routes.length > measured.routes.length);
   assert.deepEqual(measured.defects, []);
   assert.deepEqual(
     measured.routes.map(({ kind, relations }) => `${kind} ${relations}`),

@@ -34,9 +34,10 @@ export { insideLength, kin, slanted, straddlesFrame, turnsBack } from "./measure
  *   arrows?: Array<{ relations: Array<{ id: string }>, x: number, y: number }>,
  *   arrow?: number,
  *   boundary: { x: number, y: number, width: number, height: number } | null }} geometry
- * @param {{ slanting?: boolean }} [options]
+ * @param {{ slanting?: boolean, evenSides?: boolean }} [options] `evenSides` where each card side shares its length
+ *   evenly among its wires (`routeDefects`)
  */
-export function measureLayout(geometry, { slanting = false } = {}) {
+export function measureLayout(geometry, { slanting = false, evenSides = false } = {}) {
   const segments = segmentsOf(geometry.paths);
   const defects = [];
   let crossings = 0;
@@ -199,7 +200,7 @@ export function measureLayout(geometry, { slanting = false } = {}) {
     crossings,
     bends,
     defects,
-    routes: routeDefects(geometry, segments),
+    routes: routeDefects(geometry, segments, Infinity, evenSides),
     crossed: [...crossed],
   };
 }

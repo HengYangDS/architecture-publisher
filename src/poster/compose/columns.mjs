@@ -79,8 +79,9 @@ function* groupings(layers) {
  * @param {{ model: any, typefaces: any, icons: any, style: any, scale?: number }} scene
  * @param {import("../../plan/views.mjs").View} view
  * @param {{ width: number, height: number }} field
+ * @param {boolean} [probe] where only the step that draws is asked for (`columnsStepOf`)
  */
-export function columnsOf(scene, view, field) {
+export function columnsOf(scene, view, field, probe = false) {
   const relations = drawnRelations(view);
   const component = new Map(view.components.map((one) => [one.id, one]));
   const named = scene.model.repository?.name ?? scene.model.title;
@@ -124,10 +125,9 @@ export function columnsOf(scene, view, field) {
       return { width: own.width, height: cards.boxes.height(part, own.width) };
     };
     /** The figure one grouping of the view's rows draws, on the shared rows or off them, or null where it is refused. */
-    const drawnAt = (
+    const drawOnce = (
       /** @type {string[][]} */ rows,
       /** @type {boolean} */ aligned,
-      /** @type {number} */ limit,
       /** @type {{ [id: string]: [string, string] } | null} */ forced = null,
       /** @type {Map<string, number> | null} */ held = null,
     ) => {
@@ -188,17 +188,45 @@ export function columnsOf(scene, view, field) {
         reached(drawn.fault);
         return null;
       }
-      return {
-        cards,
-        limit,
-        layout,
-        measured,
-        drawn,
-        aligned,
-        placement,
-        forced,
-        sides: layout.sides ?? [],
+      return { cards, layout, measured, drawn, aligned, placement, sides: layout.sides ?? [] };
+    };
+    /**
+     * Every figure this step has drawn, by what it is drawn from: its columns, whether it stands on the shared rows, the
+     * rows held, and the pins that move a wire of it. The search asks for one figure many times, from many starts and
+     * under every limit, and a held run asks for every figure again under its pins. A pin moves a wire only where the
+     * figure drawn without it gave that wire another pair (`holdSides`, wire-columns/sides.mjs), so a figure whose
+     * wires the pins leave alone is the one already drawn.
+     * @type {Map<string, any>}
+     */
+    const drawings = new Map();
+    /** The figure one grouping draws under a limit and a set of held pairs, drawn once however often it is asked for. */
+    const drawnAt = (
+      /** @type {string[][]} */ rows,
+      /** @type {boolean} */ aligned,
+      /** @type {number} */ limit,
+      /** @type {{ [id: string]: [string, string] } | null} */ forced = null,
+      /** @type {Map<string, number> | null} */ held = null,
+    ) => {
+      const place = JSON.stringify([rows, aligned, held && [...held].sort()]);
+      const once = (/** @type {Array<[string, [string, string]]> | null} */ pins) => {
+        const key = place + JSON.stringify(pins);
+        if (!drawings.has(key))
+          drawings.set(key, drawOnce(rows, aligned, pins && Object.fromEntries(pins), held));
+        return drawings.get(key);
       };
+      const plain = once(null);
+      const pins = Object.entries(forced ?? {}).sort(([a], [b]) => (a < b ? -1 : 1));
+      const taken = new Map(
+        (plain?.sides ?? []).map((/** @type {any} */ entry) => [entry.id, entry]),
+      );
+      const moving = plain
+        ? pins.filter(([id, [out, into]]) => {
+            const entry = taken.get(id);
+            return entry?.pinnable && (entry.pair[0] !== out || entry.pair[1] !== into);
+          })
+        : pins;
+      const figure = moving.length ? once(moving) : plain;
+      return figure && { ...figure, limit, forced };
     };
     /**
      * A grouping's crossings as a number, without drawing it: over each gap between two columns, a wire crosses another
@@ -372,6 +400,24 @@ export function columnsOf(scene, view, field) {
         );
       prepared.push({ limit, groups });
     }
+    if (probe) {
+      // The sheet's scale asks only which step draws a figure (`columnsStepOf`): the first figure answers, taken from
+      // the same groupings in the same order as the search below, and nothing is searched.
+      const draws = prepared.some(({ limit, groups }) =>
+        groups.some((count) =>
+          count.some((orders) =>
+            orders.some(
+              (order) =>
+                drawnAt(order, true, limit) ??
+                drawnAt(order, false, limit) ??
+                moved(null, order, limit, null),
+            ),
+          ),
+        ),
+      );
+      if (draws) return { figures: [], step: index };
+      continue;
+    }
     /**
      * The step's candidates under one set of held side pairs. The cards stand on the sheet's shared rows where the
      * wires can be drawn so (`onRows`), and keep their threads' own places where they cannot.
@@ -543,3 +589,14 @@ export function columnsOf(scene, view, field) {
     fault: null,
   };
 }
+
+/**
+ * The type step a view is drawn at in columns in a box, or the furthest fault its steps came to: what the sheet's
+ * scale is chosen by (`plateScaleOf`, plates/compositions.mjs). It is the step `columnsOf` draws its figures at,
+ * found without the search that chooses among them.
+ * @param {Parameters<typeof columnsOf>[0]} scene
+ * @param {Parameters<typeof columnsOf>[1]} view
+ * @param {Parameters<typeof columnsOf>[2]} field
+ * @returns {{ step?: number, fault?: string | null }}
+ */
+export const columnsStepOf = (scene, view, field) => columnsOf(scene, view, field, true);

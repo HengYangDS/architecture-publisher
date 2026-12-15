@@ -126,34 +126,44 @@ export function settleOrders(paths, boxes, gaps, apart) {
       (!into || leaves(into, points[points.length - 1], points[points.length - 2]))
     );
   };
-  /** The drawing's cost in the house's weights: crossings, and the faults a reader cannot undo; where `touched` names
-   *  wires, only what those wires take part in, which is all an exchange between them can change. */
-  const cost = (/** @type {number[] | null} */ touched = null) => {
-    const counts = (/** @type {number} */ index) => !touched || touched.includes(index);
-    const all = paths.flatMap(({ points }, index) =>
-      stretchesOf(points)
-        .filter(([p, q]) => !near(p[0], q[0]) || !near(p[1], q[1]))
-        .map((stretch) => ({ index, stretch })),
+  /** Each wire's stretches that have a length, kept so that pricing an exchange reads them without making them again. */
+  const kept = paths.map(() => /** @type {number[][][]} */ ([]));
+  const keep = (/** @type {number} */ index) => {
+    kept[index] = stretchesOf(paths[index].points).filter(
+      ([p, q]) => !near(p[0], q[0]) || !near(p[1], q[1]),
     );
+  };
+  paths.forEach((_, index) => keep(index));
+  /** What two stretches of different wires are to each other: a crossing, a fault a reader cannot undo, or neither. */
+  const meeting = (/** @type {number[][]} */ s, /** @type {number[][]} */ t) => {
+    if (crosses(s, t)) return "crossing";
+    if (upright(s) !== upright(t)) return meetsAt(s, t) || meetsAt(t, s) ? "fault" : null;
+    const { shared, apart: off } = beside(s, t);
+    // Two runs on one line that overlap, or end within a join of each other, read as one wire; two beside each
+    // other nearer than a wire's room read as one line.
+    return (off < 0.5 ? shared > -ROUTE.join : shared > 0.5 && off < apart - 0.5) ? "fault" : null;
+  };
+  /** The drawing's cost in the house's weights: crossings, and the faults a reader cannot undo; where `touched` names
+   *  wires, only what those wires take part in, which is all an exchange between them can change. Each pair of
+   *  stretches is met once: from the wire that counts, and of two that count from the later one. */
+  const cost = (/** @type {number[] | null} */ touched = null) => {
+    const counted = touched ?? paths.map((_, index) => index);
     let crossings = 0;
     let faults = 0;
-    for (let i = 0; i < all.length; i += 1)
-      for (let j = i + 1; j < all.length; j += 1) {
-        if (all[i].index === all[j].index) continue;
-        if (!counts(all[i].index) && !counts(all[j].index)) continue;
-        const [s, t] = [all[i].stretch, all[j].stretch];
-        if (crosses(s, t)) crossings += 1;
-        else if (upright(s) === upright(t)) {
-          const { shared, apart: off } = beside(s, t);
-          // Two runs on one line that overlap, or end within a join of each other, read as one wire; two beside
-          // each other nearer than a wire's room read as one line.
-          if (off < 0.5 ? shared > -ROUTE.join : shared > 0.5 && off < apart - 0.5) faults += 1;
-        } else if (meetsAt(s, t) || meetsAt(t, s)) faults += 1;
+    for (const index of counted) {
+      for (const s of kept[index]) {
+        for (let other = 0; other < kept.length; other += 1) {
+          if (other === index || (other < index && counted.includes(other))) continue;
+          for (const t of kept[other]) {
+            const met = meeting(s, t);
+            if (met === "crossing") crossings += 1;
+            else if (met === "fault") faults += 1;
+          }
+        }
+        if (alongCard(s)) faults += 1;
       }
-    for (const { index, stretch } of all) if (counts(index) && alongCard(stretch)) faults += 1;
-    paths.forEach(({ points }, index) => {
-      if (counts(index) && turnsBack(points)) faults += 1;
-    });
+      if (turnsBack(paths[index].points)) faults += 1;
+    }
     return crossings * HOUSE.rank.crossing + faults * HOUSE.rank.route;
   };
   const legal = (/** @type {number[]} */ touched) =>
@@ -220,6 +230,7 @@ export function settleOrders(paths, boxes, gaps, apart) {
         const [a, b] = [valueOf(one), valueOf(other)];
         put(one, b);
         put(other, a);
+        touched.forEach(keep);
         const next = legal(touched) ? cost(touched) : Infinity;
         if (next < before - 1e-9) {
           traded = true;
@@ -227,6 +238,7 @@ export function settleOrders(paths, boxes, gaps, apart) {
           // Put back in place: the labels read the same arrays the paths hold.
           paths[one.index].points.splice(0, Infinity, ...saved[0]);
           paths[other.index].points.splice(0, Infinity, ...saved[1]);
+          touched.forEach(keep);
         }
       }
     if (!traded) break;

@@ -59,12 +59,14 @@ const staggered = ([a1, a2, b1, b2]) =>
  *   arrow?: number }} geometry `arrow` is the length of one arrowhead
  * @param {ReturnType<typeof import("./stretches.mjs").segmentsOf>} segments
  * @param {number} [limit] the most defects to find: the measure stops there
+ * @param {boolean} [evenSides] where each card side shares its length evenly among its wires, as a drawing sheet's
+ *   does: two ports of one side are then not read against the room two wires keep alongside
  * @returns {Array<{ kind: string, relations: string, at: number[], apart?: number[] }>}
  *   `kind` names the defect, a measure that ranks candidate layouts and no
  *   refusal's code; `at` is a point of the layout where the defect lies, and
  *   `apart` how far a label stands from the other wire across and down
  */
-export function routeDefects(geometry, segments, limit = Infinity) {
+export function routeDefects(geometry, segments, limit = Infinity, evenSides = false) {
   const found = [];
   /** Adds a defect, and says whether as many are found as were asked for. */
   const add = (defect) => found.push(defect) >= limit;
@@ -84,10 +86,11 @@ export function routeDefects(geometry, segments, limit = Infinity) {
     if (Math.abs(end - from) < 0.5) return "before";
     return Math.abs(start - to) < 0.5 ? "after" : null;
   };
-  // Two wires that stand on one side of one card are that side's ports. A side shares its length evenly among its
-  // wires (rule 1 of the drawing sheet), so its ports stand nearer than two wires may run elsewhere: 30 apart on a
-  // 90 px side that carries two. Only the stretches at the card are excused; the same two wires laid alongside
-  // anywhere else are read as any two are.
+  // Two wires that stand on one side of one card are that side's ports. A drawing sheet's side shares its length
+  // evenly among its wires (rule 1 of the sheet), so its ports stand nearer than two wires may run elsewhere: 30
+  // apart on a 90 px side that carries two. Only the stretches at the card are excused; the same two wires laid
+  // alongside anywhere else are read as any two are. A figure whose sides do not share their length so, as the grid
+  // of tiers, is read without the excuse (`evenSides`).
   const ports = (s, u) =>
     s.relations.some((p) =>
       u.relations.some((q) =>
@@ -118,7 +121,7 @@ export function routeDefects(geometry, segments, limit = Infinity) {
   const between = (a, b) => {
     // Across the wires, and along them: positive overlap, negative gap.
     const apart = a.vertical ? Math.abs(a.x1 - b.x1) : Math.abs(a.y1 - b.y1);
-    if (ports(a, b)) return null;
+    if (evenSides && ports(a, b)) return null;
     const along = a.vertical
       ? Math.min(a.y2, b.y2) - Math.max(a.y1, b.y1)
       : Math.min(a.x2, b.x2) - Math.max(a.x1, b.x1);
