@@ -340,3 +340,79 @@ decisions are the same.
 defect, 925 s, of which `proof` took 409 s and `lanes` 170 s in their held searches. The acceptance of §1 asks
 for a build no slower than twice the 26 s the ten views took when it was written; the search does not meet it, and
 that is open.
+
+## 10. What the search costs, and what is still open (measured 2026-12-15, night)
+
+**The sheet's scale was chosen by a whole search.** `plateScaleOf` asks, at each scale a plate offers, only which
+type step draws a figure, and it asked `columnsPlate`, which ran the whole search to answer. On two hubs joined to
+one row of five (`tests/columns-two-hubs.test.mjs`) the scale cost 82 s and 28,637 drawings where the figure itself
+cost 1.7 s and 616. `columnsStepOf` now answers from the first figure any grouping draws, taken from the same
+groupings in the same order as the search, and `tests/drawing-sheet-rules.test.mjs` holds that the step it names is
+the step the figure is drawn at.
+
+**A figure is drawn once.** The search asks for one figure from many starts: `commits` asked for 8,973 drawings of
+which 4,645 were distinct, `peers` 9,443 and 5,219, `surfaces` 4,002 and 3,321, `structure` 2,346 and 1,689. A
+drawing is now kept by its columns, the rows held and the side pairs that move a wire of it. A held pair moves
+nothing where the figure drawn without it already gave that wire the pair, or where the wire stands on a trunk, which
+no pair moves (`pinnable`); the figure already drawn is then the answer, and a held run draws again only the figures
+its pair changes.
+
+**The exchange prices what it kept.** `settleOrders` keeps each wire's stretches instead of making them again for
+every price. Skipping a pair of wires that each meet nothing was tried as well: it is exact, since the cost is never
+under nothing, and the search of `commits` took 12.7 s of CPU with it and without, so it is not kept.
+
+**The port excuse is the drawing sheet's.** §9's excuse (two stretches on one side of one card are that side's ports)
+was applied to every layout, the grid of tiers included, where no rule divides a side evenly. `measureLayout` takes
+`evenSides` and only the column figure sets it; the grid is read as it was.
+
+**Three regressions the tests of 2026-12-13 found.** A path's record had lost its colour, so a joint's dot was drawn
+with no fill; the boundary's name read its left edge after a wire had widened the region and stood left of its
+cards; and the count of line weights in `tests/poster-spine-plate.test.mjs` had not followed the implied line
+(`docs/reference/lines.md`). All three are corrected, and the four files over 500 effective lines are split by the
+step each part performs (`wire-columns/`, `columns/`, `plates/`, `measure/`), each original file staying the entry
+its callers import.
+
+**Tried and withdrawn: reading closeness between one side's ports.** Narrowing the excuse so that two ports of one
+side nearer than a wire's room still count left every champion's own measure unchanged and changed three
+champions all the same (`commits` 8 bends to 9, `peers` 1 crossing and 11 bends to 1 route defect and 13 bends,
+`intent` 11 bends to 9): the search climbs through figures the narrower rule prices differently and arrives
+elsewhere. One better, two worse, so it is withdrawn; what it shows is that the search's result follows its path.
+
+**Measured** (one process a view at nice 15, each with 10 to 12 s of loading; the host's load between 18 and 31).
+Before, at the commit that holds §9, and after:
+
+| View        | Before (s) | After (s) |
+| ----------- | ---------- | --------- |
+| `structure` | 14         | 13        |
+| `commits`   | 29         | 24        |
+| `peers`     | 25         | 19        |
+| `surfaces`  | 35         | 18        |
+| `intent`    | 18         | 15        |
+| `admission` | 24         | 19        |
+| `runtime`   | 36         | 22        |
+| `status`    | 113        | 53        |
+| `lanes`     | 182        | 66        |
+| `proof`     | 466        | 189       |
+| All ten     | 942        | 438       |
+
+Every view draws the same figure before and after, compared as full-precision coordinates. The file
+`tests/drawing-sheet-rules.test.mjs` runs in 20 s for 642 s.
+
+**Still open.**
+
+1. **Time.** §1 asks for ten views in 52 s. What is left is the search's own shape: a held trial is a whole search,
+   up to twelve a step (`COLUMNS.search.trials`), and `moved` is about half of one search. The bounds tried in §9
+   changed champions; what stays exact is the cost of one drawing.
+2. **The weights** (`rank.crossing` 1, `rank.bend` 0.25 in `house.json`): a figure of one crossing and ten bends
+   outranks one of no crossing and fifteen bends. The numbers are the owner's.
+3. **The router's clearance from a card.** `clearBands` keeps a run `ROUTE.outline + 1` (13) from a card it passes,
+   and the measure reads a run as a card's edge only when nearer than `ROUTE.outline` (12): a run may follow a card's
+   edge 13 off for the card's whole width unpriced. One figure the search drew ran 768 px so.
+4. **Two definitions of a fault.** The exchange counts a crossing, a wire that ends on another, two runs on one line,
+   two nearer than a wire's room, a run along a card and a wire that turns back. It does not know
+   `route_wires_alongside` or a hook, which the rank prices, so an exchange may be kept that the rank prices dearer.
+5. **A card moved to another column stands at its foot.** `moved` appends, and an arrangement that needs the card
+   above the column's own is reached only from a start that already has it so.
+6. **A lone wire and a pair do not line up.** Rule 1 sets one wire at its side's middle and two at its thirds, so a
+   wire that leaves a side alone and enters a side it shares jogs by the difference (12 to 15 px on `surfaces`).
+   Drawing it straight changes rule 1, which is the owner's.
