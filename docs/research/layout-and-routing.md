@@ -372,6 +372,13 @@ cards; and the count of line weights in `tests/poster-spine-plate.test.mjs` had 
 step each part performs (`wire-columns/`, `columns/`, `plates/`, `measure/`), each original file staying the entry
 its callers import.
 
+**What the whole suite then found.** Run under one host ticket on 2026-12-16, the suite failed seven more tests for
+the same days' work, none of them among the tests that work had run: a stroked run reported the points its rounded
+corners are drawn through beside its corners; a joint two wires share was drawn twice; the line table held the
+implied row as tested by a work and its tests held two levels of weight; the rank's weights had no registered
+reader; and the pinned bytes of the small works and of the bank's plates had moved with the labels, the boundary and
+the joint's dot. With these repaired the suite passes: 1007 tests of 1007.
+
 **Tried and withdrawn: reading closeness between one side's ports.** Narrowing the excuse so that two ports of one
 side nearer than a wire's room still count left every champion's own measure unchanged and changed three
 champions all the same (`commits` 8 bends to 9, `peers` 1 crossing and 11 bends to 1 route defect and 13 bends,
@@ -400,19 +407,31 @@ Every view draws the same figure before and after, compared as full-precision co
 
 **Still open.**
 
-1. **Time.** §1 asks for ten views in 52 s. What is left is the search's own shape: a held trial is a whole search,
-   up to twelve a step (`COLUMNS.search.trials`), and `moved` is about half of one search. The bounds tried in §9
-   changed champions; what stays exact is the cost of one drawing.
+1. **Time.** §1 asks for ten views in 52 s. What is left is the search's own shape: a held trial is a whole search, up
+   to twelve a step (`COLUMNS.search.trials`), and `moved` is about half of one search. The bounds tried in §9 changed
+   champions; what stays exact is the cost of one drawing.
 2. **The weights** (`rank.crossing` 1, `rank.bend` 0.25 in `house.json`): a figure of one crossing and ten bends
    outranks one of no crossing and fifteen bends. The numbers are the owner's.
 3. **The router's clearance from a card.** `clearBands` keeps a run `ROUTE.outline + 1` (13) from a card it passes,
    and the measure reads a run as a card's edge only when nearer than `ROUTE.outline` (12): a run may follow a card's
-   edge 13 off for the card's whole width unpriced. One figure the search drew ran 768 px so.
+   edge 13 off for the card's whole width unpriced. One figure the search drew ran 768 px so. Keeping `ROUTE.parallel`
+   (24) from a card instead was measured on nine views: `status`, `peers` and `intent` lose 3, 3 and 2 bends, five
+   draw the same figure, and `lanes` goes from 2 crossings and 10 bends to 4 and 14 (`proof` was not measured). It is
+   not taken: the room wants to be preferred where a track has it, not required of every track.
 4. **Two definitions of a fault.** The exchange counts a crossing, a wire that ends on another, two runs on one line,
    two nearer than a wire's room, a run along a card and a wire that turns back. It does not know
    `route_wires_alongside` or a hook, which the rank prices, so an exchange may be kept that the rank prices dearer.
+   Measured on four views by drawing every figure of the search traded and untraded: the rank prices the traded figure
+   dearer in 0.8% to 4.7% of the figures both draw (8 of 1,047 on `commits`, 56 of 1,185 on `structure`) and cheaper
+   in 36% to 84%, and what the trades save is 34 to 340 times what they lose.
 5. **A card moved to another column stands at its foot.** `moved` appends, and an arrangement that needs the card
-   above the column's own is reached only from a start that already has it so.
+   above the column's own is reached only from a start that already has it so. Trying the head as well as the foot was
+   measured on seven views: `commits` loses its crossing and `intent` two bends, `admission` gains a crossing and two
+   bends, `runtime` gains three bends, and `peers` takes 89 s for 19. It is not taken: a wider neighbourhood on a
+   greedy climb moves where the climb ends, for better and for worse.
 6. **A lone wire and a pair do not line up.** Rule 1 sets one wire at its side's middle and two at its thirds, so a
    wire that leaves a side alone and enters a side it shares jogs by the difference (12 to 15 px on `surfaces`).
    Drawing it straight changes rule 1, which is the owner's.
+7. **The implied line has no sample in the key and no reading.** A relation other relations already lead to is drawn
+   at half weight by the owner's ruling of 2026-12-14; the table marks its row untested, and `docs/reference/lines.md`
+   says what the trials' limit makes of it.
