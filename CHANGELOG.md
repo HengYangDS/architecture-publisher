@@ -8,6 +8,8 @@ remain pre-release contracts and may contain incompatible changes.
 
 ## [Unreleased]
 
+## [0.29.0] - 2026-12-15
+
 ### Added
 
 - Four built-in palettes from the research of 2026-11-13: 紫根 `gromwell`, 薰衣 `lavender`, 栗壳 `chestnut` and 刈安
@@ -1853,6 +1855,7 @@ feedback_links=false` turns off; no text of a page is lost, and the edition, its
   during initial qualification.
 
 [in-toto Statement v1]: https://github.com/in-toto/attestation/blob/main/spec/v1/statement.md
+[0.29.0]: https://github.com/HengYangDS/architecture-publisher/releases/tag/v0.29.0
 [0.28.0]: https://github.com/HengYangDS/architecture-publisher/releases/tag/v0.28.0
 [0.27.0]: https://github.com/HengYangDS/architecture-publisher/releases/tag/v0.27.0
 [0.26.1]: https://github.com/HengYangDS/architecture-publisher/releases/tag/v0.26.1
