@@ -177,7 +177,7 @@
         "page": "half the weight of a connection's line, so the main chain stands out of it",
         "stroke": 0.8,
         "tested": false,
-        "key": null
+        "key": "implied"
       },
       "boundary": {
         "meaning": "the edge of the described repository",

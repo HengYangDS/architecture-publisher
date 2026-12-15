@@ -240,18 +240,22 @@ export function drawSegments({ x, y, strip, colors: C }, draw) {
 const KEY_ARROW = figureMetrics(figureStyles(POSTER.steps[0])).wire.arrow;
 
 /**
- * The key's sample of the heavy line, as the figure draws one (`lineLook`): the shape the table of lines names for its
- * emphasis, in the oldest dye, at the heavier weight and with its larger arrowhead, named by `label`.
+ * The key's sample of a line that weight tells apart, as the figure draws one (`lineLook`): the shape the table of
+ * lines names for its row, at the row's weight and with its arrowhead, named by `label`. The heavy line stands in the
+ * oldest dye; the lighter line of a relation other relations already lead to, in a line's own colour.
  * @param {Style} style
+ * @param {"emphasis" | "implied"} row
  * @param {string} label
  */
-export function heavyLine(style, label) {
+export function keyLine(style, row, label) {
   const lines = linesOf(style.lines);
+  const colors = colorsOf(style.tokens);
+  const heavy = row === "emphasis";
   return {
-    shape: /** @type {string} */ (lines.key("emphasis")),
-    color: colorsOf(style.tokens).dye.at(-1),
-    weight: lines.stroke(true),
-    arrow: fixed(KEY_ARROW * lines.arrow(true)),
+    shape: /** @type {string} */ (lines.key(row)),
+    color: heavy ? colors.dye.at(-1) : colors.line,
+    weight: lines.stroke(heavy, !heavy),
+    arrow: fixed(KEY_ARROW * lines.arrow(heavy)),
     label,
   };
 }
@@ -332,7 +336,7 @@ export function stripKey(model, view, style, drawn) {
     });
   if (keyed("emphasis")) {
     const { label } = view.components.find(({ id }) => id === seen.hub);
-    key.push(heavyLine(style, measures.hub(label)));
+    key.push(keyLine(style, "emphasis", measures.hub(label)));
   }
   return key;
 }

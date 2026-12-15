@@ -316,6 +316,10 @@ test("a page draws the line into its hub heavier, and leaves the strip and the c
     );
     const plain = px(figure.wire.plain.stroke);
     assert.notEqual(plain, weight, "the plain line and the hub's line differ in weight");
+    assert.ok(
+      figure.wire.faint.stroke < figure.wire.plain.stroke,
+      "the key's lighter line is lighter",
+    );
   } finally {
     await fs.rm(outDir, { recursive: true, force: true });
   }

@@ -5,7 +5,7 @@
 import { presentation } from "../../../kinds.mjs";
 import { wordsOf } from "../../../locale.mjs";
 import { two } from "../../../names.mjs";
-import { heavyLine, stripKey } from "../../strip.mjs";
+import { keyLine, stripKey } from "../../strip.mjs";
 import { POSTER, figureStyles, linesOf } from "../../tokens.mjs";
 import { matrixKey, matrixSample } from "../matrix.mjs";
 
@@ -66,8 +66,9 @@ export function gutterFor(typefaces, labels) {
 
 /**
  * The key's entries: what a plate shows and cannot say where it stands. First the marks its strips and lines show,
- * where the plates draw strips. Then the boundary, where the figure draws it, by the shape the table of lines
- * names for its row; the ground of a part outside it, where the view shows a part on that ground; and the statuses
+ * where the plates draw strips. Then the lighter line of a relation that other relations of the view already lead
+ * to, where the figure draws one; the boundary, where the figure draws it, by the shape the table of lines names
+ * for its row; the ground of a part outside it, where the view shows a part on that ground; and the statuses
  * present, each by its row's shape. The key lists no kind, since every card sets its kind's icon before the kind's
  * label. A plate drawn as a matrix draws no line: its key names its cells' marks in place of the lines' samples, and
  * draws the boundary and the statuses as the matrix draws them. On a plate drawn as a spine the heavy line is the
@@ -87,7 +88,8 @@ export function legendOf(model, view, boundary, drawn, rows, { matrix, spine }) 
   const key = matrix
     ? matrixKey(model, view, drawn, rows, matrix)
     : stripKey(model, view, drawn, spine ? rows.filter((row) => row !== "emphasis") : rows);
-  if (spine && keyed("emphasis")) key.push(heavyLine(drawn, words.spine.path));
+  if (spine && keyed("emphasis")) key.push(keyLine(drawn, "emphasis", words.spine.path));
+  if (keyed("implied")) key.push(keyLine(drawn, "implied", words.implied));
   /** A row's sample: the shape its row of lines names, or the mark a matrix draws for it. */
   const sample = (row, shape) => (matrix ? matrixSample(drawn, matrix, row) : { shape });
   const frame = keyed("boundary");

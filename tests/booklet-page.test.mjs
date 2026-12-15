@@ -297,6 +297,28 @@ test("a card whose part has no entry stands unlinked, and the page still compile
   }
 });
 
+test("the key sets a relation's line plain, into the hub and lighter where the figures draw those rows", async () => {
+  // The record is given the three looks a figure draws a relation in and the rows that ask for each: the key reads
+  // every one of them, and a look or a word it could not find would stop the typesetting.
+  const look = (stroke) => ({ stroke, arrow: 5.3, color: "#617465" });
+  const record = recordOf((one) => ({
+    ...one,
+    lines: ["relation", "emphasis", "implied"],
+    wire: { plain: look(1.1), heavy: look(2.1), faint: look(0.6) },
+  }));
+  const dir = await stage(record);
+  try {
+    await typeset(dir, [
+      "compile",
+      ...flags(dir),
+      path.join(dir, "booklet.typ"),
+      path.join(dir, "booklet.pdf"),
+    ]);
+  } finally {
+    await fs.rm(dir, { recursive: true, force: true });
+  }
+});
+
 /** The cover's summary block, as the document states it. */
 const COVER_FACTS = "query(<booklet-cover>).map((it) => it.value)";
 

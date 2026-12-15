@@ -189,6 +189,11 @@ test("a spine draws its path as the heavy line, which its key names, with a heav
     plate.legend.filter(({ label }) => label === "main path").map(({ weight }) => weight),
     [lines.stroke(true)],
   );
+  // The key names the lighter line too, at the weight the skip is drawn at.
+  assert.deepEqual(
+    plate.legend.filter(({ shape }) => shape === lines.key("implied")).map(({ weight }) => weight),
+    [lines.stroke(false, true)],
+  );
   // Each turn's arrowhead stands on a heavy wire's upright, pointing down, as large as the heavy line's arrowheads.
   const uprights = wires
     .filter(({ width }) => width === lines.stroke(true))

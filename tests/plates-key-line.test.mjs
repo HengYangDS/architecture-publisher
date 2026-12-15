@@ -27,6 +27,7 @@ const STRIPS = [
   { shape: "hub", color: "#334965", weight: 3.2, arrow: 11.6, label: "HHHH" },
   { shape: "boundary", label: "HHHH" },
   { shape: "planned", label: "HHHH" },
+  { shape: "implied", color: "#617465", weight: 0.8, arrow: 5.8, label: "HHHH" },
 ];
 const CARDS = [
   { icon: "terminal", color: "#324f3e", label: "HHHH" },
@@ -279,6 +280,18 @@ test("the key sets a count as a figure at the plate's size, a hub line at the pl
     darknessFrom(image, [hub.left + 6, hub.top], [0, 1], hub.bottom - hub.top + 1, STRIPS[3].color),
   );
   assert.ok(Math.abs(heavy - STRIPS[3].weight) <= 0.4, `the hub's line is ${heavy} px heavy`);
+  // The line of a relation other relations already lead to, read the same way, is as light as the plate draws one.
+  const faint = marks[6];
+  const light = sum(
+    darknessFrom(
+      image,
+      [faint.left + 6, faint.top],
+      [0, 1],
+      faint.bottom - faint.top + 1,
+      STRIPS[6].color,
+    ),
+  );
+  assert.ok(Math.abs(light - STRIPS[6].weight) <= 0.4, `the lighter line is ${light} px heavy`);
   // The boundary's sample has the weight of the boundary's row in the table, read across its left edge between
   // its round corners where a dash covers it, and its dash and gap, read along its lower edge, which holds one
   // whole dash between two gaps.

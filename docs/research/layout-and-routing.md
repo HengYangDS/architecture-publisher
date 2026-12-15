@@ -435,6 +435,7 @@ Every view draws the same figure before and after, compared as full-precision co
 6. **A lone wire and a pair do not line up.** Rule 1 sets one wire at its side's middle and two at its thirds, so a
    wire that leaves a side alone and enters a side it shares jogs by the difference (12 to 15 px on `surfaces`).
    Drawing it straight changes rule 1, which is the owner's.
-7. **The implied line has no sample in the key and no reading.** A relation other relations already lead to is drawn
-   at half weight by the owner's ruling of 2026-12-14; the table marks its row untested, and `docs/reference/lines.md`
-   says what the trials' limit makes of it.
+7. **The implied line has no reading.** A relation other relations already lead to is drawn at half weight by the
+   owner's ruling of 2026-12-14. Since 2026-12-16 the key of a plate and the key of the booklet hold its sample
+   where a figure draws one, a line at its own weight named in the reader's language; the table still marks its row
+   untested, and `docs/reference/lines.md` says what the trials' limit makes of it.

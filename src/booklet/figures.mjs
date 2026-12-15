@@ -96,12 +96,13 @@ const describeRefusal = (figure) =>
 /**
  * A view's figure as the record names it, every measure in pt: its file, its size and its form; its cards, each with
  * its number; the type its cards stand in; the rows of the table of lines it draws; and a relation's line as it draws
- * one, plain and into the hub. The last three the key reads, so that it draws what the figures draw.
+ * one, plain, into the hub and lighter. The last three the key reads, so that it draws what the figures draw.
  * @typedef {{ file: string, width: number, height: number, kind: string,
  *   cards: Array<{ id: string, x: number, y: number, w: number, h: number, number: number }>,
  *   type?: { name: number, kind: number }, lines?: string[],
  *   wire?: { plain: { stroke: number, arrow: number, color: string },
- *     heavy: { stroke: number, arrow: number, color: string } } }} BookletFigure
+ *     heavy: { stroke: number, arrow: number, color: string },
+ *     faint: { stroke: number, arrow: number, color: string } } }} BookletFigure
  */
 
 /**

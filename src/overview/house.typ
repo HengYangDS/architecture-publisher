@@ -609,8 +609,9 @@
   // A relation's count of cited files as the plate sets it: its figures at their size, in the line's colour.
   text(font: sans, size: entry.size * _k, weight: "regular", fill: rgb(entry.color), top-edge: "cap-height",
     bottom-edge: "baseline", str(entry.count))
-} else if entry.shape == "hub" {
-  // A relation's line into the hub as the plate draws it: its weight, its dye and its arrowhead, which it ends inside.
+} else if entry.shape == "hub" or entry.shape == "implied" {
+  // A relation's line as the plate draws it, into the hub or where other relations already lead: its weight, its
+  // colour and its arrowhead, which it ends inside.
   let (weight, arrow) = (entry.weight * _k, entry.arrow * _k)
   box(width: 16pt + arrow, height: arrow, {
     place(left + horizon, line(length: 16pt + weight, stroke: (paint: rgb(entry.color), thickness: weight)))

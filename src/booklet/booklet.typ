@@ -273,10 +273,11 @@
   #v(gapless)
   #titled("marks", in-role("reading", face: sans, weight: "bold", justify: false)[#_w.marks])
   #v(sp-m)
-  // The key draws every row of the table of lines its figures can draw: a relation's line and one into the hub
-  // (`key.wire`), a part or a relation planned or retired, in the dash its row names for the key, the boundary's
-  // region at its stroke and dash, and a part outside as its card is drawn. The figure's card carries a planned or a
-  // retired part in the same dash, so the row is the key's own. A row no figure of this book draws is not named.
+  // The key draws every row of the table of lines its figures can draw: a relation's line, one into the hub and one
+  // other relations already lead to (`key.wire`), a part or a relation planned or retired, in the dash its row names
+  // for the key, the boundary's region at its stroke and dash, and a part outside as its card is drawn. The figure's
+  // card carries a planned or a retired part in the same dash, so the row is the key's own. A row no figure of this
+  // book draws is not named.
   #let drawn(row) = _record.at("lines", default: ()).contains(row)
   #let wire = _record.at("wire", default: none)
   #let relation = _house.lines.rows.relation
@@ -287,6 +288,7 @@
   #let rows = (
     if wire != none and drawn("relation") { (key-wire(wire.plain), _w.relation) },
     if wire != none and drawn("emphasis") { (key-wire(wire.heavy), _w.hub) },
+    if wire != none and drawn("implied") { (key-wire(wire.faint), _w.implied) },
     if shown("planned") { (state("planned", rgb(_house.palette.mid)), _w.planned) },
     if shown("retired") { (state("retired", rgb(_house.figure.retired)), _w.retired) },
     if drawn("boundary") {
