@@ -29,6 +29,41 @@ import { balanceOfPlate, gateFailures } from "./gates.mjs";
 export const FAULTS = Object.freeze(["cards", "boundary", "lines", "labels"]);
 
 /**
+ * The pairs of wires whose runs lie on one line: their ink reads as one line, and neither relation on it can be told
+ * apart, so a figure that draws one is not the figure a sheet takes. Two runs count only where they lie level with each
+ * other over more than a point; two wires that meet at a right angle cross, and a crossing is drawn at a hop.
+ * @param {Array<{ points: number[][] }>} paths
+ */
+const sharedRuns = (paths) => {
+  const runs = paths.map(({ points }) => {
+    const out = [];
+    for (let index = 1; index < points.length; index += 1) {
+      const [p, q] = [points[index - 1], points[index]];
+      if (Math.abs(p[1] - q[1]) < 0.5)
+        out.push({ level: true, at: p[1], from: Math.min(p[0], q[0]), to: Math.max(p[0], q[0]) });
+      else if (Math.abs(p[0] - q[0]) < 0.5)
+        out.push({ level: false, at: p[0], from: Math.min(p[1], q[1]), to: Math.max(p[1], q[1]) });
+    }
+    return out;
+  });
+  let shared = 0;
+  for (let one = 0; one < runs.length; one += 1)
+    for (let other = one + 1; other < runs.length; other += 1)
+      if (
+        runs[one].some((a) =>
+          runs[other].some(
+            (b) =>
+              a.level === b.level &&
+              Math.abs(a.at - b.at) < 0.5 &&
+              Math.min(a.to, b.to) - Math.max(a.from, b.from) > 0.5,
+          ),
+        )
+      )
+        shared += 1;
+  return shared;
+};
+
+/**
  * A free layout's wiring by the layout's measure, and its first fault (`FAULTS`), or null where it may be drawn: the
  * measure's defects are lines through a card or along another line, and labels over a card, another label, another
  * relation's line or the boundary's edge; a label its composition found no place for is one too.
@@ -60,6 +95,7 @@ export function measureFree(layout, field = null, inside = null) {
   if (sheet && sheet.leaving) faults.add("boundary");
   return {
     crossings,
+    shared: sharedRuns(layout.paths),
     bends,
     routes: routes.length,
     routeDefects: routes,

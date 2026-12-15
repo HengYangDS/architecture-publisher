@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { measureLayout, measureSheet } from "../src/layout/measure.mjs";
+import { measureFree } from "../src/poster/compose/free.mjs";
 
 const relation = (id) => [{ id }];
 const path = (id, ...points) => ({ relations: relation(id), points });
@@ -370,4 +371,28 @@ test("a wire that runs past its end and comes back is counted on the sheet", () 
     { width: 400, height: 200 },
   );
   assert.equal(sheet.returns, 1);
+});
+
+test("two wires of one card on one line are one line to a reader, so the free measure counts them", () => {
+  const free = (/** @type {any[]} */ paths) => ({
+    cards: new Map(),
+    paths,
+    labels: [],
+    arrows: [],
+    arrow: 0,
+    boundary: null,
+    unplaced: [],
+  });
+  const wire = (/** @type {string} */ id, /** @type {string} */ to, ...points) => ({
+    relations: [{ id, from: "x", to }],
+    points,
+  });
+  // A card's two wires leaving by one point may share a run: the layout measure reads it as a bus and counts no
+  // defect, and the free measure counts the run, since past the card it is one line two relations are named on.
+  const bus = free([wire("a", "y", [0, 0], [100, 0]), wire("b", "z", [50, 0], [200, 0])]);
+  assert.deepEqual(codes(measureLayout(bus)), []);
+  assert.equal(measureFree(bus).shared, 1);
+  const cross = free([wire("a", "y", [0, 0], [100, 0]), wire("b", "z", [50, -50], [50, 50])]);
+  assert.equal(measureFree(cross).shared, 0);
+  assert.equal(measureFree(cross).crossings, 1);
 });

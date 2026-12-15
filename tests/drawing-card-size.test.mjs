@@ -28,6 +28,12 @@ const drawing = Object.freeze({
   }),
 });
 
+/** The size the drawing prints a card's name at and the least width it prints a card at, in points. */
+const { cardType: NAME, cardLeast: LEAST, cardTall: TALL } = HOUSE.styles.drawing.figure;
+
+/** How near the stated size a plate prints: its scales stand a thirtieth apart, so the type does too. */
+const NEAR = NAME / 30;
+
 /** A length in the figure's px as the plate prints it, in points: over the plate's scale and its pixels per point. */
 const points = (length, scale = 1) => length / scale / HOUSE.plate.pixelsPerPoint;
 
@@ -43,8 +49,9 @@ async function composed(model, style) {
 }
 
 test("only the drawing style states a card's printed name size and least width", () => {
-  assert.equal(HOUSE.styles.drawing.figure.cardType, 12);
-  assert.equal(HOUSE.styles.drawing.figure.cardLeast, 190);
+  // The prototype's card, 190 by 58 pt, with its name set larger than the prototype's 12 pt: the owner asked on
+  // 2026-12-16 for larger type in the same card, so that less of it stands blank.
+  assert.deepEqual([NAME, LEAST, TALL], [13, 190, 58]);
   for (const name of ["register", "monograph"])
     assert.equal(HOUSE.styles[name].figure?.cardType ?? null, null, name);
   // The card width and the grid of whole columns the earlier round forced are gone: a card is its own width.
@@ -52,13 +59,13 @@ test("only the drawing style states a card's printed name size and least width",
   assert.equal("cardMaximum" in HOUSE.styles.drawing.figure, false);
 });
 
-test("a card's least width follows its name's type: 190 pt over 12 pt at every step", () => {
+test("a card's least width follows its name's type: the stated width over the stated size at every step", () => {
   for (const step of POSTER.steps) {
     const styled = figureStyles(step, HOUSE.styles.drawing.figure);
     const metrics = figureMetrics(styled);
     assert.equal(
       metrics.card.minimumWidth,
-      Math.round(((190 / 12) * step.name) / 8) * 8,
+      Math.round(((LEAST / NAME) * step.name) / 8) * 8,
       step.name,
     );
   }
@@ -72,11 +79,11 @@ test("the drawing's plates print the stated size, the densest included", async (
   assert.ok(plates.length > 0);
   for (const plate of plates) {
     const size = printed(plate.step, plate.scale ?? 1);
-    // The old chooser took the largest type the body admitted; a sheet that states 12 pt names never prints larger,
+    // The old chooser took the largest type the body admitted; a sheet that states its names' size never prints larger,
     // and the stated size is also the least a sheet's names print at: a dense view shares its columns rather than
     // setting its type down.
     assert.ok(
-      Math.abs(size - 12) <= 0.4,
+      Math.abs(size - NAME) <= NEAR + 0.02,
       `plate ${plate.page} prints ${size.toFixed(2)} pt at step ${plate.step}`,
     );
   }
@@ -88,10 +95,10 @@ test("the drawing's cards keep the prototype's proportion to their name's type",
   for (const plate of plates) {
     const scale = plate.scale ?? 1;
     const size = printed(plate.step, scale);
-    // The prototype's card: 190 pt wide and 52 to 58 pt tall at a 12 pt name. A card printed smaller keeps the same
-    // share of its type; one printed at 12 pt stands at the prototype's own measure, never the 227 by 100 pt an
-    // earlier round drew.
-    const share = size / 12;
+    // The sheet's card: 190 pt wide and 58 pt tall at the stated name size. A card printed smaller keeps the same
+    // share of its type; one printed at the stated size stands at the prototype's own measure, never the 227 by
+    // 100 pt an earlier round drew.
+    const share = size / NAME;
     // The least width the engine gives a card at this step, in points: rounded to whole 8 px, as every card metric is.
     const least = points(
       figureMetrics(figureStyles(POSTER.steps[plate.step], HOUSE.styles.drawing.figure)).card
@@ -101,14 +108,14 @@ test("the drawing's cards keep the prototype's proportion to their name's type",
     // Every card metric is rounded to whole 8 px, so the least width may sit half a step either side of the
     // prototype's measure: 4 px, printed at this plate's scale.
     assert.ok(
-      Math.abs(least - 190 * share) <= points(4, scale) + 1e-9,
+      Math.abs(least - LEAST * share) <= points(4, scale) + 1e-9,
       `plate ${plate.page} least ${least.toFixed(1)} pt`,
     );
     for (const /** @type {any} */ part of plate.report.parts) {
       const width = points(part.box.width, scale);
       const height = points(part.box.height, scale);
       assert.ok(
-        width >= 190 * share - 1.5,
+        width >= LEAST * share - 1.5,
         `plate ${plate.page} draws a card ${width.toFixed(1)} pt wide`,
       );
       assert.ok(
@@ -116,7 +123,7 @@ test("the drawing's cards keep the prototype's proportion to their name's type",
         `plate ${plate.page} draws a card ${width.toFixed(1)} pt wide`,
       );
       assert.ok(
-        height <= 64 * share,
+        height <= (TALL + 6) * share,
         `plate ${plate.page} draws a card ${height.toFixed(1)} pt tall at ${size.toFixed(1)} pt names`,
       );
     }
@@ -143,14 +150,19 @@ test("the drawing's own plates are no seam to warn of", async () => {
 test("a plate printed at or above the stated size is no seam; one printed under it is", async () => {
   const model = validateModel(minimalModel());
   const views = await planViews(model, async () => ({ fits: true, width: 1, height: 1 }));
-  const base = { views: [views[0].id], step: 0, composition: { step: 0 } };
-  // The first step prints 18 px over 1.5 px/pt: 12 pt at the plate's own scale, and 4 pt densified three times.
-  assert.deepEqual(seamWarnings([{ ...base, scale: 1 }], views, model, drawing), []);
+  const at = (/** @type {number} */ step, /** @type {number} */ scale) => ({
+    views: [views[0].id],
+    step,
+    scale,
+    composition: { step },
+  });
+  const stated = POSTER.steps.findIndex((_, step) => Math.abs(printed(step) - NAME) < NEAR);
+  assert.ok(stated >= 0, "no step prints the stated size at a plate's own scale");
+  // The step that prints the stated size at the plate's own scale is no seam; the smallest step, densified three
+  // times, prints a third of 12 pt and is one.
+  assert.deepEqual(seamWarnings([at(stated, 1)], views, model, drawing), []);
   assert.deepEqual(
-    seamWarnings([{ ...base, scale: 3 }], views, model, drawing).map(({ code, path }) => [
-      code,
-      path,
-    ]),
+    seamWarnings([at(0, 3)], views, model, drawing).map(({ code, path }) => [code, path]),
     [["plate_type_smallest", `/views/${views[0].id}`]],
   );
 });
@@ -162,7 +174,7 @@ test("the ETHOS proof plane keeps the stated size and no view is left unfitted",
   const { plates } = await composed(model, drawing);
   for (const plate of plates) {
     assert.ok(
-      Math.abs(printed(plate.step, plate.scale ?? 1) - 12) <= 0.4,
+      Math.abs(printed(plate.step, plate.scale ?? 1) - NAME) <= NEAR + 0.02,
       `plate ${plate.page} prints ${printed(plate.step, plate.scale ?? 1).toFixed(2)} pt`,
     );
     assert.equal(plate.unfitted ?? null, null, plate.views[0]);

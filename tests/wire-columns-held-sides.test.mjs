@@ -61,3 +61,40 @@ test("a wire held to a side pair leaves and enters by that pair, and every pair 
     assert.deepEqual(endsOf(held), [pick.out, pick.in]);
   }
 });
+
+// A wire's row may lie beyond both its cards: `landing` stands a row over `catalog` in the next column and `cli` over
+// `catalog` in its own, so the row is the track between the two rows. The wire then leaves by the top that faces
+// the track and enters by the foot that faces it, two turns; entering by the side that faces its source took a
+// third, a step down in the gap (every wire of three turns on the ten ETHOS sheets of 2026-12-16 was drawn so).
+test("a wire whose row lies beyond both its cards leaves and enters by the top and the foot that face it", () => {
+  const boxes = new Map([
+    ["cli", { x: 48, y: 54, width: 288, height: 90 }],
+    ["catalog", { x: 48, y: 299, width: 288, height: 90 }],
+    ["landing", { x: 716, y: 54, width: 288, height: 90 }],
+  ]);
+  const placement = {
+    columns: [
+      { x: 48, width: 288, members: [{ id: "cli" }, { id: "catalog" }] },
+      { x: 716, width: 288, members: [{ id: "landing" }] },
+    ],
+    boxes,
+    gaps: [380],
+  };
+  const relations = [{ id: "r", from: "catalog", to: "landing", label: "runs" }];
+  const layout = wireColumns(CARDS, placement, relations, FIELD, "sheet", 40, true, true, null);
+  assert.ok(layout, "the sheet is not wired");
+  const [{ points }] = layout.paths;
+  assert.deepEqual(
+    [sideOf(points[0], boxes.get("catalog")), sideOf(points.at(-1), boxes.get("landing"))],
+    ["top", "bottom"],
+  );
+  assert.equal(
+    points.length,
+    4,
+    `the wire turns ${points.length - 2} times: ${JSON.stringify(points)}`,
+  );
+  const [{ picks, chosen }] = layout.sides;
+  assert.equal(picks[chosen].turns, 2);
+  // The pair it had before is still offered, at the turns it really takes.
+  assert.equal(picks.find((pick) => pick.out === "top" && pick.in === "left")?.turns, 3);
+});

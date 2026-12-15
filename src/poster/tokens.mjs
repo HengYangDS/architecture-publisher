@@ -291,8 +291,8 @@ export function figureStyles(step, look = null) {
       // margin each side and a band over the name that the card's code stands in (`styles.<name>.figure.cardRoom`).
       room: look?.cardRoom ?? null,
       // The size a card's name prints at, in points, and the least width a card prints at, in points: a drawing style
-      // sets them as its prototype's sheet does, 12 pt names in cards of 190 pt at the narrowest. The figure is drawn
-      // in px at its scale, so both follow the name's own type and hold their printed size at any scale.
+      // sets them as its prototype's sheet does: its names' size in cards of 190 pt at the narrowest. The figure
+      // is drawn in px at its scale, so both follow the name's own type and hold their printed size at any scale.
       type: look?.cardType ?? null,
       least: look?.cardLeast ?? null,
       // The least height a card prints at, in points of the sheet: a drawing style sets it with the width, so that a
@@ -335,7 +335,8 @@ export function figureMetrics(styles) {
   const separation = Math.max(POSTER.spacing.separation, round(2 * POSTER.wire.arrow * unit));
   const pad = round(20 * unit);
   // A style that names the size its card's name prints at, and the least width a card prints at, states them in points
-  // of the sheet, as the prototype's does: a card of 190 pt set with a name of 12 pt keeps that share of its name's
+  // of the sheet, as the prototype's does: a card's width keeps its share of its name's type at every step, so a
+  // denser figure's cards keep the sheet's proportions.
   // type at every step, so a denser figure's cards keep the sheet's proportions.
   const declared =
     styles.card?.type && styles.card?.least ? styles.card.least / styles.card.type : null;

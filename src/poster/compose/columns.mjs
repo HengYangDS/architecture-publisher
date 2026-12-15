@@ -73,9 +73,10 @@ function* groupings(layers) {
 /**
  * The figures a view draws in columns, or the reason none is drawn: the type step the style's card type asks for and
  * the scales its plate offers, weighed as the engine weighs every figure. A style that states the size its card's name
- * prints at (`styles.<name>.figure.cardType`) has the nearest step at or above it taken first, so a drawing sheet keeps its
- * prototype's 12 pt names instead of filling its body with the largest type it admits; a style that states none takes
- * the largest step, as before. Ties go the larger step, then to the scales from the plate's own outwards.
+ * prints at (`styles.<name>.figure.cardType`) has the nearest step at or above it taken first, so a drawing sheet
+ * keeps its names at the size it states instead of filling its body with the largest type it admits; a style that
+ * states none takes the largest step, as before. Ties go the larger step, then to the scales from the plate's own
+ * outwards.
  * @param {{ model: any, typefaces: any, icons: any, style: any, scale?: number }} scene
  * @param {import("../../plan/views.mjs").View} view
  * @param {{ width: number, height: number }} field

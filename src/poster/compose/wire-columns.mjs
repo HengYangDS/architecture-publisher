@@ -6,13 +6,14 @@
  * 1. The sheet has tracks, as a drawing sheet's body does: a wire runs across on a track of its own, and two wires never
  *    run along one track where their runs overlap. Tracks are laid one wire's room apart (`spacing.separation`), nearest
  *    the height each wire wants; a track may be shared by two wires whose stretches across do not meet.
- * 2. A wire leaves a card at the middle of the side that faces its target, and enters its target at the middle of the
- *    side that faces its source; several wires on one side share it evenly. Where the two heights differ it turns
- *    once, in a lane of the gap beside its target. No wire enters a card's top or foot, and none runs along a card's
- *    outline, which would read as the card's own edge.
- * 3. The relations that leave one card, or enter one, several at once share one upright trunk in the gap beside that
- *    card, and each branch meets the trunk in a track of its own, as a drafting sheet's bus: the prototype's three
- *    media cards hang from one trunk at 110, 200 and 290 points.
+ * 2. A wire leaves and enters each card by the side that takes the fewest turns to its track (`takeSides`,
+ *    wire-columns/sides.mjs): the side that faces the other card where the track is level with the card, and the top
+ *    or the foot that faces the track where it lies beyond the card. Several wires on one side share it evenly, but
+ *    for one drawn straight to its run (`settleOrders`, wire-columns/exchange.mjs). None runs along a card's outline,
+ *    which would read as the card's own edge.
+ * 3. No relation shares a port with another: a card's side is divided among the relations that leave or enter by it,
+ *    each at its own place with its own arrowhead, so a reader follows any one of them from card to card. (The trunk a
+ *    fan once shared is not drawn; `lanesOf` forms none.)
  * 4. A relation that spans more than one column crosses the columns between on one straight line, on a track that
  *    crosses none of their cards; a relation that finds no such track goes round the figure by the corridor above or
  *    below the cards.

@@ -1,23 +1,30 @@
 /**
- * The side of its source a wire leaves by and the side of its target it enters by (wire-columns.mjs): a side carries
- * only the wires it has room for, the wires of one fan choose together, and a top or a foot is used only through a
- * clear corridor.
+ * The side of its source a wire leaves by and the side of its target it enters by (wire-columns.mjs): at each end the
+ * side that takes the fewest turns to the wire's row, a top or a foot only through a clear corridor, and no side with
+ * more wires than it has room for.
  */
 import { ROUTE } from "../../../layout/measure.mjs";
+
+/**
+ * The wires a card's side has room for: one at each of its parts, less one. The wires of one side run out of it toward
+ * their rows, and two of them nearer than a wire's room read as one line, so the share must keep that room. A 90px side
+ * carries two wires; a 288px edge five or more.
+ * @param {{ width: number, height: number }} box
+ * @param {string} side
+ */
+export const roomOf = (box, side) => {
+  const length = side === "left" || side === "right" ? box.height : box.width;
+  return Math.max(1, Math.floor(length / ROUTE.parallel) - 1);
+};
 
 /**
  * Chooses each wire's pair of sides and writes it on the wire's plan; returns the pair of every relation.
  * @param {any} sheet
  */
 export const takeSides = ({ boxOf, boxes, forced, plans }) => {
-  // A side carries its wires at its own even share, one at each n+1 part: the wires of one fan run out of the side
-  // toward their rows, and two of them nearer than a wire's room read as one line, so the share must keep that room.
-  // A 90px side carries two wires; a 288px edge five or more.
   const capacity = (/** @type {string} */ key) => {
     const [id, side] = key.split("|");
-    const box = boxOf(id);
-    const length = side === "left" || side === "right" ? box.height : box.width;
-    return Math.max(1, Math.floor(length / ROUTE.parallel) - 1);
+    return roomOf(boxOf(id), side);
   };
   /** The side of a card that faces the other card, at the end of a wire. */
   const acrossSide = (/** @type {any} */ plan, /** @type {"out" | "in"} */ end) => {
@@ -53,15 +60,24 @@ export const takeSides = ({ boxOf, boxes, forced, plans }) => {
       return corridor(box, plan.row, "bottom") ? "bottom" : null;
     return null;
   };
-  /** Whether a wire's cards share a band of height, so that a run at its row leaves and enters square at both ends. */
-  const level = (/** @type {any} */ plan) => {
-    const { a, b } = plan;
-    return Math.max(a.y, b.y) < Math.min(a.y + a.height, b.y + b.height) - 0.5;
+  /**
+   * The turns a wire makes at one end by a side: one by a top or a foot, which faces its row; by the side that faces
+   * the other card, none where the row is level with the card, and two where the row lies beyond it, since the wire
+   * then steps to its row in a gap.
+   */
+  const turnsAt = (
+    /** @type {any} */ plan,
+    /** @type {"out" | "in"} */ end,
+    /** @type {string} */ side,
+  ) => {
+    if (side === "top" || side === "bottom") return 1;
+    const box = end === "out" ? plan.a : plan.b;
+    return plan.row < box.y + 0.5 || plan.row > box.y + box.height - 0.5 ? 2 : 0;
   };
   /**
-   * The side pairs a wire may take, each with the turns its route needs: the sides that face the other card (a straight
-   * run none, a step across a gap two), a top or a foot that faces its row in place of one of them (one), and both
-   * (two). The composer exchanges these pairs on the drawn figure (`sides`, below).
+   * The side pairs a wire may take, each with the turns its route needs, counted end by end (`turnsAt`): the sides
+   * that face the other card, a top or a foot that faces its row in place of one of them, and both. The composer
+   * exchanges these pairs on the drawn figure (`sides`, below).
    * @param {any} plan
    * @returns {Array<{ out: string, in: string, turns: number }>}
    */
@@ -71,11 +87,15 @@ export const takeSides = ({ boxOf, boxes, forced, plans }) => {
     const vent = verticalSide(plan, "out");
     const ventIn = verticalSide(plan, "in");
     return [
-      { out, in: into, turns: level(plan) ? 0 : 2 },
-      ...(vent ? [{ out: vent, in: into, turns: 1 }] : []),
-      ...(ventIn ? [{ out, in: ventIn, turns: 1 }] : []),
-      ...(vent && ventIn ? [{ out: vent, in: ventIn, turns: 2 }] : []),
-    ];
+      [out, into],
+      ...(vent ? [[vent, into]] : []),
+      ...(ventIn ? [[out, ventIn]] : []),
+      ...(vent && ventIn ? [[vent, ventIn]] : []),
+    ].map(([from, to]) => ({
+      out: from,
+      in: to,
+      turns: turnsAt(plan, "out", from) + turnsAt(plan, "in", to),
+    }));
   };
   /** @type {Map<string, number>} */
   const load = new Map();
@@ -93,69 +113,25 @@ export const takeSides = ({ boxOf, boxes, forced, plans }) => {
       add(`${lower}|top`, 1);
     }
   }
-  // The wires of one source card leave by one side together: a fan split across two sides turns back on itself at the
-  // card, and its two halves cross where they cross the gap. A fan whose rows all face one top or one foot leaves by
-  // it when its across side cannot carry the fan at a wire's room apart, or when the fan's own turns are fewer so; a
-  // level fan stays across, and a fan whose rows lie inside the card's extent has no other side.
-  /** @type {Map<string, any[]>} */
-  const byFan = new Map();
-  for (const plan of plans) {
-    if (plan.same) continue;
-    const key = `${plan.relation.from}|${verticalSide(plan, "out") ?? "level"}`;
-    byFan.set(key, [...(byFan.get(key) ?? []), plan]);
-  }
-  /** The side each fan leaves by: the across side it faces, or the top or foot its rows face. */
-  const fanSide = new Map();
-  for (const [key, fan] of byFan) {
-    const side = key.split("|")[1];
-    const acrossKey = `${fan[0].relation.from}|${acrossSide(fan[0], "out")}`;
-    const acrossTurns = fan.reduce((sum, plan) => sum + (level(plan) ? 0 : 2), 0);
-    const fits = (load.get(acrossKey) ?? 0) + fan.length <= capacity(acrossKey);
-    const upright = side === "top" || side === "bottom";
-    const leaves =
-      upright && (!fits || acrossTurns > fan.length) ? side : acrossSide(fan[0], "out");
-    fanSide.set(key, leaves);
-    if (leaves !== "top" && leaves !== "bottom")
-      for (let one = 0; one < fan.length; one += 1) add(acrossKey, 1);
-    // An upright fan adds nothing to the across side: its wires leave by the top or the foot.
-  }
-  for (const plan of plans) {
-    if (plan.same) continue;
-    const key = `${plan.relation.from}|${verticalSide(plan, "out") ?? "level"}`;
-    plan.exitSide = /** @type {string} */ (fanSide.get(key));
-    plan.entrySide = acrossSide(plan, "in");
-    plan.entryY = plan.row;
-    add(`${plan.relation.to}|${plan.entrySide}`, 1);
-  }
-  // Entries: a wire enters by the side facing its source. Where a side would carry more wires than stand there at a
-  // wire's room, the wire of that side whose row a top or a foot faces enters by it instead.
-  // (The loop below gives up the wire that loses least; every such move costs one turn.)
-  // A target side over its room gives up, one at a time, the wire that loses least by its top or foot that faces the
-  // row; a wire with no such side (its row inside the card's extent) stays, and a side still over stays over.
-  const ventOverflow = () => {
-    for (let moves = 0; moves < plans.length * 2; moves += 1) {
-      const over = [...load].filter(([key, count]) => count > capacity(key));
-      /** @type {any} */
-      let best = null;
-      for (const [key] of over) {
-        const [id, side] = key.split("|");
-        for (const plan of plans) {
-          if (plan.same || plan.relation.to !== id || plan.entrySide !== side) continue;
-          const vent = verticalSide(plan, "in");
-          if (vent === null) continue;
-          const into = `${plan.relation.to}|${vent}`;
-          if ((load.get(into) ?? 0) >= capacity(into)) continue;
-          const loss = 1;
-          if (!best || loss < best.loss) best = { plan, vent, loss };
-        }
-      }
-      if (!best) break;
-      add(`${best.plan.relation.to}|${best.plan.entrySide}`, -1);
-      best.plan.entrySide = best.vent;
-      add(`${best.plan.relation.to}|${best.vent}`, 1);
-    }
+  // Each end of a wire takes the side that turns least on the way to its row (`turnsAt`): the top or the foot that
+  // faces the row wherever the row lies beyond the card, and the side that faces the other card where the row is level
+  // with the card or a card shuts the way to it. A wire that left a top for a row over its target and then entered by
+  // the target's side stepped down in the gap beside it, three turns where its foot takes two; every wire of three
+  // turns on the ten sheets of 2026-12-16 was drawn so. A top or a foot that already carries the wires it has room for
+  // sends the next one to the side across.
+  const sideAt = (/** @type {any} */ plan, /** @type {"out" | "in"} */ end) => {
+    const id = end === "out" ? plan.relation.from : plan.relation.to;
+    const vent = verticalSide(plan, end);
+    const roomy = vent && (load.get(`${id}|${vent}`) ?? 0) < capacity(`${id}|${vent}`);
+    const side = roomy ? vent : acrossSide(plan, end);
+    add(`${id}|${side}`, 1);
+    return side;
   };
-  ventOverflow();
+  for (const plan of plans) {
+    if (plan.same) continue;
+    plan.exitSide = sideAt(plan, "out");
+    plan.entrySide = sideAt(plan, "in");
+  }
   // A composer that prices one exchange (`columns.mjs`) holds a wire to a side pair its own figure chose elsewhere.
   // The pin stands after this pass has chosen, and the counts follow it, so a side the pin joins may stand over its
   // room and one it leaves under it; the rank of the figure the pin draws is what says whether the exchange is
@@ -181,7 +157,7 @@ export const takeSides = ({ boxOf, boxes, forced, plans }) => {
   holdSides();
   // The pairs each wire may take, in the order this pass priced them, go out with the layout: the price here counts
   // only the turns a pair's route needs, so a composer that has the drawn figure may exchange a pair where the lines
-  // it makes others cross are cheaper (`refined`, columns.mjs).
+  // it makes others cross are cheaper (`heldSearch`, columns.mjs).
   const sides = [];
   for (const plan of plans) {
     if (plan.same) continue;

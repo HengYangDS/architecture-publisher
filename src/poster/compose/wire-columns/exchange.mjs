@@ -4,11 +4,16 @@ import { ROUTE, turnsBack } from "../../../layout/measure.mjs";
 /**
  * The ports of each card side and the lanes of each gap, exchanged between the wires that share them wherever the
  * exchange leaves the sheet cheaper. Every wire is drawn first; then two wires that leave or enter one side trade their
- * ports, and two wires that turn upright in one gap trade their lanes, if the drawing's cost falls — counted by
+ * ports, two that turn upright in one gap trade their lanes, and two that run across in one band between the rows of
+ * cards trade their tracks, if the drawing's cost falls — counted by
  * arithmetic on the drawn stretches, in the house's weights: each crossing, and each fault a reader cannot undo (two
  * runs closer than a wire's room, a run along a card's edge, a run that turns back on itself). An exchange keeps
  * every stretch's span and moves only its height or its x, and one that would carry a stretch onto a card, or leave a
- * card other than square to its side, is not made. The rounds stop when a round exchanges nothing.
+ * card other than square to its side, is not made. The rounds stop when a round exchanges nothing. Two wires that cross
+ * each other where one exchange alone leaves them crossing trade two of the places they share at once: the order of
+ * two ports and the order of the tracks behind them are one choice, and neither half of it pays alone. Last, a wire
+ * that steps aside between two runs that lie along one direction is drawn straight where its port may stand level
+ * with the run it steps to (`straighten`).
  * @param {Array<{ relations: Array<{ from: string, to: string }>, points: number[][] }>} paths
  * @param {Map<string, { x: number, y: number, width: number, height: number }>} boxes
  * @param {Array<{ left: number, right: number }>} gaps
@@ -172,10 +177,24 @@ export function settleOrders(paths, boxes, gaps, apart) {
     );
   /**
    * The places two wires may trade: the ports of one card side, where a port is the end of a wire with the stretch that
-   * leaves it; and the lanes of one gap, where a lane is an inner upright stretch.
-   * @type {Array<{ kind: "port" | "lane", group: string, index: number, at: number }>}
+   * leaves it; the lanes of one gap, where a lane is an inner upright stretch; and the tracks of one band between the
+   * rows of cards, where a track is an inner stretch across.
+   * @type {Array<{ kind: "port" | "lane" | "track", group: string, index: number, at: number }>}
    */
   const places = [];
+  /** The rows the cards stand in, top to bottom, as the spans of height they cover. */
+  const rowSpans = cards
+    .map((box) => [box.y, box.y + box.height])
+    .sort((a, b) => a[0] - b[0])
+    .reduce((merged, [top, bottom]) => {
+      const last = merged.at(-1);
+      if (last && top < last[1] + 0.5) last[1] = Math.max(last[1], bottom);
+      else merged.push([top, bottom]);
+      return merged;
+    }, /** @type {number[][]} */ ([]));
+  /** The band a height lies in: how many rows of cards stand wholly above it. */
+  const bandAt = (/** @type {number} */ y) =>
+    rowSpans.filter(([, bottom]) => bottom < y + 0.5).length;
   paths.forEach(({ points }, index) => {
     const { from, to, out, in: into } = ends[index];
     if (points.length >= 3) {
@@ -184,25 +203,32 @@ export function settleOrders(paths, boxes, gaps, apart) {
     }
     for (let at = 1; at + 2 < points.length; at += 1) {
       const stretch = [points[at], points[at + 1]];
-      if (!upright(stretch)) continue;
+      if (!upright(stretch)) {
+        places.push({ kind: "track", group: `band|${bandAt(points[at][1])}`, index, at });
+        continue;
+      }
       const gap = gaps.findIndex(
         ({ left, right }) => points[at][0] > left - 0.5 && points[at][0] < right + 0.5,
       );
       if (gap >= 0) places.push({ kind: "lane", group: `gap|${gap}`, index, at });
     }
   });
-  /** Moves one place of a wire to `value`: a port along its side, a lane across its gap. */
+  // A port on a left or right side and a track move in height, with the turns their stretches make; a port on a top
+  // or a foot, and a lane, move across.
+  const axisOf = (/** @type {{ kind: string, group: string }} */ place) => {
+    if (place.kind !== "port") return place.kind === "track" ? 1 : 0;
+    const side = place.group.split("|").pop();
+    return side === "left" || side === "right" ? 1 : 0;
+  };
+  /** Moves one place of a wire to `value`: a port along its side, a lane across its gap, a track across its band. */
   const put = (
     /** @type {{ kind: string, group: string, index: number, at: number }} */ place,
     value,
   ) => {
     const { points } = paths[place.index];
-    const side = place.kind === "port" ? place.group.split("|").pop() : "lane";
-    // A port on a left or right side moves in height, with the turn its stretch makes; one on a top or foot, and a
-    // lane, move across.
-    const axis = side === "left" || side === "right" ? 1 : 0;
+    const axis = axisOf(place);
     const pair =
-      place.kind === "lane"
+      place.kind !== "port"
         ? [place.at, place.at + 1]
         : place.at === 0
           ? [0, 1]
@@ -212,27 +238,51 @@ export function settleOrders(paths, boxes, gaps, apart) {
   const valueOf = (
     /** @type {{ kind: string, group: string, index: number, at: number }} */ place,
   ) => {
-    const point = paths[place.index].points[place.at];
-    const side = place.kind === "port" ? place.group.split("|").pop() : "lane";
-    return side === "left" || side === "right" ? point[1] : point[0];
+    return paths[place.index].points[place.at][axisOf(place)];
   };
+  /** Two wires trade one place each: the port, the lane or the track of one takes the other's. */
+  const trade = (/** @type {any} */ one, /** @type {any} */ other) => {
+    const [a, b] = [valueOf(one), valueOf(other)];
+    put(one, b);
+    put(other, a);
+  };
+  /** How many times two wires cross each other. */
+  const crossingsBetween = (/** @type {number} */ one, /** @type {number} */ other) =>
+    kept[one].reduce((sum, s) => sum + kept[other].filter((t) => crosses(s, t)).length, 0);
   for (let round = 0; round < 6; round += 1) {
     let traded = false;
     for (let i = 0; i < places.length; i += 1)
       for (let j = i + 1; j < places.length; j += 1) {
         const [one, other] = [places[i], places[j]];
         if (one.group !== other.group || one.index === other.index) continue;
-        const saved = [one.index, other.index].map((index) =>
-          paths[index].points.map((point) => [...point]),
-        );
         const touched = [one.index, other.index];
+        const saved = touched.map((index) => paths[index].points.map((point) => [...point]));
         const before = cost(touched);
-        const [a, b] = [valueOf(one), valueOf(other)];
-        put(one, b);
-        put(other, a);
-        touched.forEach(keep);
-        const next = legal(touched) ? cost(touched) : Infinity;
-        if (next < before - 1e-9) {
+        const between = crossingsBetween(one.index, other.index);
+        const priced = () => {
+          touched.forEach(keep);
+          return legal(touched) ? cost(touched) : Infinity;
+        };
+        trade(one, other);
+        let cleared = priced() < before - 1e-9;
+        // Two wires that cross each other may need two exchanges at once: each other place they share is traded with
+        // this one, and the first pair that leaves the drawing cheaper is kept.
+        cleared =
+          between &&
+          !cleared &&
+          places.some((place, k) => {
+            if (k === i || place.index !== one.index) return false;
+            return places.some((mate, l) => {
+              if (l === j || mate.index !== other.index || mate.group !== place.group) return false;
+              trade(place, mate);
+              const cheaper = priced() < before - 1e-9;
+              if (!cheaper) trade(place, mate);
+              return cheaper;
+            });
+          })
+            ? true
+            : cleared;
+        if (cleared) {
           traded = true;
         } else {
           // Put back in place: the labels read the same arrays the paths hold.
@@ -243,4 +293,50 @@ export function settleOrders(paths, boxes, gaps, apart) {
       }
     if (!traded) break;
   }
+  /** How many wires each side of a card carries. */
+  const carried = new Map();
+  for (const { from, to, out, in: into } of ends)
+    for (const key of [`${from}|${out}`, `${to}|${into}`])
+      carried.set(key, (carried.get(key) ?? 0) + 1);
+  /**
+   * A wire that steps aside between two runs along one direction, drawn straight: the port at one of its ends is stood
+   * level with the run the step leads to, and the step's two turns are gone. The port stays on its own side, a wire's
+   * room off the side's corners, and the move is kept only where the drawing costs no more for it, so a port never
+   * comes nearer its neighbour than a wire's room. The end on the side that carries fewer wires is tried first: the
+   * side that shares its length among more wires keeps its even share. A trunk's branch keeps its trunk.
+   */
+  const straighten = (/** @type {number} */ index) => {
+    const { points, branch } = /** @type {any} */ (paths[index]);
+    if (branch || points.length < 4) return false;
+    const { from, to, out, in: into } = ends[index];
+    const tries = [
+      { start: true, side: out, box: boxes.get(from), load: carried.get(`${from}|${out}`) },
+      { start: false, side: into, box: boxes.get(to), load: carried.get(`${to}|${into}`) },
+    ]
+      .filter(({ side, box }) => side && box)
+      .sort((one, other) => one.load - other.load);
+    for (const { start, side, box } of tries) {
+      if (!box) continue;
+      const [port, turn, back, far] = start ? points : [...points].reverse();
+      // The axis a port moves along its side: its height on a left or a right, its place across on a top or a foot.
+      const axis = side === "left" || side === "right" ? 1 : 0;
+      // The step stands square to the port's stretch, and the run after it lies along that stretch.
+      if (!near(turn[1 - axis], back[1 - axis]) || !near(back[axis], far[axis])) continue;
+      const level = back[axis];
+      const low = axis ? box.y : box.x;
+      const high = low + (axis ? box.height : box.width);
+      if (level < low + ROUTE.parallel - 0.5 || level > high - ROUTE.parallel + 0.5) continue;
+      const saved = points.map((/** @type {number[]} */ point) => [...point]);
+      const before = cost([index]);
+      const moved = axis ? [port[0], level] : [level, port[1]];
+      if (start) points.splice(0, 3, moved);
+      else points.splice(points.length - 3, 3, moved);
+      keep(index);
+      if (legal([index]) && cost([index]) < before + 1e-9) return true;
+      points.splice(0, Infinity, ...saved);
+      keep(index);
+    }
+    return false;
+  };
+  for (let index = 0; index < paths.length; index += 1) while (straighten(index));
 }

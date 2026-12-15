@@ -203,11 +203,14 @@ export function partBoxes({
     height: (component, width) => {
       const { name, strip, details, captionLines: caption } = text(component, width);
       // A style that states the least height its cards print at keeps that height at every type step, as it keeps
-      // their least width: a card stands at its text's height or at the style's, whichever is greater.
+      // their least width: a card stands at its text's height or at the style's, whichever is greater. A card that
+      // centres its text in a stated height has that height for its margin, so its text keeps only the gap between
+      // its own lines from the card's edges where the height is short; every other card keeps its padding.
+      const margin = styles.card?.centre && card.minimumHeight ? card.detailGap : card.pad;
       return Math.max(
         card.minimumHeight ?? 0,
         roomAbove +
-          2 * card.pad +
+          2 * margin +
           name.length * styles.name.line +
           (strip ? card.detailGap + strip.thickness : 0) +
           card.detailGap +

@@ -439,3 +439,77 @@ Every view draws the same figure before and after, compared as full-precision co
    owner's ruling of 2026-12-14. Since 2026-12-16 the key of a plate and the key of the booklet hold its sample
    where a figure draws one, a line at its own weight named in the reader's language; the table still marks its row
    untested, and `docs/reference/lines.md` says what the trials' limit makes of it.
+
+## 11. Fewer turns, larger type, and one line two names (measured 2026-12-16, after the owner read the ten sheets)
+
+The owner read the ten built sheets and named three faults: wires that cross where they need not (`01-status`'s R1,
+R3 and R14), runs with needless bends and small jogs, and text and marks small enough to leave the sheet blank; and
+the key's C1 and R1 stood at different centres and sizes. Each is answered at its cause.
+
+**A probe must bind the checkout.** Read without the ETHOS checkout bound, a probe draws different figures from the
+build: the build binds `sources`, sets the strip's length and draws cited-file counts, so the search picks other
+figures. Every number below is from a probe passed the checkout as `build.zsh` passes it (`PORT_REPO`,
+`PROBE_REPO`); a probe whose numbers were read unbound was withdrawn and all of them re-measured.
+
+**The side a wire enters by is the one that turns least.** `takeSides` (wire-columns/sides.mjs) priced the entry
+side as "the side facing the source" and offered a top or a foot only when the side overflowed. A wire whose row lay
+over its target therefore stepped down in the gap beside it: three turns where the foot facing the track takes two.
+Each end now takes the side whose turns to the row are fewest (`turnsAt`), a top or a foot only through a clear
+corridor, and each side only as many wires as it has room for (`roomOf`).
+
+**A crossing two wires share is traded in both places at once.** Two wires that leave one card's side and cross each
+other where their tracks separate need both the port order and the track order changed; neither pays alone. The
+exchange (`settleOrders`, wire-columns/exchange.mjs) tries both together, trades the tracks of one band between the
+rows of cards, and draws straight a wire that steps aside between two runs along one direction (`straighten`: its
+port moves level with the run it steps to, if it keeps a wire's room off the side's corners and the drawing costs no
+more).
+
+**Two wires laid on one line are one line.** `measureFree` now counts `shared`: pairs of wires whose level runs
+overlap on one line beyond a point. The layout measure excuses such a run when two relations meet at a card (a bus,
+each wire followed through it), so the count is of the drawing's own, and `rank` prices it at 1 like a crossing.
+A card's two wires may cross only where every side either of them could move to stands at its room; wherever a side
+has room, the crossing is theirs to undo (rule 6 of `tests/drawing-sheet-rules.test.mjs`, stated with `roomOf`).
+Measured on the self model's `layout` view: the shared run and two sibling crossings before the price, one sibling
+crossing after, and that one is forced (the card's right side holds two wires and its top is blocked).
+
+**The type is the largest the sheets carry without a new fault.** Steps print at 12, 13.33, 16 and 18.67 pt; the
+prototype sets 12. The new code at 12 pt, at 13.33 pt (`cardType` 13) and at 16 pt, on the same ten views
+(crossings / route defects / bends / jogs):
+
+| View        | 12 pt, before  | 12 pt, new code | 13.33 pt, chosen | 16 pt          |
+| ----------- | -------------- | --------------- | ---------------- | -------------- |
+| `status`    | 1 / 0 / 12 / 1 | 0 / 0 / 8 / 0   | 0 / 0 / 8 / 0    | 0 / 0 / 8 / 0  |
+| `intent`    | 0 / 0 / 7 / 0  | 0 / 0 / 4 / 0   | 0 / 0 / 5 / 0    | 0 / 0 / 5 / 0  |
+| `proof`     | 2 / 0 / 10 / 1 | not measured    | 2 / 0 / 10 / 0   | 2 / 0 / 13 / 0 |
+| `admission` | 0 / 0 / 12 / 1 | 0 / 0 / 12 / 0  | 1 / 0 / 8 / 0    | 0 / 0 / 12 / 0 |
+| `lanes`     | 2 / 0 / 10 / 0 | 1 / 0 / 13 / 0  | 2 / 0 / 9 / 0    | 1 / 0 / 12 / 0 |
+| `commits`   | 1 / 0 / 9 / 0  | 1 / 0 / 10 / 0  | 0 / 0 / 4 / 0    | 1 / 0 / 8 / 0  |
+| `peers`     | 0 / 0 / 15 / 1 | 1 / 0 / 6 / 0   | 1 / 0 / 7 / 0    | 3 / 0 / 12 / 1 |
+| `structure` | 0 / 0 / 4 / 0  | 0 / 0 / 5 / 0   | 0 / 0 / 4 / 0    | 0 / 0 / 4 / 0  |
+| `runtime`   | 1 / 1 / 11 / 3 | 1 / 0 / 7 / 0   | 1 / 0 / 7 / 0    | 1 / 0 / 4 / 0  |
+| `surfaces`  | 0 / 0 / 15 / 1 | 0 / 1 / 12 / 0  | 0 / 1 / 12 / 0   | 0 / 0 / 12 / 0 |
+
+Totals: 7 crossings, 105 bends and 8 jogs before; 7 crossings, 74 bends and no jog at 13.33 pt; 8 crossings, 90
+bends and one jog at 16 pt. No view draws two wires on one line at 13.33 pt; `lanes` does at 16 pt. The type rises
+11% at 13.33 pt and 33% at 16 pt. 13.33 pt is chosen: the same crossings the owner saw, a third fewer bends, no jog,
+no shared run, and the largest type the sheets carry without a new fault; 16 pt is one token away.
+
+**A larger type does not shrink the blank.** The mean share of the plate's field left empty is 9.43% at 12 pt, 9.48%
+at 13.33 pt and 10.1% at 16 pt: the blank is the margin around the cards and the gaps between them, not inside them,
+so the type grew and the blank did not close. Smaller blank needs the field's own margins, which the prototype sets.
+
+**The key stands on one axis.** C1 and R1 were each set flush left at their own widths (17 and 21 pt), their centres
+two points apart and their heights 11 and 21 pt. Every specimen now stands centred in one column as wide as the
+widest of them (`relationWidth` 24), the plaque and the ring both 24 pt, the mark 10 pt and the key's text 12 pt;
+`status`'s marks and `relationWidth` grew with the type.
+
+**One route defect is the side change's, and stays open.** `surfaces` drew none at 12 pt before and one at 12 pt
+with the new sides, unchanged at 13.33 pt. It is recorded here as open rather than traded: the figure it blocks has
+neighbours this section's exchange cannot reach.
+
+**Tried and withdrawn: choosing the pairs at the drawn rows, over the cheapest few.** The rows are assigned twice
+(`seatPorts`), so the row a wire finally stands at may face another side than the one `takeSides` chose from its
+first row. Reading the pairs after the drawing and letting the cheapest few try any pair of fewer turns, measured on
+the ten views at 16 pt, cleared `peers` and `runtime` (3 crossings and 12 bends to 0 and 11; 3 and 8 to 1 and 7)
+and cost `status` and `structure` (0 and 8 to 1 and 11 with a 15 px jog; 0 and 4 to 1 and 8). Withdrawn: a pass
+that moves where the climb ends, for better and for worse, as §10's wider neighbourhoods did.

@@ -1157,8 +1157,9 @@
     for (i, (specimen, name)) in marks.enumerate() {
       let (y0, y1) = (first + i * sh.key.row * m, first + (i + 1) * sh.key.row * m)
       if i > 0 { across(y0, g.hair, c: rule) }
-      mid(x, y0, y1, specimen)
-      mid(x0 + pt(sh.key.label), y0, y1, run(name))
+      // Every specimen stands on one axis: centred in a column as wide as the widest of them, a relation's ring.
+      mid(x, y0, y1, box(width: sh.relationWidth * 1pt, align(center, specimen)))
+      mid(x0 + pt(sh.key.label), y0, y1, run(name, size: sh.key.text))
     }
   }
 }

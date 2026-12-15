@@ -147,6 +147,7 @@
   "rank": {
     "align": 1,
     "crossing": 1,
+    "shared": 1,
     "route": 1,
     "bend": 0.25,
     "miss": 4,
@@ -370,13 +371,14 @@
             "depth": 6,
             "uneven": 4
           },
-          "markSize": 9,
-          "markWidth": 17,
-          "markHeight": 11,
-          "relationWidth": 21,
+          "markSize": 10,
+          "markWidth": 24,
+          "markHeight": 14,
+          "relationWidth": 24,
           "key": {
-            "row": 1.5,
-            "label": 36
+            "row": 1.75,
+            "label": 44,
+            "text": 12
           },
           "block": {
             "text": 10.5,
@@ -430,7 +432,7 @@
         "hub": "ink",
         "nameWeight": 700,
         "cardCentre": true,
-        "cardType": 12,
+        "cardType": 13,
         "cardLeast": 190,
         "cardTall": 58,
         "cardRoom": {

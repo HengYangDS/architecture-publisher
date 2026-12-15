@@ -29,7 +29,8 @@ export const awayOf = (size, declared) =>
 export const rank = (candidate, declared, printed) => {
   const away = awayOf(printed(POSTER.steps[candidate.cards.index]), declared);
   // The cost of a figure's ink, as one number: a crossing is a figure a sheet may carry, a route defect makes a line
-  // read as something else, a bend is the ordinary price of routing, a gate missed is a defect of the plate, and blank
+  // read as something else, two wires on one line make one line read for two, a bend is the ordinary price of routing, a
+  // gate missed is a defect of the plate, and blank
   // paper counts least. The weights are the house's (`rank` in house.json), so the trade between them is declared once
   // and can be read, rather than fixed by the order the keys happen to stand in.
   // A sheet reads as a grid where its cards share few heights: every height beyond the most cards one column holds is
@@ -43,6 +44,7 @@ export const rank = (candidate, declared, printed) => {
   const cost =
     offRows * HOUSE.rank.align +
     candidate.measured.crossings * HOUSE.rank.crossing +
+    candidate.measured.shared * HOUSE.rank.shared +
     (candidate.measured.routeDefects.length +
       candidate.measured.outline +
       candidate.measured.returns) *

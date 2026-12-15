@@ -7,6 +7,7 @@ import { measureSheet, ROUTE } from "../src/layout/measure.mjs";
 import { loadModel } from "../src/model/load.mjs";
 import { planViews } from "../src/plan/views.mjs";
 import { columnsOf, columnsStepOf } from "../src/poster/compose/columns.mjs";
+import { roomOf } from "../src/poster/compose/wire-columns/sides.mjs";
 import {
   admitsView,
   figureBoxOf,
@@ -17,9 +18,10 @@ import { HOUSE_STYLE, cased, figureStyles, POSTER, ringOf } from "../src/poster/
 import { SELF_MODEL } from "./fixtures/models.mjs";
 import { icons, typefaces } from "./fixtures/strips.mjs";
 
-// A drawing sheet's figure stands in columns, and three rules hold on every one of its plates:
-// 1. A wire leaves and enters a card by the side that faces the card at its other end, and the wires on one side share
-//    it evenly: one at its middle, n at its n+1 parts.
+// A drawing sheet's figure stands in columns, and six rules hold on every one of its plates:
+// 1. A wire leaves and enters a card by the side that turns least on the way to its track, and the wires on one side
+//    share it evenly: one at its middle, n at its n+1 parts. A wire drawn straight stands its port level with its run,
+//    and its side then keeps a wire's room between its ports.
 // 2. The boundary is drawn only where the view has parts inside the package and parts outside it, and a wire between
 //    two parts inside never leaves it.
 // 3. The cards fill the drawing's field from its top to its foot; every label stands by its own wire, and none breaks
@@ -28,6 +30,9 @@ import { icons, typefaces } from "./fixtures/strips.mjs";
 //    centre on a run of its own wire, and no card under it.
 // 5. The cards stand on rows every column shares, so two cards of neighbouring columns at about one height stand at
 //    exactly one, and a branch that meets a trunk turns on its own side of the trunk, never past it and back.
+// 6. Two wires of one card never run on one line, and cross one another only where every side of the card that either
+//    could move to stands at its room: what a card's sides have room for they trade (`holdSides`, and `settleOrders`
+//    for the tracks behind them, wire-columns/exchange.mjs), and a crossing they cannot undo is drawn at a hop.
 // The measures that read rules 2 and 3 are the ones the figure is chosen by (`measureSheet`).
 
 /** The drawing style as the plates resolve it, over the house's tokens. */
@@ -77,7 +82,7 @@ test("the step a sheet's scale is chosen by is the step its figure is drawn at",
   for (const { view, one, probe } of drawn) assert.equal(probe.step, one.step, view.id);
 });
 
-test("rule 1: the wires on one side of a card share it evenly", () => {
+test("rule 1: the wires on one side of a card share it evenly, or keep a wire's room where one is drawn straight", () => {
   for (const { view, wiring } of drawn) {
     /** @type {Map<string, Set<number>>} */
     const sides = new Map();
@@ -109,15 +114,21 @@ test("rule 1: the wires on one side of a card share it evenly", () => {
     assert.ok(sides.size > 0, view.id);
     for (const [key, heights] of sides) {
       const box = wiring.cards.get(key.split("|")[0]);
-      [...heights]
-        .sort((a, b) => a - b)
-        .forEach((y, index, all) => {
-          const even = box.y + (box.height * (index + 1)) / (all.length + 1);
+      const ports = [...heights].sort((a, b) => a - b);
+      const share = (/** @type {number} */ index) =>
+        box.y + (box.height * (index + 1)) / (ports.length + 1);
+      if (ports.every((y, index) => Math.abs(y - share(index)) <= 1)) continue;
+      // A wire drawn straight stands its port level with the run it joins (`straighten`, wire-columns/exchange.mjs),
+      // off its share: the side then keeps a wire's room between its ports and off its corners.
+      const stops = [box.y, ...ports, box.y + box.height];
+      stops
+        .slice(1)
+        .forEach((y, at) =>
           assert.ok(
-            Math.abs(y - even) <= 1,
-            `${view.id}: ${key} port ${index + 1} of ${all.length} at ${y}, not ${even}`,
-          );
-        });
+            y - stops[at] >= ROUTE.parallel - 0.5,
+            `${view.id}: ${key} port at ${y} stands ${y - stops[at]} from ${stops[at]}, ports ${ports}`,
+          ),
+        );
     }
   }
 });
@@ -219,5 +230,93 @@ test("rule 5: the cards stand on shared rows, and no branch runs past its trunk 
       const names = path.relations.map((/** @type {any} */ one) => one.id).join("+");
       assert.ok(ways.size <= 1, `${view.id}: ${names} runs past its trunk and back`);
     }
+  }
+});
+
+test("rule 6: two wires of one card never run on one line, and cross only where its sides have no room for either", () => {
+  const upright = (/** @type {number[][]} */ [p, q]) => Math.abs(p[0] - q[0]) < 0.5;
+  const crossing = (/** @type {number[][]} */ s, /** @type {number[][]} */ t) => {
+    if (upright(s) === upright(t)) return false;
+    const [v, h] = upright(s) ? [s, t] : [t, s];
+    const [x, y] = [v[0][0], h[0][1]];
+    return (
+      y > Math.min(v[0][1], v[1][1]) + 0.5 &&
+      y < Math.max(v[0][1], v[1][1]) - 0.5 &&
+      x > Math.min(h[0][0], h[1][0]) + 0.5 &&
+      x < Math.max(h[0][0], h[1][0]) - 0.5
+    );
+  };
+  /** Whether two runs lie on one line over more than the point they meet at. */
+  const shared = (/** @type {number[][]} */ s, /** @type {number[][]} */ t) => {
+    if (upright(s) !== upright(t)) return false;
+    const along = upright(s) ? [1, 0] : [0, 1];
+    if (Math.abs(s[0][along[1]] - t[0][along[1]]) > 0.5) return false;
+    const [one, other] = [s, t].map(([p, q]) => [
+      Math.min(p[along[0]], q[along[0]]),
+      Math.max(p[along[0]], q[along[0]]),
+    ]);
+    return Math.min(one[1], other[1]) - Math.max(one[0], other[0]) > 0.5;
+  };
+  for (const { view, wiring } of drawn) {
+    /** Every wire's relations, by id, with the pair of sides its own figure gave it. */
+    const pairs = new Map(
+      /** @type {any[]} */ (wiring.sides ?? []).map((/** @type {any} */ entry) => [
+        entry.id,
+        entry,
+      ]),
+    );
+    const boxOf = (/** @type {string} */ id) => /** @type {any} */ (wiring.cards.get(id));
+    const used = (/** @type {string} */ card, /** @type {string} */ side) => {
+      let count = 0;
+      for (const path of /** @type {any[]} */ (wiring.paths))
+        for (const relation of path.relations) {
+          const entry = pairs.get(relation.id);
+          if (!entry) continue;
+          if (relation.from === card && entry.pair[0] === side) count += 1;
+          if (relation.to === card && entry.pair[1] === side) count += 1;
+        }
+      return count;
+    };
+    /** Whether a wire may take another pair of its own through a side of the card that has room for it. */
+    const movable = (/** @type {any} */ path, /** @type {string} */ card) =>
+      path.relations.some((/** @type {any} */ relation) => {
+        if (relation.from !== card && relation.to !== card) return false;
+        const entry = pairs.get(relation.id);
+        if (!entry) return false;
+        return entry.picks.some((/** @type {any} */ pick) => {
+          if (pick.out === entry.pair[0] && pick.in === entry.pair[1]) return false;
+          const side = relation.from === card ? pick.out : pick.in;
+          return used(card, side) < roomOf(boxOf(card), side);
+        });
+      });
+    const wires = /** @type {any[]} */ (wiring.paths).map((/** @type {any} */ path) => ({
+      path,
+      name: path.relations.map((/** @type {any} */ one) => one.id).join("+"),
+      cards: new Set(path.relations.flatMap((/** @type {any} */ one) => [one.from, one.to])),
+      stretches: path.points
+        .slice(1)
+        .map((/** @type {number[]} */ point, /** @type {number} */ index) => [
+          path.points[index],
+          point,
+        ]),
+    }));
+    wires.forEach((/** @type {any} */ one, /** @type {number} */ index) => {
+      for (const other of wires.slice(index + 1)) {
+        for (const card of [...one.cards].filter((/** @type {string} */ id) =>
+          other.cards.has(id),
+        )) {
+          const every = (/** @type {(s: any, t: any) => boolean} */ test) =>
+            one.stretches.some((/** @type {number[][]} */ s) =>
+              other.stretches.some((/** @type {number[][]} */ t) => test(s, t)),
+            );
+          assert.ok(!every(shared), `${view.id}: ${one.name} and ${other.name} run on one line`);
+          if (!every(crossing)) continue;
+          assert.ok(
+            !movable(one.path, card) && !movable(other.path, card),
+            `${view.id}: ${one.name} and ${other.name} share ${card} and cross, and its sides have room for one`,
+          );
+        }
+      }
+    });
   }
 });

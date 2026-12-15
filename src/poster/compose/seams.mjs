@@ -55,7 +55,7 @@ function messageOf(view, groups) {
  * Each plate but a matrix whose figure is set at the smallest type step, as a warning under its view's path that
  * names the seams its author could split the view along, says it has none, or says to declare views. A style that
  * states the size its card's name prints at (`styles.<name>.figure.cardType`) warns of no plate that prints at that
- * size or larger: its smallest step is the size the style asks for, as a drawing sheet sets 12 pt names on its
+ * size or larger: its smallest step is the style's size, as a drawing sheet sets its names at one size on its
  * schedule and needs no seam for it. Every other style warns of a plate at step 0, as before.
  * @param {ReadonlyArray<{ views: string[], scale?: number, composition: { kind?: string, step: number } }>} plates
  * @param {ReadonlyArray<import("../../plan/views.mjs").View>} views the planned views the plates draw
