@@ -467,12 +467,13 @@ export function drawLines(layout, scene) {
     return { heavy, size, tip, corners: headOf(tip, size), color };
   });
   const paths = layout.paths.map(({ relations, points, line }) => {
-    const { heavy, weight } = look(relations, line);
+    const { heavy, weight, color } = look(relations, line);
     return {
       relations,
       heavy,
       moved: points.map(([x, y]) => [at(x), down(y)]),
       weight,
+      color,
     };
   });
   /** @type {Set<string>} */

@@ -158,6 +158,8 @@ export function drawFigure(layout, input) {
               ? row.cardBottom + metrics.spacing.boundaryBottom
               : (row.cardBottom + tiers[index + 1].cardTop) / 2,
         }));
+        // The cards' own left edge, which the boundary's name keeps where a wire below moves the region's edge past it.
+        const cardsLeft = Math.min(...bands.map((band) => band.left));
         // A wire between two parts inside never leaves the region: where one runs past a band's right edge, as a
         // lane round the cards does, that band reaches one padding past it; one past the left edge moves the whole
         // left edge, which holds one straight line for the boundary's name. A boundary that cut such a wire would
@@ -185,6 +187,7 @@ export function drawFigure(layout, input) {
         return {
           ...boundaryIn,
           bands,
+          cardsLeft,
           x,
           y,
           width: Math.max(...bands.map((band) => band.right)) - x,
@@ -235,7 +238,8 @@ export function drawFigure(layout, input) {
     // under it share one left edge at every type step; its tab reaches 12 px before it.
     // The name stands on the boundary's left edge, over the cards there, whichever tier that edge belongs to: a
     // notch tier indented from it must not carry the name away from the cards it belongs with.
-    let tabX = at(boundary.x + metrics.spacing.boundaryPad + metrics.card.pad - 12);
+    // Where a wire inside runs round the cards and the region's edge moves out to hold it, the name stays over the cards.
+    let tabX = at(boundary.cardsLeft + metrics.spacing.boundaryPad + metrics.card.pad - 12);
     while (crossings.some((x) => at(x) > tabX - 12 && at(x) < tabX + tabWidth + 12)) tabX += 12;
     // The boundary is the region around the parts inside: a card outside stands beyond it, and no rule runs on a
     // card's own border (the holder, 2026-12-08). Its dash and stroke are the line table's own (`lines.boundary()`);

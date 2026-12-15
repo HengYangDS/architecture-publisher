@@ -180,9 +180,11 @@ test("a spine draws its path as the heavy line, which its key names, with a heav
   const [plate] = await platesOf(SEQUENCE());
   const lines = linesOf(HOUSE_STYLE.lines);
   const wires = wiresOf(plate.svg);
-  // The five relations along the path are stroked at the hub lines' weight; the branch and the skip are not.
+  // The five relations along the path are stroked at the hub lines' weight. The branch keeps a relation's own weight;
+  // the skip joins two stations the path already leads between, so it is drawn at an implied line's (lines.md).
   assert.equal(wires.filter(({ width }) => width === lines.stroke(true)).length, 5);
-  assert.equal(wires.filter(({ width }) => width === lines.stroke(false)).length, 2);
+  assert.equal(wires.filter(({ width }) => width === lines.stroke(false)).length, 1);
+  assert.equal(wires.filter(({ width }) => width === lines.stroke(false, true)).length, 1);
   assert.deepEqual(
     plate.legend.filter(({ label }) => label === "main path").map(({ weight }) => weight),
     [lines.stroke(true)],
