@@ -417,7 +417,10 @@ Every view draws the same figure before and after, compared as full-precision co
    edge 13 off for the card's whole width unpriced. One figure the search drew ran 768 px so. Keeping `ROUTE.parallel`
    (24) from a card instead was measured on nine views: `status`, `peers` and `intent` lose 3, 3 and 2 bends, five
    draw the same figure, and `lanes` goes from 2 crossings and 10 bends to 4 and 14 (`proof` was not measured). It is
-   not taken: the room wants to be preferred where a track has it, not required of every track.
+   not taken. Preferring that room, and taking less only where no such track is free, was measured on the same nine:
+   `peers` loses its crossing and two bends, `intent` two bends and `status` three, `commits` gains a crossing, and
+   `lanes` gives a crossing for six bends. It is not taken either: every variant moves where the climb ends, so no
+   preference of the router can be judged view by view until the search itself is steadier.
 4. **Two definitions of a fault.** The exchange counts a crossing, a wire that ends on another, two runs on one line,
    two nearer than a wire's room, a run along a card and a wire that turns back. It does not know
    `route_wires_alongside` or a hook, which the rank prices, so an exchange may be kept that the rank prices dearer.
