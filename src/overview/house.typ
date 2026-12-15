@@ -560,15 +560,27 @@
   v(1fr)
 }))
 
-#let _head(label, title, lead: none, label-style: (size: "head", font: sans, fill: ink)) = {
+#let _head(label, title, lead: none, label-style: (size: "head", font: sans, fill: ink)) = context {
+  // A page drawn inside the sheet's zone frame sets its head in the room between the frame's inner edge and the
+  // body's top, as one block centred there: the title's ascender keeps from the frame the distance the lead's
+  // baseline keeps from the body. The page's own baselines stand at the page's edge, which the frame's band covers,
+  // so the title and its lead move down together and keep their own distance.
+  let frame = if _sheet-look == none { none } else { _page-look.at("frame", default: none) }
+  let drop = if frame == none { 0pt } else {
+    let inner = (frame.outer + frame.band) * 1pt
+    let rise = measure(text(.._style(_size("title"), display, "regular", ink, "normal"), top-edge: "ascender",
+      bottom-edge: "baseline", title)).height
+    (inner + _e.bodyTop * 1pt + rise - _baseline.lead - _baseline.title) / 2
+  }
+  let head-base = _baseline.title + drop
   if label != none {
-    tx(margin, _baseline.title, label, size: label-style.size, font: label-style.font, fill: label-style.fill,
+    tx(margin, head-base, label, size: label-style.size, font: label-style.font, fill: label-style.fill,
       weight: if label-style.font == sans { "semibold" } else { "regular" })
   }
   // The lead stands under the title, where the title begins.
   let x = if label == none { margin } else { _e.claim * 1pt }
-  tx(x, _baseline.title, title, size: "title", font: display)
-  if lead != none { tx(x, _baseline.lead, lead, fill: soft, font: if _quiet-look { serif } else { sans },
+  tx(x, head-base, title, size: "title", font: display)
+  if lead != none { tx(x, _baseline.lead + drop, lead, fill: soft, font: if _quiet-look { serif } else { sans },
     style: if _quiet-look { "italic" } else { "normal" }) }
 }
 
@@ -997,7 +1009,7 @@
 }
 
 /// A sheet's marks on its figure: a part's design code in a ruled square at the corner of its card, as a drawing set
-/// numbers what it draws, and a relation's mark in a ruled square before its label. Both read as the schedule does, so
+/// numbers what it draws, and a relation's mark in a ring on its wire. Both read as the schedule does, so
 /// a code found on a card is found in the schedule by the same letters and number.
 #let _sheet-marks(p) = {
   let sh = _sheet-look
@@ -1018,233 +1030,250 @@
   for c in p.schedule {
     place(top + left, dx: x0 + c.x * k, dy: y0 + c.y * k, plaque(sh.markWidth * 1pt, c.code))
   }
-  // A relation's mark: its ring's middle on the middle of the label it names, a gap before the label.
+  // A relation's mark: its ring on the middle of the box the figure cleared for it on its wire, so the ring's centre
+  // stands on the line.
   for m in p.relationMarks {
-    let middle = y0 + (m.box.y + m.box.height / 2) * k
     let circle = sh.relationWidth * 1pt
-    place(top + left, dx: x0 + m.box.x * k - circle - sh.relationGap * 1pt, dy: middle - circle / 2,
-      ring-mark(circle, m.mark))
+    place(top + left, dx: x0 + (m.box.x + m.box.width / 2) * k - circle / 2,
+      dy: y0 + (m.box.y + m.box.height / 2) * k - circle / 2, ring-mark(circle, m.mark))
   }
 }
 
-/// A sheet's reading column beside its figure (`styles.<name>.page.sheet.grid`): the view's question at the top,
-/// and the general notes under it, numbered with their lines hanging beside their numbers. Its place and width are
-/// the grid's, fixed; the words wrap within it.
+/// The band's module: its depth over the rows it holds (`block.rows`). Every rule the sheet draws across its band stands
+/// on a row of it, and every cell of the reading column is a whole number of it deep, so the column keeps the band's
+/// measure.
+#let _sheet-module = if _sheet-look == none { none } else {
+  let g = _sheet-look.block
+  (_sheet-look.edges.bottom - _sheet-look.edges.top) * 1pt / (g.rows.caption + g.rows.names + g.rows.body)
+}
+
+/// A sheet's reading column beside its figure, in the frame's columns the sheet's cut gives the drawing block
+/// (src/house.mjs), its left rule the block's carried up to the frame's inner border. It is ruled into cells as the
+/// band is, each a whole number of the band's modules deep and opened by a caption row as the schedules are: at the
+/// column's head the view, its number in the caption and its question under it, the sheet's headline as the work's
+/// title heads the block, in a cell as deep as the tokens state (`reading.depth`), its lines balanced to one length;
+/// under it the general notes, numbered with their lines hanging beside their numbers; and on the column's floor the
+/// key, when the style states one (`key`), a row for each mark the figure draws and cannot say in words. A key's
+/// specimen is cut from the figure's own hand, the sizes and strokes the figure draws that mark in, and is named by the
+/// schedule's column it is found under: a part's design code in its square, a relation's number in its ring, and the
+/// package boundary's chain line. The cells stand where the tokens put them, not where their words end: a question or
+/// notes longer than their cell stop the page rather than move a rule.
 #let _sheet-reading(p) = {
   let sh = _sheet-look
   let g = sh.block
+  let r = sh.reading
+  let s = p.sheet
   let pt(n) = n * 1pt
-  let body = _sheet-body
-  let edge-left = body.left * 1pt
-  let edge-right = body.right * 1pt
-  let x = edge-left + (edge-right - edge-left) * sh.grid.figure + pt(sh.grid.gutter)
-  let w = edge-right - x
-  let pitch = pt(g.notes.pitch)
-  let set-ask = text.with(font: sans, size: sh.questionSize * 1pt, fill: soft,
-    top-edge: "baseline", bottom-edge: "baseline")
-  let ask = block(width: w, { set par(justify: true, leading: pitch, spacing: 0pt); set-ask(p.question) })
-  place(top + left, dx: x, dy: sh.question * 1pt, ask)
-  // The question is ruled off from what follows, as a sheet's note is set under its lead.
-  context { seg((x, sh.question * 1pt + measure(ask).height + 6pt), (x + w, sh.question * 1pt + measure(ask).height + 6pt), w: _line.rule, c: rule) }
-  let notes = p.at("generalNotes", default: ())
-  if notes.len() > 0 {
-    context {
-    let head = sh.question * 1pt + measure(ask).height + pt(g.notes.head)
-    place(top + left, dx: x, dy: head, text(font: sans, size: pt(g.head), weight: "bold",
-      tracking: pt(g.headTracking), fill: ink, top-edge: "baseline", bottom-edge: "baseline",
-      upper(p.sheet.generalNotes)))
-    let y = head + pt(g.notes.first)
-    for (i, note) in notes.enumerate() {
+  let m = _sheet-module
+  let (x0, x1) = (sh.edges.drawing * 1pt, _sheet-body.right * 1pt)
+  let (head, floor) = (_sheet-body.top * 1pt, sh.edges.top * 1pt)
+  let pad = pt(g.pad)
+  let (x, w) = (x0 + pad, x1 - x0 - 2 * pad)
+  let across(y, weight, c: ink) = seg((x0, y), (x1, y), w: pt(weight), c: c)
+  let mid(x, y0, y1, it) = place(top + left, dx: x, dy: y0, box(height: y1 - y0, align(horizon, it)))
+  let run(it, font: sans, size: g.text, weight: "regular", fill: ink, tracking: 0) = text(font: font,
+    size: pt(size), weight: weight, fill: fill, tracking: pt(tracking), top-edge: "cap-height", bottom-edge: "baseline", it)
+  // A cell's caption row: the cell's rule over it, its name in the row's middle, a hair rule under it.
+  let caption(y, name) = {
+    across(y, g.cell)
+    mid(x, y, y + g.rows.caption * m, run(upper(name), size: g.head, weight: "bold", tracking: g.headTracking))
+    across(y + g.rows.caption * m, g.hair)
+  }
+  // The marks the key names, in the order a reader meets them: the parts, the relations on their wires, the package.
+  let set-mark(it) = text(font: mono, size: sh.markSize * 1pt, weight: "bold", fill: ink, top-edge: "cap-height",
+    bottom-edge: "baseline", it)
+  let plaque(it) = pdf.artifact(box(width: sh.markWidth * 1pt, height: sh.markHeight * 1pt, fill: paper,
+    stroke: _line.rule + ink, align(center + horizon, set-mark(it))))
+  let ring(it) = pdf.artifact(box(width: sh.relationWidth * 1pt, height: sh.relationWidth * 1pt, radius: 50%,
+    fill: paper, stroke: _line.rule + ink, align(center + horizon, set-mark(it))))
+  let row = _house.lines.rows.boundary
+  let edge = pdf.artifact(line(length: sh.relationWidth * 1pt, stroke: (paint: rgb(_house.figure.boundary),
+    thickness: row.stroke * _k, dash: row.dash.map(length => length * _k))))
+  let marks = ()
+  if sh.key != none {
+    if p.schedule.len() > 0 { marks.push((plaque(p.schedule.at(0).code), s.design)) }
+    if p.relationMarks.len() > 0 { marks.push((ring(p.relationMarks.at(0).mark), s.mark)) }
+    if p.at("boundary", default: false) { marks.push((edge, s.package)) }
+  }
+  // The cells' rules: the notes' under the question's cell, the key's as deep over the floor as its rows need.
+  let asked = head + r.depth * m
+  let keyed = if marks.len() == 0 { floor } else { floor - (g.rows.caption + marks.len() * sh.key.row) * m }
+  seg((x0, head), (x0, floor), w: pt(g.cell), c: ink)
+  caption(head, s.view + " " + p.number)
+  let said = head + g.rows.caption * m + pt(r.question)
+  let set-ask = text.with(font: sans, size: pt(r.size), fill: ink, top-edge: "baseline", bottom-edge: "baseline")
+  let ask(width, it) = block(width: width, { set par(justify: false, leading: pt(r.pitch), spacing: 0pt); it })
+  caption(asked, s.generalNotes)
+  context {
+    // The question's lines balanced. One that takes two lines breaks where its words part: after a stop or a comma,
+    // the most even such break that leaves both lines inside the column, or else at a space, so long as its longer
+    // line passes half the question by no more than the tokens allow (`reading.uneven`, in the question's size); any
+    // other question is set at the narrowest measure that keeps as many lines as the column's width needs.
+    let natural = measure(set-ask(p.question)).width
+    let lines = calc.ceil(natural / w)
+    let parts = p.question.clusters()
+    let stops = "，、；：。？！,;:"
+    let breaks = range(1, parts.len()).filter(i => parts.at(i - 1) in stops or parts.at(i) == " ").map(i => {
+      let (first, rest) = (parts.slice(0, i).join().trim(), parts.slice(i).join().trim())
+      let wide = calc.max(measure(set-ask(first)).width, measure(set-ask(rest)).width)
+      (first: first, rest: rest, stop: parts.at(i - 1) in stops, wide: wide)
+    }).filter(one => one.wide <= w and one.wide <= natural / 2 + r.uneven * pt(r.size))
+    let kept = breaks.filter(one => one.stop)
+    let best = (if kept.len() > 0 { kept } else { breaks }).sorted(key: one => one.wide).at(0, default: none)
+    let posed = if lines == 2 and best != none {
+      ask(w, { set-ask(best.first); linebreak(); set-ask(best.rest) })
+    } else {
+      let deep = (lines - 1) * pt(r.pitch)
+      let tries = range(0, 40).map(i => calc.min(w, natural / lines + i * pt(r.size) / 4))
+      let width = tries.find(one => measure(ask(one, set-ask(p.question))).height <= deep + 0.1pt)
+      ask(if width == none { w } else { width }, set-ask(p.question))
+    }
+    place(top + left, dx: x, dy: said, posed)
+    if said + measure(posed).height + pad > asked {
+      panic("overview_sheet_refused: the view's question runs past its cell")
+    }
+    let y = asked + g.rows.caption * m + pt(g.notes.first)
+    for (i, note) in p.at("generalNotes", default: ()).enumerate() {
       place(top + left, dx: x, dy: y, text(font: mono, size: pt(g.label), fill: soft,
         top-edge: "baseline", bottom-edge: "baseline", str(i + 1) + "."))
-      let body = block(width: w - pt(g.notes.indent), {
-        set par(leading: pitch, spacing: 0pt)
+      let words = block(width: w - pt(g.notes.indent), {
+        set par(leading: pt(g.notes.pitch), spacing: 0pt)
         text(font: sans, size: pt(g.text), fill: ink, top-edge: "baseline", bottom-edge: "baseline", note)
       })
-      place(top + left, dx: x + pt(g.notes.indent), dy: y, body)
-      y += measure(body).height + pt(g.notes.after)
+      place(top + left, dx: x + pt(g.notes.indent), dy: y, words)
+      let bottom = y + measure(words).height
+      if bottom + pad > keyed { panic("overview_sheet_refused: the general notes run past their cell") }
+      y = bottom + pt(g.notes.pitch) + pt(g.notes.after)
     }
+  }
+  if marks.len() > 0 {
+    caption(keyed, s.key)
+    let first = keyed + g.rows.caption * m
+    for (i, (specimen, name)) in marks.enumerate() {
+      let (y0, y1) = (first + i * sh.key.row * m, first + (i + 1) * sh.key.row * m)
+      if i > 0 { across(y0, g.hair, c: rule) }
+      mid(x, y0, y1, specimen)
+      mid(x0 + pt(sh.key.label), y0, y1, run(name))
     }
   }
 }
 
-/// A sheet's block under its caption (`styles.drawing.page.sheet`): the general notes in the first cell, the schedule
-/// of parts in the second and the drawing block in the third, divided where the tokens divide them. The notes are the
-/// view's own words, one numbered note a sentence; the schedule names each part it draws by its design code, its
-/// name, its kind and the files it owns at the revision, named as the prototype's schedule names them;
-/// the drawing block states the work, the view, and the sheet's number, place, revision, date, scale and drafter, and
-/// closes with its acceptance.
+/// A sheet's band under its figure (`styles.drawing.page.sheet`), three cells on the frame's columns: the schedule of
+/// parts, the schedule of relations and the drawing block. The band is one module deep throughout: its height is
+/// divided into the rows the tokens count (`block.rows`), a caption's, the column names' and the body's, and every
+/// horizontal rule of the three cells stands on one of those divisions, so a rule in one cell continues a rule in the
+/// next. Each word stands in its row's middle, by its capitals, and inset from its column's rule by one pad. The
+/// schedules list eight rows a half, in two halves; the parts name each part by its design code, its name and its
+/// kind, and the relations each relation by its mark and its words. The drawing block states the work and the view in
+/// the caption's and the names' rows, then the sheet's fields two to a row, each over two of the body's rows: its
+/// name in the first and its value in the second. Its last field is the acceptance: blank until a record accepts the
+/// delivery, whose colophon states who accepted which bytes and when.
 #let _sheet-block(p) = {
   let sh = _sheet-look
   let g = sh.block
   let s = p.sheet
-  let (block-top, block-bottom) = (sh.top * 1pt, sh.bottom * 1pt)
-  let (block-left, block-right) = (_sheet-body.left * 1pt, _sheet-body.right * 1pt)
-  let (first, second) = (sh.first * 1pt, sh.second * 1pt)
   let pt(n) = n * 1pt
-  // Every line of the block sits on its baseline, as the prototype's sheet sets it: a run's top and bottom are its
-  // baseline, so `dy` is the baseline's distance from the page's top edge.
-  let on(x, y, it) = place(top + left, dx: x, dy: y, it)
+  let (band-top, band-bottom) = (sh.edges.top * 1pt, sh.edges.bottom * 1pt)
+  let (band-left, band-right) = (_sheet-body.left * 1pt, _sheet-body.right * 1pt)
+  let (relations, drawing) = (sh.edges.relations * 1pt, sh.edges.drawing * 1pt)
+  let pad = pt(g.pad)
+  // The band's module, and the rules that close the caption's and the names' rows.
+  let module = _sheet-module
+  let caption-rule = band-top + g.rows.caption * module
+  let names-rule = caption-rule + g.rows.names * module
+  let row-top(i) = names-rule + i * module
+  // A word in the middle of the rows between two rules: its box is its capitals' height, so the capitals, not the
+  // baseline, stand in the middle.
+  let mid(x, y0, y1, it) = place(top + left, dx: x, dy: y0, box(height: y1 - y0, align(horizon, it)))
   let run(it, font: sans, size: g.text, weight: "regular", fill: ink, tracking: 0) = text(font: font,
-    size: pt(size), weight: weight, fill: fill, tracking: pt(tracking), top-edge: "baseline", bottom-edge: "baseline", it)
+    size: pt(size), weight: weight, fill: fill, tracking: pt(tracking), top-edge: "cap-height", bottom-edge: "baseline", it)
   let cap(name) = run(upper(name), size: g.head, weight: "bold", tracking: g.headTracking)
   let label(name) = run(upper(name), font: mono, size: g.label, fill: soft, tracking: g.labelTracking)
-  let ruled(x0, x1, y, w) = seg((x0, y), (x1, y), w: pt(w), c: ink)
-  // The three cells: the notes and the schedule ruled at the rule's weight, the drawing block at the frame's.
-  for (x0, x1, w) in ((block-left, first, g.cell), (first, second, g.cell), (second, block-right, g.frame)) {
-    ruled(x0, x1, block-top, w)
-    ruled(x0, x1, block-bottom, w)
-    seg((x0, block-top), (x0, block-bottom), w: pt(w), c: ink)
-    seg((x1, block-top), (x1, block-bottom), w: pt(w), c: ink)
+  let across(x0, x1, y, w, c: ink) = seg((x0, y), (x1, y), w: pt(w), c: c)
+  let down(x, y0, w) = seg((x, y0), (x, band-bottom), w: pt(w), c: ink)
+  // The three cells: the schedules ruled at the cell's weight, the drawing block at the frame's.
+  for (x0, x1, w) in ((band-left, relations, g.cell), (relations, drawing, g.cell), (drawing, band-right, g.frame)) {
+    across(x0, x1, band-top, w)
+    across(x0, x1, band-bottom, w)
+    down(x0, band-top, w)
+    down(x1, band-top, w)
   }
-  // The two schedules share one row grid: eight rows a half, a second half when a view has more, and every
-  // horizontal line of the two cells stands on the same rule. A part's file paths stand in the index, not here.
-  let inset = pt(g.inset)
-  let pad = pt(g.schedule.pad)
-  let half-of = (x0, x1) => (x1 - x0 - 2 * inset - pad) / 2
-  let head = block-top + pt(g.table.head)
-  let rule = block-top + pt(g.table.rule)
-  let names = block-top + pt(g.table.names)
-  let names-rule = block-top + pt(g.table.namesRule)
-  let first-row = block-top + pt(g.table.first)
-  let part-half = half-of(block-left, first)
-  let rel-half = half-of(first, second)
-  on(block-left + inset, head, cap(s.schedule))
-  on(first + inset, head, cap(s.relations))
-  ruled(block-left, first, rule, g.hair)
-  ruled(first, second, rule, g.hair)
-  ruled(block-left, first, names-rule, g.hair)
-  ruled(first, second, names-rule, g.hair)
-  // The parts: 设计号 | 部件 | 种类, in two halves of eight.
-  for x in (block-left + inset, block-left + inset + part-half + pad) {
-    let cols = g.schedule.columns.map(dx => x + pt(dx))
-    for k in range(3) { on(cols.at(k) + pad, names, label((s.design, s.item, s.kind).at(k))) }
-    for c in cols.slice(1) { seg((c, rule), (c, block-bottom), w: pt(g.hair), c: ink) }
-  }
-  // The relations: 编号 | 关系, in two halves of eight, ruled apart down the cell's middle.
-  let middle = first + (second - first) / 2
-  seg((middle, rule), (middle, block-bottom), w: pt(g.hair), c: ink)
-  for x in (first + inset, first + inset + rel-half + pad) {
-    on(x, names, label(s.design))
-    on(x + pt(g.relations.mark), names, label(s.item))
-  }
-  context {
-    let rows = g.table.rows
-    for (i, row) in p.schedule.enumerate() {
-      let (col, r) = (calc.floor(i / rows), calc.rem(i, rows))
-      let x = block-left + inset + col * (part-half + pad)
-      let cols = g.schedule.columns.map(dx => x + pt(dx))
-      let y = first-row + r * pt(g.table.pitch)
-      on(cols.at(0) + pad, y, run(row.code, font: mono, size: g.label, weight: "bold"))
-      on(cols.at(1) + pad, y, run(row.item))
-      on(cols.at(2) + pad, y, run(if row.kind == none { "—" } else { row.kind }))
-    }
-    for (i, entry) in p.at("relations", default: ()).enumerate() {
-      let (col, r) = (calc.floor(i / rows), calc.rem(i, rows))
-      let x = first + inset + col * (rel-half + pad)
-      let y = first-row + r * pt(g.table.pitch)
-      on(x, y, run(entry.mark, font: mono, size: g.label, weight: "bold"))
-      let words = run(entry.label, size: g.text)
-      if measure(words).width > rel-half - pt(g.relations.mark) {
-        panic("plates_relations_wider: " + entry.mark + " " + entry.label)
+  // The two schedules: a caption over a rule, the column names over a rule, then the body's rows, each ruled from the
+  // next in the rule's colour; a half's columns ruled apart from the caption's rule down, and the halves at the middle.
+  let schedules = (
+    (x0: band-left, x1: relations, caption: s.schedule, names: (s.design, s.item, s.kind),
+      columns: (0pt, pt(g.code), pt(g.code + g.item))),
+    (x0: relations, x1: drawing, caption: s.relations, names: (s.mark, s.relation), columns: (0pt, pt(g.code))),
+  )
+  for t in schedules {
+    let half = (t.x1 - t.x0) / 2
+    mid(t.x0 + pad, band-top, caption-rule, cap(t.caption))
+    across(t.x0, t.x1, caption-rule, g.hair)
+    across(t.x0, t.x1, names-rule, g.hair)
+    for i in range(1, g.rows.body) { across(t.x0, t.x1, row-top(i), g.hair, c: rule) }
+    down(t.x0 + half, caption-rule, g.hair)
+    for x in (t.x0, t.x0 + half) {
+      for (k, dx) in t.columns.enumerate() {
+        if k > 0 { down(x + dx, caption-rule, g.hair) }
+        mid(x + dx + pad, caption-rule, names-rule, label(t.names.at(k)))
       }
-      on(x + pt(g.relations.mark), y, words)
     }
   }
-  // The drawing block: the work and the view over a rule, then the sheet's fields two to a row, a hairline between
-  // rows and down the middle, each field's name over its value. Its last field is the acceptance: blank until a
-  // record accepts the delivery, whose colophon states who accepted which bytes and when.
-  let t = g.title
-  on(second + pt(t.inset), block-top + pt(t.work), run(upper(s.work), size: t.workSize, weight: "bold",
-    tracking: t.workTracking))
-  on(second + pt(t.inset), block-top + pt(t.view), run(upper(p.title), size: g.text, fill: soft,
-    tracking: t.viewTracking))
-  let fields-top = block-top + pt(t.fields)
-  ruled(second, block-right, fields-top, g.cell)
+  // A schedule's entries fill the first half's rows, then the second's.
+  let at(t, i) = {
+    let (col, r) = (calc.floor(i / g.rows.body), calc.rem(i, g.rows.body))
+    (x: t.x0 + col * (t.x1 - t.x0) / 2, y0: row-top(r), y1: row-top(r + 1))
+  }
+  for (i, row) in p.schedule.enumerate() {
+    let c = at(schedules.at(0), i)
+    let cols = schedules.at(0).columns
+    mid(c.x + cols.at(0) + pad, c.y0, c.y1, run(row.code, font: mono, size: g.label, weight: "bold"))
+    mid(c.x + cols.at(1) + pad, c.y0, c.y1, run(row.item))
+    mid(c.x + cols.at(2) + pad, c.y0, c.y1, run(if row.kind == none { "—" } else { row.kind }))
+  }
+  context { for (i, entry) in p.at("relations", default: ()).enumerate() {
+    let t = schedules.at(1)
+    let c = at(t, i)
+    mid(c.x + pad, c.y0, c.y1, run(entry.mark, font: mono, size: g.label, weight: "bold"))
+    let words = run(entry.label)
+    // A relation's words are never shrunk: a half too narrow for them is refused.
+    if measure(words).width > (t.x1 - t.x0) / 2 - pt(g.code) - 2 * pad {
+      panic("plates_relations_wider: " + entry.mark + " " + entry.label)
+    }
+    mid(c.x + pt(g.code) + pad, c.y0, c.y1, words)
+  } }
+  // The drawing block: the work over the view, the two as one group in the middle of the caption's and the names'
+  // rows, the title's gap apart, then its fields.
+  let tt = g.title
+  mid(drawing + pad, band-top, names-rule, stack(dir: ttb, spacing: pt(tt.gap),
+    run(upper(s.work), size: tt.workSize, weight: "bold", tracking: tt.workTracking),
+    run(upper(p.title), fill: soft, tracking: tt.viewTracking)))
+  across(drawing, band-right, names-rule, g.cell)
   let fields = s.drawing + ((label: s.accepted, value: ""),)
-  let rows = calc.ceil(fields.len() / 2)
-  let half = (block-right - second) / 2
-  seg((second + half, fields-top), (second + half, block-bottom), w: pt(t.rule), c: ink)
-  for k in range(rows) {
-    let y = fields-top + k * pt(t.pitch)
-    if k > 0 { ruled(second, block-right, y, t.rule) }
+  let lines = calc.ceil(fields.len() / 2)
+  let span = g.rows.body / lines
+  let half = (band-right - drawing) / 2
+  seg((drawing + half, names-rule), (drawing + half, band-bottom), w: pt(tt.rule), c: ink)
+  for k in range(lines) {
+    let (y0, y1) = (row-top(k * span), row-top((k + 1) * span))
+    if k > 0 { across(drawing, band-right, y0, tt.rule) }
     for j in range(2) {
       if 2 * k + j < fields.len() {
         let field = fields.at(2 * k + j)
-        let x = second + j * half + pt(t.pad)
-        on(x, y + pt(t.label), label(field.label))
-        on(x, y + pt(t.value), run(field.value, font: mono, size: t.valueSize))
+        let x = drawing + j * half + pad
+        mid(x, y0, (y0 + y1) / 2, label(field.label))
+        mid(x, (y0 + y1) / 2, y1, run(field.value, font: mono, size: tt.valueSize))
       }
     }
   }
 }
 
-/// A sheet's key down its right margin (`styles.<name>.page.sheet.key`): a ruled box under its title, listing what
-/// the figure shows and cannot say where it stands — each kind the sheet draws, by a sample of its design code and
-/// the count of it; the sheet's relations, ringed `Rn`; and the package boundary, a chain line as the figure draws it.
-#let _sheet-key(p) = {
-  let sh = _sheet-look
-  let kk = sh.key
-  let s = p.sheet
-  let pt(n) = n * 1pt
-  let (x0, x1) = (_sheet-body.right * 1pt - pt(kk.width), _sheet-body.right * 1pt)
-  // The box stands on the body's floor and is as tall as its rows, never taller than the token's height; a sheet
-  // with more kinds than that keeps its rows inside it, as the schedule does.
-  let rows = p.sheetKey.kinds.len() + (if p.sheetKey.boundary { 2 } else { 1 })
-  let pitch = pt(kk.pitch)
-  let needed = pt(kk.first) + (rows - 1) * pitch + pt(kk.foot)
-  let height = calc.min(pt(kk.height), needed)
-  let (y0, y1) = (_sheet-body.bottom * 1pt - height, _sheet-body.bottom * 1pt)
-  let on(x, y, it) = place(top + left, dx: x, dy: y, it)
-  let set-text(it) = text(font: sans, size: pt(kk.text), weight: "regular", fill: ink,
-    top-edge: "baseline", bottom-edge: "baseline", it)
-  // The box, its title, and the rule under the title.
-  for (a, b) in (((x0, y0), (x1, y0)), ((x0, y1), (x1, y1)), ((x0, y0), (x0, y1)), ((x1, y0), (x1, y1))) {
-    seg(a, b, w: pt(sh.block.frame), c: ink)
-  }
-  on(x0 + pt(kk.inset), y0 + pt(kk.title), text(font: sans, size: pt(sh.block.head + 1.5), weight: "bold",
-    fill: ink, tracking: pt(sh.block.headTracking), top-edge: "baseline", bottom-edge: "baseline", upper(s.key)))
-  seg((x0, y0 + pt(kk.rule)), (x1, y0 + pt(kk.rule)), w: pt(sh.block.hair), c: ink)
-  // A sample is an artifact: the label beside it says what it stands for.
-  let set-mark(it) = text(font: mono, size: pt(kk.mark), weight: "bold", fill: ink, top-edge: "cap-height",
-    bottom-edge: "baseline", it)
-  let swatch(it) = pdf.artifact(box(width: pt(kk.swatchWidth), height: pt(kk.swatchHeight), fill: paper,
-    stroke: _line.rule + ink, align(center + horizon, set-mark(it))))
-  let ring(it) = pdf.artifact(box(width: pt(sh.relationWidth), height: pt(sh.relationWidth), radius: 50%,
-    fill: paper, stroke: _line.rule + ink, align(center + horizon, set-mark(it))))
-  // The package boundary as the figure draws its edge: the weight, the dash and the gap of its row of lines.
-  let edge() = pdf.artifact({
-    let row = _house.lines.rows.boundary
-    line(length: pt(kk.swatchWidth) + 4pt, stroke: (paint: rgb(_house.figure.boundary),
-      thickness: row.stroke * _k, dash: row.dash.map(length => length * _k)))
-  })
-  // A sheet with more kinds than the box holds keeps its rows inside it, as the schedule does.
-  let fit = calc.min(pitch, (y1 - y0 - pt(kk.first) - pt(kk.foot)) / calc.max(rows - 1, 1))
-  let label-x = x0 + pt(kk.inset) + pt(kk.swatchWidth) + pt(12)
-  let y = y0 + pt(kk.first)
-  for k in p.sheetKey.kinds {
-    on(x0 + pt(kk.inset), y - pt(13), swatch(k.letter + "n"))
-    on(label-x, y, set-text(k.label + " × " + str(k.count)))
-    y += fit
-  }
-  on(x0 + pt(kk.inset), y - pt(14.5), ring("Rn"))
-  on(label-x, y, set-text(s.relation + " × " + str(p.sheetKey.relations)))
-  if p.sheetKey.boundary {
-    y += fit
-    on(x0 + pt(kk.inset), y - pt(5), edge())
-    on(label-x, y, set-text(s.package))
-  }
-}
-
-/// One page of the edition drawn as a sheet: the figure beside its key, its caption and question under it, and the
-/// sheet's block closing the page.
+/// One page of the edition drawn as a sheet: the figure with its marks, the reading column beside it, and the band of
+/// schedules and the drawing block closing the page.
 #let _sheet-page(p) = {
   let body = _sheet-body
   _plate(p, body-top: body.top * 1pt, body-bottom: body.bottom * 1pt, body-left: body.left * 1pt)
   _sheet-marks(p)
-  // A sheet that states no key draws none: the prototype's sheet keeps its key in the schedule of parts under the
-  // figure, and the figure has the whole body's width.
-  if _sheet-look.key != none { _sheet-key(p) }
   _sheet-reading(p)
   _sheet-block(p)
 }

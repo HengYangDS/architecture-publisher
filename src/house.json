@@ -144,6 +144,14 @@
       "accent": "#754d36"
     }
   },
+  "rank": {
+    "align": 1,
+    "crossing": 1,
+    "route": 1,
+    "bend": 0.25,
+    "miss": 4,
+    "air": 1
+  },
   "lines": {
     "rows": {
       "relation": {
@@ -162,6 +170,14 @@
         "arrow": 1.45,
         "tested": true,
         "key": "hub"
+      },
+      "implied": {
+        "meaning": "a relation another relation already leads to",
+        "answers": "Does a reader reach this relation through another line of the view?",
+        "page": "half the weight of a connection's line, so the main chain stands out of it",
+        "stroke": 0.8,
+        "tested": true,
+        "key": null
       },
       "boundary": {
         "meaning": "the edge of the described repository",
@@ -308,9 +324,17 @@
     }
   },
   "styles": {
-    "register": { "name": { "zh-CN": "考工", "en": "Register" } },
+    "register": {
+      "name": {
+        "zh-CN": "考工",
+        "en": "Register"
+      }
+    },
     "drawing": {
-      "name": { "zh-CN": "图样", "en": "Drawing" },
+      "name": {
+        "zh-CN": "图样",
+        "en": "Drawing"
+      },
       "palette": {
         "ground": "#ffffff",
         "ink": "#11406b",
@@ -324,23 +348,36 @@
         "mono": "IBM Plex Mono"
       },
       "page": {
-        "frame": { "columns": 8, "rows": 4, "outer": 20, "band": 16, "heavy": 1.2, "fine": 1.2 },
+        "frame": {
+          "columns": 8,
+          "rows": 4,
+          "outer": 20,
+          "band": 16,
+          "heavy": 1.2,
+          "fine": 1.2
+        },
         "foot": "sheet",
-        "body": { "top": 36, "bottom": 669, "left": 36, "right": 1564 },
         "sheet": {
-          "grid": { "figure": 0.75, "gutter": 16, "band": 0.25 },
-          "top": 669,
-          "bottom": 864,
-          "first": 646,
-          "second": 1182,
-          "question": 70,
-          "questionSize": 14,
+          "cut": {
+            "band": 3,
+            "relations": 3,
+            "drawing": 6
+          },
+          "reading": {
+            "question": 30,
+            "size": 16,
+            "pitch": 22,
+            "depth": 6,
+            "uneven": 4
+          },
           "markSize": 9,
           "markWidth": 17,
           "markHeight": 11,
           "relationWidth": 21,
-          "relationGap": 6,
-          "key": null,
+          "key": {
+            "row": 1.5,
+            "label": 36
+          },
           "block": {
             "text": 10.5,
             "head": 9,
@@ -350,32 +387,26 @@
             "cell": 0.8,
             "frame": 1.2,
             "hair": 0.5,
-            "inset": 14,
-            "table": {
-              "head": 16,
-              "rule": 22,
-              "names": 30,
-              "namesRule": 36,
-              "first": 45,
-              "pitch": 17,
-              "rows": 8
+            "pad": 10,
+            "rows": {
+              "caption": 1,
+              "names": 1,
+              "body": 8
             },
-            "relations": { "mark": 28 },
-            "notes": { "head": 20, "first": 42, "indent": 18, "pitch": 14, "after": 21 },
-            "schedule": { "foot": 8, "pad": 8, "columns": [0, 40, 170, 290] },
+            "code": 48,
+            "item": 138,
+            "notes": {
+              "first": 26,
+              "indent": 18,
+              "pitch": 14,
+              "after": 10
+            },
             "title": {
-              "inset": 16,
-              "work": 28,
               "workSize": 18,
+              "gap": 6,
               "workTracking": 1.2,
-              "view": 49,
               "viewTracking": 0.8,
-              "fields": 60,
               "rule": 0.6,
-              "pitch": 35,
-              "pad": 10,
-              "label": 11,
-              "value": 28,
               "valueSize": 12
             }
           }
@@ -402,7 +433,10 @@
         "cardType": 12,
         "cardLeast": 190,
         "cardTall": 58,
-        "cardRoom": { "side": 0.85, "above": 0.35 },
+        "cardRoom": {
+          "side": 0.85,
+          "above": 0.35
+        },
         "bandLines": {
           "first": 0.1932,
           "last": 0.7992,
@@ -416,10 +450,14 @@
         "outsideDash": "10 6",
         "boundaryMono": true,
         "composition": "columns"
-      }
+      },
+      "omits": ["emphasis"]
     },
     "monograph": {
-      "name": { "zh-CN": "书志", "en": "Monograph" },
+      "name": {
+        "zh-CN": "书志",
+        "en": "Monograph"
+      },
       "palette": {
         "ground": "#ffffff",
         "ink": "#161616",
@@ -432,7 +470,10 @@
         "display": "Source Serif 4 Subhead",
         "han": "Noto Serif SC"
       },
-      "page": { "frame": null, "foot": "line" },
+      "page": {
+        "frame": null,
+        "foot": "line"
+      },
       "figure": {
         "box": false,
         "radius": 0,

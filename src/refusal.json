@@ -126,9 +126,12 @@
   },
   "plates_text_wider": {
     "section": "refusal",
-    "meaning": "Typst sets a plate's text wider than the engine measured it, a line of a summary above its figure wider than 32 ems, or a plate's title longer than its line."
+    "meaning": "Typst sets a plate's text wider than the engine measured it, a line of a summary above its figure wider than 32 ems, a plate's title longer than its line, or a relation's words wider than their column in a sheet's schedule."
   },
   "plates_title_too_long": {
+    "with": "plates_text_wider"
+  },
+  "plates_relations_wider": {
     "with": "plates_text_wider"
   },
   "plates_reading_too_long": {
@@ -199,6 +202,10 @@
   "overview_style_refused": {
     "section": "refusal",
     "meaning": "The overview's drawing asks the house class for a size it does not have."
+  },
+  "overview_sheet_refused": {
+    "section": "refusal",
+    "meaning": "A drawing sheet's question, or its general notes, run past the cell its reading column gives them."
   },
   "overview_reference_unknown": {
     "section": "refusal",

@@ -7,7 +7,7 @@ import { wordsOf } from "../locale.mjs";
 import { drawFigure } from "./figure.mjs";
 import { justify } from "./justify.mjs";
 import { partBoxes } from "./part.mjs";
-import { POSTER, cased, figureMetrics, figureStyles, labelLeadOf } from "./tokens.mjs";
+import { POSTER, cased, figureMetrics, figureStyles, ringLabel, ringOf } from "./tokens.mjs";
 
 /**
  * One plate: one view's figure in the plates' body. The plate tries every
@@ -172,7 +172,8 @@ function candidateMetrics(input) {
   // longest line (`narrowest`, placement.mjs). A frame too narrow for that sets fewer columns, never narrower cards; a
   // figure that spreads its cards in columns draws each at that width.
   const minWidth = card.minimumWidth;
-  const lead = labelLeadOf(style);
+  // A drawing sheet sets no relation's words on its figure, only its ring on the wire (tokens.mjs, ringOf).
+  const ring = ringOf(style);
   return {
     // The field already excludes the tier-label column, so it is the content width.
     contentWidth: () => field.width,
@@ -195,6 +196,7 @@ function candidateMetrics(input) {
     cardRow: boxes.row,
     broken: boxes.broken,
     label: (relation, maxWidth = wire.maximumLabel) => {
+      if (ring) return ringLabel(ring);
       const width = Math.min(maxWidth, wire.maximumLabel);
       const lines = [
         ...typefaces
@@ -212,10 +214,9 @@ function candidateMetrics(input) {
         ),
       );
       return {
-        width: Math.ceil(measured) + 2 * wire.labelPadX + lead,
+        width: Math.ceil(measured) + 2 * wire.labelPadX,
         height: lines.length * styles.edge.line + 2 * wire.labelPadY,
         lines,
-        ...(lead ? { lead } : {}),
       };
     },
     external: (component) => presentation(model, component).outside,

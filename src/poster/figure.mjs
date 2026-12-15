@@ -158,6 +158,28 @@ export function drawFigure(layout, input) {
               ? row.cardBottom + metrics.spacing.boundaryBottom
               : (row.cardBottom + tiers[index + 1].cardTop) / 2,
         }));
+        // A wire between two parts inside never leaves the region: where one runs past a band's right edge, as a
+        // lane round the cards does, that band reaches one padding past it; one past the left edge moves the whole
+        // left edge, which holds one straight line for the boundary's name. A boundary that cut such a wire would
+        // say its two parts are not both inside.
+        const within = (/** @type {any} */ one) =>
+          typeof one === "object" &&
+          (!one.from || !outside.has(one.from)) &&
+          (!one.to || !outside.has(one.to));
+        for (const { relations, points } of layout.paths) {
+          if (!relations.every(within)) continue;
+          for (let index = 1; index < points.length; index += 1) {
+            const [[x1, y1], [x2, y2]] = [points[index - 1], points[index]];
+            const left = Math.min(x1, x2) - pad;
+            if (left < bands[0].left) for (const band of bands) band.left = left;
+            for (const band of bands)
+              if (Math.max(y1, y2) >= band.top && Math.min(y1, y2) <= band.bottom)
+                band.right = Math.max(band.right, Math.max(x1, x2) + pad);
+          }
+        }
+        // The edge still steps only outward down the tiers, and the foot closes on the region's widest edge.
+        for (let index = 1; index < bands.length; index += 1)
+          bands[index].right = Math.max(bands[index].right, bands[index - 1].right);
         const x = Math.min(...bands.map((band) => band.left));
         const y = Math.min(...bands.map((band) => band.top));
         return {
@@ -405,11 +427,10 @@ function drawLabels(layout, draw, input) {
   /** @type {Array<{ relations: string[], box: { x: number, y: number, width: number, height: number } }>} */
   const set = [];
   for (const label of layout.labels) {
-    // A label sized with room for a sheet's ring keeps that room at its left: the line is cleared under all of it,
-    // and the text and the box the page rings are set after it.
-    const lead = label.lead ?? 0;
-    const x = at(label.x) + lead;
-    const width = label.width - lead;
+    // A sheet's relation is its ring alone (tokens.mjs, ringOf): the line is cleared under its box, the page rings
+    // the mark there, and no words are set.
+    const x = at(label.x);
+    const width = label.width;
     const y = down(label.y);
     set.push({
       relations: label.relations.map(({ id }) => id),
@@ -420,7 +441,8 @@ function drawLabels(layout, draw, input) {
         height: fixed(label.height),
       },
     });
-    rects.push({ x: x - lead, y, width: label.width, height: label.height, ...MASS });
+    rects.push({ x, y, width, height: label.height, ...MASS });
+    if (label.ring) continue;
     let top = y + metrics.wire.labelPadY;
     for (const line of label.lines) {
       const style = line.role === "label" ? styles.edge : styles.edgeDetail;

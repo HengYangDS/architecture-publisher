@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { measureLayout } from "../src/layout/measure.mjs";
+import { measureLayout, measureSheet } from "../src/layout/measure.mjs";
 
 const relation = (id) => [{ id }];
 const path = (id, ...points) => ({ relations: relation(id), points });
@@ -25,7 +25,13 @@ test("clean geometry reports its crossings and bends", () => {
       labels: [label("c", 130, 30)],
     }),
   );
-  assert.deepEqual(measured, { crossings: 1, bends: 2, defects: [], routes: [] });
+  assert.deepEqual(measured, {
+    crossings: 1,
+    bends: 2,
+    defects: [],
+    routes: [],
+    crossed: ["a", "b"],
+  });
 });
 
 test("diagonal, shared and card-crossing wires are defects", () => {
@@ -80,7 +86,10 @@ test("route defects are counted, not refused", () => {
   const connecting = (id, from, ...points) => ({ relations: [{ id, from, to: "far" }], points });
   const measured = measureLayout(
     geometry({
-      cards: new Map([["beside", { x: 1000, y: 100, width: 100, height: 60 }]]),
+      cards: new Map([
+        ["beside", { x: 1000, y: 100, width: 100, height: 60 }],
+        ["fan", { x: 1450, y: 200, width: 250, height: 60 }],
+      ]),
       paths: [
         path("near-a", [0, 0], [0, 100]),
         path("near-b", [12, 0], [12, 100]),
@@ -93,6 +102,51 @@ test("route defects are counted, not refused", () => {
         // Each turns 30 above or below the card; only one connects it.
         connecting("by-card", "near", [1050, 0], [1050, 70], [1200, 70]),
         connecting("owned", "beside", [1080, 160], [1080, 190], [1200, 190]),
+        // The ports of one side of a card stand nearer than two wires may run: in and out of one card, and two out
+        // of one, are that side's own ports where they stand on it. The same two laid alongside away from the card
+        // are read as any two wires are.
+        {
+          relations: [{ id: "away-one", from: "fan", to: "one" }],
+          points: [
+            [2000, 0],
+            [2000, 200],
+          ],
+        },
+        {
+          relations: [{ id: "away-two", from: "fan", to: "two" }],
+          points: [
+            [2030, 0],
+            [2030, 200],
+          ],
+        },
+        {
+          relations: [{ id: "fan-in", from: "far", to: "fan" }],
+          points: [
+            [1500, 0],
+            [1500, 200],
+          ],
+        },
+        {
+          relations: [{ id: "fan-out", from: "fan", to: "far" }],
+          points: [
+            [1530, 0],
+            [1530, 200],
+          ],
+        },
+        {
+          relations: [{ id: "fan-one", from: "fan", to: "one" }],
+          points: [
+            [1600, 0],
+            [1600, 200],
+          ],
+        },
+        {
+          relations: [{ id: "fan-two", from: "fan", to: "two" }],
+          points: [
+            [1630, 0],
+            [1630, 200],
+          ],
+        },
       ],
       labels: [label("other", 410, 40)],
       arrows: [
@@ -109,6 +163,7 @@ test("route defects are counted, not refused", () => {
       "route_wires_close near-a near-b",
       "route_wire_continued end-a end-b",
       "route_wires_alongside bus-a bus-b",
+      "route_wires_alongside away-one away-two",
       "route_turn_by_card by-card beside",
       "route_arrows_close head-a head-b",
       "route_label_near_wire other labelled",
@@ -165,6 +220,60 @@ test("a label on its own run just over another relation's turn is a route defect
     measured.routes.map(({ kind, relations }) => `${kind} ${relations}`),
     ["route_label_over_turn jog turn"],
   );
+});
+
+test("a branch between two trunks reads as one line with either trunk", () => {
+  const owned = (ids, points, tags) => ({ relations: ids.map((id) => ({ id })), points, ...tags });
+  const measured = measureLayout(
+    geometry({
+      paths: [
+        // Card a's out-trunk, and card x's in-trunk: its bar, and its stem on to x at the bar's foot.
+        owned(
+          ["a-x", "a-y"],
+          [
+            [0, 0],
+            [50, 0],
+            [50, 200],
+          ],
+          { trunk: "trunk|out|a" },
+        ),
+        owned(
+          ["a-x", "b-x"],
+          [
+            [300, 50],
+            [300, 100],
+          ],
+          { trunk: "trunk|in|x" },
+        ),
+        owned(
+          ["a-x", "b-x"],
+          [
+            [300, 100],
+            [400, 100],
+          ],
+          { trunk: "trunk|in|x" },
+        ),
+        // The branch from a's trunk to x's: its run ends at the stem's start, in line with it.
+        owned(
+          ["a-x"],
+          [
+            [50, 100],
+            [300, 100],
+          ],
+          { branch: "trunk|out|a trunk|in|x" },
+        ),
+        owned(
+          ["b-x"],
+          [
+            [200, 50],
+            [300, 50],
+          ],
+          { branch: "trunk|in|x" },
+        ),
+      ],
+    }),
+  );
+  assert.deepEqual(measured.routes, []);
 });
 
 test("lines at a slant are refused on the grid and measured along their own lines where a figure draws them", () => {
@@ -234,10 +343,29 @@ test("measuring reads each point of a wire a fixed number of times, however many
   });
   const points = wires * 4;
   const measured = measureLayout(geometry({ paths }));
-  assert.deepEqual(measured, { crossings: 0, bends: wires * 2, defects: [], routes: [] });
+  assert.deepEqual(measured, {
+    crossings: 0,
+    bends: wires * 2,
+    defects: [],
+    routes: [],
+    crossed: [],
+  });
   // Each end of each segment is read once, and each turn once more for the cards it may stand beside.
   assert.ok(
     reads.coordinates <= 8 * points,
     `${reads.coordinates} reads of a coordinate for ${points} points of ${wires} wires`,
   );
+});
+
+test("a wire that runs past its end and comes back is counted on the sheet", () => {
+  const sheet = measureSheet(
+    geometry({
+      paths: [
+        path("level", [0, 0], [0, 100], [50, 100]),
+        path("back", [200, 0], [200, 100], [260, 100], [260, 40]),
+      ],
+    }),
+    { width: 400, height: 200 },
+  );
+  assert.equal(sheet.returns, 1);
 });

@@ -57,7 +57,9 @@ const partKey = (/** @type {string} */ id) => `archpub-part-${id}`;
 /**
  * A view's summary as a drawing sheet's general notes: one note a sentence of it, or a clause it sets apart with a
  * semicolon where the summary carries several facts in one sentence, each beginning with a capital and ending with a
- * full stop. A sheet with no summary has no notes.
+ * full stop. A Latin sentence ends at its stop and the space after it; a Han one at its full-width stop, which no space
+ * follows, and after the closing quote or bracket that stands against the stop, if any. A sheet with no summary has no
+ * notes.
  * @param {string | null} summary
  * @param {string} locale
  */
@@ -67,7 +69,7 @@ function generalNotesOf(summary, locale) {
   const stop = /[.!?。！？]$/u;
   const ends = han ? "。" : ".";
   return summary
-    .split(/(?<=[.!?。！？])\s+|(?<=[;；])\s*/u)
+    .split(/(?<=[.!?])\s+|(?<=[。！？][”’」』）]?)(?![”’」』）])\s*|(?<=[;；])\s*/u)
     .map((one) => one.trim())
     .filter(Boolean)
     .map((one) => {
@@ -135,6 +137,7 @@ function sheetOf({
     view: labels.view,
     generalNotes: labels.generalNotes,
     relations: labels.relations,
+    mark: labels.mark,
     schedule: labels.schedule,
     design: labels.design,
     item: labels.item,
@@ -207,15 +210,6 @@ export function platesRecord(input) {
         owns: facts.owned(code.id),
       };
     });
-    // The key's kind rows: each kind the sheet draws, by the letter its design codes begin with, as the schedule's
-    // codes read, and how many of it the sheet draws.
-    const kinds = [];
-    for (const row of schedule) {
-      const letter = row.code.replace(/\d+$/, "");
-      const found = kinds.find((one) => one.letter === letter);
-      if (found) found.count += 1;
-      else kinds.push({ letter, label: row.kind ?? "—", count: 1 });
-    }
     return {
       key: plateKey(plate.page),
       number,
@@ -245,15 +239,11 @@ export function platesRecord(input) {
       // The sheet's general notes, which a drawing set numbers under its schedule: the view's own words.
       generalNotes: generalNotesOf(plate.summary ?? null, model.locale),
       schedule,
-      // The sheet's key: the kinds it draws, each with its count; how many relations its figure marks; and whether
-      // its figure draws the package boundary, which a view lettered by tiers draws no frame for.
-      sheetKey: {
-        kinds,
-        relations: (plate.relationMarks ?? []).length,
-        boundary: (plate.legend ?? []).some(
-          (/** @type {any} */ entry) => entry.shape === "boundary" || entry.shape === "bracket",
-        ),
-      },
+      // Whether its figure draws the package boundary, which a view lettered by tiers draws no frame for: the key
+      // names the marks the schedule cannot, and the boundary is one of them.
+      boundary: (plate.legend ?? []).some(
+        (/** @type {any} */ entry) => entry.shape === "boundary" || entry.shape === "bracket",
+      ),
       // A drawing set's marks on its relations: R and the label's place in reading order, with the box it stands in.
       relationMarks: plate.relationMarks ?? [],
       // The sheet's relation schedule: each mark its figure rings, the parts the relation joins and the words it

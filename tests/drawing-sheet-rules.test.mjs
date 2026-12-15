@@ -3,7 +3,7 @@ import test from "node:test";
 import { atoms } from "../src/breaks.mjs";
 import { HOUSE } from "../src/house.mjs";
 import { presentation } from "../src/kinds.mjs";
-import { measureSheet } from "../src/layout/measure.mjs";
+import { measureSheet, ROUTE } from "../src/layout/measure.mjs";
 import { loadModel } from "../src/model/load.mjs";
 import { planViews } from "../src/plan/views.mjs";
 import { columnsOf } from "../src/poster/compose/columns.mjs";
@@ -13,7 +13,7 @@ import {
   plateScaleOf,
   styledView,
 } from "../src/poster/compose/plates.mjs";
-import { HOUSE_STYLE, cased, figureStyles, POSTER } from "../src/poster/tokens.mjs";
+import { HOUSE_STYLE, cased, figureStyles, POSTER, ringOf } from "../src/poster/tokens.mjs";
 import { SELF_MODEL } from "./fixtures/models.mjs";
 import { icons, typefaces } from "./fixtures/strips.mjs";
 
@@ -24,6 +24,10 @@ import { icons, typefaces } from "./fixtures/strips.mjs";
 //    two parts inside never leaves it.
 // 3. The cards fill the drawing's field from its top to its foot; every label stands by its own wire, and none breaks
 //    inside a word.
+// 4. A relation is marked by its ring alone, which the sheet's schedule names: no words on the figure, the ring's
+//    centre on a run of its own wire, and no card under it.
+// 5. The cards stand on rows every column shares, so two cards of neighbouring columns at about one height stand at
+//    exactly one, and a branch that meets a trunk turns on its own side of the trunk, never past it and back.
 // The measures that read rules 2 and 3 are the ones the figure is chosen by (`measureSheet`).
 
 /** The drawing style as the plates resolve it, over the house's tokens. */
@@ -83,6 +87,18 @@ test("rule 1: the wires on one side of a card share it evenly", () => {
           const key = `${id}|${side}`;
           sides.set(key, (sides.get(key) ?? new Set()).add(Math.round(y * 2) / 2));
         }
+    // No wire stands at a corner: a top or a foot keeps every port a wire's room off its ends, beside an upright too.
+    for (const { points } of wiring.paths)
+      for (const [x, y] of [points[0], points[points.length - 1]])
+        for (const [id, box] of wiring.cards) {
+          const flat = Math.abs(y - box.y) < 0.5 || Math.abs(y - box.y - box.height) < 0.5;
+          if (!flat || x < box.x + 0.5 || x > box.x + box.width - 0.5) continue;
+          const off = Math.min(x - box.x, box.x + box.width - x);
+          assert.ok(
+            off >= ROUTE.parallel - 0.5,
+            `${view.id}: a port of ${id} stands ${off} off a corner`,
+          );
+        }
     assert.ok(sides.size > 0, view.id);
     for (const [key, heights] of sides) {
       const box = wiring.cards.get(key.split("|")[0]);
@@ -125,6 +141,76 @@ test("rule 3: the cards fill the field, and every label stands unbroken by its o
         if (role === "label")
           for (const { text: word } of atoms(text))
             assert.ok(words.includes(word), `${view.id}: "${word}" of "${text}" is a broken word`);
+    }
+  }
+});
+
+test("rule 4: every relation is its ring alone, centred on a run of its own wire and clear of every card", () => {
+  const ring = ringOf(drawing);
+  assert.ok(ring > 0);
+  for (const { view, wiring } of drawn) {
+    for (const label of wiring.labels) {
+      const names = label.relations.map((/** @type {any} */ one) => one.id).join("+");
+      assert.equal(label.lines.length, 0, `${view.id}: ${names} sets words on the figure`);
+      assert.equal(label.width, ring, `${view.id}: ${names}`);
+      assert.equal(label.height, ring, `${view.id}: ${names}`);
+      const [cx, cy] = [label.x + label.width / 2, label.y + label.height / 2];
+      const own = wiring.paths.filter((/** @type {any} */ path) =>
+        path.relations.some((/** @type {any} */ one) => label.relations.includes(one)),
+      );
+      const onRun = own.some((/** @type {any} */ { points }) =>
+        points.slice(1).some((/** @type {number[]} */ [bx, by], /** @type {number} */ index) => {
+          const [ax, ay] = points[index];
+          const between = (
+            /** @type {number} */ v,
+            /** @type {number} */ a,
+            /** @type {number} */ b,
+          ) => v >= Math.min(a, b) - 0.5 && v <= Math.max(a, b) + 0.5;
+          return (
+            (Math.abs(ay - by) < 0.5 && Math.abs(cy - ay) < 0.5 && between(cx, ax, bx)) ||
+            (Math.abs(ax - bx) < 0.5 && Math.abs(cx - ax) < 0.5 && between(cy, ay, by))
+          );
+        }),
+      );
+      assert.ok(onRun, `${view.id}: ${names}'s ring stands off its wire at ${cx}, ${cy}`);
+      for (const [id, box] of wiring.cards)
+        assert.ok(
+          label.x >= box.x + box.width ||
+            box.x >= label.x + label.width ||
+            label.y >= box.y + box.height ||
+            box.y >= label.y + label.height,
+          `${view.id}: ${names}'s ring stands on card ${id}`,
+        );
+    }
+  }
+});
+
+test("rule 5: the cards stand on shared rows, and no branch runs past its trunk and back", () => {
+  for (const { view, wiring, outside } of drawn) {
+    /** @type {Map<number, number>} */
+    const perColumn = new Map();
+    const heights = new Set();
+    for (const [id, box] of wiring.cards) {
+      if (outside(id) && wiring.boundary) continue;
+      perColumn.set(Math.round(box.x), (perColumn.get(Math.round(box.x)) ?? 0) + 1);
+      heights.add(Math.round(box.y + box.height / 2));
+    }
+    const most = Math.max(...perColumn.values());
+    assert.ok(
+      heights.size <= most,
+      `${view.id}: its cards stand at ${heights.size} heights, over the ${most} rows its fullest column holds`,
+    );
+    for (const path of wiring.paths) {
+      if (!path.branch) continue;
+      const ways = new Set();
+      path.points
+        .slice(1)
+        .forEach((/** @type {number[]} */ [bx, by], /** @type {number} */ index) => {
+          const [ax, ay] = path.points[index];
+          if (Math.abs(ay - by) < 0.5 && Math.abs(bx - ax) > 0.5) ways.add(Math.sign(bx - ax));
+        });
+      const names = path.relations.map((/** @type {any} */ one) => one.id).join("+");
+      assert.ok(ways.size <= 1, `${view.id}: ${names} runs past its trunk and back`);
     }
   }
 });

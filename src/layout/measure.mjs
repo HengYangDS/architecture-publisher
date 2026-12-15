@@ -11,17 +11,33 @@ const owner = (relations) => relations.map(({ id }) => id).join(",");
 /**
  * Whether two marks are one relation's to a reader: drawn for the same relations, or the one a trunk's bar or stem
  * (`trunk`) and the other a branch of that trunk or its label (`branch`), each tagged with the trunk's name
- * (channels.mjs).
+ * (channels.mjs). A branch that joins two trunks names both, apart by a space (wire-columns.mjs).
  * @param {{ owner: string, trunk?: string, branch?: string }} a
  * @param {{ owner: string, trunk?: string, branch?: string }} b
  */
-const kin = (a, b) =>
+export const kin = (a, b) =>
   a.owner === b.owner ||
-  (a.trunk !== undefined && a.trunk === b.branch) ||
-  (b.trunk !== undefined && b.trunk === a.branch);
+  (a.trunk !== undefined && (b.branch ?? "").split(" ").includes(a.trunk)) ||
+  (b.trunk !== undefined && (a.branch ?? "").split(" ").includes(b.trunk));
 
 /** Whether a stretch runs at a slant, neither across nor down: only a figure drawn off the grid draws one. */
 export const slanted = (p, q) => Math.abs(q[0] - p[0]) >= 0.5 && Math.abs(q[1] - p[1]) >= 0.5;
+
+/**
+ * Whether a wire turns back on itself: it runs one way along an axis and later the other, past its end and back.
+ * @param {number[][]} points
+ */
+export const turnsBack = (points) => {
+  let [dx, dy] = [0, 0];
+  for (let index = 1; index < points.length; index += 1) {
+    const sx = Math.sign(Math.round(points[index][0] - points[index - 1][0]));
+    const sy = Math.sign(Math.round(points[index][1] - points[index - 1][1]));
+    if ((sx && dx && sx !== dx) || (sy && dy && sy !== dy)) return true;
+    if (sx) dx = sx;
+    if (sy) dy = sy;
+  }
+  return false;
+};
 
 /**
  * The share along a stretch p→q at which it meets the stretch r→s, and the share along r→s, or null where they are
@@ -147,7 +163,8 @@ function inLine(a, b) {
  * wires run across and down; a composition that draws its wires at any slant says so with `slanting`, and its wires
  * are held to the same defects along their own lines.
  * @param {{ cards: Map<string, { x: number, y: number, width: number, height: number }>,
- *   paths: Array<{ relations: Array<{ id: string }>, points: number[][], trunk?: string, branch?: string }>,
+ *   paths: Array<{ relations: Array<{ id: string, from?: string, to?: string }>, points: number[][], trunk?: string,
+ *     branch?: string }>,
  *   labels: Array<{ relations: Array<{ id: string }>, x: number, y: number, width: number, height: number,
  *     branch?: string }>,
  *   arrows?: Array<{ relations: Array<{ id: string }>, x: number, y: number }>,
@@ -159,6 +176,38 @@ export function measureLayout(geometry, { slanting = false } = {}) {
   const segments = segmentsOf(geometry.paths);
   const defects = [];
   let crossings = 0;
+  // Two relations that meet at a card may share a run. A card's several wires leave and enter by one point, so where
+  // they are drawn on one another they are one bus, not two wires laid on one line; a reader follows each of them
+  // through it, and the measure counts no defect for the stretch they have in common.
+  const ends = new Map();
+  for (const { relations } of geometry.paths) {
+    const name = owner(relations);
+    const known = ends.get(name) ?? new Set();
+    for (const relation of relations) {
+      if (relation.from) known.add(relation.from);
+      if (relation.to) known.add(relation.to);
+    }
+    ends.set(name, known);
+  }
+  // A crossing is a place on the sheet, not a pair of paths: where several relations run on one bus, a wire that
+  // crosses the bus crosses the sheet once, and a reader reads it once. The count is therefore of the points where
+  // two lines meet, however many relations each of them carries.
+  const places = new Set();
+  /** The relations that cross another, by owner: what a search may hold to another side to clear the crossing. */
+  const crossed = new Set();
+  const cross = (/** @type {number} */ x, /** @type {number} */ y, a, b) => {
+    crossed.add(a.owner);
+    crossed.add(b.owner);
+    const key = `${Math.round(x)},${Math.round(y)}`;
+    if (places.has(key)) return;
+    places.add(key);
+    crossings += 1;
+  };
+  const linked = (a, b) => {
+    if (kin(a, b)) return true;
+    const [one, other] = [ends.get(a.owner), ends.get(b.owner)];
+    return Boolean(one && other && [...one].some((id) => other.has(id)));
+  };
   if (!slanting)
     for (const segment of segments)
       if (segment.slanted)
@@ -172,8 +221,14 @@ export function measureLayout(geometry, { slanting = false } = {}) {
       const [a, b] = [segments[i], segments[j]];
       if (kin(a, b)) continue;
       if (a.slanted || b.slanted) {
-        if (stretchesCross(a.a, a.b, b.a, b.b)) crossings += 1;
-        else if (inLine(a, b))
+        if (stretchesCross(a.a, a.b, b.a, b.b))
+          cross(
+            (Math.max(a.x1, b.x1) + Math.min(a.x2, b.x2)) / 2,
+            (Math.max(a.y1, b.y1) + Math.min(a.y2, b.y2)) / 2,
+            a,
+            b,
+          );
+        else if (!linked(a, b) && inLine(a, b))
           defects.push({
             code: "layout_wire_shared",
             relations: `${a.owner} ${b.owner}`,
@@ -182,8 +237,9 @@ export function measureLayout(geometry, { slanting = false } = {}) {
       } else if (a.vertical !== b.vertical) {
         const [v, h] = a.vertical ? [a, b] : [b, a];
         if (v.x1 > h.x1 + 0.5 && v.x1 < h.x2 - 0.5 && h.y1 > v.y1 + 0.5 && h.y1 < v.y2 - 0.5)
-          crossings += 1;
+          cross(v.x1, h.y1, v, h);
       } else if (
+        !linked(a, b) &&
         a.vertical &&
         Math.abs(a.x1 - b.x1) < 0.5 &&
         Math.min(a.y2, b.y2) - Math.max(a.y1, b.y1) > 0.5
@@ -194,6 +250,7 @@ export function measureLayout(geometry, { slanting = false } = {}) {
           message: "two relations share a vertical segment",
         });
       else if (
+        !linked(a, b) &&
         a.horizontal &&
         Math.abs(a.y1 - b.y1) < 0.5 &&
         Math.min(a.x2, b.x2) - Math.max(a.x1, b.x1) > 0.5
@@ -274,7 +331,13 @@ export function measureLayout(geometry, { slanting = false } = {}) {
       });
   }
   const bends = geometry.paths.reduce((sum, { points }) => sum + points.length - 2, 0);
-  return { crossings, bends, defects, routes: routeDefects(geometry, segments) };
+  return {
+    crossings,
+    bends,
+    defects,
+    routes: routeDefects(geometry, segments),
+    crossed: [...crossed],
+  };
 }
 
 /**
@@ -382,7 +445,9 @@ export function measureSheet(geometry, field, rule = {}) {
       )
         leaving += 1;
     }
-  return { outline, outlineLength: Math.round(outlineLength), away, filled, leaving };
+  /** Wires that turn back on themselves: a run past its end and back is a detour the reader must follow round. */
+  const returns = geometry.paths.filter(({ points }) => turnsBack(points)).length;
+  return { outline, outlineLength: Math.round(outlineLength), away, filled, leaving, returns };
 }
 
 /**
@@ -454,6 +519,31 @@ function routeDefects(geometry, segments, limit = Infinity) {
     s.relations.some((p) =>
       u.relations.some((q) => (p.to && p.to === q.to) || (p.from && p.from === q.from)),
     );
+  // The side of a card a stretch stands on: the stretch ends at that edge of the card, within its length.
+  const standsOn = (s, card) => {
+    if (!card) return null;
+    const [at, low, high, from, to] = s.vertical
+      ? [s.x1, card.x, card.x + card.width, card.y, card.y + card.height]
+      : [s.y1, card.y, card.y + card.height, card.x, card.x + card.width];
+    if (at < low - 0.5 || at > high + 0.5) return null;
+    const [start, end] = s.vertical ? [s.y1, s.y2] : [s.x1, s.x2];
+    if (Math.abs(end - from) < 0.5) return "before";
+    return Math.abs(start - to) < 0.5 ? "after" : null;
+  };
+  // Two wires that stand on one side of one card are that side's ports. A side shares its length evenly among its
+  // wires (rule 1 of the drawing sheet), so its ports stand nearer than two wires may run elsewhere: 30 apart on a
+  // 90 px side that carries two. Only the stretches at the card are excused; the same two wires laid alongside
+  // anywhere else are read as any two are.
+  const ports = (s, u) =>
+    s.relations.some((p) =>
+      u.relations.some((q) =>
+        [p.from, p.to].some((id) => {
+          if (!id || (id !== q.from && id !== q.to)) return false;
+          const side = standsOn(s, geometry.cards.get(id));
+          return side !== null && side === standsOn(u, geometry.cards.get(id));
+        }),
+      ),
+    );
   // A third relation's vertical across the line between two horizontals in
   // line, within the gap between them, where the two are no fan: read as one
   // line, they join cards that no relation joins.
@@ -474,6 +564,7 @@ function routeDefects(geometry, segments, limit = Infinity) {
   const between = (a, b) => {
     // Across the wires, and along them: positive overlap, negative gap.
     const apart = a.vertical ? Math.abs(a.x1 - b.x1) : Math.abs(a.y1 - b.y1);
+    if (ports(a, b)) return null;
     const along = a.vertical
       ? Math.min(a.y2, b.y2) - Math.max(a.y1, b.y1)
       : Math.min(a.x2, b.x2) - Math.max(a.x1, b.x1);
@@ -576,6 +667,8 @@ function routeDefects(geometry, segments, limit = Infinity) {
     for (let j = i + 1; j < arrows.length; j += 1) {
       const [p, q] = [arrows[i], arrows[j]];
       if (owner(p.relations) === owner(q.relations)) continue;
+      // Relations that end at one port leave one arrowhead: several drawn on it are one mark, not marks that collide.
+      if (Math.hypot(p.x - q.x, p.y - q.y) < 0.5) continue;
       if (
         Math.hypot(p.x - q.x, p.y - q.y) < ROUTE.heads * (geometry.arrow ?? 0) &&
         add({

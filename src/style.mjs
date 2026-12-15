@@ -37,7 +37,14 @@ export function paletteStyle(model, facts) {
     page: declared.page ?? null,
     figure: declared.figure ?? null,
   });
-  const style = { tokens: Object.freeze({ ...palette.tokens, style: look }), facts };
+  // A page style that withholds one of the plates' marks (`styles.<name>.omits`) draws every plate without it: the
+  // drawing sheet states that its wires carry no emphasis, so every wire of its figures is drawn alike.
+  const omits = declared.omits ?? null;
+  const style = {
+    tokens: Object.freeze({ ...palette.tokens, style: look }),
+    facts,
+    ...(omits ? { omits: Object.freeze([...omits]) } : {}),
+  };
   // The pin's date as its committer recorded it, the date the plates' foot prints beside the commit.
   const bands = facts.scale === null ? null : { spans: [...facts.spans], reference: facts.date };
   const record = {

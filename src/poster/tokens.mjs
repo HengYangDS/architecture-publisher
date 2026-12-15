@@ -203,8 +203,10 @@ export function linesOf(table = HOUSE.lines) {
   };
   const pattern = (id) => row(id).dash.join(" ");
   return Object.freeze({
-    /** The stroke of a relation's line, and of one that carries emphasis. */
-    stroke: (emphasis = false) => row("relation").stroke * (emphasis ? row("emphasis").factor : 1),
+    /** The stroke of a relation's line: its own weight, halved where another line already leads to it, doubled where it
+     * carries emphasis. */
+    stroke: (emphasis = false, implied = false) =>
+      row(implied ? "implied" : "relation").stroke * (emphasis ? row("emphasis").factor : 1),
     /** How many times as large the arrowhead of a line is when it carries emphasis. */
     arrow: (emphasis = false) => (emphasis ? row("emphasis").arrow : 1),
     boundary: () => ({ stroke: row("boundary").stroke, dash: pattern("boundary") }),
@@ -304,16 +306,24 @@ export function figureStyles(step, look = null) {
 }
 
 /**
- * The room a relation's label keeps at its left for the mark a drawing sheet rings there (`styles.<name>.page.sheet`,
- * its ring and the gap before the label, in points), in the figure's px; none on a page that is not drawn as a sheet.
- * The layout keeps cards, wires and the frame out of that room, and the label's text is set after it.
+ * The ring a drawing sheet marks each relation with on its wire (`styles.<name>.page.sheet.relationWidth`, in
+ * points), in the figure's px; none on a page that is not drawn as a sheet. A sheet names its relations in its
+ * schedule, so its figure sets no relation's words: a relation's label is the ring alone, its box the ring's, and the
+ * layout stands it on its wire's run, its centre on the line, keeping cards, wires and the frame out of it.
  * @param {any} style the edition's style
  */
-export function labelLeadOf(style) {
+export function ringOf(style) {
   const sheet = style?.tokens?.style?.page?.sheet ?? null;
   if (!sheet) return 0;
-  return Math.ceil((sheet.relationWidth + sheet.relationGap) * HOUSE.plate.pixelsPerPoint);
+  return Math.ceil(sheet.relationWidth * HOUSE.plate.pixelsPerPoint);
 }
+
+/**
+ * A relation's label on a sheet: the ring, no line of words, never broken.
+ * @param {number} ring the ring's width in px (`ringOf`)
+ */
+export const ringLabel = (ring) =>
+  Object.freeze({ width: ring, height: ring, lines: [], ring, broken: false });
 
 /** A name as a text style sets it: in capitals where the style says so. */
 export const cased = (text, textStyle) => (textStyle?.caps ? text.toLocaleUpperCase("en") : text);

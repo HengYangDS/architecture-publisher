@@ -1,4 +1,4 @@
-import { slanted } from "../layout/measure.mjs";
+import { kin, slanted } from "../layout/measure.mjs";
 import { DARKNESS, darkness } from "./balance.mjs";
 import { fixed } from "./tokens.mjs";
 
@@ -209,6 +209,8 @@ export function drawCount(run, marks, draw) {
  * The way from one point to another as a unit step on each axis: the sign of each difference for a stretch that runs
  * across or down, as an orthogonal wire's corners are drawn, and its share of the stretch's length for one that runs
  * at a slant, so a corner of a 45° or any other bend is rounded along its own stretches.
+ * @param {number[]} from
+ * @param {number[]} to
  */
 const unit = ([x1, y1], [x2, y2]) => {
   const [dx, dy] = [x2 - x1, y2 - y1];
@@ -217,22 +219,106 @@ const unit = ([x1, y1], [x2, y2]) => {
   return [dx / length, dy / length];
 };
 
-/** A path through `points` with rounded corners. */
-function rounded(points, radius) {
-  let d = `M${fixed(points[0][0])},${fixed(points[0][1])}`;
-  for (let i = 1; i < points.length - 1; i += 1) {
+/**
+ * How a line reads where it meets another, as factors of the line's own weight: the dot that marks a joint, where one
+ * wire ends on another (IEEE Std 315-1975 §3.1.6), has a radius this many times the weight, and the white either side
+ * of a wire where another crosses it (§3.1.5, a crossing not connected) reaches this many times the weight. A factor
+ * of the weight, not a size, so the dot and the gap keep their share of the line at every weight.
+ */
+const JOINT = Object.freeze({ dot: 1.75, gap: 1.9 });
+
+/**
+ * A straight stretch cut into the spans a reader sees, by the gaps where another wire crosses it. Each span runs from
+ * a point to a point of the stretch, in order; a cut within `gap` of the stretch's own end is left uncut, so a turn
+ * that meets a crossing there still shows as a turn.
+ * @param {number[]} from
+ * @param {number[]} to
+ * @param {number[][]} cuts points where another wire crosses this path
+ * @param {number} gap the white either side of each cut
+ * @returns {Array<[number[], number[]]>}
+ */
+function spans(from, to, cuts, gap) {
+  const length = Math.hypot(to[0] - from[0], to[1] - from[1]);
+  if (length < 0.5) return [];
+  const [ux, uy] = [(to[0] - from[0]) / length, (to[1] - from[1]) / length];
+  const point = (at) => [from[0] + ux * at, from[1] + uy * at];
+  const marks = [];
+  for (const cut of cuts) {
+    const [dx, dy] = [cut[0] - from[0], cut[1] - from[1]];
+    if (Math.abs(dx * uy - dy * ux) > 0.5) continue;
+    const at = dx * ux + dy * uy;
+    if (at > 0 && at < length) marks.push(at);
+  }
+  marks.sort((a, b) => a - b);
+  const found = [];
+  let start = 0;
+  for (const mark of marks) {
+    if (mark - gap <= start) {
+      start = Math.max(start, mark + gap);
+      continue;
+    }
+    if (mark + gap >= length) break;
+    found.push([point(start), point(mark - gap)]);
+    start = mark + gap;
+  }
+  found.push([point(start), to]);
+  return found;
+}
+
+/**
+ * A path through `points` with rounded corners, cut by the gaps at `cuts`. A gap lifts the pen, so each stretch the
+ * path runs without one is its own run: the returns are one `d` and the corners each run names — its first point,
+ * the control point of each rounded corner and its last — which is what the drawing reports a reader sees.
+ * @param {number[][]} points
+ * @param {number} radius
+ * @param {number[][]} cuts
+ * @param {number} gap
+ * @returns {Array<{ d: string, points: number[][] }>}
+ */
+function strokes(points, radius, cuts, gap) {
+  /** @type {Array<{ d: string, points: number[][] }>} */
+  const runs = [];
+  /** @type {any} */
+  let run = null;
+  let pen = points[0];
+  /** Opens a run at `from` unless the pen already stands there. */
+  const reach = (from) => {
+    if (run && Math.hypot(from[0] - pen[0], from[1] - pen[1]) < 1e-6) return;
+    run = { d: `M${fixed(from[0])},${fixed(from[1])}`, points: [from] };
+    runs.push(run);
+  };
+  for (let i = 1; i < points.length; i += 1) {
     const [px, py] = points[i - 1];
     const [cx, cy] = points[i];
-    const [nx, ny] = points[i + 1];
-    const r = Math.min(radius, Math.hypot(cx - px, cy - py) / 2, Math.hypot(nx - cx, ny - cy) / 2);
+    const bend = i < points.length - 1 ? points[i + 1] : null;
     const [ix, iy] = unit(points[i - 1], points[i]);
-    const [ox, oy] = unit(points[i], points[i + 1]);
-    d +=
-      ` L${fixed(cx - ix * r)},${fixed(cy - iy * r)}` +
-      ` Q${fixed(cx)},${fixed(cy)} ${fixed(cx + ox * r)},${fixed(cy + oy * r)}`;
+    const r = bend
+      ? Math.min(
+          radius,
+          Math.hypot(cx - px, cy - py) / 2,
+          Math.hypot(bend[0] - cx, bend[1] - cy) / 2,
+        )
+      : 0;
+    const [ox, oy] = bend ? unit(points[i], bend) : [0, 0];
+    const start = bend ? [cx - ix * r, cy - iy * r] : [cx, cy];
+    const drawn = spans(pen, start, cuts, gap);
+    for (const [from, to] of drawn) {
+      reach(from);
+      run.d += ` L${fixed(to[0])},${fixed(to[1])}`;
+      run.points.push(to);
+      pen = to;
+    }
+    if (bend) {
+      const end = [cx + ox * r, cy + oy * r];
+      if (!run) reach([cx, cy]);
+      run.d += ` Q${fixed(cx)},${fixed(cy)} ${fixed(end[0])},${fixed(end[1])}`;
+      run.points.push([cx, cy], end);
+      pen = end;
+    }
   }
-  const last = points.at(-1);
-  return `${d} L${fixed(last[0])},${fixed(last[1])}`;
+  // A path whose every stretch a gap swallowed still runs: one with no corner keeps its whole length.
+  if (!runs.length && points.length > 1) reach(points[0]);
+  return runs;
 }
 
 /**
@@ -303,7 +389,7 @@ const statusOf = (relations) =>
  * cell: its relations' status, retired before planned; whether it carries emphasis, as a mark into the view's hub
  * does, or a mark its figure marks, unless it is retired; its colour, faint for a retired mark and the oldest dye for
  * an emphasised one; its weight; its pattern, or none; and the rows of the table it draws.
- * @param {ReadonlyArray<{ to: string, status?: string | null }>} relations
+ * @param {ReadonlyArray<{ to: string, status?: string | null, implied?: boolean }>} relations
  * @param {string | null} hub the view's hub, or none where the plates draw no strips
  * @param {ReturnType<typeof import("./tokens.mjs").linesOf>} lines
  * @param {{ faint: string, line: string, hub: string }} colors
@@ -319,13 +405,17 @@ export function lineLook(
 ) {
   const status = statusOf(relations);
   const heavy = marked && status !== "retired";
+  // A relation a reader reaches through another line of the view is drawn at half weight: the main chain stands out of
+  // the lines that only repeat it, and the fact of the direct connection is still on the sheet.
+  const implied = !heavy && relations.every(({ implied: faint }) => faint === true);
   return {
     status,
     heavy,
+    implied,
     color: status === "retired" ? colors.faint : heavy ? colors.hub : colors.line,
-    weight: lines.stroke(heavy),
+    weight: lines.stroke(heavy, implied),
     dash: status ? lines.status(status) : null,
-    rows: [heavy ? "emphasis" : "relation", ...(status ? [status] : [])],
+    rows: [heavy ? "emphasis" : implied ? "implied" : "relation", ...(status ? [status] : [])],
   };
 }
 
@@ -420,6 +510,79 @@ export function drawLines(layout, scene) {
   const touching = [];
   const standsOn = partAt(layout);
   const stroked = [];
+  // Where a reader must tell a crossing from a joint (IEEE Std 315-1975 §3.1.5, §3.1.6): the stretches the wires run
+  // here, so that a crossing is drawn with a gap and a wire that ends on another with a dot.
+  /** @type {Array<{ of: number, weight: number, vertical: boolean, x1: number, x2: number, y1: number, y2: number,
+   *   length: number }>} */
+  const grid = [];
+  paths.forEach(({ moved, weight }, of) => {
+    for (let place = 1; place < moved.length; place += 1) {
+      const [a, b] = [moved[place - 1], moved[place]];
+      if (slanted(a, b)) continue;
+      const length = Math.hypot(b[0] - a[0], b[1] - a[1]);
+      if (length < 0.5) continue;
+      grid.push({
+        of,
+        weight,
+        vertical: Math.abs(a[0] - b[0]) < 0.5,
+        x1: Math.min(a[0], b[0]),
+        x2: Math.max(a[0], b[0]),
+        y1: Math.min(a[1], b[1]),
+        y2: Math.max(a[1], b[1]),
+        length,
+      });
+    }
+  });
+  const owners = layout.paths.map(({ relations, trunk, branch }) => ({
+    owner: relations.map(({ id }) => id).join(","),
+    trunk,
+    branch,
+  }));
+  /** The points of a wire where another wire crosses it, cut into a gap. */
+  /** @type {Map<number, number[][]>} */
+  const cuts = new Map();
+  for (let i = 0; i < grid.length; i += 1)
+    for (let j = i + 1; j < grid.length; j += 1) {
+      const [a, b] = [grid[i], grid[j]];
+      if (a.of === b.of || a.vertical === b.vertical) continue;
+      if (kin(owners[a.of], owners[b.of])) continue;
+      const [v, h] = a.vertical ? [a, b] : [b, a];
+      if (v.x1 <= h.x1 + 0.5 || v.x1 >= h.x2 - 0.5 || h.y1 <= v.y1 + 0.5 || h.y1 >= v.y2 - 0.5)
+        continue;
+      // The shorter run takes the gap, so the longer one stays the one line a reader follows.
+      const of = a.length <= b.length ? a.of : b.of;
+      cuts.set(of, [...(cuts.get(of) ?? []), [v.x1, h.y1]]);
+    }
+  // A wire that ends on another wire it is joined with is a joint, and a joint a reader must see: a dot on it.
+  /** @type {Array<{ at: number[], weight: number, color: string, of?: any }>} */
+  const joints = [];
+  const jointed = (at, of) =>
+    joints.some(
+      (one) =>
+        Math.abs(one.at[0] - at[0]) < 0.5 && Math.abs(one.at[1] - at[1]) < 0.5 && one.of === of,
+    );
+  paths.forEach(({ moved, weight, color }, of) => {
+    const scene = layout.paths[of].points;
+    for (const [place, point] of [
+      [0, moved[0]],
+      [moved.length - 1, moved.at(-1)],
+    ]) {
+      if (standsOn(scene[place])) continue;
+      for (const span of grid) {
+        if (span.of === of || !kin(owners[of], owners[span.of])) continue;
+        const inside = span.vertical
+          ? Math.abs(point[0] - span.x1) < 0.5 &&
+            point[1] > span.y1 + 0.5 &&
+            point[1] < span.y2 - 0.5
+          : Math.abs(point[1] - span.y1) < 0.5 &&
+            point[0] > span.x1 + 0.5 &&
+            point[0] < span.x2 - 0.5;
+        if (!inside) continue;
+        if (jointed(point, of)) continue;
+        joints.push({ at: point, of, weight: Math.max(weight, span.weight), color });
+      }
+    }
+  });
   for (const [index, { relations, heavy, moved, weight }] of paths.entries()) {
     const { color, dash: pattern, rows: marked } = look(relations, layout.paths[index].line);
     const dash = pattern ? ` stroke-dasharray="${pattern}"` : "";
@@ -441,14 +604,22 @@ export function drawLines(layout, scene) {
           return head ? toward(point, next, head.size / 2) : point;
         })
       : moved;
-    shapes.push(
-      `<path d="${rounded(drawn, metrics.wire.radius)}" fill="none" stroke="${color}" ` +
-        `stroke-width="${weight}" stroke-linejoin="round" stroke-linecap="round"${dash}/>`,
-    );
-    stroked.push({
-      relations: strokedFor(layout.paths[index], standsOn).map(named),
-      points: drawn.map(([x, y]) => [fixed(x), fixed(y)]),
-    });
+    const relationsNamed = strokedFor(layout.paths[index], standsOn).map(named);
+    for (const run of strokes(
+      drawn,
+      metrics.wire.radius,
+      cuts.get(index) ?? [],
+      JOINT.gap * weight,
+    )) {
+      shapes.push(
+        `<path d="${run.d}" fill="none" stroke="${color}" ` +
+          `stroke-width="${weight}" stroke-linejoin="round" stroke-linecap="round"${dash}/>`,
+      );
+      stroked.push({
+        relations: relationsNamed,
+        points: run.points.map(([x, y]) => [fixed(x), fixed(y)]),
+      });
+    }
     for (const [x, y] of moved)
       rects.push({
         x: x - weight,
@@ -494,5 +665,14 @@ export function drawLines(layout, scene) {
         `fill="${color}"/>`,
     );
   }
+  // The joints last, over every line they join, so none is cut by the line it stands on.
+  for (const {
+    at: [x, y],
+    weight,
+    color,
+  } of joints)
+    shapes.push(
+      `<circle cx="${fixed(x)}" cy="${fixed(y)}" r="${fixed(JOINT.dot * weight)}" fill="${color}"/>`,
+    );
   return { rows, touching, paths: stroked };
 }

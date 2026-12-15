@@ -20,9 +20,46 @@ const frozen = (value) => {
 };
 
 /**
+ * A page style's page with its sheet laid on its frame. A drawing sheet states where it divides in the frame's own
+ * divisions (`sheet.cut`): the row the band under the figure starts on, and the columns the relations' schedule and
+ * the drawing block start on, counted from zero as the frame numbers them from one. Every edge the sheet draws to
+ * follows from those and the frame: the figure's body, from the frame's inner border to the band; the band, from that
+ * row to the inner border of the frame's foot; and each cell's side on a column's division. A sheet's lines therefore
+ * stand on the frame's divisions, and no coordinate is stated beside them. A page without a cut is its own.
+ * @param {any} page a style's page
+ * @param {{ width: number, height: number }} size the house's page
+ */
+const sheetPage = (page, size) => {
+  const cut = page?.sheet?.cut;
+  if (!cut || !page.frame) return page;
+  const { outer, band, columns, rows } = page.frame;
+  const inner = outer + band;
+  // The frame's divisions as the class draws them: its columns across the inner border, its rows from the inner
+  // border down to the page's margin, the foot's band inside the last.
+  const across = (size.width - 2 * inner) / columns;
+  const down = (size.height - outer - inner) / rows;
+  const column = (/** @type {number} */ n) => inner + n * across;
+  const top = inner + cut.band * down;
+  return {
+    ...page,
+    body: { top: inner, bottom: top, left: inner, right: size.width - inner },
+    sheet: {
+      ...page.sheet,
+      edges: {
+        top,
+        bottom: size.height - inner,
+        relations: column(cut.relations),
+        drawing: column(cut.drawing),
+      },
+    },
+  };
+};
+
+/**
  * The house tokens with every role resolved from its rung: the plates' `sizes` as lengths, and the booklet's
  * `book.sizes` as the size and pitch of each role. `src/house.json` states each role as a rung of the type ladder, so
- * a size is chosen once for every medium; this is where a rung becomes the size a page sets.
+ * a size is chosen once for every medium; this is where a rung becomes the size a page sets. A style's sheet is laid
+ * on its frame here too, so every reader of a style finds its edges where the frame puts them.
  * @param {any} house
  */
 export const resolvedTokens = (house) =>
@@ -31,6 +68,12 @@ export const resolvedTokens = (house) =>
         ...house,
         sizes: house.sizes,
         book: { ...house.book, sizes: resolveRungs(house.type, house.book.sizes, house.book.grid) },
+        styles: Object.fromEntries(
+          Object.entries(house.styles ?? {}).map(([name, style]) => [
+            name,
+            style.page ? { ...style, page: sheetPage(style.page, house.page) } : style,
+          ]),
+        ),
       }
     : house;
 

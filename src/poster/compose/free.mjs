@@ -1,10 +1,11 @@
 import { atoms } from "../../breaks.mjs";
 import { presentation } from "../../kinds.mjs";
+import { HOUSE } from "../../house.mjs";
 import { insideLength, measureLayout, measureSheet } from "../../layout/measure.mjs";
 import { wordsOf } from "../../locale.mjs";
 import { drawFigure } from "../figure.mjs";
 import { partBoxes } from "../part.mjs";
-import { POSTER, cased, figureMetrics, figureStyles, labelLeadOf } from "../tokens.mjs";
+import { POSTER, cased, figureMetrics, figureStyles, ringLabel, ringOf } from "../tokens.mjs";
 import { balanceOfPlate, gateFailures } from "./gates.mjs";
 
 /**
@@ -40,7 +41,7 @@ export const FAULTS = Object.freeze(["cards", "boundary", "lines", "labels"]);
  * @param {((id: string) => boolean) | null} [inside] whether a part is inside the package, for the boundary's measure
  */
 export function measureFree(layout, field = null, inside = null) {
-  const { crossings, bends, defects, routes } = measureLayout(layout, { slanting: true });
+  const { crossings, bends, defects, routes, crossed } = measureLayout(layout, { slanting: true });
   /** @type {Set<string>} */
   const faults = new Set(
     defects.map(({ code }) => (code === "layout_label_collision" ? "labels" : "lines")),
@@ -58,6 +59,8 @@ export function measureFree(layout, field = null, inside = null) {
     routes: routes.length,
     routeDefects: routes,
     outline: sheet ? sheet.outline : 0,
+    returns: sheet ? sheet.returns : 0,
+    crossed,
     fault: FAULTS.find((fault) => faults.has(fault)) ?? null,
   };
 }
@@ -97,10 +100,10 @@ export function cardsAt(scene, view, index, details) {
    * A relation's label box, as the grid sets it: its label and its details wrapped within the widest label, or
    * within a narrower `most` where its line has less room. `broken` where a word of the label is wider than that.
    */
-  // A drawing sheet rings each relation's mark at its label's left; the label's box holds that room, so the layout
-  // keeps cards, wires and the frame out of it and the text is set after it (tokens.mjs, labelLeadOf).
-  const lead = labelLeadOf(style);
+  // A drawing sheet sets no relation's words on its figure, only its ring on the wire (tokens.mjs, ringOf).
+  const ring = ringOf(style);
   const label = (relation, most = wire.maximumLabel) => {
+    if (ring) return ringLabel(ring);
     const width = Math.min(most, wire.maximumLabel);
     // The label as it is set: a style that sets labels in capitals breaks them at the capitals' widths.
     const text = cased(relation.label, styles.edge);
@@ -118,10 +121,9 @@ export function cardsAt(scene, view, index, details) {
       ),
     );
     return {
-      width: Math.ceil(measured) + 2 * wire.labelPadX + lead,
+      width: Math.ceil(measured) + 2 * wire.labelPadX,
       height: lines.length * styles.edge.line + 2 * wire.labelPadY,
       lines,
-      ...(lead ? { lead } : {}),
       broken: atoms(text).some(({ text }) => typefaces.measure(text, styles.edge) > width),
     };
   };
@@ -136,7 +138,33 @@ export function cardsAt(scene, view, index, details) {
  */
 export const drawnRelations = (view) => {
   const ids = new Set(view.components.map(({ id }) => id));
-  return view.relations.filter(({ from, to }) => from !== to && ids.has(from) && ids.has(to));
+  const drawn = view.relations.filter(
+    ({ from, to }) => from !== to && ids.has(from) && ids.has(to),
+  );
+  // A relation a reader already reaches through other lines of the view — `A → X → B` beside `A → B` — is marked
+  // `implied`, and drawn at half weight: the sheet keeps saying that A acts on B, and says so faintly where another
+  // line already leads there, so the main chain reads out of it. The path looked for is one of two steps or more, and
+  // it never uses the relation itself, so a two-part cycle marks neither of its relations.
+  const out = new Map();
+  for (const { from, to } of drawn) out.set(from, [...(out.get(from) ?? []), to]);
+  const reached = (/** @type {string} */ from, /** @type {string} */ to) => {
+    const seen = new Set([from]);
+    const queue = [[from, 0]];
+    while (queue.length) {
+      const [at, depth] = /** @type {[string, number]} */ (queue.shift());
+      for (const next of out.get(at) ?? []) {
+        if (at === from && next === to) continue;
+        if (next === to && depth + 1 >= 2) return true;
+        if (seen.has(next)) continue;
+        seen.add(next);
+        queue.push([next, depth + 1]);
+      }
+    }
+    return false;
+  };
+  return drawn.map((relation) =>
+    reached(relation.from, relation.to) ? { ...relation, implied: true } : relation,
+  );
 };
 
 /**
@@ -326,11 +354,12 @@ export function drawFree(scene, view, cards, layout, field) {
  * detailed ones.
  */
 export const rankFree = (candidate) => [
-  candidate.measured.crossings,
-  candidate.measured.routes,
+  candidate.measured.crossings * HOUSE.rank.crossing +
+    candidate.measured.routes * HOUSE.rank.route +
+    candidate.measured.bends * HOUSE.rank.bend +
+    candidate.drawn.misses.length * HOUSE.rank.miss +
+    (candidate.drawn.balance.emptyShare + candidate.drawn.balance.holes) * HOUSE.rank.air,
   -candidate.cards.index,
-  candidate.drawn.misses.length,
-  candidate.drawn.balance.emptyShare + candidate.drawn.balance.holes,
   candidate.cards.details ? 1 : 0,
 ];
 

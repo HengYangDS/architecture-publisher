@@ -266,7 +266,11 @@ test("the house tokens draw the plates of no style given, pinned by their digest
   // Moved on 2026-12-11 by this Change's work of 2026-12-09 to 2026-12-10: the four age bands and the strip's
   // shorter form rewrote the strips' dyes and lengths, and the one card both frames share rewrote the cards' measure.
   // Until then it was aff5650c….
-  const drawn = "153b6bf98716ddb7dac413ee766502122b91f87b55ce2549c1e46e983ba41400";
+  // Moved on 2026-12-14 by the drawing sheet's work: a label standing in a channel the figure stretches to fill its
+  // field is placed by its centre, not by its top edge, so every label of these two plates moved by the difference the
+  // stretch makes across its own height — 1.01 pt on the first plate, 6.15 pt on the second — and the clip path's
+  // holes under them moved with them; no card, wire or arrow moved. Until then it was 153b6bf9….
+  const drawn = "0c9471a2857aff441eb8d6058c38276832f173dbb4024e7dd42564acf03672df";
   const unnamed = await platesIn(model);
   assert.equal(digest(unnamed.plates), drawn);
   const named = await platesIn(model, { tokens: HOUSE_TOKENS });

@@ -66,24 +66,20 @@ test("a card's least width follows its name's type: 190 pt over 12 pt at every s
   assert.equal(figureMetrics(figureStyles(POSTER.steps[0])).card.minimumWidth, 200);
 });
 
-test("the drawing's plates print no larger than the stated size, and a plate with room prints it", async () => {
+test("the drawing's plates print the stated size, the densest included", async () => {
   const model = await loadModel(SELF_MODEL, { icon: icons.has }).then((one) => one.model);
   const { plates } = await composed(model, drawing);
   assert.ok(plates.length > 0);
   for (const plate of plates) {
     const size = printed(plate.step, plate.scale ?? 1);
-    // The old chooser took the largest type the body admitted; a sheet that states 12 pt names never prints larger.
+    // The old chooser took the largest type the body admitted; a sheet that states 12 pt names never prints larger,
+    // and the stated size is also the least a sheet's names print at: a dense view shares its columns rather than
+    // setting its type down.
     assert.ok(
-      size <= 12 + 0.4,
+      Math.abs(size - 12) <= 0.4,
       `plate ${plate.page} prints ${size.toFixed(2)} pt at step ${plate.step}`,
     );
   }
-  // A view with room prints the stated size itself; only a view too dense for a column figure at that size prints
-  // smaller, as a drafting sheet sets its busiest drawing down.
-  assert.ok(
-    plates.some((plate) => Math.abs(printed(plate.step, plate.scale ?? 1) - 12) <= 0.4),
-    "no plate prints the stated size",
-  );
 });
 
 test("the drawing's cards keep the prototype's proportion to their name's type", async () => {
@@ -166,7 +162,7 @@ test("the ETHOS proof plane keeps the stated size and no view is left unfitted",
   const { plates } = await composed(model, drawing);
   for (const plate of plates) {
     assert.ok(
-      printed(plate.step, plate.scale ?? 1) <= 12 + 0.4,
+      Math.abs(printed(plate.step, plate.scale ?? 1) - 12) <= 0.4,
       `plate ${plate.page} prints ${printed(plate.step, plate.scale ?? 1).toFixed(2)} pt`,
     );
     assert.equal(plate.unfitted ?? null, null, plate.views[0]);

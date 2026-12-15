@@ -85,12 +85,12 @@ export function figureBoxOf(style, scale = 1) {
   const key = style?.tokens?.style?.page?.sheet?.key ?? null;
   const right =
     (stated.right ?? (HOUSE_BODY.x + HOUSE_BODY.width) / px) - (key ? key.width + key.gap : 0);
-  // A sheet that states its grid splits its body 7:3: the figure keeps that share of the body's width, and its box
-  // ends where the sheets' band begins, so the reading column and the band keep their fixed blocks.
-  const grid = style?.tokens?.style?.page?.sheet?.grid ?? null;
-  if (grid)
+  // A sheet laid on its frame (src/house.mjs) ends its figure where the drawing block's column begins: the reading
+  // column above the block and the band under the figure keep their own cells.
+  const block = style?.tokens?.style?.page?.sheet?.edges?.drawing ?? null;
+  if (block !== null)
     return Object.freeze({
-      width: Math.round((right - left) * grid.figure * px * scale),
+      width: Math.round((block - left) * px * scale),
       height: Math.round((stated.bottom - stated.top) * px * scale),
     });
   return Object.freeze({
@@ -435,9 +435,11 @@ export function plateScaleOf(model, view, typefaces, icons, style = HOUSE_STYLE)
   const styled = styledView(view, style);
   const scene = { model, typefaces, icons, style };
   const declared = style?.tokens?.style?.figure?.cardType ?? null;
-  /** The smallest scale the grid of tiers lays the view out at, where one does. */
-  /** @type {number | null} */
-  let grid = null;
+  /** Whether the grid of tiers lays the view out at a scale: the slowest question asked here, so asked last. */
+  const fitsAt = (/** @type {number} */ scale) =>
+    [...compositions({ ...scene, box: figureBoxOf(style, scale) }, styled)].some(
+      ({ found }) => found.length,
+    );
   /** The scale whose figure prints its type as the style asks, and how far off it prints, where the style names a
    * composition. */
   /** @type {{ scale: number, printed: number } | null} */
@@ -445,26 +447,27 @@ export function plateScaleOf(model, view, typefaces, icons, style = HOUSE_STYLE)
   // A style that names a composition needs a scale at which both that composition and the grid of tiers lay the view
   // out: the grid is the plate's basis, and the composition gets the room its own figure needs. The page prints the
   // figure at 1/scale of the box, so of the scales that draw it the one whose printed type is nearest the style's is
-  // taken; a style that states no size keeps the largest, as before.
+  // taken; a style that states no size keeps the largest, as before. The composition's own figure is asked first and
+  // the grid only of a scale that figure would take: the grid's search costs seconds a scale, the figure's milliseconds.
   for (const scale of plateScales(style)) {
-    const box = figureBoxOf(style, scale);
-    const fits = [...compositions({ ...scene, box }, styled)].some(({ found }) => found.length);
-    if (fits && grid === null) grid = scale;
     if (styled.composition === "columns") {
-      if (!fits) continue;
-      const drawn = columnsPlate({ ...scene, scale }, styled, box);
+      const drawn = columnsPlate({ ...scene, scale }, styled, figureBoxOf(style, scale));
       if ("fault" in drawn) continue;
       const printed = printedAt(POSTER.steps[drawn.one.step].name, scale);
       // The sheet's type never prints under the size its style declares, and between sizes the figure fills its
       // field: a scale under 1 draws the figure larger on the same plate, and the plateau the declared size gives
       // is taken from above only.
       if (declared !== null && printed < declared - 1e-9) continue;
-      if (!best || nearer(printed, best.printed, declared)) best = { scale, printed };
+      if (best && !nearer(printed, best.printed, declared)) continue;
+      if (fitsAt(scale)) best = { scale, printed };
       continue;
     }
-    if (fits) return scale;
+    if (fitsAt(scale)) return scale;
   }
-  return best ? best.scale : (grid ?? 1);
+  if (best) return best.scale;
+  // No scale draws the composition: the smallest scale the grid of tiers lays the view out at, where one does.
+  for (const scale of plateScales(style)) if (fitsAt(scale)) return scale;
+  return 1;
 }
 
 /** Whether a figure printed at `printed` serves the style's declared card type better than one at `known`: nearest
