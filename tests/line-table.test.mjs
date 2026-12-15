@@ -18,6 +18,7 @@ test("the table holds the rows the trials admitted and no other, each with what 
   assert.deepEqual(Object.keys(TABLE.rows), [
     "relation",
     "emphasis",
+    "implied",
     "boundary",
     "citations",
     "planned",
@@ -28,21 +29,23 @@ test("the table holds the rows the trials admitted and no other, each with what 
     assert.equal(typeof row.tested, "boolean", id);
     assert.ok(row.key === null || row.key.length > 0, id);
   }
-  const { relation, emphasis, boundary, citations, planned, retired } = TABLE.rows;
+  const { relation, emphasis, implied, boundary, citations, planned, retired } = TABLE.rows;
   assert.deepEqual([channelOf(relation), relation.stroke], ["weight", 1.6]);
   assert.deepEqual([channelOf(emphasis), emphasis.factor, emphasis.arrow], ["weight", 2, 1.45]);
+  // A relation another relation already leads to is drawn at half a relation's weight.
+  assert.deepEqual([channelOf(implied), implied.stroke], ["weight", relation.stroke / 2]);
   assert.deepEqual([channelOf(boundary), boundary.stroke, boundary.dash], ["pattern", 1.4, [8, 5]]);
   assert.equal(channelOf(citations), "number");
   assert.deepEqual([channelOf(planned), planned.dash], ["pattern", [6, 4]]);
   assert.deepEqual([channelOf(retired), retired.dash], ["pattern", [1.5, 3.5]]);
-  // The lifecycle patterns are the rows no work has tested.
+  // The rows no work has tested: the lighter weight, which stands by a ruling, and the lifecycle patterns.
   assert.deepEqual(
     Object.keys(TABLE.rows).filter((id) => !TABLE.rows[id].tested),
-    ["planned", "retired"],
+    ["implied", "planned", "retired"],
   );
 });
 
-test("no value of one channel stands under two meanings, and weight holds two levels", () => {
+test("no value of one channel stands under two meanings, and weight holds three levels", () => {
   assertOneMeaning(TABLE);
   // The broken table gives a second row the weight of emphasis: the test names both rows.
   assert.throws(() => assertOneMeaning(BROKEN.secondMeaning), /rows emphasis and echo both draw/u);

@@ -176,7 +176,7 @@
         "answers": "Does a reader reach this relation through another line of the view?",
         "page": "half the weight of a connection's line, so the main chain stands out of it",
         "stroke": 0.8,
-        "tested": true,
+        "tested": false,
         "key": null
       },
       "boundary": {

@@ -12,8 +12,12 @@ export const TABLE = HOUSE.lines;
  */
 export const WIDTHS = Object.freeze([2400, 1920, 960]);
 
-/** The levels of a channel that the trials kept apart. */
-const LEVELS = Object.freeze({ weight: 2 });
+/**
+ * The levels a channel holds. Weight holds three: the ordinary one and the heavier one, which the trials kept apart,
+ * and the lighter one of a relation another relation already leads to, which stands by the owner's ruling of
+ * 2026-12-14 and which no reading has tried (docs/reference/lines.md).
+ */
+const LEVELS = Object.freeze({ weight: 3 });
 
 /**
  * The channel a row is read on, from what it holds: a pattern where it has a dash, a weight where it has a stroke

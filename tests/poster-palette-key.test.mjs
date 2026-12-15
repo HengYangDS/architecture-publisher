@@ -270,7 +270,9 @@ test("the house tokens draw the plates of no style given, pinned by their digest
   // field is placed by its centre, not by its top edge, so every label of these two plates moved by the difference the
   // stretch makes across its own height — 1.01 pt on the first plate, 6.15 pt on the second — and the clip path's
   // holes under them moved with them; no card, wire or arrow moved. Until then it was 153b6bf9….
-  const drawn = "0c9471a2857aff441eb8d6058c38276832f173dbb4024e7dd42564acf03672df";
+  // Moved on 2026-12-16 by the same work: a wire that ends on a wire it is joined with is marked with a dot in its
+  // line's colour, one on the first plate; no card, wire, label or arrow moved. Until then it was 0c9471a2….
+  const drawn = "ca479a87675d8503ef45f11e1f4574c456fbdfa4997d01afcd4fc5dd3daa9726";
   const unnamed = await platesIn(model);
   assert.equal(digest(unnamed.plates), drawn);
   const named = await platesIn(model, { tokens: HOUSE_TOKENS });

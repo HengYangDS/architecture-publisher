@@ -142,6 +142,8 @@ const REACHED = Object.freeze({
   palettes: { whole: true },
   "palettes.*": { by: ["given"], documents: { by: ["each"], keys: ["colours"] } },
   "palettes.*.name": { whole: true },
+  // The weights a figure's cost is counted in: the figures' rank and the exchange of ports read each by name.
+  rank: { by: ["HOUSE\\.rank"] },
   lines: { by: ["(?:HOUSE|_house|table)\\.lines", "table"] },
   "lines.rows": { by: ["(?:HOUSE|_house)\\.lines\\.rows", "table\\.rows"], quoted: true },
   "lines.rows.*": {

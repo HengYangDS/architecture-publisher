@@ -284,6 +284,8 @@ function strokes(points, radius, cuts, gap) {
   /** Opens a run at `from` unless the pen already stands there. */
   const reach = (from) => {
     if (run && Math.hypot(from[0] - pen[0], from[1] - pen[1]) < 1e-6) return;
+    // The pen was lifted: the run before ends where it stood.
+    if (run) run.points.push(pen);
     run = { d: `M${fixed(from[0])},${fixed(from[1])}`, points: [from] };
     runs.push(run);
   };
@@ -305,17 +307,17 @@ function strokes(points, radius, cuts, gap) {
     for (const [from, to] of drawn) {
       reach(from);
       run.d += ` L${fixed(to[0])},${fixed(to[1])}`;
-      run.points.push(to);
       pen = to;
     }
     if (bend) {
       const end = [cx + ox * r, cy + oy * r];
       if (!run) reach([cx, cy]);
       run.d += ` Q${fixed(cx)},${fixed(cy)} ${fixed(end[0])},${fixed(end[1])}`;
-      run.points.push([cx, cy], end);
+      run.points.push([cx, cy]);
       pen = end;
     }
   }
+  if (run) run.points.push(pen);
   // A path whose every stretch a gap swallowed still runs: one with no corner keeps its whole length.
   if (!runs.length && points.length > 1) reach(points[0]);
   return runs;
@@ -555,13 +557,11 @@ export function drawLines(layout, scene) {
       cuts.set(of, [...(cuts.get(of) ?? []), [v.x1, h.y1]]);
     }
   // A wire that ends on another wire it is joined with is a joint, and a joint a reader must see: a dot on it.
-  /** @type {Array<{ at: number[], weight: number, color: string, of?: any }>} */
+  /** @type {Array<{ at: number[], weight: number, color: string }>} */
   const joints = [];
-  const jointed = (at, of) =>
-    joints.some(
-      (one) =>
-        Math.abs(one.at[0] - at[0]) < 0.5 && Math.abs(one.at[1] - at[1]) < 0.5 && one.of === of,
-    );
+  // Two wires that end on a third at one place, one from either side, are one joint and one dot.
+  const jointAt = (at) =>
+    joints.find((one) => Math.abs(one.at[0] - at[0]) < 0.5 && Math.abs(one.at[1] - at[1]) < 0.5);
   paths.forEach(({ moved, weight, color }, of) => {
     const scene = layout.paths[of].points;
     for (const [place, point] of [
@@ -579,8 +579,10 @@ export function drawLines(layout, scene) {
             point[0] > span.x1 + 0.5 &&
             point[0] < span.x2 - 0.5;
         if (!inside) continue;
-        if (jointed(point, of)) continue;
-        joints.push({ at: point, of, weight: Math.max(weight, span.weight), color });
+        const heavier = Math.max(weight, span.weight);
+        const drawn = jointAt(point);
+        if (drawn) drawn.weight = Math.max(drawn.weight, heavier);
+        else joints.push({ at: point, weight: heavier, color });
       }
     }
   });

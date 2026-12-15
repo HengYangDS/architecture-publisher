@@ -25,7 +25,7 @@ Values are in the plate's drawing space, in which one pixel is one pixel of an i
 | ----------- | -------------------------------------------- | ---------------------------------------------------------------- | ------------------------------------------------------------------- | ------------------------ | -------------------------------------------------------------------------- |
 | `relation`  | a relation between two parts                 | continuous, 1.6 px                                               | Which part acts on which?                                           | yes                      | a connection's line, as the page's renderer draws it                       |
 | `emphasis`  | a relation into the view's hub               | continuous, 2 × the relation's weight; arrowhead 1.45 × as large | Which part do most relations lead to?                               | yes                      | no expression                                                              |
-| `implied`   | a relation another relation already leads to | continuous, 0.8 px                                               | Does a reader reach this relation through another line of the view? | yes                      | half the weight of a connection's line, so the main chain stands out of it |
+| `implied`   | a relation another relation already leads to | continuous, 0.8 px                                               | Does a reader reach this relation through another line of the view? | not yet tested by a work | half the weight of a connection's line, so the main chain stands out of it |
 | `boundary`  | the edge of the described repository         | dashes of 8 px, gaps of 5 px; 1.4 px                             | Is part X inside the described repository?                          | yes                      | a region around the parts inside, as the page's renderer draws it          |
 | `citations` | the files a relation cites                   | a number                                                         | How many files does the model cite for the relation?                | yes                      | no expression                                                              |
 | `planned`   | a planned part or relation                   | dashes of 6 px, gaps of 4 px                                     | Is X built, planned or retired?                                     | not yet tested by a work | a dashed line for a relation, the same as a retired one                    |
@@ -33,7 +33,8 @@ Values are in the plate's drawing space, in which one pixel is one pixel of an i
 
 <!-- end of lines -->
 
-Weight carries emphasis and nothing else: the ordinary weight and a heavier one. In the plates that draws strips, a
+Weight carries two things: emphasis, at a heavier weight than the ordinary one, and, at half the ordinary one, a
+relation that other relations of the view already lead to. In the plates that draws strips, a
 relation into the view's hub that is not retired is drawn at the heavier weight in the oldest dye and ends inside
 its larger arrowhead; a planned one keeps its dashes, and a retired one keeps its faint colour, the ordinary weight
 and its dots. There, a relation that cites files carries their number near its source, in the smallest figure type
@@ -50,14 +51,22 @@ read, every reading named the hub, and two of eighteen gave the name of one of t
 character wrong or left out, both on the image 960 px wide: 34 answers right of 36, where the line set beforehand
 asked for 35.
 
-The rows marked "not yet tested by a work" keep the patterns they had: none of the works that were read states a
+The `implied` row stands by the owner's ruling of 2026-12-14, and no reading has tried it. A relation from one part
+to another, beside relations of the same view that lead from the one to the other in two steps or more, is drawn at
+half a relation's weight: the main chain stands out of the lines that repeat it, and the direct relation is still on
+the plate. The trials fixed the limit for two weights at effective widths 1.0 px apart at 1920 px; drawn there, a
+relation is 1.28 px wide and this line 0.64 px, so weight alone is not relied on to tell the two apart, and the row
+is marked not yet tested by a work.
+
+The `planned` and `retired` rows keep the patterns they had: none of the works that were read states a
 status, and a planned line's dashes are too near the boundary's to be told from them by the measure the trials
-fixed. A build that draws such a row carries the warning `line_row_untested`, which names the plates.
+fixed. A build that draws a row marked "not yet tested by a work" carries the warning `line_row_untested`, which
+names the plates.
 
 Widths that are not a relation's line or the boundary are not in the table: a tier's ring, a card's outline, an
 icon's strokes, and a matrix's cell rules and diagonal. They stand in `strokes` of `src/house.json`, in the figure's pixels.
 
 The key of a plate holds the sample of a row exactly when its figure draws the row; a plain relation's line has
-none. The sample of a planned or a retired row is a line at a relation's weight, as the figure draws one, in the
+none, and the `implied` row has none yet. The sample of a planned or a retired row is a line at a relation's weight, as the figure draws one, in the
 dash its row names for the key, Typst's `dashed` and `dotted`, not the dashes the figure draws. The page has no expression of emphasis or of the number of cited
 files; nothing refuses on that column.
