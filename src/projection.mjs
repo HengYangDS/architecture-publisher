@@ -58,9 +58,9 @@ export function requireDeliveryNames(id) {
 /**
  * The guide a model names, read once, whichever media are built: its draft and the files it names, its citations
  * and, with a checkout, what Git holds at the pin of the paths it alone cites, which join no binding, and of the
- * bound files it cites lines of. A path it cites that is no file at the pin, or lines past the end of their file
- * there, are refused here, before a view is planned or a page prepared: a delivery names as evidence only what the
- * build read. Without a checkout nothing is read at the pin and nothing is known to be absent. None when the model
+ * bound files it cites lines of. A path it cites that is no file at the pin, or a range that is not lines of its
+ * file there, is refused here, before a view is planned or a page prepared: a delivery names as evidence only what
+ * the build read. Without a checkout nothing is read at the pin and nothing is known to be absent. None when the model
  * names no guide.
  * @param {any} model
  * @param {string} modelPath
@@ -94,21 +94,25 @@ export async function guideOf(model, modelPath, binding, repo) {
         message: `${file} is not a file at ${revision}`,
       })),
     );
+  // A range is lines of its file when it runs forward from line 1 at the earliest to the file's last line at most.
   const past = citations.flatMap(({ where, path: file, lines }) => {
     const last = read.get(file)?.lines;
-    return lines && last !== undefined && Math.max(...lines) > last
-      ? [{ where, file, lines, last }]
-      : [];
+    if (!lines || last === undefined) return [];
+    const [from, to] = lines;
+    return 1 <= from && from <= to && to <= last ? [] : [{ where, file, lines, last }];
   });
   if (past.length)
     refuse(
       "guide_range_missing",
       `The lines the guide ${model.guide} cites do not hold at the model's revision.`,
-      past.map(({ where, file, lines: [from, to], last }) => ({
-        code: "guide_range_missing",
-        path: where,
-        message: `lines ${from}:${to} of ${file} end past line ${last}, the file's last at ${revision}`,
-      })),
+      past.map(({ where, file, lines: [from, to], last }) => {
+        const held = `${last} ${last === 1 ? "line" : "lines"}`;
+        return {
+          code: "guide_range_missing",
+          path: where,
+          message: `lines ${from}:${to} are not lines of ${file}, which has ${held} at ${revision}`,
+        };
+      }),
     );
   return { ...guide, document, citations, read };
 }

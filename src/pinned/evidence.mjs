@@ -11,8 +11,8 @@ import { nodeAt, shaped } from "./format.mjs";
  *   One record of the binding, as `bindSources` hands it over.
  * @typedef {{ where: string, path: string, lines: readonly [number, number] | null }} Citation
  *   One citation of the guide, as `guideCitations` reads it.
- * @typedef {{ sha256: string, bytes: number, changed: string }} Reading
- *   What the build read at the pin of a path only the guide cites.
+ * @typedef {{ sha256: string, bytes: number, lines: number, changed: string }} Reading
+ *   What the build read at the pin of a path the guide cites; the table takes it for a path only the guide cites.
  * @typedef {{ lines?: [number, number], where: string }} Range
  * @typedef {{ path: string, state: "verified" | "unverified", sha256?: string, bytes?: number, changed?: string,
  *   owner?: string, relations: string[], ranges: Range[] }} EvidenceRow

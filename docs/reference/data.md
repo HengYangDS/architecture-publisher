@@ -165,12 +165,12 @@ The table refuses nothing; the reading of the guide does. With `--repo`, a build
 `guide_file_missing` a guide's citation of a path that is no file at the model's revision, whichever media it delivers
 and before a view is planned: a delivery names as evidence only what the build read at the pin. The refusal names the
 guide, and each of its problems the place of a citation, as `@source <id>` or a diagram's file and the JSON pointer of
-the node's source, and the path. It refuses in the same way, with `guide_range_missing`, a citation whose last line
-lies past the end of its file there, counted as Archify counts it, and names the range, the path and the file's last
-line. A path the build read is `verified`; no row says that a path was looked for and not
-found. Without `--repo` nothing is read and nothing is known to be absent: the same model builds, and the path's row
-is `unverified` like every other. Whether a cited range lies within its file is Archify's check, when the page is
-built from the guide with `--repo` and a model that names its repository's URL and revision.
+the node's source, and the path. It refuses in the same way, with `guide_range_missing`, a citation whose range is not
+lines of its file there: its last line lies past the file's end, counted as Archify counts lines, or it starts at line
+0 or runs backward. The problem names the range, the path and the file's count of lines. A path the build read is
+`verified`; no row says that a path was looked for and not found. Without `--repo` nothing is read and nothing is known
+to be absent: the same model builds, and the path's row is `unverified` like every other. Archify checks the ranges of
+the diagrams again when it builds the page.
 
 The model and the guide gain no field for the table: it is gathered from what the build reads.
 

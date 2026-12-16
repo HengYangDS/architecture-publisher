@@ -116,7 +116,7 @@ test("a guide's citation of a file absent at the pin is refused with a checkout,
   assert.deepEqual(Object.keys(data.evidence[0]), ["path", "state", "relations", "ranges"]);
 });
 
-test("a guide's citation of lines past the end of its file is refused with a checkout, whichever media are built", async (t) => {
+test("a guide's citation of lines its file does not hold is refused with a checkout, whichever media are built", async (t) => {
   const { root: checkout, revision } = await repository(t);
   const repositoryOf = { name: "fixture", url: "https://example.invalid/fixture.git", revision };
   const root = await temporaryDirectory(t, "archpub-guide-ranges-");
@@ -127,26 +127,35 @@ test("a guide's citation of lines past the end of its file is refused with a che
     [
       { draft: "README.md", lines: "1:2", diagram: "src/main.mjs" },
       "@source cited",
-      "lines 1:2 of README.md",
+      "lines 1:2",
+      "README.md",
+    ],
+    // A range that starts at line 0 is no lines of a file, whatever its last line.
+    [
+      { draft: "README.md", lines: "0:1", diagram: "src/main.mjs" },
+      "@source cited",
+      "lines 0:1",
+      "README.md",
     ],
     // A diagram's node cites lines of a file the binding already holds.
     [
       { draft: "README.md", diagram: "src/main.mjs", range: { line: 1, end_line: 3 } },
       `${DIAGRAM}/components/0/sources/0`,
-      "lines 1:3 of src/main.mjs",
+      "lines 1:3",
+      "src/main.mjs",
     ],
   ];
-  for (const [cited, where, lines] of cases) {
+  for (const [cited, where, lines, file] of cases) {
     const model = await guidedModel(t, repositoryOf, cited);
     const refused = (error) => {
       assert.equal(error.code, "guide_range_missing");
-      // The refusal names the guide, where the citation stands in it, the range, the path and the file's last line.
+      // The refusal names the guide, where the citation stands in it, the range, the path and the file's lines.
       assert.ok(error.message.includes(GUIDE), error.message);
       assert.deepEqual(error.problems, [
         {
           code: "guide_range_missing",
           path: where,
-          message: `${lines} end past line 1, the file's last at ${revision}`,
+          message: `${lines} are not lines of ${file}, which has 1 line at ${revision}`,
         },
       ]);
       return true;

@@ -1,5 +1,7 @@
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
+import { writeFile } from "node:fs/promises";
+import path from "node:path";
 import test from "node:test";
 import { readAtPin } from "../src/sources/bind.mjs";
 import { MAIN, README, repository } from "./fixtures/repository.mjs";
@@ -42,6 +44,35 @@ test("files are read at the pin by path: digest, size and the day of the last ch
     ["README.md"],
   );
   assert.deepEqual([...readAtPin(root, revision, ["docs/absent.md"])], []);
+  // Lines are counted as Archify counts them: CRLF, CR and LF each end a line, and a last line needs no break.
+  await writeFile(path.join(root, "breaks.txt"), "a\r\nb\rc\n");
+  await writeFile(path.join(root, "unended.txt"), "a\nb");
+  await writeFile(path.join(root, "empty.txt"), "");
+  git("add", ".");
+  git(
+    "-c",
+    "user.name=Test",
+    "-c",
+    "user.email=test@example.invalid",
+    "-c",
+    "commit.gpgsign=false",
+    "commit",
+    "--quiet",
+    "--message=line breaks",
+  );
+  const counted = readAtPin(root, git("rev-parse", "HEAD"), [
+    "breaks.txt",
+    "unended.txt",
+    "empty.txt",
+  ]);
+  assert.deepEqual(
+    [...counted].map(([file, { lines }]) => [file, lines]),
+    [
+      ["breaks.txt", 3],
+      ["unended.txt", 2],
+      ["empty.txt", 0],
+    ],
+  );
   assert.deepEqual([...readAtPin(root, revision, [])], []);
   assert.throws(() => readAtPin(root, "0".repeat(40), ["README.md"]), {
     code: "source_revision_unknown",

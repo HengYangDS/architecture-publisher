@@ -25,10 +25,10 @@ not hold. Only a build or a check that delivers the page SHALL have Archify vali
   and both, names the guide, the place of the citation and the path, and a build writes nothing
 - **AND** without `--repo` the model builds, and the path's row of evidence is `unverified`
 
-#### Scenario: A guide's citation of lines past its file
+#### Scenario: A guide's citation of lines its file does not hold
 
 - **WHEN** a `@source` of a guide's draft, or a node of one of its diagrams, cites a range whose last line lies past
-  the end of its file at the model's revision
+  the end of its file at the model's revision, whose first line is 0, or that runs backward
 - **THEN** a build or a check with `--repo` refuses with `guide_range_missing` for `--media plates`, `--media page`
   and both, names the guide, the place of the citation, the path, the range and the file's line count, and a build
   writes nothing

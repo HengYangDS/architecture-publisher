@@ -315,10 +315,10 @@ worklist from the model's claims resolved at both commits:
   the same, shifted with its range at the later commit, moved with its file,
   touched when a change falls within its lines, or gone.
 
-Archify checks only that a cited range exists, so after a re-pin a shifted
-citation would cite other text: move it to its new range, and reread every
-touched one. The JSON result holds the worklist in `coverage.currency.worklist`,
-and it never refuses the check.
+The build checks only that a cited range lies within its file, so after a
+re-pin a shifted citation would cite other text: move it to its new range, and
+reread every touched one. The JSON result holds the worklist in
+`coverage.currency.worklist`, and it never refuses the check.
 
 ## Parts and palette
 

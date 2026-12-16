@@ -6,7 +6,8 @@
       diagram, whose last line lies past its file at the pin, for `--media plates`, `page` and both. Done when the
       new cases in `tests/delivery-guide-files.test.mjs` pass and fail without the change.
       Met 2026-12-16: without the change the new test failed at its first case ("Missing expected rejection", check
-      with `--media plates`); with it the guide, pin and registry tests pass, 5 of 5.
+      with `--media plates`); with it the guide, pin and registry tests pass, 5 of 5. After the review it also
+      refuses a range from line 0, and the pin test counts CRLF, CR, an unended last line and an empty file.
 - [x] 1.2 `src/refusal.json` and `docs/reference/refusals.md` name `guide_range_missing`. Done when
       `tests/refusal-registry.test.mjs` passes. Met 2026-12-16: it passes, 2 of 2.
 

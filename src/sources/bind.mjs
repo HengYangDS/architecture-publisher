@@ -262,8 +262,8 @@ function lineCount(bytes) {
 /**
  * Read files at a revision by path, beside the binding and as it reads its records: each path that is a file there
  * with its digest, its size, its lines and the day of its last change, in the order asked for. A path that is no
- * file at the revision is left out and nothing is refused for it: whoever cites it decides what its absence means. Git is only
- * read, and what is read here joins no binding.
+ * file at the revision is left out and nothing is refused for it: whoever cites it decides what its absence means.
+ * Git is only read, and what is read here joins no binding.
  * @param {string} repo the checkout
  * @param {string} revision the revision the files are read at
  * @param {readonly string[]} paths
