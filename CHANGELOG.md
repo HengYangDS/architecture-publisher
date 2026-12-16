@@ -8,7 +8,7 @@ remain pre-release contracts and may contain incompatible changes.
 
 ## [Unreleased]
 
-### Changed
+### Removed
 
 - **Breaking for maintainers:** the repository publishes to GitHub alone (the owner's choice of 2026-12-16).
   `.ethos/release.toml` declares the GitHub peer only, `.config/ci/pipeline.cue` projects

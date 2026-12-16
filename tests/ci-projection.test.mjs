@@ -223,6 +223,11 @@ test("the selected peer invokes the shared quality and projection owners on all 
       assert(generation < firstTest, `${platform}/${trust}: generated inputs precede test imports`);
       for (const command of [...shared.preparation, ...acceptance])
         assert(runs.includes(command), `${platform}/${trust}: ${command}`);
+      assert(
+        Math.max(...shared.preparation.map((command) => runs.indexOf(command))) <
+          runs.indexOf(acceptance[0]),
+        `${platform}/${trust}: acceptance follows preparation`,
+      );
       assert.equal(job.steps[0].with["fetch-depth"], 0);
       assert.equal(job.steps[0].with["persist-credentials"], false);
       assert.match(job.steps[0].with.ref, /pull_request\.head\.sha \|\| github\.sha/u);

@@ -28,17 +28,18 @@ everything GitHub runs.
   declaration that generates it again.
 - **Read the formatter's policy from the declaration.** `projection.mjs` resolved Prettier's settings for a YAML file
   through `.gitlab-ci.yml`'s path; it now resolves them through the CUE source, which the same Prettier
-  configuration governs, so the written YAML does not change.
+  configuration governs, so the written YAML does not change while that configuration has no overrides
+  (superseded by `answer-the-forge-review`, which resolves each projection's own path).
 - **Keep the tests that hold GitHub's shape; drop those that only held GitLab's.** The Linux bootstrap test, the
   GitLab workflow-rules test and the GitLab halves of the others go; the Chromium, macOS-label, no-Windows, shared
   graph and x86-64 tests keep their GitHub assertions.
-- **Reuse the earlier draft.** The style session drafted this removal in its scratch repository on 2026-12-16; its
-  preimages match `dev` for every file except the changelog and the configuration reference, which are written
-  again against `dev`.
 
 ## Risks / Trade-offs
 
 - GitHub becomes the only hosted check → it already ran every job GitLab ran, and one more (Linux on x86-64); the
   full ETHOS proof stays the landing gate.
+- A release is first verified from scratch on its tag: GitLab's protected jobs used to run on `dev` through the
+  API before the tag, and GitHub runs its protected jobs on the tag → `publish-npm` waits for them, so npm stays
+  gated; a dispatched rehearsal before the tag is the owner's decision.
 - The local guests no longer verify a proposal → their only consumer here was this pipeline; nothing else reads
   their results for this repository.

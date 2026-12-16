@@ -114,7 +114,7 @@ file.
 `.config/ci/pipeline.cue` owns one shared execution graph and native-platform selection.
 Its peer adapter owns only events, runner trust roles and runner bindings.
 `node tools/ci/projection.mjs --write` generates configured YAML. `npm run check:ci`
-verifies exact projections without writing, both locally and before each peer's
+verifies exact projections without writing, both locally and before the peer's
 whole quality gate. GitHub is the configured peer;
 local checking contacts no Forge and requires no credentials. Selecting
 another peer requires its real runner and transport contract, not another copy
@@ -138,8 +138,9 @@ entries. No source modification or duplicate host installation is required.
 
 Node selection comes from the native Mise tools declaration. The selected npm,
 Typst and CUE versions serve native execution, not an alternative quality gate.
-A hosted job starts from a fresh checkout and keeps only the locked tool-cache;
-previous coverage and other job output are not retained.
+A hosted job starts on a fresh runner and keeps nothing between runs except
+Archify's answers, which a review job restores from GitHub's cache; previous
+coverage and other job output are not retained.
 Playwright owns Chromium installation; the npm test preload requires the exact
 selected executable in CI. GitHub's hosted runners use pinned official
 checkout and Mise actions; each quality command retains the executor's failure

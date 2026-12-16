@@ -28,10 +28,6 @@ if (
   throw new Error("ci_projection_cue_version_mismatch");
 execFileSync("cue", ["fmt", "--check", source], options);
 const compiled = JSON.parse(execFileSync("cue", ["export", source, "-e", "compiled"], options));
-const policy = await resolveConfig(path.join(root, source), {
-  config: path.join(root, ".config/checks/prettier/prettier.toml"),
-  editorconfig: false,
-});
 const outputs = [];
 for (const [peer, projection] of Object.entries(compiled)) {
   if (
@@ -44,6 +40,11 @@ for (const [peer, projection] of Object.entries(compiled)) {
     Array.isArray(projection.document)
   )
     throw new Error("ci_projection_identity_invalid");
+  // The format check resolves overrides by the file's own path, so the projection does too.
+  const policy = await resolveConfig(path.join(root, projection.path), {
+    config: path.join(root, ".config/checks/prettier/prettier.toml"),
+    editorconfig: false,
+  });
   const content =
     `# Generated from ${source}. Do not edit.\n\n` +
     (await format(stringify(projection.document), { ...policy, parser: "yaml" }));

@@ -21,7 +21,7 @@
 
 ## 3. Checks
 
-- [x] 3.1 `npm run check:static` passes in the lane. Done when it exits 0.
+- [x] 3.1 Every item of `npm run check:static` passes, the LikeC4 supply check on `dev`. Done when each item exits 0.
       Met 2026-12-16 item by item: format, lint, types, imports, dead code, docs, spec, version, CI projection,
       icons and references pass in the lane; the LikeC4 supply check passes on `dev`, whose supply this Change does
       not touch, and refuses the lane only through its borrowed `node_modules` link. The full proof checks it again.

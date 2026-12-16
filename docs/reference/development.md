@@ -223,14 +223,15 @@ The release's holder publishes `dev` only at a commit that a proposal branch's
 run has passed with the same commands: ETHOS lands by fast-forward, and where
 several lanes land one after another, the last one's proposal holds them all. A
 release commit is verified again when `main` moves. Every other push and every
-tag runs. Archify's answers to the suite's candidate diagrams stand in the tool
+tag runs. The protected jobs, which run from scratch without Archify's cached
+answers, run first on the release tag; npm publishes only after they pass. Archify's answers to the suite's candidate diagrams stand in the tool
 cache, restored on GitHub from its cache.
 Each job installs Chromium through Playwright, admits it by opening the browser
 test's standalone page alone, runs the archive command journey and runs
 `npm run check`, whose suite measures the delivered pages in the browser once.
 
-Every platform keeps Chromium in the job's tool cache, so a move of
-`playwright-core` costs one download a runner. The npm test environment sets
+Every platform installs Chromium into the job's tool cache; a hosted job
+downloads it in each run. The npm test environment sets
 `umask 022` within its own POSIX process. Repository text checks out as LF
 through `.gitattributes`; third-party supply keeps its bytes. CI keeps
 `MISE_DATA_DIR` and `MISE_CACHE_DIR` inside the job-owned tool cache.
