@@ -263,7 +263,7 @@ The fourteen before the last landed on `dev` from 2026-11-27 to 2026-12-01, in t
 `set-part-notes-and-title-blocks-on-plates` and `draw-converging-relations-on-one-trunk`. Each had an independent
 review whose findings its code or design answers, and each landed through its own lane, which lands a head only once
 the full ETHOS proof of that head passes (`CONTRIBUTING.md`); `dev` is published only at a commit that a proposal
-branch's run has passed on GitHub, and GitHub runs on every push but `dev`'s (the development reference,
+branch's pipeline has run on GitLab, and GitHub runs on every push but `dev`'s (the development reference,
 "Continuous integration"). The reviews and their answers lie beside each Change's patch under `build/runtime/work/`,
 ignored and local; the item's working record there, `compositions/plan.md`, notes most lanes' proofs and pipelines.
 The last Change's review was answered in the same way before its lane.
