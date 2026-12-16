@@ -14,6 +14,9 @@ remain pre-release contracts and may contain incompatible changes.
   `http:ethos` tables, and `locked_verify_provenance = true` makes every `mise install` verify the archive's GitHub
   artifact attestation again. The lock entries keep their checksums and record `provenance = "github-attestations"`.
   The ETHOS version is unchanged.
+- The `product-identity` specification no longer promises the alpha.7 release evidence that the deleted GitLab project
+  held (the owner's choice of 2026-12-16): the signed alpha tags stay in the maintainer's checkout and their commits on
+  GitHub, and the repository is renamed on GitHub.
 
 ### Removed
 
