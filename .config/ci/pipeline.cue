@@ -27,7 +27,7 @@ shared: {
 			MISE_CACHE_DIR:            "\(workspace)/build/runtime/tool-cache/mise/cache"
 			MISE_TRUSTED_CONFIG_PATHS: workspace
 			PLAYWRIGHT_BROWSERS_PATH:  "\(workspace)/build/runtime/tool-cache/playwright"
-			// Archify's answers stand in the tool cache, kept between a guest's jobs and, on GitHub, by `answers`.
+			// Archify's answers stand in the tool cache; a review job on GitHub restores them by `answers`.
 			ARCHPUB_ARCHIFY_ANSWERS_ROOT: "\(workspace)/build/runtime/tool-cache"
 		}
 	}
@@ -68,150 +68,10 @@ shared: {
 	}
 }
 
-// The selected peer binds only native events, workspace, runners and transport.
-peers: gitlab: {
-	"workflow": {
-		"rules": [
-			// No pipeline for a tag or a push of dev, the owner's trial of 2026-11-22 (measured again on 2026-12-06):
-			// dev is published only at a commit that a proposal branch's pipeline has run with the same commands,
-			// and a release commit is verified when main moves. A release first starts one pipeline of dev through
-			// the API, which the protected rule below takes.
-			{
-				"if":   "$CI_COMMIT_TAG"
-				"when": "never"
-			},
-			{
-				"if":   "$CI_COMMIT_BRANCH == \"dev\" && $CI_PIPELINE_SOURCE == \"push\""
-				"when": "never"
-			},
-			{
-				"if": "$CI_PIPELINE_SOURCE == \"merge_request_event\""
-			},
-			{
-				"if": "$CI_COMMIT_REF_PROTECTED == \"true\""
-			},
-			{
-				"if":   "$CI_PIPELINE_SOURCE == \"push\" && $CI_COMMIT_BRANCH && $CI_OPEN_MERGE_REQUESTS"
-				"when": "never"
-			},
-			{
-				"if": "$CI_COMMIT_BRANCH"
-			},
-		]
-	}
-	"image": {
-		"name": "hengyang2003/architecture-publisher-ci@sha256:2c7fb34278a83a3f8749776adad540588068c24a6119760d2635eb9a96d619a6"
-	}
-	"variables": {
-		"GIT_DEPTH":       "0"
-		"GIT_STRATEGY":    "fetch"
-		"GIT_CLEAN_FLAGS": "-ffdx -e build/runtime/tool-cache/"
-	} & (shared.environment & {workspace: peers.gitlab.workspace}).variables
-	"artifacts": {
-		"when":      "always"
-		"expire_in": "7 days"
-		"paths": [
-			"coverage/coverage-summary.json"
-		]
-	}
-	"platforms": {
-		"linux": {
-			// The staged release carries its own name and stays in the tool cache, which a job's clean
-			// spares: Curl resumes a partial file and fetches nothing where the runner holds the release
-			// whole. On 2026-11-20 the guest's network gave 0.2 MB/s, and a download of every job capped
-			// at 180 s failed two jobs before any test ran. Each step is one native command.
-			let asset = "mise-v\(shared.miseVersion)-linux-arm64"
-			let staged = "build/runtime/tool-cache/mise/bootstrap/\(asset)"
-			"bootstrap": [
-				"curl --fail --silent --show-error --location --proto '=https' --proto-redir '=https' --connect-timeout 15 --max-time 900 --continue-at - --create-dirs --output \(staged) https://github.com/jdx/mise/releases/download/v\(shared.miseVersion)/\(asset)",
-				"sha256sum --strict --check .config/ci/linux/mise.sha256",
-				"install --mode=0755 \(staged) build/runtime/tool-cache/mise/bootstrap/mise",
-				// A job variable cannot extend the image's PATH: GitLab does not expand
-				// $PATH there, and the shell would then find no `rm` or `hostname`.
-				"export PATH=\"\(peers.gitlab.workspace)/build/runtime/tool-cache/mise/bootstrap:$PATH\"",
-			]
-			// Chromium stands in the job's tool cache, as on the other platforms. The image's own browsers are
-			// those of the Playwright release it was built from; a job that kept them in the image's path fetched
-			// Chromium anew whenever the lockfile's release was another (every job from 2026-11-10 to 2026-11-22).
-			"variables": {
-				"FF_USE_INIT_WITH_DOCKER_EXECUTOR":     "true"
-				"FF_DISABLE_UMASK_FOR_DOCKER_EXECUTOR": "true"
-			}
-		}
-		"macos": {
-			"bootstrap":      []
-			"variables":      {}
-			"image":          null
-			"resource_group": "native-macos-verification"
-		}
-	}
-	// A job's tags, every one of which its runner must hold. macOS takes the label GitHub's hosted runner has, and
-	// the trust role, as every repository ETHOS governs does (the owner's choice of 2026-11-25 13:54).
-	"runners": {
-		"linux": {
-			"review":    ["ci-linux-arm64-container"]
-			"protected": ["ci-linux-arm64-container-protected"]
-		}
-		"macos": {
-			"review":    ["macos-latest", "review"]
-			"protected": ["macos-latest", "protected"]
-		}
-	}
-	"rules": {
-		"review": [
-			{
-				"if": "$CI_PIPELINE_SOURCE == \"merge_request_event\""
-			},
-			{
-				"if": "$CI_COMMIT_REF_PROTECTED != \"true\" && $CI_COMMIT_BRANCH"
-			},
-		]
-		"protected": [
-			{
-				"if": "$CI_COMMIT_REF_PROTECTED == \"true\""
-			}
-		]
-	}
-	"workspace": "$CI_PROJECT_DIR"
-}
-
-compiled: gitlab: {
-	path: ".gitlab-ci.yml"
-	let nativePlatforms = shared.platformSetup & {workspace: peers.gitlab.workspace}
-	document: {
-		workflow:  peers.gitlab.workflow
-		image:     peers.gitlab.image
-		variables: peers.gitlab.variables
-		stages:    [shared.verification.stage]
-		".verify-native": shared.verification & {
-			artifacts: peers.gitlab.artifacts
-			script:    list.Concat([shared.preparation, shared.acceptance])
-		}
-		for platform in shared.platforms {
-			let native = nativePlatforms[platform]
-			let peer = peers.gitlab.platforms[platform]
-			".verify-\(platform)": {
-				extends:       ".verify-native"
-				before_script: list.Concat([native.before_script, peer.bootstrap])
-				variables:     native.variables & peer.variables
-				for key, value in peer if key != "bootstrap" && key != "variables" {"\(key)": value}
-			}
-			for role in shared.trustRoles {
-				"verify:\(platform):\(role)": {
-					extends: ".verify-\(platform)"
-					tags:    peers.gitlab.runners[platform][role]
-					rules:   peers.gitlab.rules[role]
-				}
-			}
-		}
-	}
-}
-
 peers: github: {
 	repository: "HengYangDS/architecture-publisher"
 	workspace:  "${{ github.workspace }}"
-	// No run for a push of dev, as on GitLab (the owner's trial, widened to GitHub on 2026-11-23 and measured on
-	// 2026-12-06): dev is published only at a commit a proposal branch has run with the same commands. Tags still
+	// No run for a push of dev (the owner's trial, widened to GitHub on 2026-11-23 and measured on 2026-12-06): dev is published only at a commit a proposal branch has run with the same commands. Tags still
 	// run; a push filter that named branches alone would drop them.
 	events: {pull_request: null, push: {"branches-ignore": ["dev"], tags: ["**"]}, workflow_dispatch: null}
 	permissions: contents: "read"
@@ -225,8 +85,8 @@ peers: github: {
 		]}
 		macos: {shell: "bash", readerPrerequisites: []}
 	}
-	// Each shared platform runs on ARM64, as on GitLab; GitHub alone also verifies Linux on x86-64, for the release's
-	// archive of that platform. No Windows: the owner's rule for every repository ETHOS governs (2026-11-25).
+	// Each shared platform runs on ARM64; GitHub also verifies Linux on x86-64, for the release's archive of that
+	// platform. No Windows: the owner's rule for every repository ETHOS governs (2026-11-25).
 	platforms: {
 		linux:       {runner: "ubuntu-24.04-arm", system: "linux"}
 		macos:       {runner: "macos-latest", system: "macos"}

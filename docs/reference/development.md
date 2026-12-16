@@ -211,34 +211,27 @@ child.
 
 `.config/ci/pipeline.cue` owns one shared execution graph for Linux and macOS on
 ARM64, which GitHub also runs for Linux on x86-64, and `node
-tools/ci/projection.mjs --write` generates the GitLab and GitHub configuration
+tools/ci/projection.mjs --write` generates the GitHub configuration
 from it. On a release tag, once the protected jobs pass, GitHub
 publishes the package to npm through its OIDC trust when the repository variable
 `NPM_PUBLISH` is `enabled`. Its owner first publishes the package and names
-`.github/workflows/verify.yml` as its trusted publisher on npm. GitLab and GitHub are equal optional
-peers; `npm run check:ci` verifies the projections without contacting either.
+`.github/workflows/verify.yml` as its trusted publisher on npm.
+`npm run check:ci` verifies the projection without contacting GitHub.
 
-GitLab runs no pipeline for a tag or a push of `dev`. Its holder publishes `dev`
-only at a commit that a proposal branch's pipeline has run with the same commands:
+GitHub runs no workflow for a push of `dev` (the owner's trial of 2026-11-23).
+The release's holder publishes `dev`
+only at a commit that a proposal branch's run has passed with the same commands:
 ETHOS lands by fast-forward, and where several lanes land one after another, the
 last one's proposal holds them all. A release commit is verified again when `main`
-moves. Before a
-release its holder starts one pipeline of `dev` through GitLab's API, which runs
-the protected jobs, and releases only when it passes. GitHub, which does not run
-on this host's guests, runs no workflow for a push of `dev` either, and runs on
-every other push and on every tag.
+moves. Every other push and every tag runs.
 Archify's answers to the suite's candidate diagrams stand in the tool cache,
-kept between a guest's jobs and restored on GitHub from its cache.
+restored on GitHub from its cache.
 Each job installs Chromium through Playwright, admits it by opening the browser
 test's standalone page alone, runs the archive command journey and runs
 `npm run check`, whose suite measures the delivered pages in the browser once.
 
-Linux Docker jobs set `FF_USE_INIT_WITH_DOCKER_EXECUTOR=true` so an init process
-reaps orphaned children, use a registry-verified Playwright image with a non-root
-default user and keep Chromium's sandbox. Every platform keeps Chromium in the
-job's tool cache, which a job's clean spares, so a move of `playwright-core`
-costs one download a runner; the Linux image supplies Chromium's system
-libraries. The npm test environment sets
+Every platform keeps Chromium in the job's tool cache, so a move of
+`playwright-core` costs one download a runner. The npm test environment sets
 `umask 022` within its own POSIX process. Repository text checks out as LF
 through `.gitattributes`; third-party supply keeps its bytes. CI keeps `MISE_DATA_DIR` and `MISE_CACHE_DIR` inside the job-owned tool cache.
 Actual hosted job results, not configuration, qualify each platform.

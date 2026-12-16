@@ -8,6 +8,15 @@ remain pre-release contracts and may contain incompatible changes.
 
 ## [Unreleased]
 
+### Changed
+
+- CI keeps one Forge. The shared graph in `.config/ci/pipeline.cue` projects to `.github/workflows/verify.yml` alone
+  (the owner's choice of 2026-12-16); `.gitlab-ci.yml`, the `.gitlab/` templates and `.config/ci/linux/`, the runner
+  image and the bootstrap checksum that only the GitLab peer used, are gone, and `.ethos/release.toml` declares the
+  GitHub peer alone. GitHub verifies as before: Linux and macOS on ARM64 and Linux on x86-64, no run for a push of
+  `dev`, and a publish on a tag when enabled. The product's GitLab support, the `repo_provider` and the address
+  templates for its documents and guides, is unchanged.
+
 ## [0.27.0] - 2026-12-13
 
 ### Changed

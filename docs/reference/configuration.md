@@ -114,8 +114,8 @@ file.
 Its peer adapter owns only events, runner trust roles and runner bindings.
 `node tools/ci/projection.mjs --write` generates configured YAML. `npm run check:ci`
 verifies exact projections without writing, both locally and before each peer's
-whole quality gate. GitLab and GitHub are configured as equal optional peers;
-local checking contacts neither Forge and requires no credentials. Selecting
+whole quality gate. GitHub is the configured peer;
+local checking contacts no Forge and requires no credentials. Selecting
 another peer requires its real runner and transport contract, not another copy
 of the common script. Remote existence and generated configuration do not prove
 source publication, hosted checks or asset recovery.
@@ -137,30 +137,10 @@ entries. No source modification or duplicate host installation is required.
 
 Node selection comes from the native Mise tools declaration. The selected npm,
 Typst and CUE versions serve native execution, not an alternative quality gate.
-CI retains only the locked tool-cache through GitLab's native fetch and clean
-settings; previous coverage and other job output are not retained.
+A hosted job starts from a fresh checkout and keeps only the locked tool-cache;
+previous coverage and other job output are not retained.
 Playwright owns Chromium installation; the npm test preload requires the exact
 selected executable in CI. GitHub's hosted runners use pinned official
 checkout and Mise actions; each quality command retains the executor's failure
 boundary. Every platform runs the same shared acceptance commands after the
 same preparation.
-
-`.config/ci/linux/Dockerfile` changes only the immutable official Playwright image's
-default to `pwuser`. Runner's native checkout ownership inspection uses that
-image configuration, not the job's late user override. The recipe introduces
-no filesystem layer, package installer, repository content or runtime command.
-CI may select its immutable digest only after registry readback; actual hosted
-ownership and sandboxed browser execution remain separate acceptance predicates.
-
-Linux bootstrap uses three native commands: Curl downloads the exact official
-Mise Linux ARM64 executable, `sha256sum` checks
-`.config/ci/linux/mise.sha256`, and `install` promotes only verified bytes into
-the job-local executable path. The download is staged under the release's own
-name in the tool cache, which a job's clean spares: Curl resumes a partial
-file and fetches nothing where the runner already holds the release. CUE owns
-the release version and command order; the checksum carrier names and pins
-the exact release asset. The downloaded file is not
-executed before verification, and a failed step blocks all later steps. This
-needs no repository installer, new image publication or host installation.
-The superseded generated installer and generator record are retired. The
-multi-stage image experiment remains failed evidence, not active CI supply.
