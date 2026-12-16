@@ -1002,8 +1002,8 @@ the delivery, and SHALL name the file and the two things it would be. The model'
 
 A build or a check of a model that names a guide SHALL read the guide's draft and the files it names whichever media
 it delivers, since the reader file carries the draft and the data its citations, and SHALL refuse a guide that is
-absent with `guide_missing`. With a checkout it SHALL refuse with `guide_file_missing` a citation of the guide whose
-path is no file at the pin. Only a build or a check that delivers the page SHALL have Archify validate the guide.
+absent with `guide_missing`. With a checkout it SHALL refuse a citation of the guide whose file or lines the pin does
+not hold. Only a build or a check that delivers the page SHALL have Archify validate the guide.
 
 #### Scenario: An absent guide and the plates alone
 
@@ -1022,6 +1022,14 @@ path is no file at the pin. Only a build or a check that delivers the page SHALL
 - **THEN** a build or a check with `--repo` refuses with `guide_file_missing` for `--media plates`, `--media page`
   and both, names the guide, the place of the citation and the path, and a build writes nothing
 - **AND** without `--repo` the model builds, and the path's row of evidence is `unverified`
+
+#### Scenario: A guide's citation of lines its file does not hold
+
+- **WHEN** a `@source` of a guide's draft, or a node of one of its diagrams, cites a range whose last line lies past
+  the end of its file at the model's revision, whose first line is 0, or that runs backward
+- **THEN** a build or a check with `--repo` refuses with `guide_range_missing` for `--media plates`, `--media page`
+  and both, names the guide, the place of the citation, the path, the range and the file's line count, and a build
+  writes nothing
 
 ### Requirement: The grounds in a key
 
