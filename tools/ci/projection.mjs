@@ -28,7 +28,7 @@ if (
   throw new Error("ci_projection_cue_version_mismatch");
 execFileSync("cue", ["fmt", "--check", source], options);
 const compiled = JSON.parse(execFileSync("cue", ["export", source, "-e", "compiled"], options));
-const policy = await resolveConfig(path.join(root, ".gitlab-ci.yml"), {
+const policy = await resolveConfig(path.join(root, source), {
   config: path.join(root, ".config/checks/prettier/prettier.toml"),
   editorconfig: false,
 });
@@ -38,7 +38,7 @@ for (const [peer, projection] of Object.entries(compiled)) {
     !/^[a-z][a-z0-9-]*$/u.test(peer) ||
     !projection ||
     typeof projection.path !== "string" ||
-    !/^\.(?:gitlab-ci\.yml|github\/workflows\/[a-z0-9-]+\.yml)$/u.test(projection.path) ||
+    !/^\.github\/workflows\/[a-z0-9-]+\.yml$/u.test(projection.path) ||
     !projection.document ||
     typeof projection.document !== "object" ||
     Array.isArray(projection.document)

@@ -8,6 +8,14 @@ remain pre-release contracts and may contain incompatible changes.
 
 ## [Unreleased]
 
+### Changed
+
+- **Breaking for maintainers:** the repository publishes to GitHub alone (the owner's choice of 2026-12-16).
+  `.ethos/release.toml` declares the GitHub peer only, `.config/ci/pipeline.cue` projects
+  `.github/workflows/verify.yml` alone, and `.gitlab-ci.yml`, the `.gitlab/` templates and `.config/ci/linux/`, which
+  only the GitLab jobs used, are gone. GitHub runs the same jobs as before. The product's support for models hosted
+  on GitLab is unchanged.
+
 ## [0.29.0] - 2026-12-15
 
 ### Added

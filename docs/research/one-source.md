@@ -245,7 +245,7 @@ in `src/model/schema.json`, which the loader reads; the categories, the built-in
 tables that key their data by them, from which the schema's enumerations are written; the table of lines in
 `src/house.json`. Every table of a reference document that restates one of them is written from it by
 `tools/docs/references.mjs`, and `npm run check:generated` refuses a committed table or schema that differs, on this
-host, in the proof and on both Forges' runners.
+host, in the proof and on the hosted runners.
 
 Three things were decided to be their own source and stay by hand: the data reference's tables of the data's members
 and of an evidence row's keys, which then stated the delivery format, until the schema took their place (see "The

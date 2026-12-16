@@ -75,11 +75,11 @@ never push `dev` or `main` directly.
 `VERSION` is the only maintained product version. After changing it, run
 `node tools/release/version.mjs --write`, and date the `Unreleased` notes of the
 [changelog](CHANGELOG.md) at the release cut. A release lands like any change;
-`ethos land --release` then signs the `vX.Y.Z` tag at the accepted head. Each
-Forge publishes and verifies its own Release.
+`ethos land --release` then signs the `vX.Y.Z` tag at the accepted head, and
+GitHub publishes and verifies its Release.
 
-A release is finished when every channel carries it: the Release on both
-Forges, the package on npm, and `Formula/archpub.rb` in the
+A release is finished when every channel carries it: the Release on GitHub, the
+package on npm, and `Formula/archpub.rb` in the
 [Homebrew tap](https://github.com/HengYangDS/homebrew-tap), whose URLs and
 SHA-256 values are the Release's. The plate in the [README](README.md) is
 built by the released version from the publisher's own work.
