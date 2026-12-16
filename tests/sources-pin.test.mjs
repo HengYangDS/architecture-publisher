@@ -17,8 +17,14 @@ test("files are read at the pin by path: digest, size and the day of the last ch
   assert.deepEqual(
     [...read],
     [
-      ["src/main.mjs", { sha256: sha256(MAIN), bytes: MAIN.length, changed: day("src/main.mjs") }],
-      ["README.md", { sha256: sha256(README), bytes: README.length, changed: day("README.md") }],
+      [
+        "src/main.mjs",
+        { sha256: sha256(MAIN), bytes: MAIN.length, lines: 1, changed: day("src/main.mjs") },
+      ],
+      [
+        "README.md",
+        { sha256: sha256(README), bytes: README.length, lines: 1, changed: day("README.md") },
+      ],
     ],
   );
   // A path that is no file at the revision is not read and not refused: absent, a directory, or no path of Git's.

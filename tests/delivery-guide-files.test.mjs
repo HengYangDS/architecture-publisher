@@ -14,9 +14,9 @@ const ABSENT = "docs/absent.md";
 /**
  * Write the page model with a guide beside it and return the model's path. The model's first component claims
  * `src/` and its first relation cites a file there; the guide's draft cites one path of the repository in a
- * `@source`, and a node of its one diagram cites another.
+ * `@source`, and a node of its one diagram cites another, by default its first line and the whole file.
  */
-async function guidedModel(t, repositoryOf, { draft, diagram }) {
+async function guidedModel(t, repositoryOf, { draft, diagram, lines = "1:1", range = {} }) {
   const { components, relations } = pageModel();
   const file = await writeModel(
     t,
@@ -41,7 +41,7 @@ async function guidedModel(t, repositoryOf, { draft, diagram }) {
       "It passes the gate.[](source:cited)",
       "",
       "@meta locale=en",
-      `@source cited title="Cited" path="${draft}" lines=1:1`,
+      `@source cited title="Cited" path="${draft}" lines=${lines}`,
       "",
       "## Which parts take part? {#p-parts}",
       "",
@@ -49,7 +49,7 @@ async function guidedModel(t, repositoryOf, { draft, diagram }) {
       "",
     ].join("\n"),
   );
-  const node = { id: "parts-client", label: "Client", sources: [{ path: diagram }] };
+  const node = { id: "parts-client", label: "Client", sources: [{ path: diagram, ...range }] };
   await fs.writeFile(
     path.join(directory, DIAGRAM),
     JSON.stringify({ diagram_type: "architecture", components: [node], connections: [] }),
@@ -114,4 +114,53 @@ test("a guide's citation of a file absent at the pin is refused with a checkout,
     ],
   );
   assert.deepEqual(Object.keys(data.evidence[0]), ["path", "state", "relations", "ranges"]);
+});
+
+test("a guide's citation of lines past the end of its file is refused with a checkout, whichever media are built", async (t) => {
+  const { root: checkout, revision } = await repository(t);
+  const repositoryOf = { name: "fixture", url: "https://example.invalid/fixture.git", revision };
+  const root = await temporaryDirectory(t, "archpub-guide-ranges-");
+  const out = path.join(root, "out");
+  // Each file of the fixture holds one line.
+  const cases = [
+    // The draft cites lines of a path only the guide cites.
+    [
+      { draft: "README.md", lines: "1:2", diagram: "src/main.mjs" },
+      "@source cited",
+      "lines 1:2 of README.md",
+    ],
+    // A diagram's node cites lines of a file the binding already holds.
+    [
+      { draft: "README.md", diagram: "src/main.mjs", range: { line: 1, end_line: 3 } },
+      `${DIAGRAM}/components/0/sources/0`,
+      "lines 1:3 of src/main.mjs",
+    ],
+  ];
+  for (const [cited, where, lines] of cases) {
+    const model = await guidedModel(t, repositoryOf, cited);
+    const refused = (error) => {
+      assert.equal(error.code, "guide_range_missing");
+      // The refusal names the guide, where the citation stands in it, the range, the path and the file's last line.
+      assert.ok(error.message.includes(GUIDE), error.message);
+      assert.deepEqual(error.problems, [
+        {
+          code: "guide_range_missing",
+          path: where,
+          message: `${lines} end past line 1, the file's last at ${revision}`,
+        },
+      ]);
+      return true;
+    };
+    for (const media of [["plates"], ["page"], ["plates", "page"]]) {
+      const options = { repo: checkout, media, png: [240] };
+      await assert.rejects(checkModel(model, options), refused, `check, ${where}, ${media}`);
+      await assert.rejects(
+        buildDelivery(model, out, options),
+        refused,
+        `build, ${where}, ${media}`,
+      );
+    }
+  }
+  // Nothing was written: no delivery and no staging directory beside it.
+  assert.deepEqual(await fs.readdir(root), []);
 });

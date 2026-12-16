@@ -218,12 +218,15 @@
   },
   "guide_missing": {
     "section": "refusal",
-    "meaning": "The guide is missing, whichever media are built; a file it names is a link, outside its directory or missing; with `--repo`, a file it cites is not at the pin."
+    "meaning": "The guide is missing, whichever media are built; a file it names is a link, outside its directory or missing; with `--repo`, a file or the lines it cites are not at the pin."
   },
   "guide_file_invalid": {
     "with": "guide_missing"
   },
   "guide_file_missing": {
+    "with": "guide_missing"
+  },
+  "guide_range_missing": {
     "with": "guide_missing"
   },
   "guide_repository_mismatch": {

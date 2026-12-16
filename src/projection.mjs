@@ -57,10 +57,11 @@ export function requireDeliveryNames(id) {
 
 /**
  * The guide a model names, read once, whichever media are built: its draft and the files it names, its citations
- * and, with a checkout, what Git holds at the pin of the paths it alone cites, which join no binding. A path it
- * cites that is no file at the pin is refused here, before a view is planned or a page prepared: a delivery names
- * as evidence only what the build read. Without a checkout nothing is read at the pin and nothing is known to be
- * absent. None when the model names no guide.
+ * and, with a checkout, what Git holds at the pin of the paths it alone cites, which join no binding, and of the
+ * bound files it cites lines of. A path it cites that is no file at the pin, or lines past the end of their file
+ * there, are refused here, before a view is planned or a page prepared: a delivery names as evidence only what the
+ * build read. Without a checkout nothing is read at the pin and nothing is known to be absent. None when the model
+ * names no guide.
  * @param {any} model
  * @param {string} modelPath
  * @param {{ records: ReadonlyArray<{ path: string }> }} binding
@@ -78,7 +79,9 @@ export async function guideOf(model, modelPath, binding, repo) {
   const read = readAtPin(
     repo,
     revision,
-    alone.map((citation) => citation.path),
+    citations
+      .filter((citation) => citation.lines || !bound.has(citation.path))
+      .map((citation) => citation.path),
   );
   const missing = alone.filter((citation) => !read.has(citation.path));
   if (missing.length)
@@ -89,6 +92,22 @@ export async function guideOf(model, modelPath, binding, repo) {
         code: "guide_file_missing",
         path: where,
         message: `${file} is not a file at ${revision}`,
+      })),
+    );
+  const past = citations.flatMap(({ where, path: file, lines }) => {
+    const last = read.get(file)?.lines;
+    return lines && last !== undefined && Math.max(...lines) > last
+      ? [{ where, file, lines, last }]
+      : [];
+  });
+  if (past.length)
+    refuse(
+      "guide_range_missing",
+      `The lines the guide ${model.guide} cites do not hold at the model's revision.`,
+      past.map(({ where, file, lines: [from, to], last }) => ({
+        code: "guide_range_missing",
+        path: where,
+        message: `lines ${from}:${to} of ${file} end past line ${last}, the file's last at ${revision}`,
       })),
     );
   return { ...guide, document, citations, read };

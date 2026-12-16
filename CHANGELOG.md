@@ -17,6 +17,10 @@ remain pre-release contracts and may contain incompatible changes.
 - The `product-identity` specification no longer promises the alpha.7 release evidence that the deleted GitLab project
   held (the owner's choice of 2026-12-16): the signed alpha tags stay in the maintainer's checkout and their commits on
   GitHub, and the repository is renamed on GitHub.
+- **Breaking:** with `--repo`, a build or a check refuses with `guide_range_missing` a guide's citation whose last line
+  lies past the end of its file at the model's revision, whichever media it delivers. Archify refused such a range in
+  a diagram only when the page was built, and nothing refused one in a `@source` of the draft: the delivery printed
+  it.
 
 ### Removed
 

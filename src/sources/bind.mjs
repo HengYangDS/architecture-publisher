@@ -249,14 +249,25 @@ function resolved(model, root, commit) {
 }
 
 /**
+ * A file's lines as Archify counts them when it checks a cited range: the pieces between line breaks, of which a
+ * break that ends the file opens none.
+ * @param {Buffer} bytes
+ */
+function lineCount(bytes) {
+  const text = bytes.toString("utf8");
+  if (!text) return 0;
+  return text.split(/\r\n|\n|\r/u).length - (/(?:\r\n|\n|\r)$/u.test(text) ? 1 : 0);
+}
+
+/**
  * Read files at a revision by path, beside the binding and as it reads its records: each path that is a file there
- * with its digest, its size and the day of its last change, in the order asked for. A path that is no file at the
- * revision is left out and nothing is refused for it: whoever cites it decides what its absence means. Git is only
+ * with its digest, its size, its lines and the day of its last change, in the order asked for. A path that is no
+ * file at the revision is left out and nothing is refused for it: whoever cites it decides what its absence means. Git is only
  * read, and what is read here joins no binding.
  * @param {string} repo the checkout
  * @param {string} revision the revision the files are read at
  * @param {readonly string[]} paths
- * @returns {Map<string, { sha256: string, bytes: number, changed: string }>}
+ * @returns {Map<string, { sha256: string, bytes: number, lines: number, changed: string }>}
  */
 export function readAtPin(repo, revision, paths) {
   const root = path.resolve(repo);
@@ -279,6 +290,7 @@ export function readAtPin(repo, revision, paths) {
         {
           sha256: createHash("sha256").update(object).digest("hex"),
           bytes: object.length,
+          lines: lineCount(object),
           changed: utcDate(/** @type {number} */ (times.get(file))),
         },
       ];
