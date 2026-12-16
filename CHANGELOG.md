@@ -8,6 +8,13 @@ remain pre-release contracts and may contain incompatible changes.
 
 ## [Unreleased]
 
+### Changed
+
+- `.config/mise/config.toml` selects ETHOS through `"github:HengYangDS/ethos" = "0.2.0-beta.14"` in place of the
+  `http:ethos` tables, and `locked_verify_provenance = true` makes every `mise install` verify the archive's GitHub
+  artifact attestation again. The lock entries keep their checksums and record `provenance = "github-attestations"`.
+  The ETHOS version is unchanged.
+
 ### Removed
 
 - **Breaking for maintainers:** the repository publishes to GitHub alone (the owner's choice of 2026-12-16).
