@@ -121,8 +121,19 @@ export function wireColumns(
   const lane = lanesOf(sheet);
   const assignRows = rowsOf({ ...sheet, ...lane });
   const port = portsOf({ ...sheet, ...lane });
-  const sides = takeSides({ ...sheet, forced });
+  const pairs = () => plans.map((plan) => `${plan.exitSide}>${plan.entrySide}`).join(",");
+  let sides = takeSides({ ...sheet, forced });
   seatPorts({ ...sheet, ...lane, ...port, assignRows });
+  // A side is chosen from the row its wire runs at, and seating the ports moves the row: a wire whose side was chosen
+  // before its ports stood may run at a row that side cannot reach, and the drawer then steps it in a gap and crosses
+  // the runs beside it. The sides are chosen again from the rows the ports settled, and the ports seated again, until
+  // the two agree.
+  for (let pass = 0; pass < 4; pass++) {
+    const chosen = pairs();
+    sides = takeSides({ ...sheet, forced });
+    if (pairs() === chosen) break;
+    seatPorts({ ...sheet, ...lane, ...port, assignRows });
+  }
 
   // ---------------------------------------------------------------- the boundary
   // The boundary separates the package's parts from the parts outside it, so it is drawn only where the view draws

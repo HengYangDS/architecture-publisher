@@ -476,18 +476,18 @@ crossing after, and that one is forced (the card's right side holds two wires an
 prototype sets 12. The new code at 12 pt, at 13.33 pt (`cardType` 13) and at 16 pt, on the same ten views
 (crossings / route defects / bends / jogs):
 
-| View        | 12 pt, before  | 12 pt, new code | 13.33 pt, before the shared-run price | 13.33 pt, committed | 16 pt          |
-| ----------- | -------------- | --------------- | ------------------------------------- | ------------------- | -------------- |
-| `status`    | 1 / 0 / 12 / 1 | 0 / 0 / 8 / 0   | 0 / 0 / 8 / 0                         | 0 / 0 / 8 / 0       | 0 / 0 / 8 / 0  |
-| `intent`    | 0 / 0 / 7 / 0  | 0 / 0 / 4 / 0   | 0 / 0 / 5 / 0                         | 0 / 0 / 5 / 0       | 0 / 0 / 5 / 0  |
-| `proof`     | 2 / 0 / 10 / 1 | not measured    | 2 / 0 / 10 / 0                        | 2 / 0 / 10 / 0      | 2 / 0 / 13 / 0 |
-| `admission` | 0 / 0 / 12 / 1 | 0 / 0 / 12 / 0  | 1 / 0 / 8 / 0                         | 1 / 0 / 8 / 0       | 0 / 0 / 12 / 0 |
-| `lanes`     | 2 / 0 / 10 / 0 | 1 / 0 / 13 / 0  | 2 / 0 / 9 / 0                         | 2 / 1 / 9 / 0       | 1 / 0 / 12 / 0 |
-| `commits`   | 1 / 0 / 9 / 0  | 1 / 0 / 10 / 0  | 0 / 0 / 4 / 0                         | 0 / 0 / 4 / 0       | 1 / 0 / 8 / 0  |
-| `peers`     | 0 / 0 / 15 / 1 | 1 / 0 / 6 / 0   | 1 / 0 / 7 / 0                         | 1 / 0 / 7 / 0       | 3 / 0 / 12 / 1 |
-| `structure` | 0 / 0 / 4 / 0  | 0 / 0 / 5 / 0   | 0 / 0 / 4 / 0                         | 0 / 0 / 7 / 0       | 0 / 0 / 4 / 0  |
-| `runtime`   | 1 / 1 / 11 / 3 | 1 / 0 / 7 / 0   | 1 / 0 / 7 / 0                         | 1 / 0 / 4 / 0       | 1 / 0 / 4 / 0  |
-| `surfaces`  | 0 / 0 / 15 / 1 | 0 / 1 / 12 / 0  | 0 / 1 / 12 / 0                        | 1 / 0 / 13 / 0      | 0 / 0 / 12 / 0 |
+| View        | 12 pt, before  | 12 pt, new code | 13.33 pt, before the shared-run price | 13.33 pt, committed | 13.33 pt, settled sides | 16 pt          |
+| ----------- | -------------- | --------------- | ------------------------------------- | ------------------- | ----------------------- | -------------- |
+| `status`    | 1 / 0 / 12 / 1 | 0 / 0 / 8 / 0   | 0 / 0 / 8 / 0                         | 0 / 0 / 8 / 0       | 0 / 0 / 8 / 0           | 0 / 0 / 8 / 0  |
+| `intent`    | 0 / 0 / 7 / 0  | 0 / 0 / 4 / 0   | 0 / 0 / 5 / 0                         | 0 / 0 / 5 / 0       | 0 / 0 / 5 / 0           | 0 / 0 / 5 / 0  |
+| `proof`     | 2 / 0 / 10 / 1 | not measured    | 2 / 0 / 10 / 0                        | 2 / 0 / 10 / 0      | 2 / 0 / 10 / 0          | 2 / 0 / 13 / 0 |
+| `admission` | 0 / 0 / 12 / 1 | 0 / 0 / 12 / 0  | 1 / 0 / 8 / 0                         | 1 / 0 / 8 / 0       | 1 / 0 / 8 / 0           | 0 / 0 / 12 / 0 |
+| `lanes`     | 2 / 0 / 10 / 0 | 1 / 0 / 13 / 0  | 2 / 0 / 9 / 0                         | 2 / 1 / 9 / 0       | 1 / 0 / 13 / 0          | 1 / 0 / 12 / 0 |
+| `commits`   | 1 / 0 / 9 / 0  | 1 / 0 / 10 / 0  | 0 / 0 / 4 / 0                         | 0 / 0 / 4 / 0       | 0 / 0 / 4 / 0           | 1 / 0 / 8 / 0  |
+| `peers`     | 0 / 0 / 15 / 1 | 1 / 0 / 6 / 0   | 1 / 0 / 7 / 0                         | 1 / 0 / 7 / 0       | 1 / 0 / 7 / 0           | 3 / 0 / 12 / 1 |
+| `structure` | 0 / 0 / 4 / 0  | 0 / 0 / 5 / 0   | 0 / 0 / 4 / 0                         | 0 / 0 / 7 / 0       | 0 / 0 / 7 / 0           | 0 / 0 / 4 / 0  |
+| `runtime`   | 1 / 1 / 11 / 3 | 1 / 0 / 7 / 0   | 1 / 0 / 7 / 0                         | 1 / 0 / 4 / 0       | 1 / 0 / 4 / 0           | 1 / 0 / 4 / 0  |
+| `surfaces`  | 0 / 0 / 15 / 1 | 0 / 1 / 12 / 0  | 0 / 1 / 12 / 0                        | 1 / 0 / 13 / 0      | 0 / 1 / 12 / 0          | 0 / 0 / 12 / 0 |
 
 Totals: 7 crossings, 105 bends and 8 jogs before; 7 crossings, 74 bends and no jog at 13.33 pt before the
 shared-run price; 8 crossings, 75 bends, one route defect and no jog at 13.33 pt as committed; 8 crossings, 90 bends
@@ -512,6 +512,16 @@ widest of them (`relationWidth` 24), the plaque and the ring both 24 pt, the mar
 12 pt with the new sides, unchanged at 13.33 pt; with the shared-run price `surfaces` is clean and `lanes` carries
 one in-line gap instead. It is recorded here as open rather than traded: closing it needs a cost on collinear ends,
 which the rank does not have yet.
+
+**Tried and kept: the sides chosen again from the rows the ports settled at.** `takeSides` reads the row each
+wire wants before `seatPorts` moves the rows, so a wire whose side was chosen from a row that side cannot reach is
+stepped in a gap by the drawer, and crosses the runs beside it. Choosing the sides again from the settled rows,
+seating the ports again, and repeating until the two agree (at most four passes), closes that case. The ten views at
+13.33 pt then measure six crossings, 78 bends, one route defect and no jog, against eight crossings, 75 bends, one
+defect and no jog as committed: `surfaces` loses the crossing the owner named and takes one route defect, `lanes`
+takes another placement whose figure holds one crossing and no defect where its committed figure held two and one,
+at four more bends, and `proof` takes another placement at the same measures. Kept: two crossings fewer in the
+book, one of them on the last sheet, for three bends.
 
 **Tried and withdrawn: choosing the pairs at the drawn rows, over the cheapest few.** The rows are assigned twice
 (`seatPorts`), so the row a wire finally stands at may face another side than the one `takeSides` chose from its
