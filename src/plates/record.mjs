@@ -66,7 +66,7 @@ const partKey = (/** @type {string} */ id) => `archpub-part-${id}`;
 function generalNotesOf(summary, locale) {
   if (!summary) return [];
   const han = locale.startsWith("zh") || locale.startsWith("ja") || locale.startsWith("ko");
-  const stop = /[.!?。！？]$/u;
+  const stop = /[.!?。！？][”’」』）")\]]?$/u;
   const ends = han ? "。" : ".";
   return summary
     .split(/(?<=[.!?])\s+|(?<=[。！？][”’」』）]?)(?![”’」』）])\s*|(?<=[;；])\s*/u)
@@ -142,13 +142,11 @@ function sheetOf({
     partNumber: labels.partNumber,
     item: labels.item,
     kind: labels.kind,
-    owns: labels.owns,
     // The sheet's key: its title, and the name of the boundary's row.
     key: labels.key,
     relation: labels.relation,
     package: labels.package,
     revision: labels.revision,
-    revShort: revision ?? "—",
     // Two to a row, as the prototype's title block sets them: the drawing over its sheet, the revision over its date,
     // the scale over the licence, and who drew it over the acceptance.
     drawing: [
@@ -196,9 +194,8 @@ export function platesRecord(input) {
   ];
   const plateRecords = plates.map((plate, index) => {
     const number = two(plate.page);
-    // A drawing set's schedule of parts: each part this sheet draws, its part number, its kind, and the files it
-    // owns at the pin, named as the prototype's schedule names them (the holder, 2026-12-10: the schedule lists the
-    // files, which supersedes the 2026-12-05 rule that no page states a source path).
+    // A drawing set's schedule of parts: each part this sheet draws, its part number, its name and its kind; the
+    // schedule names no files, which the index keeps (commit 32b0235c, 2026-12-13).
     const schedule = (plate.codes ?? []).map((code) => {
       const component = model.components.find((/** @type {any} */ one) => one.id === code.id);
       return {
@@ -207,7 +204,6 @@ export function platesRecord(input) {
         y: code.y,
         item: component?.label ?? code.id,
         kind: model.kinds.find(({ id }) => id === component?.kind)?.label ?? null,
-        owns: facts.owned(code.id),
       };
     });
     return {
@@ -241,20 +237,22 @@ export function platesRecord(input) {
       schedule,
       // A drawing set's marks on its relations: R and the label's place in reading order, with the box it stands in.
       relationMarks: plate.relationMarks ?? [],
-      // The sheet's relation schedule: each mark its figure rings, the parts the relation joins and the words it
-      // sets, so a long relation reads here rather than on its wire.
-      relations: (plate.relationMarks ?? []).flatMap((mark) => {
-        const relation = model.relations.find((one) => one.id === (mark.relations ?? [])[0]);
-        if (!relation) return [];
-        return [
-          {
-            mark: mark.mark,
-            from: labelOf(relation.from),
-            to: labelOf(relation.to),
-            label: relation.label ?? "",
-          },
-        ];
-      }),
+      // The sheet's relation schedule: one row for each relation a mark its figure rings stands for, the parts the
+      // relation joins and the words it sets, so a long relation reads here rather than on its wire.
+      relations: (plate.relationMarks ?? []).flatMap((mark) =>
+        (mark.relations ?? []).flatMap((id) => {
+          const relation = model.relations.find((one) => one.id === id);
+          if (!relation) return [];
+          return [
+            {
+              mark: mark.mark,
+              from: labelOf(relation.from),
+              to: labelOf(relation.to),
+              label: relation.label ?? "",
+            },
+          ];
+        }),
+      ),
       // A figure that keeps the full body and sets no summary above it: the answer stands in the plate's head.
       answer: plate.reading === "omitted" ? (plate.summary ?? null) : null,
       // The lines the engine broke that answer into, measuring the head as the page sets it; none where it does not fit.

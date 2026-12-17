@@ -76,9 +76,10 @@ export function compositionWarnings(plates) {
 export function composePlates(model, views, typefaces, icons, style = HOUSE_STYLE) {
   const boundaryName = model.repository?.name ?? model.title;
   // Each view as this style draws it: a style that names a composition draws every view it can in that composition.
+  // Whether the view itself named its composition is kept, since only an author's name can go unfitted.
   return views
-    .map((view) => styledView(view, style))
-    .map((view, index) => {
+    .map((view) => ({ authored: view.composition ?? null, view: styledView(view, style) }))
+    .map(({ authored, view }, index) => {
       // A sheet draws a view its body refuses at the plate's own step at a denser one; every other page at the plate's.
       const scale = plateScaleOf(model, view, typefaces, icons, style);
       const scene = { model, typefaces, icons, style, scale, box: figureBoxOf(style, scale) };
@@ -207,7 +208,7 @@ export function composePlates(model, views, typefaces, icons, style = HOUSE_STYL
         width,
         height,
       } = chosen;
-      // A composition the view names and its plate is not drawn in.
+      // A composition the view itself names and its plate is not drawn in; one the style names is the style's fallback.
       const drawn = matrix
         ? "matrix"
         : centre
@@ -217,7 +218,7 @@ export function composePlates(model, views, typefaces, icons, style = HOUSE_STYL
             : columns
               ? "columns"
               : "tiers";
-      const unfitted = view.composition === drawn ? null : view.composition;
+      const unfitted = authored !== null && authored !== drawn ? authored : null;
       // The notes take the reading's place, the summary at their head: the figure keeps its column and they the body's
       // right (notes.mjs).
       const { share, reading, standfirst, head } = notes

@@ -223,7 +223,7 @@ export function columnsOf(scene, view, field, probe = false) {
       const moving = plain
         ? pins.filter(([id, [out, into]]) => {
             const entry = taken.get(id);
-            return entry?.pinnable && (entry.pair[0] !== out || entry.pair[1] !== into);
+            return entry && (entry.pair[0] !== out || entry.pair[1] !== into);
           })
         : pins;
       const figure = moving.length ? once(moving) : plain;
@@ -373,52 +373,63 @@ export function columnsOf(scene, view, field, probe = false) {
       return [...new Set([figure, moved(figure, order, limit, forced)])].filter(Boolean);
     };
 
+    /** @returns {Generator<{ limit: number, layers: string[][] }>} the limits that split the view into two rows or more */
+    const plansOf = function* () {
+      for (const limit of COLUMNS.limits) {
+        const layers = viewRows(view, limit)
+          .map((row) => row.members.filter((id) => component.has(id)))
+          .filter((members) => members.length > 0);
+        if (layers.length >= 2) yield { limit, layers };
+      }
+    };
+    /**
+     * The orders one grouping is drawn in: the view's own, and the one the arithmetic sorts it to where different.
+     * @param {string[][]} group
+     * @returns {string[][][]}
+     */
+    const ordersOf = (group) => {
+      const sorted = sifted(group).rows;
+      return JSON.stringify(sorted) === JSON.stringify(group) ? [group] : [group, sorted];
+    };
+    if (probe) {
+      // The sheet's scale asks only which step draws a figure (`columnsStepOf`): the first figure answers, read from
+      // the same limits, groupings and orders in the same order as the search below, and nothing is searched. It is
+      // read lazily, so a scale that draws stops at its first figure instead of preparing every grouping.
+      const stepDraws = () => {
+        for (const { limit, layers } of plansOf()) {
+          for (const all of groupings(layers)) {
+            if (
+              all.some((group) =>
+                ordersOf(group).some(
+                  (order) =>
+                    drawnAt(order, true, limit) ??
+                    drawnAt(order, false, limit) ??
+                    moved(null, order, limit, null),
+                ),
+              )
+            )
+              return true;
+          }
+        }
+        return false;
+      };
+      if (stepDraws()) return { figures: [], step: index };
+      continue;
+    }
     // The columns of each limit, grouped once: the arithmetic order of a column does not depend on the sides the wires
     // take, so every run of the search below starts from the same orders. Each grouping is drawn in the view's own
     // order and in the order the arithmetic sorts it to: the count of inversions is only a cheap guess at the ink, and
     // the wires' own measure decides between the two (`rank`), so an order the guess dislikes but the router draws
     // cleanly is never lost.
+    // Each row of the view may be a column, and two rows next to each other may share one, the later row's cards
+    // under the earlier's (`groupings`), a relation between them running upright inside the column. The most columns
+    // that draw a figure are drawn, and every grouping one column narrower: a figure whose cards stand right only where
+    // a lone card is stacked over the next row's is one move from the grouping that stacks them, and no single move
+    // reaches it from the figure that gives every row its own column. The ranking decides between the two counts.
     /** @type {{ limit: number, groups: string[][][][][] }[]} */
     const prepared = [];
-    for (const limit of COLUMNS.limits) {
-      const layers = viewRows(view, limit)
-        .map((row) => row.members.filter((id) => component.has(id)))
-        .filter((members) => members.length > 0);
-      if (layers.length < 2) continue;
-      // Each row of the view may be a column, and two rows next to each other may share one, the later row's cards
-      // under the earlier's (`groupings`), a relation between them running upright inside the column. The most columns
-      // that draw a figure are drawn, and every grouping one column narrower: a figure whose cards stand right only where
-      // a lone card is stacked over the next row's is one move from the grouping that stacks them, and no single move
-      // reaches it from the figure that gives every row its own column. The ranking decides between the two counts.
-      /** @type {string[][][][][]} */
-      const groups = [];
-      for (const all of groupings(layers))
-        groups.push(
-          all.map((group) => {
-            const sorted = sifted(group).rows;
-            return JSON.stringify(sorted) === JSON.stringify(group) ? [group] : [group, sorted];
-          }),
-        );
-      prepared.push({ limit, groups });
-    }
-    if (probe) {
-      // The sheet's scale asks only which step draws a figure (`columnsStepOf`): the first figure answers, taken from
-      // the same groupings in the same order as the search below, and nothing is searched.
-      const draws = prepared.some(({ limit, groups }) =>
-        groups.some((count) =>
-          count.some((orders) =>
-            orders.some(
-              (order) =>
-                drawnAt(order, true, limit) ??
-                drawnAt(order, false, limit) ??
-                moved(null, order, limit, null),
-            ),
-          ),
-        ),
-      );
-      if (draws) return { figures: [], step: index };
-      continue;
-    }
+    for (const { limit, layers } of plansOf())
+      prepared.push({ limit, groups: [...groupings(layers)].map((all) => all.map(ordersOf)) });
     /**
      * The step's candidates under one set of held side pairs. The cards stand on the sheet's shared rows where the
      * wires can be drawn so (`onRows`), and keep their threads' own places where they cannot.

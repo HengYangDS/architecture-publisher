@@ -109,3 +109,41 @@ test("a plate with notes records them, and no page states where a part lives", (
   assert.equal(noted.notes, notes);
   assert.ok(!("places" in noted));
 });
+
+test("general notes keep a closing quote or bracket in their stop and add none after it", () => {
+  const model = validateModel(
+    minimalModel({
+      locale: "zh-CN",
+      components: [{ id: "a", label: "甲" }],
+      relations: [],
+    }),
+  );
+  const notesOf = (summary) =>
+    recordOf({ model, plates: [{ ...plateOf(1, ["a"]), summary }] }).plates[0].generalNotes;
+  assert.deepEqual(notesOf("他说：“完成。”"), ["他说：“完成。”"]);
+  assert.deepEqual(notesOf("他说：“完成。”他说：“好的。”"), ["他说：“完成。”", "他说：“好的。”"]);
+  assert.deepEqual(notesOf("完成（全）"), ["完成（全）。"]);
+  assert.deepEqual(notesOf("完成；下一步"), ["完成。", "下一步。"]);
+});
+
+test("a sheet's relation schedule lists every relation a mark stands for, and a part row names no files", () => {
+  const model = validateModel(
+    minimalModel({
+      relations: [
+        { id: "r1", from: "a", to: "b", label: "calls" },
+        { id: "r2", from: "a", to: "b", label: "reads" },
+      ],
+    }),
+  );
+  const plate = {
+    ...plateOf(1, ["a", "b"]),
+    codes: [{ id: "a", code: "01", x: 10, y: 20 }],
+    relationMarks: [{ mark: "R1", x: 0, y: 0, width: 8, height: 8, relations: ["r1", "r2"] }],
+  };
+  const [record] = recordOf({ model, plates: [plate] }).plates;
+  assert.deepEqual(record.relations, [
+    { mark: "R1", from: "Alpha", to: "Beta", label: "calls" },
+    { mark: "R1", from: "Alpha", to: "Beta", label: "reads" },
+  ]);
+  assert.deepEqual(record.schedule, [{ code: "01", x: 10, y: 20, item: "Alpha", kind: null }]);
+});

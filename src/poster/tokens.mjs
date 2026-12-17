@@ -363,7 +363,6 @@ export function figureMetrics(styles) {
   // A style that names the size its card's name prints at, and the least width a card prints at, states them in points
   // of the sheet, as the prototype's does: a card's width keeps its share of its name's type at every step, so a
   // denser figure's cards keep the sheet's proportions.
-  // type at every step, so a denser figure's cards keep the sheet's proportions.
   const declared =
     styles.card?.type && styles.card?.least ? styles.card.least / styles.card.type : null;
   const tall = styles.card?.type && styles.card?.tall ? styles.card.tall / styles.card.type : null;

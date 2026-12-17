@@ -183,9 +183,10 @@ export const drawnRelations = (view) => {
     ({ from, to }) => from !== to && ids.has(from) && ids.has(to),
   );
   // A relation a reader already reaches through other lines of the view — `A → X → B` beside `A → B` — is marked
-  // `implied`, and drawn at half weight: the sheet keeps saying that A acts on B, and says so faintly where another
-  // line already leads there, so the main chain reads out of it. The path looked for is one of two steps or more, and
-  // it never uses the relation itself, so a two-part cycle marks neither of its relations.
+  // `implied`, and drawn at a relation's weight in its own short dashes: the sheet keeps saying that A acts on B,
+  // and says so by pattern where another line already leads there, so the main chain reads out of it. The path looked
+  // for is one of two steps or more, and it never uses the relation itself, so a two-part cycle marks neither of its
+  // relations.
   const out = new Map();
   for (const { from, to } of drawn) out.set(from, [...(out.get(from) ?? []), to]);
   const reached = (/** @type {string} */ from, /** @type {string} */ to) => {

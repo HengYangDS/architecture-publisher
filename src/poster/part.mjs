@@ -4,7 +4,7 @@ import { presentation } from "../kinds.mjs";
 import { detailText, wordsOf, writtenUnspaced } from "../locale.mjs";
 import { DARKNESS } from "./balance.mjs";
 import { spreadOf } from "./spread.mjs";
-import { drawSegments, drawStrips, kilobytes, stripOf } from "./strip.mjs";
+import { drawSegments, kilobytes, stripOf } from "./strip.mjs";
 import { POSTER, cased, fixed, measureWidth } from "./tokens.mjs";
 
 /**
@@ -93,7 +93,7 @@ export function partBoxes({
   const factsOf = (component) => {
     let facts = known.get(component);
     if (!facts) {
-      const strip = drawStrips(style) ? stripOf(style, component) : null;
+      const strip = stripOf(style, component);
       const count =
         strip && look?.count !== false
           ? words.files(strip.part.files.length, kilobytes(strip.part.bytes))
@@ -364,9 +364,15 @@ export function drawPart(part, draw) {
   // names stand at the one size that sets them all on one line.
   const { row } = part;
   const nameStyle = { ...styles.name, size: row?.nameSize ?? text.nameSize ?? styles.name.size };
+  const band = row ? row.strip : text.strip ? text.strip.thickness : 0;
   if (centre) {
+    // The block a centred card centres: its name, strip where it has one, caption and every detail line.
     const lines =
-      text.name.length * styles.name.line + card.detailGap + text.captionLines * styles.detail.line;
+      (row ? row.name : text.name.length * styles.name.line) +
+      (band ? card.detailGap + band : 0) +
+      card.detailGap +
+      (row ? row.caption : text.captionLines * styles.detail.line) +
+      text.details.length * styles.detail.line;
     // Under the band the card keeps over its name for its code.
     const above = styles.card.room ? Math.round(styles.card.room.above * styles.name.size) : 0;
     top = y + above + (height - above - lines) / 2;
@@ -376,7 +382,6 @@ export function drawPart(part, draw) {
     draw.text("cards", line, at, top + index * styles.name.line, nameStyle, ink, component.id);
   }
   top += row ? row.name : text.name.length * styles.name.line;
-  const band = row ? row.strip : text.strip ? text.strip.thickness : 0;
   if (band) {
     top += card.detailGap;
     if (text.strip) drawSegments({ x: left, y: top, strip: text.strip, colors: C }, draw);

@@ -100,13 +100,17 @@
   },
   "plates_text_wider": {
     "section": "refusal",
-    "meaning": "Typst sets a plate's text wider than the engine measured it, a line of a summary above its figure wider than 32 ems, a plate's title longer than its line, or a relation's words wider than their column in a sheet's schedule."
+    "meaning": "Typst sets a plate's text wider than the engine measured it, a line of a summary above its figure wider than 32 ems, a plate's title longer than its line, or a word of a sheet's schedule wider than its column."
   },
   "plates_title_too_long": {
     "with": "plates_text_wider"
   },
   "plates_relations_wider": {
     "with": "plates_text_wider"
+  },
+  "plates_schedule_over": {
+    "section": "refusal",
+    "meaning": "A drawing sheet's schedule of parts or of relations has more entries than its two halves hold, twice the block's body rows."
   },
   "plates_reading_too_long": {
     "section": "refusal",

@@ -1205,7 +1205,9 @@
 /// horizontal rule of the three cells stands on one of those divisions, so a rule in one cell continues a rule in the
 /// next. Each word stands in its row's middle, by its capitals, and inset from its column's rule by one pad. The
 /// schedules list eight rows a half, in two halves; the parts name each part by its number, its name and its
-/// kind, and the relations each relation by its mark and its words. The drawing block states the work and the view in
+/// kind, and the relations each relation by its mark and its words. A schedule holds at most the two halves' rows,
+/// and every word drawn in them stays inside its column; more entries, or a word wider than its column, are refused
+/// (`plates_schedule_over`, `plates_text_wider`). The drawing block states the work and the view in
 /// the caption's and the names' rows, then the sheet's fields two to a row, each over two of the body's rows: its
 /// name in the first and its value in the second. Its last field is the acceptance: blank until a record accepts the
 /// delivery, whose colophon states who accepted which bytes and when.
@@ -1271,14 +1273,31 @@
       let (col, r) = (calc.floor(i / g.rows.body), calc.rem(i, g.rows.body))
       (x: t.x0 + col * (t.x1 - t.x0) / 2, y0: row-top(r), y1: row-top(r + 1))
     }
-    for (i, row) in p.schedule.enumerate() {
-      let c = at(schedules.at(0), i)
-      let cols = schedules.at(0).columns
-      mid(c.x + cols.at(0) + pad, c.y0, c.y1, run(row.code, font: mono, size: g.label, weight: "bold"))
-      mid(c.x + cols.at(1) + pad, c.y0, c.y1, run(row.item))
-      mid(c.x + cols.at(2) + pad, c.y0, c.y1, run(if row.kind == none { "—" } else { row.kind }))
+    let room = 2 * g.rows.body
+    if p.schedule.len() > room {
+      panic("plates_schedule_over: " + str(p.schedule.len()) + " parts in a schedule of " + str(room))
     }
-    for (i, entry) in p.at("relations", default: ()).enumerate() {
+    let entries = p.at("relations", default: ())
+    if entries.len() > room {
+      panic("plates_schedule_over: " + str(entries.len()) + " relations in a schedule of " + str(room))
+    }
+    for (i, row) in p.schedule.enumerate() {
+      let t = schedules.at(0)
+      let c = at(t, i)
+      let cols = t.columns
+      let item = run(row.item)
+      let kind = run(if row.kind == none { "—" } else { row.kind })
+      if measure(item).width > pt(g.item) - 2 * pad {
+        panic("plates_text_wider: " + row.code + " " + row.item)
+      }
+      if measure(kind).width > (t.x1 - t.x0) / 2 - code - pt(g.item) - 2 * pad {
+        panic("plates_text_wider: " + row.code + " " + row.item)
+      }
+      mid(c.x + cols.at(0) + pad, c.y0, c.y1, run(row.code, font: mono, size: g.label, weight: "bold"))
+      mid(c.x + cols.at(1) + pad, c.y0, c.y1, item)
+      mid(c.x + cols.at(2) + pad, c.y0, c.y1, kind)
+    }
+    for (i, entry) in entries.enumerate() {
       let t = schedules.at(1)
       let c = at(t, i)
       mid(c.x + pad, c.y0, c.y1, run(entry.mark, font: mono, size: g.label, weight: "bold"))

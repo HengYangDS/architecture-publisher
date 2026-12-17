@@ -17,21 +17,24 @@
     },
     {
       "family": "IBM Plex Sans",
+      "version": "3.005",
       "license": "OFL-1.1",
       "license_file": "ibm-plex-sans/LICENSE",
-      "origin": "SAMPLE ONLY: copied from build/runtime/work/style-prototypes/fonts (downloaded 2026-11-11 for the prototypes); the Change records the official release and its digest"
+      "origin": "Unmodified members IBM-Plex-Sans/fonts/complete/ttf/IBMPlexSans-Regular.ttf, IBM-Plex-Sans/fonts/complete/ttf/IBMPlexSans-Bold.ttf and IBM-Plex-Sans/fonts/complete/ttf/license.txt of https://github.com/IBM/plex/releases/download/v6.4.0/IBM-Plex-Sans.zip (SHA-256 e9cac220220f66e8c3b903320a1ebd0e0bcfbfd216772879d33cc71de94570ab); the licence is kept as LICENSE, its bytes unchanged"
     },
     {
       "family": "IBM Plex Mono",
+      "version": "2.004",
       "license": "OFL-1.1",
       "license_file": "ibm-plex-mono/LICENSE",
-      "origin": "SAMPLE ONLY: copied from build/runtime/work/style-prototypes/fonts (downloaded 2026-11-11 for the prototypes); the Change records the official release and its digest"
+      "origin": "Unmodified members IBM-Plex-Mono/fonts/complete/ttf/IBMPlexMono-Regular.ttf, IBM-Plex-Mono/fonts/complete/ttf/IBMPlexMono-Bold.ttf and IBM-Plex-Mono/fonts/complete/ttf/license.txt of https://github.com/IBM/plex/releases/download/v6.4.0/IBM-Plex-Mono.zip (SHA-256 b3b47ba5795ea36abe1afc9fdddab228ba8e2b49feb5fc8aa6de65d3170fa8f2); the licence is kept as LICENSE, its bytes unchanged"
     },
     {
       "family": "Noto Serif SC",
+      "version": "2.003",
       "license": "OFL-1.1",
       "license_file": "noto-serif-sc/LICENSE",
-      "origin": "SAMPLE ONLY: copied from build/runtime/work/style-prototypes/fonts (downloaded 2026-11-11 for the prototypes); the Change records the official release and its digest"
+      "origin": "Unmodified members SubsetOTF/SC/NotoSerifSC-Regular.otf, SubsetOTF/SC/NotoSerifSC-Bold.otf and LICENSE of https://github.com/notofonts/noto-cjk/releases/download/Serif2.003/14_NotoSerifSC.zip (SHA-256 c58cd035ab2adb003510846db9ec80c35b1b97755d329486c3a1e88edfe6e98e); the licence is kept as LICENSE, its bytes unchanged"
     }
   ],
   "files": [
@@ -111,16 +114,16 @@
     },
     {
       "path": "ibm-plex-mono/IBMPlexMono-Regular.ttf",
-      "bytes": 133796,
-      "sha256": "ab08018ccd276b79fb2c636bb95b9c543598f9d50505fe92506fcb4dae7810cd",
+      "bytes": 155940,
+      "sha256": "fe11304a5fe956d5744e9b6a246cc83d90425245e75a62230044966ca96a7f50",
       "family": "IBM Plex Mono",
       "weight": 400,
       "style": "normal"
     },
     {
       "path": "ibm-plex-mono/IBMPlexMono-Bold.ttf",
-      "bytes": 136008,
-      "sha256": "dbd2a2fb024579438d6400a84e57579bfd2dbe67c306c8fd9fde92a61e4f2eea",
+      "bytes": 157924,
+      "sha256": "ca403c56931baef307d20ba64b69acb71abcad61f75e66414661d57484b690ec",
       "family": "IBM Plex Mono",
       "weight": 700,
       "style": "normal"
@@ -148,8 +151,8 @@
     },
     {
       "path": "ibm-plex-mono/LICENSE",
-      "bytes": 4363,
-      "sha256": "5294ce778857e1eb02e830b6ab06435537d38f43055327e73d03a2d4d57d5123"
+      "bytes": 4360,
+      "sha256": "91c25c350d3cac39da2736d74f7ba37ef648f5237a4e330a240615bc8d8c4360"
     },
     {
       "path": "noto-serif-sc/LICENSE",

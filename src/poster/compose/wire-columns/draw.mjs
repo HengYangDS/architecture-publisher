@@ -40,16 +40,6 @@ export const drawWires = ({
   const wires = [];
 
   /** Draws one wire: its path, its arrow, and its record for the labels. */
-  /**
-   * The trunks a wire is a branch of, apart by a space, or null: a wire between two trunks is a branch of both, and the
-   * measure reads it with either as one line (`kin`), so a branch that leaves one fan and enters another is not read
-   * as a third wire continuing it.
-   */
-  const branchOf = (/** @type {any} */ plan) =>
-    [
-      ...(plan.outTrunk ? [`trunk|out|${plan.outTrunk.id}`] : []),
-      ...(plan.inTrunk ? [`trunk|in|${plan.inTrunk.id}`] : []),
-    ].join(" ") || null;
   const drawWire = (/** @type {any} */ plan) => {
     const { relation, ca, cb, forward } = plan;
     const id = relation.id;
@@ -136,17 +126,12 @@ export const drawWires = ({
       return;
     }
     const sourceSide = exitOf(plan);
-    const exit = plan.outTrunk
-      ? { x: plan.outTrunk.x, y: plan.row }
-      : portAt(relation.from, sourceSide, id);
-    const entry = plan.inTrunk
-      ? { x: plan.inTrunk.x, y: plan.row }
-      : portAt(relation.to, plan.entrySide, id);
+    const exit = portAt(relation.from, sourceSide, id);
+    const entry = portAt(relation.to, plan.entrySide, id);
     const start = /** @type {number[]} */ ([exit.x, exit.y]);
     const end = /** @type {number[]} */ ([entry.x, entry.y]);
     /** @type {number[][]} */
     let points;
-    const branchName = branchOf(plan);
     // Two ports at one x are not the same as a clear line: a card of the columns between may stand across it, so an
     // upright wire is drawn straight only where nothing stands in its way.
     const blockedBetween = (
@@ -196,8 +181,8 @@ export const drawWires = ({
             ? next[1] > at[1] + 0.5 && Math.abs(next[0] - at[0]) < 0.5
             : next[1] < at[1] - 0.5 && Math.abs(next[0] - at[0]) < 0.5;
     const square = (/** @type {number[][]} */ route) =>
-      (plan.outTrunk || leaves(sourceSide, route[0], route[1])) &&
-      (plan.inTrunk || leaves(plan.entrySide, route[route.length - 1], route[route.length - 2]));
+      leaves(sourceSide, route[0], route[1]) &&
+      leaves(plan.entrySide, route[route.length - 1], route[route.length - 2]);
     const clear = (/** @type {number[]} */ p, /** @type {number[]} */ q) =>
       Math.abs(p[0] - q[0]) < 0.5
         ? !blockedBetween(p[0], p[1], q[1])
@@ -248,7 +233,7 @@ export const drawWires = ({
       const facing = forward
         ? sourceSide === "right" && plan.entrySide === "left" && end[0] > start[0] + 0.5
         : sourceSide === "left" && plan.entrySide === "right" && end[0] < start[0] - 0.5;
-      if (!facing || plan.outTrunk || plan.inTrunk) return null;
+      if (!facing) return null;
       const [first, last] = forward ? [ca, cb - 1] : [cb, ca - 1];
       /** @type {Array<{ at: number, meets: number }>} */
       const open = [];
@@ -282,7 +267,7 @@ export const drawWires = ({
     const byRow = () => {
       // The wire runs across at its row. An end whose port is not at that height turns to it once, in the gap beside
       // that end: the source's gap where the source's side does not reach the row, the target's where the target's
-      // does not. A branch meets its trunk at its row, so only its other end can turn.
+      // does not.
       const exempt = new Set([relation.from, relation.to]);
       const sourceGap = Math.max(0, Math.min(lastGap, forward ? ca : ca - 1));
       const targetGap = Math.max(0, Math.min(lastGap, forward ? cb - 1 : cb));
@@ -304,8 +289,6 @@ export const drawWires = ({
       if (exitsByEnd) run.push([start[0], row]);
       else if (Math.abs(first[1] - row) > 0.5) {
         const far = forward ? gapAt(sourceGap).right : gapAt(sourceGap).left;
-        // A branch into a trunk in this gap turns between its source and the trunk.
-        const into = plan.inTrunk && sourceGap === targetGap ? plan.inTrunk.x : null;
         const lane = laneIn(
           sourceGap,
           first[1],
@@ -315,11 +298,10 @@ export const drawWires = ({
           true,
           [
             { y: first[1], from: first[0] },
-            { y: row, from: into ?? far },
+            { y: row, from: far },
           ],
           id,
           sidesOf(plan),
-          into === null ? null : { low: -Infinity, high: into - SEP },
         );
         run.push([lane, first[1]], [lane, row]);
       }
@@ -337,8 +319,6 @@ export const drawWires = ({
           : end;
       if (entersByEnd) run.push([end[0], row]);
       else if (Math.abs(last[1] - row) > 0.5) {
-        // A branch out of a trunk in this gap turns between the trunk and its target.
-        const from = plan.outTrunk && sourceGap === targetGap ? plan.outTrunk.x : null;
         const lane = laneIn(
           targetGap,
           row,
@@ -352,7 +332,6 @@ export const drawWires = ({
           ],
           id,
           sidesOf(plan),
-          from === null ? null : { low: from + SEP, high: Infinity },
         );
         run.push([lane, row], [lane, last[1]]);
       }
@@ -401,23 +380,8 @@ export const drawWires = ({
         points = zed;
       } else points = row;
     }
-    // A relation is one line from the card it leaves to the card it enters. Where several relations leave or enter by
-    // one port, each carries its own run to that port, and the runs they have in common lie exactly on one another: the
-    // reader sees one bus, follows any relation of it from end to end, and no line ends on another line.
-    if (plan.outTrunk) {
-      const port = portAt(relation.from, "right", `trunk|out|${relation.from}`);
-      points = [[port.x, port.y], [plan.outTrunk.x, port.y], ...points];
-    }
-    if (plan.inTrunk) {
-      const port = portAt(relation.to, "left", `trunk|in|${relation.to}`);
-      points = [...points, [plan.inTrunk.x, port.y], [port.x, port.y]];
-    }
     const head = /** @type {number[]} */ (points[points.length - 1]);
-    paths.push(
-      branchName
-        ? { relations: [relation], points, branch: branchName }
-        : { relations: [relation], points },
-    );
+    paths.push({ relations: [relation], points });
     arrows.push({
       relations: [relation],
       x: head[0],
@@ -447,5 +411,5 @@ export const drawWires = ({
       direction: arrowTo(points[points.length - 2], head),
     };
   }
-  return { arrows, branchOf, wires };
+  return { arrows, wires };
 };

@@ -303,11 +303,11 @@ export function settleOrders(paths, boxes, gaps, apart) {
    * level with the run the step leads to, and the step's two turns are gone. The port stays on its own side, a wire's
    * room off the side's corners, and the move is kept only where the drawing costs no more for it, so a port never
    * comes nearer its neighbour than a wire's room. The end on the side that carries fewer wires is tried first: the
-   * side that shares its length among more wires keeps its even share. A trunk's branch keeps its trunk.
+   * side that shares its length among more wires keeps its even share.
    */
   const straighten = (/** @type {number} */ index) => {
-    const { points, branch } = /** @type {any} */ (paths[index]);
-    if (branch || points.length < 4) return false;
+    const { points } = /** @type {any} */ (paths[index]);
+    if (points.length < 4) return false;
     const { from, to, out, in: into } = ends[index];
     const tries = [
       { start: true, side: out, box: boxes.get(from), load: carried.get(`${from}|${out}`) },

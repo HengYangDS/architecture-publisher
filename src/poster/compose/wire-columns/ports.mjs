@@ -67,7 +67,7 @@ export const portsOf = ({ boxOf, held }) => {
     /** @type {number} */ at,
     /** @type {boolean} */ fixed = false,
   ) => {
-    // A trunk is one port of its card however many branches it carries: each branch names it, and it is set once.
+    // Each wire asks for its port once.
     const known = ports.get(`${id}|${side}`) ?? [];
     if (!known.some((entry) => entry.relation === relation))
       ports.set(`${id}|${side}`, [...known, { relation, want: at, fixed }]);
@@ -91,7 +91,6 @@ export const seatPorts = ({
   portAt,
   ports,
   tracks,
-  trunks,
   want,
 }) => {
   /**
@@ -148,20 +147,13 @@ export const seatPorts = ({
       want(lower, "top", relation.id, shared, true);
       continue;
     }
-    if (plan.outTrunk)
-      want(relation.from, "right", `trunk|out|${relation.from}`, midOf(relation.from));
-    else want(relation.from, exitOf(plan), relation.id, exitOrder(plan));
-    if (plan.inTrunk) want(relation.to, "left", `trunk|in|${relation.to}`, midOf(relation.to));
-    else want(relation.to, plan.entrySide, relation.id, entryOrder(plan));
+    want(relation.from, exitOf(plan), relation.id, exitOrder(plan));
+    want(relation.to, plan.entrySide, relation.id, entryOrder(plan));
   }
-  // The ports stand: each holds its half of its gap, and each trunk its stub. A wire round a column has its lane
+  // The ports stand: each holds its half of its gap. A wire round a column has its lane
   // already, so its ports hold the legs it draws to that lane and a join beyond, within which another wire at that
   // height would read as its continuation; holding the rest of the gap would keep another wire off its own port's
   // height for paper this wire never crosses.
-  const ownersOf = (/** @type {string} */ name) => {
-    const trunk = trunks.get(name.replace(/^trunk\|/, ""));
-    return new Set(trunk ? trunk.plans.map((plan) => plan.relation.id) : [name]);
-  };
   const roundLaneOf = new Map(
     plans
       .filter((plan) => plan.same && plan.between)
@@ -185,24 +177,13 @@ export const seatPorts = ({
               ? Math.max(port.x, middle - ROUTE.join / 2)
               : Math.min(port.x, middle + ROUTE.join / 2);
         held.push({
-          owners: ownersOf(relation),
+          owners: new Set([relation]),
           side: key,
           y: port.y,
           x1: Math.min(port.x, reach),
           x2: Math.max(port.x, reach),
         });
       }
-    }
-    for (const trunk of trunks.values()) {
-      const name = `trunk|${trunk.side}|${trunk.id}`;
-      const port = portAt(trunk.id, trunk.side === "out" ? "right" : "left", name);
-      held.push({
-        owners: ownersOf(name),
-        side: `${trunk.id}|${trunk.side === "out" ? "right" : "left"}`,
-        y: port.y,
-        x1: Math.min(port.x, trunk.x),
-        x2: Math.max(port.x, trunk.x),
-      });
     }
   };
   holdPorts();
@@ -211,12 +192,10 @@ export const seatPorts = ({
   // foot has none (its port stands on the card's edge, which a row there would run along).
   const across = (/** @type {string} */ side) => side === "left" || side === "right";
   const portsOf = (/** @type {any} */ plan) => [
-    ...(plan.outTrunk || !across(exitOf(plan))
-      ? []
-      : [portAt(plan.relation.from, exitOf(plan), plan.relation.id).y]),
-    ...(plan.inTrunk || !across(plan.entrySide)
-      ? []
-      : [portAt(plan.relation.to, plan.entrySide, plan.relation.id).y]),
+    ...(across(exitOf(plan)) ? [portAt(plan.relation.from, exitOf(plan), plan.relation.id).y] : []),
+    ...(across(plan.entrySide)
+      ? [portAt(plan.relation.to, plan.entrySide, plan.relation.id).y]
+      : []),
   ];
   tracks.length = 0;
   assignRows(portsOf);
@@ -231,8 +210,8 @@ export const seatPorts = ({
       const entry = (ports.get(key) ?? []).find((one) => one.relation === plan.relation.id);
       if (entry) entry.want = at;
     };
-    if (!plan.outTrunk) reorder(`${plan.relation.from}|${exitOf(plan)}`, exitOrder(plan));
-    if (!plan.inTrunk) reorder(`${plan.relation.to}|${plan.entrySide}`, entryOrder(plan));
+    reorder(`${plan.relation.from}|${exitOf(plan)}`, exitOrder(plan));
+    reorder(`${plan.relation.to}|${plan.entrySide}`, entryOrder(plan));
   }
   holdPorts();
   tracks.length = 0;

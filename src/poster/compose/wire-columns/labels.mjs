@@ -37,22 +37,19 @@ export const labelSet = (cards, relation) => {
 export const labelsOf = ({
   boundary,
   boxes,
-  branchOf,
   cards,
   field,
   labelOf,
   paths,
-  plans,
   widest,
   wire,
   wires,
 }) => {
   // ---------------------------------------------------------------- the labels
-  /** @type {Array<{ relation: string, trunk?: string, x: number, y: number, width: number, height: number }>} */
-  const stretches = paths.flatMap(({ relations: owned, points, trunk }) =>
+  /** @type {Array<{ relation: string, x: number, y: number, width: number, height: number }>} */
+  const stretches = paths.flatMap(({ relations: owned, points }) =>
     points.slice(1).map((point, index) => ({
       relation: owned.map((one) => one.id).join(","),
-      trunk,
       x: Math.min(points[index][0], point[0]) - 0.5,
       y: Math.min(points[index][1], point[1]) - 0.5,
       width: Math.abs(point[0] - points[index][0]) + 1,
@@ -92,7 +89,6 @@ export const labelsOf = ({
           ),
     );
   };
-  const planOf = new Map(plans.map((plan) => [plan.relation.id, plan]));
   // `room` is the clearance a label keeps from another relation's wire: a label's own room first, and, where a crowded
   // gap leaves none, only clear of covering it, which the measure ranks as a near wire rather than refuses — a label
   // beside a neighbour's wire still names its own, one moved away from its wire names nothing.
@@ -107,17 +103,8 @@ export const labelsOf = ({
     box.x + box.width <= field.width &&
     !obstacles.some((one) => touches(box, one, 3)) &&
     !labels.some((one) => touches(box, one, 4)) &&
-    // A label may stand by its own wire and by the trunk its wire is a branch of, as the measure reads them as one
-    // relation's marks; any other relation's wire keeps the label's room.
-    !stretches.some(
-      (one) =>
-        one.relation !== relation.id &&
-        !(
-          one.trunk !== undefined &&
-          (branchOf(planOf.get(relation.id)) ?? "").split(" ").includes(one.trunk)
-        ) &&
-        touches(box, one, room),
-    ) &&
+    // Another relation's wire keeps the label's room.
+    !stretches.some((one) => one.relation !== relation.id && touches(box, one, room)) &&
     turnClear(box, relation) &&
     (!boundary || !straddlesFrame(box, boundary));
   /** Sets one wire's label by its wire; false where no width sets it without breaking a word. */
@@ -231,14 +218,12 @@ export const labelsOf = ({
       unplaced.push(relation.id);
       return true;
     }
-    const branch = branchOf(plan);
     labels.push({
       relations: [relation],
       ...placedBox,
       lines: sized.lines,
       // A sheet's relation is its ring alone, drawn by the page over the label's box (figure.mjs).
       ...(sized.ring ? { ring: sized.ring } : {}),
-      ...(branch === null ? {} : { branch }),
     });
     return true;
   };

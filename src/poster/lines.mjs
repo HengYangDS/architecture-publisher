@@ -266,14 +266,20 @@ function spans(from, to, cuts, gap) {
   let start = 0;
   for (const mark of marks) {
     if (mark - gap <= start) {
-      start = Math.max(start, mark + gap);
+      // A cut that reaches the stretch's end leaves it whole; one within `gap` of the start lifts the pen without
+      // shortening the stretch past its end.
+      if (mark + gap >= length) {
+        start = length;
+        break;
+      }
+      start = mark + gap;
       continue;
     }
     if (mark + gap >= length) break;
     found.push([point(start), point(mark - gap)]);
     start = mark + gap;
   }
-  found.push([point(start), to]);
+  if (start < length) found.push([point(start), to]);
   return found;
 }
 
@@ -402,7 +408,7 @@ const statusOf = (relations) =>
  * What a mark that stands for some relations carries by the table of lines, whether it is a line or a matrix's
  * cell: its relations' status, retired before planned; whether it carries emphasis, as a mark into the view's hub
  * does, or a mark its figure marks, unless it is retired; whether other relations of the view already lead to it, drawn
- * in its own short dash; its colour, faint for a retired mark and the oldest dye for an emphasised one; its weight; its
+ * in its own short dash; its colour, faint for a retired mark and the hub's colour for an emphasised one; its weight; its
  * pattern, or none; and the rows of the table it draws.
  * @param {ReadonlyArray<{ to: string, status?: string | null, implied?: boolean }>} relations
  * @param {string | null} hub the view's hub, or none where the plates draw no strips
@@ -445,7 +451,7 @@ const toward = ([x, y], [tx, ty], by) => {
  * Draw every relation's line and arrowhead, and with the plates' measured
  * facts each relation's count of cited files. With those facts the lines into
  * the view's hub are drawn with emphasis, so a reader finds what the view
- * draws on: at the table's heavier stroke, in the oldest dye, with a larger
+ * draws on: at the table's heavier stroke, in the hub's colour, with a larger
  * arrowhead that the line ends inside, so no round cap shows beside it. A
  * planned line into the hub is heavy too; a retired one keeps its faint colour,
  * its weight and its dots. Without them every line is drawn alike. A figure

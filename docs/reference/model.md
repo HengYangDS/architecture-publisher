@@ -409,7 +409,8 @@ files the relation cites, near its source. The build checks that a cited file
 exists at the pin, not that it proves the relation. The part with the most
 incoming relations of a view, when it has at least three and more than any
 other part, is the view's hub, and the relations into it are drawn twice as
-heavy, in the oldest dye. The weights and patterns are the rows of the
+heavy, in the hub's colour: the style's hub role, or the oldest dye where it
+names none. The weights and patterns are the rows of the
 [line values](lines.md).
 
 A plate's key names what its figure shows and a card does not say where it

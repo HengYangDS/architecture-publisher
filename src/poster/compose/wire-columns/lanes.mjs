@@ -2,27 +2,16 @@
  * The tracks and lanes of a column figure's wires (wire-columns.mjs).
  *
  * A wire runs across on a track and upright in a lane of a gap. This step keeps both: the tracks of the sheet, the
- * runs across drawn so far, and the lanes each gap has given out. It lays the wires that go round a column and the
- * trunks of the fans first, since every later wire steps past them. The steps after it read and write what it keeps.
+ * runs across drawn so far, and the lanes each gap has given out. It lays the wires that go round a column first,
+ * since every later wire steps past them. The steps after it read and write what it keeps.
  */
 import { ROUTE } from "../../../layout/measure.mjs";
 
 /**
- * The keepers of tracks and lanes, with the round wires and the trunks already laid in them.
+ * The keepers of tracks and lanes, with the round wires already laid in them.
  * @param {any} sheet
  */
-export const lanesOf = ({
-  PAD,
-  SEP,
-  boxOf,
-  boxes,
-  columnAt,
-  columns,
-  field,
-  lastGap,
-  plans,
-  widths,
-}) => {
+export const lanesOf = ({ SEP, boxes, columnAt, columns, field, lastGap, plans, widths }) => {
   // ---------------------------------------------------------------- the tracks of the sheet
   /**
    * The tracks a wire's run across may take: a height, and the stretch of x it holds. A new wire takes the height
@@ -32,15 +21,13 @@ export const lanesOf = ({
   const tracks = [];
   /** The side a wire leaves its source by: the one chosen for it (below), or before that the side the flow gives. */
   const exitOf = (/** @type {any} */ plan) => plan.exitSide ?? (plan.forward ? "right" : "left");
-  /** The sides of cards a wire leaves and enters by, where it is not a trunk's branch at that end. */
+  /** The sides of cards a wire leaves and enters by. */
   const sidesOf = (/** @type {any} */ plan) =>
     plan.same
       ? []
       : [
-          ...(plan.outTrunk ? [] : [`${plan.relation.from}|${exitOf(plan)}`]),
-          ...(plan.inTrunk
-            ? []
-            : [`${plan.relation.to}|${plan.entrySide ?? (plan.forward ? "left" : "right")}`]),
+          `${plan.relation.from}|${exitOf(plan)}`,
+          `${plan.relation.to}|${plan.entrySide ?? (plan.forward ? "left" : "right")}`,
         ];
   /**
    * The track nearest `want` over x1 to x2, in the first of `ranges` that has one free: a range a wire would run in
@@ -121,11 +108,11 @@ export const lanesOf = ({
   };
 
   // ---------------------------------------------------------------- the runs across drawn so far
-  /** @type {Array<{ relations: any[], points: number[][], trunk?: string, branch?: string }>} */
+  /** @type {Array<{ relations: any[], points: number[][] }>} */
   const paths = [];
   /**
    * What the ports hold across the gaps once they stand: each port the half of its gap on its own side, at its
-   * height, for the leg its wire draws from the card to its turn, and each trunk the stub from its card to its upright.
+   * height, for the leg its wire draws from the card to its turn.
    * Two cards on one thread give their facing sides one height, so a wire that leaves the one and a wire that enters
    * the other both cross the gap there; each keeps to its own half, and the halves stand a join apart. The ports of
    * one side are siblings: the side's even share sets how far apart their legs stand, and no wire's track or turn can
@@ -134,8 +121,8 @@ export const lanesOf = ({
    */
   const held = [];
   /**
-   * Every run across already drawn or standing, but those of the wire `owner` and of the trunk it is a branch of, and
-   * the halves its own sides' sibling ports hold.
+   * Every run across already drawn or standing, but those of the wire `owner`, and the halves its own sides' sibling
+   * ports hold.
    */
   const acrossRuns = (/** @type {string | null} */ owner, /** @type {string[]} */ sides = []) => [
     ...paths
@@ -195,9 +182,7 @@ export const lanesOf = ({
   };
   /**
    * A lane in a gap for an upright run from `y1` to `y2`, clear of every other upright run there, and of every card
-   * it does not connect: a turn within a wire's room of a card's side reads as that card's own corner. A turn into or
-   * out of a trunk stands on the trunk's own side of it (`within`): one beyond the trunk would carry its wire past it
-   * and back.
+   * it does not connect: a turn within a wire's room of a card's side reads as that card's own corner.
    */
   const laneIn = (
     /** @type {number} */ at,
@@ -209,11 +194,8 @@ export const lanesOf = ({
     /** @type {Array<{ y: number, from: number }>} */ legs = [],
     /** @type {string | null} */ owner = null,
     /** @type {string[]} */ sides = [],
-    /** @type {{ low: number, high: number } | null} */ within = null,
   ) => {
     const gap = gapAt(at);
-    const inside = (/** @type {number} */ x) =>
-      within === null || (x > within.low - 0.5 && x < within.high + 0.5);
     const [low, high] = [Math.min(y1, y2), Math.max(y1, y2)];
     const taken = (/** @type {number} */ x) =>
       gap.lanes.some(
@@ -221,8 +203,7 @@ export const lanesOf = ({
           Math.abs(lane.x - x) < SEP - 0.5 &&
           Math.min(lane.high, high) - Math.max(lane.low, low) > 0.5,
       );
-    // A turn stands at one of the run's two ends; the lane must keep a wire's room from every card at both. A trunk
-    // bar turns at each member's row instead, where the measure exempts the cards the members join.
+    // A turn stands at one of the run's two ends; the lane must keep a wire's room from every card at both.
     const beside = (/** @type {number} */ x) =>
       turnClear &&
       [...boxes].some(
@@ -237,7 +218,7 @@ export const lanesOf = ({
           ),
       );
     const clear = Math.min(ROUTE.join, Math.max(0, (gap.right - gap.left) / 3));
-    const xs = lanesIn(at, fromLeft).filter(inside);
+    const xs = lanesIn(at, fromLeft);
     // The legs a turn draws across the gap, from the lane to a card's side or to the wire's run, keep a wire's room
     // from every run already drawn there: two cards on one thread give their facing sides one height, so a wire that
     // leaves the one and a wire that enters the other both cross the gap at it, and only the order of their turns
@@ -306,7 +287,6 @@ export const lanesOf = ({
       for (const [a, b] of free) {
         if (b - a <= 0.5) continue;
         const x = (a + b) / 2;
-        if (!inside(x)) continue;
         gap.lanes.push({ x, low, high });
         return x;
       }
@@ -316,9 +296,7 @@ export const lanesOf = ({
       gap.lanes.push({ x, low, high });
       return x;
     }
-    const [edgeLeft, edgeRight] = within
-      ? [Math.max(gap.left + 2, within.low), Math.min(gap.right - 2, within.high)]
-      : [gap.left + 2, gap.right - 2];
+    const [edgeLeft, edgeRight] = [gap.left + 2, gap.right - 2];
     const x = beside(fromLeft ? edgeLeft : edgeRight)
       ? beside(edgeLeft)
         ? edgeRight
@@ -332,8 +310,7 @@ export const lanesOf = ({
 
   // ---------------------------------------------------------------- wires round a column
   // A wire between two cards of one column with a card between them goes round the column by the side that faces a
-  // gap. Its upright is laid before any trunk, nearest the cards it joins, so that a trunk out of either card steps
-  // past it rather than running a lane's room beside it.
+  // gap. Its upright is laid before any other wire, nearest the cards it joins.
   for (const plan of plans) {
     if (!plan.same) continue;
     const { a, b, relation } = plan;
@@ -404,70 +381,10 @@ export const lanesOf = ({
     );
   }
 
-  // ---------------------------------------------------------------- the fans and their trunks
-  /** @type {Map<string, any[]>} */
-  const outFans = new Map();
-  /** @type {Map<string, any[]>} */
-  const inFans = new Map();
-  for (const plan of plans) {
-    if (!plan.forward) continue;
-    outFans.set(plan.relation.from, [...(outFans.get(plan.relation.from) ?? []), plan]);
-    inFans.set(plan.relation.to, [...(inFans.get(plan.relation.to) ?? []), plan]);
-  }
-  // No relation shares a port with another: a card's side is divided among the relations that leave or enter by it,
-  // each at its own height with its own arrowhead, so a reader follows any one of them from the card it starts at to
-  // the card it ends at. A bus drawn for a group would put several relations on one point of the card's side, and the
-  // run they had in common would read as one line where the sheet means several.
-  outFans.clear();
-  inFans.clear();
-  /** @type {Map<string, { x: number, id: string, side: "out" | "in", plans: any[] }>} */
-  const trunks = new Map();
-  for (const [id, group] of outFans) {
-    const at = /** @type {number} */ (columnAt.get(id));
-    if (at > lastGap) continue;
-    const card = boxOf(id);
-    // A trunk's upright reaches every row its branches may take: each branch runs within its far card's height, so
-    // the trunk is booked over all of them, and no other upright takes its lane anywhere it may be drawn.
-    const rows = group.flatMap((plan) => {
-      const far = boxOf(plan.relation.to);
-      return [far.y, far.y + far.height];
-    });
-    const ends = new Set(group.flatMap((plan) => [plan.relation.from, plan.relation.to]));
-    const x = laneIn(
-      at,
-      Math.min(card.y + PAD, ...rows),
-      Math.max(card.y + card.height - PAD, ...rows),
-      true,
-      ends,
-      false,
-    );
-    const trunk = { x, id, side: /** @type {const} */ ("out"), plans: group };
-    trunks.set(`out|${id}`, trunk);
-    for (const plan of group) plan.outTrunk = trunk;
-  }
-  for (const [id, group] of inFans) {
-    const at = /** @type {number} */ (columnAt.get(id));
-    if (at <= 0) continue;
-    const card = boxOf(id);
-    // A trunk's upright reaches every row its branches may take: each branch runs within its far card's height, so
-    // the trunk is booked over all of them, and no other upright takes its lane anywhere it may be drawn.
-    const rows = group.flatMap((plan) => {
-      const far = boxOf(plan.relation.from);
-      return [far.y, far.y + far.height];
-    });
-    const ends = new Set(group.flatMap((plan) => [plan.relation.from, plan.relation.to]));
-    const x = laneIn(
-      at - 1,
-      Math.min(card.y + PAD, ...rows),
-      Math.max(card.y + card.height - PAD, ...rows),
-      false,
-      ends,
-      false,
-    );
-    const trunk = { x, id, side: /** @type {const} */ ("in"), plans: group };
-    trunks.set(`in|${id}`, trunk);
-    for (const plan of group) plan.inTrunk = trunk;
-  }
+  // A card's side is divided among the relations that leave or enter by it, each at its own height with its own
+  // arrowhead, so a reader follows any one of them from the card it starts at to the card it ends at. A bus drawn
+  // for a group would put several relations on one point of the card's side, and the run they had in common would
+  // read as one line where the sheet means several.
   return {
     clearBands,
     exitOf,
@@ -479,6 +396,5 @@ export const lanesOf = ({
     sidesOf,
     trackFor,
     tracks,
-    trunks,
   };
 };

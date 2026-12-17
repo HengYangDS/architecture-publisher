@@ -82,12 +82,12 @@ export function measuredOf(style) {
 }
 
 /**
- * Whether the plates' form draws a part's strip at all: a form may withhold strips (`figure.strip: false`), as a
- * drawing sheet's cards carry the name and the kind alone. The card drawing and the key read this one look, so the
+ * Whether the key draws the measured facts' bands: a form may withhold strips (`figure.strip: false`), as a drawing
+ * sheet's cards carry the name and the kind alone. `factsFor` withholds the same strips from the card drawing, so the
  * key never names a mark its plate does not draw.
  * @param {Style} style
  */
-export const drawStrips = (style) => style?.tokens?.style?.figure?.strip !== false;
+const drawStrips = (style) => style?.tokens?.style?.figure?.strip !== false;
 
 /**
  * @typedef {"strip" | "citations" | "emphasis"} Mark
@@ -99,13 +99,18 @@ export const drawStrips = (style) => style?.tokens?.style?.figure?.strip !== fal
  * leaves the mark undrawn. A form leaves a mark undrawn for its composition, never by dropping the fact: the
  * landscape plate and the portrait page are two faces of one figure, and what each draws, and where, is decided by
  * its composition (the holder, 2026-12-09: 「横版和纵版本质上是一个东西的一体两面，只是因为构图排版，为了美观，
- * 才决定哪些画还是不画，以及摆在哪里吧」).
+ * 才决定哪些画还是不画，以及摆在哪里吧」). A style declares what it withholds once: `omits` names the marks it
+ * withholds by ruling, and its figure look's `strip` and `count` withhold the strips and the citation counts.
  * @param {Style} style
  * @param {Mark} mark
  * @returns {Facts | null}
  */
 export function factsFor(style, mark) {
-  return style.omits?.includes(mark) ? null : measuredOf(style);
+  if (style.omits?.includes(mark)) return null;
+  const look = style.tokens?.style?.figure ?? null;
+  if (mark === "strip" && look?.strip === false) return null;
+  if (mark === "citations" && look?.count === false) return null;
+  return measuredOf(style);
 }
 
 /**
@@ -242,7 +247,8 @@ const KEY_ARROW = figureMetrics(figureStyles(POSTER.steps[0])).wire.arrow;
 /**
  * The key's sample of a line the figure tells apart from a plain relation's, as it draws one (`lineLook`): the shape
  * the table of lines names for its row, at its weight and with its arrowhead, named by `label`. The heavy line stands
- * in the oldest dye; a relation other relations already lead to, in a relation's colour and its own short dash.
+ * in the hub's colour, the style's hub role or the oldest dye where it names none; a relation other relations already
+ * lead to, in a relation's colour and its own short dash.
  * @param {Style} style
  * @param {"emphasis" | "implied"} row
  * @param {string} label
@@ -253,7 +259,7 @@ export function keyLine(style, row, label) {
   const heavy = row === "emphasis";
   return {
     shape: /** @type {string} */ (lines.key(row)),
-    color: heavy ? colors.dye.at(-1) : colors.line,
+    color: heavy ? colors.hub : colors.line,
     weight: lines.stroke(heavy),
     ...(heavy ? {} : { dash: lines.implied() }),
     arrow: fixed(KEY_ARROW * lines.arrow(heavy)),

@@ -235,12 +235,14 @@ function widthOf(scene, view, full) {
  * more crossings and no more route defects than the compact figure, from the rows its engine draws and its further
  * rows alike, and that composition is taken. Where no composition states the details at that step, the view is laid
  * out again at any step: a plate that takes no notes still states what its parts state, so type is what gives way,
- * never a part's description. A view whose parts state nothing keeps its compact cards.
+ * never a part's description. A view whose parts state nothing keeps its compact cards, and so does every plate of a
+ * page drawn as a sheet: its parts' descriptions stand in the plates' index, and its schedule has no room for them.
  * @param {Scene} scene
  * @param {import("../../../plan/views.mjs").View} view
  * @param {any} compact the composition chosen for the plate
  */
 function withDetails(scene, view, compact) {
+  if (scene.style?.tokens?.style?.page?.foot === "sheet") return compact;
   if (!view.components.some((component) => component.details.length)) return compact;
   const detailed =
     bestWithin(

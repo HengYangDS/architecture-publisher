@@ -12,8 +12,7 @@
  *    for one drawn straight to its run (`settleOrders`, wire-columns/exchange.mjs). None runs along a card's outline,
  *    which would read as the card's own edge.
  * 3. No relation shares a port with another: a card's side is divided among the relations that leave or enter by it,
- *    each at its own place with its own arrowhead, so a reader follows any one of them from card to card. (The trunk a
- *    fan once shared is not drawn; `lanesOf` forms none.)
+ *    each at its own place with its own arrowhead, so a reader follows any one of them from card to card.
  * 4. A relation that spans more than one column crosses the columns between on one straight line, on a track that
  *    crosses none of their cards; a relation that finds no such track goes round the figure by the corridor above or
  *    below the cards.
@@ -92,8 +91,6 @@ export function wireColumns(
       cb,
       forward: cb > ca,
       same: ca === cb,
-      outTrunk: null,
-      inTrunk: null,
       row: 0,
     });
   }

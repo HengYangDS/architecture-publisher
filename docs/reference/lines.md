@@ -38,7 +38,8 @@ Values are in the plate's drawing space, in which one pixel is one pixel of an i
 Weight carries one thing: emphasis, at a heavier weight than the ordinary one. A line's type carries the rest, each at
 a relation's weight: short dashes for a relation that other relations of the view already lead to, long dashes for a
 planned one, dots for a retired one, and a dash-dot line for the boundary. In the plates that draws strips, a
-relation into the view's hub that is not retired is drawn at the heavier weight in the oldest dye and ends inside
+relation into the view's hub that is not retired is drawn at the heavier weight in the hub's colour (the style's hub
+role, the oldest dye where it names none) and ends inside
 its larger arrowhead; a planned one keeps its dashes, and a retired one keeps its faint colour, the ordinary weight
 and its dots. There, a relation that cites files carries their number near its source, in the smallest figure type
 and its line's colour, at the first place along its own line where its figures touch no part, label, line or other

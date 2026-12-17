@@ -92,11 +92,11 @@ export const SET = `(
  * states one, and evaluate an expression of the typeset document: what the house class records, read back from
  * Typst. A page the class refuses rejects with Typst's own words in `stderr`.
  * @param {import("node:test").TestContext} t
- * @param {Parameters<typeof recordOf>[0]} input
+ * @param {Parameters<typeof recordOf>[0] & { tokens?: any }} input
  * @param {string} expression a Typst expression, such as `query(<archpub-box>).map(it => it.value)`
  */
 export async function evalPlates(t, input, expression) {
-  const staged = await stage(Buffer.from(JSON.stringify(input.model)));
+  const staged = await stage(Buffer.from(JSON.stringify(input.model)), input.tokens ?? null);
   t.after(() => fs.rm(staged.root, { recursive: true, force: true }));
   const own = path.join(staged.root, STAGED);
   await fs.writeFile(path.join(own, "plates.json"), JSON.stringify(recordOf(input)));

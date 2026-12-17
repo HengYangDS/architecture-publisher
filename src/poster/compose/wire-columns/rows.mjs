@@ -16,7 +16,6 @@ export const rowsOf = ({
   cardsBottom,
   cardsTop,
   clearBands,
-  field,
   labelOf,
   midOf,
   plans,
@@ -25,22 +24,20 @@ export const rowsOf = ({
   widest,
 }) => {
   // ---------------------------------------------------------------- the tracks of every wire
-  // Each wire takes one track: its run across. A branch of a trunk takes its track over the stretch from its trunk to
-  // its other end, so two branches never share a track where they meet.
+  // Each wire takes one track: its run across.
   // The longest runs take their tracks first: a run across many columns must find a height clear of every card of
   // those columns, while a short run has the whole field open, so the long one is given the pick and the short one
   // takes what is left — a drafting sheet lays its long datums before the local ones.
   // A wire leaves its relation's `from` and enters its `to`; the column order only decides which sides it uses.
   const spanOf = (/** @type {any} */ plan) => {
     const { forward, a: source, b: target } = plan;
-    const exitX = plan.outTrunk ? plan.outTrunk.x : forward ? source.x + source.width : source.x;
+    const exitX = forward ? source.x + source.width : source.x;
     // The run across stops at the side the wire enters by: the face of the target's column where it enters across, and
     // the column's far width where it enters a top or a foot — the port stands inside that column, and the run reaches
     // it. A run that stops at the face need not clear the cards standing behind it in that column.
-    const into = plan.inTrunk ? "left" : (plan.entrySide ?? (forward ? "left" : "right"));
-    const entryX = plan.inTrunk
-      ? plan.inTrunk.x
-      : into === "left"
+    const into = plan.entrySide ?? (forward ? "left" : "right");
+    const entryX =
+      into === "left"
         ? target.x
         : into === "right"
           ? target.x + target.width
@@ -76,7 +73,7 @@ export const rowsOf = ({
       // wires whose ports stand between its own height and that middle. The ports stand before this pass runs again,
       // so the first of them is the wire's own height.
       const own = portsOf ? portsOf(plan)[0] : undefined;
-      const want = own ?? (plan.inTrunk ? midOf(relation.from) : midOf(relation.to));
+      const want = own ?? midOf(relation.to);
       // A wire whose row lies beyond one of its cards leaves that card's top or foot, up or down within the card's own
       // column: a card stacked over or under it there shuts that way, and the wire would have to climb in a gap and
       // cross its siblings instead. So the row stands between the wire's card and its nearest stacked neighbour, a join
@@ -112,8 +109,8 @@ export const rowsOf = ({
         .reduce((one, other) => [Math.max(one[0], other[0]), Math.min(one[1], other[1])]);
       // A wire runs straight where it can: at a height in a clear band that both its ends' sides reach, so that it
       // leaves and enters at its row; else in a band its target's side reaches, turning once by its source; else one
-      // its source's side reaches; else the clear band nearest its target, turning by each end. A trunk's branch meets
-      // its trunk at its row, so that end reaches any height. Within each kind, the band nearest the wire's want first.
+      // its source's side reaches; else the clear band nearest its target, turning by each end. Within each kind, the
+      // band nearest the wire's want first.
       let clear = clearBands(span[0], span[1], ignore);
       if (wlo < whi - 0.5) {
         const cut = clear
@@ -136,9 +133,8 @@ export const rowsOf = ({
           Math.max(...sets.map((one) => one[0])),
           Math.min(...sets.map((one) => one[1])),
         ]);
-      const field_ = /** @type {[number, number]} */ ([0, field.height]);
-      const source = plan.outTrunk ? field_ : portRange(plan.a);
-      const target = plan.inTrunk ? field_ : portRange(plan.b);
+      const source = portRange(plan.a);
+      const target = portRange(plan.b);
       const exact = portsOf ? portsOf(plan) : [];
       plan.row = trackFor(
         want,
