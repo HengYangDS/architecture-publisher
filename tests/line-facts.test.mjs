@@ -56,7 +56,7 @@ function drawn(targets, table = TABLE, cited = {}, marks = []) {
   };
   const shapes = [];
   const runs = [];
-  const { touching } = drawLines(layout, {
+  const { touching, paths } = drawLines(layout, {
     facts: lineFacts({ relations }),
     view: { relations },
     styles,
@@ -78,7 +78,14 @@ function drawn(targets, table = TABLE, cited = {}, marks = []) {
     shapes,
     runs,
     touching,
-    widths: Object.fromEntries(WIRES.map(({ id }, index) => [id, widths[index]])),
+    // A wire another crosses is stroked in runs, one either side of each gap: a wire's weight is that of its first run,
+    // found by the relation the drawing says the run is stroked for.
+    widths: Object.fromEntries(
+      WIRES.map(({ id }) => [
+        id,
+        widths[paths.findIndex(({ relations: stroked }) => stroked.some((one) => one.id === id))],
+      ]),
+    ),
   };
 }
 

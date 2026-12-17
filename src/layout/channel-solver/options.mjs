@@ -248,6 +248,7 @@ function branches(made, spacing) {
               width: label.width,
               height: label.height,
               lines: label.lines.map((line) => ({ ...line })),
+              ...(label.lead ? { lead: label.lead } : {}),
               leaf,
             },
           ]

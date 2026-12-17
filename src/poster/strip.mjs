@@ -17,7 +17,8 @@ import { POSTER, colorsOf, figureMetrics, figureStyles, fixed, linesOf } from ".
  *     rule: string, ochre: string },
  *   figure: { card: string, cardStroke: string, outside: string, outsideStroke: string,
  *     outsideMark: string, boundary: string, retired: string, shadow: string },
- *   dye: { newest: string, newer: string, older: string, oldest: string } }} Tokens
+ *   dye: { newest: string, newer: string, older: string, oldest: string },
+ *   style?: { name: string, faces?: Record<string, any>, page?: any, figure?: any } | null }} Tokens
  * @typedef {{ bytes: number,
  *   files: ReadonlyArray<{ path: string, bytes: number, band: number, share: number }> }} Part
  *   A part as the layer holds it for a strip: its bytes and its files in path order, each with its bytes, its age
@@ -30,8 +31,9 @@ import { POSTER, colorsOf, figureMetrics, figureStyles, fixed, linesOf } from ".
  *   The plates' measured facts as a plate reads them: each part, the bytes of the largest part, which is the
  *   scale of every strip, the pin's date, the two spans of the age bands, and each view's facts.
  * @typedef {{ tokens: Tokens, facts?: Facts, longest?: number, lines?: { rows: Record<string, any> },
- *   head?: (typefaces: any, model: any, view: any) => string[] | null }} Style
- *   The style every plate of the plates is drawn in: its tokens and the plates' measured facts. `lines` is a
+ *   omits?: readonly Mark[], head?: (typefaces: any, model: any, view: any) => string[] | null }} Style
+ *   The style every plate of the plates are drawn in: its tokens and the plates' measured facts. `omits` names the
+ *   marks the style's form leaves undrawn for its composition, though its facts hold them. `lines` is a
  *   table of lines to draw with in place of the house's own. `head` gives the lines a view's summary takes in its
  *   plate's head where the page has one (`src/plates/head.mjs`), or null where the head cannot hold it; a style
  *   without it plans a plate with no head to hold a summary.
@@ -80,6 +82,33 @@ export function measuredOf(style) {
 }
 
 /**
+ * Whether the plates' form draws a part's strip at all: a form may withhold strips (`figure.strip: false`), as a
+ * drawing sheet's cards carry the name and the kind alone. The card drawing and the key read this one look, so the
+ * key never names a mark its plate does not draw.
+ * @param {Style} style
+ */
+export const drawStrips = (style) => style?.tokens?.style?.figure?.strip !== false;
+
+/**
+ * @typedef {"strip" | "citations" | "emphasis"} Mark
+ *   A mark drawn from the measured facts: a part's strip, a relation's count of cited files, a line into the hub.
+ */
+
+/**
+ * The measured facts a mark is drawn from: the plates' facts, as `measuredOf` gives them, unless the style's form
+ * leaves the mark undrawn. A form leaves a mark undrawn for its composition, never by dropping the fact: the
+ * landscape plate and the portrait page are two faces of one figure, and what each draws, and where, is decided by
+ * its composition (the holder, 2026-12-09: 「横版和纵版本质上是一个东西的一体两面，只是因为构图排版，为了美观，
+ * 才决定哪些画还是不画，以及摆在哪里吧」).
+ * @param {Style} style
+ * @param {Mark} mark
+ * @returns {Facts | null}
+ */
+export function factsFor(style, mark) {
+  return style.omits?.includes(mark) ? null : measuredOf(style);
+}
+
+/**
  * How long the plates draw its largest part, in px: the length the build chose, or the longest it may.
  * @param {Style} style
  */
@@ -100,7 +129,7 @@ export const longestOf = (style) => style.longest ?? STRIP_LENGTHS[0];
  * @returns {Promise<T>}
  */
 export async function withStripLength(style, plan, lost = () => 0) {
-  if (!measuredOf(style)) return plan(style);
+  if (!factsFor(style, "strip")) return plan(style);
   /** @type {{ longest: number, result: T, lost: number, call: number } | null} */
   let best = null;
   let calls = 0;
@@ -132,7 +161,7 @@ export async function withStripLength(style, plan, lost = () => 0) {
  * @returns {Strip | null}
  */
 export function stripOf(style, component) {
-  const facts = measuredOf(style);
+  const facts = factsFor(style, "strip");
   const part = facts?.part(component);
   if (!facts || !part?.files.length) return null;
   const scale = /** @type {number} */ (facts.scale);
@@ -211,18 +240,23 @@ export function drawSegments({ x, y, strip, colors: C }, draw) {
 const KEY_ARROW = figureMetrics(figureStyles(POSTER.steps[0])).wire.arrow;
 
 /**
- * The key's sample of the heavy line, as the figure draws one (`lineLook`): the shape the table of lines names for its
- * emphasis, in the oldest dye, at the heavier weight and with its larger arrowhead, named by `label`.
+ * The key's sample of a line the figure tells apart from a plain relation's, as it draws one (`lineLook`): the shape
+ * the table of lines names for its row, at its weight and with its arrowhead, named by `label`. The heavy line stands
+ * in the oldest dye; a relation other relations already lead to, in a relation's colour and its own short dash.
  * @param {Style} style
+ * @param {"emphasis" | "implied"} row
  * @param {string} label
  */
-export function heavyLine(style, label) {
+export function keyLine(style, row, label) {
   const lines = linesOf(style.lines);
+  const colors = colorsOf(style.tokens);
+  const heavy = row === "emphasis";
   return {
-    shape: /** @type {string} */ (lines.key("emphasis")),
-    color: colorsOf(style.tokens).dye.at(-1),
-    weight: lines.stroke(true),
-    arrow: fixed(KEY_ARROW * lines.arrow(true)),
+    shape: /** @type {string} */ (lines.key(row)),
+    color: heavy ? colors.dye.at(-1) : colors.line,
+    weight: lines.stroke(heavy),
+    ...(heavy ? {} : { dash: lines.implied() }),
+    arrow: fixed(KEY_ARROW * lines.arrow(heavy)),
     label,
   };
 }
@@ -247,7 +281,8 @@ export function stripKey(model, view, style, drawn) {
   const measures = measureWordsOf(model.locale);
   const C = colorsOf(style.tokens);
   const seen = facts.view(view);
-  const shown = seen.bands;
+  // Only the bands a strip would carry count: a form that withholds strips shows none of them, as its cards do not.
+  const shown = drawStrips(style) ? seen.bands : new Set();
   // A band is named by its days before the commit, never by a calendar word
   // such as "this week", which would read from the day the plate is read.
   const spans = facts.spans.map((span) => Math.round(span / 86400));
@@ -302,7 +337,7 @@ export function stripKey(model, view, style, drawn) {
     });
   if (keyed("emphasis")) {
     const { label } = view.components.find(({ id }) => id === seen.hub);
-    key.push(heavyLine(style, measures.hub(label)));
+    key.push(keyLine(style, "emphasis", measures.hub(label)));
   }
   return key;
 }

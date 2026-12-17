@@ -1,4 +1,5 @@
 import { balanceOfPlate } from "./gates.mjs";
+import { columnsOf } from "./columns.mjs";
 import { matrices } from "./matrix.mjs";
 import { rings } from "./radial.mjs";
 import { spines } from "./spine.mjs";
@@ -96,4 +97,30 @@ export function spineOf(scene, view, tiers, path) {
   if (!best) return { fault };
   const { plan, split } = best.arrangement;
   return { ...freePlate(best, tiers), spine: { stations: plan.stations, rows: split } };
+}
+
+/**
+ * A view drawn in columns (`columnsOf`), in the box the grid of tiers keeps, as a radial figure is: the largest type
+ * step the box holds; or, where none is drawn, the furthest fault its steps came to (`FAULTS`).
+ * @param {{ model: any, typefaces: any, icons: any, style: import("../strip.mjs").Style, scale?: number }} scene
+ *   `scale` the sheet's, where its page draws the figure denser than its plate
+ * @param {import("../../plan/views.mjs").View} view
+ * @param {any} tiers the grid the plate is drawn in otherwise
+ * @returns {any}
+ */
+export function columnsPlate(scene, view, tiers) {
+  const { width, height } = tiers;
+  const { figures, fault } = columnsOf(scene, view, { width, height });
+  const best = figures[0];
+  return best
+    ? {
+        one: best.one,
+        columns: true,
+        centring: null,
+        tierLabels: null,
+        balance: best.balance,
+        width: best.width,
+        height: best.height,
+      }
+    : { fault };
 }

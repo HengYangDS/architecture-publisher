@@ -39,7 +39,8 @@ export function keyedByLanguage(name, table) {
  * @typedef {{
  *   editors: (names: string[]) => string,
  *   inside: (boundary: string) => string, outside: string, context: string,
- *   planned: string, retired: string, component: string, group: string,
+ *   planned: string, retired: string, implied: string, joint: string, crossing: string, component: string,
+ *   group: string,
  *   includes: string, relations: string, uses: string,
  *   overview: (title: string, views: number) => string,
  *   question: (title: string) => string,
@@ -47,6 +48,7 @@ export function keyedByLanguage(name, table) {
  *   files: (count: number, size: string) => string, ownsNoFiles: string,
  *   matrix: Readonly<{ corner: string }>,
  *   spine: Readonly<{ path: string }>,
+ *   packageTag: string,
  *   measures: Readonly<MeasureWords>,
  * }} Words
  *   `matrix` holds what a plate drawn as a matrix says of itself: the mark in its empty corner that tells its rows,
@@ -76,6 +78,9 @@ const WORDS = Object.freeze({
     context: "outside this group",
     planned: "planned",
     retired: "retired",
+    implied: "also reached through other relations",
+    joint: "lines joined",
+    crossing: "lines crossing, not joined",
     component: "component",
     group: "group",
     includes: "includes",
@@ -92,6 +97,7 @@ const WORDS = Object.freeze({
     ownsNoFiles: "owns no files",
     matrix: Object.freeze({ corner: "from ↓ to →" }),
     spine: Object.freeze({ path: "main path" }),
+    packageTag: "PACKAGE",
     measures: Object.freeze({
       "file-age-band": Object.freeze({
         newest: (days) => `≤ ${days} d`,
@@ -112,6 +118,9 @@ const WORDS = Object.freeze({
     context: "本组之外",
     planned: "计划中",
     retired: "已退役",
+    implied: "经其他关系也可到达",
+    joint: "线相接",
+    crossing: "线交叉，不相接",
     component: "组件",
     group: "分组",
     includes: "包含",
@@ -128,6 +137,7 @@ const WORDS = Object.freeze({
     ownsNoFiles: "没有所属文件",
     matrix: Object.freeze({ corner: "从 ↓ 到 →" }),
     spine: Object.freeze({ path: "主线" }),
+    packageTag: "包",
     measures: Object.freeze({
       "file-age-band": Object.freeze({
         newest: (days) => `≤ ${days} 天`,
@@ -147,6 +157,9 @@ const WORDS = Object.freeze({
     context: "本組之外",
     planned: "規劃中",
     retired: "已退役",
+    implied: "經其他關係也可到達",
+    joint: "線相接",
+    crossing: "線交叉，不相接",
     component: "元件",
     group: "分組",
     includes: "包含",
@@ -163,6 +176,7 @@ const WORDS = Object.freeze({
     ownsNoFiles: "沒有所屬檔案",
     matrix: Object.freeze({ corner: "從 ↓ 到 →" }),
     spine: Object.freeze({ path: "主線" }),
+    packageTag: "包",
     measures: Object.freeze({
       "file-age-band": Object.freeze({
         newest: (days) => `≤ ${days} 天`,
@@ -182,6 +196,9 @@ const WORDS = Object.freeze({
     context: "fuera de este grupo",
     planned: "planificado",
     retired: "retirado",
+    implied: "también se llega por otras relaciones",
+    joint: "líneas unidas",
+    crossing: "líneas que se cruzan sin unirse",
     component: "componente",
     group: "grupo",
     includes: "incluye",
@@ -198,6 +215,7 @@ const WORDS = Object.freeze({
     ownsNoFiles: "no posee archivos",
     matrix: Object.freeze({ corner: "de ↓ a →" }),
     spine: Object.freeze({ path: "recorrido principal" }),
+    packageTag: "PAQUETE",
     measures: Object.freeze({
       "file-age-band": Object.freeze({
         newest: (days) => `≤ ${days} d`,
@@ -218,6 +236,9 @@ const WORDS = Object.freeze({
     context: "이 그룹 밖",
     planned: "계획됨",
     retired: "폐기됨",
+    implied: "다른 관계로도 이어짐",
+    joint: "선이 이어짐",
+    crossing: "선이 교차, 이어지지 않음",
     component: "구성 요소",
     group: "그룹",
     includes: "포함",
@@ -234,6 +255,7 @@ const WORDS = Object.freeze({
     ownsNoFiles: "소유한 파일 없음",
     matrix: Object.freeze({ corner: "↓에서 →로" }),
     spine: Object.freeze({ path: "주 경로" }),
+    packageTag: "패키지",
     measures: Object.freeze({
       "file-age-band": Object.freeze({
         newest: (days) => `≤ ${days}일`,

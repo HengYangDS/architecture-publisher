@@ -339,11 +339,13 @@ test("a plate's frame is where the house class sets its figure, under a summary 
   for (const line of [
     "#let _k = 1pt / _house.plate.pixelsPerPoint",
     "#let margin = _house.page.margin * 1pt",
-    "  let width = p.figureWidth * _k",
+    "#let _plate(p, body-top: _e.bodyTop * 1pt, body-bottom: _frame.body-bottom, body-left: margin) = {",
+    '  let k = 1pt / (_house.plate.pixelsPerPoint * p.at("scale", default: 1))',
+    "  let width = p.figureWidth * k",
     "  let whole = p.standfirst == none",
-    "  let height = if whole { _frame.body-bottom - _e.bodyTop * 1pt } else { p.figureHeight * _k }",
-    "  let figure-top = if whole { _e.bodyTop * 1pt } else { _frame.body-bottom - height }",
-    "  place(top + left, dx: margin, dy: figure-top, figure(alt: p.alt, box(width: width, height: height, {",
+    "  let height = if whole { body-bottom - body-top } else { p.figureHeight * k }",
+    "  let figure-top = if whole { body-top } else { body-bottom - height }",
+    "  place(top + left, dx: body-left, dy: figure-top, figure(alt: p.alt, box(width: width, height: height, {",
   ])
     assert.equal(typ.includes(`\n${line}\n`), true, line);
   const record = await fs.readFile(new URL("../src/plates/record.mjs", import.meta.url), "utf8");

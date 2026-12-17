@@ -160,11 +160,16 @@ test("the lines into the hub are twice as heavy, in the oldest dye, each ending 
     plates: [plate],
   } = await platesIn(stripModel(), stripStyle());
   const wires = wiresOf(plate.svg);
-  const { relation, emphasis } = TABLE.rows;
+  const { relation, emphasis, boundary: edge } = TABLE.rows;
   const heavy = wires.filter(({ width }) => width === relation.stroke * emphasis.factor);
-  const light = wires.filter(({ width }) => width === relation.stroke);
-  // The edge of the described repository is not a relation: it is drawn once, at its own stroke.
-  const boundary = wires.filter(({ width }) => width === TABLE.rows.boundary.stroke);
+  // The edge of the described repository is not a relation: it is drawn in the boundary's colour at its weight,
+  // solid here where the strip draws it as a region's outline.
+  const boundary = wires.filter(
+    ({ width, stroke }) => width === edge.stroke && stroke === INDIGO.figure.boundary,
+  );
+  const light = wires.filter(
+    ({ width, stroke }) => width === relation.stroke && stroke === INDIGO.palette.mid,
+  );
   assert.equal(heavy.length + light.length + boundary.length, wires.length);
   assert.ok(heavy.length > 0 && light.length > 0);
   for (const { stroke, dash } of heavy) assert.deepEqual([stroke, dash], [INDIGO.dye.oldest, null]);

@@ -11,10 +11,11 @@ import { verifySupply } from "../supply.mjs";
 /**
  * A text style: its size, weight and line pitch, and its face, the house's sans for figure text unless it names the
  * serif the plates set a view's summary in.
- * @typedef {{ size: number, weight: number, line: number, face?: "serif" }} TextStyle
+ * @typedef {{ size: number, weight: number, line: number, face?: "serif", italic?: boolean }} TextStyle
  */
 
-let loaded;
+/** The faces loaded for each set of faces a page style names, keyed by those names. */
+const loaded = new Map();
 
 /**
  * Load the faces text is measured in, once, as the house names them: its sans, which the plates set figure text
@@ -23,8 +24,9 @@ let loaded;
  * sans's semibold and the Han face's bold. The house faces are measured with their own pair kerning, as Typst
  * sets them.
  */
-export async function loadTypefaces() {
-  if (loaded) return loaded;
+export async function loadTypefaces(faces = HOUSE.faces) {
+  const key = JSON.stringify(faces);
+  if (loaded.has(key)) return loaded.get(key);
   const [house, fonts, reader] = await Promise.all([
     verifySupply("house"),
     verifySupply("fonts"),
@@ -33,10 +35,29 @@ export async function loadTypefaces() {
   const opentype = await import(pathToFileURL(path.join(reader.root, "opentype.mjs")).href);
   /** @type {Map<any, (left: number, right: number) => number>} */
   const kerning = new Map();
-  /** @param {any} supply @param {string} family @param {number} weight */
-  const face = async (supply, family, weight) => {
-    const file = supply.manifest.files.find(
-      (entry) => entry.family === family && entry.weight === weight && entry.style !== "italic",
+  /**
+   * A family's face at a weight, from the house's supply or the fonts' supply, whichever holds the family: the
+   * weight itself, or the nearest the supply holds, as Typst chooses one.
+   * @param {any} _supply the supply the house first named, kept for its callers @param {string} family @param {number} weight
+   */
+  const face = async (_supply, family, weight, italic = false) => {
+    const supply = [house, fonts].find((each) =>
+      each.manifest.files.some((entry) => entry.family === family),
+    );
+    if (!supply)
+      refuse("typeface_missing", "A face a page style names is in no bundled supply.", [
+        {
+          code: "typeface_missing",
+          message: `the family "${family}" is in neither the house's supply nor the fonts'`,
+        },
+      ]);
+    const all = supply.manifest.files.filter((entry) => entry.family === family);
+    // An italic face where the family has one; otherwise its upright, as Typst falls back.
+    const slanted = all.filter((entry) => entry.style === "italic");
+    const upright =
+      italic && slanted.length > 0 ? slanted : all.filter((entry) => entry.style !== "italic");
+    const file = upright.reduce((best, entry) =>
+      Math.abs(entry.weight - weight) < Math.abs(best.weight - weight) ? entry : best,
     );
     const bytes = await fs.readFile(path.join(supply.root, file.path));
     const buffer = bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength);
@@ -44,18 +65,22 @@ export async function loadTypefaces() {
     if (supply === house) kerning.set(parsed, kerningOf(buffer));
     return parsed;
   };
-  const { faces } = HOUSE;
   const han = await face(fonts, faces.han, 400);
-  /** @type {Array<[number | "serif" | "display", any[]]>} */
+  /** @type {Array<[number | "serif" | "display" | "italic" | "mono", any[]]>} */
   const entries = [
     [400, [await face(house, faces.sans, 400), han]],
     [700, await Promise.all([face(house, faces.sans, 600), face(fonts, faces.han, 700)])],
     ["serif", [await face(house, faces.serif, 400), han]],
     ["display", [await face(house, faces.display, 400), han]],
+    ["italic", [await face(house, faces.sans, 400, true), han]],
+    // A style that sets figure text in a fixed-pitch face measures it in that face, which falls back to the Han face
+    // for characters it does not draw, as Typst does.
+    ["mono", [await face(house, faces.mono ?? faces.sans, 400), han]],
   ];
   const chains = new Map(entries);
-  loaded = createTypefaces(chains, kerning);
-  return loaded;
+  const typefaces = createTypefaces(chains, kerning);
+  loaded.set(key, typefaces);
+  return typefaces;
 }
 
 /**
@@ -103,14 +128,16 @@ function halvedMarks(text) {
 }
 
 /**
- * @param {Map<number | "serif" | "display", any[]>} chains each weight's faces, the summary's and the title's, in
+ * @param {Map<number | "serif" | "display" | "italic" | "mono", any[]>} chains each weight's faces, the summary's and the title's, in
  *   fallback order
  * @param {Map<any, (left: number, right: number) => number>} kerning the pair kerning of each house face
  */
 function createTypefaces(chains, kerning) {
   // A summary and a title are set in a face of their own, which falls back character by character as Typst does.
-  const typeset = (style) => style.face === "serif" || style.face === "display";
-  const weightOf = (style) => (typeset(style) ? style.face : style.weight >= 600 ? 700 : 400);
+  const typeset = (style) =>
+    style.face === "serif" || style.face === "display" || style.face === "mono";
+  const weightOf = (style) =>
+    typeset(style) ? style.face : style.italic ? "italic" : style.weight >= 600 ? 700 : 400;
   // A space between words draws nothing in any face; a no-break space is
   // drawn only by a face with a glyph of its own for it.
   const draws = (face, character) =>
@@ -197,7 +224,10 @@ function createTypefaces(chains, kerning) {
    * width no narrower than that, since a line with Han in it is measured in the CJK face alone.
    * @param {string} text @param {TextStyle} style
    */
-  const measure = (text, style) => advance(text, style, typeset(style));
+  const measure = (text, style) =>
+    typeset(style)
+      ? advance(text, style, true)
+      : Math.max(advance(text, style, false), advance(text, style, true));
   /**
    * The width Typst sets a line in: each character in the first face that draws it, a quarter em between Han and the
    * letter or digit beside it, and a full-width mark in half its width where it ends or starts the line or stands

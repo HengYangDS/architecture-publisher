@@ -40,7 +40,15 @@ test("a delivery holds the plates, its images, its figures alone, the page and a
   const { palette, names, bands } = manifest.style;
   assert.deepEqual([palette, names, bands], ["indigo", INDIGO, null]);
   assert.ok(!("marks" in manifest.style) && !("longest" in manifest.style));
-  assert.deepEqual(built.warnings, []);
+  // The first plate draws a wire that ends on its trunk at a joint's dot, a row no reading has tried yet: the build says
+  // so, and refuses nothing for it.
+  assert.deepEqual(built.warnings, [
+    {
+      code: "line_row_untested",
+      message:
+        "Plates 01 draw the pattern of a relation's line that ends on a line of the same relations, which no work has tested.",
+    },
+  ]);
   assert.deepEqual([manifest.quality, manifest.media], ["showcase", ["plates", "page"]]);
   assert.equal(manifest.model.locale, "en");
   assert.equal(manifest.model.id, "big-bank");
@@ -250,6 +258,7 @@ test("files verified against the checkout are recorded and cited on the page at 
   // The plates draw a strip in each part that owns files, in the model's own palette, with the fixed bands dated
   // by the pin's day as its committer recorded it, the day the plates' foot prints.
   assert.deepEqual(manifest.style, {
+    style: "register",
     palette: "custom",
     names: null,
     roles: SAPPAN,

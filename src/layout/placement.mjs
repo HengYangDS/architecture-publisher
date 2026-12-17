@@ -176,18 +176,22 @@ function labelKey(relation) {
   return [relation.label, JSON.stringify(relation.details), relation.status ?? ""];
 }
 
-/** Increasing positions in [0, slots) at least two apart; contiguous when `compact`. */
-function placements(count, slots, compact) {
+/**
+ * Increasing positions in [0, slots) at least two apart; contiguous when `compact`. `step` walks the lattice by
+ * whole or half columns: a figure whose cards stand on one grid of whole columns (`step` 2) places every row on the
+ * same columns, so a reader reads the figure down its columns as a drafting sheet is read.
+ */
+function placements(count, slots, compact, step = 1) {
   if (compact) {
     const out = [];
-    for (let start = 0; start + 2 * (count - 1) < slots; start += 1)
+    for (let start = 0; start + 2 * (count - 1) < slots; start += step)
       out.push(Array.from({ length: count }, (_, index) => start + 2 * index));
     return count ? out : [[]];
   }
   const out = [];
   const walk = (index, start, positions) => {
     if (index === count) return void out.push(positions.slice());
-    for (let position = start; position <= slots - 1 - 2 * (count - index - 1); position += 1) {
+    for (let position = start; position <= slots - 1 - 2 * (count - index - 1); position += step) {
       positions.push(position);
       walk(index + 1, position + 2, positions);
       positions.pop();
@@ -204,7 +208,7 @@ function placements(count, slots, compact) {
  *   card: { minWidth: number, maxWidth: number, least?: number }, columnGap: number, spread?: number,
  *   inset: number,
  *   clearance: number, labelWidth: (relation: any, maxWidth: number) => number,
- *   centring?: "all" | "inside" | null, lattices?: Map<string, any>, trunks?: boolean }} input
+ *   centring?: "all" | "inside" | null, lattices?: Map<string, any>, trunks?: boolean, step?: number }} input
  *   `centring` takes a row's centre over all its cards, or over only those inside
  *   the boundary. `lattices` keeps what placement derives from these rows and
  *   relations on each lattice: the row states and pair costs, which no other
@@ -298,11 +302,11 @@ function latticeOf(input, relations, slots, optional) {
   const key = JSON.stringify([input.rows, slots, input.trunks === true]);
   const known = input.lattices?.get(key);
   if (known !== undefined) return known;
-  let states = statesFor(input.rows, slots, false);
+  let states = statesFor(input.rows, slots, false, input.step ?? 1);
   /** @type {{ states: any[][], pairs: Float64Array[] } | null} */
   let lattice = null;
   if (withinBudget(states) || !optional) {
-    if (!withinBudget(states)) states = statesFor(input.rows, slots, true);
+    if (!withinBudget(states)) states = statesFor(input.rows, slots, true, input.step ?? 1);
     const pairs = [];
     for (let row = 0; row + 1 < states.length; row += 1) {
       const wires = wiresBetween(relations, row);
@@ -414,10 +418,10 @@ function bestPlacement(input, relations, lattice, unary, slots) {
   };
 }
 
-function statesFor(rows, slots, compact) {
+function statesFor(rows, slots, compact, step = 1) {
   return rows.map((members) => {
     const orders = members.length <= 6 ? permutations(members) : [members];
-    const spots = placements(members.length, slots, compact);
+    const spots = placements(members.length, slots, compact, step);
     return orders.flatMap((order) =>
       spots.map((spot) => ({
         order,

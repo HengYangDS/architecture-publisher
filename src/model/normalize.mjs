@@ -18,7 +18,7 @@ const detailList = (details) =>
  * The normalized, frozen model of a valid model and its resolved parts, with the look its style file states.
  * @param {any} value
  * @param {{ kinds: Map<string, any>, components: any[], relations: any[], groups: any[], views: any[] | null }} parts
- * @param {{ palette: any, style: string, styleFile: any, icons: Map<string, string> }} look
+ * @param {{ palette: any, style: string, styleFile: any, icons: Map<string, string>, letters: Map<string, string> }} look
  */
 export function normalize(value, parts, look) {
   const order = [];
@@ -33,6 +33,9 @@ export function normalize(value, parts, look) {
       label: parts.kinds.get(id)?.label ?? id,
       category: parts.kinds.get(id)?.category ?? DEFAULT_CATEGORY,
       icon: look.icons.get(id) ?? null,
+      // The design letter a drawing sheet gives this kind's parts, where the style file states one; a kind that
+      // states none takes its category's.
+      letter: look.letters.get(id) ?? null,
     }));
   const element = (entry) => ({
     id: entry.id,

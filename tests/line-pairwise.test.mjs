@@ -256,15 +256,25 @@ test("at 1920 px the boundary's dashes and gaps are told from a continuous line,
       .slice(1, -1);
     const lengths = (mark) =>
       stretches.filter((stretch) => stretch.startsWith(mark)).map(({ length }) => length);
-    const [dashes, gaps] = [median(lengths("#")), median(lengths(" "))];
-    assert.ok(
-      dashes >= LIMITS.pitch && gaps >= LIMITS.pitch,
-      `row boundary: in ${name} at ${WIDTH} px its dash reads ${dashes} px and its gap ${gaps} px`,
+    // A row's dash is one pair (dash, gap) or a chain line of two: a long dash, a gap, a dot and a gap. A chain
+    // line's marks are told apart at the middle of their two lengths, and each mark reads against its own length
+    // drawn; the gap reads against the gap its row states.
+    const marks = dash.filter((_, at) => at % 2 === 0);
+    const pairs = dash.filter((_, at) => at % 2 === 1);
+    const [inks, spaces] = [lengths("#"), lengths(" ")];
+    const cut = marks.length === 2 ? (Math.max(...marks) + Math.min(...marks)) * UNIT * 0.5 : 0;
+    const read = marks.map((_, at) =>
+      median(marks.length === 1 ? inks : inks.filter((one) => one > cut === (at === 0))),
     );
-    // The drawing space's 8 and 5 are 6.4 and 4 px here, as the trial measured 6 and 4.
+    const gap = median(spaces);
     assert.ok(
-      Math.abs(dashes - dash[0] * UNIT) <= 1.5 && Math.abs(gaps - dash[1] * UNIT) <= 1.5,
-      `row boundary: in ${name} its dash reads ${dashes} px and its gap ${gaps} px`,
+      [...read, gap].every((one) => one >= LIMITS.pitch),
+      `row boundary: in ${name} at ${WIDTH} px its dashes read ${read.join(" and ")} px and its gap ${gap} px`,
+    );
+    assert.ok(
+      read.every((one, at) => Math.abs(one - marks[at] * UNIT) <= 1.5) &&
+        pairs.every((one) => Math.abs(gap - one * UNIT) <= 1.5),
+      `row boundary: in ${name} its dashes read ${read.join(" and ")} px and its gap ${gap} px`,
     );
   }
 });

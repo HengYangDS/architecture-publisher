@@ -201,7 +201,7 @@ test("a build without a checkout draws every part's outline and no strip, and wa
   assert.deepEqual(Object.keys(styled), ["style", "record"]);
   const { style, record } = styled;
   assert.deepEqual(Object.keys(style), ["tokens", "facts"]);
-  assert.deepEqual(Object.keys(record), ["palette", "names", "roles", "bands"]);
+  assert.deepEqual(Object.keys(record), ["style", "palette", "names", "roles", "bands"]);
   assert.equal(record.bands, null);
   const {
     plates: [plate],
@@ -333,7 +333,7 @@ test("the key lists no kind, and holds the strip's entries, the count, the hub, 
   // group.
   assert.deepEqual(
     plate.legend.map(({ shape }) => shape),
-    ["reference", "band", "band", "length", "count", "hub", "boundary", "outside"],
+    ["reference", "band", "band", "length", "count", "hub", "joint", "boundary", "outside"],
   );
   assert.deepEqual(plate.legend.slice(-2), [
     { shape: "boundary", label: "The plates" },
@@ -368,7 +368,7 @@ test("the key lists no kind, and holds the strip's entries, the count, the hub, 
   } = await platesIn(alone, stripStyle());
   assert.deepEqual(
     whole.legend.map(({ shape }) => shape),
-    ["reference", "band", "band", "length", "count", "hub"],
+    ["reference", "band", "band", "length", "count", "hub", "joint"],
   );
   // A group's own view shows its neighbours as context, on the outside ground though they lie inside the
   // repository: its key holds that ground, after the boundary where the figure draws one.

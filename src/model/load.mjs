@@ -415,6 +415,7 @@ export function validateModel(model, options = {}) {
       ? Object.freeze({ path: stylePath, sha256: options.styleFile?.sha256 ?? null })
       : null,
     icons: look.icons,
+    letters: look.letters,
   });
 }
 

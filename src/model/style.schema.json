@@ -9,7 +9,7 @@
     "house": {
       "description": "A page style of the house; the first is the style of a file that names none.",
       "type": "string",
-      "enum": ["register"],
+      "enum": ["register", "drawing", "monograph"],
       "default": "register"
     },
     "palette": {
@@ -71,7 +71,7 @@
           "letter": {
             "description": "The design letter the drawing style sets beside the kind's icon; the drawing style states its rule.",
             "type": "string",
-            "minLength": 1
+            "pattern": "^[A-Z]$"
           }
         }
       }

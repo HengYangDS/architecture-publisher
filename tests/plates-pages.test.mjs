@@ -9,7 +9,13 @@ import { plateFace } from "../src/pinned/face.mjs";
 import { planViews } from "../src/plan/views.mjs";
 import { admitsView, composePlates, gutterFor } from "../src/poster/compose/plates.mjs";
 import { loadTypefaces, requireGlyphs } from "../src/poster/text.mjs";
-import { HOUSE_STYLE, POSTER, figureMetrics, figureStyles } from "../src/poster/tokens.mjs";
+import {
+  HOUSE_STYLE,
+  POSTER,
+  figureMetrics,
+  figureStyles,
+  linesOf,
+} from "../src/poster/tokens.mjs";
 import {
   AIGW_MODEL,
   BIG_BANK_MODEL,
@@ -313,6 +319,47 @@ test("a card's name is set on one line, a name wider than its card taking the la
   assert.ok(shrunk > 0, "the plane's longer names take a smaller size");
 });
 
+test("a page drawn as a sheet draws a view its body refuses at the plate's step at a denser one", async () => {
+  // The prototype's sheet puts a body 1504 points wide under the head; its height is a token, so a test takes it as
+  // the sheet's own: at 360 points the fixture's proof view is not laid out at the plate's step, at 528 it is.
+  const sheetOf = (height) => ({
+    ...HOUSE_STYLE,
+    tokens: {
+      ...HOUSE_STYLE.tokens,
+      style: {
+        ...HOUSE_STYLE.tokens.style,
+        page: { foot: "sheet", body: { top: 48, bottom: 48 + height, left: 48, right: 1552 } },
+      },
+    },
+  });
+  const model = await loaded(ETHOS_PROOF_PLANE_MODEL);
+  const planned = await planViews(model, async (view) =>
+    admitsView(model, view, typefaces, icons, sheetOf(528)),
+  );
+  const proof = planned.find(({ id }) => id === "proof");
+  // Narrower than the plate's own step admits it, the fit states the step, and the drawing fills the body at it.
+  const tight = admitsView(model, proof, typefaces, icons, sheetOf(360));
+  assert.equal(tight.fits, true);
+  assert.ok(tight.scale > 1, `the proof view is drawn at a denser step; got ${tight.scale}`);
+  assert.equal(tight.height, 360 * 1.5 * tight.scale);
+  // The same view at the prototype's own body keeps the plate's step, as does a page not drawn as a sheet.
+  assert.equal(admitsView(model, proof, typefaces, icons, sheetOf(528)).scale, 1);
+  assert.equal(admitsView(model, proof, typefaces, icons, HOUSE_STYLE).scale, 1);
+  // A body no step admits is still refused.
+  assert.throws(() => admitsView(model, proof, typefaces, icons, sheetOf(240)), {
+    code: "plate_unfittable",
+  });
+  // The plate carries the step it drew at.
+  const {
+    plates: [plate],
+  } = await platesOf(
+    validateModel(JSON.parse(await fs.readFile(ETHOS_PROOF_PLANE_MODEL, "utf8"))),
+    ["proof"],
+  );
+  assert.equal(plate.scale, undefined);
+  assert.ok(plate.height > 0);
+});
+
 test("the ETHOS proof plane is the plates plate of its own", async () => {
   const { views: planned, plates } = await platesOf(await loaded(ETHOS_PROOF_PLANE_MODEL));
   assert.deepEqual(
@@ -442,8 +489,12 @@ test("statuses and the boundary appear in the drawing", async () => {
   base.relations[1].status = "retired";
   const { plates } = await platesOf(validateModel(base));
   const drawn = plates.map(({ svg }) => svg).join("\n");
-  assert.match(drawn, /stroke-dasharray="6 4"/u);
-  assert.match(drawn, /stroke-dasharray="1\.5 3\.5"/u);
+  const boundary = linesOf(HOUSE_STYLE.lines).boundary();
+  assert.ok(drawn.includes(`stroke-dasharray="${boundary.dash}"`), "the boundary's chain line");
+  assert.ok(
+    drawn.includes(`stroke-dasharray="${linesOf(HOUSE_STYLE.lines).status("retired")}"`),
+    "a retired line's dots",
+  );
   const shapes = new Set(plates.flatMap(({ legend }) => legend.map(({ shape }) => shape)));
   for (const shape of ["boundary", "outside", "planned", "retired"])
     assert.ok(shapes.has(shape), shape);

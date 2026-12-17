@@ -31,25 +31,36 @@ const typeset = await typesetWork(works.grouped);
  * bytes. The shapes and the runs of the strips' plate and the group's view were recorded anew when the relations that
  * many wires bring into one card came to run on a trunk: their four relations into the supplies, each of its own
  * label, run on one trunk at the same type step and wiring; the cards' plate, the overview and every key kept their
- * bytes. A drawing reports what it draws beside it, and no shape,
+ * bytes. The shapes and the runs of every plate were recorded anew on 2026-12-16 for the work of 2026-12-14 and
+ * 2026-12-15: a label in a figure stretched to fill its field stands with its middle on its line, where its top
+ * edge was mapped before, so every label and the hole under it moved down; the boundary reaches one padding past a
+ * wire between two parts inside, so the strips', the cards' and the group's boundary lost the step that cut the wire
+ * running right of the cards; and a wire that ends on its trunk is marked with a dot, one on the strips' plate and
+ * one on the group's view. No card, wire or arrow moved, and the keys kept their bytes. The keys of those two plates
+ * were recorded anew on 2026-12-16 again, when a joint's dot became a row of the table of lines: each key names the
+ * dot its plate draws, after the line into the hub; no shape or run moved. The shapes of the four plates that draw a
+ * boundary were recorded anew on 2026-12-17, when the boundary became a chain line at a relation's weight: its
+ * stroke went from 1.4 to 1.6 and its dash from 8 5 to 24 4 2.5 4; no other shape, run or key moved. A drawing
+ * reports what it draws beside it,
+ * and no shape,
  * run or key may differ. The bytes of a PDF and of its images are those of one platform's Typst and fonts, so no
  * digest of them is held here: `archpub compare` of whole plates, before and after, holds them.
  */
 const BEFORE = Object.freeze({
-  "strips/01-architecture.svg": "ba6426c87356ca69928d5029f8ee624890294f7b059c257ee1b765cd4e308432",
-  "strips/01-architecture.runs": "94160eebce04ca1e4338886dc78ca13faaa1fc3e87acbb095e153d8c003824bf",
+  "strips/01-architecture.svg": "80c74b39ecda1ca5a0c65cf98d27ca3e4259a0289d6dc36aa7cab88d2c529c2b",
+  "strips/01-architecture.runs": "3d1c41ab1d14f5b45c6d4227da7ca5228dcd250f75c620b8f5f0a9b85f1f7ec2",
   "strips/01-architecture.legend":
-    "dfc117cfc29241d1bd0bcdf98263cdc78e36b9efcd1fa08c0b854858310e2717",
-  "cards/01-architecture.svg": "9fd3060b056ac2fde8d1b53db7b43c6b7951f6fa4ed3e61a7b0dead7563bffbf",
-  "cards/01-architecture.runs": "4655b85c6dbb501036024b0559d0d03da1c96213e77884e70dd2c10c53af65b2",
+    "dc576976a7a53eae51e83de94d7a01dbf241bda5455af0ff14fabd065eedc56e",
+  "cards/01-architecture.svg": "d63b0a25ab37f7596d5b61de4d82fa177e4df6a151e432cda60807c7ba5c9990",
+  "cards/01-architecture.runs": "4fa11f64d8313baab6cc31377f3cd2438378d64ad1215e12763e2d5ee14b2787",
   "cards/01-architecture.legend":
     "f0a8349549dad455f7d611466eaa3b30d8d8088cc0e40619b87df8c97a69053a",
-  "grouped/01-overview.svg": "291f9660495c9ef65cf1bc7729e8acd635bb15faf584a63923ded17e0291d859",
-  "grouped/01-overview.runs": "5554cbb904281bd5947c3ae85303f095f9d4aac5af0744f799b83735474bd83b",
+  "grouped/01-overview.svg": "cd64157b6d57fb78c26960ec12dbda6d0d9d2757bfd027e5bf8ddf9a5192e3fd",
+  "grouped/01-overview.runs": "bfd181e8fffe48ef72538a63a51d47b92d5b54d597c66949abba4ec88ea5d072",
   "grouped/01-overview.legend": "27f6f52e55fae642f498bf622f6cf6c076612ccb277a4a26f1004927b9d9cb11",
-  "grouped/02-pipeline.svg": "2f739e7cc5c3ebb8dc31ecd6301ee19f18aeda9917c15c3b990afe7acf61a2fe",
-  "grouped/02-pipeline.runs": "94160eebce04ca1e4338886dc78ca13faaa1fc3e87acbb095e153d8c003824bf",
-  "grouped/02-pipeline.legend": "f2e0f56030bebb1ac57c1a78fe93fc3426103b64f997191215115f9307cdf26d",
+  "grouped/02-pipeline.svg": "96897f4c9943feff3c840c7d03d36e3ccef9cfee041f0b15c1d944945fc9a7cb",
+  "grouped/02-pipeline.runs": "3d1c41ab1d14f5b45c6d4227da7ca5228dcd250f75c620b8f5f0a9b85f1f7ec2",
+  "grouped/02-pipeline.legend": "758b7f179d2e30796c270150a63983075cc0839dad6354fa2f73166ed50fd562",
 });
 
 test("a drawing that reports what it drew draws the same bytes: shapes, runs and keys", () => {

@@ -6,7 +6,8 @@ import { wordsOf } from "./locale.mjs";
  * look: the table beside this module (src/categories.json), read once and read-only. The units that draw do not read
  * the model, so the model's schema states the categories and the default one as this table does: they are written
  * from it, as is the model reference's table of categories.
- * @type {{ categories: Readonly<Record<string, { icon: string, archify: string, outside: boolean, accent: boolean }>>,
+ * @type {{ categories: Readonly<Record<string, { letter: string, icon: string, archify: string,
+ *   outside: boolean, accent: boolean }>>,
  *   kindless: string, group: { icon: string, category: string } }}
  */
 const LOOKS = JSON.parse(
@@ -14,8 +15,8 @@ const LOOKS = JSON.parse(
   (_key, value) => (value && typeof value === "object" ? Object.freeze(value) : value),
 );
 /**
- * How each category looks: its default icon, Archify's type, whether it lies outside and whether it takes the
- * accent.
+ * How each category looks: its sheet design letter, its default icon, Archify's type, whether it lies outside and
+ * whether it takes the accent.
  */
 export const CATEGORY_LOOKS = LOOKS.categories;
 /** The category of a part that names no kind: the model's default category. */
@@ -25,8 +26,9 @@ const GROUP_LOOK = LOOKS.group;
 
 /**
  * How one view component is presented in every medium: its legend entry,
- * category, icon and whether it lies outside the described system.
- * @param {{ locale?: string, kinds: Array<{ id: string, label: string, category: string, icon: string | null }> }} model
+ * category, sheet design letter, icon and whether it lies outside the described system.
+ * @param {{ locale?: string,
+ *   kinds: Array<{ id: string, label: string, category: string, icon: string | null, letter?: string | null }> }} model
  * @param {{ kind: string | null, group?: boolean }} component
  */
 export function presentation(model, component) {
@@ -36,6 +38,7 @@ export function presentation(model, component) {
       kind: "group",
       label: words.group,
       category: GROUP_LOOK.category,
+      letter: CATEGORY_LOOKS[GROUP_LOOK.category].letter,
       icon: GROUP_LOOK.icon,
       outside: false,
     };
@@ -46,6 +49,9 @@ export function presentation(model, component) {
     kind: kind?.id ?? "component",
     label: kind?.label ?? words.component,
     category,
+    // A drawing sheet letters a part by its kind, the way the prototype's sheet parts its media M1, M2, M3; a kind
+    // that names no letter takes its category's.
+    letter: kind?.letter ?? look.letter,
     icon: kind?.icon ?? look.icon,
     outside: look.outside,
   };

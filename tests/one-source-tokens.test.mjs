@@ -130,9 +130,20 @@ const REACHED = Object.freeze({
   dye: { by: ["dye"] },
   seal: { by: ["(?:HOUSE|_house)\\.seal"] },
   "seal.weights": { by: ["(?:HOUSE|_house)\\.seal\\.weights"] },
+  // The page styles' names are data, as a palette's are: the schema lists them and the model checks one against them.
+  // A style's entry is its declarations, merged over the register's values.
+  styles: { whole: true },
+  "styles.*": { whole: true },
+  "styles.*.*": { whole: true },
+  "styles.*.*.*": { whole: true },
+  // A drawing sheet's block nests its cells' measures two tables deeper (styles.drawing.page.sheet.block.notes).
+  "styles.*.*.*.*": { whole: true },
+  "styles.*.*.*.*.*": { whole: true },
   palettes: { whole: true },
   "palettes.*": { by: ["given"], documents: { by: ["each"], keys: ["colours"] } },
   "palettes.*.name": { whole: true },
+  // The weights a figure's cost is counted in: the figures' rank and the exchange of ports read each by name.
+  rank: { by: ["HOUSE\\.rank"] },
   lines: { by: ["(?:HOUSE|_house|table)\\.lines", "table"] },
   "lines.rows": { by: ["(?:HOUSE|_house)\\.lines\\.rows", "table\\.rows"], quoted: true },
   "lines.rows.*": {
@@ -145,10 +156,6 @@ const REACHED = Object.freeze({
   "plates.fromBottom": {
     by: ["(?:HOUSE|house|_house)\\.plates\\.fromBottom", "_e\\.fromBottom"],
   },
-  // The page styles' names are data, as a palette's are: the schema lists them and the model checks one
-  // against the list. A style's entry is its declarations, merged over the register's values.
-  styles: { whole: true },
-  "styles.*": { whole: true },
   // The notes' least size and step, and the body's twelve-module grid with the figure's share of it, are the
   // engine's: the plates' composition reads them, and no page sets them.
   "plates.notes": { by: ["(?:HOUSE|house|_house)\\.plates\\.notes"] },

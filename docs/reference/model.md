@@ -175,6 +175,11 @@ icon the artwork does not hold is refused at `/style/kinds/<kind>/icon`, and the
 message names the style file. The artwork's version stands in
 `.config/release/icons/policy.toml`.
 
+The style file also gives a kind its `letter`, one capital: the design letter a
+drawing sheet gives the kind's parts, as on the sheet's schedule. A kind the file
+states no letter for takes its category's; a value that is not one capital is
+refused at `/style/kinds/<kind>/letter`.
+
 ## Files and the repository
 
 A component claims the repository paths it owns in `files`: a path ending in
@@ -344,8 +349,8 @@ The file states the page style as `house`, the plates' `palette` and the look of
 ```
 
 It holds only `$schema`, `house`, `palette` and `kinds`. `house` is one of the
-page styles the house holds, `register` the first and today the only one; a
-style the house does not hold is refused at `/style/house`. A kind the file
+page styles the house holds: `register` (考工, the first), `drawing` (图样, a drawing sheet) and `monograph`
+(书志); a style the house does not hold is refused at `/style/house`. A kind the file
 names must be one the model declares. A problem is reported at `/style` plus its
 place in the file, and its message names the file. A model naming no style file,
 or whose file names no page style, takes the house's first style.
@@ -580,7 +585,9 @@ takes at the full width from the rows the engine draws has at least two route
 defects, and a matrix fits; every other view is drawn in tiers, with no more
 route defects than the rule read. A matrix, a radial figure or a spine that a
 view names and that cannot be drawn in its plate is drawn in tiers, and the
-build reports `plate_composition_unfitted`. Where a view's plate, in tiers, as a
+build reports `plate_composition_unfitted`.
+
+Where a view's plate, in tiers, as a
 radial figure or as a spine, has its figure at the smallest type step, the build
 reports `plate_type_smallest` with the seams its author could split the view
 along: the tiers it declares, where it declares more than one, or else the

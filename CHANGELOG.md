@@ -8,6 +8,38 @@ remain pre-release contracts and may contain incompatible changes.
 
 ## [Unreleased]
 
+### Added
+
+- Two page styles of the house beside `register` (考工): `drawing` (图样), a drawing sheet, and `monograph` (书志). A
+  style file names one as its `house`; each states its palette unless the file names one, its faces, its figure's
+  proportions and its page: `drawing` sets the sheet's zone frame and the band under its figure, three cells on the
+  frame's columns for the schedule of parts, the schedule of relations and the drawing block, and withholds the
+  plates' `emphasis` mark (`styles.<name>.omits`), so every wire of its figures is drawn alike; `monograph` sets its
+  foot in a line. The faces they name join the house's supply: IBM Plex Sans, IBM Plex Mono, Noto Serif SC and the
+  italic of Source Serif 4; a face a page style names that neither supply holds is refused with `typeface_missing`.
+- A style file gives a kind its `letter`, the one capital a drawing sheet letters its parts with; a kind it states
+  none for takes its category's.
+- The column figure: a view drawn with its parts in columns from left to right, the cards of a column stacked one
+  above another and every part right of the parts that lead into it, its wires leaving and entering a card by its
+  side and following lanes and tracks of their own, its labels beside the wire.
+- The plates' line table (`lines` in `src/house.json`) and its reference, `docs/reference/lines.md`; the record of
+  the routing and the sheet, `docs/research/layout-and-routing.md`.
+- `plates_relations_wider`: Typst sets a plate's relation labels wider than the engine measured them.
+
+### Changed
+
+- A plate tells its lines apart by type at one relation weight, weight carrying emphasis alone. A relation other
+  relations of the view already lead to is drawn at a relation's weight in short dashes (9 px dashes, 6 px gaps), and
+  on a sheet its count stands in a bracketed stadium `(R3)`; the boundary is a dash-dot line (24 px dashes, 2.5 px
+  dots); a planned line takes 24 px dashes and a retired line 1.5 px dots; a line ending on another of the same
+  relations takes a dot and a crossing breaks the shorter line with a gap, both shares of the line's weight (IEEE
+  Std 315-1975 3.1.5, 3.1.6; IEC 61082-1). The widths are 0.53 pt, 1.07 pt and 2.13 pt. The key gains the implied,
+  joint and crossing rows.
+- A sheet's plain ring is 22 pt wide and the stadium of an implied relation 30 pt; a cited-file count stands past
+  the widest ring a sheet sets on its run, so no count stands under an implied relation's stadium.
+- A drawing sheet's question, or its general notes, that run past the cell its reading column gives them are refused
+  with `overview_sheet_refused`.
+
 ## [0.30.0] - 2026-12-17
 
 ### Changed
