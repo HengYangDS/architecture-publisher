@@ -80,8 +80,9 @@ async function platesOf(
       locale,
       editors: [{ name: "Yang HENG" }],
       ...(repository ? { repository } : {}),
-      ...(style ? { style } : {}),
+      ...(style ? { style: "style.json" } : {}),
     }),
+    style ? { styleFile: { path: "style.json", sha256: null, parsed: { house: style } } } : {},
   );
   const plates = [
     {

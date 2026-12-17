@@ -59,7 +59,7 @@ const sheetPage = (page, size) => {
  * puts them.
  * @param {any} house
  */
-const resolvedTokens = (house) => ({
+export const resolvedTokens = (house) => ({
   ...house,
   styles: Object.fromEntries(
     Object.entries(house.styles ?? {}).map(([name, style]) => [

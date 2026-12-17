@@ -417,8 +417,8 @@ test("the writer refuses a style schema whose page styles differ from the house'
     const written = JSON.parse(
       await fs.readFile(path.join(dir, "src/model/style.schema.json"), "utf8"),
     );
-    assert.deepEqual(written.properties.house.enum, ["registo"]);
-    assert.equal(written.properties.house.default, "registo");
+    assert.deepEqual(written.properties.house.enum, Object.keys(table.styles));
+    assert.equal(written.properties.house.default, Object.keys(table.styles)[0]);
   } finally {
     await fs.rm(dir, { recursive: true, force: true });
   }
