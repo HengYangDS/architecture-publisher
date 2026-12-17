@@ -25,6 +25,7 @@ remain pre-release contracts and may contain incompatible changes.
 - The plates' line table (`lines` in `src/house.json`) and its reference, `docs/reference/lines.md`; the record of
   the routing and the sheet, `docs/research/layout-and-routing.md`.
 - `plates_relations_wider`: Typst sets a plate's relation labels wider than the engine measured them.
+- `plates_schedule_over`: a drawing sheet's schedule of parts or of relations over its two halves' rows is refused.
 
 ### Changed
 
