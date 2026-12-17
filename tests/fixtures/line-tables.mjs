@@ -20,11 +20,13 @@ export const WIDTHS = Object.freeze([2400, 1920, 960]);
 const LEVELS = Object.freeze({ weight: 3 });
 
 /**
- * The channel a row is read on, from what it holds: a pattern where it has a dash, a weight where it has a stroke
- * or a factor of the relation's, and a number where it has neither.
+ * The channel a row is read on, from what it holds: a pattern where it has a dash, a mark where two lines meet where it
+ * has a dot or a gap, a weight where it has a stroke or a factor of the relation's, and a number where it has none.
  */
 export const channelOf = (row) => {
   if (row.dash) return "pattern";
+  if (row.dot) return "dot";
+  if (row.gap) return "gap";
   return "stroke" in row || "factor" in row ? "weight" : "number";
 };
 

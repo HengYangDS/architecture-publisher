@@ -5,7 +5,7 @@ import { insideLength, measureLayout, measureSheet } from "../../layout/measure.
 import { wordsOf } from "../../locale.mjs";
 import { drawFigure } from "../figure.mjs";
 import { partBoxes } from "../part.mjs";
-import { POSTER, cased, figureMetrics, figureStyles, ringLabel, ringOf } from "../tokens.mjs";
+import { POSTER, cased, figureMetrics, figureStyles, ringLabelOf } from "../tokens.mjs";
 import { balanceOfPlate, gateFailures } from "./gates.mjs";
 
 /**
@@ -141,10 +141,10 @@ export function cardsAt(scene, view, index, details) {
    * A relation's label box, as the grid sets it: its label and its details wrapped within the widest label, or
    * within a narrower `most` where its line has less room. `broken` where a word of the label is wider than that.
    */
-  // A drawing sheet sets no relation's words on its figure, only its ring on the wire (tokens.mjs, ringOf).
-  const ring = ringOf(style);
   const label = (relation, most = wire.maximumLabel) => {
-    if (ring) return ringLabel(ring);
+    // A drawing sheet sets no relation's words on its figure, only its ring on the wire (tokens.mjs, ringLabelOf).
+    const ringed = ringLabelOf(style, relation);
+    if (ringed) return ringed;
     const width = Math.min(most, wire.maximumLabel);
     // The label as it is set: a style that sets labels in capitals breaks them at the capitals' widths.
     const text = cased(relation.label, styles.edge);

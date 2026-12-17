@@ -412,15 +412,15 @@ Every view draws the same figure before and after, compared as full-precision co
    champions; what stays exact is the cost of one drawing.
 2. **The weights** (`rank.crossing` 1, `rank.bend` 0.25 in `house.json`): a figure of one crossing and ten bends
    outranks one of no crossing and fifteen bends. The numbers are the owner's.
-3. **The router's clearance from a card.** `clearBands` keeps a run `ROUTE.outline + 1` (13) from a card it passes,
-   and the measure reads a run as a card's edge only when nearer than `ROUTE.outline` (12): a run may follow a card's
-   edge 13 off for the card's whole width unpriced. One figure the search drew ran 768 px so. Keeping `ROUTE.parallel`
-   (24) from a card instead was measured on nine views: `status`, `peers` and `intent` lose 3, 3 and 2 bends, five
-   draw the same figure, and `lanes` goes from 2 crossings and 10 bends to 4 and 14 (`proof` was not measured). It is
-   not taken. Preferring that room, and taking less only where no such track is free, was measured on the same nine:
-   `peers` loses its crossing and two bends, `intent` two bends and `status` three, `commits` gains a crossing, and
-   `lanes` gives a crossing for six bends. It is not taken either: every variant moves where the climb ends, so no
-   preference of the router can be judged view by view until the search itself is steadier.
+3. **The router's clearance from a card.** As of 2026-12-15, `clearBands` kept a run `ROUTE.outline + 1` (13) from a
+   card it passes, and the measure read a run as a card's edge only when nearer than `ROUTE.outline` (12): a run could
+   follow a card's edge 13 off for the card's whole width unpriced. One figure the search drew ran 768 px so. Keeping
+   `ROUTE.parallel` (24) from a card in the router alone was measured on nine views: `status`, `peers` and `intent`
+   lose 3, 3 and 2 bends, five draw the same figure, and `lanes` goes from 2 crossings and 10 bends to 4 and 14
+   (`proof` was not measured). Preferring that room, and taking less only where no such track is free, was measured on
+   the same nine: `peers` loses its crossing and two bends, `intent` two bends and `status` three, `commits` gains a
+   crossing, and `lanes` gives a crossing for six bends. Neither was taken. Closed on 2026-12-16 by changing the measure
+   as well as the router, so the search prices the run (§12).
 4. **Two definitions of a fault.** The exchange counts a crossing, a wire that ends on another, two runs on one line,
    two nearer than a wire's room, a run along a card and a wire that turns back. It does not know
    `route_wires_alongside` or a hook, which the rank prices, so an exchange may be kept that the rank prices dearer.
@@ -529,3 +529,94 @@ first row. Reading the pairs after the drawing and letting the cheapest few try 
 the ten views at 16 pt, cleared `peers` and `runtime` (3 crossings and 12 bends to 0 and 11; 3 and 8 to 1 and 7)
 and cost `status` and `structure` (0 and 8 to 1 and 11 with a 15 px jog; 0 and 4 to 1 and 8). Withdrawn: a pass
 that moves where the climb ends, for better and for worse, as §10's wider neighbourhoods did.
+
+## 12. A run along a card, and what a reader needs the key to say (measured 2026-12-16, evening)
+
+The owner had named a run along a card's edge on `03-proof` (R5) before, and named it again: it was still there
+because nothing priced it. The router keeps a run `ROUTE.outline + 1` off a card it passes and the measure read a run
+as the card's edge only nearer than `ROUTE.outline`, so a run 13 px off a card for the card's whole width cost
+nothing, and the search had no reason to move it (§10, open item 3). Three of the ten views drew such runs: four on
+`proof` (one of them R5, `operation-catalog` to `evidence-store`, along three cards) and one on `structure`.
+
+**What was measured.** Every variant was drawn on the ten views at 13.33 pt with the checkout bound, against the
+committed figures. A run is counted as hugging when it runs within 24 px of a card's edge for 40 px or more; the cost
+is the rank's, in the house's weights (a crossing and a route defect 1, a bend 0.25), with each hugging run priced as
+a route defect.
+
+| Variant                                                          | Crossings | Route defects | Bends | Hugging runs | Cost  |
+| ---------------------------------------------------------------- | --------- | ------------- | ----- | ------------ | ----- |
+| Committed                                                        | 6         | 1             | 78    | 5            | 31.5  |
+| The runs of a channel spread evenly across it, kept if no dearer | 5         | 1             | 88    | 1            | 29    |
+| The same, only where the even pitch exceeds the edge's room      | 4         | 0             | 86    | 5            | 30.5  |
+| `ROUTE.outline` 24, the room two wires keep, alone               | 4         | 2             | 81    | 0            | 26.25 |
+| `ROUTE.outline` 24 and the spread, kept if no dearer             | 7         | 0             | 79    | 0            | 26.75 |
+| `ROUTE.outline` 24 and the spread, kept only if cheaper          | 7         | 2             | 86    | 0            | 30.5  |
+
+**Taken: a card's edge keeps from a wire the room a wire keeps from another.** `ROUTE.outline` and `ROUTE.parallel`
+are now one value, 24: a run within that room of a card's edge reads as its edge, the router keeps the room, and the
+measure prices it, so the search no longer takes a figure that runs a wire along a card for nothing. How long a run
+must follow the edge to read as it stays 12 (`ROUTE.along`), as before. On the ten views
+it clears every run along a card, R5 on `proof` among them, draws two crossings fewer and three bends more than the
+committed figures, and is the cheapest variant by the rank's own weights. It draws one route defect more: on
+`proof` two wires leave `operation-catalog`'s right side 29 px apart and run alongside for some 400 px before one
+turns down. It passes every rule of the drawing sheet.
+
+**Withdrawn: the spread.** Setting the runs of a band or a gap at its even divisions, as a channel router nudges its
+segments apart, kept only where the drawing costs no more, clears the runs along cards too, but with the outline at
+24 it draws three crossings more than the outline alone, and it breaks rule 6 of the drawing sheet on the self
+model's `overview` (two wires of one card cross where a side has room for one) and two of the exchange's own tests.
+
+**The key names every mark the figure draws.** The drawing sheet's key listed a part's number, a relation's number,
+the lighter line and the package boundary, by hand; the count of a relation's cited files, a joint's dot, a
+crossing's gap, the outside ground and the statuses were drawn and never named. The sheet's key now sets every entry
+of the plate's own key after the part's number and the relation's number. The joint's dot and the crossing's gap are
+rows of the table of lines (`joint`, `crossing`, with their factors of the line's weight), recorded where a
+figure draws them, so the key names them only where they stand. Standards for this: the C4 model's review checklist
+asks whether a diagram has a key explaining its shapes, line styles and arrowheads, and a map's legend names every
+non-obvious symbol as drawn.
+
+**The lighter line is lighter in tone, not only thinner** (replaced on 2026-12-17; see §13). A relation another relation already leads to was told from
+a relation by weight alone, 0.64 px against 1.28 px at 1920 px, under the limit the trials fixed. Studies of line width
+find no reading of differences that small, and anti-aliasing makes a thin line read paler anyway. The line is now drawn
+in the line's colour carried toward the paper as far as keeps the 3:1 contrast WCAG 2.2 asks of a graphic that
+carries meaning (success criterion 1.4.11): on the drawing's ink, #7e96b0 against #11406b. UML, ArchiMate and
+Structurizr tell kinds of relation apart by dash, arrowhead, colour or opacity, not width; Graphviz's `tred` and
+Hasse diagrams leave such edges out. Dropping them is the owner's to choose and is not done.
+
+## 13. Line weight and line type, one scheme for the sheet (decided 2026-12-17)
+
+The owner read the sheets of §12 and found the weights still unsettled: the frame, the cards, the block and the
+relations each kept a weight of their own, and the lighter line read as faint rather than as a kind. The question was
+what a drawing standard does with weight and with type, and how few of each a sheet needs.
+
+**What the standards say.** ISO 128-20 sets line widths in the ratio 4:2:1 and gives each line type, not each width,
+its meaning; its dash is 12 line widths, its gap 3 and its long dash 24. ISO 128-24 draws the main representation of a
+diagram in a wide continuous line and grid lines narrow, two widths in the ratio 1:2, and frames a field in a
+long-dash double-dot line. ISO 5457 draws the frame at 0.7 mm and the grid at 0.35 mm, and GB/T 14689 the frame thick and
+the sheet's edge thin. IEC 61082-1 draws a boundary frame in a dash-dot line and keeps two widths of one type at least
+2:1 apart. ASME Y14.5-2018 §4.4.6 and ISO 129-1 set a reference dimension, one derived from others, in parentheses.
+Structurizr styles a relationship as solid, dashed or dotted, and UML marks a derived association with a slash.
+
+**What the evidence on reading says.** Sterzik et al. (VIS 2023) measured the just noticeable difference of line
+attributes and found width gives the most levels; Akbulut (2023) found width and lightness interfere, so a thinner line
+in a paler tone is read as one change, not two. Schwank (2016) found dashed lines read best for secondary edges.
+
+**The scheme.** Three weights, 1:2:4 as ISO 128-20 sets them: 0.53 pt for the inner grid, the plaques and the rings and
+the sheet's outer edge; 1.07 pt (1.6 px) for a relation, a card, the inner frame and the block's outer cells; 2.13 pt
+(3.2 px) for the hub lines. A line's type carries the rest, every one at a relation's weight: continuous for a relation,
+short dashes of 9 px with gaps of 6 px for a relation others already lead to, long dashes of 24 px with gaps of 6 px for
+a planned one, dots for a retired one, and the boundary in a dash-dot line, 24 px dashes broken by 2.5 px dots. The
+implied relation's number is set in parentheses, `(R3)`, after the reference dimension, and its ring is drawn wider,
+30 pt (45 px) against a plain ring's 22 pt (33 px). The plain ring was made smaller at the same time (24 pt before) and
+set at 22 pt rather than 20 pt, because the ring's width decides which column grouping the rank picks: at 20 pt the
+best crossing-one grouping of the peers view ranked first (cost 3.675 against the zero-crossing grouping's 4.041), and
+at 22 pt the zero-crossing grouping ranks first (4.004 against 4.504), so the peers view has no crossing. Measured
+on the ten ETHOS Chinese views at 20 pt and 22 pt, crossings fall from 5 to 4, route defects from 2 to 1 (`proof` 1
+to 0) and bends from 82 to 78; no view gains a crossing, a route defect or a bend. A cited-file count stands 9 px from
+its line, 6 px further out, or on a short run past the widest ring a sheet sets on it — half that ring's width and 2 px
+of paper from the line (`ringWidestOf` in `tokens.mjs`, `drawCount` in `lines.mjs`) — so a count never stands under
+an implied relation's 45 px stadium: before that rule the count of `cli-ref-admission` stood under the `(R8)` stadium
+on the peers view, and on the ten views at 22 pt no count stands under a ring.
+
+**Not done.** No reading has tried the dashed line or the parentheses, and the row stays marked not yet tested by a work.
+Dropping implied relations from the figure, as Graphviz's `tred` and a Hasse diagram do, remains the owner's to choose.

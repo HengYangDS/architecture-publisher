@@ -9,7 +9,13 @@ import { plateFace } from "../src/pinned/face.mjs";
 import { planViews } from "../src/plan/views.mjs";
 import { admitsView, composePlates, gutterFor } from "../src/poster/compose/plates.mjs";
 import { loadTypefaces, requireGlyphs } from "../src/poster/text.mjs";
-import { HOUSE_STYLE, POSTER, figureMetrics, figureStyles } from "../src/poster/tokens.mjs";
+import {
+  HOUSE_STYLE,
+  POSTER,
+  figureMetrics,
+  figureStyles,
+  linesOf,
+} from "../src/poster/tokens.mjs";
 import {
   AIGW_MODEL,
   BIG_BANK_MODEL,
@@ -483,8 +489,12 @@ test("statuses and the boundary appear in the drawing", async () => {
   base.relations[1].status = "retired";
   const { plates } = await platesOf(validateModel(base));
   const drawn = plates.map(({ svg }) => svg).join("\n");
-  assert.match(drawn, /stroke-dasharray="6 4"/u);
-  assert.match(drawn, /stroke-dasharray="1\.5 3\.5"/u);
+  const boundary = linesOf(HOUSE_STYLE.lines).boundary();
+  assert.ok(drawn.includes(`stroke-dasharray="${boundary.dash}"`), "the boundary's chain line");
+  assert.ok(
+    drawn.includes(`stroke-dasharray="${linesOf(HOUSE_STYLE.lines).status("retired")}"`),
+    "a retired line's dots",
+  );
   const shapes = new Set(plates.flatMap(({ legend }) => legend.map(({ shape }) => shape)));
   for (const shape of ["boundary", "outside", "planned", "retired"])
     assert.ok(shapes.has(shape), shape);

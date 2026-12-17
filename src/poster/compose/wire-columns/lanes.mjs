@@ -259,7 +259,7 @@ export const lanesOf = ({
         (box) =>
           (Math.abs(x - box.x) < ROUTE.outline ||
             Math.abs(x - box.x - box.width) < ROUTE.outline) &&
-          Math.min(high, box.y + box.height) - Math.max(low, box.y) > ROUTE.outline,
+          Math.min(high, box.y + box.height) - Math.max(low, box.y) > ROUTE.along,
       );
     for (const apart of [ROUTE.join, 1])
       for (const inner of [true, false])

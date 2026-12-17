@@ -6,11 +6,11 @@ import { presentation } from "../../../kinds.mjs";
 import { wordsOf } from "../../../locale.mjs";
 import { two } from "../../../names.mjs";
 import { keyLine, stripKey } from "../../strip.mjs";
-import { POSTER, figureStyles, linesOf } from "../../tokens.mjs";
+import { POSTER, colorsOf, figureStyles, linesOf } from "../../tokens.mjs";
 import { matrixKey, matrixSample } from "../matrix.mjs";
 
 /**
- * The design code of each part a plate draws, as a drawing set's schedule names it: the letter of its kind's category
+ * The number of each part a plate draws, as a drawing set's schedule names it: the letter of its kind's category
  * (src/categories.json), counted in the order the parts stand on the sheet, reading across each row of cards. A plate
  * that draws the parts of one category in two rows numbers them in reading order, so a reader finds the code of a card
  * and the code of its line in the schedule by the same number.
@@ -34,8 +34,10 @@ export function designCodesOf(model, parts) {
 
 /**
  * The mark of each relation a plate draws with its label, as a drawing set numbers its relations: R and the label's
- * place in reading order, with the box the label stands in.
- * @param {Array<{ relations: string[], box: { x: number, y: number, width: number, height: number } }>} labels
+ * place in reading order, with the box the label stands in. A relation other relations already lead to is marked in
+ * parentheses, as a drawing marks a reference dimension, one it repeats or derives from others shown (ASME Y14.5-2018
+ * §4.4.6; ISO 129-1's auxiliary dimension).
+ * @param {Array<{ relations: string[], implied?: true, box: { x: number, y: number, width: number, height: number } }>} labels
  * @returns {Array<{ relations: string[], mark: string, box: { x: number, y: number, width: number, height: number } }>}
  */
 export function relationMarksOf(labels) {
@@ -44,7 +46,7 @@ export function relationMarksOf(labels) {
   );
   return ordered.map((label, at) => ({
     relations: label.relations,
-    mark: `R${at + 1}`,
+    mark: label.implied ? `(R${at + 1})` : `R${at + 1}`,
     box: label.box,
   }));
 }
@@ -67,7 +69,7 @@ export function gutterFor(typefaces, labels) {
 /**
  * The key's entries: what a plate shows and cannot say where it stands. First the marks its strips and lines show,
  * where the plates draw strips. Then the lighter line of a relation that other relations of the view already lead
- * to, where the figure draws one; the boundary, where the figure draws it, by the shape the table of lines names
+ * to, where the figure draws one; a joint's dot and a crossing's gap, where the figure draws them; the boundary, where the figure draws it, by the shape the table of lines names
  * for its row; the ground of a part outside it, where the view shows a part on that ground; and the statuses
  * present, each by its row's shape. The key lists no kind, since every card sets its kind's icon before the kind's
  * label. A plate drawn as a matrix draws no line: its key names its cells' marks in place of the lines' samples, and
@@ -90,6 +92,18 @@ export function legendOf(model, view, boundary, drawn, rows, { matrix, spine }) 
     : stripKey(model, view, drawn, spine ? rows.filter((row) => row !== "emphasis") : rows);
   if (spine && keyed("emphasis")) key.push(keyLine(drawn, "emphasis", words.spine.path));
   if (keyed("implied")) key.push(keyLine(drawn, "implied", words.implied));
+  // A line that ends on another of the same relations is drawn with a dot there, and two that cross without joining
+  // with a gap in the shorter: a reader tells the one from the other only once the key has said which is which.
+  for (const row of /** @type {const} */ (["joint", "crossing"])) {
+    const shape = keyed(row);
+    if (shape)
+      key.push({
+        shape,
+        color: colorsOf(drawn.tokens).line,
+        weight: lines.stroke(),
+        label: words[row],
+      });
+  }
   /** A row's sample: the shape its row of lines names, or the mark a matrix draws for it. */
   const sample = (row, shape) => (matrix ? matrixSample(drawn, matrix, row) : { shape });
   const frame = keyed("boundary");

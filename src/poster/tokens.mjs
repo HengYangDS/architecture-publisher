@@ -203,15 +203,20 @@ export function linesOf(table = HOUSE.lines) {
   };
   const pattern = (id) => row(id).dash.join(" ");
   return Object.freeze({
-    /** The stroke of a relation's line: its own weight, halved where another line already leads to it, doubled where it
-     * carries emphasis. */
-    stroke: (emphasis = false, implied = false) =>
-      row(implied ? "implied" : "relation").stroke * (emphasis ? row("emphasis").factor : 1),
+    /** The stroke of a relation's line: its own weight, doubled where it carries emphasis. */
+    stroke: (emphasis = false) => row("relation").stroke * (emphasis ? row("emphasis").factor : 1),
     /** How many times as large the arrowhead of a line is when it carries emphasis. */
     arrow: (emphasis = false) => (emphasis ? row("emphasis").arrow : 1),
     boundary: () => ({ stroke: row("boundary").stroke, dash: pattern("boundary") }),
-    /** The pattern of a planned or a retired part or relation. */
+    /** How a line reads where it meets another, as factors of the line's own weight: the radius of the dot that marks a
+     * joint, where one wire ends on another (IEEE Std 315-1975 §3.1.6), and the white either side of a wire where
+     * another crosses it (§3.1.5, a crossing not connected). A factor of the weight, not a size, so the dot and the
+     * gap keep their share of the line at every weight. */
+    meet: () => ({ dot: row("joint").dot, gap: row("crossing").gap }),
+    /** The pattern of a planned or a retired part or relation, or of a relation another relation already leads to. */
     status: (status) => pattern(status),
+    /** The pattern of a relation another relation already leads to. */
+    implied: () => pattern("implied"),
     /** The shape of a row's sample in the key, or null for a row the key does not hold. */
     key: (id) => row(id).key,
     /** The rows no work has tested, with the shape each is keyed by. */
@@ -319,11 +324,32 @@ export function ringOf(style) {
 }
 
 /**
- * A relation's label on a sheet: the ring, no line of words, never broken.
- * @param {number} ring the ring's width in px (`ringOf`)
+ * A relation's label on a sheet, or null on a page that is not drawn as a sheet: its ring alone, no line of words, never
+ * broken. A relation another relation already leads to is numbered in parentheses, which a ring as wide as it is tall
+ * does not hold: its mark is a stadium as tall as the ring and as wide as the sheet states
+ * (`styles.<name>.page.sheet.impliedWidth`, in points), in the figure's px.
+ * @param {any} style the edition's style
+ * @param {{ implied?: boolean }} relation
  */
-export const ringLabel = (ring) =>
-  Object.freeze({ width: ring, height: ring, lines: [], ring, broken: false });
+export function ringLabelOf(style, relation) {
+  const sheet = style?.tokens?.style?.page?.sheet ?? null;
+  if (!sheet) return null;
+  const ring = ringOf(style);
+  const width = relation.implied
+    ? Math.ceil(sheet.impliedWidth * HOUSE.plate.pixelsPerPoint)
+    : ring;
+  return Object.freeze({ width, height: ring, lines: [], ring, broken: false });
+}
+
+/**
+ * The widest mark a sheet sets for a relation, in the figure's px: its ring, or the stadium of a relation another
+ * relation already leads to (ringLabelOf); 0 on a page that is not drawn as a sheet. A count beside a vertical run
+ * stands past it.
+ * @param {any} style the edition's style
+ */
+export function ringWidestOf(style) {
+  return Math.max(ringOf(style), ringLabelOf(style, { implied: true })?.width || 0);
+}
 
 /** A name as a text style sets it: in capitals where the style says so. */
 export const cased = (text, textStyle) => (textStyle?.caps ? text.toLocaleUpperCase("en") : text);

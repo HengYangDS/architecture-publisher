@@ -83,6 +83,8 @@ test("a plate's key lists exactly the marks it shows, each with a real sample", 
       arrow: 11.6,
       label: "to Supplies",
     },
+    // Two lines end on a third of the same relations, at the dot a plate draws there: a relation's line, at its weight.
+    { shape: "joint", color: INDIGO.palette.mid, weight: 1.6, label: "lines joined" },
     { shape: "boundary", label: "The plates" },
     // Typst stands outside the boundary, on the ground of a part outside it.
     { shape: "outside", label: "outside" },
@@ -111,7 +113,7 @@ test("a plate in Chinese sets its captions and key in Chinese", async () => {
       "文件大小 20 KB",
       "个引用文件",
       "通向供给",
-      "印刷版",
+      "线相接",
     ],
   );
   assert.equal(plate.legend[0].undated, "改动距提交：");
@@ -145,7 +147,7 @@ test("a band is named by its bounds in days after the entry that dates it, and t
   } = await platesIn(stripModel(), undated);
   assert.deepEqual(
     plain.legend.map(({ shape }) => shape),
-    ["band", "length", "count", "hub", "boundary", "outside"],
+    ["band", "length", "count", "hub", "joint", "boundary", "outside"],
   );
   // A plate whose parts own no files and whose relations cite none draws no strips or counts to key.
   const bare = validateModel(
@@ -272,7 +274,10 @@ test("the house tokens draw the plates of no style given, pinned by their digest
   // holes under them moved with them; no card, wire or arrow moved. Until then it was 153b6bf9….
   // Moved on 2026-12-16 by the same work: a wire that ends on a wire it is joined with is marked with a dot in its
   // line's colour, one on the first plate; no card, wire, label or arrow moved. Until then it was 0c9471a2….
-  const drawn = "ca479a87675d8503ef45f11e1f4574c456fbdfa4997d01afcd4fc5dd3daa9726";
+  // Moved on 2026-12-17 by the table of lines' new patterns: a boundary became a chain line at a relation's weight
+  // (its stroke 1.4 to 1.6, its dash 8 5 to 24 4 2.5 4) and a planned line's dash went from 6 4 to 24 6, on both
+  // plates; no card, wire, label or arrow moved. Until then it was ca479a87….
+  const drawn = "43373481c327634c4f3bf9c17abf124c357cff671c78efb9a03408314a89028b";
   const unnamed = await platesIn(model);
   assert.equal(digest(unnamed.plates), drawn);
   const named = await platesIn(model, { tokens: HOUSE_TOKENS });

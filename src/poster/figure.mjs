@@ -1,7 +1,7 @@
 import { drawLines } from "./lines.mjs";
 import { cardLift, drawPart } from "./part.mjs";
 import { factsFor } from "./strip.mjs";
-import { cased, colorsOf, fixed, linesOf } from "./tokens.mjs";
+import { cased, colorsOf, fixed, linesOf, ringWidestOf } from "./tokens.mjs";
 
 /**
  * Draw one laid-out figure into SVG shapes and text runs, and report the
@@ -336,6 +336,7 @@ export function drawFigure(layout, input) {
     shapes,
     rects,
     marks,
+    ring: ringWidestOf(input.style),
   });
   if (boundary) rows.add("boundary");
   // Everything drawn since `broken` is a line: the boundary's edge, the wires and their heads.
@@ -428,7 +429,7 @@ function gapsOf(gaps) {
 function drawLabels(layout, draw, input) {
   const { at, down, text, rects, colors: C } = draw;
   const { styles, metrics, typefaces } = input;
-  /** @type {Array<{ relations: string[], box: { x: number, y: number, width: number, height: number } }>} */
+  /** @type {Array<{ relations: string[], implied?: true, box: { x: number, y: number, width: number, height: number } }>} */
   const set = [];
   for (const label of layout.labels) {
     // A sheet's relation is its ring alone (tokens.mjs, ringOf): the line is cleared under its box, the page rings
@@ -438,6 +439,8 @@ function drawLabels(layout, draw, input) {
     const y = down(label.y);
     set.push({
       relations: label.relations.map(({ id }) => id),
+      // A relation other relations already lead to, whose mark a sheet sets in parentheses.
+      ...(label.relations.every(({ implied }) => implied === true) ? { implied: true } : {}),
       box: {
         x: fixed(x),
         y: fixed(y),

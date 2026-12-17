@@ -90,13 +90,17 @@ export function citationRuns(cited, layout) {
 /**
  * A count beside its line, in plate px: the first place is 12 px along the run
  * from its source end and each further place 5 px on; the count's line box
- * stands 9 px from the line, and a count is clear of another mark when 2 px of
- * paper lie between them. Its figures stand on their baseline, 0.7 em tall.
+ * stands 9 px from the line, or, where no place along the run is clear at that
+ * distance or 6 px further, past the widest ring a sheet sets on the run, its
+ * half width and 2 px of paper further out than the line; and a count is clear
+ * of another mark when 2 px of paper lie between them. Its figures stand on
+ * their baseline, 0.7 em tall.
  */
 const COUNT = Object.freeze({
   from: 12,
   step: 5,
   clear: 9,
+  beyond: 12,
   paper: 2,
   figures: 0.7,
 });
@@ -151,7 +155,8 @@ const touches = (a, b) =>
  * at two distances — in its line's colour and the smallest type. A count with
  * no clear place stands at the first and is reported. The count is text to
  * the balance measure.
- * @param {{ points: number[][], count: number, color: string, radius: number, style: any }} run
+ * @param {{ points: number[][], count: number, color: string, radius: number, style: any, ring?: number }} run
+ *   `ring` is the widest ring a sheet sets on the run, in plate px; 0 or absent off a sheet
  * @param {Array<{ x: number, y: number, width: number, height: number }>} marks what a count may not touch
  * @param {{ text: Function, rects: any[], typefaces: any }} draw
  * @returns {boolean} whether the count stands clear
@@ -161,8 +166,22 @@ export function drawCount(run, marks, draw) {
   const value = String(run.count);
   const width = draw.typefaces.measure(value, style);
   const figures = COUNT.figures * style.size;
-  // Both sides of the line at two distances, so a count close to another mark on one side takes the other.
-  const boxes = placesAlong(run.points, run.radius).flatMap(({ x, y, vertical }) => {
+  // Both sides of the line at two distances, so a count close to another mark on one side takes the other; only where
+  // none of those along the whole run is clear, a third distance: past the widest ring a sheet sets on the run.
+  const places = placesAlong(run.points, run.radius);
+  const side = Math.max(COUNT.clear + COUNT.beyond, Math.ceil((run.ring ?? 0) / 2) + COUNT.paper);
+  const beyond = places.flatMap(({ x, y, vertical }) =>
+    vertical
+      ? [
+          { x: x + side, y: y - style.line / 2 },
+          { x: x - side - width, y: y - style.line / 2 },
+        ]
+      : [
+          { x: x - width / 2, y: y - COUNT.clear - style.line - COUNT.beyond },
+          { x: x - width / 2, y: y + COUNT.clear + COUNT.beyond },
+        ],
+  );
+  const boxes = places.flatMap(({ x, y, vertical }) => {
     const near = vertical
       ? [
           { x: x + COUNT.clear, y: y - style.line / 2 },
@@ -183,6 +202,7 @@ export function drawCount(run, marks, draw) {
         ];
     return [...near, ...far];
   });
+  boxes.push(...beyond);
   // What a reader sees of a count is its figures, from their tops to the baseline, not its line box.
   const figuresOf = ({ x, y }) => ({
     x,
@@ -218,14 +238,6 @@ const unit = ([x1, y1], [x2, y2]) => {
   const length = Math.hypot(dx, dy);
   return [dx / length, dy / length];
 };
-
-/**
- * How a line reads where it meets another, as factors of the line's own weight: the dot that marks a joint, where one
- * wire ends on another (IEEE Std 315-1975 §3.1.6), has a radius this many times the weight, and the white either side
- * of a wire where another crosses it (§3.1.5, a crossing not connected) reaches this many times the weight. A factor
- * of the weight, not a size, so the dot and the gap keep their share of the line at every weight.
- */
-const JOINT = Object.freeze({ dot: 1.75, gap: 1.9 });
 
 /**
  * A straight stretch cut into the spans a reader sees, by the gaps where another wire crosses it. Each span runs from
@@ -389,8 +401,9 @@ const statusOf = (relations) =>
 /**
  * What a mark that stands for some relations carries by the table of lines, whether it is a line or a matrix's
  * cell: its relations' status, retired before planned; whether it carries emphasis, as a mark into the view's hub
- * does, or a mark its figure marks, unless it is retired; its colour, faint for a retired mark and the oldest dye for
- * an emphasised one; its weight; its pattern, or none; and the rows of the table it draws.
+ * does, or a mark its figure marks, unless it is retired; whether other relations of the view already lead to it, drawn
+ * in its own short dash; its colour, faint for a retired mark and the oldest dye for an emphasised one; its weight; its
+ * pattern, or none; and the rows of the table it draws.
  * @param {ReadonlyArray<{ to: string, status?: string | null, implied?: boolean }>} relations
  * @param {string | null} hub the view's hub, or none where the plates draw no strips
  * @param {ReturnType<typeof import("./tokens.mjs").linesOf>} lines
@@ -407,16 +420,17 @@ export function lineLook(
 ) {
   const status = statusOf(relations);
   const heavy = marked && status !== "retired";
-  // A relation a reader reaches through another line of the view is drawn at half weight: the main chain stands out of
-  // the lines that only repeat it, and the fact of the direct connection is still on the sheet.
+  // A relation a reader reaches through another line of the view is drawn in a short dash at a relation's weight: the
+  // main chain stands out of the lines that only repeat it by their pattern, and the fact of the direct connection is
+  // still on the sheet. A status's pattern, which says more, wins over it.
   const implied = !heavy && relations.every(({ implied: faint }) => faint === true);
   return {
     status,
     heavy,
     implied,
     color: status === "retired" ? colors.faint : heavy ? colors.hub : colors.line,
-    weight: lines.stroke(heavy, implied),
-    dash: status ? lines.status(status) : null,
+    weight: lines.stroke(heavy),
+    dash: status ? lines.status(status) : implied ? lines.implied() : null,
     rows: [heavy ? "emphasis" : implied ? "implied" : "relation", ...(status ? [status] : [])],
   };
 }
@@ -445,8 +459,9 @@ const toward = ([x, y], [tx, ty], by) => {
  *   colors: any, lines: ReturnType<typeof import("./tokens.mjs").linesOf>,
  *   at: (x: number) => number, down: (y: number) => number,
  *   text: Function, shapes: string[], rects: any[],
- *   marks: Array<{ x: number, y: number, width: number, height: number }> }} scene
- *   `marks` are the parts, labels and frame a count may not touch; `facts` are the plates' measured facts the
+ *   marks: Array<{ x: number, y: number, width: number, height: number }>, ring?: number }} scene
+ *   `marks` are the parts, labels and frame a count may not touch, `ring` the widest ring a sheet sets on a run in
+ *   the figure's px (0 off a sheet); `facts` are the plates' measured facts the
  *   lines read their view's hub from, and `counts` those they read each relation's count from, each none where the
  *   figure does not draw that mark (`factsFor` of `./strip.mjs`).
  * @returns {{ rows: Set<string>, touching: string[],
@@ -478,8 +493,6 @@ export function drawLines(layout, scene) {
       color,
     };
   });
-  /** @type {Set<string>} */
-  const rows = new Set();
   // What a count may not touch: the marks the figure gives, every line's stretches and every arrowhead.
   const marks = [...scene.marks];
   for (const { moved, weight } of paths)
@@ -541,6 +554,9 @@ export function drawLines(layout, scene) {
     trunk,
     branch,
   }));
+  /** The rows of the table of lines the figure draws. */
+  /** @type {Set<string>} */
+  const rows = new Set();
   /** The points of a wire where another wire crosses it, cut into a gap. */
   /** @type {Map<number, number[][]>} */
   const cuts = new Map();
@@ -583,6 +599,7 @@ export function drawLines(layout, scene) {
         const drawn = jointAt(point);
         if (drawn) drawn.weight = Math.max(drawn.weight, heavier);
         else joints.push({ at: point, weight: heavier, color });
+        rows.add("joint");
       }
     }
   });
@@ -608,12 +625,16 @@ export function drawLines(layout, scene) {
         })
       : moved;
     const relationsNamed = strokedFor(layout.paths[index], standsOn).map(named);
-    for (const run of strokes(
+    const pieces = strokes(
       drawn,
       metrics.wire.radius,
       cuts.get(index) ?? [],
-      JOINT.gap * weight,
-    )) {
+      lines.meet().gap * weight,
+    );
+    // A cut too near a stretch's end is left uncut (`spans`): the figure draws a crossing's gap only where a line is
+    // stroked in more runs than its turns alone would make.
+    if (pieces.length > strokes(drawn, metrics.wire.radius, [], 0).length) rows.add("crossing");
+    for (const run of pieces) {
       shapes.push(
         `<path d="${run.d}" fill="none" stroke="${color}" ` +
           `stroke-width="${weight}" stroke-linejoin="round" stroke-linecap="round"${dash}/>`,
@@ -657,6 +678,7 @@ export function drawLines(layout, scene) {
         color,
         radius: metrics.wire.radius,
         style: styles.count,
+        ring: scene.ring ?? 0,
       };
       if (!drawCount(run, marks, { text, rects, typefaces })) touching.push(id);
     }
@@ -675,7 +697,7 @@ export function drawLines(layout, scene) {
     color,
   } of joints)
     shapes.push(
-      `<circle cx="${fixed(x)}" cy="${fixed(y)}" r="${fixed(JOINT.dot * weight)}" fill="${color}"/>`,
+      `<circle cx="${fixed(x)}" cy="${fixed(y)}" r="${fixed(lines.meet().dot * weight)}" fill="${color}"/>`,
     );
   return { rows, touching, paths: stroked };
 }

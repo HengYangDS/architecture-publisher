@@ -331,7 +331,7 @@ test("the key lists no kind, and holds the strip's entries, the count, the hub, 
   // group.
   assert.deepEqual(
     plate.legend.map(({ shape }) => shape),
-    ["reference", "band", "band", "length", "count", "hub", "boundary", "outside"],
+    ["reference", "band", "band", "length", "count", "hub", "joint", "boundary", "outside"],
   );
   assert.deepEqual(plate.legend.slice(-2), [
     { shape: "boundary", label: "The plates" },
@@ -366,7 +366,7 @@ test("the key lists no kind, and holds the strip's entries, the count, the hub, 
   } = await platesIn(alone, stripStyle());
   assert.deepEqual(
     whole.legend.map(({ shape }) => shape),
-    ["reference", "band", "band", "length", "count", "hub"],
+    ["reference", "band", "band", "length", "count", "hub", "joint"],
   );
   // A group's own view shows its neighbours as context, on the outside ground though they lie inside the
   // repository: its key holds that ground, after the boundary where the figure draws one.

@@ -9,6 +9,7 @@ import { pathOf } from "../src/poster/compose/spine-path.mjs";
 import {
   HOUSE_STYLE,
   POSTER,
+  colorsOf,
   figureMetrics,
   figureStyles,
   linesOf,
@@ -180,19 +181,28 @@ test("a spine draws its path as the heavy line, which its key names, with a heav
   const [plate] = await platesOf(SEQUENCE());
   const lines = linesOf(HOUSE_STYLE.lines);
   const wires = wiresOf(plate.svg);
-  // The five relations along the path are stroked at the hub lines' weight. The branch keeps a relation's own weight;
-  // the skip joins two stations the path already leads between, so it is drawn at an implied line's (lines.md).
+  // The five relations along the path are stroked at the hub lines' weight. The branch and the skip keep a relation's
+  // own weight; the skip joins two stations the path already leads between, so it is drawn in the implied line's short
+  // dash, in a relation's colour (lines.md).
   assert.equal(wires.filter(({ width }) => width === lines.stroke(true)).length, 5);
-  assert.equal(wires.filter(({ width }) => width === lines.stroke(false)).length, 1);
-  assert.equal(wires.filter(({ width }) => width === lines.stroke(false, true)).length, 1);
+  assert.equal(wires.filter(({ width }) => width === lines.stroke(false)).length, 2);
+  const colors = colorsOf(HOUSE_STYLE.tokens);
+  assert.deepEqual(
+    wires
+      .filter(({ dash }) => dash !== null)
+      .map(({ dash, width, stroke }) => [dash, width, stroke]),
+    [[lines.implied(), lines.stroke(false), colors.line]],
+  );
   assert.deepEqual(
     plate.legend.filter(({ label }) => label === "main path").map(({ weight }) => weight),
     [lines.stroke(true)],
   );
-  // The key names the lighter line too, at the weight the skip is drawn at.
+  // The key names the dashed line too, at the weight, in the colour and in the dash the skip is drawn in.
   assert.deepEqual(
-    plate.legend.filter(({ shape }) => shape === lines.key("implied")).map(({ weight }) => weight),
-    [lines.stroke(false, true)],
+    plate.legend
+      .filter(({ shape }) => shape === lines.key("implied"))
+      .map(({ weight, color, dash }) => [weight, color, dash]),
+    [[lines.stroke(false), colors.line, lines.implied()]],
   );
   // Each turn's arrowhead stands on a heavy wire's upright, pointing down, as large as the heavy line's arrowheads.
   const uprights = wires
@@ -220,6 +230,27 @@ test("a spine draws its path as the heavy line, which its key names, with a heav
       `the turn's arrowhead at ${x}, ${y} points down`,
     );
   }
+});
+
+test("a line that crosses another is broken by a gap there, and only then does the key name the crossing", async () => {
+  // The skip from the third station to the last runs across the one from the second to the fifth; without the last
+  // station's own relation nothing crosses.
+  const lines = linesOf(HOUSE_STYLE.lines);
+  const crossings = async (/** @type {Array<[number, number]>} */ pairs) => {
+    const model = stationsModel(7, pairs);
+    const [plate] = await platesOf(model);
+    return {
+      broken: wiresOf(plate.svg).length - model.relations.length,
+      keyed: plate.legend
+        .filter(({ shape }) => shape === lines.key("crossing"))
+        .map(({ weight }) => weight),
+    };
+  };
+  assert.deepEqual(await crossings([...chain(7), [3, 7], [2, 5]]), {
+    broken: 1,
+    keyed: [lines.stroke()],
+  });
+  assert.deepEqual(await crossings([...chain(6), [3, 7], [2, 5]]), { broken: 0, keyed: [] });
 });
 
 test("only a relation from a station to the next is the heavy line: a branch beside its station and a reply are not", async () => {

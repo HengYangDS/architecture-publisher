@@ -27,7 +27,8 @@ import { icons, typefaces } from "./fixtures/strips.mjs";
 // 3. The cards fill the drawing's field from its top to its foot; every label stands by its own wire, and none breaks
 //    inside a word.
 // 4. A relation is marked by its ring alone, which the sheet's schedule names: no words on the figure, the ring's
-//    centre on a run of its own wire, and no card under it.
+//    centre on a run of its own wire, and no card under it. A relation the figure also reaches by others is numbered in
+//    parentheses, so its ring is drawn wider, at the sheet's `impliedWidth`, and as tall.
 // 5. The cards stand on rows every column shares, so two cards of neighbouring columns at about one height stand at
 //    exactly one, and a branch that meets a trunk turns on its own side of the trunk, never past it and back.
 // 6. Two wires of one card never run on one line, and cross one another only where every side of the card that either
@@ -166,11 +167,16 @@ test("rule 3: the cards fill the field, and every label stands unbroken by its o
 test("rule 4: every relation is its ring alone, centred on a run of its own wire and clear of every card", () => {
   const ring = ringOf(drawing);
   assert.ok(ring > 0);
+  const bracketed = Math.ceil(
+    HOUSE.styles.drawing.page.sheet.impliedWidth * HOUSE.plate.pixelsPerPoint,
+  );
+  assert.ok(bracketed > ring);
   for (const { view, wiring } of drawn) {
     for (const label of wiring.labels) {
       const names = label.relations.map((/** @type {any} */ one) => one.id).join("+");
       assert.equal(label.lines.length, 0, `${view.id}: ${names} sets words on the figure`);
-      assert.equal(label.width, ring, `${view.id}: ${names}`);
+      const implied = label.relations.every((/** @type {any} */ one) => one.implied === true);
+      assert.equal(label.width, implied ? bracketed : ring, `${view.id}: ${names}`);
       assert.equal(label.height, ring, `${view.id}: ${names}`);
       const [cx, cy] = [label.x + label.width / 2, label.y + label.height / 2];
       const own = wiring.paths.filter((/** @type {any} */ path) =>

@@ -611,11 +611,33 @@
     bottom-edge: "baseline", str(entry.count))
 } else if entry.shape == "hub" or entry.shape == "implied" {
   // A relation's line as the plate draws it, into the hub or where other relations already lead: its weight, its
-  // colour and its arrowhead, which it ends inside.
+  // colour, its dash where it has one, and its arrowhead, which it ends inside.
   let (weight, arrow) = (entry.weight * _k, entry.arrow * _k)
+  let dash = if "dash" in entry { entry.dash.split(" ").map(length => float(length) * _k) } else { none }
   box(width: 16pt + arrow, height: arrow, {
-    place(left + horizon, line(length: 16pt + weight, stroke: (paint: rgb(entry.color), thickness: weight)))
+    place(left + horizon, line(length: 16pt + weight, stroke: (paint: rgb(entry.color), thickness: weight, dash: dash)))
     place(left + top, dx: 16pt, polygon(fill: rgb(entry.color), (0pt, 0pt), (arrow, arrow / 2), (0pt, arrow)))
+  })
+} else if entry.shape == "joint" {
+  // A line that ends on another of the same relations, and the dot the plate draws where it does: its radius the same
+  // share of the line's weight as the plate's, from the joint's row of the table of lines.
+  let weight = entry.weight * _k
+  let (paint, dot) = (rgb(entry.color), _house.lines.rows.joint.dot * weight)
+  box(width: 16pt, height: 10pt, {
+    place(left + top, dy: 5pt, line(length: 16pt, stroke: (paint: paint, thickness: weight)))
+    place(left + top, dx: 8pt, dy: 5pt, line(length: 5pt, angle: 90deg, stroke: (paint: paint, thickness: weight)))
+    place(left + top, dx: 8pt - dot, dy: 5pt - dot, circle(radius: dot, fill: paint))
+  })
+} else if entry.shape == "crossing" {
+  // Two lines that cross without joining, as the plate draws them: the upright broken by the gap either side of the
+  // other, from the crossing's row of the table of lines.
+  let weight = entry.weight * _k
+  let (gap, paint) = (_house.lines.rows.crossing.gap * weight, rgb(entry.color))
+  box(width: 16pt, height: 10pt, {
+    place(left + top, dy: 5pt, line(length: 16pt, stroke: (paint: paint, thickness: weight)))
+    place(left + top, dx: 8pt, line(length: 5pt - gap, angle: 90deg, stroke: (paint: paint, thickness: weight)))
+    place(left + top, dx: 8pt, dy: 5pt + gap, line(length: 5pt - gap, angle: 90deg,
+      stroke: (paint: paint, thickness: weight)))
   })
 } else if entry.shape == "cell" {
   // A cell of a matrix as the plate draws it, at the plate's own scale: a square tinted as the line it stands for,
@@ -832,15 +854,15 @@
   // A sheet's frame closes a band below its sheet, at the page's own margin; any other frame on the foot's rule.
   let bottom = if _sheet-look != none { page-height - outer } else { _frame.rule }
   // Two borders across the top and down both sides, and the inner one along the title block's rule.
-  seg((outer, outer), (page-width - outer, outer), w: heavy, c: ink)
-  seg((inner, inner), (page-width - inner, inner), w: fine, c: ink)
-  seg((outer, outer), (outer, bottom), w: heavy, c: ink)
-  seg((page-width - outer, outer), (page-width - outer, bottom), w: heavy, c: ink)
-  seg((inner, inner), (inner, bottom), w: fine, c: ink)
-  seg((page-width - inner, inner), (page-width - inner, bottom), w: fine, c: ink)
+  seg((outer, outer), (page-width - outer, outer), w: fine, c: ink)
+  seg((inner, inner), (page-width - inner, inner), w: heavy, c: ink)
+  seg((outer, outer), (outer, bottom), w: fine, c: ink)
+  seg((page-width - outer, outer), (page-width - outer, bottom), w: fine, c: ink)
+  seg((inner, inner), (inner, bottom), w: heavy, c: ink)
+  seg((page-width - inner, inner), (page-width - inner, bottom), w: heavy, c: ink)
   if _foot-look != "title-block" {
-    seg((outer, bottom), (page-width - outer, bottom), w: heavy, c: ink)
-    seg((inner, bottom), (page-width - inner, bottom), w: fine, c: ink)
+    seg((outer, bottom), (page-width - outer, bottom), w: fine, c: ink)
+    seg((inner, bottom), (page-width - inner, bottom), w: heavy, c: ink)
   }
   let mark(t) = text(font: mono, size: band * 0.56, fill: ink, t)
   // The columns above: a number in each, its divisions crossing the band.
@@ -854,7 +876,7 @@
   if _sheet-look != none {
     // The band along the foot is closed by its own inner rule, as the band above is: a page without a block would
     // leave the numbers hanging without an edge.
-    seg((inner, bottom - band), (page-width - inner, bottom - band), w: fine, c: ink)
+    seg((inner, bottom - band), (page-width - inner, bottom - band), w: heavy, c: ink)
     for i in range(f.columns) {
       if i > 0 { seg((inner + i * across, bottom - band), (inner + i * across, bottom), w: fine, c: ink) }
       place(top + left, dx: inner + i * across, dy: bottom - band, box(width: across, height: band,
@@ -1009,12 +1031,13 @@
   }
 }
 
-/// A sheet's marks on its figure: a part's design code in a ruled square at the corner of its card, as a drawing set
+/// A sheet's marks on its figure: a part's number in a ruled square at the corner of its card, as a drawing set
 /// numbers what it draws, and a relation's mark in a ring on its wire. Both read as the schedule does, so
 /// a code found on a card is found in the schedule by the same letters and number.
 #let _sheet-marks(p) = {
   let sh = _sheet-look
   let (x0, y0) = (_sheet-body.left * 1pt, _sheet-body.top * 1pt)
+  let pt(n) = n * 1pt
   let k = 1pt / (_house.plate.pixelsPerPoint * p.at("scale", default: 1))
   let size = sh.markSize * 1pt
   let height = sh.markHeight * 1pt
@@ -1022,11 +1045,12 @@
   // their baseline.
   let set-mark(it) = text(font: mono, size: size, weight: "bold", fill: ink, top-edge: "cap-height",
     bottom-edge: "baseline", it)
-  let plaque(w, it) = pdf.artifact(box(width: w, height: height, fill: paper, stroke: _line.rule + ink,
+  let plaque(w, it) = pdf.artifact(box(width: w, height: height, fill: paper, stroke: pt(sh.block.hair) + ink,
     align(center + horizon, set-mark(it))))
   // A relation's mark is a circle, its number inside, as a drawing set rings the mark on a line.
-  let ring-mark(size, it) = pdf.artifact(box(width: size, height: size, radius: 50%, fill: paper,
-    stroke: _line.rule + ink, align(center + horizon, set-mark(it))))
+  let ring-mark(size, it, width: auto) = pdf.artifact(box(width: if width == auto { size } else { width },
+    height: size, radius: size / 2, fill: paper,
+    stroke: pt(sh.block.hair) + ink, align(center + horizon, set-mark(it))))
   // A part's code: a square in the card's own corner, inside its outline, as the prototype sets it.
   for c in p.schedule {
     place(top + left, dx: x0 + c.x * k, dy: y0 + c.y * k, plaque(sh.markWidth * 1pt, c.code))
@@ -1035,8 +1059,11 @@
   // stands on the line.
   for m in p.relationMarks {
     let circle = sh.relationWidth * 1pt
-    place(top + left, dx: x0 + (m.box.x + m.box.width / 2) * k - circle / 2,
-      dy: y0 + (m.box.y + m.box.height / 2) * k - circle / 2, ring-mark(circle, m.mark))
+    // A relation's number in parentheses is wider than its ring is tall: the ring becomes a stadium of the box the
+    // figure cleared for it, its height the ring's.
+    let wide = if m.mark.starts-with("(") { sh.impliedWidth * 1pt } else { circle }
+    place(top + left, dx: x0 + (m.box.x + m.box.width / 2) * k - wide / 2,
+      dy: y0 + (m.box.y + m.box.height / 2) * k - circle / 2, ring-mark(circle, m.mark, width: wide))
   }
 }
 
@@ -1056,9 +1083,9 @@
 /// under it the general notes, numbered with their lines hanging beside their numbers; and on the column's floor the
 /// key, when the style states one (`key`), a row for each mark the figure draws and cannot say in words. A key's
 /// specimen is cut from the figure's own hand, the sizes and strokes the figure draws that mark in, and is named by the
-/// schedule's column it is found under: a part's design code in its square, a relation's number in its ring, and the
-/// package boundary's chain line; the lighter line of a relation other relations already lead to is the plate's own
-/// key entry, drawn and named as the plate's key draws and names it. The cells stand where the tokens put them, not
+/// schedule's column it is found under: a part's number in its square and a relation's number in its ring; every other
+/// mark is the plate's own key entry, drawn and named as the plate's key draws and names it, but the package boundary,
+/// which the sheet draws as its chain line and names the package's edge. The cells stand where the tokens put them, not
 /// where their words end: a question or notes longer than their cell stop the page rather than move a rule.
 #let _sheet-reading(p) = {
   let sh = _sheet-look
@@ -1081,24 +1108,31 @@
     mid(x, y, y + g.rows.caption * m, run(upper(name), size: g.head, weight: "bold", tracking: g.headTracking))
     across(y + g.rows.caption * m, g.hair)
   }
-  // The marks the key names, in the order a reader meets them: the parts, the relations on their wires, the lighter
-  // line where the figure draws one, the package.
+  // The marks the key names, in the order a reader meets them: the parts, the relations on their wires, then the
+  // plate's own key.
   let set-mark(it) = text(font: mono, size: sh.markSize * 1pt, weight: "bold", fill: ink, top-edge: "cap-height",
     bottom-edge: "baseline", it)
   let plaque(it) = pdf.artifact(box(width: sh.markWidth * 1pt, height: sh.markHeight * 1pt, fill: paper,
-    stroke: _line.rule + ink, align(center + horizon, set-mark(it))))
+    stroke: pt(g.hair) + ink, align(center + horizon, set-mark(it))))
   let ring(it) = pdf.artifact(box(width: sh.relationWidth * 1pt, height: sh.relationWidth * 1pt, radius: 50%,
-    fill: paper, stroke: _line.rule + ink, align(center + horizon, set-mark(it))))
+    fill: paper, stroke: pt(g.hair) + ink, align(center + horizon, set-mark(it))))
   let row = _house.lines.rows.boundary
-  let edge = pdf.artifact(line(length: sh.relationWidth * 1pt, stroke: (paint: rgb(_house.figure.boundary),
+  // The chain line's specimen is as long as the widest specimen's column, so its long dash and its dot both show.
+  let edge = pdf.artifact(line(length: sh.impliedWidth * 1pt, stroke: (paint: rgb(_house.figure.boundary),
     thickness: row.stroke * _k, dash: row.dash.map(length => length * _k))))
   let marks = ()
   if sh.key != none {
-    if p.schedule.len() > 0 { marks.push((plaque(p.schedule.at(0).code), s.design)) }
-    if p.relationMarks.len() > 0 { marks.push((ring(p.relationMarks.at(0).mark), s.mark)) }
-    let faint = p.marks.find(entry => entry.at("shape", default: none) == "implied")
-    if faint != none { marks.push((pdf.artifact(_sample(faint)), faint.label)) }
-    if p.at("boundary", default: false) { marks.push((edge, s.package)) }
+    if p.schedule.len() > 0 { marks.push((plaque(p.schedule.at(0).code), s.partNumber)) }
+    // A relation's number is its plain ring, whatever the first relation on the plate is: the parentheses are the
+    // lighter line's, which the key names in its own row.
+    if p.relationMarks.len() > 0 { marks.push((ring("R1"), s.relationNumber)) }
+    // Then every other mark the plate's own key names, drawn and named as it draws and names them: the count of a
+    // relation's cited files, the lighter line, a joint and a crossing, the boundary, the outside ground and the
+    // statuses. The commit the bands count from is the title block's, and a sheet draws no band and no strip.
+    for entry in p.marks.filter(entry => entry.at("shape", default: none) not in ("reference", "band", "length")) {
+      let boundary = entry.at("shape", default: none) == "boundary"
+      marks.push(if boundary { (edge, s.package) } else { (pdf.artifact(_sample(entry)), entry.label) })
+    }
   }
   // The cells' rules: the notes' under the question's cell, the key's as deep over the floor as its rows need.
   let asked = head + r.depth * m
@@ -1147,7 +1181,7 @@
       })
       place(top + left, dx: x + pt(g.notes.indent), dy: y, words)
       let bottom = y + measure(words).height
-      if bottom + pad > keyed { panic("overview_sheet_refused: the general notes run past their cell") }
+      if bottom + pad > keyed { panic("overview_sheet_refused: the general notes run past their cell, over the key") }
       y = bottom + pt(g.notes.pitch) + pt(g.notes.after)
     }
   }
@@ -1157,8 +1191,9 @@
     for (i, (specimen, name)) in marks.enumerate() {
       let (y0, y1) = (first + i * sh.key.row * m, first + (i + 1) * sh.key.row * m)
       if i > 0 { across(y0, g.hair, c: rule) }
-      // Every specimen stands on one axis: centred in a column as wide as the widest of them, a relation's ring.
-      mid(x, y0, y1, box(width: sh.relationWidth * 1pt, align(center, specimen)))
+      // Every specimen stands on one axis: centred in a column as wide as the widest of them, the stadium a relation
+      // another relation already leads to is numbered in.
+      mid(x, y0, y1, box(width: sh.impliedWidth * 1pt, align(center, specimen)))
       mid(x0 + pt(sh.key.label), y0, y1, run(name, size: sh.key.text))
     }
   }
@@ -1169,7 +1204,7 @@
 /// divided into the rows the tokens count (`block.rows`), a caption's, the column names' and the body's, and every
 /// horizontal rule of the three cells stands on one of those divisions, so a rule in one cell continues a rule in the
 /// next. Each word stands in its row's middle, by its capitals, and inset from its column's rule by one pad. The
-/// schedules list eight rows a half, in two halves; the parts name each part by its design code, its name and its
+/// schedules list eight rows a half, in two halves; the parts name each part by its number, its name and its
 /// kind, and the relations each relation by its mark and its words. The drawing block states the work and the view in
 /// the caption's and the names' rows, then the sheet's fields two to a row, each over two of the body's rows: its
 /// name in the first and its value in the second. Its last field is the acceptance: blank until a record accepts the
@@ -1204,50 +1239,57 @@
     down(x0, band-top, w)
     down(x1, band-top, w)
   }
-  // The two schedules: a caption over a rule, the column names over a rule, then the body's rows, each ruled from the
-  // next in the rule's colour; a half's columns ruled apart from the caption's rule down, and the halves at the middle.
-  let schedules = (
-    (x0: band-left, x1: relations, caption: s.schedule, names: (s.design, s.item, s.kind),
-      columns: (0pt, pt(g.code), pt(g.code + g.item))),
-    (x0: relations, x1: drawing, caption: s.relations, names: (s.mark, s.relation), columns: (0pt, pt(g.code))),
-  )
-  for t in schedules {
-    let half = (t.x1 - t.x0) / 2
-    mid(t.x0 + pad, band-top, caption-rule, cap(t.caption))
-    across(t.x0, t.x1, caption-rule, g.hair)
-    across(t.x0, t.x1, names-rule, g.hair)
-    for i in range(1, g.rows.body) { across(t.x0, t.x1, row-top(i), g.hair, c: rule) }
-    down(t.x0 + half, caption-rule, g.hair)
-    for x in (t.x0, t.x0 + half) {
-      for (k, dx) in t.columns.enumerate() {
-        if k > 0 { down(x + dx, caption-rule, g.hair) }
-        mid(x + dx + pad, caption-rule, names-rule, label(t.names.at(k)))
+  context {
+    // The column of numbers is as wide as the wider of its two names, the part's and the relation's, and never
+    // narrower than the tokens' (`block.code`), so a heading stands inside its column in every language; the parts'
+    // names keep their column, and the kinds take what is left.
+    let code = calc.max(pt(g.code), ..(s.partNumber, s.relationNumber).map(name => measure(label(name)).width + 2 * pad))
+    // The two schedules: a caption over a rule, the column names over a rule, then the body's rows, each ruled from
+    // the next in the rule's colour; a half's columns ruled apart from the caption's rule down, and the halves at the
+    // middle.
+    let schedules = (
+      (x0: band-left, x1: relations, caption: s.schedule, names: (s.partNumber, s.item, s.kind),
+        columns: (0pt, code, code + pt(g.item))),
+      (x0: relations, x1: drawing, caption: s.relations, names: (s.relationNumber, s.relation), columns: (0pt, code)),
+    )
+    for t in schedules {
+      let half = (t.x1 - t.x0) / 2
+      mid(t.x0 + pad, band-top, caption-rule, cap(t.caption))
+      across(t.x0, t.x1, caption-rule, g.hair)
+      across(t.x0, t.x1, names-rule, g.hair)
+      for i in range(1, g.rows.body) { across(t.x0, t.x1, row-top(i), g.hair, c: rule) }
+      down(t.x0 + half, caption-rule, g.hair)
+      for x in (t.x0, t.x0 + half) {
+        for (k, dx) in t.columns.enumerate() {
+          if k > 0 { down(x + dx, caption-rule, g.hair) }
+          mid(x + dx + pad, caption-rule, names-rule, label(t.names.at(k)))
+        }
       }
     }
-  }
-  // A schedule's entries fill the first half's rows, then the second's.
-  let at(t, i) = {
-    let (col, r) = (calc.floor(i / g.rows.body), calc.rem(i, g.rows.body))
-    (x: t.x0 + col * (t.x1 - t.x0) / 2, y0: row-top(r), y1: row-top(r + 1))
-  }
-  for (i, row) in p.schedule.enumerate() {
-    let c = at(schedules.at(0), i)
-    let cols = schedules.at(0).columns
-    mid(c.x + cols.at(0) + pad, c.y0, c.y1, run(row.code, font: mono, size: g.label, weight: "bold"))
-    mid(c.x + cols.at(1) + pad, c.y0, c.y1, run(row.item))
-    mid(c.x + cols.at(2) + pad, c.y0, c.y1, run(if row.kind == none { "—" } else { row.kind }))
-  }
-  context { for (i, entry) in p.at("relations", default: ()).enumerate() {
-    let t = schedules.at(1)
-    let c = at(t, i)
-    mid(c.x + pad, c.y0, c.y1, run(entry.mark, font: mono, size: g.label, weight: "bold"))
-    let words = run(entry.label)
-    // A relation's words are never shrunk: a half too narrow for them is refused.
-    if measure(words).width > (t.x1 - t.x0) / 2 - pt(g.code) - 2 * pad {
-      panic("plates_relations_wider: " + entry.mark + " " + entry.label)
+    // A schedule's entries fill the first half's rows, then the second's.
+    let at(t, i) = {
+      let (col, r) = (calc.floor(i / g.rows.body), calc.rem(i, g.rows.body))
+      (x: t.x0 + col * (t.x1 - t.x0) / 2, y0: row-top(r), y1: row-top(r + 1))
     }
-    mid(c.x + pt(g.code) + pad, c.y0, c.y1, words)
-  } }
+    for (i, row) in p.schedule.enumerate() {
+      let c = at(schedules.at(0), i)
+      let cols = schedules.at(0).columns
+      mid(c.x + cols.at(0) + pad, c.y0, c.y1, run(row.code, font: mono, size: g.label, weight: "bold"))
+      mid(c.x + cols.at(1) + pad, c.y0, c.y1, run(row.item))
+      mid(c.x + cols.at(2) + pad, c.y0, c.y1, run(if row.kind == none { "—" } else { row.kind }))
+    }
+    for (i, entry) in p.at("relations", default: ()).enumerate() {
+      let t = schedules.at(1)
+      let c = at(t, i)
+      mid(c.x + pad, c.y0, c.y1, run(entry.mark, font: mono, size: g.label, weight: "bold"))
+      let words = run(entry.label)
+      // A relation's words are never shrunk: a half too narrow for them is refused.
+      if measure(words).width > (t.x1 - t.x0) / 2 - code - 2 * pad {
+        panic("plates_relations_wider: " + entry.mark + " " + entry.label)
+      }
+      mid(c.x + code + pad, c.y0, c.y1, words)
+    }
+  }
   // The drawing block: the work over the view, the two as one group in the middle of the caption's and the names'
   // rows, the title's gap apart, then its fields.
   let tt = g.title

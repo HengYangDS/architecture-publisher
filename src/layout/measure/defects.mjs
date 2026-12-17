@@ -4,6 +4,9 @@
  */
 import { insideLength, kin, overlaps, owner, stretchesCross } from "./stretches.mjs";
 
+/** The room two wires keep: closer, two parallel wires read as one, and a wire reads as the edge of a card it runs along. */
+const ROOM = 24;
+
 /**
  * The spacing below which wiring misreads although no two wires cross: two
  * parallel wires closer than `parallel` read as one, and so do two closer than
@@ -18,15 +21,18 @@ import { insideLength, kin, overlaps, owner, stretchesCross } from "./stretches.
  * finds what the spacing could not.
  */
 export const ROUTE = Object.freeze({
-  parallel: 24,
+  parallel: ROOM,
   alongside: 40,
   run: 96,
   join: 48,
   jump: 400,
   label: 16,
   heads: 2,
-  /** A wire nearer a card's outline than this, along it, reads as that card's edge. */
-  outline: 12,
+  /** A wire nearer a card's outline than this reads as that card's edge: a card's edge keeps from a wire the room
+   *  another wire does. */
+  outline: ROOM,
+  /** A run along a card's edge reads as that edge once it runs along it for more than this. */
+  along: 12,
   /** A relation label further than this from its own wire names nothing. */
   reach: 24,
 });

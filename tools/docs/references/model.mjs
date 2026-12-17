@@ -188,11 +188,19 @@ export async function modelBlocks(root) {
   // whether a work has tested it, and what a delivery's page does for it.
   const drawn = (/** @type {any} */ row) => {
     if (row.dash) {
-      const pattern = `dashes of ${row.dash[0]} px, gaps of ${row.dash[1]} px`;
-      return row.stroke ? `${pattern}; ${row.stroke} px` : pattern;
+      // Four numbers are a dash, a gap, a short dash and a gap: the dash-dot line of a boundary (ISO 128-20).
+      const [dash, gap, dot] = row.dash;
+      const pattern =
+        row.dash.length === 4
+          ? `dashes of ${dash} px and dots of ${dot} px, ${gap} px apart`
+          : `dashes of ${dash} px, gaps of ${gap} px`;
+      return `${pattern}; ${row.stroke ? `${row.stroke} px` : "at a relation's weight"}`;
     }
     if (row.factor)
       return `continuous, ${row.factor} × the relation's weight; arrowhead ${row.arrow} × as large`;
+    if (row.dot) return `a dot of radius ${row.dot} × the line's weight where it ends on the other`;
+    if (row.gap)
+      return `a gap of ${row.gap} × the line's weight either side of the other, in the shorter`;
     return "stroke" in row ? `continuous, ${row.stroke} px` : "a number";
   };
   const linesTable = () =>

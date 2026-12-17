@@ -29,7 +29,7 @@ const STRIPS = [
   { shape: "hub", color: "#334965", weight: 3.2, arrow: 11.6, label: "HHHH" },
   { shape: "boundary", label: "HHHH" },
   { shape: "planned", label: "HHHH" },
-  { shape: "implied", color: "#617465", weight: 0.8, arrow: 5.8, label: "HHHH" },
+  { shape: "implied", color: "#617465", weight: 1.6, dash: "9 6", arrow: 5.8, label: "HHHH" },
 ];
 const CARDS = [
   { icon: "terminal", color: "#324f3e", label: "HHHH" },
@@ -299,7 +299,8 @@ test("the key sets a count as a figure at the plate's size, a hub line at the pl
     darknessFrom(image, [hub.left + 6, hub.top], [0, 1], hub.bottom - hub.top + 1, STRIPS[3].color),
   );
   assert.ok(Math.abs(heavy - STRIPS[3].weight) <= 0.4, `the hub's line is ${heavy} px heavy`);
-  // The line of a relation other relations already lead to, read the same way, is as light as the plate draws one.
+  // The line of a relation other relations already lead to, read the same way, has a relation's weight: its dashes,
+  // not its weight, tell it apart, and the column read falls on a dash.
   const faint = marks[6];
   const light = sum(
     darknessFrom(
@@ -310,10 +311,11 @@ test("the key sets a count as a figure at the plate's size, a hub line at the pl
       STRIPS[6].color,
     ),
   );
-  assert.ok(Math.abs(light - STRIPS[6].weight) <= 0.4, `the lighter line is ${light} px heavy`);
+  assert.ok(Math.abs(light - STRIPS[6].weight) <= 0.4, `the dashed line is ${light} px heavy`);
   // The boundary's sample has the weight of the boundary's row in the table, read across its left edge between
-  // its round corners where a dash covers it, and its dash and gap, read along its lower edge, which holds one
-  // whole dash between two gaps.
+  // its round corners where a dash covers it, and its dash-dot rhythm, read down its sides: a dot, as long as the
+  // row's short dash, standing between two gaps of the row's gap. The sample is short and round-cornered, so its top and
+  // bottom each hold a whole dash and its dots fall on its sides.
   const { stroke, dash } = HOUSE.lines.rows.boundary;
   const straight = Array.from(
     { length: boundary.bottom - boundary.top - 11 },
@@ -325,28 +327,33 @@ test("the key sets a count as a figure at the plate's size, a hub line at the pl
     ),
   );
   assert.ok(Math.abs(edge - stroke) <= 0.25, `the boundary's edge is ${edge} px heavy`);
-  const lower = darknessFrom(
-    image,
-    [boundary.left, boundary.bottom - 1],
-    [1, 0],
-    boundary.right - boundary.left + 1,
-    HOUSE.figure.boundary,
+  const edges = [boundary.left, boundary.left + 1, boundary.right - 1, boundary.right].map(
+    (column) =>
+      darknessFrom(
+        image,
+        [column, boundary.top],
+        [0, 1],
+        boundary.bottom - boundary.top + 1,
+        HOUSE.figure.boundary,
+      )
+        .map((value) => (value >= 0.5 ? "#" : " "))
+        .join("")
+        .match(/#+| +/gu),
   );
-  const stretches = lower
-    .map((value) => (value >= 0.5 ? "#" : " "))
-    .join("")
-    .match(/#+| +/gu);
-  const whole = stretches.slice(1, -1);
   assert.ok(
-    whole.some(
-      (stretch, index) =>
-        stretch.startsWith("#") &&
-        Math.abs(stretch.length - dash[0]) <= 1 &&
-        [whole[index - 1], whole[index + 1]].every(
-          (gap) => gap !== undefined && Math.abs(gap.length - dash[1]) <= 1,
-        ),
+    // A dot follows a gap between two inks, and the gap after it runs on at least as far, to the next dash round the
+    // corner.
+    edges.some((stretches) =>
+      stretches.some(
+        (stretch, index) =>
+          index >= 2 &&
+          stretch.startsWith("#") &&
+          Math.abs(stretch.length - dash[2]) <= 1 &&
+          Math.abs(stretches[index - 1].length - dash[3]) <= 1 &&
+          (stretches[index + 1]?.length ?? 0) >= dash[3] - 1,
+      ),
     ),
-    `the boundary's lower edge reads ${JSON.stringify(stretches)}`,
+    `the boundary's sides read ${JSON.stringify(edges)}`,
   );
 });
 
@@ -468,4 +475,45 @@ test("a drawing sheet's key draws the lighter line where the plate's key holds o
   };
   assert.ok((await inked([STRIPS[6]])) > 0, "the sheet's key draws the lighter line");
   assert.equal(await inked([]), 0);
+});
+
+test("a drawing sheet's key names every mark its plate's key holds, a row for each, after the part's number and the relation's", async () => {
+  const { sheet } = HOUSE.styles.drawing.page;
+  const { caption, names, body } = sheet.block.rows;
+  const module = (sheet.edges.bottom - sheet.edges.top) / (caption + names + body);
+  const [left, right] = [sheet.block.pad, sheet.key.label].map((x) =>
+    Math.round((sheet.edges.drawing + x) * PX),
+  );
+  // The rows of specimens over the reading column's floor, counted by the ink each row holds between the cell's pad
+  // and its words: a key of n rows stands n rows deep, the last on the floor.
+  const rows = async (legend) => {
+    const { typeset } = await platesOf(legend, "en", { style: "drawing" });
+    const { width, channels, pixels } = readPng(typeset.png[0].bytes);
+    const row = (at) => {
+      const [top, bottom] = [at + 1, at].map((n) =>
+        Math.round((sheet.edges.top - n * sheet.key.row * module) * PX),
+      );
+      const paper = pixels[((top + 4) * width + left - 4) * channels];
+      let count = 0;
+      for (let y = top + 4; y < bottom - 4; y += 1)
+        for (let x = left - 2; x < right - 2; x += 1)
+          if (Math.abs(pixels[(y * width + x) * channels] - paper) > 24) count += 1;
+      return count;
+    };
+    return Array.from({ length: legend.length }, (_, at) => row(at));
+  };
+  // The count of a relation's cited files, two lines that join at a dot and two that cross at a gap, the boundary and
+  // the ground of a part outside: five marks the figure draws, each with a specimen of its own.
+  const marks = [
+    STRIPS[2],
+    { shape: "joint", color: "#617465", weight: 1.6, label: "HHHH" },
+    { shape: "crossing", color: "#617465", weight: 1.6, label: "HHHH" },
+    STRIPS[4],
+    { shape: "outside", label: "HHHH" },
+  ];
+  const inked = await rows(marks);
+  assert.ok(
+    inked.every((count) => count > 0),
+    `every row of the key holds a specimen: ${inked.join(", ")}`,
+  );
 });

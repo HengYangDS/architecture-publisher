@@ -270,7 +270,7 @@ export function composePlates(model, views, typefaces, icons, style = HOUSE_STYL
           ...(run.measure ? { measure: run.measure } : {}),
         })),
         legend,
-        // The design code of each card, and the mark of each relation's label: a drawing set's schedule and its marks.
+        // The number of each card, and the number of each relation's label: a drawing set's schedules and its marks.
         codes: designCodesOf(model, one.figure.report.parts),
         relationMarks: relationMarksOf(one.figure.report.labels),
         // What the figure draws on, for the figure set alone: its rectangles, its text and its boundary.

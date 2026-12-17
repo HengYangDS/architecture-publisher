@@ -225,7 +225,7 @@ function svgOf(figure, frame, typefaces) {
 /**
  * A relation's line as a figure drawn at a type step draws it (`lineLook` and `drawLines` of `../lines.mjs`), in pt: the
  * table of lines' stroke, the step's arrowhead, which the line ends inside, and its colour; plain, into the hub,
- * and lighter, where other relations of the view already lead.
+ * and in its own dash, where other relations of the view already lead.
  * @param {{ lines?: any, tokens: any }} style
  * @param {number} step
  * @param {(px: number) => number} pt
@@ -251,11 +251,17 @@ function wireOf(style, step, pt) {
           arrow: pt(arrow),
           color: colors.line,
         };
-  // The lighter line keeps a plain line's arrowhead and colour (`lineLook`).
+  // A relation other relations already lead to is a plain line in its own short dash (`lineLook`).
   return {
     plain: line(false),
     heavy: line(true),
-    faint: { ...line(false), stroke: pt(lines.stroke(false, true)) },
+    faint: {
+      ...line(false),
+      dash: lines
+        .implied()
+        .split(" ")
+        .map((length) => pt(Number(length))),
+    },
   };
 }
 

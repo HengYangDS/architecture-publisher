@@ -252,9 +252,28 @@
 /// inside, as long as it is tall, so that the line runs into the head's middle and the head's tip ends the sample.
 #let key-wire(look) = {
   let (weight, arrow, paint) = (look.stroke * _k, look.arrow * _k, rgb(look.color))
+  let dash = look.at("dash", default: none)
   box(width: key-length, height: arrow, {
-    place(left + horizon, line(length: key-length - arrow + weight, stroke: weight + paint))
+    place(left + horizon, line(length: key-length - arrow + weight, stroke: (paint: paint, thickness: weight,
+      dash: if dash == none { none } else { dash.map(length => length * _k) })))
     place(left + top, dx: key-length - arrow, polygon(fill: paint, (0pt, 0pt), (arrow, arrow / 2), (0pt, arrow)))
+  })
+}
+/// Two lines as the figures draw them where they meet, at a plain line's weight and colour: one ending on the other
+/// with the joint's dot, or the upright broken by the gap either side of the other, each from its row of the table
+/// of lines.
+#let key-meet(look, dot: false) = {
+  let (weight, paint, mid) = (look.stroke * _k, rgb(look.color), roles.caption.size / 2)
+  let (radius, gap) = (_house.lines.rows.joint.dot * weight, _house.lines.rows.crossing.gap * weight)
+  box(width: key-length, height: roles.caption.size, {
+    place(left + top, dy: mid, line(length: key-length, stroke: weight + paint))
+    if dot {
+      place(left + top, dx: key-length / 2, dy: mid, line(length: mid, angle: 90deg, stroke: weight + paint))
+      place(left + top, dx: key-length / 2 - radius, dy: mid - radius, circle(radius: radius, fill: paint))
+    } else {
+      place(left + top, dx: key-length / 2, line(length: mid - gap, angle: 90deg, stroke: weight + paint))
+      place(left + top, dx: key-length / 2, dy: mid + gap, line(length: mid - gap, angle: 90deg, stroke: weight + paint))
+    }
   })
 }
 /// A region as the figures draw one: one line of the caption tall, at the card's radius.
@@ -274,7 +293,7 @@
   #titled("marks", in-role("reading", face: sans, weight: "bold", justify: false)[#_w.marks])
   #v(sp-m)
   // The key draws every row of the table of lines its figures can draw: a relation's line, one into the hub and one
-  // other relations already lead to (`key.wire`), a part or a relation planned or retired, in the dash its row names
+  // other relations already lead to (`key.wire`), two lines joined at a dot and two crossing at a gap, a part or a relation planned or retired, in the dash its row names
   // for the key, the boundary's region at its stroke and dash, and a part outside as its card is drawn. The figure's
   // card carries a planned or a retired part in the same dash, so the row is the key's own. A row no figure of this
   // book draws is not named.
@@ -289,6 +308,8 @@
     if wire != none and drawn("relation") { (key-wire(wire.plain), _w.relation) },
     if wire != none and drawn("emphasis") { (key-wire(wire.heavy), _w.hub) },
     if wire != none and drawn("implied") { (key-wire(wire.faint), _w.implied) },
+    if wire != none and drawn("joint") { (key-meet(wire.plain, dot: true), _w.joint) },
+    if wire != none and drawn("crossing") { (key-meet(wire.plain), _w.crossing) },
     if shown("planned") { (state("planned", rgb(_house.palette.mid)), _w.planned) },
     if shown("retired") { (state("retired", rgb(_house.figure.retired)), _w.retired) },
     if drawn("boundary") {

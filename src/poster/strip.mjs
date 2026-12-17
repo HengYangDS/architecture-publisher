@@ -240,9 +240,9 @@ export function drawSegments({ x, y, strip, colors: C }, draw) {
 const KEY_ARROW = figureMetrics(figureStyles(POSTER.steps[0])).wire.arrow;
 
 /**
- * The key's sample of a line that weight tells apart, as the figure draws one (`lineLook`): the shape the table of
- * lines names for its row, at the row's weight and with its arrowhead, named by `label`. The heavy line stands in the
- * oldest dye; the lighter line of a relation other relations already lead to, in a line's own colour.
+ * The key's sample of a line the figure tells apart from a plain relation's, as it draws one (`lineLook`): the shape
+ * the table of lines names for its row, at its weight and with its arrowhead, named by `label`. The heavy line stands
+ * in the oldest dye; a relation other relations already lead to, in a relation's colour and its own short dash.
  * @param {Style} style
  * @param {"emphasis" | "implied"} row
  * @param {string} label
@@ -254,7 +254,8 @@ export function keyLine(style, row, label) {
   return {
     shape: /** @type {string} */ (lines.key(row)),
     color: heavy ? colors.dye.at(-1) : colors.line,
-    weight: lines.stroke(heavy, !heavy),
+    weight: lines.stroke(heavy),
+    ...(heavy ? {} : { dash: lines.implied() }),
     arrow: fixed(KEY_ARROW * lines.arrow(heavy)),
     label,
   };

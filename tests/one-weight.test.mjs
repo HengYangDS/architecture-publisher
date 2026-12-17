@@ -192,7 +192,16 @@ test("the key draws an outside part's sample at a card's width and a planned or 
     await sourceOf("src/poster/part.mjs"),
     /stroke-width="\$\{L\?\.weight \?\? HOUSE\.strokes\.card\}"/u,
   );
-  const status = house.match(/entry\.shape == "hub"[\s\S]*?\} else \{([\s\S]*?)\n\}/u)?.[1] ?? "";
+  // A line into the hub or of a relation other relations already lead to draws the weight its entry names, which the
+  // key reads from the table of lines, in the dash the entry carries where it has one.
+  const hub =
+    house.match(/entry\.shape == "hub"[\s\S]*?\n\} else if entry\.shape == "joint"/u)?.[0] ?? "";
+  assert.match(hub, /\bthickness: weight\b/u);
+  assert.match(hub, /\bentry\.weight \* _k\b/u);
+  assert.match(hub, /\bentry\.dash\b/u);
+  assert.match(await sourceOf("src/poster/strip.mjs"), /\bweight: lines\.stroke\(heavy\)/u);
+  // A planned or retired line is drawn at a relation's weight, in the dash its row names for the key.
+  const status = house.match(/^\} else \{([\s\S]*?)\n\}$/mu)?.[1] ?? "";
   assert.match(status, /\bthickness: _house\.lines\.rows\.relation\.stroke \* _k\b/u);
   assert.match(status, /\bkeyDash\b/u);
 });

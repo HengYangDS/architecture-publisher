@@ -7,7 +7,13 @@ import { composeBookletFigures, figureFrame } from "../src/booklet/figures.mjs";
 import { HOUSE } from "../src/house.mjs";
 import { composePortraitFigure } from "../src/poster/compose/portrait-figure.mjs";
 import { planViews } from "../src/plan/views.mjs";
-import { figureMetrics, figureStyles, HOUSE_STYLE, POSTER } from "../src/poster/tokens.mjs";
+import {
+  figureMetrics,
+  figureStyles,
+  HOUSE_STYLE,
+  POSTER,
+  linesOf,
+} from "../src/poster/tokens.mjs";
 import { DENSE, denseModel } from "./fixtures/matrix.mjs";
 import { icons, typefaces } from "./fixtures/strips.mjs";
 
@@ -316,9 +322,18 @@ test("a page draws the line into its hub heavier, and leaves the strip and the c
     );
     const plain = px(figure.wire.plain.stroke);
     assert.notEqual(plain, weight, "the plain line and the hub's line differ in weight");
-    assert.ok(
-      figure.wire.faint.stroke < figure.wire.plain.stroke,
-      "the key's lighter line is lighter",
+    assert.equal(
+      figure.wire.faint.stroke,
+      figure.wire.plain.stroke,
+      "the implied line keeps the plain line's weight",
+    );
+    assert.deepEqual(
+      figure.wire.faint.dash,
+      linesOf(HOUSE_STYLE.lines)
+        .implied()
+        .split(" ")
+        .map((length) => Math.round((Number(length) / HOUSE.plate.pixelsPerPoint) * 10) / 10),
+      "the implied line is set in its own short dash",
     );
   } finally {
     await fs.rm(outDir, { recursive: true, force: true });

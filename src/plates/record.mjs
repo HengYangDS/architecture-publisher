@@ -137,13 +137,13 @@ function sheetOf({
     view: labels.view,
     generalNotes: labels.generalNotes,
     relations: labels.relations,
-    mark: labels.mark,
+    relationNumber: labels.relationNumber,
     schedule: labels.schedule,
-    design: labels.design,
+    partNumber: labels.partNumber,
     item: labels.item,
     kind: labels.kind,
     owns: labels.owns,
-    // The sheet's key: its title, its relation row and its boundary row.
+    // The sheet's key: its title, and the name of the boundary's row.
     key: labels.key,
     relation: labels.relation,
     package: labels.package,
@@ -196,7 +196,7 @@ export function platesRecord(input) {
   ];
   const plateRecords = plates.map((plate, index) => {
     const number = two(plate.page);
-    // A drawing set's schedule of parts: each part this sheet draws, its design code, its kind, and the files it
+    // A drawing set's schedule of parts: each part this sheet draws, its part number, its kind, and the files it
     // owns at the pin, named as the prototype's schedule names them (the holder, 2026-12-10: the schedule lists the
     // files, which supersedes the 2026-12-05 rule that no page states a source path).
     const schedule = (plate.codes ?? []).map((code) => {
@@ -239,11 +239,6 @@ export function platesRecord(input) {
       // The sheet's general notes, which a drawing set numbers under its schedule: the view's own words.
       generalNotes: generalNotesOf(plate.summary ?? null, model.locale),
       schedule,
-      // Whether its figure draws the package boundary, which a view lettered by tiers draws no frame for: the key
-      // names the marks the schedule cannot, and the boundary is one of them.
-      boundary: (plate.legend ?? []).some(
-        (/** @type {any} */ entry) => entry.shape === "boundary" || entry.shape === "bracket",
-      ),
       // A drawing set's marks on its relations: R and the label's place in reading order, with the box it stands in.
       relationMarks: plate.relationMarks ?? [],
       // The sheet's relation schedule: each mark its figure rings, the parts the relation joins and the words it

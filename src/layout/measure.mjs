@@ -222,8 +222,8 @@ export function measureRoutes(geometry, limit = Infinity) {
  * What a reader sees of a drawn sheet that its route defects do not: a wire run along a card's outline, which reads
  * as that card's edge; a relation label away from its own wire, which names nothing; how much of the field the
  * figure fills; and a wire between two parts inside the boundary that leaves it. Each is read from the geometry alone.
- * `edge` is the room within which a run along a card's top, foot or side reads as its outline, `reach` the most a
- * label may stand from its own wire.
+ * `edge` is the room within which a run along a card's top, foot or side for more than `ROUTE.along` reads as its
+ * outline, `reach` the most a label may stand from its own wire.
  * @param {{ cards: Map<string, { x: number, y: number, width: number, height: number }>,
  *   paths: Array<{ relations: Array<{ id: string, from?: string, to?: string }>, points: number[][] }>,
  *   labels: Array<{ relations: Array<{ id: string } | string>, x: number, y: number, width: number, height: number }>,
@@ -252,7 +252,7 @@ export function measureSheet(geometry, field, rule = {}) {
         const over = across
           ? Math.min(Math.max(x1, x2), card.x + card.width) - Math.max(Math.min(x1, x2), card.x)
           : Math.min(Math.max(y1, y2), card.y + card.height) - Math.max(Math.min(y1, y2), card.y);
-        if (near < edge && over > edge) {
+        if (near < edge && over > ROUTE.along) {
           outline += 1;
           outlineLength += over;
         }

@@ -88,7 +88,7 @@ export function settleOrders(paths, boxes, gaps, apart) {
           ];
       return edges.some((edge) => {
         const { shared, apart: off } = beside(s, edge);
-        return shared > ROUTE.outline && off < ROUTE.outline;
+        return shared > ROUTE.along && off < ROUTE.outline;
       });
     });
   /** The side of `box` a point stands on, or null. */

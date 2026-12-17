@@ -175,8 +175,8 @@
       "implied": {
         "meaning": "a relation another relation already leads to",
         "answers": "Does a reader reach this relation through another line of the view?",
-        "page": "half the weight of a connection's line, so the main chain stands out of it",
-        "stroke": 0.8,
+        "page": "a connection's line, as the page's renderer draws it",
+        "dash": [9, 6],
         "tested": false,
         "key": "implied"
       },
@@ -184,10 +184,26 @@
         "meaning": "the edge of the described repository",
         "answers": "Is part X inside the described repository?",
         "page": "a region around the parts inside, as the page's renderer draws it",
-        "stroke": 1.4,
-        "dash": [8, 5],
+        "stroke": 1.6,
+        "dash": [24, 4, 2.5, 4],
         "tested": true,
         "key": "boundary"
+      },
+      "joint": {
+        "meaning": "a relation's line that ends on a line of the same relations",
+        "answers": "Does this line join that one here, or only cross it?",
+        "page": "no expression",
+        "dot": 1.75,
+        "tested": false,
+        "key": "joint"
+      },
+      "crossing": {
+        "meaning": "two lines that cross without joining",
+        "answers": "Does this line join that one here, or only cross it?",
+        "page": "no expression",
+        "gap": 1.9,
+        "tested": false,
+        "key": "crossing"
       },
       "citations": {
         "meaning": "the files a relation cites",
@@ -200,7 +216,7 @@
         "meaning": "a planned part or relation",
         "answers": "Is X built, planned or retired?",
         "page": "a dashed line for a relation, the same as a retired one",
-        "dash": [6, 4],
+        "dash": [24, 6],
         "tested": false,
         "key": "planned",
         "keyDash": "dashed"
@@ -354,8 +370,8 @@
           "rows": 4,
           "outer": 20,
           "band": 16,
-          "heavy": 1.2,
-          "fine": 1.2
+          "heavy": 1.07,
+          "fine": 0.53
         },
         "foot": "sheet",
         "sheet": {
@@ -371,10 +387,11 @@
             "depth": 6,
             "uneven": 4
           },
-          "markSize": 10,
+          "markSize": 9,
           "markWidth": 24,
           "markHeight": 14,
-          "relationWidth": 24,
+          "relationWidth": 22,
+          "impliedWidth": 30,
           "key": {
             "row": 1.75,
             "label": 44,
@@ -386,9 +403,9 @@
             "headTracking": 1,
             "label": 9,
             "labelTracking": 0.6,
-            "cell": 0.8,
-            "frame": 1.2,
-            "hair": 0.5,
+            "cell": 1.07,
+            "frame": 1.07,
+            "hair": 0.53,
             "pad": 10,
             "rows": {
               "caption": 1,
@@ -408,7 +425,7 @@
               "gap": 6,
               "workTracking": 1.2,
               "viewTracking": 0.8,
-              "rule": 0.6,
+              "rule": 0.53,
               "valueSize": 12
             }
           }

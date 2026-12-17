@@ -1,10 +1,11 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { citedFiles, viewFacts } from "../src/facts/view.mjs";
+import { HOUSE } from "../src/house.mjs";
 import { validateModel } from "../src/model/load.mjs";
 import { lineWarnings } from "../src/poster/compose/plates.mjs";
 import { citationRuns, drawCount, placesAlong } from "../src/poster/lines.mjs";
-import { POSTER } from "../src/poster/tokens.mjs";
+import { HOUSE_STYLE, POSTER, colorsOf, ringWidestOf } from "../src/poster/tokens.mjs";
 import { minimalModel } from "./fixtures/models.mjs";
 import {
   INDIGO,
@@ -16,6 +17,7 @@ import {
   platesIn,
   countsOf,
   labelOf,
+  wiresOf,
 } from "./fixtures/strips.mjs";
 
 // Strip marks: the number a relation's line carries for the files it cites.
@@ -43,7 +45,14 @@ test("a line carries the number of files its relation cites, once, in the line's
   assert.doesNotMatch(plate.svg, /<path d="[^"]+" stroke=/u);
   // Every count has a clear place, and the plate names the rows of the table it draws.
   assert.deepEqual(plate.touching, []);
-  assert.deepEqual(plate.lines.toSorted(), ["boundary", "citations", "emphasis", "relation"]);
+  // Two of its lines end on a third of the same relations, so the figure draws a joint's dot and names the row.
+  assert.deepEqual(plate.lines.toSorted(), [
+    "boundary",
+    "citations",
+    "emphasis",
+    "joint",
+    "relation",
+  ]);
   // The relation labels are set in the regular weight, so the parts' names lead.
   const label = plate.runs.find(({ text }) => text === "loads fonts");
   assert.equal(label?.weight, 400);
@@ -78,6 +87,37 @@ test("a relation that cites one, two or seven files carries 1, 2 or 7, and one t
     ["1", "2", "7"],
   );
   assert.doesNotMatch(plate.svg, /<path d="[^"]+" stroke=/u);
+});
+
+test("a count on a dashed line is set in a line's own colour, as every relation's count is", async () => {
+  // Seven stations in a chain, each relation citing one file more than the last, and a skip from the third to the
+  // seventh that the chain already leads along: the skip is drawn in a short dash, and its count, 7, in a line's colour.
+  const ids = Array.from({ length: 7 }, (_, index) => `s${index + 1}`);
+  const pairs = [...ids.slice(1).map((id, index) => [ids[index], id]), ["s3", "s7"]];
+  const model = validateModel(
+    minimalModel({
+      components: ids.map((id) => ({ id, label: `Station ${id.slice(1)}` })),
+      relations: pairs.map(([from, to], index) => ({
+        id: `r${index}`,
+        from,
+        to,
+        label: "feeds",
+        files: files(index + 1),
+      })),
+      views: [{ id: "line", members: ids }],
+    }),
+  );
+  const {
+    plates: [plate],
+  } = await platesIn(model, stripStyle(HOUSE_STYLE.tokens, undefined, model));
+  const colors = colorsOf(HOUSE_STYLE.tokens);
+  assert.ok(wiresOf(plate.svg).some(({ dash, stroke }) => dash !== null && stroke === colors.line));
+  assert.deepEqual(
+    countsOf(plate)
+      .filter(({ text }) => text === "7")
+      .map(({ color }) => color),
+    [colors.line],
+  );
 });
 
 test("along a row the count stands above its line, and down a column right of it", async () => {
@@ -285,6 +325,56 @@ test("a count takes the first place where its figures touch no mark, and with no
   ]);
   assert.equal(blocked.clear, false);
   assert.deepEqual([blocked.texts[0].x, blocked.texts[0].top], [109, 102]);
+});
+
+test("a count on a falling run stands past the widest ring a sheet sets on it, never under the ring", () => {
+  const style = { size: 14, weight: 400, line: 20 };
+  const ring = 45;
+  const run = {
+    points: [
+      [100, 100],
+      [100, 140],
+    ],
+    count: 4,
+    color: "#617465",
+    radius: 7,
+    style,
+    ring,
+  };
+  // An implied relation's stadium (45 x 33) centred on a short run: every place along the run lies under it.
+  const mark = { x: 100 - ring / 2, y: 100, width: ring, height: 40 };
+  const place = (extra) => {
+    const texts = [];
+    const marks = [mark];
+    const clear = drawCount({ ...run, ...extra }, marks, {
+      text: (layer, value, x, top) => texts.push({ x, top }),
+      rects: [],
+      typefaces,
+    });
+    return { clear, texts, marks };
+  };
+  const past = place({});
+  assert.equal(past.clear, true);
+  assert.equal(past.texts[0].x, 100 + Math.ceil(ring / 2) + 2);
+  // Without the sheet's ring the fixed distance stays inside the stadium, and the count is reported.
+  assert.equal(place({ ring: 0 }).clear, false);
+});
+
+test("the widest ring a sheet sets is its implied stadium, and none off a sheet", () => {
+  const drawing = {
+    ...HOUSE_STYLE,
+    tokens: {
+      ...HOUSE_STYLE.tokens,
+      style: {
+        name: "drawing",
+        faces: {},
+        page: HOUSE.styles.drawing.page,
+        figure: HOUSE.styles.drawing.figure,
+      },
+    },
+  };
+  assert.equal(ringWidestOf(drawing), 45);
+  assert.equal(ringWidestOf(HOUSE_STYLE), 0);
 });
 
 test("a build names each count with no clear place by plate and relation, and each untested row its plates draw", () => {
