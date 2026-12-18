@@ -36,6 +36,13 @@
 #let _sheet-body = if _foot-look == "sheet" { _page-look.body } else { none }
 // A style whose quiet text is italic sets a plate's question so, in the serif its title is set in.
 #let _quiet-look = _look != none and _look.at("figure", default: none) != none and _look.figure.at("italic", default: false)
+// A style that sets its titles in a heavier weight names it in its page (`titleWeight`, 600 or more): its claim,
+// its plates' titles and its cover's title take the semibold; a style that names none sets them regular.
+#let _title-weight = if _page-look != none and _page-look.at("titleWeight", default: 400) >= 600 { "semibold" } else { "regular" }
+// A style that keeps its accent for what the work does not vouch for (`unverified`) counts in its foot what its
+// pages draw that the pin cannot verify, in the accent when there is any.
+#let _counts-unverified = _page-look != none and _page-look.at("unverified", default: false)
+#let unverified = rgb(_house.palette.at("unverified", default: _house.palette.ochre))
 
 // The tokens' measures in points: the four type sizes of the house style; the pitch and the leading of text; the
 // baselines of a page's head; a view summary's size and pitch on its plate; and the weights of a rule (across the
@@ -461,7 +468,7 @@
   let rev = _inputs.at("revision", default: "")
   let date = _inputs.at("date", default: "")
   tx(margin, _baseline.title, name, size: "head", weight: "semibold")
-  tx(claim-x, _baseline.title, claim, size: "title", font: display)
+  tx(claim-x, _baseline.title, claim, size: "title", font: display, weight: _title-weight)
   tx(margin, _baseline.lead, lead, fill: soft)
   // The overview checked alone states its build in its head; in the plates the foot states it, once a page.
   if not _in-plates {
@@ -475,8 +482,17 @@
 /// index gives them, what the plates rest on — its repository, the files it was built from, the page and the data —
 /// and the folio. One line at the foot's size and colour; facts the line cannot hold are refused, since text is never
 /// shrunk. The line states no acceptance: the plates are typeset before anyone accepts it.
-#let plates-foot(facts: ()) = context {
-  let words = json(_shared.files.plates).words
+#let plates-foot(facts: (), unverified-count: none) = context {
+  let plates-record = json(_shared.files.plates)
+  let words = plates-record.words
+  // A style that marks what the work does not vouch for states the count at the foot, clear of the facts and left of
+  // the folio: a plate's own where the plate gives its count, and the edition's on every other page.
+  let count = if _counts-unverified {
+    if unverified-count == none { plates-record.unverified } else { unverified-count }
+  } else { none }
+  let count-gap = if count == none { 0pt } else {
+    measure(text(size: sizes.small, count.text)).width + 32pt
+  }
   hrule(_frame.rule)
   tx(margin, _frame.foot, link(<archpub-contents>, words.foot), size: "small", fill: soft)
   let at = margin + measure(text(size: sizes.small, words.foot)).width
@@ -488,8 +504,13 @@
       size: "small", fill: soft)
     at += measure(text(size: sizes.small, fact.value)).width
   }
-  if at > page-width - margin - 60pt {
+  let limit = if count == none { page-width - margin - 60pt } else { page-width - margin - 48pt - count-gap }
+  if at > limit {
     panic("plates_closing_too_long: the facts at the foot pass the folio")
+  }
+  if count != none {
+    txr(page-width - margin - 48pt, _frame.foot, 640pt, count.text, size: "small",
+      fill: if count.parts + count.relations > 0 { unverified } else { soft })
   }
   txr(page-width - margin, _frame.foot, 300pt, counter(page).display(), size: "small", fill: soft)
 }
@@ -575,11 +596,11 @@
   let head-base = _baseline.title + drop
   if label != none {
     tx(margin, head-base, label, size: label-style.size, font: label-style.font, fill: label-style.fill,
-      weight: if label-style.font == sans { "semibold" } else { "regular" })
+      weight: label-style.at("weight", default: if label-style.font == sans { "semibold" } else { "regular" }))
   }
   // The lead stands under the title, where the title begins.
   let x = if label == none { margin } else { _e.claim * 1pt }
-  tx(x, head-base, title, size: "title", font: display)
+  tx(x, head-base, title, size: "title", font: display, weight: _title-weight)
   if lead != none { tx(x, _baseline.lead + drop, lead, fill: soft, font: if _quiet-look { serif } else { sans },
     style: if _quiet-look { "italic" } else { "normal" }) }
 }
@@ -706,18 +727,41 @@
   }
 }
 
-/// A plate's reading in the width its figure leaves: the view's summary, justified as prose at any width. A summary
-/// taller than the body is refused, since text is never shrunk.
+/// A plate's reading in the width its figure leaves: the view's summary, justified as prose at any width, and, in a
+/// style that keeps its accent for what the work does not vouch for, the parts the plate draws in a table ruled across
+/// only, each with the files it claims at the pin and the accent on a part that claims none. A summary taller than the
+/// body is refused, since text is never shrunk.
 #let _reading(p, x, w, height) = {
   let (size, pitch) = (_view-summary.size, _view-summary.pitch)
   // The reading stands on tinted paper with an accent edge at its left (the holder, 2026-12-08:
   // 横版的文字说明也应该用底色块).
   let inset = _house.plates.panel.inset * 1pt
   let lift = _house.plates.panel.lift * 1pt
+  let schedule-table() = grid(
+    columns: (1fr, auto),
+    // Each later cell's left inset is the gap between columns, so a row's rule runs unbroken across.
+    inset: (x, y) => (left: if x == 0 { 0pt } else { 12pt }, right: 0pt, top: 7pt, bottom: 7pt),
+    align: (x, y) => if x == 1 { right } else { left },
+    stroke: (x, y) => (bottom: _line.hair + rule),
+    text(size: sizes.small, weight: "semibold", fill: soft, tracking: _tracking, upper(p.sheet.owns)),
+    "",
+    ..p.schedule.map(entry => (
+      text(size: sizes.text, weight: "semibold", font: sans, fill: ink, entry.item),
+      if entry.files == 0 {
+        text(size: sizes.text, font: sans, fill: unverified, p.sheet.noFile)
+      } else {
+        text(size: sizes.text, font: sans, fill: soft, str(entry.files))
+      },
+    )).flatten(),
+  )
   let reading-column() = block(width: w, fill: rgb(_house.figure.tint),
     inset: (x: inset, y: lift), stroke: (left: _house.plates.panel.edge * _pt + green), {
     set block(spacing: 0pt)
     if p.summary != none { prose(w - 2 * inset, p.summary, size: size, font: serif, pitch: pitch) }
+    if _counts-unverified and p.schedule.len() > 0 {
+      v(pitch)
+      schedule-table()
+    }
   })
   context {
     let limit = height - pitch - 2 * lift
@@ -776,12 +820,14 @@
       fill: if _mark-look == "disc" { paper } else { ink }, str(number)))))
 }
 
-/// A plate's part notes as the engine set them (src/poster/compose/notes.mjs), each column at its place in the body.
 /// A plate's part notes as the engine set them (src/poster/compose/notes.mjs), in one column at its place in the body.
 /// The view's summary stands at their head, justified as prose where that takes no more lines than the engine broke it
 /// into, which raises the notes by the lines it saves, and otherwise on the engine's lines. Each note stands on the
 /// engine's lines and baselines an indent in, its number's disc in the indent on its first line; a line that names a
 /// measure is spread to it, as a card's detail is. A line wider than its column is refused, since text is never shrunk.
+/// In a style that counts what it cannot verify, the notes stand in for the one-ink table: each note's name carries the
+/// files its part claims at the pin at its right end, the accent where it claims none, and a hair rule closes each note
+/// across the column.
 #let _notes(n) = {
   let body-top = _e.bodyTop * 1pt
   let inset = _house.plates.panel.inset * 1pt
@@ -829,12 +875,25 @@
     }
     for column in n.columns {
       let x = margin + column.x * 1pt
-      for line in column.lines {
-        let body = box(line.runs.map(placed).join())
-        if measure(body).width > (column.width - line.x) * 1pt + 0.5pt {
-          panic("plates_text_wider: " + line.runs.map(r => r.text).join())
+      for entry in column.lines {
+        let body = box(entry.runs.map(placed).join())
+        if measure(body).width > (column.width - entry.x) * 1pt + 0.5pt {
+          panic("plates_text_wider: " + entry.runs.map(r => r.text).join())
         }
-        place(left + top, dx: x + line.x * 1pt, dy: body-top + line.y * 1pt, body)
+        place(left + top, dx: x + entry.x * 1pt, dy: body-top + entry.y * 1pt, body)
+        // A style that counts what it cannot verify tables its notes: the files the note's part claims at the pin
+        // stand at its name line's right end, the accent where it claims none, and a hair rule closes each note
+        // across the column.
+        if _counts-unverified and entry.at("fileCount", default: none) != none {
+          let count = entry.fileCount
+          let said = if count.files == 0 { count.noFile } else { str(count.files) }
+          let side = text(font: sans, size: entry.runs.first().size * 1pt, fill: if count.files == 0 { unverified } else { soft }, top-edge: "baseline", bottom-edge: "baseline", said)
+          place(left + top, dx: x + column.width * 1pt - measure(side).width, dy: body-top + entry.y * 1pt, side)
+        }
+        if _counts-unverified and entry.at("end", default: false) {
+          place(left + top, dx: x + entry.x * 1pt, dy: body-top + entry.y * 1pt + 6pt,
+            pdf.artifact(line(length: (column.width - entry.x) * 1pt, stroke: _line.hair + rule)))
+        }
       }
       for d in column.discs {
         _disc(x + n.disc.radius * 1pt, body-top + d.y * 1pt - _house.mark.middle * sizes.text, d.number, n.disc)
@@ -1388,7 +1447,7 @@
         if r.front.claim != none {
           block(width: _half, spacing: 0pt, {
             set par(leading: 42pt, spacing: 0pt, justify: false)
-            text(font: display, size: sizes.title, fill: ink, top-edge: "baseline", bottom-edge: "baseline", r.front.claim)
+            text(font: display, weight: _title-weight, size: sizes.title, fill: ink, top-edge: "baseline", bottom-edge: "baseline", r.front.claim)
           })
         }
       }),
@@ -1666,7 +1725,7 @@
     line(length: 72pt, stroke: _line.cover + green)
     // The title's first baseline sits a cap height and a gap below the rule.
     v(_e.cover * 0.72pt + 40pt)
-    let cover-text(body) = text(font: display, size: _e.cover * 1pt, par(leading: _e.cover * 1.08pt, body))
+    let cover-text(body) = text(font: display, weight: _title-weight, size: _e.cover * 1pt, par(leading: _e.cover * 1.08pt, body))
     context {
       let lines = _cover-lines(r.title, title-width, _e.cover * 1pt, cover-text)
       if lines == none { block(width: title-width, move(dx: -7pt, cover-text(r.title))) } else {
@@ -1707,13 +1766,13 @@
   for p in r.plates {
     pagebreak()
     [#heading(p.title)#label(p.key)]
-    context if measure(text(font: display, size: sizes.title, p.title)).width > page-width - margin - _e.claim * 1pt {
+    context if measure(text(font: display, weight: _title-weight, size: sizes.title, p.title)).width > page-width - margin - _e.claim * 1pt {
       panic("plates_title_too_long: " + p.title)
     }
     // A page drawn as a sheet rules no head and sets no key or title block: its caption, its schedule and its
     // drawing block stand in their place.
     if _foot-look == "sheet" { _sheet-page(p) } else {
-    _head(p.number, p.title, lead: p.question, label-style: (size: "title", font: display, fill: green))
+    _head(p.number, p.title, lead: p.question, label-style: (size: "title", font: display, fill: green, weight: _title-weight))
     // The line back: after the question, on its line, the overview's element that names this plate's view. Where it
     // passes the margin it gives way to the overview's word, and where that passes too there is none: a long question
     // keeps its plate. The answer below stands clear of the line back as shown.
@@ -1737,7 +1796,7 @@
         let question = measure(lead(p.question)).width
         let shown = shown-back()
         let back = if shown == none { 0pt } else { _e.back * 1pt + measure(lead("↖ " + shown)).width }
-        let title = measure(text(font: display, size: sizes.title, p.title)).width
+        let title = measure(text(font: display, weight: _title-weight, size: sizes.title, p.title)).width
         let x = _e.claim * 1pt + calc.max(title, question + back) + _e.answer.after * 1pt
         let w = page-width - margin - x
         // A record whose plate carries no engine lines (one composed by hand) is held to the house's lines alone.
@@ -1765,7 +1824,7 @@
     _key(p.marks, p.title)
     // A sheet draws its foot in its title block alone (ISO 7200's fields); an edition's own foot line would run
     // through the zone frame's band, so a sheet page draws none.
-    if _foot-look == "line" { plates-foot() } else if _foot-look != "sheet" { _title-block(p) }
+    if _foot-look == "line" { plates-foot(unverified-count: p.unverified) } else if _foot-look != "sheet" { _title-block(p) }
     }
   }
 

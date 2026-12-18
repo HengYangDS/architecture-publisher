@@ -30,6 +30,8 @@ import { DEFAULT_LOCALE, keyedByLanguage } from "../locale.mjs";
  * @typedef {{
  *   title: string, plate: string, date: string, language: string, license: string, parts: string,
  *   of: (one: string, all: string) => string,
+  unverified: (parts: number, relations: number) => string,
+ *   owns: string, noFile: string,
  *   generalNotes: string, relations: string, relationNumber: string, view: string, schedule: string,
  *   partNumber: string, item: string, kind: string,
  *   drawing: string, sheetNumber: string, revision: string, scale: string, notToScale: string, drawn: string,
@@ -113,6 +115,10 @@ const WORDS = Object.freeze({
       relation: "Relation",
       package: "Package boundary",
       of: (one, all) => `${one} of ${all}`,
+      owns: "Files",
+      noFile: "claims no file",
+      unverified: (parts, relations) =>
+        `Not verified: ${parts} ${parts === 1 ? "part" : "parts"}, ${relations} ${relations === 1 ? "relation" : "relations"}`,
     }),
   }),
   "zh-CN": Object.freeze({
@@ -182,6 +188,9 @@ const WORDS = Object.freeze({
       relation: "关系",
       package: "包的边界",
       of: (one, all) => `${one} / ${all}`,
+      owns: "文件",
+      noFile: "未列文件",
+      unverified: (parts, relations) => `未证实：部件 ${parts} 个，关系 ${relations} 条`,
     }),
   }),
   "zh-TW": Object.freeze({
@@ -251,6 +260,9 @@ const WORDS = Object.freeze({
       relation: "關係",
       package: "包的邊界",
       of: (one, all) => `${one} / ${all}`,
+      owns: "檔案",
+      noFile: "未列檔案",
+      unverified: (parts, relations) => `未證實：部件 ${parts} 個，關係 ${relations} 條`,
     }),
   }),
   es: Object.freeze({
@@ -322,6 +334,10 @@ const WORDS = Object.freeze({
       relation: "Relación",
       package: "Límite del paquete",
       of: (one, all) => `${one} de ${all}`,
+      owns: "Archivos",
+      noFile: "no reclama archivos",
+      unverified: (parts, relations) =>
+        `Sin verificar: ${parts} ${parts === 1 ? "parte" : "partes"}, ${relations} ${relations === 1 ? "relación" : "relaciones"}`,
     }),
   }),
   ko: Object.freeze({
@@ -392,6 +408,9 @@ const WORDS = Object.freeze({
       relation: "관계",
       package: "패키지 경계",
       of: (one, all) => `${one} / ${all}`,
+      owns: "파일",
+      noFile: "파일 없음",
+      unverified: (parts, relations) => `검증되지 않음: 부품 ${parts}개, 관계 ${relations}개`,
     }),
   }),
 });

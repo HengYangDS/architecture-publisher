@@ -1,4 +1,4 @@
-import { resolvePalette } from "./model/palette.mjs";
+import { inkTokens, resolvePalette } from "./model/palette.mjs";
 import { HOUSE_FACES, STYLES, declaredStyle } from "./model/style.mjs";
 
 /** The page style a model names, the house's first (考工, `register`) when it names none. */
@@ -10,6 +10,12 @@ const styleNameOf = (model) => model.style ?? STYLES[0];
  */
 export const facesOf = (model) =>
   Object.freeze({ ...HOUSE_FACES, ...(declaredStyle(styleNameOf(model)).faces ?? {}) });
+
+/**
+ * The weight a page style sets its titles in: the style's own where it names one, else the house's regular (400).
+ * @param {any} model the validated model
+ */
+export const titleWeightOf = (model) => declaredStyle(styleNameOf(model)).page?.titleWeight ?? 400;
 
 /**
  * The plates' style: the palette the model chooses, and the plates' measured facts, which the drawing reads
@@ -31,6 +37,9 @@ export function paletteStyle(model, facts) {
   const declared = declaredStyle(name);
   // A model's palette is the one it names; one that names none takes its page style's own, then the schema's default.
   const palette = resolvePalette(model.palette ?? declared.palette ?? null);
+  // A one-ink style (`styles.<name>.ink`) spends its palette as one ink and tints of it, and keeps the accent for
+  // what the work does not vouch for; the palette's name and roles stay the palette's, as its record states them.
+  const tinted = declared.ink ? inkTokens(palette, declared.ink.dye) : palette.tokens;
   const look = Object.freeze({
     name,
     faces: facesOf(model),
@@ -41,7 +50,7 @@ export function paletteStyle(model, facts) {
   // drawing sheet states that its wires carry no emphasis, so every wire of its figures is drawn alike.
   const omits = declared.omits ?? null;
   const style = {
-    tokens: Object.freeze({ ...palette.tokens, style: look }),
+    tokens: Object.freeze({ ...tinted, style: look }),
     facts,
     ...(omits ? { omits: Object.freeze([...omits]) } : {}),
   };

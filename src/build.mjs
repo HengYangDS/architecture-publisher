@@ -40,7 +40,7 @@ import { refuse } from "./refusal.mjs";
 import { bindSources } from "./sources/bind.mjs";
 import { measureCoverage, uncitedStatements } from "./sources/coverage.mjs";
 import { commitDate, commitOf, commitTime, releaseOf } from "./sources/git.mjs";
-import { facesOf, paletteStyle } from "./style.mjs";
+import { facesOf, paletteStyle, titleWeightOf } from "./style.mjs";
 import { verifySupply } from "./supply.mjs";
 
 export { DELIVERY_FORMAT, PNG_WIDTHS, platePages } from "./manifest.mjs";
@@ -242,7 +242,11 @@ async function stopped(prepared) {
 async function admitted(modelPath) {
   const icons = await loadIcons();
   const loaded = await loadModel(modelPath, { icon: icons.has });
-  return { icons, loaded, typefaces: await loadTypefaces(facesOf(loaded.model)) };
+  return {
+    icons,
+    loaded,
+    typefaces: await loadTypefaces(facesOf(loaded.model), titleWeightOf(loaded.model)),
+  };
 }
 
 /**
@@ -516,6 +520,7 @@ export async function buildDelivery(modelPath, out, options = {}, listener = () 
             plates: prepared.plates,
             icons: prepared.icons,
             facts: prepared.facts,
+            unverified: unverifiedOf(prepared),
             publisher: await publisherVersion(),
             typst: TYPST_VERSION,
             overview: Boolean(overview),
@@ -631,4 +636,35 @@ export async function scaffoldGuide(modelPath, out) {
     throw error;
   }
   return { out: target, draft: GUIDE_DRAFT, files: page.diagrams.map(({ file }) => file) };
+}
+
+/**
+ * What the edition cannot verify at the pin, for each plate and for the whole: the parts that claim no file, which
+ * no file read at the pin stands behind, and the relations that cite none. Counted on the views as they were planned,
+ * each part and relation once.
+ * @param {any} prepared
+ */
+export function unverifiedOf(prepared) {
+  const { facts } = prepared.style;
+  const membersOf = new Map(prepared.model.groups.map(({ id, members }) => [id, members]));
+  /** @param {any[]} planned */
+  const count = (planned) => {
+    const parts = new Set();
+    const relations = new Set();
+    for (const view of planned) {
+      // A group card stands for its members, so a member that claims no file is counted with the card.
+      for (const component of view.components)
+        for (const id of component.group ? (membersOf.get(component.id) ?? []) : [component.id])
+          if (!facts.owned(id).length) parts.add(id);
+      for (const relation of view.relations)
+        if (!facts.view(view).cited(relation)) relations.add(relation.id);
+    }
+    return { parts: parts.size, relations: relations.size };
+  };
+  return {
+    /** @param {{ views: string[] }} plate */
+    plate: (plate) =>
+      count(prepared.views.filter((/** @type {any} */ view) => plate.views.includes(view.id))),
+    edition: count(prepared.views),
+  };
 }

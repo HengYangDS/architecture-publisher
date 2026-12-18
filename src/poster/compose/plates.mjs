@@ -5,6 +5,7 @@
  */
 import { mayTrunk } from "../../layout/placement.mjs";
 import { HOUSE_STYLE, POSTER } from "../tokens.mjs";
+import { wordsOf } from "../../locale.mjs";
 import { columnsPlate, matrixOf, radialOf, spineOf } from "./boxed.mjs";
 import {
   byMatrixRule,
@@ -16,11 +17,21 @@ import {
 import { gateFailures } from "./gates.mjs";
 import { notedParts, notesOf } from "./notes.mjs";
 import { takenPlan } from "./terms.mjs";
-import { figureBoxOf, plateScaleOf, styledView, unfittable } from "./plates/compositions.mjs";
+import {
+  figureBoxOf,
+  plateScaleOf,
+  styledView,
+  unfittable,
+} from "./plates/compositions.mjs";
 import { designCodesOf, legendOf, relationMarksOf } from "./plates/key.mjs";
 import { bestWithin, extentOf, shareOf, tiersOf } from "./plates/plan.mjs";
 
-export { admitsView, figureBoxOf, plateScaleOf, styledView } from "./plates/compositions.mjs";
+export {
+  admitsView,
+  figureBoxOf,
+  plateScaleOf,
+  styledView,
+} from "./plates/compositions.mjs";
 export { gutterFor, lineWarnings } from "./plates/key.mjs";
 export { aboveRatherThanBeside } from "./plates/plan.mjs";
 
@@ -73,16 +84,32 @@ export function compositionWarnings(plates) {
  * @param {any} icons
  * @param {import("../strip.mjs").Style} [style] the house tokens and no measured facts unless given
  */
-export function composePlates(model, views, typefaces, icons, style = HOUSE_STYLE) {
+export function composePlates(
+  model,
+  views,
+  typefaces,
+  icons,
+  style = HOUSE_STYLE,
+) {
   const boundaryName = model.repository?.name ?? model.title;
   // Each view as this style draws it: a style that names a composition draws every view it can in that composition.
   // Whether the view itself named its composition is kept, since only an author's name can go unfitted.
   return views
-    .map((view) => ({ authored: view.composition ?? null, view: styledView(view, style) }))
+    .map((view) => ({
+      authored: view.composition ?? null,
+      view: styledView(view, style),
+    }))
     .map(({ authored, view }, index) => {
       // A sheet draws a view its body refuses at the plate's own step at a denser one; every other page at the plate's.
       const scale = plateScaleOf(model, view, typefaces, icons, style);
-      const scene = { model, typefaces, icons, style, scale, box: figureBoxOf(style, scale) };
+      const scene = {
+        model,
+        typefaces,
+        icons,
+        style,
+        scale,
+        box: figureBoxOf(style, scale),
+      };
       // The matrix's rule reads the bare plan's own figure in tiers at the full width, of the rows its engine draws: a
       // ranked layout is the tiers figure's, so a plate drawn in another composition takes the box, and is weighed
       // against the type step, of its bare plan. That figure is the same whether the plan sets its summary beside or
@@ -93,10 +120,19 @@ export function composePlates(model, views, typefaces, icons, style = HOUSE_STYL
       const kindIn = (/** @type {Scene} */ planned) => {
         const full = bestWithin(planned, view, planned.box.width);
         if (!full) return unfittable(view);
-        return { full, kind: compositionOf(view, full.one.layout.measures.routes, shapes) };
+        return {
+          full,
+          kind: compositionOf(view, full.one.layout.measures.routes, shapes),
+        };
       };
-      const planIn = (/** @type {Scene} */ planned, /** @type {string} */ kind) => {
-        const tiers = tiersOf(kind === "tiers" ? planned : { ...planned, beside: true }, view);
+      const planIn = (
+        /** @type {Scene} */ planned,
+        /** @type {string} */ kind,
+      ) => {
+        const tiers = tiersOf(
+          kind === "tiers" ? planned : { ...planned, beside: true },
+          view,
+        );
         return { tiers, bare: tiers.plan({}), kind };
       };
       // A trunk chooses no composition: where the plan with trunks draws one, in its figure at the full width or in its
@@ -110,9 +146,13 @@ export function composePlates(model, views, typefaces, icons, style = HOUSE_STYL
       const decided = () => (trunkPlan ??= planIn(base, withTrunks.kind));
       const drew =
         readsTiers(view, withTrunks.kind) &&
-        Boolean(withTrunks.full.one.layout.trunked || decided().bare.tiers.one.layout.trunked);
+        Boolean(
+          withTrunks.full.one.layout.trunked ||
+          decided().bare.tiers.one.layout.trunked,
+        );
       const without = drew ? kindIn(plain).kind : withTrunks.kind;
-      const kept = !drew || (without === "tiers" && withTrunks.kind === "tiers");
+      const kept =
+        !drew || (without === "tiers" && withTrunks.kind === "tiers");
       /** The scene the plate is composed in. */
       const settled = kept ? base : plain;
       const { tiers, bare, kind } = kept ? decided() : planIn(plain, without);
@@ -134,12 +174,15 @@ export function composePlates(model, views, typefaces, icons, style = HOUSE_STYL
       const refused =
         free &&
         (free.fault ??
-          (!view.composition && set === null && free.one.step < bare.tiers.one.step
+          (!view.composition &&
+          set === null &&
+          free.one.step < bare.tiers.one.step
             ? "type"
             : null));
       // A radial figure or a spine a rule takes and the plate does not draw leaves the view to the matrix's rule; one
       // its author names, to tiers, as a named matrix that does not fit.
-      const fallback = free && !view.composition ? byMatrixRule(view, routes) : kind;
+      const fallback =
+        free && !view.composition ? byMatrixRule(view, routes) : kind;
       const other =
         free && !refused
           ? free
@@ -147,7 +190,9 @@ export function composePlates(model, views, typefaces, icons, style = HOUSE_STYL
             ? matrixOf(settled, view, bare.tiers)
             : null;
       // A plate drawn in tiers takes a ranked layout on its terms.
-      const { planned: plan, ranked } = other ? { planned: bare, ranked: false } : takenPlan(tiers);
+      const { planned: plan, ranked } = other
+        ? { planned: bare, ranked: false }
+        : takenPlan(tiers);
       // A plate in tiers sets its parts' notes where they fit, the figure giving up type and at most one wiring defect
       // for them (notes.mjs); a plate drawn in another composition keeps its figure without them.
       /** The type steps a figure beside the notes may take: every step its engine offers. */
@@ -155,6 +200,37 @@ export function composePlates(model, views, typefaces, icons, style = HOUSE_STYL
       // A page drawn as a sheet sets the view's summary and its parts' notes in the sheet's own block, under the
       // schedule, so its figure takes the whole body and no column stands beside it.
       const sheet = settled.style?.tokens?.style?.page?.foot === "sheet";
+      // A style that counts what it cannot verify carries each note's file count at its name line's right end, as
+      // the notes stand in for the one-ink table: the count of the files the part claims at the pin, or the words
+      // for a part that claims none.
+      const countsFiles =
+        Boolean(settled.style?.tokens?.style?.page?.unverified) &&
+        settled.style?.facts;
+      const fileCounts = countsFiles
+        ? new Map(
+            notedParts(view).map((part) => {
+              const group = model.groups.find(
+                (/** @type {any} */ one) => one.id === part.id,
+              );
+              const claimed = model.components.some(
+                (/** @type {any} */ one) => one.id === part.id,
+              )
+                ? [part.id]
+                : (group?.members ?? []);
+              return [
+                part.id,
+                {
+                  files: claimed.reduce(
+                    (count, id) =>
+                      count + (settled.style.facts.owned(id)?.length ?? 0),
+                    0,
+                  ),
+                  noFile: wordsOf(model.locale).sheet.noFile,
+                },
+              ];
+            }),
+          )
+        : null;
       const noted =
         other || sheet
           ? { record: { why: other ? "kind" : "sheet" } }
@@ -162,6 +238,7 @@ export function composePlates(model, views, typefaces, icons, style = HOUSE_STYL
               typefaces,
               model,
               view,
+              fileCounts,
               planned: {
                 ...plan.tiers,
                 ...plan.tiers.one.layout.measures,
@@ -172,14 +249,31 @@ export function composePlates(model, views, typefaces, icons, style = HOUSE_STYL
               // The figure a box beside the notes draws at any of the steps its engine offers: the best of the rows its
               // engine draws at those steps, then over that figure, as `planOf` draws a plate's own. Its cards are asked
               // for as the notes ask: without their details, which the notes carry.
-              figureIn: (/** @type {number} */ width, /** @type {number} */ height, cards = {}) => {
-                const own = bestWithin({ ...settled, ranked }, view, width, height, {
-                  steps,
-                  ...cards,
-                });
+              figureIn: (
+                /** @type {number} */ width,
+                /** @type {number} */ height,
+                cards = {},
+              ) => {
+                const own = bestWithin(
+                  { ...settled, ranked },
+                  view,
+                  width,
+                  height,
+                  {
+                    steps,
+                    ...cards,
+                  },
+                );
                 return (
                   own &&
-                  bestWithin({ ...settled, ranked }, view, width, height, { steps, ...cards }, own)
+                  bestWithin(
+                    { ...settled, ranked },
+                    view,
+                    width,
+                    height,
+                    { steps, ...cards },
+                    own,
+                  )
                 );
               },
             });
@@ -193,7 +287,9 @@ export function composePlates(model, views, typefaces, icons, style = HOUSE_STYL
       const sheetPage = settled.style?.tokens?.style?.page?.foot === "sheet";
       const detailed =
         !notes && !sheetPage && notedParts(view).length && !standing.one.details
-          ? bestWithin(settled, view, standing.width, standing.height, { details: true })
+          ? bestWithin(settled, view, standing.width, standing.height, {
+              details: true,
+            })
           : null;
       const chosen = detailed ?? standing;
       const {
@@ -218,7 +314,8 @@ export function composePlates(model, views, typefaces, icons, style = HOUSE_STYL
             : columns
               ? "columns"
               : "tiers";
-      const unfitted = authored !== null && authored !== drawn ? authored : null;
+      const unfitted =
+        authored !== null && authored !== drawn ? authored : null;
       // The notes take the reading's place, the summary at their head: the figure keeps its column and they the body's
       // right (notes.mjs).
       const { share, reading, standfirst, head } = notes
@@ -229,10 +326,17 @@ export function composePlates(model, views, typefaces, icons, style = HOUSE_STYL
             head: null,
           }
         : plan;
-      const legend = legendOf(model, view, boundaryName, style, one.figure.lines, {
-        matrix: one.figure.matrix,
-        spine: Boolean(spine),
-      });
+      const legend = legendOf(
+        model,
+        view,
+        boundaryName,
+        style,
+        one.figure.lines,
+        {
+          matrix: one.figure.matrix,
+          spine: Boolean(spine),
+        },
+      );
       return {
         page: index + 1,
         views: [view.id],
@@ -284,12 +388,18 @@ export function composePlates(model, views, typefaces, icons, style = HOUSE_STYL
           // A matrix records the route defects of the figure in tiers at the full width, which the rule weighs, and so
           // does a plate in tiers whose view the rule weighed: the figure of the plan the plate is composed from.
           ...(matrix ? { kind: "matrix", tiers: { routes } } : {}),
-          ...(drawn === "tiers" && readByMatrixRule(view) ? { tiers: { routes } } : {}),
+          ...(drawn === "tiers" && readByMatrixRule(view)
+            ? { tiers: { routes } }
+            : {}),
           // A radial figure records its centre and the type step of the figure in tiers it is weighed against.
-          ...(centre ? { kind: "radial", centre, tiers: { step: plan.tiers.one.step } } : {}),
+          ...(centre
+            ? { kind: "radial", centre, tiers: { step: plan.tiers.one.step } }
+            : {}),
           // A spine records the stations it folds and how many stand in each row, and the type step of the figure in
           // tiers it is weighed against.
-          ...(spine ? { kind: "spine", ...spine, tiers: { step: plan.tiers.one.step } } : {}),
+          ...(spine
+            ? { kind: "spine", ...spine, tiers: { step: plan.tiers.one.step } }
+            : {}),
           ...(columns ? { kind: "columns" } : {}),
           step: one.step,
           wrap: one.limit,
