@@ -45,7 +45,7 @@ export function keyedByLanguage(name, table) {
  *   overview: (title: string, views: number) => string,
  *   question: (title: string) => string,
  *   colon: string, comma: string, semicolon: string, stop: string, between: string,
- *   files: (count: number, size: string) => string, ownsNoFiles: string,
+ *   files: (count: number, size: string) => string, ownsNoFiles: string, noFile: string,
  *   matrix: Readonly<{ corner: string }>,
  *   spine: Readonly<{ path: string }>,
  *   packageTag: string,

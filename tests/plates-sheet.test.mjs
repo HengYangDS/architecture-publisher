@@ -42,11 +42,7 @@ const work = (/** @type {string} */ locale) =>
   );
 
 /** Three plates: the first draws a, b and c; the second b and d; the third e and a. */
-const PLATES = [
-  plateOf(1, ["a", "b", "c"]),
-  plateOf(2, ["b", "d"]),
-  plateOf(3, ["e", "a"]),
-];
+const PLATES = [plateOf(1, ["a", "b", "c"]), plateOf(2, ["b", "d"]), plateOf(3, ["e", "a"])];
 const FACTS = recordFacts({ date: "2026-11-28", release: "v0.13.0" });
 
 test("a plate's title block labels the work, the plate among how many, the commit and its date, editors, language and license", () => {
@@ -98,10 +94,7 @@ test("the locator holds every part that a plate draws once under the first plate
   });
   assert.equal(plates[1].sheet.locator.label, "Parts");
   // Five squares: f, which no plate draws, has none.
-  assert.equal(
-    plates[1].sheet.locator.groups.flatMap(({ inked }) => inked).length,
-    5,
-  );
+  assert.equal(plates[1].sheet.locator.groups.flatMap(({ inked }) => inked).length, 5);
   assert.deepEqual(plates[1].sheet.locator.groups, [
     { number: "01", own: false, inked: [false, true, false] },
     { number: "02", own: true, inked: [true] },
@@ -159,13 +152,9 @@ test("general notes keep a closing quote or bracket in their stop and add none a
     }),
   );
   const notesOf = (summary) =>
-    recordOf({ model, plates: [{ ...plateOf(1, ["a"]), summary }] }).plates[0]
-      .generalNotes;
+    recordOf({ model, plates: [{ ...plateOf(1, ["a"]), summary }] }).plates[0].generalNotes;
   assert.deepEqual(notesOf("他说：“完成。”"), ["他说：“完成。”"]);
-  assert.deepEqual(notesOf("他说：“完成。”他说：“好的。”"), [
-    "他说：“完成。”",
-    "他说：“好的。”",
-  ]);
+  assert.deepEqual(notesOf("他说：“完成。”他说：“好的。”"), ["他说：“完成。”", "他说：“好的。”"]);
   assert.deepEqual(notesOf("完成（全）"), ["完成（全）。"]);
   assert.deepEqual(notesOf("完成；下一步"), ["完成。", "下一步。"]);
 });
@@ -182,9 +171,7 @@ test("a sheet's relation schedule lists every relation a mark stands for, and a 
   const plate = {
     ...plateOf(1, ["a", "b"]),
     codes: [{ id: "a", code: "01", x: 10, y: 20 }],
-    relationMarks: [
-      { mark: "R1", x: 0, y: 0, width: 8, height: 8, relations: ["r1", "r2"] },
-    ],
+    relationMarks: [{ mark: "R1", x: 0, y: 0, width: 8, height: 8, relations: ["r1", "r2"] }],
   };
   const facts = recordFacts({
     owned: new Map([["a", ["src/a.mjs", "src/a.test.mjs"]]]),
@@ -206,9 +193,7 @@ test("a plate's record states what the plate and the edition cannot verify, in t
     facts: FACTS,
     unverified: {
       plate: (plate) =>
-        plate.page === 1
-          ? { parts: 2, relations: 1 }
-          : { parts: 0, relations: 0 },
+        plate.page === 1 ? { parts: 2, relations: 1 } : { parts: 0, relations: 0 },
       edition: { parts: 2, relations: 1 },
     },
   });
@@ -241,10 +226,7 @@ test("a plate's record states what the plate and the edition cannot verify, in t
     ["ko", "검증되지 않음: 부품 2개, 관계 1개"],
   ])
     assert.equal(platesWordsOf(locale).sheet.unverified(2, 1), said, locale);
-  assert.equal(
-    platesWordsOf("es").sheet.unverified(1, 1),
-    "Sin verificar: 1 parte, 1 relación",
-  );
+  assert.equal(platesWordsOf("es").sheet.unverified(1, 1), "Sin verificar: 1 parte, 1 relación");
   // The one-ink table's head and its word for a part that claims no file, in every language.
   for (const [locale, owns, noFile] of [
     ["en", "Files", "claims no file"],
@@ -330,11 +312,7 @@ const signature = validateModel(
 );
 const signatureTokens = paletteStyle(
   signature,
-  platesFacts(
-    signature,
-    { state: "none", records: [], owned: new Map() },
-    null,
-  ),
+  platesFacts(signature, { state: "none", records: [], owned: new Map() }, null),
 ).style.tokens;
 
 /** The boxes a one-ink style sets at the foot for what it cannot verify, with the right edge each stands at. */
@@ -362,10 +340,7 @@ test("a one-ink style counts what it cannot verify at its foot, clear of the fol
   const right = HOUSE.page.width - HOUSE.page.margin - 48;
   assert.deepEqual(
     none.map(({ text, right: at }) => [text, Math.abs(at - right) < 0.5]),
-    Array.from({ length: 3 }, () => [
-      "Not verified: 0 parts, 0 relations",
-      true,
-    ]),
+    Array.from({ length: 3 }, () => ["Not verified: 0 parts, 0 relations", true]),
   );
   const found = await evalPlates(
     t,
@@ -396,10 +371,7 @@ test("a one-ink style counts what it cannot verify at its foot, clear of the fol
 
 /** The inner edges of the reading column's table, in the plate's own pixels (1 px to the pt at the page's width). */
 const TABLE_INNER = [
-  HOUSE.page.margin +
-    1200 / HOUSE.plate.pixelsPerPoint +
-    40 +
-    HOUSE.plates.panel.inset,
+  HOUSE.page.margin + 1200 / HOUSE.plate.pixelsPerPoint + 40 + HOUSE.plates.panel.inset,
   HOUSE.page.width - HOUSE.page.margin - HOUSE.plates.panel.inset,
 ];
 
@@ -483,11 +455,7 @@ test("a one-ink style tables a plate's parts in the reading column, ruled across
   // through a band between two of them, while the antialiased edge of a letter stands a row or two.
   const bands = rules.slice(1).map((rule, at) => [rules[at] + 2, rule - 2]);
   let deepest = 0;
-  for (
-    let x = Math.ceil(TABLE_INNER[0]);
-    x <= Math.floor(TABLE_INNER[1]);
-    x += 1
-  )
+  for (let x = Math.ceil(TABLE_INNER[0]); x <= Math.floor(TABLE_INNER[1]); x += 1)
     for (const [top, bottom] of bands) {
       let run = 0;
       for (let y = top; y <= bottom; y += 1) {
@@ -495,17 +463,11 @@ test("a one-ink style tables a plate's parts in the reading column, ruled across
         deepest = Math.max(deepest, run);
       }
     }
-  assert.ok(
-    deepest <= 2,
-    `a column ruled ${deepest} rows deep between the rules`,
-  );
+  assert.ok(deepest <= 2, `a column ruled ${deepest} rows deep between the rules`);
   // Every part claims files: the table names counts and the accent stands nowhere in it.
   assert.equal(warmPixels(image, rules[0] - 8, rules.at(-1) + 2), 0);
   // One part claims none: its row says so in the accent.
-  const bare = await page(
-    signature,
-    new Map([["a", ["src/a.mjs", "src/a.test.mjs"]]]),
-  );
+  const bare = await page(signature, new Map([["a", ["src/a.mjs", "src/a.test.mjs"]]]));
   const bareRules = ruledRows(bare);
   assert.equal(bareRules.length, 3);
   assert.ok(
@@ -522,16 +484,6 @@ test("a one-ink style tables a plate's parts in the reading column, ruled across
   assert.deepEqual(ruledRows(register), []);
   assert.equal(warmPixels(register, 0, register.height - 1), 0);
 });
-
-/** The x-position of the right edge of the reading column. */
-const NOTES_RIGHT =
-  HOUSE.page.width - HOUSE.page.margin - HOUSE.plates.panel.inset;
-/** The left edge of the reading column (notes-based: figure 75% + gutter). */
-const NOTES_LEFT =
-  HOUSE.page.margin +
-  HOUSE_BODY.width * HOUSE.plates.grid.figure +
-  HOUSE.plates.grid.gutter +
-  HOUSE.plates.panel.inset;
 
 test("in a one-ink style, a plate with notes tables them: a rule under each note, the file count at the name line's right end", async (t) => {
   // A model with two parts that have details; one claims files, the other claims none.
@@ -562,7 +514,7 @@ test("in a one-ink style, a plate with notes tables them: a rule under each note
     admitsView(model, view, typefaces, icons, style),
   );
   const plates = composePlates(model, views, typefaces, icons, style);
-  const plate = plates.find((p) => p.notes != null);
+  const plate = plates.find((p) => p.notes !== null && p.notes !== undefined);
   if (!plate) {
     t.skip("no plate with notes (composition not attempted)");
     return;
@@ -594,15 +546,12 @@ test("in a one-ink style, a plate with notes tables them: a rule under each note
 
   // The notes column spans from after the figure gutter to the right margin.
   const notesX0 =
-    HOUSE.page.margin +
-    HOUSE_BODY.width * HOUSE.plates.grid.figure +
-    HOUSE.plates.grid.gutter;
+    HOUSE.page.margin + HOUSE_BODY.width * HOUSE.plates.grid.figure + HOUSE.plates.grid.gutter;
   const notesX1 = HOUSE.page.width - HOUSE.page.margin;
 
   // A ruled row: at least 90% of pixels across the notes column are a light blend of the rule colour on the paper,
   // darker than the paper itself and warm beside it, as a hair rule antialiases.
-  const isNoteRule = ([r, g, b]) =>
-    r >= g && g >= b - 2 && r <= 242 && r >= b + 3 && r >= 205;
+  const isNoteRule = ([r, g, b]) => r >= g && g >= b - 2 && r <= 242 && r >= b + 3 && r >= 205;
   const noteRuledRows = (() => {
     const rows = [];
     for (let y = 0; y < image.height; y += 1) {
@@ -629,8 +578,5 @@ test("in a one-ink style, a plate with notes tables them: a rule under each note
       }
     return count;
   })();
-  assert.ok(
-    notesWarm > 0,
-    "expected accent pixels for the part that claims no file",
-  );
+  assert.ok(notesWarm > 0, "expected accent pixels for the part that claims no file");
 });

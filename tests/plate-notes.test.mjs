@@ -30,9 +30,7 @@ const AUTHORITY = fileURLToPath(
 
 /** A model's plates, its views planned and composed as the build does them. */
 async function composedOf(/** @type {any} */ model) {
-  const views = await planViews(model, async (view) =>
-    admitsView(model, view, typefaces, icons),
-  );
+  const views = await planViews(model, async (view) => admitsView(model, view, typefaces, icons));
   return { views, plates: composePlates(model, views, typefaces, icons) };
 }
 
@@ -48,22 +46,9 @@ const viewOf = (/** @type {number} */ count, /** @type {any} */ details) => ({
 });
 
 const LONG = Object.freeze([
-  [
-    "owns",
-    [
-      "the composition of every plate of the plates, from its rows to its routes",
-    ],
-  ],
-  [
-    "reads",
-    [
-      "the model, the facts measured at the pin and the value table of the house",
-    ],
-  ],
-  [
-    "writes",
-    ["the shapes and the runs of text of each plate, and what its figure drew"],
-  ],
+  ["owns", ["the composition of every plate of the plates, from its rows to its routes"]],
+  ["reads", ["the model, the facts measured at the pin and the value table of the house"]],
+  ["writes", ["the shapes and the runs of text of each plate, and what its figure drew"]],
 ]);
 
 const MODEL = validateModel(minimalModel());
@@ -84,10 +69,7 @@ const PLANNED = Object.freeze({
  * @param {Array<[string, number, number]>} cards
  * @param {{ step?: number, crossings?: number, routes?: number, rects?: any[] }} [as]
  */
-const figureOf = (
-  cards,
-  { step = 2, crossings = 0, routes = 0, rects = [] } = {},
-) => ({
+const figureOf = (cards, { step = 2, crossings = 0, routes = 0, rects = [] } = {}) => ({
   rank: [crossings, routes],
   one: {
     step,
@@ -127,9 +109,7 @@ test("a view's notes stand in the reading's one column beside its figure, number
   assert.equal(record.share, HOUSE.plates.grid.figure);
   assert.equal(
     plate.notes.columns[0].width,
-    HOUSE_BODY.width -
-      HOUSE_BODY.width * HOUSE.plates.grid.figure -
-      HOUSE.plates.grid.gutter,
+    HOUSE_BODY.width - HOUSE_BODY.width * HOUSE.plates.grid.figure - HOUSE.plates.grid.gutter,
   );
   // Every part that states a detail has one note and one disc, in reading order: row by row from the top, left to
   // right in a row.
@@ -155,14 +135,8 @@ test("a view's notes stand in the reading's one column beside its figure, number
   // or route defect; no card's details are drawn twice.
   const gave = record.gave ?? {};
   assert.equal(plate.step, record.before.step - (gave.step ?? 0));
-  assert.equal(
-    plate.measures.crossings,
-    record.before.crossings + (gave.crossings ?? 0),
-  );
-  assert.equal(
-    plate.measures.routes,
-    record.before.routes + (gave.routes ?? 0),
-  );
+  assert.equal(plate.measures.crossings, record.before.crossings + (gave.crossings ?? 0));
+  assert.equal(plate.measures.routes, record.before.routes + (gave.routes ?? 0));
   assert.ok((gave.crossings ?? 0) + (gave.routes ?? 0) <= 1);
   assert.equal(plate.composition.details, false);
 });
@@ -179,17 +153,13 @@ test("a note is its part's name and its details, and a lead note its first detai
   assert.ok(sizes.every((size) => size === HOUSE.sizes.text));
   // Every detail the part states stands in the note, in its own words, run on with the language's semicolon between
   // two: a detail starts where the one before it ends, not on a line of its own.
-  const details = note.lines
-    .slice(1)
-    .map((/** @type {any} */ line) => line.runs[0].text);
+  const details = note.lines.slice(1).map((/** @type {any} */ line) => line.runs[0].text);
   assert.equal(
     details.join(" "),
     LONG.map(([name, values]) => `${name}: ${values.join(", ")}`).join("; "),
   );
   assert.ok(
-    details.some((text) =>
-      LONG.slice(1).some(([name]) => text.includes(`; ${name}:`)),
-    ),
+    details.some((text) => LONG.slice(1).some(([name]) => text.includes(`; ${name}:`))),
     "no detail runs on from the one before it",
   );
   const [lead] = setBeside(typefaces, MODEL, view, parts, {
@@ -219,15 +189,9 @@ test("the notes' one place is beside the figure; a view they do not hold at any 
       }).record,
     );
   // More notes than the body's height holds at any width, at any content.
-  assert.deepEqual(tried(viewOf(60, LONG)), [
-    "beside1 details length",
-    "beside1 lead length",
-  ]);
+  assert.deepEqual(tried(viewOf(60, LONG)), ["beside1 details length", "beside1 lead length"]);
   // Three hold, but the figure keeps no type step: each content is refused for the figure, not the notes.
-  assert.deepEqual(tried(viewOf(3, LONG)), [
-    "beside1 details type",
-    "beside1 lead type",
-  ]);
+  assert.deepEqual(tried(viewOf(3, LONG)), ["beside1 details type", "beside1 lead type"]);
 });
 
 test("the notes' figure may give up type and one wiring defect, and one that would give up more takes none", () => {
@@ -259,14 +223,8 @@ test("the notes' figure may give up type and one wiring defect, and one that wou
   });
   // Two more defects, or one more in each, refuse the notes for the figure, not for the notes.
   const first = (/** @type {any} */ chosen) => triedOf(recordOf(chosen))[0];
-  assert.equal(
-    first(figureOf(cards, { crossings: 2 })),
-    "beside1 details wiring",
-  );
-  assert.equal(
-    first(figureOf(cards, { crossings: 1, routes: 1 })),
-    "beside1 details wiring",
-  );
+  assert.equal(first(figureOf(cards, { crossings: 2 })), "beside1 details wiring");
+  assert.equal(first(figureOf(cards, { crossings: 1, routes: 1 })), "beside1 details wiring");
   // A figure that draws fewer of the noted cards does not carry the notes either.
   assert.equal(first(figureOf(cards.slice(0, 1))), "beside1 details unmatched");
 });
@@ -283,9 +241,7 @@ test("a content that would set the same notes as the one before it is not tried 
       }).record,
     );
   // Each part states one detail: its first detail is every detail, so the lead content repeats the full one.
-  assert.deepEqual(tried(viewOf(3, LONG.slice(0, 1))), [
-    "beside1 details type",
-  ]);
+  assert.deepEqual(tried(viewOf(3, LONG.slice(0, 1))), ["beside1 details type"]);
 });
 
 test("where the plate without notes sets every detail, the notes' figure is drawn without details and the first detail alone is tried", () => {
@@ -316,22 +272,14 @@ test("where the plate without notes sets every detail, the notes' figure is draw
   // Every detail is tried first, the first detail alone after it; each asks the figure for cards without details,
   // which the notes carry (the holder, 2026-12-05: the descriptions at the upper right).
   assert.deepEqual(
-    record.tried.map(
-      (/** @type {any} */ { place, shown }) => `${place} ${shown}`,
-    ),
+    record.tried.map((/** @type {any} */ { place, shown }) => `${place} ${shown}`),
     ["beside details", "beside lead"],
   );
-  assert.ok(
-    asked.length > 0 && asked.every((cards) => cards.details === false),
-  );
+  assert.ok(asked.length > 0 && asked.every((cards) => cards.details === false));
 });
 
 test("a disc stands on its card's top left corner, or on the next corner clockwise that is clear", () => {
-  const card = (
-    /** @type {string} */ id,
-    /** @type {number} */ x,
-    /** @type {number} */ y,
-  ) => ({
+  const card = (/** @type {string} */ id, /** @type {number} */ x, /** @type {number} */ y) => ({
     id,
     box: { x, y, width: 200, height: 80 },
   });
@@ -412,18 +360,9 @@ test("a note whose part's files are counted carries the count on its name line a
     ["p0", { files: 0, noFile: "claims no file" }],
     ["p1", { files: 3, noFile: "claims no file" }],
   ]);
-  const [note] = setBeside(
-    typefaces,
-    MODEL,
-    view,
-    parts,
-    { shown: "details" },
-    counts,
-  ).columns;
+  const [note] = setBeside(typefaces, MODEL, view, parts, { shown: "details" }, counts).columns;
   // The count stands on the name line alone, at the head of each note.
-  const counted = note.lines.filter(
-    (/** @type {any} */ line) => line.fileCount !== undefined,
-  );
+  const counted = note.lines.filter((/** @type {any} */ line) => line.fileCount !== undefined);
   assert.deepEqual(
     counted.map((/** @type {any} */ line) => line.runs[0].text),
     ["Part 0", "Part 1"],
@@ -436,8 +375,6 @@ test("a note whose part's files are counted carries the count on its name line a
     ],
   );
   // Each note's last line carries end:true so the renderer rules under it.
-  const ends = note.lines.filter(
-    (/** @type {any} */ line) => line.end === true,
-  );
+  const ends = note.lines.filter((/** @type {any} */ line) => line.end === true);
   assert.equal(ends.length, parts.length);
 });
