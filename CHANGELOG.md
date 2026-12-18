@@ -26,9 +26,18 @@ remain pre-release contracts and may contain incompatible changes.
   the routing and the sheet, `docs/research/layout-and-routing.md`.
 - `plates_relations_wider`: Typst sets a plate's relation labels wider than the engine measured them.
 - `plates_schedule_over`: a drawing sheet's schedule of parts or of relations over its two halves' rows is refused.
+- A third page style, `signature` (本色, one ink): it draws every kind, check and mark in the palette's ink and its
+  age bands as tints of that ink toward the ground (`styles.<name>.ink.dye`), and keeps the palette's accent for what
+  the work does not vouch for. Its reading column tables the parts the plate draws with the number of files each
+  claims at the pin (`owns`, `noFile`), its part notes carry the same count at the right end of each name line with a
+  hair rule closing each note, and its foot counts the parts that claim no file and the relations that cite none on
+  the plate, and the edition's on its other pages. It sets titles at semibold (`page.titleWeight`) and lifts no
+  figure (`figure.lift: false`).
 
 ### Changed
 
+- A plate's figure takes 75% of the body's width, and its reading or part notes the remaining 25% (was 70% and 30%);
+  the figure band, its type step and the notes' places are laid out in the wider box, so a delivery's plates change.
 - A plate tells its lines apart by type at one relation weight, weight carrying emphasis alone. A relation other
   relations of the view already lead to is drawn at a relation's weight in short dashes (9 px dashes, 6 px gaps), and
   on a sheet its count stands in a bracketed stadium `(R3)`; the boundary is a dash-dot line (24 px dashes, 2.5 px
