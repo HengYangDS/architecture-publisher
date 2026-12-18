@@ -225,7 +225,7 @@ export function composePlates(
                       count + (settled.style.facts.owned(id)?.length ?? 0),
                     0,
                   ),
-                  noFile: wordsOf(model.locale).sheet.noFile,
+                  noFile: wordsOf(model.locale ?? "en").noFile,
                 },
               ];
             }),
