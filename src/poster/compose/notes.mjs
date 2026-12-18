@@ -10,7 +10,7 @@ import { POSTER } from "../tokens.mjs";
  * plate, its name and its details run on, in one column at the body's right with the view's summary above it, and a numbered
  * disc on its card's corner that the note repeats. The figure keeps the body's width less that column, as the holder's
  * paradigm of 2026-12-05 sets the two (r-05: the figure left, the words at the upper right). The column is the
- * share of the body the house leaves it, three tenths; where it holds the summary and the notes at the body's height
+ * share of the body the house leaves it, one quarter; where it holds the summary and the notes at the body's height
  * beside a figure that keeps the plate's type step and its wiring, the notes are taken, and where the descriptions
  * need more, the figure gives up type — any step its engine offers — and at most one crossing or route defect (the
  * holder, 2026-12-06: the second of the three ways); where even that does not hold them, the record says why each
@@ -22,7 +22,7 @@ import { POSTER } from "../tokens.mjs";
 /**
  * The body's split as the house declares it: the figure's share of the body's width, the gutter between figure and
  * reading, and the reading's column, which takes what the two leave. One ratio on every plate, page after page
- * (the holder, 2026-12-08: 把横向的比例和位置固定好; 70:30 on 2026-12-08).
+ * (the holder, 2026-12-08: 把横向的比例和位置固定好; 75:25 on 2026-12-18).
  */
 const { gutter: splitGutter, figure: figureShare } = HOUSE.plates.grid;
 /** The width in points of the figure's box and of the reading's column, the gutter standing between them. */
@@ -97,6 +97,8 @@ const SPACE = Object.freeze({
   between: 4,
   indent: 24,
   ascent: 12,
+  // The room a note's name leaves for the files its part claims, set at the name's right end.
+  countGap: 12,
 });
 
 /**
@@ -122,10 +124,11 @@ export const notedParts = (view) => view.components.filter((component) => compon
  * reading column, or a figure that leaves no room for them, may fit once the strips take less of the body. A view
  * whose parts carry no notes, and one whose notes stand, is not refused. Neither is a plate drawn in another
  * composition: `composePlates` records `kind` for a matrix, a radial figure or a spine, where notes were never
- * attempted, so that reason is not a refusal a shorter strip could mend.
+ * attempted, so that reason is not a refusal a shorter strip could mend; nor is a sheet, which `composePlates` records
+ * as `sheet`: it sets no notes beside its figure, and its parts' details stand on their cards.
  * @param {{ why?: string } | undefined} record
  */
-const NOT_REFUSED = Object.freeze(["none", "kind"]);
+const NOT_REFUSED = Object.freeze(["none", "kind", "sheet"]);
 export const notesRefused = (record) =>
   record !== undefined && record.why !== undefined && !NOT_REFUSED.includes(record.why);
 
@@ -141,10 +144,27 @@ export const notesRefused = (record) =>
  * @param {number} width
  * @param {string} shown
  */
-function noteLines(typefaces, model, component, width, shown, type) {
+/**
+ * @param {any} typefaces
+ * @param {any} model
+ * @param {any} component
+ * @param {number} width
+ * @param {string} shown
+ * @param {any} type
+ * @param {{ files?: number, noFile?: string } | null} [fileCount] when set, the name line reserves room for the count
+ */
+function noteLines(typefaces, model, component, width, shown, type, fileCount = null) {
   const words = wordsOf(model.locale);
   // The column is the reading's width; a note's text keeps the house's measure within it, so a wide column does not
   // run a note's words the whole of it (the holder, 2026-12-05: 右面组件文字占的宽度过宽).
+  // When a file count stands at the name line's right end, the name reserves room for it.
+  const countWidth =
+    fileCount !== null
+      ? typefaces.measure(
+          fileCount.files === 0 ? (fileCount.noFile ?? "") : String(fileCount.files),
+          type.head,
+        ) + SPACE.countGap
+      : 0;
   const inner =
     Math.min(width, HOUSE.plates.measure * type.body.size + SPACE.indent) - SPACE.indent - 1;
   const line = (
@@ -171,8 +191,13 @@ function noteLines(typefaces, model, component, width, shown, type) {
     /** @type {any} */ style,
     widthOf = typefaces.measure,
   ) => texts.every((text) => widthOf(text, style) <= inner);
-  const names = typefaces.wrap(component.label, inner, type.head);
+  // The name breaks within its width less the room the count takes at its right end.
+  const names = typefaces.wrap(component.label, inner - countWidth, type.head);
   const lines = names.map((/** @type {string} */ text) => line(text, type.head, "ink"));
+  // The name line carries the file count's field for the renderer to place at its right end.
+  if (fileCount !== null) {
+    lines[0] = { ...lines[0], fileCount };
+  }
   // A note's details run on as one paragraph, the language's semicolon between two, as a step of the explainer reads
   // them (`detailsText`): a part that states many short details takes the lines their text needs, not a line each
   // (the holder, 2026-12-06: every description shorter, and none left off).
@@ -202,11 +227,21 @@ function noteLines(typefaces, model, component, width, shown, type) {
  * @param {any[]} parts
  * @param {number} width
  * @param {string} shown
+ * @param {any} type
+ * @param {ReadonlyMap<string, { files: number, noFile: string }> | null} [fileCounts]
  */
-function notesIn(typefaces, model, parts, width, shown, type) {
+function notesIn(typefaces, model, parts, width, shown, type, fileCounts = null) {
   const notes = parts.map((component) => ({
     id: component.id,
-    lines: noteLines(typefaces, model, component, width, shown, type),
+    lines: noteLines(
+      typefaces,
+      model,
+      component,
+      width,
+      shown,
+      type,
+      fileCounts?.get(component.id) ?? null,
+    ),
   }));
   return notes.every(({ lines }) => lines)
     ? /** @type {Array<{ id: string, lines: any[] }>} */ (notes)
@@ -229,7 +264,14 @@ function flowed(notes, column, type) {
     const height = (note.length - 1) * pitch;
     if (y + height > SPACE.beside) return null;
     discs.push({ number: index + 1, id, y });
-    note.forEach((one, at) => lines.push({ ...one, x: SPACE.indent, y: y + at * pitch }));
+    note.forEach((one, at) =>
+      lines.push({
+        ...one,
+        x: SPACE.indent,
+        y: y + at * pitch,
+        ...(at === note.length - 1 ? { end: true } : {}),
+      }),
+    );
     y += height + pitch + SPACE.between;
   }
   // The parts stand at the body's bottom right, the reading alone at its top: the block's last baseline closes on the
@@ -253,9 +295,17 @@ function flowed(notes, column, type) {
  * @param {any} model
  * @param {import("../../plan/views.mjs").View} view
  * @param {any[]} parts the noted parts in their order
- * @param {{ shown: string, size?: number }} at
+ * @param {{ shown: string, size?: number }}  at
+ * @param {ReadonlyMap<string, { files: number, noFile: string }> | null} [fileCounts]
  */
-export function setBeside(typefaces, model, view, parts, { shown, size = HOUSE.sizes.text }) {
+export function setBeside(
+  typefaces,
+  model,
+  view,
+  parts,
+  { shown, size = HOUSE.sizes.text },
+  fileCounts = null,
+) {
   const type = notesType(size);
   const width = COLUMN;
   const x = HOUSE_BODY.width - width;
@@ -264,7 +314,7 @@ export function setBeside(typefaces, model, view, parts, { shown, size = HOUSE.s
   const top = summary.length
     ? SPACE.first + (summary.length - 1) * type.summary.line + SPACE.afterSummary
     : SPACE.first;
-  const notes = notesIn(typefaces, model, parts, width, shown, type);
+  const notes = notesIn(typefaces, model, parts, width, shown, type, fileCounts);
   const column = notes && flowed(notes, { x, width, top }, type);
   return (
     column && {
@@ -273,7 +323,13 @@ export function setBeside(typefaces, model, view, parts, { shown, size = HOUSE.s
       size,
       type,
       columns: [column],
-      summary: { x, width, text: view.summary, lines: summary, first: SPACE.first },
+      summary: {
+        x,
+        width,
+        text: view.summary,
+        lines: summary,
+        first: SPACE.first,
+      },
       figure: FIGURE,
     }
   );
@@ -306,9 +362,19 @@ export function cardNumbers(one, parts, box) {
   const edges = frame
     ? [
         { x: frame.x, y: frame.y + 14, width: frame.width, height: 0 },
-        { x: frame.x, y: frame.y + frame.height, width: frame.width, height: 0 },
+        {
+          x: frame.x,
+          y: frame.y + frame.height,
+          width: frame.width,
+          height: 0,
+        },
         { x: frame.x, y: frame.y + 14, width: 0, height: frame.height - 14 },
-        { x: frame.x + frame.width, y: frame.y + 14, width: 0, height: frame.height - 14 },
+        {
+          x: frame.x + frame.width,
+          y: frame.y + 14,
+          width: 0,
+          height: frame.height - 14,
+        },
       ]
     : [];
   const reach = DISC.radius + DISC.clear;
@@ -364,10 +430,11 @@ export function cardNumbers(one, parts, box) {
  * @param {{ typefaces: any, model: any, view: import("../../plan/views.mjs").View,
  *   planned: { width: number, height: number, step: number, crossings: number, routes: number, reading: string,
  *     details?: boolean },
- *   figureIn: (width: number, height: number, cards?: { details?: boolean }) => any }} plate the plate without
+ *   figureIn: (width: number, height: number, cards?: { details?: boolean }) => any,
+ *   fileCounts?: ReadonlyMap<string, { files: number, noFile: string }> | null }} plate the plate without
  *   notes, and its figure in another box
  */
-export function notesOf({ typefaces, model, view, planned, figureIn }) {
+export function notesOf({ typefaces, model, view, planned, figureIn, fileCounts = null }) {
   const before = {
     step: planned.step,
     crossings: planned.crossings,
@@ -397,7 +464,7 @@ export function notesOf({ typefaces, model, view, planned, figureIn }) {
     // the step is recorded with what was taken.
     const fits = NOTE_SIZES.map((size) => ({
       size,
-      set: setBeside(typefaces, model, view, parts, { shown, size }),
+      set: setBeside(typefaces, model, view, parts, { shown, size }, fileCounts),
     })).find(({ set }) => set);
     const set = fits?.set;
     const box = set && {
@@ -433,7 +500,7 @@ export function notesOf({ typefaces, model, view, planned, figureIn }) {
     }
     const ordered = numbers.order.map((id) => parts.find((part) => part.id === id));
     // Set again in the order of the cards' numbers, the notes keep the column their figure was laid out beside.
-    const block = setBeside(typefaces, model, view, ordered, { shown, size: set.size });
+    const block = setBeside(typefaces, model, view, ordered, { shown, size: set.size }, fileCounts);
     if (!block) {
       tried.push({ ...attempt, why: "order" });
       continue;
@@ -441,7 +508,10 @@ export function notesOf({ typefaces, model, view, planned, figureIn }) {
     return {
       chosen,
       // Every disc of the plate is one size, in points.
-      block: { ...block, disc: { radius: DISC.radius / px, size: DISC.size / px } },
+      block: {
+        ...block,
+        disc: { radius: DISC.radius / px, size: DISC.size / px },
+      },
       discs: numbers.discs,
       record: {
         ...attempt,
@@ -457,5 +527,7 @@ export function notesOf({ typefaces, model, view, planned, figureIn }) {
       },
     };
   }
-  return { record: tried.length ? { why: tried.at(-1)?.why, before, tried } : { why: "none" } };
+  return {
+    record: tried.length ? { why: tried.at(-1)?.why, before, tried } : { why: "none" },
+  };
 }

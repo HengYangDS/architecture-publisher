@@ -101,7 +101,7 @@ explains both.
 
 ## Give a work its look
 
-The page style, the palette and each kind's icon stand in one style file, which
+The page style, the palette and each kind's icon and letter stand in one style file, which
 the model names as `style`:
 
 ```json

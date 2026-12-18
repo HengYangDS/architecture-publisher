@@ -1,10 +1,11 @@
 import { atoms } from "../../breaks.mjs";
 import { presentation } from "../../kinds.mjs";
-import { insideLength, measureLayout } from "../../layout/measure.mjs";
+import { HOUSE } from "../../house.mjs";
+import { insideLength, measureLayout, measureSheet } from "../../layout/measure.mjs";
 import { wordsOf } from "../../locale.mjs";
 import { drawFigure } from "../figure.mjs";
 import { partBoxes } from "../part.mjs";
-import { POSTER, figureMetrics, figureStyles } from "../tokens.mjs";
+import { POSTER, cased, figureMetrics, figureStyles, ringLabelOf } from "../tokens.mjs";
 import { balanceOfPlate, gateFailures } from "./gates.mjs";
 
 /**
@@ -28,6 +29,41 @@ import { balanceOfPlate, gateFailures } from "./gates.mjs";
 export const FAULTS = Object.freeze(["cards", "boundary", "lines", "labels"]);
 
 /**
+ * The pairs of wires whose runs lie on one line: their ink reads as one line, and neither relation on it can be told
+ * apart, so a figure that draws one is not the figure a sheet takes. Two runs count only where they lie level with each
+ * other over more than a point; two wires that meet at a right angle cross, and a crossing is drawn at a hop.
+ * @param {Array<{ points: number[][] }>} paths
+ */
+const sharedRuns = (paths) => {
+  const runs = paths.map(({ points }) => {
+    const out = [];
+    for (let index = 1; index < points.length; index += 1) {
+      const [p, q] = [points[index - 1], points[index]];
+      if (Math.abs(p[1] - q[1]) < 0.5)
+        out.push({ level: true, at: p[1], from: Math.min(p[0], q[0]), to: Math.max(p[0], q[0]) });
+      else if (Math.abs(p[0] - q[0]) < 0.5)
+        out.push({ level: false, at: p[0], from: Math.min(p[1], q[1]), to: Math.max(p[1], q[1]) });
+    }
+    return out;
+  });
+  let shared = 0;
+  for (let one = 0; one < runs.length; one += 1)
+    for (let other = one + 1; other < runs.length; other += 1)
+      if (
+        runs[one].some((a) =>
+          runs[other].some(
+            (b) =>
+              a.level === b.level &&
+              Math.abs(a.at - b.at) < 0.5 &&
+              Math.min(a.to, b.to) - Math.max(a.from, b.from) > 0.5,
+          ),
+        )
+      )
+        shared += 1;
+  return shared;
+};
+
+/**
  * A free layout's wiring by the layout's measure, and its first fault (`FAULTS`), or null where it may be drawn: the
  * measure's defects are lines through a card or along another line, and labels over a card, another label, another
  * relation's line or the boundary's edge; a label its composition found no place for is one too.
@@ -36,19 +72,36 @@ export const FAULTS = Object.freeze(["cards", "boundary", "lines", "labels"]);
  *   labels: Array<{ relations: Array<{ id: string }>, x: number, y: number, width: number, height: number }>,
  *   arrows: Array<{ relations: Array<{ id: string }>, x: number, y: number }>, arrow: number,
  *   boundary: { x: number, y: number, width: number, height: number } | null, unplaced: string[] }} layout
+ * @param {{ width: number, height: number } | null} [field] the field the figure is drawn in, for the sheet's measure
+ * @param {((id: string) => boolean) | null} [inside] whether a part is inside the package, for the boundary's measure
  */
-export function measureFree(layout) {
-  const { crossings, bends, defects, routes } = measureLayout(layout, { slanting: true });
+export function measureFree(layout, field = null, inside = null) {
+  // A figure measured on its sheet is the drawing sheet's column figure, whose card sides share their length evenly
+  // among their wires (rule 1 of the sheet); a radial figure or a spine is measured without one.
+  const { crossings, bends, defects, routes, crossed } = measureLayout(layout, {
+    slanting: true,
+    evenSides: field !== null,
+  });
   /** @type {Set<string>} */
   const faults = new Set(
     defects.map(({ code }) => (code === "layout_label_collision" ? "labels" : "lines")),
   );
   if (layout.unplaced.length) faults.add("labels");
+  // What the route measure does not see: a wire along a card's outline reads as the card's edge, a label away from
+  // its wire names nothing, and a wire between two parts inside the boundary that leaves it says they are not. A
+  // figure that draws any of them is not drawn.
+  const sheet = field ? measureSheet(layout, field, inside ? { inside } : {}) : null;
+  if (sheet && sheet.away.length) faults.add("labels");
+  if (sheet && sheet.leaving) faults.add("boundary");
   return {
     crossings,
+    shared: sharedRuns(layout.paths),
     bends,
     routes: routes.length,
     routeDefects: routes,
+    outline: sheet ? sheet.outline : 0,
+    returns: sheet ? sheet.returns : 0,
+    crossed,
     fault: FAULTS.find((fault) => faults.has(fault)) ?? null,
   };
 }
@@ -64,7 +117,7 @@ export function measureFree(layout) {
  */
 export function cardsAt(scene, view, index, details) {
   const { model, typefaces, style } = scene;
-  const styles = figureStyles(POSTER.steps[index]);
+  const styles = figureStyles(POSTER.steps[index], style?.tokens?.style?.figure);
   const metrics = figureMetrics(styles);
   const boxes = partBoxes({
     model,
@@ -89,11 +142,14 @@ export function cardsAt(scene, view, index, details) {
    * within a narrower `most` where its line has less room. `broken` where a word of the label is wider than that.
    */
   const label = (relation, most = wire.maximumLabel) => {
+    // A drawing sheet sets no relation's words on its figure, only its ring on the wire (tokens.mjs, ringLabelOf).
+    const ringed = ringLabelOf(style, relation);
+    if (ringed) return ringed;
     const width = Math.min(most, wire.maximumLabel);
+    // The label as it is set: a style that sets labels in capitals breaks them at the capitals' widths.
+    const text = cased(relation.label, styles.edge);
     const lines = [
-      ...typefaces
-        .wrap(relation.label, width, styles.edge)
-        .map((text) => ({ text, role: "label" })),
+      ...typefaces.wrap(text, width, styles.edge).map((text) => ({ text, role: "label" })),
       ...relation.details.flatMap(([key, values]) =>
         typefaces
           .detailLines(words, key, values, width, styles.edgeDetail)
@@ -109,9 +165,7 @@ export function cardsAt(scene, view, index, details) {
       width: Math.ceil(measured) + 2 * wire.labelPadX,
       height: lines.length * styles.edge.line + 2 * wire.labelPadY,
       lines,
-      broken: atoms(relation.label).some(
-        ({ text }) => typefaces.measure(text, styles.edge) > width,
-      ),
+      broken: atoms(text).some(({ text }) => typefaces.measure(text, styles.edge) > width),
     };
   };
   const outside = (id) =>
@@ -125,7 +179,34 @@ export function cardsAt(scene, view, index, details) {
  */
 export const drawnRelations = (view) => {
   const ids = new Set(view.components.map(({ id }) => id));
-  return view.relations.filter(({ from, to }) => from !== to && ids.has(from) && ids.has(to));
+  const drawn = view.relations.filter(
+    ({ from, to }) => from !== to && ids.has(from) && ids.has(to),
+  );
+  // A relation a reader already reaches through other lines of the view — `A → X → B` beside `A → B` — is marked
+  // `implied`, and drawn at a relation's weight in its own short dashes: the sheet keeps saying that A acts on B,
+  // and says so by pattern where another line already leads there, so the main chain reads out of it. The path looked
+  // for is one of two steps or more, and it never uses the relation itself, so a two-part cycle marks neither of its
+  // relations.
+  const out = new Map();
+  for (const { from, to } of drawn) out.set(from, [...(out.get(from) ?? []), to]);
+  const reached = (/** @type {string} */ from, /** @type {string} */ to) => {
+    const seen = new Set([from]);
+    const queue = [[from, 0]];
+    while (queue.length) {
+      const [at, depth] = /** @type {[string, number]} */ (queue.shift());
+      for (const next of out.get(at) ?? []) {
+        if (at === from && next === to) continue;
+        if (next === to && depth + 1 >= 2) return true;
+        if (seen.has(next)) continue;
+        seen.add(next);
+        queue.push([next, depth + 1]);
+      }
+    }
+    return false;
+  };
+  return drawn.map((relation) =>
+    reached(relation.from, relation.to) ? { ...relation, implied: true } : relation,
+  );
 };
 
 /**
@@ -315,11 +396,12 @@ export function drawFree(scene, view, cards, layout, field) {
  * detailed ones.
  */
 export const rankFree = (candidate) => [
-  candidate.measured.crossings,
-  candidate.measured.routes,
+  candidate.measured.crossings * HOUSE.rank.crossing +
+    candidate.measured.routes * HOUSE.rank.route +
+    candidate.measured.bends * HOUSE.rank.bend +
+    candidate.drawn.misses.length * HOUSE.rank.miss +
+    (candidate.drawn.balance.emptyShare + candidate.drawn.balance.holes) * HOUSE.rank.air,
   -candidate.cards.index,
-  candidate.drawn.misses.length,
-  candidate.drawn.balance.emptyShare + candidate.drawn.balance.holes,
   candidate.cards.details ? 1 : 0,
 ];
 

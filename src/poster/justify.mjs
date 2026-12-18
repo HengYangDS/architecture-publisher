@@ -58,7 +58,12 @@ export function justify(layout, target, options = {}) {
         }
       : null,
     paths: layout.paths.map((path) => ({ ...path, points: points(path.points) })),
-    labels: layout.labels.map((label) => ({ ...label, y: y(label.y) })),
+    // A label keeps its size and stands where its middle maps to, as the line it names does: one mapped by its top
+    // edge would leave its middle above its line by the stretch of half its height (a sheet's ring off its wire).
+    labels: layout.labels.map((label) => ({
+      ...label,
+      y: y(label.y + label.height / 2) - label.height / 2,
+    })),
     arrows: layout.arrows.map((arrow) => ({ ...arrow, y: y(arrow.y) })),
     channels: layout.channels.map((channel) => ({
       ...channel,

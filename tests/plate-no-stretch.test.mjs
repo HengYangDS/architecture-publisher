@@ -236,3 +236,33 @@ test("a layout stretched to a taller target stops at the module's bound unless o
   assert.equal(held.stretch, 1);
   assert.equal(held.padding, 60);
 });
+
+test("a label stays centred on its line when the channel it stands in is stretched", () => {
+  // A wire turns across a channel of 40 points at 24, and its label of 16 stands centred on that run. Stretched to a
+  // target that grows the channel, the run moves to its mapped height and the label, its size kept, moves with it.
+  const layout = {
+    height: 60,
+    channels: [{ top: 0, bottom: 40, labelRows: [] }],
+    rows: [],
+    cards: new Map(),
+    paths: [
+      {
+        relations: [],
+        points: [
+          [10, 0],
+          [10, 24],
+          [50, 24],
+          [50, 40],
+        ],
+      },
+    ],
+    labels: [{ relations: [], x: 22, y: 16, width: 16, height: 16, lines: [] }],
+    arrows: [],
+  };
+  const stretched = justify(layout, 100, { bound: 2 });
+  assert.equal(stretched.stretch, 2);
+  const [label] = stretched.labels;
+  const run = stretched.paths[0].points[1][1];
+  assert.equal(label.height, 16);
+  assert.equal(label.y + label.height / 2, run);
+});

@@ -96,6 +96,10 @@ export const ID = pattern("/$defs/id/pattern");
 export const UNPORTABLE_ID = pattern("/properties/id/allOf/1/not/pattern");
 /** A Lucide icon name, as the style file's schema states it. */
 export const ICON = stylePattern("/properties/kinds/additionalProperties/properties/icon/pattern");
+/** The design letter a style file gives a kind, one capital, as its schema states it. */
+export const LETTER = stylePattern(
+  "/properties/kinds/additionalProperties/properties/letter/pattern",
+);
 export const REVISION = pattern("/properties/repository/properties/revision/pattern");
 /** A browse address: one that holds both placeholders, `{revision}` and `{path}`. */
 export const BROWSE = pattern("/properties/repository/properties/browse/pattern");

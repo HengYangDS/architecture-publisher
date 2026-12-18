@@ -1,7 +1,7 @@
 import { drawLines } from "./lines.mjs";
 import { cardLift, drawPart } from "./part.mjs";
-import { measuredOf } from "./strip.mjs";
-import { colorsOf, fixed, linesOf } from "./tokens.mjs";
+import { factsFor } from "./strip.mjs";
+import { cased, colorsOf, fixed, linesOf, ringWidestOf } from "./tokens.mjs";
 
 /**
  * Draw one laid-out figure into SVG shapes and text runs, and report the
@@ -155,11 +155,36 @@ export function drawFigure(layout, input) {
               ? row.cardBottom + metrics.spacing.boundaryBottom
               : (row.cardBottom + tiers[index + 1].cardTop) / 2,
         }));
+        // The cards' own left edge, which the boundary's name keeps where a wire below moves the region's edge past it.
+        const cardsLeft = Math.min(...bands.map((band) => band.left));
+        // A wire between two parts inside never leaves the region: where one runs past a band's right edge, as a
+        // lane round the cards does, that band reaches one padding past it; one past the left edge moves the whole
+        // left edge, which holds one straight line for the boundary's name. A boundary that cut such a wire would
+        // say its two parts are not both inside.
+        const within = (/** @type {any} */ one) =>
+          typeof one === "object" &&
+          (!one.from || !outside.has(one.from)) &&
+          (!one.to || !outside.has(one.to));
+        for (const { relations, points } of layout.paths) {
+          if (!relations.every(within)) continue;
+          for (let index = 1; index < points.length; index += 1) {
+            const [[x1, y1], [x2, y2]] = [points[index - 1], points[index]];
+            const left = Math.min(x1, x2) - pad;
+            if (left < bands[0].left) for (const band of bands) band.left = left;
+            for (const band of bands)
+              if (Math.max(y1, y2) >= band.top && Math.min(y1, y2) <= band.bottom)
+                band.right = Math.max(band.right, Math.max(x1, x2) + pad);
+          }
+        }
+        // The edge still steps only outward down the tiers, and the foot closes on the region's widest edge.
+        for (let index = 1; index < bands.length; index += 1)
+          bands[index].right = Math.max(bands[index].right, bands[index - 1].right);
         const x = Math.min(...bands.map((band) => band.left));
         const y = Math.min(...bands.map((band) => band.top));
         return {
           ...boundaryIn,
           bands,
+          cardsLeft,
           x,
           y,
           width: Math.max(...bands.map((band) => band.right)) - x,
@@ -182,7 +207,8 @@ export function drawFigure(layout, input) {
       width: boundary.width,
       height: boundary.height + 14,
     };
-    const tabWidth = typefaces.measure(boundary.name, styles.boundary) + 24;
+    const named = cased(boundary.name, styles.boundary);
+    const tabWidth = typefaces.measure(named, styles.boundary) + 24;
     const crossings = layout.paths.flatMap(({ points }) =>
       points.slice(1).flatMap((point, i) => {
         const prior = points[i];
@@ -209,7 +235,8 @@ export function drawFigure(layout, input) {
     // under it share one left edge at every type step; its tab reaches 12 px before it.
     // The name stands on the boundary's left edge, over the cards there, whichever tier that edge belongs to: a
     // notch tier indented from it must not carry the name away from the cards it belongs with.
-    let tabX = at(boundary.x + metrics.spacing.boundaryPad + metrics.card.pad - 12);
+    // Where a wire inside runs round the cards and the region's edge moves out to hold it, the name stays over the cards.
+    let tabX = at(boundary.cardsLeft + metrics.spacing.boundaryPad + metrics.card.pad - 12);
     while (crossings.some((x) => at(x) > tabX - 12 && at(x) < tabX + tabWidth + 12)) tabX += 12;
     // The boundary is the region around the parts inside: a card outside stands beyond it, and no rule runs on a
     // card's own border (the holder, 2026-12-08). Its dash and stroke are the line table's own (`lines.boundary()`);
@@ -241,13 +268,13 @@ export function drawFigure(layout, input) {
       const band = boundary.bands[0];
       shapes.push(
         `<rect x="${fixed(at(band.left))}" y="${fixed(down(band.top))}" width="${fixed(band.right - band.left)}" ` +
-          `height="${fixed(band.bottom - band.top)}" rx="18" fill="none" stroke="${C.boundary}" ` +
+          `height="${fixed(band.bottom - band.top)}" rx="${C.look ? C.look.radius : 18}" fill="none" stroke="${C.boundary}" ` +
           `stroke-width="${edge.stroke}" stroke-dasharray="${edge.dash}"/>`,
       );
     } else {
       shapes.push(
         `<path d="${outline(boundary)}" fill="none" stroke="${C.boundary}" stroke-width="${edge.stroke}" ` +
-          `stroke-dasharray="${edge.dash}" stroke-linejoin="round"/>`,
+          `stroke-dasharray="${edge.dash}" stroke-linejoin="${C.look?.wireJoin ?? (C.look && !C.look.radius ? "miter" : "round")}"/>`,
       );
     }
     gaps.push({
@@ -257,7 +284,7 @@ export function drawFigure(layout, input) {
       height: 28,
       radius: 7,
     });
-    text("figure", boundary.name, tabX + 12, down(boundary.y) - 13, styles.boundary, C.ink);
+    text("figure", named, tabX + 12, down(boundary.y) - 13, styles.boundary, C.ink);
     rects.push({
       x: tabX,
       y: down(boundary.y) - 14,
@@ -293,7 +320,8 @@ export function drawFigure(layout, input) {
     });
   const { rows, touching, paths } = drawLines(layout, {
     view,
-    facts: measuredOf(input.style),
+    facts: factsFor(input.style, "emphasis"),
+    counts: factsFor(input.style, "citations"),
     styles,
     metrics,
     typefaces,
@@ -305,6 +333,7 @@ export function drawFigure(layout, input) {
     shapes,
     rects,
     marks,
+    ring: ringWidestOf(input.style),
   });
   if (boundary) rows.add("boundary");
   // Everything drawn since `broken` is a line: the boundary's edge, the wires and their heads.
@@ -397,28 +426,34 @@ function gapsOf(gaps) {
 function drawLabels(layout, draw, input) {
   const { at, down, text, rects, colors: C } = draw;
   const { styles, metrics, typefaces } = input;
-  /** @type {Array<{ relations: string[], box: { x: number, y: number, width: number, height: number } }>} */
+  /** @type {Array<{ relations: string[], implied?: true, box: { x: number, y: number, width: number, height: number } }>} */
   const set = [];
   for (const label of layout.labels) {
+    // A sheet's relation is its ring alone (tokens.mjs, ringOf): the line is cleared under its box, the page rings
+    // the mark there, and no words are set.
     const x = at(label.x);
+    const width = label.width;
     const y = down(label.y);
     set.push({
       relations: label.relations.map(({ id }) => id),
+      // A relation other relations already lead to, whose mark a sheet sets in parentheses.
+      ...(label.relations.every(({ implied }) => implied === true) ? { implied: true } : {}),
       box: {
         x: fixed(x),
         y: fixed(y),
-        width: fixed(label.width),
+        width: fixed(width),
         height: fixed(label.height),
       },
     });
-    rects.push({ x, y, width: label.width, height: label.height, ...MASS });
+    rects.push({ x, y, width, height: label.height, ...MASS });
+    if (label.ring) continue;
     let top = y + metrics.wire.labelPadY;
     for (const line of label.lines) {
       const style = line.role === "label" ? styles.edge : styles.edgeDetail;
       top = text(
         "labels",
         line.text,
-        x + (label.width - typefaces.measure(line.text, style)) / 2,
+        x + (width - typefaces.measure(line.text, style)) / 2,
         top,
         style,
         line.role === "label" ? C.ink : C.muted,

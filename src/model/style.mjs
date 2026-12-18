@@ -1,7 +1,7 @@
 import { HOUSE } from "../house.mjs";
 import { readPalette } from "./palette.mjs";
 import { isStylePath } from "./paths.mjs";
-import { ICON, styleFieldsOf } from "./vocabulary.mjs";
+import { ICON, LETTER, styleFieldsOf } from "./vocabulary.mjs";
 
 /**
  * The style file a model names: its page style, its palette and the look of each kind, stated once for the models of a
@@ -11,12 +11,23 @@ import { ICON, styleFieldsOf } from "./vocabulary.mjs";
  */
 
 /** The house's page styles, in the house's order; the first is the style of a file that names none. */
-const STYLES = Object.freeze(Object.keys(HOUSE.styles));
+export const STYLES = Object.freeze(Object.keys(HOUSE.styles));
 /** The page style a file that names none takes. */
 export const DEFAULT_STYLE = STYLES[0];
+
+/**
+ * One page style as the house declares it: its names, the palette it draws in unless the model names one, the faces
+ * it sets its text in at the page and in a figure, and the look either takes; `register` is the house's own, which
+ * declares nothing it need not and so takes every value below it.
+ * @param {string} name one of `STYLES`
+ */
+export const declaredStyle = (name) => HOUSE.styles[name];
+
+/** The faces every page style starts from: the house's own, which a style replaces where it names its own. */
+export const HOUSE_FACES = Object.freeze(HOUSE.faces);
 /** The style file's fields, as its schema states them: all optional. */
 const FILE = styleFieldsOf("");
-/** The fields of one kind's look, as the style file's schema states them. */
+/** The fields of one kind's look, as the style file's schema states it. */
 const LOOK = styleFieldsOf("/properties/kinds/additionalProperties");
 
 /**
@@ -43,11 +54,11 @@ export function readStyle(value, problems) {
  * @param {unknown} value the parsed style file, or null when the model names none
  * @param {import("./load.mjs").Problems} collection the model's one collection, which `in(file)` scopes to the file
  * @param {{ file: string, icon?: (name: string) => boolean, declared: ReadonlySet<string> }} context
- * @returns {{ house: string | null, palette: ReturnType<typeof readPalette>, icons: Map<string, string> }}
+ * @returns {{ house: string | null, palette: ReturnType<typeof readPalette>, icons: Map<string, string>, letters: Map<string, string> }}
  */
 export function readStyleFile(value, collection, { file, icon, declared }) {
-  /** @type {{ house: string | null, palette: ReturnType<typeof readPalette>, icons: Map<string, string> }} */
-  const look = { house: null, palette: null, icons: new Map() };
+  /** @type {{ house: string | null, palette: ReturnType<typeof readPalette>, icons: Map<string, string>, letters: Map<string, string> }} */
+  const look = { house: null, palette: null, icons: new Map(), letters: new Map() };
   if (value === undefined) return look;
   const problems = collection.in(file);
   if (!problems.fields(value, "/style", FILE)) return look;
@@ -85,6 +96,11 @@ export function readStyleFile(value, collection, { file, icon, declared }) {
           "names no icon in the bundled Lucide artwork",
         );
       else look.icons.set(id, entry.icon);
+    }
+    if (entry.letter !== undefined) {
+      if (typeof entry.letter !== "string" || !LETTER.test(entry.letter))
+        problems.add("model_style_invalid", `${where}/letter`, "must be one capital, A to Z");
+      else look.letters.set(id, entry.letter);
     }
   }
   return look;

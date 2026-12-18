@@ -18,7 +18,10 @@ test("the table holds the rows the trials admitted and no other, each with what 
   assert.deepEqual(Object.keys(TABLE.rows), [
     "relation",
     "emphasis",
+    "implied",
     "boundary",
+    "joint",
+    "crossing",
     "citations",
     "planned",
     "retired",
@@ -28,21 +31,38 @@ test("the table holds the rows the trials admitted and no other, each with what 
     assert.equal(typeof row.tested, "boolean", id);
     assert.ok(row.key === null || row.key.length > 0, id);
   }
-  const { relation, emphasis, boundary, citations, planned, retired } = TABLE.rows;
+  const { relation, emphasis, implied, boundary, joint, crossing, citations, planned, retired } =
+    TABLE.rows;
   assert.deepEqual([channelOf(relation), relation.stroke], ["weight", 1.6]);
   assert.deepEqual([channelOf(emphasis), emphasis.factor, emphasis.arrow], ["weight", 2, 1.45]);
-  assert.deepEqual([channelOf(boundary), boundary.stroke, boundary.dash], ["pattern", 1.4, [8, 5]]);
+  // A relation another relation already leads to is a relation's line in a short dash (ISO 128-20's dashed line: a
+  // dash and a gap in a ratio), so its pattern, not a weight too light to see, tells it from a relation.
+  assert.deepEqual(
+    [channelOf(implied), implied.dash, "stroke" in implied],
+    ["pattern", [9, 6], false],
+  );
+  // Where two lines meet: a dot where one ends on another, a gap where one crosses another (IEEE Std 315-1975 §3.1.5,
+  // §3.1.6), each a share of the line's weight.
+  assert.deepEqual([channelOf(joint), joint.dot], ["dot", 1.75]);
+  assert.deepEqual([channelOf(crossing), crossing.gap], ["gap", 1.9]);
+  // The boundary frames a field, as ISO 128-24's long-dashed dotted line does: a long dash, a gap, a dot and a gap.
+  assert.deepEqual(
+    [channelOf(boundary), boundary.stroke, boundary.dash],
+    ["pattern", relation.stroke, [24, 4, 2.5, 4]],
+  );
   assert.equal(channelOf(citations), "number");
-  assert.deepEqual([channelOf(planned), planned.dash], ["pattern", [6, 4]]);
+  // A planned relation's dash is more than twice the implied line's, so the two patterns are not taken for each other.
+  assert.deepEqual([channelOf(planned), planned.dash], ["pattern", [24, 6]]);
+  assert.ok(planned.dash[0] >= 2 * implied.dash[0]);
   assert.deepEqual([channelOf(retired), retired.dash], ["pattern", [1.5, 3.5]]);
-  // The lifecycle patterns are the rows no work has tested.
+  // The rows no work has tested: the implied line's dash, which stands by a ruling, and the lifecycle patterns.
   assert.deepEqual(
     Object.keys(TABLE.rows).filter((id) => !TABLE.rows[id].tested),
-    ["planned", "retired"],
+    ["implied", "joint", "crossing", "planned", "retired"],
   );
 });
 
-test("no value of one channel stands under two meanings, and weight holds two levels", () => {
+test("no value of one channel stands under two meanings, and weight holds three levels", () => {
   assertOneMeaning(TABLE);
   // The broken table gives a second row the weight of emphasis: the test names both rows.
   assert.throws(() => assertOneMeaning(BROKEN.secondMeaning), /rows emphasis and echo both draw/u);
@@ -65,8 +85,8 @@ async function strokesIn(lines) {
 }
 
 test("a plate built from a table a quarter heavier draws every line and the boundary a quarter heavier", async () => {
-  assert.deepEqual(await strokesIn(), { wires: [1.6, 3.2], boundary: [1.4, "8 5"] });
-  assert.deepEqual(await strokesIn(heavier(1.25)), { wires: [2, 4], boundary: [1.75, "8 5"] });
+  assert.deepEqual(await strokesIn(), { wires: [1.6, 3.2], boundary: [1.6, "24 4 2.5 4"] });
+  assert.deepEqual(await strokesIn(heavier(1.25)), { wires: [2, 4], boundary: [2, "24 4 2.5 4"] });
 });
 
 test("a plate with a boundary cannot be built from a table without the boundary's row", async () => {
@@ -98,8 +118,9 @@ test("a key holds the sample of a row exactly when its figure draws the row", as
   assertKeyed(plain);
   assert.deepEqual(
     plain.legend.map(({ shape }) => shape).filter((shape) => shape !== "band"),
-    // Typst stands outside the boundary, so the ground of a part outside follows the boundary's entry.
-    ["reference", "length", "count", "hub", "boundary", "outside"],
+    // Two lines end on a third of the same relations, at a joint's dot; Typst stands outside the boundary, so the ground
+    // of a part outside follows the boundary's entry.
+    ["reference", "length", "count", "hub", "joint", "boundary", "outside"],
   );
   // Statuses on a part and on a relation: both lifecycle rows are drawn and keyed.
   assertKeyed(await plateOf({ typst: "planned", stages: "retired" }));
@@ -128,7 +149,7 @@ test("each row of the table of lines says what it answers and what a delivery's 
     Object.entries(TABLE.rows)
       .filter(([, row]) => row.page === "no expression")
       .map(([id]) => id),
-    ["emphasis", "citations"],
+    ["emphasis", "joint", "crossing", "citations"],
   );
 });
 

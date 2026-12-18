@@ -76,7 +76,10 @@ const figureOf = (cards, { step = 2, crossings = 0, routes = 0, rects = [] } = {
     layout: { measures: { crossings, routes } },
     figure: {
       report: {
-        parts: cards.map(([id, x, y]) => ({ id, box: { x, y, width: 200, height: 80 } })),
+        parts: cards.map(([id, x, y]) => ({
+          id,
+          box: { x, y, width: 200, height: 80 },
+        })),
       },
       rects,
       frame: null,
@@ -141,7 +144,9 @@ test("a view's notes stand in the reading's one column beside its figure, number
 test("a note is its part's name and its details, and a lead note its first detail alone", () => {
   const view = viewOf(1, LONG);
   const parts = notedParts(view);
-  const [note] = setBeside(typefaces, MODEL, view, parts, { shown: "details" }).columns;
+  const [note] = setBeside(typefaces, MODEL, view, parts, {
+    shown: "details",
+  }).columns;
   const sizes = note.lines.map((/** @type {any} */ line) => line.runs[0].size);
   assert.equal(note.lines[0].runs[0].text, "Part 0");
   assert.equal(note.lines[0].runs[0].weight, 700);
@@ -157,7 +162,9 @@ test("a note is its part's name and its details, and a lead note its first detai
     details.some((text) => LONG.slice(1).some(([name]) => text.includes(`; ${name}:`))),
     "no detail runs on from the one before it",
   );
-  const [lead] = setBeside(typefaces, MODEL, view, parts, { shown: "lead" }).columns;
+  const [lead] = setBeside(typefaces, MODEL, view, parts, {
+    shown: "lead",
+  }).columns;
   assert.deepEqual(
     lead.lines
       .map((/** @type {any} */ line) => line.runs[0].text)
@@ -173,7 +180,13 @@ test("a note is its part's name and its details, and a lead note its first detai
 test("the notes' one place is beside the figure; a view they do not hold at any width takes none, and the record says why", () => {
   const tried = (/** @type {any} */ view) =>
     triedOf(
-      notesOf({ typefaces, model: MODEL, view, planned: PLANNED, figureIn: () => null }).record,
+      notesOf({
+        typefaces,
+        model: MODEL,
+        view,
+        planned: PLANNED,
+        figureIn: () => null,
+      }).record,
     );
   // More notes than the body's height holds at any width, at any content.
   assert.deepEqual(tried(viewOf(60, LONG)), ["beside1 details length", "beside1 lead length"]);
@@ -188,7 +201,13 @@ test("the notes' figure may give up type and one wiring defect, and one that wou
     ["p1", 400, 100],
   ]);
   const recordOf = (/** @type {any} */ chosen) =>
-    notesOf({ typefaces, model: MODEL, view, planned: PLANNED, figureIn: () => chosen }).record;
+    notesOf({
+      typefaces,
+      model: MODEL,
+      view,
+      planned: PLANNED,
+      figureIn: () => chosen,
+    }).record;
   // The plate's own figure, drawn without details: taken, with nothing lost.
   const exact = recordOf(figureOf(cards));
   assert.equal(exact.place, "beside");
@@ -196,8 +215,12 @@ test("the notes' figure may give up type and one wiring defect, and one that wou
   assert.equal(exact.gave, undefined);
   // One type step smaller, a crossing, a route defect: each is taken, and the record says what the figure gave.
   assert.deepEqual(recordOf(figureOf(cards, { step: 1 })).gave, { step: 1 });
-  assert.deepEqual(recordOf(figureOf(cards, { crossings: 1 })).gave, { crossings: 1 });
-  assert.deepEqual(recordOf(figureOf(cards, { routes: 1 })).gave, { routes: 1 });
+  assert.deepEqual(recordOf(figureOf(cards, { crossings: 1 })).gave, {
+    crossings: 1,
+  });
+  assert.deepEqual(recordOf(figureOf(cards, { routes: 1 })).gave, {
+    routes: 1,
+  });
   // Two more defects, or one more in each, refuse the notes for the figure, not for the notes.
   const first = (/** @type {any} */ chosen) => triedOf(recordOf(chosen))[0];
   assert.equal(first(figureOf(cards, { crossings: 2 })), "beside1 details wiring");
@@ -209,7 +232,13 @@ test("the notes' figure may give up type and one wiring defect, and one that wou
 test("a content that would set the same notes as the one before it is not tried again", () => {
   const tried = (/** @type {any} */ view) =>
     triedOf(
-      notesOf({ typefaces, model: MODEL, view, planned: PLANNED, figureIn: () => null }).record,
+      notesOf({
+        typefaces,
+        model: MODEL,
+        view,
+        planned: PLANNED,
+        figureIn: () => null,
+      }).record,
     );
   // Each part states one detail: its first detail is every detail, so the lead content repeats the full one.
   assert.deepEqual(tried(viewOf(3, LONG.slice(0, 1))), ["beside1 details type"]);
@@ -256,14 +285,19 @@ test("a disc stands on its card's top left corner, or on the next corner clockwi
   });
   const one = {
     figure: {
-      report: { parts: [card("c", 100, 300), card("b", 400, 100), card("a", 100, 100)] },
+      report: {
+        parts: [card("c", 100, 300), card("b", 400, 100), card("a", 100, 100)],
+      },
       // A label across b's top left corner.
       rects: [{ x: 390, y: 90, width: 30, height: 20 }],
       frame: null,
     },
   };
   const parts = ["a", "b", "c"].map((id) => ({ id }));
-  const { order, discs, moved, touching } = cardNumbers(one, parts, { width: 800, height: 600 });
+  const { order, discs, moved, touching } = cardNumbers(one, parts, {
+    width: 800,
+    height: 600,
+  });
   assert.deepEqual(order, ["a", "b", "c"]);
   assert.deepEqual(
     discs.map(({ number, id, x, y }) => [number, id, x, y]),
@@ -282,7 +316,9 @@ test("a disc whose card has no clear corner stands on its top left corner, and t
   // A label across each of the card's four corners.
   const one = {
     figure: {
-      report: { parts: [{ id: "a", box: { x: 100, y: 100, width: 200, height: 80 } }] },
+      report: {
+        parts: [{ id: "a", box: { x: 100, y: 100, width: 200, height: 80 } }],
+      },
       rects: [
         [90, 90],
         [290, 90],
@@ -292,7 +328,10 @@ test("a disc whose card has no clear corner stands on its top left corner, and t
       frame: null,
     },
   };
-  const { discs, moved, touching } = cardNumbers(one, [{ id: "a" }], { width: 800, height: 600 });
+  const { discs, moved, touching } = cardNumbers(one, [{ id: "a" }], {
+    width: 800,
+    height: 600,
+  });
   assert.deepEqual(
     discs.map(({ number, x, y }) => [number, x, y]),
     [[1, 100, 100]],
@@ -312,4 +351,30 @@ test("a plate whose composition keeps no notes was never refused, so it does not
   for (const why of ["length", "type", "wiring", "unmatched", "order"]) {
     assert.equal(notesRefused({ why }), true, why);
   }
+});
+
+test("a note whose part's files are counted carries the count on its name line and closes at a rule", () => {
+  const view = viewOf(2, LONG);
+  const parts = notedParts(view);
+  const counts = new Map([
+    ["p0", { files: 0, noFile: "claims no file" }],
+    ["p1", { files: 3, noFile: "claims no file" }],
+  ]);
+  const [note] = setBeside(typefaces, MODEL, view, parts, { shown: "details" }, counts).columns;
+  // The count stands on the name line alone, at the head of each note.
+  const counted = note.lines.filter((/** @type {any} */ line) => line.fileCount !== undefined);
+  assert.deepEqual(
+    counted.map((/** @type {any} */ line) => line.runs[0].text),
+    ["Part 0", "Part 1"],
+  );
+  assert.deepEqual(
+    counted.map((/** @type {any} */ line) => line.fileCount),
+    [
+      { files: 0, noFile: "claims no file" },
+      { files: 3, noFile: "claims no file" },
+    ],
+  );
+  // Each note's last line carries end:true so the renderer rules under it.
+  const ends = note.lines.filter((/** @type {any} */ line) => line.end === true);
+  assert.equal(ends.length, parts.length);
 });

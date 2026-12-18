@@ -27,6 +27,20 @@ import {
 
 // The key and words of a plate whose parts carry strips, and the colours a palette gives a plate.
 
+// A form that withholds strips (a drawing sheet's cards carry the name and the kind alone) keys none of their
+// marks: the bands, the sample of bytes and the pin's date are marks its plate does not draw, and the key must not
+// name them.
+test("a plate whose form withholds strips lists none of their marks in its key", async () => {
+  const bare = { ...INDIGO, style: { figure: { strip: false } } };
+  const {
+    plates: [plate],
+  } = await platesIn(stripModel(), stripStyle(bare));
+  assert.deepEqual(
+    plate.legend.filter(({ shape }) => ["reference", "band", "length"].includes(shape)),
+    [],
+  );
+});
+
 test("a plate's key lists exactly the marks it shows, each with a real sample", async () => {
   const {
     plates: [plate],
@@ -69,6 +83,8 @@ test("a plate's key lists exactly the marks it shows, each with a real sample", 
       arrow: 11.6,
       label: "to Supplies",
     },
+    // Two lines end on a third of the same relations, at the dot a plate draws there: a relation's line, at its weight.
+    { shape: "joint", color: INDIGO.palette.mid, weight: 1.6, label: "lines joined" },
     { shape: "boundary", label: "The plates" },
     // Typst stands outside the boundary, on the ground of a part outside it.
     { shape: "outside", label: "outside" },
@@ -97,7 +113,7 @@ test("a plate in Chinese sets its captions and key in Chinese", async () => {
       "文件大小 20 KB",
       "个引用文件",
       "通向供给",
-      "印刷版",
+      "线相接",
     ],
   );
   assert.equal(plate.legend[0].undated, "改动距提交：");
@@ -131,7 +147,7 @@ test("a band is named by its bounds in days after the entry that dates it, and t
   } = await platesIn(stripModel(), undated);
   assert.deepEqual(
     plain.legend.map(({ shape }) => shape),
-    ["band", "length", "count", "hub", "boundary", "outside"],
+    ["band", "length", "count", "hub", "joint", "boundary", "outside"],
   );
   // A plate whose parts own no files and whose relations cite none draws no strips or counts to key.
   const bare = validateModel(
@@ -257,7 +273,18 @@ test("the house tokens draw the plates of no style given, pinned by their digest
   // Moved on 2026-12-11 by this Change's work of 2026-12-09 to 2026-12-10: the four age bands and the strip's
   // shorter form rewrote the strips' dyes and lengths, and the one card both frames share rewrote the cards' measure.
   // Until then it was aff5650c….
-  const drawn = "153b6bf98716ddb7dac413ee766502122b91f87b55ce2549c1e46e983ba41400";
+  // Moved on 2026-12-14 by the drawing sheet's work: a label standing in a channel the figure stretches to fill its
+  // field is placed by its centre, not by its top edge, so every label of these two plates moved by the difference the
+  // stretch makes across its own height — 1.01 pt on the first plate, 6.15 pt on the second — and the clip path's
+  // holes under them moved with them; no card, wire or arrow moved. Until then it was 153b6bf9….
+  // Moved on 2026-12-16 by the same work: a wire that ends on a wire it is joined with is marked with a dot in its
+  // line's colour, one on the first plate; no card, wire, label or arrow moved. Until then it was 0c9471a2….
+  // Moved on 2026-12-17 by the table of lines' new patterns: a boundary became a chain line at a relation's weight
+  // (its stroke 1.4 to 1.6, its dash 8 5 to 24 4 2.5 4) and a planned line's dash went from 6 4 to 24 6, on both
+  // plates; no card, wire, label or arrow moved. Until then it was ca479a87….
+  // Moved on 2026-12-18 by the figure share change from 70% to 75%: the automatic view lays out differently at the
+  // wider figure box; strips draw at a larger length. Until then it was 43373481….
+  const drawn = "6c01760c043df31db5ea19e5b76c819389cdadfeba7ed9c53b4fc1b12fcb0bf8";
   const unnamed = await platesIn(model);
   assert.equal(digest(unnamed.plates), drawn);
   const named = await platesIn(model, { tokens: HOUSE_TOKENS });

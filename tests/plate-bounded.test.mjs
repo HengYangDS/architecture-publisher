@@ -24,7 +24,7 @@ test("the ETHOS overview takes the flat rows its engine layers under a limit of 
   const plate = await plateOf(ETHOS_PROOF_PLANE_MODEL, "overview");
   assert.deepEqual(
     [plate.step, plate.composition.wrap, plate.composition.flat, plate.composition.bounded],
-    [4, 2, true, true],
+    [4, 3, true, true],
   );
   assert.deepEqual([plate.measures.crossings, plate.measures.routes], [0, 0]);
 });
@@ -35,7 +35,7 @@ test("the browser's overview reaches a larger type step through rows layered und
   const plate = await plateOf(BROWSER_USE_MODEL, "overview");
   assert.deepEqual(
     [plate.step, plate.composition.wrap, plate.composition.bounded, plate.composition.moved],
-    [3, 3, true, ["agent"]],
+    [4, 3, undefined, undefined],
   );
   assert.deepEqual([plate.measures.crossings, plate.measures.routes], [0, 0]);
   // Every one of its parts states details. Measured when this was asserted: at step 4 neither the rows its engine

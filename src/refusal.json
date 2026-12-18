@@ -100,10 +100,17 @@
   },
   "plates_text_wider": {
     "section": "refusal",
-    "meaning": "Typst sets a plate's text wider than the engine measured it, a line of a summary above its figure wider than 32 ems, or a plate's title longer than its line."
+    "meaning": "Typst sets a plate's text wider than the engine measured it, a line of a summary above its figure wider than 32 ems, a plate's title longer than its line, or a word of a sheet's schedule wider than its column."
   },
   "plates_title_too_long": {
     "with": "plates_text_wider"
+  },
+  "plates_relations_wider": {
+    "with": "plates_text_wider"
+  },
+  "plates_schedule_over": {
+    "section": "refusal",
+    "meaning": "A drawing sheet's schedule of parts or of relations has more entries than its two halves hold, twice the block's body rows."
   },
   "plates_reading_too_long": {
     "section": "refusal",
@@ -173,6 +180,10 @@
   "overview_style_refused": {
     "section": "refusal",
     "meaning": "The overview's drawing asks the house class for a size it does not have."
+  },
+  "overview_sheet_refused": {
+    "section": "refusal",
+    "meaning": "A drawing sheet's question, or its general notes, run past the cell its reading column gives them."
   },
   "overview_reference_unknown": {
     "section": "refusal",
@@ -265,6 +276,10 @@
   "supply_invalid": {
     "section": "refusal",
     "meaning": "A bundled supply failed its digest."
+  },
+  "typeface_missing": {
+    "section": "refusal",
+    "meaning": "A face a page style names is in neither the house's supply nor the fonts' supply."
   },
   "delivery_exists": {
     "section": "refusal",
@@ -719,7 +734,7 @@
   },
   "plate_type_smallest": {
     "section": "warning",
-    "meaning": "In the `warnings` of a build or check with the plates: a view's plate, other than a matrix, is set at the smallest type step; the message names the seams to split it along, says it has none, or asks for declared views."
+    "meaning": "In the `warnings` of a build or check with the plates: a view's plate, other than a matrix, is set at the smallest type step, or prints its card's name under the size its page style states; the message names the seams to split it along, says it has none, or asks for declared views."
   },
   "repo_unused": {
     "section": "warning",

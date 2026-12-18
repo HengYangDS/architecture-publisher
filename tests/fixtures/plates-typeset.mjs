@@ -48,13 +48,15 @@ export function plateOf(page, components = ["a"]) {
 
 /**
  * The record of a model's plates as a build writes it, of the plates given.
- * @param {{ model: any, plates?: any[], facts?: ReturnType<typeof recordFacts>, overview?: boolean }} input
+ * @param {{ model: any, plates?: any[], facts?: ReturnType<typeof recordFacts>, overview?: boolean,
+ *   unverified?: Parameters<typeof platesRecord>[0]["unverified"] }} input
  */
 export const recordOf = ({
   model,
   plates = [],
   facts = recordFacts({ date: "2026-11-06" }),
   overview = Boolean(model.overview),
+  unverified,
 }) =>
   platesRecord({
     model,
@@ -66,6 +68,7 @@ export const recordOf = ({
     overview,
     page: `${model.id}.html`,
     time: 1793918078,
+    ...(unverified ? { unverified } : {}),
   });
 
 /**
@@ -92,11 +95,11 @@ export const SET = `(
  * states one, and evaluate an expression of the typeset document: what the house class records, read back from
  * Typst. A page the class refuses rejects with Typst's own words in `stderr`.
  * @param {import("node:test").TestContext} t
- * @param {Parameters<typeof recordOf>[0]} input
+ * @param {Parameters<typeof recordOf>[0] & { tokens?: any }} input
  * @param {string} expression a Typst expression, such as `query(<archpub-box>).map(it => it.value)`
  */
 export async function evalPlates(t, input, expression) {
-  const staged = await stage(Buffer.from(JSON.stringify(input.model)));
+  const staged = await stage(Buffer.from(JSON.stringify(input.model)), input.tokens ?? null);
   t.after(() => fs.rm(staged.root, { recursive: true, force: true }));
   const own = path.join(staged.root, STAGED);
   await fs.writeFile(path.join(own, "plates.json"), JSON.stringify(recordOf(input)));

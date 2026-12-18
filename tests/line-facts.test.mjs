@@ -56,8 +56,9 @@ function drawn(targets, table = TABLE, cited = {}, marks = []) {
   };
   const shapes = [];
   const runs = [];
-  const { touching } = drawLines(layout, {
+  const { touching, paths } = drawLines(layout, {
     facts: lineFacts({ relations }),
+    counts: lineFacts({ relations }),
     view: { relations },
     styles,
     metrics,
@@ -78,7 +79,14 @@ function drawn(targets, table = TABLE, cited = {}, marks = []) {
     shapes,
     runs,
     touching,
-    widths: Object.fromEntries(WIRES.map(({ id }, index) => [id, widths[index]])),
+    // A wire another crosses is stroked in runs, one either side of each gap: a wire's weight is that of its first run,
+    // found by the relation the drawing says the run is stroked for.
+    widths: Object.fromEntries(
+      WIRES.map(({ id }) => [
+        id,
+        widths[paths.findIndex(({ relations: stroked }) => stroked.some((one) => one.id === id))],
+      ]),
+    ),
   };
 }
 
@@ -137,6 +145,66 @@ test("one more cited file changes that relation's number and no other mark", () 
   assert.deepEqual([is.x, is.top], [was.x, was.top]);
   // Five counts for the five relations that cite files, each written once.
   assert.deepEqual(before.runs.map(({ value }) => value).sort(), ["1", "1", "2", "3", "4"]);
+});
+
+test("a short stretch crossed near both ends draws nothing past its own end", () => {
+  // The relation's gap (meet().gap * weight): a cut at gap/2 lifts the pen past the start, and one at 2 * gap reaches
+  // the 2.5 * gap stretch's end, so the two cover its whole length and no stub is drawn beyond it.
+  const gap = linesOf(TABLE).meet().gap * TABLE.rows.relation.stroke;
+  const end = 2.5 * gap;
+  const [h, v1, v2] = ["h", "v1", "v2"].map((id, index) => ({
+    id,
+    from: `s${index}`,
+    to: `t${index}`,
+    files: files(0),
+  }));
+  const relations = [h, v1, v2];
+  const layout = {
+    cards: new Map(),
+    paths: [
+      {
+        relations: [h],
+        points: [
+          [0, 50],
+          [end, 50],
+        ],
+      },
+      {
+        relations: [v1],
+        points: [
+          [gap / 2, 0],
+          [gap / 2, 100],
+        ],
+      },
+      {
+        relations: [v2],
+        points: [
+          [2 * gap, 0],
+          [2 * gap, 100],
+        ],
+      },
+    ],
+    arrows: [],
+  };
+  const { paths } = drawLines(layout, {
+    facts: lineFacts({ relations }),
+    counts: lineFacts({ relations }),
+    view: { relations },
+    styles,
+    metrics,
+    typefaces,
+    colors: colorsOf(INDIGO),
+    lines: linesOf(TABLE),
+    at: (x) => x,
+    down: (y) => y,
+    text: () => {},
+    shapes: [],
+    rects: [],
+    marks: [],
+  });
+  for (const { points } of paths)
+    for (const [x] of points)
+      assert.ok(x <= end + 1e-6, `a point at ${x} past the stretch's end ${end}`);
 });
 
 test("a count whose own line offers no clear place is reported by its relation's id, and the others are not", () => {

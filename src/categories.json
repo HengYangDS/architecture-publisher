@@ -1,53 +1,61 @@
 {
-  "$comment": "How each category of the model looks in every medium, in the order the schema takes from this table: its default Lucide icon, Archify's type for it, whether its parts lie outside the described system and whether it takes the palette's accent role; then the category of a part that names no kind, and a group's look. src/kinds.mjs reads this table; tools/docs/references.mjs writes the model schema's categories and default category from it, and the model reference's table of categories.",
+  "$comment": "How each category of the model looks in every medium, in the order the schema takes from this table: its sheet design letter, its default Lucide icon, Archify's type for it, whether its parts lie outside the described system and whether it takes the palette's accent role; then the category of a part that names no kind, and a group's look. src/kinds.mjs reads this table; tools/docs/references/model.mjs writes the model schema's categories and default category from it, and the model reference's table of categories.",
   "categories": {
     "person": {
       "icon": "user",
       "archify": "external",
       "outside": true,
-      "accent": false
+      "accent": false,
+      "letter": "P"
     },
     "external": {
       "icon": "box",
       "archify": "external",
       "outside": true,
-      "accent": false
+      "accent": false,
+      "letter": "X"
     },
     "frontend": {
       "icon": "app-window",
       "archify": "frontend",
       "outside": false,
-      "accent": false
+      "accent": false,
+      "letter": "C"
     },
     "backend": {
       "icon": "server",
       "archify": "backend",
       "outside": false,
-      "accent": false
+      "accent": false,
+      "letter": "S"
     },
     "database": {
       "icon": "database",
       "archify": "database",
       "outside": false,
-      "accent": false
+      "accent": false,
+      "letter": "M"
     },
     "cloud": {
       "icon": "cloud",
       "archify": "cloud",
       "outside": false,
-      "accent": false
+      "accent": false,
+      "letter": "K"
     },
     "messagebus": {
       "icon": "waypoints",
       "archify": "messagebus",
       "outside": false,
-      "accent": false
+      "accent": false,
+      "letter": "B"
     },
     "security": {
       "icon": "shield-check",
       "archify": "security",
       "outside": false,
-      "accent": true
+      "accent": true,
+      "letter": "H"
     }
   },
   "kindless": "backend",
