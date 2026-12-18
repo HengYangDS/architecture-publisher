@@ -580,3 +580,68 @@ test("in a one-ink style, a plate with notes tables them: a rule under each note
   })();
   assert.ok(notesWarm > 0, "expected accent pixels for the part that claims no file");
 });
+
+test("a one-ink plate takes one of the reading column and the notes, never both", async () => {
+  // A model with two parts that have details: the engine sets their notes, and the reading column's table must stand
+  // away.
+  const model = validateModel(
+    minimalModel({
+      id: "minimal",
+      style: "style.json",
+      components: [
+        { id: "a", label: "A", details: { owns: ["the main logic"] } },
+        { id: "b", label: "B", details: { reads: ["the config"] } },
+      ],
+      relations: [],
+    }),
+    { styleFile: { path: "style.json", sha256: null, parsed: { house: "signature" } } },
+  );
+  const owned = new Map([["a", ["src/a.mjs"]]]);
+  const facts = platesFacts(model, { state: "none", records: [], owned }, null);
+  const style = paletteStyle(model, facts).style;
+  const views = await planViews(model, async (view) =>
+    admitsView(model, view, typefaces, icons, style),
+  );
+  const plates = composePlates(model, views, typefaces, icons, style);
+  const noted = plates.find((p) => p.notes !== null && p.notes !== undefined);
+  assert.ok(noted, "a plate with details takes notes");
+  assert.equal(noted.reading, "notes");
+
+  const out = await typesetPlates({
+    record: recordOf({
+      model,
+      plates: [noted],
+      facts: recordFacts({ date: "2026-11-06", owned }),
+      tokens: style.tokens,
+    }),
+    plates: [noted],
+    modelBytes: Buffer.from(JSON.stringify(model)),
+    composition: null,
+    revision: null,
+    date: "2026-11-06",
+    time: 1793918078,
+    widths: [HOUSE.page.width],
+    tokens: style.tokens,
+  });
+  const image = readPng(out.png[0].bytes);
+  const notesX0 =
+    HOUSE.page.margin + HOUSE_BODY.width * HOUSE.plates.grid.figure + HOUSE.plates.grid.gutter;
+  const notesX1 = HOUSE.page.width - HOUSE.page.margin;
+  let tableRows = 0;
+  let noteRows = 0;
+  for (let y = 0; y < image.height; y += 1) {
+    let table = 0;
+    let note = 0;
+    for (let x = Math.ceil(notesX0) + 2; x <= Math.floor(notesX1) - 2; x += 1) {
+      const [r, g, b] = rgbAt(image, x, y);
+      const mean = (r + g + b) / 3;
+      if (r >= g && g >= b && r - b <= 6 && mean >= 195 && mean <= 222) table += 1;
+      if (r >= g && g >= b - 2 && r <= 242 && r >= b + 3 && r >= 205) note += 1;
+    }
+    if (table >= (notesX1 - notesX0 - 4) * 0.9) tableRows += 1;
+    if (note >= (notesX1 - notesX0 - 4) * 0.9) noteRows += 1;
+  }
+  // The notes stand under their hair rules, and the reading column's ruled table is not drawn beside them.
+  assert.ok(noteRows >= 2, `expected note rules in the notes column, got ${noteRows}`);
+  assert.equal(tableRows, 0, "the notes plate draws no reading table");
+});
