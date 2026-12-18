@@ -26,8 +26,8 @@ import { POSTER, colorsOf, figureMetrics, figureStyles, fixed, linesOf } from ".
  * @typedef {{ hub: string | null, cited: (relation: { id: string }) => number | undefined,
  *   bands: ReadonlySet<number> }} ViewFacts
  *   A view's facts: its hub, the number of files each of its relations cites, and the age bands its parts hold.
- * @typedef {{ part: (component: { id: string, group?: boolean }) => Part | null, scale: number | null,
- *   date: string | null, spans: readonly number[], view: (view: any) => ViewFacts }} Facts
+ * @typedef {{ part: (component: { id: string, group?: boolean }) => Part | null, owned: (id: string) => readonly string[],
+ *   scale: number | null, date: string | null, spans: readonly number[], view: (view: any) => ViewFacts }} Facts
  *   The plates' measured facts as a plate reads them: each part, the bytes of the largest part, which is the
  *   scale of every strip, the pin's date, the two spans of the age bands, and each view's facts.
  * @typedef {{ tokens: Tokens, facts?: Facts, longest?: number, lines?: { rows: Record<string, any> },

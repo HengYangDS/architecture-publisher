@@ -117,8 +117,7 @@ const WIRING_SLACK = 1;
  * The parts of a view that have a note, in the view's order: each that states a detail.
  * @param {import("../../plan/views.mjs").View} view
  */
-export const notedParts = (view) =>
-  view.components.filter((component) => component.details.length);
+export const notedParts = (view) => view.components.filter((component) => component.details.length);
 
 /**
  * Whether a view's notes were tried and given up, which a shorter strip can mend: a note whose lines overflow the
@@ -131,9 +130,7 @@ export const notedParts = (view) =>
  */
 const NOT_REFUSED = Object.freeze(["none", "kind", "sheet"]);
 export const notesRefused = (record) =>
-  record !== undefined &&
-  record.why !== undefined &&
-  !NOT_REFUSED.includes(record.why);
+  record !== undefined && record.why !== undefined && !NOT_REFUSED.includes(record.why);
 
 /**
  * The lines of one note in a column `width` points wide, each its runs: the name in ink, the details in the soft ink.
@@ -156,15 +153,7 @@ export const notesRefused = (record) =>
  * @param {any} type
  * @param {{ files?: number, noFile?: string } | null} [fileCount] when set, the name line reserves room for the count
  */
-function noteLines(
-  typefaces,
-  model,
-  component,
-  width,
-  shown,
-  type,
-  fileCount = null,
-) {
+function noteLines(typefaces, model, component, width, shown, type, fileCount = null) {
   const words = wordsOf(model.locale);
   // The column is the reading's width; a note's text keeps the house's measure within it, so a wide column does not
   // run a note's words the whole of it (the holder, 2026-12-05: 右面组件文字占的宽度过宽).
@@ -172,16 +161,12 @@ function noteLines(
   const countWidth =
     fileCount !== null
       ? typefaces.measure(
-          fileCount.files === 0
-            ? (fileCount.noFile ?? "")
-            : String(fileCount.files),
+          fileCount.files === 0 ? (fileCount.noFile ?? "") : String(fileCount.files),
           type.head,
         ) + SPACE.countGap
       : 0;
   const inner =
-    Math.min(width, HOUSE.plates.measure * type.body.size + SPACE.indent) -
-    SPACE.indent -
-    1;
+    Math.min(width, HOUSE.plates.measure * type.body.size + SPACE.indent) - SPACE.indent - 1;
   const line = (
     /** @type {string} */ text,
     /** @type {any} */ style,
@@ -208,9 +193,7 @@ function noteLines(
   ) => texts.every((text) => widthOf(text, style) <= inner);
   // The name breaks within its width less the room the count takes at its right end.
   const names = typefaces.wrap(component.label, inner - countWidth, type.head);
-  const lines = names.map((/** @type {string} */ text) =>
-    line(text, type.head, "ink"),
-  );
+  const lines = names.map((/** @type {string} */ text) => line(text, type.head, "ink"));
   // The name line carries the file count's field for the renderer to place at its right end.
   if (fileCount !== null) {
     lines[0] = { ...lines[0], fileCount };
@@ -218,31 +201,20 @@ function noteLines(
   // A note's details run on as one paragraph, the language's semicolon between two, as a step of the explainer reads
   // them (`detailsText`): a part that states many short details takes the lines their text needs, not a line each
   // (the holder, 2026-12-06: every description shorter, and none left off).
-  const stated =
-    shown === "lead" ? component.details.slice(0, 1) : component.details;
+  const stated = shown === "lead" ? component.details.slice(0, 1) : component.details;
   const details = [
     unspaced
       ? typefaces.detailsParagraph(words, stated, inner, type.body)
       : typefaces.wrap(detailsText(words, stated), inner, type.body),
   ];
-  const spread = spreadOf(
-    details,
-    inner,
-    type.body,
-    typefaces.typesetWidth,
-    unspaced,
-  );
+  const spread = spreadOf(details, inner, type.body, typefaces.typesetWidth, unspaced);
   details
     .flat()
     .forEach((/** @type {string} */ text, /** @type {number} */ index) =>
       lines.push(line(text, type.body, "soft", spread[index])),
     );
   return fits(names, type.head) &&
-    fits(
-      details.flat(),
-      type.body,
-      unspaced ? typefaces.typesetWidth : typefaces.measure,
-    )
+    fits(details.flat(), type.body, unspaced ? typefaces.typesetWidth : typefaces.measure)
     ? lines
     : null;
 }
@@ -258,15 +230,7 @@ function noteLines(
  * @param {any} type
  * @param {ReadonlyMap<string, { files: number, noFile: string }> | null} [fileCounts]
  */
-function notesIn(
-  typefaces,
-  model,
-  parts,
-  width,
-  shown,
-  type,
-  fileCounts = null,
-) {
+function notesIn(typefaces, model, parts, width, shown, type, fileCounts = null) {
   const notes = parts.map((component) => ({
     id: component.id,
     lines: noteLines(
@@ -346,23 +310,11 @@ export function setBeside(
   const width = COLUMN;
   const x = HOUSE_BODY.width - width;
   const measure = Math.min(width, HOUSE.plates.measure * type.summary.size) - 1;
-  const summary = view.summary
-    ? typefaces.wrap(view.summary, measure, type.summary)
-    : [];
+  const summary = view.summary ? typefaces.wrap(view.summary, measure, type.summary) : [];
   const top = summary.length
-    ? SPACE.first +
-      (summary.length - 1) * type.summary.line +
-      SPACE.afterSummary
+    ? SPACE.first + (summary.length - 1) * type.summary.line + SPACE.afterSummary
     : SPACE.first;
-  const notes = notesIn(
-    typefaces,
-    model,
-    parts,
-    width,
-    shown,
-    type,
-    fileCounts,
-  );
+  const notes = notesIn(typefaces, model, parts, width, shown, type, fileCounts);
   const column = notes && flowed(notes, { x, width, top }, type);
   return (
     column && {
@@ -400,10 +352,7 @@ export function cardNumbers(one, parts, box) {
       compare([Math.round(a.box.y), a.box.x], [Math.round(b.box.y), b.box.x]),
     );
   const touches = (/** @type {any} */ a, /** @type {any} */ b) =>
-    a.x < b.x + b.width &&
-    b.x < a.x + a.width &&
-    a.y < b.y + b.height &&
-    b.y < a.y + a.height;
+    a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height;
   const within = (/** @type {any} */ a, /** @type {any} */ b) =>
     a.x >= b.x - 0.5 &&
     a.y >= b.y - 0.5 &&
@@ -449,9 +398,7 @@ export function cardNumbers(one, parts, box) {
       width: 2 * reach,
       height: 2 * reach,
     });
-    const others = one.figure.rects.filter(
-      (/** @type {any} */ rect) => !within(rect, card),
-    );
+    const others = one.figure.rects.filter((/** @type {any} */ rect) => !within(rect, card));
     const clear = (/** @type {[number, number]} */ corner) => {
       const mark = square(corner);
       return (
@@ -487,14 +434,7 @@ export function cardNumbers(one, parts, box) {
  *   fileCounts?: ReadonlyMap<string, { files: number, noFile: string }> | null }} plate the plate without
  *   notes, and its figure in another box
  */
-export function notesOf({
-  typefaces,
-  model,
-  view,
-  planned,
-  figureIn,
-  fileCounts = null,
-}) {
+export function notesOf({ typefaces, model, view, planned, figureIn, fileCounts = null }) {
   const before = {
     step: planned.step,
     crossings: planned.crossings,
@@ -512,10 +452,7 @@ export function notesOf({
     if (!parts.length) continue;
     // What each note holds: every detail its part states, or its first detail alone.
     const content = JSON.stringify(
-      parts.map((part) => [
-        part.id,
-        shown === "lead" ? part.details.slice(0, 1) : part.details,
-      ]),
+      parts.map((part) => [part.id, shown === "lead" ? part.details.slice(0, 1) : part.details]),
     );
     if (content === previous) continue;
     previous = content;
@@ -527,14 +464,7 @@ export function notesOf({
     // the step is recorded with what was taken.
     const fits = NOTE_SIZES.map((size) => ({
       size,
-      set: setBeside(
-        typefaces,
-        model,
-        view,
-        parts,
-        { shown, size },
-        fileCounts,
-      ),
+      set: setBeside(typefaces, model, view, parts, { shown, size }, fileCounts),
     })).find(({ set }) => set);
     const set = fits?.set;
     const box = set && {
@@ -553,24 +483,14 @@ export function notesOf({
       tried.push({ ...attempt, why: "type" });
       continue;
     }
-    if (
-      !wiresWithin(
-        chosen,
-        { rank: [before.crossings, before.routes] },
-        WIRING_SLACK,
-      )
-    ) {
+    if (!wiresWithin(chosen, { rank: [before.crossings, before.routes] }, WIRING_SLACK)) {
       tried.push({ ...attempt, why: "wiring" });
       continue;
     }
     const { crossings, routes } = chosen.one.layout.measures;
     const gave = {
-      ...(chosen.one.step < before.step
-        ? { step: before.step - chosen.one.step }
-        : {}),
-      ...(crossings > before.crossings
-        ? { crossings: crossings - before.crossings }
-        : {}),
+      ...(chosen.one.step < before.step ? { step: before.step - chosen.one.step } : {}),
+      ...(crossings > before.crossings ? { crossings: crossings - before.crossings } : {}),
       ...(routes > before.routes ? { routes: routes - before.routes } : {}),
     };
     const numbers = cardNumbers(chosen.one, parts, box);
@@ -578,18 +498,9 @@ export function notesOf({
       tried.push({ ...attempt, why: "unmatched" });
       continue;
     }
-    const ordered = numbers.order.map((id) =>
-      parts.find((part) => part.id === id),
-    );
+    const ordered = numbers.order.map((id) => parts.find((part) => part.id === id));
     // Set again in the order of the cards' numbers, the notes keep the column their figure was laid out beside.
-    const block = setBeside(
-      typefaces,
-      model,
-      view,
-      ordered,
-      { shown, size: set.size },
-      fileCounts,
-    );
+    const block = setBeside(typefaces, model, view, ordered, { shown, size: set.size }, fileCounts);
     if (!block) {
       tried.push({ ...attempt, why: "order" });
       continue;
@@ -617,8 +528,6 @@ export function notesOf({
     };
   }
   return {
-    record: tried.length
-      ? { why: tried.at(-1)?.why, before, tried }
-      : { why: "none" },
+    record: tried.length ? { why: tried.at(-1)?.why, before, tried } : { why: "none" },
   };
 }
