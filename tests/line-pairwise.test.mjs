@@ -212,7 +212,7 @@ test("at 1920 px the boundary's dashes and gaps are told from a continuous line,
     plates: [plate],
   } = await platesIn(model, stripStyle(HOUSE_TOKENS));
   // Its parts' notes stand beside the figure, which keeps the body's top left corner and its scale.
-  assert.deepEqual([plate.reading, plate.share], ["notes", 0.7]);
+  assert.deepEqual([plate.reading, plate.share], ["notes", 0.75]);
   const image = await pictureOf(model, plate);
   // The boundary's lower edge, read between its round corners on its darker row.
   const { dash } = TABLE.rows.boundary;

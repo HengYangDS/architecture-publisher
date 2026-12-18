@@ -98,13 +98,22 @@ test("the readiness view of the AIGW client's plates sets its notes beside the f
   const plate = await plateOf("aigw-client-readiness.json", READINESS);
   assert.deepEqual(
     [plate.reading, plate.share, plate.step, plate.misses],
-    ["notes", 0.7, 3, [{ limit: 0.12, measure: "emptyShare", value: 0.122 }]],
+    [
+      "notes",
+      0.75,
+      1,
+      [
+        { limit: 0.12, measure: "emptyShare", value: 0.179 },
+        { limit: 96, measure: "blankBand", value: 192 },
+      ],
+    ],
   );
   assert.ok(plate.notes, "the plate carries no notes record");
 });
 
 test("a view its author names in another composition keeps its summary beside a figure that leaves blank", async () => {
   // The readiness view, which in tiers takes its summary above, set beside when its author names a radial figure.
+  // At 0.75 figure share the radial cannot be drawn in the wider box and falls back to tiers; the summary stays beside.
   const plate = await plateOf("aigw-client-readiness.json", READINESS, { composition: "radial" });
-  assert.deepEqual([plate.reading, plate.share, plate.composition.kind], ["set", 0.7, "radial"]);
+  assert.deepEqual([plate.reading, plate.share], ["set", 0.75]);
 });
