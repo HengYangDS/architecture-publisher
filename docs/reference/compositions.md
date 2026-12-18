@@ -91,7 +91,10 @@ parts in the order the discs and the notes share; the type step and wiring of th
 cards set their details (`before`); each place `tried` before with its reason (`length`, `type`, `wiring`,
 `unmatched` or `order`); and the cards whose disc `moved` off the
 top left corner, or found no clear corner (`touching`). A plate without notes records `why`: `kind`, `none`, or the
-last place's reason. The plate's reading is `notes` where they stand beside the figure.
+last place's reason. The plate's reading is `notes` where they stand beside the figure. In a page style that counts
+what it cannot verify (`page.unverified`, `signature`), the notes also carry each part's files at the pin at the
+right end of its name line (`claims no file` in the accent where it claims none) and a hair rule closes each note,
+and the reading column tables the parts in place of the summary alone.
 
 ## The matrix, the radial figure and the spine
 
