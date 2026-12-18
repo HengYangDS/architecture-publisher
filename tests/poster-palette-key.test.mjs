@@ -282,7 +282,9 @@ test("the house tokens draw the plates of no style given, pinned by their digest
   // Moved on 2026-12-17 by the table of lines' new patterns: a boundary became a chain line at a relation's weight
   // (its stroke 1.4 to 1.6, its dash 8 5 to 24 4 2.5 4) and a planned line's dash went from 6 4 to 24 6, on both
   // plates; no card, wire, label or arrow moved. Until then it was ca479a87….
-  const drawn = "43373481c327634c4f3bf9c17abf124c357cff671c78efb9a03408314a89028b";
+  // Moved on 2026-12-18 by the figure share change from 70% to 75%: the automatic view lays out differently at the
+  // wider figure box; strips draw at a larger length. Until then it was 43373481….
+  const drawn = "6c01760c043df31db5ea19e5b76c819389cdadfeba7ed9c53b4fc1b12fcb0bf8";
   const unnamed = await platesIn(model);
   assert.equal(digest(unnamed.plates), drawn);
   const named = await platesIn(model, { tokens: HOUSE_TOKENS });

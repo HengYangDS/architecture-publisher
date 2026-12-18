@@ -66,7 +66,7 @@ it, and that is a decision, not an omission.
 | panel       | a passage set as one                                                  | a padded figure                          | a callout              |
 | rule        | a division                                                            | a hairline or a rule                     | a hairline or a rule   |
 | key         | how to read the page                                                  | a key line                               | a legend               |
-| figure band | the drawing's box                                                     | one band, 70% of the body                | full width             |
+| figure band | the drawing's box                                                     | one band, 75% of the body                | full width             |
 | course      | an ordered run of steps with parallel stations, a return and a record | —                                        | the summary page       |
 
 `lines.md` writes out the rows of `state`, `relation`, `emphasis`, `boundary` and `citations` from the `lines`
@@ -74,7 +74,7 @@ section of `src/house.json`.
 
 ## Composition
 
-- **Landscape plate.** One view a page, 1600 × 900; the figure takes 70% of the body and the words 30%; the band
+- **Landscape plate.** One view a page, 1600 × 900; the figure takes 75% of the body and the words 25%; the band
   is computed once and the page scales the figure into it.
 - **HTML.** The figure and the prose are composed by the map module and placed by the supplied renderer; this
   product chooses the element and its words, not the renderer's type.

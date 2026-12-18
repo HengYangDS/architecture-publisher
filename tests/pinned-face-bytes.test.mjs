@@ -47,19 +47,19 @@ const typeset = await typesetWork(works.grouped);
  * digest of them is held here: `archpub compare` of whole plates, before and after, holds them.
  */
 const BEFORE = Object.freeze({
-  "strips/01-architecture.svg": "80c74b39ecda1ca5a0c65cf98d27ca3e4259a0289d6dc36aa7cab88d2c529c2b",
-  "strips/01-architecture.runs": "3d1c41ab1d14f5b45c6d4227da7ca5228dcd250f75c620b8f5f0a9b85f1f7ec2",
+  "strips/01-architecture.svg": "ffc4934d50b48b3ebdc4222083734967558bc2caeb03342aec838de485fc80a3",
+  "strips/01-architecture.runs": "26641e7de0515750578fb0ff0fc8307bedc7b28d12c2b951718ef50ac5b9d175",
   "strips/01-architecture.legend":
     "dc576976a7a53eae51e83de94d7a01dbf241bda5455af0ff14fabd065eedc56e",
-  "cards/01-architecture.svg": "d63b0a25ab37f7596d5b61de4d82fa177e4df6a151e432cda60807c7ba5c9990",
-  "cards/01-architecture.runs": "4fa11f64d8313baab6cc31377f3cd2438378d64ad1215e12763e2d5ee14b2787",
+  "cards/01-architecture.svg": "45dca8e275963f33ba9f7b3323543e542a6a2cb933e0a50cf341daac003483e4",
+  "cards/01-architecture.runs": "8810fa4ad1be593ff159bff259be638389e4ec06f7f6a489aa56d60ec0d9d95f",
   "cards/01-architecture.legend":
     "f0a8349549dad455f7d611466eaa3b30d8d8088cc0e40619b87df8c97a69053a",
-  "grouped/01-overview.svg": "cd64157b6d57fb78c26960ec12dbda6d0d9d2757bfd027e5bf8ddf9a5192e3fd",
-  "grouped/01-overview.runs": "bfd181e8fffe48ef72538a63a51d47b92d5b54d597c66949abba4ec88ea5d072",
+  "grouped/01-overview.svg": "d4557e3fa13e0fd08c1046cc0ab747879c73b8f8a4bdb3df8a7862b99c6610c8",
+  "grouped/01-overview.runs": "cf55dd33eeaebc338f3319aedc923f3c5833d5285fa6e310bbc442b9e44d4100",
   "grouped/01-overview.legend": "27f6f52e55fae642f498bf622f6cf6c076612ccb277a4a26f1004927b9d9cb11",
-  "grouped/02-pipeline.svg": "96897f4c9943feff3c840c7d03d36e3ccef9cfee041f0b15c1d944945fc9a7cb",
-  "grouped/02-pipeline.runs": "3d1c41ab1d14f5b45c6d4227da7ca5228dcd250f75c620b8f5f0a9b85f1f7ec2",
+  "grouped/02-pipeline.svg": "47a81c8574076131f32dd82ca80738dd79278540d1949d7ce16000f90cbf971a",
+  "grouped/02-pipeline.runs": "26641e7de0515750578fb0ff0fc8307bedc7b28d12c2b951718ef50ac5b9d175",
   "grouped/02-pipeline.legend": "758b7f179d2e30796c270150a63983075cc0839dad6354fa2f73166ed50fd562",
 });
 

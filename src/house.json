@@ -279,7 +279,7 @@
     },
     "grid": {
       "gutter": 40,
-      "figure": 0.7
+      "figure": 0.75
     },
     "claim": 124,
     "column": 680,
@@ -475,6 +475,27 @@
         "line": "mid",
         "hub": "accent",
         "nameWeight": 400
+      }
+    },
+    "signature": {
+      "name": {
+        "zh-CN": "本色",
+        "en": "Signature"
+      },
+      "faces": {
+        "display": "Source Sans 3"
+      },
+      "page": {
+        "frame": null,
+        "foot": "line",
+        "titleWeight": 600,
+        "unverified": true
+      },
+      "figure": {
+        "lift": false
+      },
+      "ink": {
+        "dye": [0.82, 0.56, 0.3, 0]
       }
     }
   }

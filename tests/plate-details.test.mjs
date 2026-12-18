@@ -67,7 +67,7 @@ test("a figure that gives up a type step for the notes still carries them, and t
   const notes = plate.composition.notes;
   assert.deepEqual(
     [notes.place, notes.share, notes.shown, notes.count],
-    ["beside", 0.7, "details", 9],
+    ["beside", 0.75, "details", 9],
   );
   assert.deepEqual(notes.before, { step: 3, crossings: 1, routes: 0, details: true });
   assert.equal(notes.gave, undefined);
@@ -92,7 +92,7 @@ test("details too long for the reading's one column are set one per part, and lo
   // The column is the house's one share of the body, so details that do not fit it whole are set one part's first
   // detail alone, and the record says which try lacked length.
   const notes = wide.composition.notes;
-  assert.deepEqual([notes.shown, notes.share], ["lead", 0.7]);
+  assert.deepEqual([notes.shown, notes.share], ["lead", 0.75]);
   assert.deepEqual(
     notes.tried.map((/** @type {any} */ { shown, why }) => [shown, why]),
     [["details", "length"]],

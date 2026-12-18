@@ -31,7 +31,7 @@ const STANDFIRST = Object.freeze({
 
 /**
  * The share of the body's width a figure keeps beside a reading, as the house declares it: one ratio on every plate
- * (the holder, 2026-12-08: 图占横版的横向多宽，文字占多宽，固定好比例). The reading's column takes the rest, a gutter
+ * (the holder, 2026-12-08: 图占横版的横向多宽，文字占多宽，固定好比例; 75:25 on 2026-12-18). The reading's column takes the rest, a gutter
  * between the two (`notes.mjs`).
  */
 const BESIDE = HOUSE.plates.grid.figure;

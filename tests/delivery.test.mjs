@@ -46,7 +46,7 @@ test("a delivery holds the plates, its images, its figures alone, the page and a
     {
       code: "line_row_untested",
       message:
-        "Plates 01 draw the pattern of a relation's line that ends on a line of the same relations, which no work has tested.",
+        "Plates 01, 02 draw the pattern of a relation's line that ends on a line of the same relations, which no work has tested.",
     },
   ]);
   assert.deepEqual([manifest.quality, manifest.media], ["showcase", ["plates", "page"]]);
@@ -88,7 +88,7 @@ test("a delivery holds the plates, its images, its figures alone, the page and a
     manifest.plates.pages.map(({ share, reading }) => [share, reading]),
     [
       [1, "none"],
-      [0.7, "notes"],
+      [0.75, "notes"],
     ],
   );
   assert.deepEqual(
@@ -267,7 +267,7 @@ test("files verified against the checkout are recorded and cited on the page at 
       reference: git("show", "-s", "--format=%cs", revision),
     },
     // Its largest part is drawn at the longest length, since every view holds its strips at that length.
-    longest: 208,
+    longest: 320,
   });
   assert.equal(manifest.page.quality, "showcase");
   assert.deepEqual(data.statements.components[0].files, ["src/"]);
