@@ -22,10 +22,11 @@ const loaded = new Map();
  * in, its serif, which it sets a view's summary in, and its display face, which it sets a plate's title in, each
  * followed by its face for Han. Heavy text takes the
  * sans's semibold and the Han face's bold. The house faces are measured with their own pair kerning, as Typst
- * sets them.
+ * sets them. A page style sets its titles in the display face at the weight it names (`titleWeight`): the house's
+ * regular unless it asks for a heavier one.
  */
-export async function loadTypefaces(faces = HOUSE.faces) {
-  const key = JSON.stringify(faces);
+export async function loadTypefaces(faces = HOUSE.faces, titleWeight = 400) {
+  const key = JSON.stringify([faces, titleWeight]);
   if (loaded.has(key)) return loaded.get(key);
   const [house, fonts, reader] = await Promise.all([
     verifySupply("house"),
@@ -71,7 +72,7 @@ export async function loadTypefaces(faces = HOUSE.faces) {
     [400, [await face(house, faces.sans, 400), han]],
     [700, await Promise.all([face(house, faces.sans, 600), face(fonts, faces.han, 700)])],
     ["serif", [await face(house, faces.serif, 400), han]],
-    ["display", [await face(house, faces.display, 400), han]],
+    ["display", [await face(house, faces.display, titleWeight), han]],
     ["italic", [await face(house, faces.sans, 400, true), han]],
     // A style that sets figure text in a fixed-pitch face measures it in that face, which falls back to the Han face
     // for characters it does not draw, as Typst does.

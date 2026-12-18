@@ -48,13 +48,15 @@ export function plateOf(page, components = ["a"]) {
 
 /**
  * The record of a model's plates as a build writes it, of the plates given.
- * @param {{ model: any, plates?: any[], facts?: ReturnType<typeof recordFacts>, overview?: boolean }} input
+ * @param {{ model: any, plates?: any[], facts?: ReturnType<typeof recordFacts>, overview?: boolean,
+ *   unverified?: Parameters<typeof platesRecord>[0]["unverified"] }} input
  */
 export const recordOf = ({
   model,
   plates = [],
   facts = recordFacts({ date: "2026-11-06" }),
   overview = Boolean(model.overview),
+  unverified,
 }) =>
   platesRecord({
     model,
@@ -66,6 +68,7 @@ export const recordOf = ({
     overview,
     page: `${model.id}.html`,
     time: 1793918078,
+    ...(unverified ? { unverified } : {}),
   });
 
 /**

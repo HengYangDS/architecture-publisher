@@ -332,6 +332,45 @@ function derive(roles) {
 }
 
 /**
+ * A palette's tokens as a page style that draws in one ink spends them: the hue every kind, check and mark takes is
+ * the ink itself, the age bands are tints of that ink toward the ground, and the palette's accent is kept for the
+ * one meaning the style gives it, what the work does not vouch for (`unverified`). The style states the share of
+ * each dye step from the ink toward the ground, newest first: 0 is the ink, 1 the ground.
+ * @param {ReturnType<typeof resolvePalette>} palette
+ * @param {readonly number[]} shares the dye steps' shares, newest first
+ */
+export function inkTokens(palette, shares) {
+  if (
+    !Array.isArray(shares) ||
+    shares.length !== DYES ||
+    !shares.every((share) => share >= 0 && share <= 1)
+  )
+    throw new Error(
+      `a one-ink style states ${DYES} dye shares from the ink toward the ground, newest first`,
+    );
+  const { roles, tokens } = palette;
+  const tints = shares.map((share) => mix(roles.ink, roles.ground, share));
+  return Object.freeze({
+    palette: Object.freeze({
+      ...tokens.palette,
+      green: roles.ink,
+      ochre: roles.ink,
+      unverified: roles.accent,
+    }),
+    figure: Object.freeze({
+      ...tokens.figure,
+      outsideMark: roles.accent,
+      outsideStroke: roles.accent,
+    }),
+    dye: Object.freeze(
+      /** @type {Record<typeof DYE_STEPS[number], string>} */ (
+        Object.fromEntries(DYE_STEPS.map((step, index) => [step, tints[index]]))
+      ),
+    ),
+  });
+}
+
+/**
  * Resolve a valid palette to its roles and tokens: null is the schema's default palette; a name is a
  * built-in palette, with its names in Chinese and English; roles are a custom palette, which has
  * none. Every palette derives its tokens from its roles in the same way.

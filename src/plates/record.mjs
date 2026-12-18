@@ -142,6 +142,8 @@ function sheetOf({
     partNumber: labels.partNumber,
     item: labels.item,
     kind: labels.kind,
+    owns: labels.owns,
+    noFile: labels.noFile,
     // The sheet's key: its title, and the name of the boundary's row.
     key: labels.key,
     relation: labels.relation,
@@ -170,6 +172,8 @@ function sheetOf({
  *     release: string | null },
  *   publisher: string, typst: string, overview: boolean, page: string,
  *   time: number | null,
+ *   unverified?: { plate: (plate: any) => { parts: number, relations: number },
+ *     edition: { parts: number, relations: number } },
  * }} input
  *   `facts` are the plates' measured facts: each part's files in claim order, the number of files read, and the
  *   pin's date and release. `time` is the time the plates are dated by, in seconds, or none.
@@ -192,18 +196,30 @@ export function platesRecord(input) {
   const once = (/** @type {Array<{ label: string, key: string, other: string }>} */ list) => [
     ...new Map(list.map((one) => [JSON.stringify([one.label, one.key]), one])).values(),
   ];
+  /** What a page cannot verify at the pin, counted, with the words that say it; none counted is nothing unverified. */
+  const unverifiedWords = (
+    /** @type {{ parts: number, relations: number } | undefined} */ count,
+  ) => {
+    const { parts, relations } = count ?? { parts: 0, relations: 0 };
+    return { parts, relations, text: words.sheet.unverified(parts, relations) };
+  };
   const plateRecords = plates.map((plate, index) => {
     const number = two(plate.page);
-    // A drawing set's schedule of parts: each part this sheet draws, its part number, its name and its kind; the
-    // schedule names no files, which the index keeps (commit 32b0235c, 2026-12-13).
+    // A section's schedule of parts: each part this sheet draws, its part number, its name, its kind and how many
+    // files it claims at the pin. The drawing sheet's schedule prints no file (the index keeps them); a style whose
+    // reading column tables the parts prints the count, and the accent where it is none.
     const schedule = (plate.codes ?? []).map((code) => {
       const component = model.components.find((/** @type {any} */ one) => one.id === code.id);
+      // A group card stands for its members' files together, as its strip does (src/facts/plates.mjs).
+      const group = model.groups.find((/** @type {any} */ one) => one.id === code.id);
+      const claimed = component ? [code.id] : (group?.members ?? []);
       return {
         code: code.code,
         x: code.x,
         y: code.y,
-        item: component?.label ?? code.id,
+        item: component?.label ?? group?.label ?? code.id,
         kind: model.kinds.find(({ id }) => id === component?.kind)?.label ?? null,
+        files: claimed.reduce((count, id) => count + facts.owned(id).length, 0),
       };
     });
     return {
@@ -281,6 +297,9 @@ export function platesRecord(input) {
           .filter((run) => run.component && model.components.some(({ id }) => id === run.component))
           .map((run) => [run.component, partKey(run.component)]),
       ),
+      // The parts that claim no file and the relations that cite none on this plate, counted, with the words that
+      // say it: the style's foot states them where it counts what is not verified.
+      unverified: unverifiedWords(input.unverified?.plate(plate)),
     };
   });
   /**
@@ -403,5 +422,7 @@ export function platesRecord(input) {
       foot: short ? words.foot(model.title, release, short, date) : model.title,
     },
     plates: plateRecords,
+    // What the whole edition cannot verify at the pin, counted, with the words that say it.
+    unverified: unverifiedWords(input.unverified?.edition),
   };
 }

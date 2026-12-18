@@ -52,7 +52,7 @@ test("only the drawing style states a card's printed name size and least width",
   // The prototype's card, 190 by 58 pt, with its name set larger than the prototype's 12 pt: the owner asked on
   // 2026-12-16 for larger type in the same card, so that less of it stands blank.
   assert.deepEqual([NAME, LEAST, TALL], [13, 190, 58]);
-  for (const name of ["register", "monograph"])
+  for (const name of ["register", "monograph", "signature"])
     assert.equal(HOUSE.styles[name].figure?.cardType ?? null, null, name);
   // The card width and the grid of whole columns the earlier round forced are gone: a card is its own width.
   assert.equal("uniformCards" in HOUSE.styles.drawing.figure, false);
