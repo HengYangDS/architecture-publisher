@@ -322,6 +322,7 @@ export function drawFigure(layout, input) {
     view,
     facts: factsFor(input.style, "emphasis"),
     counts: factsFor(input.style, "citations"),
+    omits: input.style.omits ?? null,
     styles,
     metrics,
     typefaces,

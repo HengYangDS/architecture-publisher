@@ -18,13 +18,17 @@ const touches = (a, b, pad = 0) =>
  */
 export const labelSet = (cards, relation) => {
   const whole = cards.label(relation, 1e9);
-  const lines = whole.lines.length;
+  // The label is set on at most two lines: `whole` is capped at the widest label, so its line count can already be
+  // two, and one more line than that would be a third. A detail's line is not the label's.
+  const labelLines = (/** @type {any} */ set) =>
+    set.lines.filter((/** @type {any} */ line) => line.role === "label").length;
+  const most = 2;
   let low = 0;
   let high = whole.width;
   for (let step = 0; step < 12; step += 1) {
     const mid = (low + high) / 2;
     const set = cards.label(relation, mid);
-    if (!set.broken && set.lines.length <= lines + 1) high = mid;
+    if (!set.broken && labelLines(set) <= most) high = mid;
     else low = mid;
   }
   return cards.label(relation, high);

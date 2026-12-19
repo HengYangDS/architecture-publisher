@@ -68,9 +68,10 @@ the figure by its numbered ring, which the relations' schedule names.
 ### Requirement: A drawing sheet's cells hold their text
 
 A drawing sheet's schedule with more entries than its two halves hold SHALL be refused with `plates_schedule_over`; a
-part's item or kind that Typst sets wider than its column, with `plates_text_wider`; a relation's words wider than
-their half, with `plates_relations_wider`; and a question or general notes that run past their cell, with
-`overview_sheet_refused`. A refused sheet SHALL leave no delivery.
+part's item or kind that Typst sets wider than its column, with `plates_text_wider`; a drawing block's title, field
+or value wider than its room, with `plates_text_wider`; a relation's words wider than their half, with
+`plates_relations_wider`; and a question or general notes that run past their cell, with `overview_sheet_refused`. A
+refused sheet SHALL leave no delivery.
 
 #### Scenario: A schedule too long
 
@@ -124,6 +125,17 @@ elsewhere.
 
 - **WHEN** a one-ink plate draws two parts that claim no file and one relation that cites none
 - **THEN** its foot states two parts and one relation not verified, in the accent, clear of the folio
+
+### Requirement: A one-ink plate's reading column
+
+A one-ink plate that draws parts SHALL keep its reading column beside its figure even where it sets no summary, the
+reading column holding its table alone. A view that no composition lays out beside its reading column SHALL be refused
+with `plate_unfittable`.
+
+#### Scenario: A reading column with no summary
+
+- **WHEN** a one-ink plate draws parts, sets no summary and notes no part
+- **THEN** its reading column stands beside its figure and tables the parts
 
 ### Requirement: Faces a page style names
 

@@ -372,3 +372,54 @@ test("a one-ink plate takes one of the reading column and the notes, never both"
   assert.ok(noteRows >= 2, `expected note rules in the notes column, got ${noteRows}`);
   assert.equal(tableRows, 0, "the notes plate draws no reading table");
 });
+
+test("a one-ink style keeps the reading column beside every figure that draws parts, summary or none", async () => {
+  const facts = platesFacts(signature, { state: "none", records: [], owned: new Map() }, null);
+  const style = paletteStyle(signature, facts).style;
+  const views = await planViews(signature, async (view) =>
+    admitsView(signature, view, typefaces, icons, style),
+  );
+  const plates = composePlates(signature, views, typefaces, icons, style);
+  const drawn = plates.filter((plate) => (plate.codes ?? []).length > 0);
+  assert.equal(drawn.length, 1, "the model has a plate that draws parts");
+  const [plate] = drawn;
+  assert.equal(plate.summary, null, "a view without a summary still keeps its reading column");
+  assert.equal(plate.reading, "set");
+  assert.equal(plate.share, HOUSE.plates.grid.figure);
+  assert.equal(
+    plate.width,
+    Math.round(HOUSE_BODY.width * HOUSE.plate.pixelsPerPoint * HOUSE.plates.grid.figure),
+  );
+});
+
+test("a one-ink reading column with no summary still tables its parts", async () => {
+  const plate = {
+    ...plateOf(1, ["a", "b"]),
+    width: 1200,
+    summary: null,
+    codes: [
+      { id: "a", code: "A1", x: 10, y: 20 },
+      { id: "b", code: "A2", x: 40, y: 20 },
+    ],
+  };
+  const facts = recordFacts({
+    owned: new Map([
+      ["a", ["src/a.mjs"]],
+      ["b", ["src/b.mjs"]],
+    ]),
+    date: "2026-11-06",
+  });
+  const out = await typesetPlates({
+    record: recordOf({ model: signature, plates: [plate], facts }),
+    plates: [plate],
+    modelBytes: Buffer.from(JSON.stringify(signature)),
+    composition: null,
+    revision: null,
+    date: "2026-11-06",
+    time: 1793918078,
+    widths: [HOUSE.page.width],
+    tokens: signatureTokens,
+  });
+  const rules = ruledRows(readPng(out.png[0].bytes));
+  assert.equal(rules.length, 3, `ruled rows at ${rules.join(", ")}`);
+});

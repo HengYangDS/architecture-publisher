@@ -408,6 +408,7 @@ export const rankFree = (candidate) => [
 /** Two ranks compared in order, as numbers. */
 export const compareRanks = (a, b) => {
   for (let index = 0; index < a.length; index += 1)
-    if (a[index] !== b[index]) return a[index] - b[index];
+    // Terms of one rank that differ only by rounding noise are equal, as `exchange` treats them.
+    if (Math.abs(a[index] - b[index]) > 1e-9) return a[index] - b[index];
   return 0;
 };

@@ -142,6 +142,9 @@ export const takeSides = ({ boxOf, boxes, forced, plans }) => {
       const pin = forced[plan.relation.id];
       if (!pin || plan.same) continue;
       const [out, into] = pin;
+      // A pin is held only where this grouping still offers the pair: a pair chosen under another grouping or limit
+      // may not stand here, and the wire keeps the sides this pass chose.
+      if (!pairsOf(plan).some((pick) => pick.out === out && pick.in === into)) continue;
       if (out !== plan.exitSide) {
         add(`${plan.relation.from}|${plan.exitSide}`, -1);
         add(`${plan.relation.from}|${out}`, 1);

@@ -181,16 +181,16 @@ function plateIn(scene, view, width, height) {
   };
 }
 
-/** @param {import("../../../plan/views.mjs").View} view */
-export function unfittable(view) {
+/** @param {import("../../../plan/views.mjs").View} view @param {string} [where] */
+export function unfittable(view, where = "in the plates' body") {
   return refuse(
     "plate_unfittable",
-    `View ${view.id} cannot be laid out in the plates' body at any type step or wrapping.`,
+    `View ${view.id} cannot be laid out ${where} at any type step or wrapping.`,
     [
       {
         code: "plate_unfittable",
         path: `/views/${view.id}`,
-        message: "No wrapping lays its cards out within the body at the smallest step.",
+        message: `No wrapping lays its cards out ${where} at the smallest step.`,
       },
     ],
   );

@@ -327,7 +327,7 @@ const toward = ([x, y], [tx, ty], by) => {
  * strips or without, so that its heavy line means one thing.
  * @param {any} layout
  * @param {{ view: any, facts?: import("./strip.mjs").Facts | null,
- *   counts?: import("./strip.mjs").Facts | null, styles: any, metrics: any,
+ *   counts?: import("./strip.mjs").Facts | null, omits?: readonly string[] | null, styles: any, metrics: any,
  *   typefaces: any,
  *   colors: any, lines: ReturnType<typeof import("./tokens.mjs").linesOf>,
  *   at: (x: number) => number, down: (y: number) => number,
@@ -348,8 +348,10 @@ export function drawLines(layout, scene) {
   const seen = scene.facts ? scene.facts.view(view) : null;
   const hub = seen ? seen.hub : null;
   const marking = layout.paths.some(({ line }) => line);
+  // A style that withholds emphasis (`omits`) draws a spine's path at the one weight too.
+  const saved = Boolean(scene.omits?.includes("emphasis"));
   const look = (relations, line = false) =>
-    lineLook(relations, hub, lines, C, marking ? line : undefined);
+    lineLook(relations, hub, lines, C, marking ? line && !saved : undefined);
   const arrows = layout.arrows.map((arrow) => {
     const { heavy, color } = look(arrow.relations, arrow.line);
     const size = metrics.wire.arrow * lines.arrow(heavy);

@@ -759,14 +759,18 @@
     set block(spacing: 0pt)
     if p.summary != none { prose(w - 2 * inset, p.summary, size: size, font: serif, pitch: pitch) }
     if _counts-unverified and p.schedule.len() > 0 {
-      v(pitch)
+      // A reading column that holds the table alone leaves no gap above it.
+      if p.summary != none { v(pitch) }
       schedule-table()
     }
   })
   context {
     let limit = height - pitch - 2 * lift
     let whole = reading-column()
-    if p.summary == none or measure(whole).height > limit { panic("plates_reading_too_long: " + p.title) }
+    let tables = _counts-unverified and p.schedule.len() > 0
+    if (p.summary == none and not tables) or measure(whole).height > limit {
+      panic("plates_reading_too_long: " + p.title)
+    }
     place(top + left, dx: x, dy: _e.bodyTop * 1pt + pitch, whole)
   }
 }
@@ -1371,24 +1375,36 @@
   // The drawing block: the work over the view, the two as one group in the middle of the caption's and the names'
   // rows, the title's gap apart, then its fields.
   let tt = g.title
-  mid(drawing + pad, band-top, names-rule, stack(dir: ttb, spacing: pt(tt.gap),
-    run(upper(s.work), size: tt.workSize, weight: "bold", tracking: tt.workTracking),
-    run(upper(p.title), fill: soft, tracking: tt.viewTracking)))
+  let block-width = band-right - drawing - 2 * pad
+  let work = run(upper(s.work), size: tt.workSize, weight: "bold", tracking: tt.workTracking)
+  let view-title = run(upper(p.title), fill: soft, tracking: tt.viewTracking)
+  context {
+    for (name, it) in ((s.work, work), (p.title, view-title)) {
+      if measure(it).width > block-width { panic("plates_text_wider: " + name) }
+    }
+  }
+  mid(drawing + pad, band-top, names-rule, stack(dir: ttb, spacing: pt(tt.gap), work, view-title))
   across(drawing, band-right, names-rule, g.cell)
   let fields = s.drawing + ((label: s.accepted, value: ""),)
   let lines = calc.ceil(fields.len() / 2)
   let span = g.rows.body / lines
   let half = (band-right - drawing) / 2
   seg((drawing + half, names-rule), (drawing + half, band-bottom), w: pt(tt.rule), c: ink)
-  for k in range(lines) {
-    let (y0, y1) = (row-top(k * span), row-top((k + 1) * span))
-    if k > 0 { across(drawing, band-right, y0, tt.rule) }
-    for j in range(2) {
-      if 2 * k + j < fields.len() {
-        let field = fields.at(2 * k + j)
-        let x = drawing + j * half + pad
-        mid(x, y0, (y0 + y1) / 2, label(field.label))
-        mid(x, (y0 + y1) / 2, y1, run(field.value, font: mono, size: tt.valueSize))
+  context {
+    for k in range(lines) {
+      let (y0, y1) = (row-top(k * span), row-top((k + 1) * span))
+      if k > 0 { across(drawing, band-right, y0, tt.rule) }
+      for j in range(2) {
+        if 2 * k + j < fields.len() {
+          let field = fields.at(2 * k + j)
+          let x = drawing + j * half + pad
+          let name = label(field.label)
+          let value = run(field.value, font: mono, size: tt.valueSize)
+          if measure(name).width > half - 2 * pad { panic("plates_text_wider: " + field.label) }
+          if measure(value).width > half - 2 * pad { panic("plates_text_wider: " + field.value) }
+          mid(x, y0, (y0 + y1) / 2, name)
+          mid(x, (y0 + y1) / 2, y1, value)
+        }
       }
     }
   }
@@ -1545,8 +1561,9 @@
 #let _list(title, lead, pages, draw, between: _line.rule) = {
   for (n, halves) in pages.enumerate() {
     if n > 0 {
-      // The foot is set before the break: set after it, it would stand on the continued page alone.
-      plates-foot()
+      // The foot is set before the break: set after it, it would stand on the continued page alone. A sheet draws
+      // no foot line: its zone frame's band runs where the line would stand.
+      if _foot-look != "sheet" { plates-foot() }
       pagebreak()
     }
     _head(none, title, lead: lead)
@@ -1753,7 +1770,7 @@
   pagebreak()
   [#heading(outlined: false, bookmarked: true, words.contents) <archpub-contents>]
   _contents(r)
-  plates-foot()
+  if _foot-look != "sheet" { plates-foot() }
 
   // The overview, drawn from the model's statement in place.
   if overview != none {
@@ -1833,7 +1850,7 @@
   pagebreak()
   [#heading(outlined: false, bookmarked: true, words.index) <archpub-index>]
   _index(r)
-  plates-foot(facts: r.closing)
+  if _foot-look != "sheet" { plates-foot(facts: r.closing) }
   [#metadata(none) #label(_shared.labels.end)]
 }
 

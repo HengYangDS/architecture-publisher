@@ -526,6 +526,7 @@ export async function buildDelivery(modelPath, out, options = {}, listener = () 
             overview: Boolean(overview),
             page: files.page,
             time: dated.time,
+            views: prepared.views,
           }),
           plates: prepared.plates,
           modelBytes: prepared.loaded.content,

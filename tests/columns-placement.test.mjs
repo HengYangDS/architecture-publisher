@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { placedColumns } from "../src/poster/compose/columns/placement.mjs";
 import { awayOf } from "../src/poster/compose/columns/rank.mjs";
+import { compareRanks } from "../src/poster/compose/free.mjs";
 
 // The column placement (placement.mjs, columns.mjs) on synthetic sheets: one style that states its band of lines
 // (`styles.<name>.figure`), as the drawing sheet does, and one that states none, which keeps the house's fallback
@@ -255,4 +256,10 @@ test("a part outside the package stands in a strip below the boundary's field, n
   // cards that were set again in the room above its strip.
   assert.equal(placed.boxes.get("d").y, 600 - 36 - 20);
   assert.ok(placed.boxes.get("a").y + 60 <= placed.boxes.get("d").y);
+});
+
+test("two ranks whose real terms differ by rounding noise compare equal", () => {
+  assert.equal(compareRanks([0.1 + 0.2, 1], [0.3, 1]), 0);
+  assert.ok(compareRanks([0.3, 1], [0.1 + 0.2 + 1e-6, 1]) < 0);
+  assert.ok(compareRanks([1, 2], [1, 3]) < 0);
 });

@@ -131,27 +131,95 @@ test("general notes keep a closing quote or bracket in their stop and add none a
   assert.deepEqual(notesOf("完成；下一步"), ["完成。", "下一步。"]);
 });
 
-test("a sheet's relation schedule lists every relation a mark stands for, and a part row carries the files the one-ink table states", () => {
+test("general notes end a Korean sentence with a full stop, not the Han stop", () => {
+  const model = validateModel(
+    minimalModel({
+      locale: "ko",
+      components: [{ id: "a", label: "가" }],
+      relations: [],
+    }),
+  );
+  const notesOf = (summary) =>
+    recordOf({ model, plates: [{ ...plateOf(1, ["a"]), summary }] }).plates[0].generalNotes;
+  assert.deepEqual(notesOf("주문 서비스는 결제를 처리한다; 재고 서비스는 수량을 확인한다"), [
+    "주문 서비스는 결제를 처리한다.",
+    "재고 서비스는 수량을 확인한다.",
+  ]);
+});
+
+test("general notes keep an abbreviation inside its sentence", () => {
+  const model = validateModel(
+    minimalModel({
+      locale: "en",
+      components: [{ id: "a", label: "Alpha" }],
+      relations: [],
+    }),
+  );
+  const notesOf = (summary) =>
+    recordOf({ model, plates: [{ ...plateOf(1, ["a"]), summary }] }).plates[0].generalNotes;
+  assert.deepEqual(notesOf("Orders move through Kafka, i.e. the event bus."), [
+    "Orders move through Kafka, i.e. the event bus.",
+  ]);
+  assert.deepEqual(notesOf("Use e.g. this one. Then stop."), ["Use e.g. this one.", "Then stop."]);
+});
+
+test("a sheet's relation schedule reads an overview's aggregated relations from the planned views and names its groups", () => {
+  const model = validateModel(
+    minimalModel({
+      components: [
+        { id: "a", label: "Alpha" },
+        { id: "b", label: "Beta" },
+        { id: "c", label: "Gamma" },
+      ],
+      relations: [{ id: "a-c", from: "a", to: "c", label: "calls" }],
+      groups: [
+        { id: "g1", label: "Front", members: ["a", "b"] },
+        { id: "g2", label: "Back", members: ["c"] },
+      ],
+    }),
+  );
+  const views = [
+    {
+      id: "overview",
+      components: [
+        { id: "g1", label: "Front", group: true },
+        { id: "g2", label: "Back", group: true },
+      ],
+      relations: [
+        { id: "overview-1", from: "g1", to: "g2", label: "calls", details: [], relations: ["a-c"] },
+      ],
+    },
+  ];
+  const plate = {
+    ...plateOf(1, ["g1", "g2"]),
+    views: ["overview"],
+    relationMarks: [{ mark: "R1", x: 0, y: 0, width: 8, height: 8, relations: ["overview-1"] }],
+  };
+  const [record] = recordOf({ model, plates: [plate], views }).plates;
+  assert.deepEqual(record.relations, [{ mark: "R1", from: "Front", to: "Back", label: "calls" }]);
+});
+
+test("a sheet's relation schedule gives one row for each mark, naming every relation it stands for, and a part row carries the files the one-ink table states", () => {
   const model = validateModel(
     minimalModel({
       relations: [
         { id: "r1", from: "a", to: "b", label: "calls" },
         { id: "r2", from: "a", to: "b", label: "reads" },
+        { id: "r3", from: "a", to: "b", label: "reads" },
       ],
     }),
   );
   const plate = {
     ...plateOf(1, ["a", "b"]),
     codes: [{ id: "a", code: "01", x: 10, y: 20 }],
-    relationMarks: [{ mark: "R1", x: 0, y: 0, width: 8, height: 8, relations: ["r1", "r2"] }],
+    relationMarks: [{ mark: "R1", x: 0, y: 0, width: 8, height: 8, relations: ["r1", "r2", "r3"] }],
   };
   const facts = recordFacts({
     owned: new Map([["a", ["src/a.mjs", "src/a.test.mjs"]]]),
   });
   const [record] = recordOf({ model, plates: [plate], facts }).plates;
   assert.deepEqual(record.relations, [
-    { mark: "R1", from: "Alpha", to: "Beta", label: "calls" },
-    { mark: "R1", from: "Alpha", to: "Beta", label: "reads" },
+    { mark: "R1", from: "Alpha", to: "Beta", label: "calls, reads" },
   ]);
   assert.deepEqual(record.schedule, [
     { code: "01", x: 10, y: 20, item: "Alpha", kind: null, files: 2 },

@@ -46,13 +46,16 @@ export const rowsOf = ({
             : target.x;
     return [Math.min(exitX, entryX), Math.max(exitX, entryX)];
   };
-  const bySpan = [...plans]
-    .filter((one) => !one.same)
-    .sort((one, other) => {
-      const a = spanOf(one);
-      const b = spanOf(other);
-      return b[1] - b[0] - (a[1] - a[0]);
-    });
+  // The order is read afresh at each pass: a side chosen after this step's creation (a top or a foot, `takeSides`)
+  // moves the face the run stops at, and so its span.
+  const bySpan = () =>
+    [...plans]
+      .filter((one) => !one.same)
+      .sort((one, other) => {
+        const a = spanOf(one);
+        const b = spanOf(other);
+        return b[1] - b[0] - (a[1] - a[0]);
+      });
   /**
    * Give every wire its track. `portsOf`, once the ports stand, answers the heights at which a wire leaves its source
    * and enters its target: a wire takes one of them where it is clear, so that it runs straight out of its port and
@@ -60,7 +63,7 @@ export const rowsOf = ({
    * @param {((plan: any) => number[]) | null} portsOf
    */
   const assignRows = (portsOf) => {
-    for (const plan of bySpan) {
+    for (const plan of bySpan()) {
       const { relation } = plan;
       const ignore = new Set([relation.from, relation.to]);
       const span = spanOf(plan);

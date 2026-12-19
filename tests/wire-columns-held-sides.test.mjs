@@ -98,3 +98,15 @@ test("a wire whose row lies beyond both its cards leaves and enters by the top a
   // The pair it had before is still offered, at the turns it really takes.
   assert.equal(picks.find((pick) => pick.out === "top" && pick.in === "left")?.turns, 3);
 });
+
+test("a pin to a pair the figure does not offer is ignored, and the sides report the pair drawn", () => {
+  const free = drawn(null);
+  const [{ picks, chosen }] = free.sides;
+  assert.ok(!picks.some((pick) => pick.out === "top" && pick.in === "left"));
+  const held = drawn({ r: ["top", "left"] });
+  assert.ok(held, "the sheet is not wired with an unoffered pair held");
+  const [entry] = held.sides;
+  assert.deepEqual(entry.pair, [entry.picks[entry.chosen].out, entry.picks[entry.chosen].in]);
+  assert.deepEqual(endsOf(held), entry.pair);
+  assert.deepEqual(endsOf(held), [picks[chosen].out, picks[chosen].in]);
+});

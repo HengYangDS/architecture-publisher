@@ -488,7 +488,7 @@ function onRows(columns, boxes, top, bottom, least, held = null) {
   const count = Math.max(...columns.map((column) => column.members.length));
   const tallest = Math.max(...[...boxes.values()].map((box) => box.height));
   const pitch = count > 1 ? (bottom - top - tallest) / (count - 1) : 0;
-  if (count > 1 && pitch < tallest + least) return null;
+  if (count > 1 && pitch < tallest + least - 1e-9) return null;
   const centre = (/** @type {number} */ row) =>
     count > 1 ? top + tallest / 2 + row * pitch : (top + bottom) / 2;
   /** @type {Map<string, number>} */
@@ -568,4 +568,34 @@ function outsideBelow(placement, bottom, scene) {
     }
   }
   return placement;
+}
+
+/**
+ * The ways a view's rows may stand in columns, the most columns first: each row its own column, then every way two
+ * neighbouring rows share one, then every way of two such shares, and so on down to two columns. A shared column holds
+ * its rows' cards in their order, the earlier row's above.
+ * @param {string[][]} layers the view's rows, each the members it holds
+ * @returns {Generator<string[][][]>} for each count of columns, every grouping into that many
+ */
+function* groupings(layers) {
+  const count = layers.length;
+  for (let columns = count; columns >= 2; columns -= 1) {
+    /** @type {string[][][]} */
+    const all = [];
+    /** Every choice of `left` cut points after row `from`, as the rows each column takes. */
+    const cuts = (
+      /** @type {number} */ from,
+      /** @type {number} */ left,
+      /** @type {number[]} */ chosen,
+    ) => {
+      if (left === 0) {
+        const ends = [...chosen, count];
+        all.push(ends.map((end, index) => layers.slice(index ? ends[index - 1] : 0, end).flat()));
+        return;
+      }
+      for (let at = from; at <= count - left; at += 1) cuts(at + 1, left - 1, [...chosen, at]);
+    };
+    cuts(1, columns - 1, []);
+    yield all;
+  }
 }

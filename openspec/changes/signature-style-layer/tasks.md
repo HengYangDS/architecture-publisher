@@ -11,7 +11,10 @@
 
 ## 2. Verification
 
-- [x] 2.1 Run the repository's full proof on the lane's head under the host's admission queue; done when the proof
+- [x] 2.2 Answer the independent review's nineteen findings (eight on the source, eleven on the column engine) in code
+      and tests, then commit the signed fixes on the lane; done when `npm run check:static` and the full test suite
+      pass on that head.
+- [ ] 2.3 Run the repository's full proof on the review-fix head under the host's admission queue; done when the proof
       passes with no gap and its Attestation names the head.
 
 ## Workflow follow-up

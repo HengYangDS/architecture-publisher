@@ -71,7 +71,7 @@ export const lanesOf = ({ SEP, boxes, columnAt, columns, field, lastGap, plans, 
           return y;
         }
     }
-    const [low, high] = ranges[ranges.length - 1];
+    const [low, high] = ranges.at(-1) ?? [0, field.height];
     const y = Math.min(high, Math.max(low, want));
     tracks.push({ y, x1: lo, x2: hi, half });
     return y;

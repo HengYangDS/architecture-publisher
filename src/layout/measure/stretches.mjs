@@ -40,7 +40,7 @@ export const turnsBack = (points) => {
  * The share along a stretch p→q at which it meets the stretch r→s, and the share along r→s, or null where they are
  * parallel.
  */
-function meet(p, q, r, s) {
+export function meet(p, q, r, s) {
   const [dx, dy, ex, ey] = [q[0] - p[0], q[1] - p[1], s[0] - r[0], s[1] - r[1]];
   const den = dx * ey - dy * ex;
   if (Math.abs(den) < 1e-9) return null;

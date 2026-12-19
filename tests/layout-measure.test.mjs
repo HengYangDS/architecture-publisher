@@ -396,3 +396,26 @@ test("two wires of one card on one line are one line to a reader, so the free me
   assert.equal(measureFree(cross).shared, 0);
   assert.equal(measureFree(cross).crossings, 1);
 });
+
+test("crossings a thousandth of a pixel apart are four crossings, not one", () => {
+  const sheet = geometry({
+    paths: [
+      path("p1", [90, 50.2], [110, 50.2]),
+      path("p2", [100.2, 0], [100.2, 100]),
+      path("p3", [90, 50.4], [110, 50.4]),
+      path("p4", [100.4, 0], [100.4, 100]),
+    ],
+  });
+  assert.equal(measureLayout(sheet).crossings, 4);
+});
+
+test("a slanted crossing is placed at its true intersection, where it cannot collide with another wire's", () => {
+  const sheet = geometry({
+    paths: [
+      path("a", [0, 0], [100, 100]),
+      path("b", [0, 80], [100, 80]),
+      path("c", [50, 0], [50, 100]),
+    ],
+  });
+  assert.equal(measureLayout(sheet, { slanting: true }).crossings, 3);
+});

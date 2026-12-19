@@ -2,7 +2,7 @@ import { wordsOf } from "../../locale.mjs";
 import { HOUSE } from "../../house.mjs";
 import { viewRows } from "../../layout/rows.mjs";
 import { POSTER } from "../tokens.mjs";
-import { placedColumns } from "./columns/placement.mjs";
+import { groupings, placedColumns } from "./columns/placement.mjs";
 import { awayOf, rank } from "./columns/rank.mjs";
 import { FAULTS, cardsAt, compareRanks, drawnRelations, drawFree, measureFree } from "./free.mjs";
 import { wireColumns } from "./wire-columns.mjs";
@@ -28,9 +28,10 @@ const COLUMNS = Object.freeze({
   /** The card counts a row of the view may hold, the widest first: each gives one way of reading the flow. */
   limits: Object.freeze([6, 5, 4, 3, 2]),
   /** The search's budget where a figure's wires try other side pairs: the rounds of held-pair runs, and the runs one
-   *  step may make; and how many of the step's cheapest figures then have their cards slid along the free rows of
-   *  their columns (`few`). */
-  search: Object.freeze({ rounds: 3, trials: 12, few: 8 }),
+   *  step may make; how many of the step's cheapest figures then have their cards slid along the free rows of their
+   *  columns (`few`); and how many groupings of one column count a step tries (`groupings`), so that a view of many
+   *  rows never sifts and draws thousands of groupings that do not fit. */
+  search: Object.freeze({ rounds: 3, trials: 12, few: 8, groupings: 64 }),
 });
 
 /** The widest label the view sets, at the type step: a label is set at its own width, and never broken. */
@@ -39,36 +40,6 @@ const widestLabelOf = (/** @type {any} */ cards, /** @type {Array<any>} */ relat
     0,
     ...relations.map((relation) => (relation.label ? cards.label(relation, 1e9).width : 0)),
   );
-
-/**
- * The ways a view's rows may stand in columns, the most columns first: each row its own column, then every way two
- * neighbouring rows share one, then every way of two such shares, and so on down to two columns. A shared column holds
- * its rows' cards in their order, the earlier row's above.
- * @param {string[][]} layers the view's rows, each the members it holds
- * @returns {Generator<string[][][]>} for each count of columns, every grouping into that many
- */
-function* groupings(layers) {
-  const count = layers.length;
-  for (let columns = count; columns >= 2; columns -= 1) {
-    /** @type {string[][][]} */
-    const all = [];
-    /** Every choice of `left` cut points after row `from`, as the rows each column takes. */
-    const cuts = (
-      /** @type {number} */ from,
-      /** @type {number} */ left,
-      /** @type {number[]} */ chosen,
-    ) => {
-      if (left === 0) {
-        const ends = [...chosen, count];
-        all.push(ends.map((end, index) => layers.slice(index ? ends[index - 1] : 0, end).flat()));
-        return;
-      }
-      for (let at = from; at <= count - left; at += 1) cuts(at + 1, left - 1, [...chosen, at]);
-    };
-    cuts(1, columns - 1, []);
-    yield all;
-  }
-}
 
 /**
  * The figures a view draws in columns, or the reason none is drawn: the type step the style's card type asks for and
@@ -125,6 +96,20 @@ export function columnsOf(scene, view, field, probe = false) {
       if (cards.boxes.broken(part, own.width)) return null;
       return { width: own.width, height: cards.boxes.height(part, own.width) };
     };
+    /** Whether the columns can hold their widest cards with no gap and no inset at all: wider than the field is
+     *  refused before the placement measures a label or a gap. */
+    const fitsWidth = (/** @type {string[][]} */ columns) =>
+      columns.reduce(
+        (sum, members) =>
+          sum +
+          Math.max(
+            0,
+            ...members.map(
+              (id) => /** @type {number} */ (cards.sizes.get(id)?.width ?? field.width),
+            ),
+          ),
+        0,
+      ) <= field.width;
     /** The figure one grouping of the view's rows draws, on the shared rows or off them, or null where it is refused. */
     const drawOnce = (
       /** @type {string[][]} */ rows,
@@ -132,6 +117,10 @@ export function columnsOf(scene, view, field, probe = false) {
       /** @type {{ [id: string]: [string, string] } | null} */ forced = null,
       /** @type {Map<string, number> | null} */ held = null,
     ) => {
+      if (!fitsWidth(rows)) {
+        reached("cards");
+        return null;
+      }
       const placement = placedColumns(
         cards,
         rows,
@@ -144,7 +133,10 @@ export function columnsOf(scene, view, field, probe = false) {
         aligned,
         held,
       );
-      if (!placement) return null;
+      if (!placement) {
+        reached("cards");
+        return null;
+      }
       // A wire that reaches its target in one turn is drawn so, and where a figure cannot place a label on the shorter
       // lines, it is drawn again with every wire free to turn twice: the label is what names the relation, and a figure
       // without it says nothing.
@@ -178,7 +170,10 @@ export function columnsOf(scene, view, field, probe = false) {
         if (next) layout = next;
         if (next && !next.unplaced.length) break;
       }
-      if (!layout) return null;
+      if (!layout) {
+        reached("labels");
+        return null;
+      }
       const measured = measureFree(layout, field, (id) => !cards.outside(id));
       if (measured.fault) {
         reached(measured.fault);
@@ -189,7 +184,7 @@ export function columnsOf(scene, view, field, probe = false) {
         reached(drawn.fault);
         return null;
       }
-      return { cards, layout, measured, drawn, aligned, placement, sides: layout.sides ?? [] };
+      return { cards, layout, measured, drawn, placement, sides: layout.sides ?? [] };
     };
     /**
      * Every figure this step has drawn, by what it is drawn from: its columns, whether it stands on the shared rows, the
@@ -257,7 +252,8 @@ export function columnsOf(scene, view, field, probe = false) {
         }
         for (let i = 0; i < near.length; i += 1)
           for (let j = i + 1; j < near.length; j += 1)
-            if (near[i][0] < near[j][0] !== near[i][1] < near[j][1]) score += 1;
+            // Wires that share an end (a fan-out or a fan-in) leave or enter one card and do not cross.
+            if ((near[i][0] - near[j][0]) * (near[i][1] - near[j][1]) < 0) score += 1;
       }
       return score;
     };
@@ -329,6 +325,7 @@ export function columnsOf(scene, view, field, probe = false) {
             for (let to = 0; to < rows.length; to += 1) {
               if (to === from) continue;
               const next = after(rows, id, from, to);
+              if (!fitsWidth(next)) continue;
               const drawn = drawnOf(next);
               if (!drawn || cost(drawn) >= cost(best)) continue;
               best = drawn;
@@ -344,6 +341,7 @@ export function columnsOf(scene, view, field, probe = false) {
         // A kept move may empty a column and shift the ones after it, so the round's places are read afresh.
         if (from >= order.length || to >= order.length || !order[from].includes(id)) return false;
         const next = after(order, id, from, to);
+        if (!fitsWidth(next)) return false;
         const drawn = drawnOf(next);
         if (!drawn || cost(drawn) >= cost(best)) return false;
         best = drawn;
@@ -391,22 +389,56 @@ export function columnsOf(scene, view, field, probe = false) {
       const sorted = sifted(group).rows;
       return JSON.stringify(sorted) === JSON.stringify(group) ? [group] : [group, sorted];
     };
+    // The limits' plans, each distinct set of rows once (a view that states its tiers gives the same rows under every
+    // limit), read lazily: a limit's groupings are made only as a search reaches them, so a view whose widest columns
+    // draw never builds the groupings of every narrower count.
+    /** @type {Array<{ limit: number, layers: string[][], counts: string[][][][], generator: Generator<string[][][], void, void>, done: boolean }>} */
+    const plans = [];
+    for (const { limit, layers } of plansOf())
+      if (!plans.some((plan) => JSON.stringify(plan.layers) === JSON.stringify(layers)))
+        plans.push({ limit, layers, counts: [], generator: groupings(layers), done: false });
+    /**
+     * The `at`-th column count's groupings, in the view's order, or null once the limit has no narrower count. The
+     * arithmetic's order (`ordersOf`) is read only for a grouping that draws: a view of many rows tries tens of
+     * thousands of groupings that do not fit the field, and sifting each one would cost more than drawing it.
+     */
+    const countAt = (/** @type {(typeof plans)[number]} */ plan, /** @type {number} */ at) => {
+      while (plan.counts.length <= at && !plan.done) {
+        const next = plan.generator.next();
+        if (next.done) plan.done = true;
+        else plan.counts.push(next.value);
+      }
+      return plan.counts[at] ?? null;
+    };
+    /** Whether a grouping draws in the view's own order, before its arithmetic order is read. */
+    const drawsAsGiven = (/** @type {string[][]} */ group, /** @type {number} */ limit) =>
+      Boolean(
+        drawnAt(group, true, limit) ??
+        drawnAt(group, false, limit) ??
+        moved(null, group, limit, null),
+      );
     if (probe) {
       // The sheet's scale asks only which step draws a figure (`columnsStepOf`): the first figure answers, read from
       // the same limits, groupings and orders in the same order as the search below, and nothing is searched. It is
       // read lazily, so a scale that draws stops at its first figure instead of preparing every grouping.
       const stepDraws = () => {
-        for (const { limit, layers } of plansOf()) {
-          for (const all of groupings(layers)) {
+        for (const plan of plans) {
+          for (let at = 0; ; at += 1) {
+            const count = countAt(plan, at);
+            if (!count) break;
             if (
-              all.some((group) =>
-                ordersOf(group).some(
-                  (order) =>
-                    drawnAt(order, true, limit) ??
-                    drawnAt(order, false, limit) ??
-                    moved(null, order, limit, null),
-                ),
-              )
+              count
+                .slice(0, COLUMNS.search.groupings)
+                .some(
+                  (group) =>
+                    drawsAsGiven(group, plan.limit) ||
+                    ordersOf(group).some(
+                      (order) =>
+                        drawnAt(order, true, plan.limit) ??
+                        drawnAt(order, false, plan.limit) ??
+                        moved(null, order, plan.limit, null),
+                    ),
+                )
             )
               return true;
           }
@@ -426,24 +458,39 @@ export function columnsOf(scene, view, field, probe = false) {
     // that draw a figure are drawn, and every grouping one column narrower: a figure whose cards stand right only where
     // a lone card is stacked over the next row's is one move from the grouping that stacks them, and no single move
     // reaches it from the figure that gives every row its own column. The ranking decides between the two counts.
-    /** @type {{ limit: number, groups: string[][][][][] }[]} */
-    const prepared = [];
-    for (const { limit, layers } of plansOf())
-      prepared.push({ limit, groups: [...groupings(layers)].map((all) => all.map(ordersOf)) });
     /**
      * The step's candidates under one set of held side pairs. The cards stand on the sheet's shared rows where the
-     * wires can be drawn so (`onRows`), and keep their threads' own places where they cannot.
+     * wires can be drawn so (`onRows`), and keep their threads' own places where they cannot. A layout reached from
+     * two groupings is kept once.
      * @param {{ [id: string]: [string, string] } | null} [forced]
      */
     const search = (forced = null) => {
       /** @type {any[]} */
       const found = [];
-      for (const { limit, groups } of prepared) {
+      const seen = new Set();
+      const add = (/** @type {any} */ one) => {
+        if (!one || seen.has(one.layout)) return;
+        seen.add(one.layout);
+        found.push(one);
+      };
+      for (const plan of plans) {
         let drew = false;
-        for (const count of groups) {
+        for (let at = 0; ; at += 1) {
+          const count = countAt(plan, at);
+          if (!count) break;
           const before = found.length;
-          for (const orders of count)
-            for (const order of orders) found.push(...candidatesOf(order, limit, forced));
+          for (const group of count.slice(0, COLUMNS.search.groupings)) {
+            // A grouping that does not draw in the view's order does not draw in its arithmetic order either: the
+            // cards keep their columns and their widths, so the sift is read only once the grouping draws.
+            if (!(
+              drawnAt(group, true, plan.limit, forced) ??
+              drawnAt(group, false, plan.limit, forced) ??
+              moved(null, group, plan.limit, forced)
+            ))
+              continue;
+            for (const order of ordersOf(group))
+              for (const one of candidatesOf(order, plan.limit, forced)) add(one);
+          }
           if (drew) break;
           drew = found.length > before;
         }
@@ -572,7 +619,7 @@ export function columnsOf(scene, view, field, probe = false) {
       for (const figure of few()) figures[figures.indexOf(figure)] = settled(figure);
     }
   }
-  if (!figures.length) return { figures: [], fault: FAULTS[Math.max(0, furthest)] };
+  if (!figures.length) return { figures: [], fault: furthest < 0 ? "parts" : FAULTS[furthest] };
   figures.sort((a, b) => compareRanks(rank(a, declared, printed), rank(b, declared, printed)));
   return {
     figures: figures.map(({ cards, limit, layout, measured, drawn }) => ({

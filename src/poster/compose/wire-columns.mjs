@@ -78,6 +78,8 @@ export function wireColumns(
   /** @type {Array<any>} */
   const plans = [];
   for (const relation of relations) {
+    // A relation from a part to itself is drawn by no figure (`drawnRelations`, free.mjs).
+    if (relation.from === relation.to) continue;
     const a = boxes.get(relation.from);
     const b = boxes.get(relation.to);
     if (!a || !b) continue;

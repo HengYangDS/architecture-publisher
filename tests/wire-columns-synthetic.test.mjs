@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { wireColumns } from "../src/poster/compose/wire-columns.mjs";
+import { labelSet, wireColumns } from "../src/poster/compose/wire-columns.mjs";
+import { rowsOf } from "../src/poster/compose/wire-columns/rows.mjs";
 import { settleOrders } from "../src/poster/compose/wire-columns/exchange.mjs";
 
 // The column wiring's edges on synthetic sheets: a relation with no label, a label no width sets, a relation to a part
@@ -137,4 +138,102 @@ test("a wire whose step is not square to its side is left as drawn", () => {
   const before = paths[0].points.map((point) => [...point]);
   settleOrders(paths, boxes, [{ left: 300, right: 600 }], 24);
   assert.deepEqual(paths[0].points, before);
+});
+
+test("a label is set on at most two lines, never the third a two-line label would allow", () => {
+  // A text 180 wide sets on two lines at the widest label (100) and on three at a third of it.
+  const cards = {
+    label: (/** @type {any} */ _relation, /** @type {number} */ most = 100) => {
+      const width = Math.min(most, 100);
+      const count = Math.max(1, Math.ceil(180 / width));
+      return {
+        width,
+        lines: Array.from({ length: count }, () => ({ text: "x", role: "label" })),
+        broken: false,
+      };
+    },
+  };
+  const set = labelSet(cards, { id: "r", from: "a", to: "b", label: "one two three" });
+  assert.equal(set.lines.length, 2);
+  assert.ok(set.width >= 90, `set at ${set.width}`);
+});
+
+test("a relation from a part to itself is not wired through its card", () => {
+  const cards = Object.freeze({
+    metrics: {
+      wire: { arrow: 8, labelPadX: 4, labelPadY: 2 },
+      spacing: { separation: 12, boundaryHead: 24, boundaryPad: 16 },
+    },
+    label: () => ({ width: 40, height: 16, lines: [], broken: false }),
+    outside: () => false,
+  });
+  const boxes = new Map([["a", { x: 100, y: 100, width: 240, height: 90 }]]);
+  const placement = {
+    columns: [{ x: 100, width: 240, members: [{ id: "a" }] }],
+    boxes,
+    gaps: [],
+  };
+  const layout = wireColumns(
+    cards,
+    placement,
+    [{ id: "r", from: "a", to: "a", label: "loops" }],
+    { width: 1200, height: 800 },
+    "sheet",
+    40,
+    true,
+    true,
+    null,
+  );
+  assert.ok(layout, "the sheet is not wired");
+  assert.deepEqual(layout.paths, []);
+});
+
+test("wires ordered by span are ordered by the span their chosen entry side gives", () => {
+  const boxes = new Map([
+    ["a", { x: 100, y: 400, width: 240, height: 90 }],
+    ["b", { x: 760, y: 100, width: 240, height: 90 }],
+    ["c", { x: 760, y: 400, width: 240, height: 90 }],
+  ]);
+  const plan = (
+    /** @type {string} */ id,
+    /** @type {string} */ to,
+    /** @type {string} */ entrySide,
+  ) => ({
+    relation: { id, from: "a", to },
+    forward: true,
+    a: boxes.get("a"),
+    b: boxes.get(to),
+    entrySide,
+    exitSide: "right",
+  });
+  // The left-entry wire is listed first and has the shorter span once the top-entry wire takes its foot's face.
+  const plans = [plan("short", "c", "left"), plan("long", "b", "top")];
+  const order = [];
+  rowsOf({
+    PAD: 8,
+    SEP: 12,
+    boxes,
+    cardsBottom: 600,
+    cardsTop: 60,
+    clearBands: () => [[80, 520]],
+    labelOf: () => ({ width: 0, height: 0, ring: 0 }),
+    midOf: (/** @type {string} */ id) => {
+      const box = boxes.get(id);
+      return box.y + box.height / 2;
+    },
+    plans,
+    sidesOf: () => [{ row: 90, side: "left" }],
+    trackFor: (
+      /** @type {number} */ _want,
+      /** @type {number} */ _x1,
+      /** @type {number} */ _x2,
+      /** @type {number[][]} */ _ranges,
+      /** @type {string} */ id,
+    ) => {
+      order.push(id);
+      return 200;
+    },
+    widest: 40,
+  });
+  assert.deepEqual(order, ["long", "short"]);
 });

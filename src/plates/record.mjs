@@ -57,19 +57,25 @@ const partKey = (/** @type {string} */ id) => `archpub-part-${id}`;
 /**
  * A view's summary as a drawing sheet's general notes: one note a sentence of it, or a clause it sets apart with a
  * semicolon where the summary carries several facts in one sentence, each beginning with a capital and ending with a
- * full stop. A Latin sentence ends at its stop and the space after it; a Han one at its full-width stop, which no space
- * follows, and after the closing quote or bracket that stands against the stop, if any. A sheet with no summary has no
+ * full stop. A Chinese or Japanese sentence ends at its full-width stop, which no space follows, and after the closing
+ * quote or bracket that stands against the stop, if any; any other language's sentences are the segments the locale's
+ * sentence rules give, so an abbreviation such as "i.e." or "etc." does not end one. A sheet with no summary has no
  * notes.
  * @param {string | null} summary
  * @param {string} locale
  */
 function generalNotesOf(summary, locale) {
   if (!summary) return [];
-  const han = locale.startsWith("zh") || locale.startsWith("ja") || locale.startsWith("ko");
+  const han = locale.startsWith("zh") || locale.startsWith("ja");
   const stop = /[.!?。！？][”’」』）")\]]?$/u;
   const ends = han ? "。" : ".";
-  return summary
-    .split(/(?<=[.!?])\s+|(?<=[。！？][”’」』）]?)(?![”’」』）])\s*|(?<=[;；])\s*/u)
+  const sentences = han
+    ? summary.split(/(?<=[.!?])\s+|(?<=[。！？][”’」』）]?)(?![”’」』）])\s*/u)
+    : [...new Intl.Segmenter(locale, { granularity: "sentence" }).segment(summary)].map(
+        ({ segment }) => segment,
+      );
+  return sentences
+    .flatMap((sentence) => sentence.split(/(?<=[;；])\s*/u))
     .map((one) => one.trim())
     .filter(Boolean)
     .map((one) => {
@@ -171,12 +177,13 @@ function sheetOf({
  *   facts: { owned: (id: string) => readonly string[], read: number, date: string | null,
  *     release: string | null },
  *   publisher: string, typst: string, overview: boolean, page: string,
- *   time: number | null,
+ *   time: number | null, views?: any[],
  *   unverified?: { plate: (plate: any) => { parts: number, relations: number },
  *     edition: { parts: number, relations: number } },
  * }} input
  *   `facts` are the plates' measured facts: each part's files in claim order, the number of files read, and the
- *   pin's date and release. `time` is the time the plates are dated by, in seconds, or none.
+ *   pin's date and release. `time` is the time the plates are dated by, in seconds, or none. `views` are the planned
+ *   views, whose relations include an overview's aggregated ones (`overview-1` and the like).
  */
 export function platesRecord(input) {
   const { model, plates, icons, facts, time: datedAt } = input;
@@ -189,9 +196,18 @@ export function platesRecord(input) {
   const subject = `${repository?.name ?? model.title}${release ? ` ${release}` : ""}`;
   const at = short ? `${short}${date ? ` · ${date}` : ""}` : null;
   const drawn = plates.map(partsOf);
-  // A relation's ends are components: the model refuses one that names none, and one from a part to itself.
+  // A relation's ends are components, or a group where an overview aggregates its members' relations.
   const labelOf = (/** @type {string} */ id) =>
-    /** @type {any} */ (model.components.find((/** @type {any} */ one) => one.id === id)).label;
+    /** @type {any} */ (
+      model.components.find((/** @type {any} */ one) => one.id === id) ??
+        model.groups.find((/** @type {any} */ one) => one.id === id)
+    ).label;
+  // A relation's mark carries the ids its view gave it: a model's relation, or an overview's aggregated one.
+  const relationById = new Map(
+    [...model.relations, ...(input.views ?? []).flatMap((view) => view.relations ?? [])].map(
+      (one) => [one.id, one],
+    ),
+  );
   /** One line per label and other part: two relations alike say one thing. */
   const once = (/** @type {Array<{ label: string, key: string, other: string }>} */ list) => [
     ...new Map(list.map((one) => [JSON.stringify([one.label, one.key]), one])).values(),
@@ -253,22 +269,23 @@ export function platesRecord(input) {
       schedule,
       // A drawing set's marks on its relations: R and the label's place in reading order, with the box it stands in.
       relationMarks: plate.relationMarks ?? [],
-      // The sheet's relation schedule: one row for each relation a mark its figure rings stands for, the parts the
-      // relation joins and the words it sets, so a long relation reads here rather than on its wire.
-      relations: (plate.relationMarks ?? []).flatMap((mark) =>
-        (mark.relations ?? []).flatMap((id) => {
-          const relation = model.relations.find((one) => one.id === id);
-          if (!relation) return [];
-          return [
-            {
-              mark: mark.mark,
-              from: labelOf(relation.from),
-              to: labelOf(relation.to),
-              label: relation.label ?? "",
-            },
-          ];
-        }),
-      ),
+      // The sheet's relation schedule: one row for each mark its figure rings, the parts the relations the mark
+      // stands for join and the words they set, so a long relation reads here rather than on its wire. A mark that
+      // stands for several relations (one fan bus) is one row, each list naming what its relations say once.
+      relations: (plate.relationMarks ?? []).flatMap((mark) => {
+        const found = (mark.relations ?? []).map((id) => relationById.get(id)).filter(Boolean);
+        if (!found.length) return [];
+        const join = (/** @type {(one: any) => string} */ pick) =>
+          [...new Set(found.map(pick))].join(", ");
+        return [
+          {
+            mark: mark.mark,
+            from: join((one) => labelOf(one.from)),
+            to: join((one) => labelOf(one.to)),
+            label: join((one) => one.label ?? ""),
+          },
+        ];
+      }),
       // A figure that keeps the full body and sets no summary above it: the answer stands in the plate's head.
       answer: plate.reading === "omitted" ? (plate.summary ?? null) : null,
       // The lines the engine broke that answer into, measuring the head as the page sets it; none where it does not fit.

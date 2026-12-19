@@ -38,8 +38,10 @@ Forge's `dev` already holds that head. See proposal.md for why the layer is want
   lines; at `260349bd` `docs/reference/model.md` held 505 and `docs/research/layout-and-routing.md` 522. The model
   reference's guide section, which describes a file beside the model rather than a field of it, moves to
   `docs/reference/guide.md`; the research page's section on line weight and type, a question of its own, moves to
-  `docs/research/line-weight-and-type.md`. Each moved text keeps its words; the pages that linked to it link to its
-  new place.
+  `docs/research/line-weight-and-type.md`. The guide section moves word for word. The research section is set in the
+  research home's page form (question, short answer, what was read, findings, comparison, what follows, what is not
+  established, record): its measurements and sources are unchanged, its sentences are regrouped under those headings,
+  and the form's parts it lacked are added. The pages that linked to either text link to its new place.
 - **The layer rests on two research pages.** The column figure rests on `docs/research/layout-and-routing.md`, and
   the lines told apart by type on `docs/research/line-weight-and-type.md`.
 - **The specifications follow the layer's code.** Each requirement is drawn from the Unreleased release notes and the
@@ -50,6 +52,22 @@ Forge's `dev` already holds that head. See proposal.md for why the layer is want
   the tests hold them.
 - **The share is one house token.** `plates.grid.figure` holds 0.75; the plan and the notes read it, so the plate's
   split is stated once. The requirements name the share rather than modules, which the engine does not use.
+- **An independent review's findings were answered in code.** Nineteen findings were raised against the layer's source
+  and its column engine. Where the code was wrong it was corrected and a test added beside the existing tests: the
+  plate record now reads a view's members and relations from `model.groups` and `views[].relations`, a relation's
+  schedule carries one row per mark with its labels joined, general notes split sentences by the locale's segmenter
+  and a Korean note ends with a period; a drawing-sheet's band draws no foot line, its drawing block refuses a title,
+  field or value wider than its room with `plates_text_wider`, and a style that withholds emphasis draws a spine's
+  path at one weight and no emphasis row; a one-ink plate keeps its reading column beside its figure when it sets no
+  summary, and its reading column may hold the table alone. In the column engine: a forced side pair is held only
+  where the figure still offers it; a view with no plan reports the `parts` fault; a label is set on at most two
+  label lines; `crossingScore` counts no crossing between wires that share an end; `bySpan` orders wires by the span
+  their chosen entry side gives; ranks compare with a `1e-9` tolerance; a self-relation is not wired through its
+  card; the lanes fall back to the field's height where no band is given; and the search reads its plans and
+  groupings lazily, tries at most `COLUMNS.search.groupings` groupings per column count, and refuses a grouping wider
+  than its field before measuring a gap. Measured position keys use a thousandth of a pixel, and a slanted crossing
+  is placed at its true intersection. The review's claim that `lanesOf`'s `tracks` return is unread was rejected:
+  `ports.mjs` reads it. The `aligned` field was removed from `drawOnce`'s return and from the candidate's record.
 
 ## Risks / Trade-offs
 

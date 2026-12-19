@@ -1,8 +1,11 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { platesFacts } from "../src/facts/plates.mjs";
+import { validateModel as validateSchema } from "../src/model/load.mjs";
 import { planViews } from "../src/plan/views.mjs";
 import { compositionOf, shapesOf } from "../src/poster/compose/composition.mjs";
-import { composePlates, compositionWarnings } from "../src/poster/compose/plates.mjs";
+import { admitsView, composePlates, compositionWarnings } from "../src/poster/compose/plates.mjs";
+import { paletteStyle } from "../src/style.mjs";
 import { spineOf } from "../src/poster/compose/boxed.mjs";
 import { pathOf } from "../src/poster/compose/spine-path.mjs";
 import {
@@ -395,4 +398,36 @@ test("a view whose relations make no path is refused as parts", () => {
   const scene = /** @type {any} */ ({});
   const view = /** @type {any} */ ({ id: "line" });
   assert.deepEqual(spineOf(scene, view, { width: 100, height: 100 }, null), { fault: "parts" });
+});
+
+test("a drawing sheet draws a view-declared spine at one weight and sheets no emphasis row", async () => {
+  const ids = ["s1", "s2", "s3", "s4", "s5", "s6"];
+  const model = validateSchema(
+    minimalModel({
+      components: ids.map((id, index) => ({ id, label: `Station ${index + 1}` })),
+      relations: chain(6).map(([from, to], index) => ({
+        id: `r${index}`,
+        from: `s${from}`,
+        to: `s${to}`,
+        label: "feeds",
+      })),
+      views: [{ id: "line", title: "Line", members: ids, composition: "spine" }],
+      style: "style.json",
+    }),
+    { styleFile: { path: "style.json", sha256: null, parsed: { house: "drawing" } } },
+  );
+  const facts = platesFacts(model, { state: "none", records: [], owned: new Map() }, null);
+  const style = paletteStyle(model, facts).style;
+  const views = await planViews(model, async (view) =>
+    admitsView(model, view, typefaces, icons, style),
+  );
+  const [plate] = composePlates(model, views, typefaces, icons, style);
+  assert.equal(plate.composition.kind, "spine");
+  assert.ok(!plate.lines.includes("emphasis"), `rows: ${plate.lines.join(", ")}`);
+  const heavy = linesOf(HOUSE_STYLE.lines).stroke(true);
+  assert.equal(
+    wiresOf(plate.svg).filter(({ width }) => width === heavy).length,
+    0,
+    "no wire at the emphasis weight",
+  );
 });

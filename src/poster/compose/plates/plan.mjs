@@ -10,7 +10,7 @@ import { balanceOfPlate, gateFailures } from "../gates.mjs";
 import { notedParts } from "../notes.mjs";
 import { admittedOver, bestOf, missesBlank, outlineOf, wiresNoWorse } from "../rank.mjs";
 import { termsOf } from "../terms.mjs";
-import { BODY, compositions } from "./compositions.mjs";
+import { BODY, compositions, unfittable } from "./compositions.mjs";
 
 /** @typedef {import("./compositions.mjs").Scene} Scene */
 
@@ -176,7 +176,9 @@ export function aboveRatherThanBeside(beside, above) {
  * gate where the plan weighs it, then the larger type step), at whatever cost to its wiring, since a summary is never
  * shrunk or left out; a summary taller than the body beside its figure is refused as any is; where no composition lays
  * either out, the plate keeps the full body and its head refuses the summary. A view without one keeps the full body:
- * no page states a source path, so nothing stands beside its figure for the figure to give way to.
+ * no page states a source path, so nothing stands beside its figure for the figure to give way to, save that a
+ * style counting what it cannot verify keeps its reading column beside every figure that draws parts, its table in
+ * it.
  * @param {Scene} scene
  * @param {import("../../../plan/views.mjs").View} view
  * @param {any} full the best composition at the full width
@@ -185,9 +187,17 @@ export function aboveRatherThanBeside(beside, above) {
  */
 function widthOf(scene, view, full) {
   const within = (share) => bestWithin(scene, view, Math.round(scene.box.width * share));
+  const page = scene.style?.tokens?.style?.page;
   // A page drawn as a sheet gives its figure the whole width and sets the view's summary in the sheet's notes.
-  if (scene.style?.tokens?.style?.page?.foot === "sheet")
-    return { chosen: full, share: 1, reading: "none" };
+  if (page?.foot === "sheet") return { chosen: full, share: 1, reading: "none" };
+  // A style that counts what the pin cannot verify (`unverified`) tables each drawn part's files in the reading
+  // column, so a plate that draws parts always keeps that column beside its figure, summary or none, unless notes
+  // take its place; a figure no composition lays out beside the column is refused.
+  if (page?.unverified && view.components.length > 0) {
+    const beside = within(BESIDE);
+    if (!beside) unfittable(view, "beside its reading column");
+    return { chosen: beside, share: shareOf(Math.round(BODY.width * BESIDE)), reading: "set" };
+  }
   if (view.summary) {
     const beside = within(BESIDE);
     // A view whose parts state details sets them beside its figure with the summary at their head (the holder's

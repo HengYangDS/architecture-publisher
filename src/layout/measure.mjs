@@ -11,6 +11,7 @@ import {
   insideLength,
   inset,
   kin,
+  meet,
   overlaps,
   owner,
   segmentsOf,
@@ -63,7 +64,9 @@ export function measureLayout(geometry, { slanting = false, evenSides = false } 
   const cross = (/** @type {number} */ x, /** @type {number} */ y, a, b) => {
     crossed.add(a.owner);
     crossed.add(b.owner);
-    const key = `${Math.round(x)},${Math.round(y)}`;
+    // Two crossings of distinct wires stand at least a wire's room apart, so a thousandth of a pixel tells one place
+    // from another without splitting one place into two.
+    const key = `${Math.round(x * 1000)},${Math.round(y * 1000)}`;
     if (places.has(key)) return;
     places.add(key);
     crossings += 1;
@@ -86,13 +89,8 @@ export function measureLayout(geometry, { slanting = false, evenSides = false } 
       const [a, b] = [segments[i], segments[j]];
       if (kin(a, b)) continue;
       if (a.slanted || b.slanted) {
-        if (stretchesCross(a.a, a.b, b.a, b.b))
-          cross(
-            (Math.max(a.x1, b.x1) + Math.min(a.x2, b.x2)) / 2,
-            (Math.max(a.y1, b.y1) + Math.min(a.y2, b.y2)) / 2,
-            a,
-            b,
-          );
+        const at = stretchesCross(a.a, a.b, b.a, b.b) ? meet(a.a, a.b, b.a, b.b) : null;
+        if (at) cross(a.a[0] + at[0] * (a.b[0] - a.a[0]), a.a[1] + at[0] * (a.b[1] - a.a[1]), a, b);
         else if (!linked(a, b) && inLine(a, b))
           defects.push({
             code: "layout_wire_shared",

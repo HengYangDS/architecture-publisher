@@ -22,7 +22,7 @@ export const awayOf = (size, declared) =>
  * larger step, then a figure whose cards stand on the sheet's shared rows (`onRows`), then the fewest crossings and
  * route defects, then the gates. A style that states no card type takes the
  * largest step, as the prototype sets its whole sheet at one size.
- * @param {{ cards: any, layout: any, measured: any, drawn: any, aligned: boolean }} candidate
+ * @param {{ cards: any, layout: any, measured: any, drawn: any }} candidate
  * @param {number | null} declared the size the style prints a card's name at, in points
  * @param {(step: { name: number }) => number} printed a step's name as the plate prints it
  */

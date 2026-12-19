@@ -7,7 +7,7 @@ import { plateKey } from "../src/names.mjs";
 import { planViews } from "../src/plan/views.mjs";
 import { admitsView, composePlates } from "../src/poster/compose/plates.mjs";
 import { paletteStyle } from "../src/style.mjs";
-import { SET, evalPlates, plateOf } from "./fixtures/plates-typeset.mjs";
+import { SET, evalPlates, plateOf, work } from "./fixtures/plates-typeset.mjs";
 import { minimalModel } from "./fixtures/models.mjs";
 import { icons, typefaces } from "./fixtures/strips.mjs";
 
@@ -99,5 +99,63 @@ test("a sheet's schedule over its two halves' rows, or a word wider than its col
   await assert.rejects(
     evalPlates(t, { model: long, plates: [wide], tokens: drawingTokens(long) }, SET),
     (error) => /plates_text_wider: 01 /u.test(error.stderr),
+  );
+});
+
+test("a sheet draws no foot line on its contents, plates or index", async (t) => {
+  const foots = `query(<archpub-box>).map(it => it.value.text).filter(t => t.contains(" at aaaaaaa"))`;
+  const model = drawingModel({});
+  const sheet = await evalPlates(
+    t,
+    { model, plates: [plateOf(1, ["a", "b"])], tokens: drawingTokens(model) },
+    foots,
+  );
+  assert.deepEqual(sheet, []);
+  // The register style sets its foot on the contents and the index (its plates take a title block instead).
+  const register = await evalPlates(
+    t,
+    { model: work("en"), plates: [plateOf(1, ["a", "b"])] },
+    foots,
+  );
+  assert.equal(register.length, 2);
+});
+
+test("a sheet's drawing block refuses a work title, a plate title or a field wider than its cell", async (t) => {
+  const longWork = drawingModel({ title: "Payments Ledger Reconciliation Service" });
+  await assert.rejects(
+    evalPlates(
+      t,
+      { model: longWork, plates: [plateOf(1, ["a"])], tokens: drawingTokens(longWork) },
+      SET,
+    ),
+    (error) => /plates_text_wider: Payments Ledger Reconciliation Service/u.test(error.stderr),
+  );
+  const model = drawingModel({});
+  await assert.rejects(
+    evalPlates(
+      t,
+      {
+        model,
+        plates: [
+          {
+            ...plateOf(1, ["a"]),
+            title:
+              "A plate title that runs on far past the drawing block's cell and keeps going on",
+          },
+        ],
+        tokens: drawingTokens(model),
+      },
+      SET,
+    ),
+    (error) => /plates_text_wider: A plate title that runs on/u.test(error.stderr),
+  );
+  const longLicense = drawingModel({ license: "Apache-2.0 WITH LLVM-exception" });
+  await assert.rejects(
+    evalPlates(
+      t,
+      { model: longLicense, plates: [plateOf(1, ["a"])], tokens: drawingTokens(longLicense) },
+      SET,
+    ),
+    (error) => /plates_text_wider: Apache-2\.0 WITH LLVM-exception/u.test(error.stderr),
   );
 });

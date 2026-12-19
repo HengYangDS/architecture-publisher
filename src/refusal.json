@@ -73,7 +73,7 @@
   },
   "plate_unfittable": {
     "section": "refusal",
-    "meaning": "A view cannot be laid out in the plates' body at any type step or row wrapping."
+    "meaning": "A view cannot be laid out in the plates' body at any type step or row wrapping, or, on a one-ink page, beside its reading column."
   },
   "layout_row_too_wide": {
     "section": "refusal",
