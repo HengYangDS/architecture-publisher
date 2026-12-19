@@ -88,7 +88,7 @@ layered-layout feature, not part of that generator (read in the Rust port, `p5ed
 orthogonal visibility graph, A* over (node, entry direction) minimising bends then length, then nudging that pushes
 parallel segments apart without introducing crossings. **It does not optimise crossings globally**: the Würzburg
 pipeline paper says so plainly and adds a post-pass so every pair crosses at most once (arXiv:2309.01671). Its JS port
-`libavoid-js` 0.5.0 is LGPL-2.1-or-later, WASM, 0.98 MB; draw.io and JointJS use it. It does not place cards, and its
+`libavoid-js` 0.5.0 is LGPL-2.1-or-later, Wasm, 0.98 MB; draw.io and JointJS use it. It does not place cards, and its
 crossing penalty is documented as experimental.
 
 **Topology-shape-metrics** (Tamassia 1987) minimises bends exactly by a min-cost flow after planarisation, but needs a
@@ -122,7 +122,7 @@ The results change the strategy of section 5 in one decisive way: **orderings ar
 **Exact crossing minimisation.** Two-layer crossing minimisation is NP-hard (Eades & Wormald, _Algorithmica_ 11, 1994).
 The standard ILP (Jünger & Mutzel, GD'95 / _JGAA_ 1(1), 1997) solves sparse instances exactly where the smaller layer
 holds ≤15 vertices; freedom of layering is only ever gained heuristically (Chimani et al., _ACM JEA_ 15, 2010, reports
-~50% fewer crossings against layer-based methods). At our size a HiGHS WASM ILP over orderings (MIT, 25 boxes / 35
+~50% fewer crossings against layer-based methods). At our size a HiGHS Wasm ILP over orderings (MIT, 25 boxes / 35
 edges) solves in 53–77 ms, init included. **Measured on the engine's own layering**, a dynamic program over layer
 permutations — exact for fixed layering, and available without any solver — reaches **0 crossings on all ten views**
 under the engine's own crossing metric. The layer orders the engine chooses are therefore not the bottleneck.
@@ -174,7 +174,7 @@ only where the measured crossings live: **routing and ports**.
    will cost. Acceptance: crossings fall again, and no side crowds past its capacity.
 3. **Routing by search, if the first two leave a gap.** Only where steps 1–2 leave a figure above its acceptance, replace
    the rule-based route shapes with a visibility-graph search carrying length, bends and a crossing penalty, plus the
-   "any two wires cross at most once" post-pass. libavoid-js (LGPL-2.1, WASM, mature) measures equal to a custom router at
+   "any two wires cross at most once" post-pass. libavoid-js (LGPL-2.1, Wasm, mature) measures equal to a custom router at
    equal ports, so this step is judged by the remaining crossings it removes, not by its pedigree; and a dependency
    entering the shipped CLI needs the licence decision recorded before it lands.
 
@@ -210,7 +210,7 @@ line of the new module:
   published ratio exists; the choice needs the engine's own A/B.
 - Whether libavoid-js, given free sides rather than fixed ports, would beat a corrected in-engine router; the probe
   held the ports fixed.
-- Costs and licences of a solver on the build path (HiGHS WASM is MIT and 20–30 ms to init; unused while the exact DP is
+- Costs and licences of a solver on the build path (HiGHS Wasm is MIT and 20–30 ms to init; unused while the exact DP is
   enough).
 - Whether EPL-2.0 or LGPL-2.1 dependencies satisfy the repository's distribution rules: no decision recorded.
 
