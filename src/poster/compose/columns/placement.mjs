@@ -577,7 +577,7 @@ function outsideBelow(placement, bottom, scene) {
  * @param {string[][]} layers the view's rows, each the members it holds
  * @returns {Generator<string[][][]>} for each count of columns, every grouping into that many
  */
-function* groupings(layers) {
+export function* groupings(layers) {
   const count = layers.length;
   for (let columns = count; columns >= 2; columns -= 1) {
     /** @type {string[][][]} */
