@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { HOUSE_STYLE, linesOf } from "../src/poster/tokens.mjs";
 import {
   files,
   part,
@@ -52,8 +53,11 @@ test("strips in a row stay inside their boxes and the boundary", async () => {
   });
   // A boundary whose parts stand at one height is one rounded rectangle; one whose parts step draws a path with
   // the same dashes. Either names the same box: the region's own extent.
-  const box = rectsOf(plate.svg).find(({ dash }) => dash === "8 5");
-  const stepped = /<path d="([^"]+)"[^>]*stroke-dasharray="8 5"/u.exec(plate.svg);
+  const { dash } = linesOf(HOUSE_STYLE.lines).boundary();
+  const box = rectsOf(plate.svg).find((rect) => rect.dash === dash);
+  const stepped = new RegExp(`<path d="([^"]+)"[^>]*stroke-dasharray="${dash}"`, "u").exec(
+    plate.svg,
+  );
   assert.ok(box || stepped, "the plate draws a boundary");
   const boundary =
     box ??

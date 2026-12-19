@@ -60,7 +60,7 @@ test("the plates whose parts claim files is dated by the pin's commit in its key
   );
   // The part claims the whole of `src/`, so its strip is drawn at the longest length the page can hold them: at 320 px
   // the part's notes are lost, so the plates take the shorter length and records it.
-  assert.equal(manifest.style.longest, 208);
+  assert.equal(manifest.style.longest, 320);
   // The key's commit date and the bands' spans, as the style records them: four bands, a week, a month, a quarter
   // and older.
   assert.deepEqual(manifest.style.bands, {

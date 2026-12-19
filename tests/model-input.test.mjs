@@ -46,9 +46,11 @@ test("kinds keep declared order, then first appearance, with default categories"
       ],
     }),
   );
+  // A kind keeps the design letter it states, and takes null where it states none: a drawing sheet letters a part by
+  // its kind first and by the kind's category after.
   assert.deepEqual(model.kinds, [
-    { id: "store", label: "Store", category: "database", icon: null },
-    { id: "service", label: "service", category: "backend", icon: null },
+    { id: "store", label: "Store", category: "database", icon: null, letter: null },
+    { id: "service", label: "service", category: "backend", icon: null, letter: null },
   ]);
   assert.deepEqual(model.components[1].details, [
     ["owns", ["x", "y"]],

@@ -6,7 +6,7 @@
       "version": "4.005",
       "license": "OFL-1.1",
       "license_file": "source-serif-4/LICENSE",
-      "origin": "Unmodified members OTF/SourceSerif4-Regular.otf, OTF/SourceSerif4Subhead-Regular.otf and LICENSE.md of https://github.com/adobe-fonts/source-serif/releases/download/4.005R/source-serif-4.005_Desktop.zip (SHA-256 549fdb8f9a682bd06944298621404969f6de77c2e422ff3b8244a1dcd6a0c425); the licence is kept as LICENSE, its bytes unchanged"
+      "origin": "Unmodified members OTF/SourceSerif4-Regular.otf, OTF/SourceSerif4-It.otf, OTF/SourceSerif4Subhead-Regular.otf and LICENSE.md of https://github.com/adobe-fonts/source-serif/releases/download/4.005R/source-serif-4.005_Desktop.zip (SHA-256 549fdb8f9a682bd06944298621404969f6de77c2e422ff3b8244a1dcd6a0c425); the licence is kept as LICENSE, its bytes unchanged"
     },
     {
       "family": "Source Sans 3",
@@ -14,6 +14,27 @@
       "license": "OFL-1.1",
       "license_file": "source-sans-3/LICENSE",
       "origin": "Unmodified members OTF/SourceSans3-Regular.otf, OTF/SourceSans3-It.otf and OTF/SourceSans3-Semibold.otf of https://github.com/adobe-fonts/source-sans/releases/download/3.052R/OTF-source-sans-3.052R.zip (SHA-256 a4ebbdea20b08ccbd7bf3665a9462454eefdd01d9a6307129d3b3d4672981074), with LICENSE.md of the repository at tag 3.052R, which the package does not include; the licence is kept as LICENSE, its bytes unchanged"
+    },
+    {
+      "family": "IBM Plex Sans",
+      "version": "3.005",
+      "license": "OFL-1.1",
+      "license_file": "ibm-plex-sans/LICENSE",
+      "origin": "Unmodified members IBM-Plex-Sans/fonts/complete/ttf/IBMPlexSans-Regular.ttf, IBM-Plex-Sans/fonts/complete/ttf/IBMPlexSans-Bold.ttf and IBM-Plex-Sans/fonts/complete/ttf/license.txt of https://github.com/IBM/plex/releases/download/v6.4.0/IBM-Plex-Sans.zip (SHA-256 e9cac220220f66e8c3b903320a1ebd0e0bcfbfd216772879d33cc71de94570ab); the licence is kept as LICENSE, its bytes unchanged"
+    },
+    {
+      "family": "IBM Plex Mono",
+      "version": "2.004",
+      "license": "OFL-1.1",
+      "license_file": "ibm-plex-mono/LICENSE",
+      "origin": "Unmodified members IBM-Plex-Mono/fonts/complete/ttf/IBMPlexMono-Regular.ttf, IBM-Plex-Mono/fonts/complete/ttf/IBMPlexMono-Bold.ttf and IBM-Plex-Mono/fonts/complete/ttf/license.txt of https://github.com/IBM/plex/releases/download/v6.4.0/IBM-Plex-Mono.zip (SHA-256 b3b47ba5795ea36abe1afc9fdddab228ba8e2b49feb5fc8aa6de65d3170fa8f2); the licence is kept as LICENSE, its bytes unchanged"
+    },
+    {
+      "family": "Noto Serif SC",
+      "version": "2.003",
+      "license": "OFL-1.1",
+      "license_file": "noto-serif-sc/LICENSE",
+      "origin": "Unmodified members SubsetOTF/SC/NotoSerifSC-Regular.otf, SubsetOTF/SC/NotoSerifSC-Bold.otf and LICENSE of https://github.com/notofonts/noto-cjk/releases/download/Serif2.003/14_NotoSerifSC.zip (SHA-256 c58cd035ab2adb003510846db9ec80c35b1b97755d329486c3a1e88edfe6e98e); the licence is kept as LICENSE, its bytes unchanged"
     }
   ],
   "files": [
@@ -24,6 +45,14 @@
       "family": "Source Serif 4",
       "weight": 400,
       "style": "normal"
+    },
+    {
+      "path": "source-serif-4/SourceSerif4-It.otf",
+      "bytes": 169132,
+      "sha256": "f8062257f4693e438a8e317c9fe2b4393f0d4eed84d897edcbfd733c30a1c1a1",
+      "family": "Source Serif 4",
+      "weight": 400,
+      "style": "italic"
     },
     {
       "path": "source-serif-4/SourceSerif4Subhead-Regular.otf",
@@ -66,6 +95,69 @@
       "path": "source-sans-3/LICENSE",
       "bytes": 4579,
       "sha256": "89ad2c4f66dd29127527493e729c31e731f111cf10faf5774c3db9275ed0c22c"
+    },
+    {
+      "path": "ibm-plex-sans/IBMPlexSans-Regular.ttf",
+      "bytes": 200500,
+      "sha256": "975dcda37d80f038dcd143c22e33ca2d97a0cc5a929aace1c749153b0fe1afa5",
+      "family": "IBM Plex Sans",
+      "weight": 400,
+      "style": "normal"
+    },
+    {
+      "path": "ibm-plex-sans/IBMPlexSans-Bold.ttf",
+      "bytes": 200872,
+      "sha256": "9e6c74a889a700d707613d24548fe4ffa6bc59559a0689d2cf9e133bdcdafb2f",
+      "family": "IBM Plex Sans",
+      "weight": 700,
+      "style": "normal"
+    },
+    {
+      "path": "ibm-plex-mono/IBMPlexMono-Regular.ttf",
+      "bytes": 155940,
+      "sha256": "fe11304a5fe956d5744e9b6a246cc83d90425245e75a62230044966ca96a7f50",
+      "family": "IBM Plex Mono",
+      "weight": 400,
+      "style": "normal"
+    },
+    {
+      "path": "ibm-plex-mono/IBMPlexMono-Bold.ttf",
+      "bytes": 157924,
+      "sha256": "ca403c56931baef307d20ba64b69acb71abcad61f75e66414661d57484b690ec",
+      "family": "IBM Plex Mono",
+      "weight": 700,
+      "style": "normal"
+    },
+    {
+      "path": "noto-serif-sc/NotoSerifSC-Regular.otf",
+      "bytes": 11625800,
+      "sha256": "e8f396decc1f0963a016a989c3d8852e863d1350996f573860a80767c83a1cd3",
+      "family": "Noto Serif SC",
+      "weight": 400,
+      "style": "normal"
+    },
+    {
+      "path": "noto-serif-sc/NotoSerifSC-Bold.otf",
+      "bytes": 12094336,
+      "sha256": "24693d48bdb9152f0a06b02af625638a1097abd6de4010ebba027f6e82710527",
+      "family": "Noto Serif SC",
+      "weight": 700,
+      "style": "normal"
+    },
+    {
+      "path": "ibm-plex-sans/LICENSE",
+      "bytes": 4360,
+      "sha256": "91c25c350d3cac39da2736d74f7ba37ef648f5237a4e330a240615bc8d8c4360"
+    },
+    {
+      "path": "ibm-plex-mono/LICENSE",
+      "bytes": 4360,
+      "sha256": "91c25c350d3cac39da2736d74f7ba37ef648f5237a4e330a240615bc8d8c4360"
+    },
+    {
+      "path": "noto-serif-sc/LICENSE",
+      "bytes": 4301,
+      "sha256": "6a73f9541c2de74158c0e7cf6b0a58ef774f5a780bf191f2d7ec9cc53efe2bf2"
     }
   ]
 }

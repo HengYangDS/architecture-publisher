@@ -55,6 +55,33 @@ export function compareNames(one, other, locale) {
 const partKey = (/** @type {string} */ id) => `archpub-part-${id}`;
 
 /**
+ * A view's summary as a drawing sheet's general notes: one note a sentence of it, or a clause it sets apart with a
+ * semicolon where the summary carries several facts in one sentence, each beginning with a capital and ending with a
+ * full stop. A Latin sentence ends at its stop and the space after it; a Han one at its full-width stop, which no space
+ * follows, and after the closing quote or bracket that stands against the stop, if any. A sheet with no summary has no
+ * notes.
+ * @param {string | null} summary
+ * @param {string} locale
+ */
+function generalNotesOf(summary, locale) {
+  if (!summary) return [];
+  const han = locale.startsWith("zh") || locale.startsWith("ja") || locale.startsWith("ko");
+  const stop = /[.!?。！？][”’」』）")\]]?$/u;
+  const ends = han ? "。" : ".";
+  return summary
+    .split(/(?<=[.!?])\s+|(?<=[。！？][”’」』）]?)(?![”’」』）])\s*|(?<=[;；])\s*/u)
+    .map((one) => one.trim())
+    .filter(Boolean)
+    .map((one) => {
+      // Each note stands on its own line, numbered, so each opens with a capital and closes with a full stop; a
+      // clause the summary ended with a semicolon loses it, since a note is not followed by another.
+      const said = one.trim().replace(/[;；]$/u, "");
+      const note = said.charAt(0).toUpperCase() + said.slice(1);
+      return stop.test(note) ? note : note + ends;
+    });
+}
+
+/**
  * A plate's title block, which takes the foot's place on its page, as a drawing sheet's (ISO 7200's data fields):
  * the work's title and release; the plate's number among how many, which is the sheet's, and its title; the date of
  * the commit the plates are drawn at and that commit, its editors, the language and the license; each a label in the
@@ -63,9 +90,22 @@ const partKey = (/** @type {string} */ id) => `archpub-part-${id}`;
  * under the number of the first plate that draws it, the plate's own number marked and the parts it draws inked.
  * @param {{ model: any, words: import("./words.mjs").PlatesWords, title: string, release: string | null,
  *   revision: string | null, date: string | null, editors: string[], drawn: string[][], pages: string[],
- *   index: number }} sheet `pages` the plates' numbers in order, `index` this plate's place among them
+ *   index: number, publisher: string }} sheet `pages` the plates' numbers in order, `index` this plate's place among
+ *   them, `publisher` the version of the publisher that draws it
  */
-function sheetOf({ model, words, title, release, revision, date, editors, drawn, pages, index }) {
+function sheetOf({
+  model,
+  words,
+  title,
+  release,
+  revision,
+  date,
+  editors,
+  drawn,
+  pages,
+  index,
+  publisher,
+}) {
   const labels = words.sheet;
   const cell = (/** @type {string} */ label, /** @type {string | null} */ value) =>
     value ? [{ label, value }] : [];
@@ -90,6 +130,37 @@ function sheetOf({ model, words, title, release, revision, date, editors, drawn,
       ...cell(labels.license, model.license ?? null),
     ],
     locator: { label: labels.parts, groups },
+    // A drawing set's own block, at the sheet's right: the work over its view, then the sheet's number, its place
+    // among the sheets, the revision it is drawn at, the commit's date, its scale and its drafter, each as a drawing
+    // set states them; no sheet states a scale it does not draw to.
+    work: model.title,
+    view: labels.view,
+    generalNotes: labels.generalNotes,
+    relations: labels.relations,
+    relationNumber: labels.relationNumber,
+    schedule: labels.schedule,
+    partNumber: labels.partNumber,
+    item: labels.item,
+    kind: labels.kind,
+    owns: labels.owns,
+    noFile: labels.noFile,
+    // The sheet's key: its title, and the name of the boundary's row.
+    key: labels.key,
+    relation: labels.relation,
+    package: labels.package,
+    revision: labels.revision,
+    // Two to a row, as the prototype's title block sets them: the drawing over its sheet, the revision over its date,
+    // the scale over the licence, and who drew it over the acceptance.
+    drawing: [
+      { label: labels.drawing, value: pages[index] },
+      { label: labels.sheetNumber, value: labels.of(pages[index], two(pages.length)) },
+      { label: labels.revision, value: revision ?? "—" },
+      { label: labels.date, value: date ?? "—" },
+      { label: labels.scale, value: labels.notToScale },
+      { label: labels.license, value: model.license ?? "—" },
+      { label: labels.drawn, value: `archpub ${publisher}` },
+    ],
+    accepted: labels.accepted,
   };
 }
 
@@ -101,6 +172,8 @@ function sheetOf({ model, words, title, release, revision, date, editors, drawn,
  *     release: string | null },
  *   publisher: string, typst: string, overview: boolean, page: string,
  *   time: number | null,
+ *   unverified?: { plate: (plate: any) => { parts: number, relations: number },
+ *     edition: { parts: number, relations: number } },
  * }} input
  *   `facts` are the plates' measured facts: each part's files in claim order, the number of files read, and the
  *   pin's date and release. `time` is the time the plates are dated by, in seconds, or none.
@@ -123,8 +196,32 @@ export function platesRecord(input) {
   const once = (/** @type {Array<{ label: string, key: string, other: string }>} */ list) => [
     ...new Map(list.map((one) => [JSON.stringify([one.label, one.key]), one])).values(),
   ];
+  /** What a page cannot verify at the pin, counted, with the words that say it; none counted is nothing unverified. */
+  const unverifiedWords = (
+    /** @type {{ parts: number, relations: number } | undefined} */ count,
+  ) => {
+    const { parts, relations } = count ?? { parts: 0, relations: 0 };
+    return { parts, relations, text: words.sheet.unverified(parts, relations) };
+  };
   const plateRecords = plates.map((plate, index) => {
     const number = two(plate.page);
+    // A section's schedule of parts: each part this sheet draws, its part number, its name, its kind and how many
+    // files it claims at the pin. The drawing sheet's schedule prints no file (the index keeps them); a style whose
+    // reading column tables the parts prints the count, and the accent where it is none.
+    const schedule = (plate.codes ?? []).map((code) => {
+      const component = model.components.find((/** @type {any} */ one) => one.id === code.id);
+      // A group card stands for its members' files together, as its strip does (src/facts/plates.mjs).
+      const group = model.groups.find((/** @type {any} */ one) => one.id === code.id);
+      const claimed = component ? [code.id] : (group?.members ?? []);
+      return {
+        code: code.code,
+        x: code.x,
+        y: code.y,
+        item: component?.label ?? group?.label ?? code.id,
+        kind: model.kinds.find(({ id }) => id === component?.kind)?.label ?? null,
+        files: claimed.reduce((count, id) => count + facts.owned(id).length, 0),
+      };
+    });
     return {
       key: plateKey(plate.page),
       number,
@@ -132,7 +229,8 @@ export function platesRecord(input) {
       figureWidth: plate.width,
       figureHeight: plate.height,
       extent: plate.extent,
-      summary: ["set", "above"].includes(plate.reading) ? (plate.summary ?? null) : null,
+      // A sheet sets its view's summary as its general notes instead, and reads the same field.
+      summary: plate.summary ?? null,
       // Its parts' notes beside the figure, with the summary at their head, or under it, as the engine set them; and
       // the discs that number their cards, in the figure's px.
       notes: plate.notes ?? null,
@@ -148,7 +246,29 @@ export function platesRecord(input) {
         drawn,
         pages: plates.map(({ page }) => two(page)),
         index,
+        publisher: input.publisher,
       }),
+      // The sheet's general notes, which a drawing set numbers under its schedule: the view's own words.
+      generalNotes: generalNotesOf(plate.summary ?? null, model.locale),
+      schedule,
+      // A drawing set's marks on its relations: R and the label's place in reading order, with the box it stands in.
+      relationMarks: plate.relationMarks ?? [],
+      // The sheet's relation schedule: one row for each relation a mark its figure rings stands for, the parts the
+      // relation joins and the words it sets, so a long relation reads here rather than on its wire.
+      relations: (plate.relationMarks ?? []).flatMap((mark) =>
+        (mark.relations ?? []).flatMap((id) => {
+          const relation = model.relations.find((one) => one.id === id);
+          if (!relation) return [];
+          return [
+            {
+              mark: mark.mark,
+              from: labelOf(relation.from),
+              to: labelOf(relation.to),
+              label: relation.label ?? "",
+            },
+          ];
+        }),
+      ),
       // A figure that keeps the full body and sets no summary above it: the answer stands in the plate's head.
       answer: plate.reading === "omitted" ? (plate.summary ?? null) : null,
       // The lines the engine broke that answer into, measuring the head as the page sets it; none where it does not fit.
@@ -156,6 +276,9 @@ export function platesRecord(input) {
       // Above a figure that keeps the full width: the summary alone, and the lines the engine broke it into.
       standfirst: plate.reading === "above" ? plate.standfirst.lines : null,
       file: stagedPlate(plate.page),
+      // A sheet that draws its figure smaller on the plate states the step it drew at; every other page draws at the
+      // plate's own, which a page states by naming no step.
+      ...(plate.scale ? { scale: plate.scale } : {}),
       title: plate.title,
       question: plate.question,
       back: input.overview ? backOf(model, plate.views, plate.title, words.overview) : null,
@@ -174,6 +297,9 @@ export function platesRecord(input) {
           .filter((run) => run.component && model.components.some(({ id }) => id === run.component))
           .map((run) => [run.component, partKey(run.component)]),
       ),
+      // The parts that claim no file and the relations that cite none on this plate, counted, with the words that
+      // say it: the style's foot states them where it counts what is not verified.
+      unverified: unverifiedWords(input.unverified?.plate(plate)),
     };
   });
   /**
@@ -296,5 +422,7 @@ export function platesRecord(input) {
       foot: short ? words.foot(model.title, release, short, date) : model.title,
     },
     plates: plateRecords,
+    // What the whole edition cannot verify at the pin, counted, with the words that say it.
+    unverified: unverifiedWords(input.unverified?.edition),
   };
 }

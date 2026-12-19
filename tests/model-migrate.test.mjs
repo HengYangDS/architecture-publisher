@@ -267,6 +267,7 @@ test("a version 4 model's look is written as style.json, which it names", async 
     label: "Store",
     category: "database",
     icon: "database",
+    letter: null,
   });
 });
 

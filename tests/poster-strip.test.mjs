@@ -2,8 +2,11 @@ import assert from "node:assert/strict";
 import fs from "node:fs/promises";
 import test from "node:test";
 import { hubOf } from "../src/facts/view.mjs";
+import { HOUSE } from "../src/house.mjs";
 import { validateModel } from "../src/model/load.mjs";
 import { admitsView } from "../src/poster/compose/plates.mjs";
+import { factsFor, keyLine } from "../src/poster/strip.mjs";
+import { colorsOf } from "../src/poster/tokens.mjs";
 import { TABLE } from "./fixtures/line-tables.mjs";
 import { ETHOS_PROOF_PLANE_MODEL, minimalModel } from "./fixtures/models.mjs";
 import {
@@ -160,11 +163,16 @@ test("the lines into the hub are twice as heavy, in the oldest dye, each ending 
     plates: [plate],
   } = await platesIn(stripModel(), stripStyle());
   const wires = wiresOf(plate.svg);
-  const { relation, emphasis } = TABLE.rows;
+  const { relation, emphasis, boundary: edge } = TABLE.rows;
   const heavy = wires.filter(({ width }) => width === relation.stroke * emphasis.factor);
-  const light = wires.filter(({ width }) => width === relation.stroke);
-  // The edge of the described repository is not a relation: it is drawn once, at its own stroke.
-  const boundary = wires.filter(({ width }) => width === TABLE.rows.boundary.stroke);
+  // The edge of the described repository is not a relation: it is drawn in the boundary's colour at its weight,
+  // solid here where the strip draws it as a region's outline.
+  const boundary = wires.filter(
+    ({ width, stroke }) => width === edge.stroke && stroke === INDIGO.figure.boundary,
+  );
+  const light = wires.filter(
+    ({ width, stroke }) => width === relation.stroke && stroke === INDIGO.palette.mid,
+  );
   assert.equal(heavy.length + light.length + boundary.length, wires.length);
   assert.ok(heavy.length > 0 && light.length > 0);
   for (const { stroke, dash } of heavy) assert.deepEqual([stroke, dash], [INDIGO.dye.oldest, null]);
@@ -383,4 +391,44 @@ test("a plate whose notes carry its parts' details sets its cards without them",
     rows.set(y, [...(rows.get(y) ?? []), one]);
   }
   for (const row of rows.values()) assert.equal(new Set(row.map(({ box }) => box.height)).size, 1);
+});
+
+test("the key's heavy line stands in the hub's colour the style names, and the oldest dye where it names none", () => {
+  const tokens = (/** @type {string} */ name) => ({
+    ...INDIGO,
+    style: { figure: HOUSE.styles[name].figure },
+  });
+  assert.equal(keyLine({ tokens: INDIGO }, "emphasis", "hub").color, INDIGO.dye.oldest);
+  assert.equal(colorsOf(tokens("monograph")).hub, INDIGO.palette.ochre);
+  assert.equal(colorsOf(tokens("drawing")).hub, INDIGO.palette.ink);
+  for (const name of ["drawing", "monograph"]) {
+    assert.equal(
+      keyLine({ tokens: tokens(name) }, "emphasis", "hub").color,
+      colorsOf(tokens(name)).hub,
+    );
+    // The implied sample stays in the line's own colour, and the emphasis sample is still a solid heavy line.
+    const implied = keyLine({ tokens: tokens(name) }, "implied", "implied");
+    assert.equal(implied.color, colorsOf(tokens(name)).line);
+    const heavy = keyLine({ tokens: tokens(name) }, "emphasis", "hub");
+    assert.equal(heavy.dash, undefined);
+    assert.equal(heavy.weight, TABLE.rows.relation.stroke * TABLE.rows.emphasis.factor);
+  }
+});
+
+test("a style that withholds strips withholds the citation counts too, and its key names no count", async () => {
+  const of = (/** @type {string} */ name) => {
+    const base = stripStyle();
+    return {
+      ...base,
+      tokens: { ...INDIGO, style: { figure: HOUSE.styles[name].figure } },
+      ...(HOUSE.styles[name].omits ? { omits: HOUSE.styles[name].omits } : {}),
+    };
+  };
+  for (const mark of ["strip", "citations", "emphasis"])
+    assert.equal(factsFor(of("drawing"), mark), null);
+  assert.equal(factsFor(of("monograph"), "strip"), null);
+  assert.equal(factsFor(of("monograph"), "citations"), null);
+  assert.ok(factsFor(of("monograph"), "emphasis"));
+  for (const mark of ["strip", "citations", "emphasis"])
+    assert.ok(factsFor(of("register"), mark), mark);
 });

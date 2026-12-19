@@ -68,14 +68,33 @@ test("a style file's content is an object, and a kind may name a letter", () => 
     problemsOf(model, { styleFile: { path: "style.json", sha256: null, parsed: null } }),
     ["model_object_required /style"],
   );
-  assert.doesNotThrow(() =>
-    validateModel(model, {
+  const lettered = validateModel(
+    minimalModel({
+      style: "style.json",
+      kinds: { service: { label: "service" } },
+      components: [
+        { id: "a", label: "Alpha", kind: "service" },
+        { id: "b", label: "Beta" },
+      ],
+    }),
+    {
       styleFile: {
         path: "style.json",
         sha256: null,
         parsed: { kinds: { service: { letter: "S" } } },
       },
+    },
+  );
+  assert.equal(lettered.kinds[0].letter, "S");
+  assert.deepEqual(
+    problemsOf(model, {
+      styleFile: {
+        path: "style.json",
+        sha256: null,
+        parsed: { kinds: { service: { letter: "s" } } },
+      },
     }),
+    ["model_style_invalid /style/kinds/service/letter"],
   );
   // A path longer than the schema's bound is refused as any other value that is not a style path.
   assert.deepEqual(problemsOf(minimalModel({ style: `${"a".repeat(1020)}.json` })), [

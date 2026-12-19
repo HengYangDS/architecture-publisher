@@ -184,7 +184,7 @@ test("check, build, accept, publish and import run end to end", async (t) => {
   // the nine modules they leave.
   assert.match(
     report[6][2],
-    /^architecture · figure 70% of the body, its reading and its parts' notes beside it( · misses [a-zA-Z0-9., ()-]+)?$/u,
+    /^architecture · figure 75% of the body, its reading and its parts' notes beside it( · misses [a-zA-Z0-9., ()-]+)?$/u,
   );
 
   const out = path.join(root, "delivery");
@@ -357,18 +357,18 @@ test("check names each plate's share of the body and a plate that left its readi
   const checked = await json(["check", model, "--media", "plates"]);
   assert.deepEqual(
     checked.body.plates.map(({ views: [id], share, reading }) => [id, share, reading]).slice(1),
-    [["proof", 0.7, "notes"]],
+    [["proof", 0.75, "notes"]],
   );
   const lines = reportLines((await runCli(["check", model, "--media", "plates"])).output);
   const plate = (page) => lines.find(([, label]) => label === page)[2];
   // The overview's parts' notes stand beside its figure in four modules, its summary at their head.
   assert.match(
     plate("01"),
-    /^overview · figure 70% of the body, its reading and its parts' notes beside it/u,
+    /^overview · figure 75% of the body, its reading and its parts' notes beside it/u,
   );
   assert.match(
     plate("02"),
-    /^proof · figure 70% of the body, its reading and its parts' notes beside it/u,
+    /^proof · figure 75% of the body, its reading and its parts' notes beside it/u,
   );
 });
 

@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs/promises";
 import test from "node:test";
 import { platesFacts } from "../src/facts/plates.mjs";
+import { HOUSE } from "../src/house.mjs";
 import { validateModel } from "../src/model/load.mjs";
 import { planViews } from "../src/plan/views.mjs";
 import { admitsView, composePlates } from "../src/poster/compose/plates.mjs";
@@ -201,7 +202,7 @@ test("a build without a checkout draws every part's outline and no strip, and wa
   assert.deepEqual(Object.keys(styled), ["style", "record"]);
   const { style, record } = styled;
   assert.deepEqual(Object.keys(style), ["tokens", "facts"]);
-  assert.deepEqual(Object.keys(record), ["palette", "names", "roles", "bands"]);
+  assert.deepEqual(Object.keys(record), ["style", "palette", "names", "roles", "bands"]);
   assert.equal(record.bands, null);
   const {
     plates: [plate],
@@ -333,7 +334,7 @@ test("the key lists no kind, and holds the strip's entries, the count, the hub, 
   // group.
   assert.deepEqual(
     plate.legend.map(({ shape }) => shape),
-    ["reference", "band", "band", "length", "count", "hub", "boundary", "outside"],
+    ["reference", "band", "band", "length", "count", "hub", "joint", "boundary", "outside"],
   );
   assert.deepEqual(plate.legend.slice(-2), [
     { shape: "boundary", label: "The plates" },
@@ -368,7 +369,7 @@ test("the key lists no kind, and holds the strip's entries, the count, the hub, 
   } = await platesIn(alone, stripStyle());
   assert.deepEqual(
     whole.legend.map(({ shape }) => shape),
-    ["reference", "band", "band", "length", "count", "hub"],
+    ["reference", "band", "band", "length", "count", "hub", "joint"],
   );
   // A group's own view shows its neighbours as context, on the outside ground though they lie inside the
   // repository: its key holds that ground, after the boundary where the figure draws one.
@@ -393,4 +394,55 @@ test("the key lists no kind, and holds the strip's entries, the count, the hub, 
     entries.some(([shape]) => shape === "boundary"),
     plates[own].lines.includes("boundary"),
   );
+});
+
+test("a centred card's text stays inside its outline when the part states details", () => {
+  const model = stripModel();
+  const base = model.components.find(({ id }) => id === "builder");
+  const component = {
+    ...base,
+    details: [["builds", ["the plates", "the pages", "the index", "the map"]]],
+  };
+  const look = HOUSE.styles.drawing.figure;
+  const style = { ...stripStyle(), tokens: { ...INDIGO, style: { figure: look } } };
+  const styles = figureStyles(POSTER.steps[0], look);
+  const { card } = figureMetrics(styles);
+  const boxes = partBoxes({ model, typefaces, styles, card, style });
+  const width = 240;
+  const height = boxes.height(component, width);
+  const text = boxes.text(component, width);
+  const runs = [];
+  drawPart(
+    {
+      x: 0,
+      y: 0,
+      width,
+      height,
+      model,
+      component,
+      text,
+      styles,
+      card,
+      icons,
+      colors: colorsOf(INDIGO),
+      lines: linesOf(),
+    },
+    {
+      text: (_layer, value, x, top, lineStyle) => {
+        runs.push({ value, top, bottom: top + lineStyle.line });
+        return top + lineStyle.line;
+      },
+      shapes: [],
+      rects: [],
+      typefaces,
+    },
+  );
+  // The detail wraps to two lines; the centred block must count both, so that the last stays inside the card.
+  assert.equal(text.details.length, 2);
+  assert.equal(runs.filter(({ value }) => text.details.includes(value)).length, 2);
+  for (const run of runs)
+    assert.ok(
+      run.top >= 0 && run.bottom <= height + 0.01,
+      `${run.value}: ${run.bottom} of ${height}`,
+    );
 });

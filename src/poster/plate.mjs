@@ -6,7 +6,7 @@ import { wordsOf } from "../locale.mjs";
 import { drawFigure } from "./figure.mjs";
 import { justify } from "./justify.mjs";
 import { partBoxes } from "./part.mjs";
-import { POSTER, figureMetrics, figureStyles } from "./tokens.mjs";
+import { POSTER, cased, figureMetrics, figureStyles, ringLabelOf } from "./tokens.mjs";
 
 /**
  * One plate: one view's figure in the plates' body. The plate tries every
@@ -154,7 +154,8 @@ function candidateMetrics(input) {
   const words = wordsOf(model.locale);
   const boxes = partBoxes({ model, typefaces, styles, card, style, details, caption });
   // A card is at least the house's smallest card and at least as wide as its own longest line (`narrowest`,
-  // placement.mjs). A field too narrow for that sets fewer columns, never narrower cards.
+  // placement.mjs). A field too narrow for that sets fewer columns, never narrower cards; a figure that spreads
+  // its cards in columns draws each at that width.
   const minWidth = card.minimumWidth;
   return {
     // The field already excludes the tier-label column, so it is the content width.
@@ -176,10 +177,13 @@ function candidateMetrics(input) {
     cardRow: boxes.row,
     broken: boxes.broken,
     label: (relation, maxWidth = wire.maximumLabel) => {
+      // A drawing sheet sets no relation's words on its figure, only its ring on the wire (tokens.mjs, ringLabelOf).
+      const ringed = ringLabelOf(style, relation);
+      if (ringed) return ringed;
       const width = Math.min(maxWidth, wire.maximumLabel);
       const lines = [
         ...typefaces
-          .wrap(relation.label, width, styles.edge)
+          .wrap(cased(relation.label, styles.edge), width, styles.edge)
           .map((text) => ({ text, role: "label" })),
         ...relation.details.flatMap(([key, values]) =>
           typefaces
@@ -420,7 +424,7 @@ export function platesOf(input, plate) {
   const details = input.details === true;
   for (const [index, step] of POSTER.steps.entries()) {
     if (input.steps && !input.steps.includes(index)) continue;
-    const styles = figureStyles(step);
+    const styles = figureStyles(step, input.style?.tokens?.style?.figure);
     const metrics = figureMetrics(styles);
     for (const [order, wrapping] of wrappingsOf(input.model, plate.view).entries()) {
       const { rows, limit, flat, moved, bounded } = wrapping;

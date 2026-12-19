@@ -1,4 +1,5 @@
 import { refuse } from "../refusal.mjs";
+import { ROUTE } from "./measure.mjs";
 
 /**
  * Corridors: where a relation that passes rows runs past them (channels.mjs builds the wires that use them).
@@ -99,6 +100,13 @@ export function corridor(input, first, last, x1, x2, taken, wired) {
   taken.push({ x: chosen, first, last });
   return chosen;
 }
+
+/**
+ * How far apart two lanes run: no nearer than two wires that run alongside for a lane's length read as one
+ * (`ROUTE.alongside`), nor than two parallel wires.
+ * @param {{ separation: number }} spacing
+ */
+export const lanePitch = (spacing) => Math.max(spacing.separation, ROUTE.alongside);
 
 /**
  * The corridors a long relation may take: each column gap and its sides, each slot's

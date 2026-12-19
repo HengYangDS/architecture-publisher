@@ -18,8 +18,59 @@ const frozen = (value) => {
   return Object.freeze(value);
 };
 
-/** The house tokens, read once. */
-export const HOUSE = frozen(JSON.parse(fs.readFileSync(HOUSE_FILE, "utf8")));
+/**
+ * A page style's page with its sheet laid on its frame. A drawing sheet states where it divides in the frame's own
+ * divisions (`sheet.cut`): the row the band under the figure starts on, and the columns the relations' schedule and
+ * the drawing block start on, counted from zero as the frame numbers them from one. Every edge the sheet draws to
+ * follows from those and the frame: the figure's body, from the frame's inner border to the band; the band, from that
+ * row to the inner border of the frame's foot; and each cell's side on a column's division. A sheet's lines therefore
+ * stand on the frame's divisions, and no coordinate is stated beside them. A page without a cut is its own.
+ * @param {any} page a style's page
+ * @param {{ width: number, height: number }} size the house's page
+ */
+const sheetPage = (page, size) => {
+  const cut = page?.sheet?.cut;
+  if (!cut || !page.frame) return page;
+  const { outer, band, columns, rows } = page.frame;
+  const inner = outer + band;
+  // The frame's divisions as the class draws them: its columns across the inner border, its rows from the inner
+  // border down to the page's margin, the foot's band inside the last.
+  const across = (size.width - 2 * inner) / columns;
+  const down = (size.height - outer - inner) / rows;
+  const column = (/** @type {number} */ n) => inner + n * across;
+  const top = inner + cut.band * down;
+  return {
+    ...page,
+    body: { top: inner, bottom: top, left: inner, right: size.width - inner },
+    sheet: {
+      ...page.sheet,
+      edges: {
+        top,
+        bottom: size.height - inner,
+        relations: column(cut.relations),
+        drawing: column(cut.drawing),
+      },
+    },
+  };
+};
+
+/**
+ * The house tokens with a style's sheet laid on its frame: every reader of a style finds its edges where the frame
+ * puts them.
+ * @param {any} house
+ */
+export const resolvedTokens = (house) => ({
+  ...house,
+  styles: Object.fromEntries(
+    Object.entries(house.styles ?? {}).map(([name, style]) => [
+      name,
+      style.page ? { ...style, page: sheetPage(style.page, house.page) } : style,
+    ]),
+  ),
+});
+
+/** The house tokens, read and resolved once. */
+export const HOUSE = frozen(resolvedTokens(JSON.parse(fs.readFileSync(HOUSE_FILE, "utf8"))));
 
 /**
  * The house tokens as staged for one medium: the supply's file, with its palette, figure colours and dye replaced by
@@ -27,14 +78,24 @@ export const HOUSE = frozen(JSON.parse(fs.readFileSync(HOUSE_FILE, "utf8")));
  * plates' page stages its tokens here, so one palette reaches every page it sets. A passage's paper is one of the
  * figure's colours, so it follows the palette too.
  * @param {Buffer} supplied the house tokens as supplied
- * @param {{ palette: object, figure: object, dye: object } | null | undefined} tokens
+ * @param {{ palette: object, figure: object, dye: object, style?: { faces?: object } | null } | null | undefined} tokens
  * @returns {Buffer}
  */
 export const stagedTokens = (supplied, tokens) => {
   const house = JSON.parse(supplied.toString("utf8"));
-  const { palette, figure, dye } = tokens ?? {};
-  const staged = tokens ? { ...house, palette, figure, dye } : house;
-  return Buffer.from(`${JSON.stringify(staged, null, 2)}\n`);
+  const { palette, figure, dye, style } = tokens ?? {};
+  // A page style sets the faces it names and stands in the staged tokens as `style`, which the class reads.
+  const staged = tokens
+    ? {
+        ...house,
+        faces: style ? style.faces : house.faces,
+        palette,
+        figure,
+        dye,
+        style: style ?? null,
+      }
+    : house;
+  return Buffer.from(`${JSON.stringify(resolvedTokens(staged), null, 2)}\n`);
 };
 
 /**

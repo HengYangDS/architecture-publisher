@@ -2,8 +2,10 @@ import assert from "node:assert/strict";
 import fs from "node:fs/promises";
 import test from "node:test";
 import { platesFacts } from "../src/facts/plates.mjs";
-import { paletteStyle } from "../src/style.mjs";
-import { resolvePalette } from "../src/model/palette.mjs";
+import { facesOf, paletteStyle, titleWeightOf } from "../src/style.mjs";
+import { inkTokens, resolvePalette } from "../src/model/palette.mjs";
+import { colorsOf } from "../src/poster/tokens.mjs";
+import { loadTypefaces } from "../src/poster/text.mjs";
 
 const HOUSE = JSON.parse(await fs.readFile(new URL("../src/house.json", import.meta.url), "utf8"));
 
@@ -50,6 +52,7 @@ test("a build without file facts has no strip to draw, which is no fallback and 
   const { name, colours, ...indigo } = HOUSE.palettes.indigo;
   assert.ok(colours);
   assert.deepEqual(record, {
+    style: "register",
     palette: "indigo",
     names: name,
     roles: indigo,
@@ -69,6 +72,7 @@ test("a custom palette is recorded as custom, with its resolved roles and no nam
   };
   const { record, style } = styleOf(modelOf(null, palette), bound([]));
   assert.deepEqual(record, {
+    style: "register",
     palette: "custom",
     names: null,
     roles: { ...palette, accent: "#5c5c5c" },
@@ -106,4 +110,57 @@ test("a part's strip is drawn from its files in path order, with one scale and o
   assert.deepEqual(record.bands, { spans: [7 * DAY, 30 * DAY, 90 * DAY], reference: "1972-09-28" });
   assert.equal(style.facts.date, "1972-09-28");
   assert.ok(style.tokens.dye.oldest.startsWith("#"));
+});
+
+test("a one-ink style draws in its ink and keeps the palette's accent for what is not verified", () => {
+  const { style, record } = styleOf({ ...modelOf(null), style: "signature" }, bound([]));
+  const { palette, figure, dye } = style.tokens;
+  const { roles } = resolvePalette(null);
+  // Every hue the plates mark with is the ink itself; the accent is left for what the work does not vouch for.
+  assert.equal(palette.green, palette.ink);
+  assert.equal(palette.ochre, palette.ink);
+  assert.equal(palette.unverified, roles.accent);
+  assert.notEqual(palette.unverified, palette.ink);
+  assert.equal(figure.outsideMark, roles.accent);
+  assert.equal(figure.outsideStroke, roles.accent);
+  // The dye runs newest to oldest as tints of the ink toward the ground, the oldest the ink itself.
+  assert.equal(dye.oldest, palette.ink);
+  assert.equal(new Set([dye.newest, dye.newer, dye.older, dye.oldest]).size, 4);
+  // The palette it draws on stays the palette's, as its record states it.
+  assert.equal(record.style, "signature");
+  assert.equal(record.palette, "indigo");
+  // A figure hues what lies outside in the accent and every other kind in the ink, and its hub in the ink.
+  const C = colorsOf(style.tokens);
+  assert.equal(C.hub, palette.ink);
+  assert.equal(C.hue.external, roles.accent);
+  assert.equal(C.hue.backend, palette.ink);
+  // The accent follows the palette the work chose.
+  const persimmon = resolvePalette("persimmon").roles;
+  const own = styleOf({ ...modelOf(null, "persimmon"), style: "signature" }, bound([])).style
+    .tokens;
+  assert.equal(own.palette.unverified, persimmon.accent);
+  assert.equal(own.figure.outsideStroke, persimmon.accent);
+  // Every other style keeps its palette's hues and names no unverified token of its own.
+  assert.equal(styleOf(modelOf(null), bound([])).style.tokens.palette.unverified, undefined);
+  // A one-ink style states one share per dye step, newest first.
+  assert.throws(() => inkTokens(resolvePalette(null), [0.5]), /dye shares/u);
+});
+
+test("a style names the weight its titles are set in, and its display face, the house's regular by default", () => {
+  assert.equal(titleWeightOf(modelOf(null)), 400);
+  assert.equal(titleWeightOf({ style: "signature" }), 600);
+  assert.equal(facesOf({ style: "signature" }).display, "Source Sans 3");
+  assert.equal(facesOf(modelOf(null)).display, HOUSE.faces.display);
+});
+
+test("a style that names a title weight sets its titles in that weight of its display face", async () => {
+  const model = { style: "signature" };
+  const title = { size: HOUSE.sizes.title, weight: 400, face: "display" };
+  const [semibold, regular] = await Promise.all([
+    loadTypefaces(facesOf(model), titleWeightOf(model)),
+    loadTypefaces(facesOf(model), 400),
+  ]);
+  // The same face at the two weights: the semibold sets the title wider, and the load is cached by both.
+  assert.ok(semibold.measure("View 1", title) > regular.measure("View 1", title));
+  assert.equal(await loadTypefaces(facesOf(model), titleWeightOf(model)), semibold);
 });

@@ -1,8 +1,10 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { platesWordsOf } from "../src/plates/words.mjs";
+import { platesFacts } from "../src/facts/plates.mjs";
+import { unverifiedOf } from "../src/build.mjs";
 import { validateModel } from "../src/model/load.mjs";
-import { plateOf, recordOf } from "./fixtures/plates-typeset.mjs";
+import { FACTS, plateOf, recordOf, work } from "./fixtures/plates-typeset.mjs";
 import { minimalModel } from "./fixtures/models.mjs";
 import { recordFacts } from "./fixtures/record-facts.mjs";
 
@@ -12,29 +14,15 @@ import { recordFacts } from "./fixtures/record-facts.mjs";
 // editors by the words the colophon and the title page use; and its locator, every part that a plate draws once under
 // the number of the first plate that draws it, the plate's own parts inked.
 
-/** A work of six parts in the language given, one drawn by no plate, with a repository, editors and a license. */
-const work = (/** @type {string} */ locale) =>
-  validateModel(
-    minimalModel({
-      locale,
-      components: ["a", "b", "c", "d", "e", "f"].map((id) => ({ id, label: id.toUpperCase() })),
-      relations: [{ id: "a-b", from: "a", to: "b", label: "calls" }],
-      repository: {
-        name: "minimal",
-        url: "https://github.com/o/minimal.git",
-        revision: "a".repeat(40),
-      },
-      editors: [{ name: "Yang HENG" }],
-      license: "MIT",
-    }),
-  );
-
 /** Three plates: the first draws a, b and c; the second b and d; the third e and a. */
 const PLATES = [plateOf(1, ["a", "b", "c"]), plateOf(2, ["b", "d"]), plateOf(3, ["e", "a"])];
-const FACTS = recordFacts({ date: "2026-11-28", release: "v0.13.0" });
 
 test("a plate's title block labels the work, the plate among how many, the commit and its date, editors, language and license", () => {
-  const { plates } = recordOf({ model: work("en"), plates: PLATES, facts: FACTS });
+  const { plates } = recordOf({
+    model: work("en"),
+    plates: PLATES,
+    facts: FACTS,
+  });
   assert.deepEqual(plates[1].sheet.cells, [
     { label: "Title", value: "Minimal v0.13.0" },
     { label: "Plate", value: "02 of 03 · View 2" },
@@ -44,7 +32,11 @@ test("a plate's title block labels the work, the plate among how many, the commi
     { label: "Language", value: "en" },
     { label: "License", value: "MIT" },
   ]);
-  const chinese = recordOf({ model: work("zh-CN"), plates: PLATES, facts: FACTS }).plates[1].sheet;
+  const chinese = recordOf({
+    model: work("zh-CN"),
+    plates: PLATES,
+    facts: FACTS,
+  }).plates[1].sheet;
   assert.deepEqual(
     chinese.cells.map(({ label }) => label),
     ["标题", "图版", "提交日期", "提交", "编辑", "语言", "许可证"],
@@ -52,7 +44,11 @@ test("a plate's title block labels the work, the plate among how many, the commi
   // The commit and the editors are labelled by the words the colophon and the title page name them by.
   for (const locale of ["en", "zh-CN", "zh-TW", "es", "ko"]) {
     const words = platesWordsOf(locale);
-    const [, plate] = recordOf({ model: work(locale), plates: PLATES, facts: FACTS }).plates;
+    const [, plate] = recordOf({
+      model: work(locale),
+      plates: PLATES,
+      facts: FACTS,
+    }).plates;
     assert.deepEqual(
       plate.sheet.cells.slice(3, 5).map(({ label }) => label),
       [words.commit, words.edited],
@@ -63,7 +59,11 @@ test("a plate's title block labels the work, the plate among how many, the commi
 });
 
 test("the locator holds every part that a plate draws once under the first plate that draws it, its own parts inked", () => {
-  const { plates } = recordOf({ model: work("en"), plates: PLATES, facts: FACTS });
+  const { plates } = recordOf({
+    model: work("en"),
+    plates: PLATES,
+    facts: FACTS,
+  });
   assert.equal(plates[1].sheet.locator.label, "Parts");
   // Five squares: f, which no plate draws, has none.
   assert.equal(plates[1].sheet.locator.groups.flatMap(({ inked }) => inked).length, 5);
@@ -93,7 +93,12 @@ test("a plate with notes records them, and no page states where a part lives", (
       ],
     }),
   );
-  const set = { ...plateOf(1, ["a", "b"]), reading: "set", share: 0.8, summary: "A calls B." };
+  const set = {
+    ...plateOf(1, ["a", "b"]),
+    reading: "set",
+    share: 0.8,
+    summary: "A calls B.",
+  };
   const notes = {
     place: "beside",
     shown: "details",
@@ -108,4 +113,151 @@ test("a plate with notes records them, and no page states where a part lives", (
   const noted = recordOf({ model, plates: [{ ...set, notes }] }).plates[0];
   assert.equal(noted.notes, notes);
   assert.ok(!("places" in noted));
+});
+
+test("general notes keep a closing quote or bracket in their stop and add none after it", () => {
+  const model = validateModel(
+    minimalModel({
+      locale: "zh-CN",
+      components: [{ id: "a", label: "甲" }],
+      relations: [],
+    }),
+  );
+  const notesOf = (summary) =>
+    recordOf({ model, plates: [{ ...plateOf(1, ["a"]), summary }] }).plates[0].generalNotes;
+  assert.deepEqual(notesOf("他说：“完成。”"), ["他说：“完成。”"]);
+  assert.deepEqual(notesOf("他说：“完成。”他说：“好的。”"), ["他说：“完成。”", "他说：“好的。”"]);
+  assert.deepEqual(notesOf("完成（全）"), ["完成（全）。"]);
+  assert.deepEqual(notesOf("完成；下一步"), ["完成。", "下一步。"]);
+});
+
+test("a sheet's relation schedule lists every relation a mark stands for, and a part row carries the files the one-ink table states", () => {
+  const model = validateModel(
+    minimalModel({
+      relations: [
+        { id: "r1", from: "a", to: "b", label: "calls" },
+        { id: "r2", from: "a", to: "b", label: "reads" },
+      ],
+    }),
+  );
+  const plate = {
+    ...plateOf(1, ["a", "b"]),
+    codes: [{ id: "a", code: "01", x: 10, y: 20 }],
+    relationMarks: [{ mark: "R1", x: 0, y: 0, width: 8, height: 8, relations: ["r1", "r2"] }],
+  };
+  const facts = recordFacts({
+    owned: new Map([["a", ["src/a.mjs", "src/a.test.mjs"]]]),
+  });
+  const [record] = recordOf({ model, plates: [plate], facts }).plates;
+  assert.deepEqual(record.relations, [
+    { mark: "R1", from: "Alpha", to: "Beta", label: "calls" },
+    { mark: "R1", from: "Alpha", to: "Beta", label: "reads" },
+  ]);
+  assert.deepEqual(record.schedule, [
+    { code: "01", x: 10, y: 20, item: "Alpha", kind: null, files: 2 },
+  ]);
+});
+
+test("a plate's record states what the plate and the edition cannot verify, in the model's language", () => {
+  const record = recordOf({
+    model: work("en"),
+    plates: PLATES,
+    facts: FACTS,
+    unverified: {
+      plate: (plate) =>
+        plate.page === 1 ? { parts: 2, relations: 1 } : { parts: 0, relations: 0 },
+      edition: { parts: 2, relations: 1 },
+    },
+  });
+  assert.deepEqual(record.plates[0].unverified, {
+    parts: 2,
+    relations: 1,
+    text: "Not verified: 2 parts, 1 relation",
+  });
+  assert.deepEqual(record.plates[1].unverified, {
+    parts: 0,
+    relations: 0,
+    text: "Not verified: 0 parts, 0 relations",
+  });
+  assert.deepEqual(record.unverified, {
+    parts: 2,
+    relations: 1,
+    text: "Not verified: 2 parts, 1 relation",
+  });
+  // A record made without a count states none: nothing is unverified.
+  assert.deepEqual(recordOf({ model: work("en") }).unverified, {
+    parts: 0,
+    relations: 0,
+    text: "Not verified: 0 parts, 0 relations",
+  });
+  // The words are the model's own, in every language the plates are read in.
+  for (const [locale, said] of [
+    ["zh-CN", "未证实：部件 2 个，关系 1 条"],
+    ["zh-TW", "未證實：部件 2 個，關係 1 條"],
+    ["es", "Sin verificar: 2 partes, 1 relación"],
+    ["ko", "검증되지 않음: 부품 2개, 관계 1개"],
+  ])
+    assert.equal(platesWordsOf(locale).sheet.unverified(2, 1), said, locale);
+  assert.equal(platesWordsOf("es").sheet.unverified(1, 1), "Sin verificar: 1 parte, 1 relación");
+  // The one-ink table's head and its word for a part that claims no file, in every language.
+  for (const [locale, owns, noFile] of [
+    ["en", "Files", "claims no file"],
+    ["zh-CN", "文件", "未列文件"],
+    ["zh-TW", "檔案", "未列檔案"],
+    ["es", "Archivos", "no reclama archivos"],
+    ["ko", "파일", "파일 없음"],
+  ]) {
+    assert.equal(platesWordsOf(locale).sheet.owns, owns, locale);
+    assert.equal(platesWordsOf(locale).sheet.noFile, noFile, locale);
+  }
+});
+
+test("a group card's row names the group and counts the files of its members together", () => {
+  const model = validateModel(
+    minimalModel({
+      groups: [{ id: "g", label: "Pipeline", members: ["a", "b"] }],
+    }),
+  );
+  const plate = {
+    ...plateOf(1, ["a", "b"]),
+    codes: [{ id: "g", code: "S1", x: 10, y: 20 }],
+  };
+  const facts = recordFacts({
+    owned: new Map([
+      ["a", ["src/a.mjs"]],
+      ["b", ["src/b.mjs", "src/b.test.mjs"]],
+    ]),
+  });
+  const [record] = recordOf({ model, plates: [plate], facts }).plates;
+  assert.deepEqual(record.schedule, [
+    { code: "S1", x: 10, y: 20, item: "Pipeline", kind: null, files: 3 },
+  ]);
+});
+
+test("what a plate cannot verify counts a group's members that claim no file, each once in the edition", () => {
+  const model = validateModel(
+    minimalModel({
+      groups: [{ id: "g", label: "Pipeline", members: ["a", "b"] }],
+    }),
+  );
+  const facts = platesFacts(
+    model,
+    { state: "none", records: [], owned: new Map([["a", ["src/a.mjs"]]]) },
+    null,
+  );
+  // The overview draws the group as one card; the group's own view draws its two members.
+  const views = [
+    { id: "overview", components: [{ id: "g", group: true }], relations: [] },
+    { id: "g", components: [{ id: "a" }, { id: "b" }], relations: [] },
+  ];
+  const unverified = unverifiedOf({ model, style: { facts }, views });
+  assert.deepEqual(unverified.plate({ views: ["overview"] }), {
+    parts: 1,
+    relations: 0,
+  });
+  assert.deepEqual(unverified.plate({ views: ["g"] }), {
+    parts: 1,
+    relations: 0,
+  });
+  assert.deepEqual(unverified.edition, { parts: 1, relations: 0 });
 });

@@ -1,11 +1,14 @@
 import assert from "node:assert/strict";
 import fs from "node:fs/promises";
 import test from "node:test";
+import { platesFacts } from "../src/facts/plates.mjs";
+import { validateModel as loadModel } from "../src/model/load.mjs";
 import { planViews } from "../src/plan/views.mjs";
 import { matrices } from "../src/poster/compose/matrix.mjs";
 import { compositionOf, shapesOf } from "../src/poster/compose/composition.mjs";
-import { composePlates, compositionWarnings } from "../src/poster/compose/plates.mjs";
+import { admitsView, composePlates, compositionWarnings } from "../src/poster/compose/plates.mjs";
 import { HOUSE_STYLE, colorsOf } from "../src/poster/tokens.mjs";
+import { paletteStyle } from "../src/style.mjs";
 import { DENSE, denseModel } from "./fixtures/matrix.mjs";
 import {
   ETHOS_PROOF_PLANE_MODEL,
@@ -254,4 +257,40 @@ test("a matrix a view names that does not fit falls back to tiers, and the build
   );
   assert.equal(small.composition.kind, "matrix");
   assert.equal(small.unfitted, undefined);
+});
+
+test("a style's columns fallback names no unfitted composition, and a sheet keeps details off its cards", async () => {
+  const model = loadModel(
+    minimalModel({
+      style: "style.json",
+      components: [
+        {
+          id: "v",
+          label: "Value",
+          details: { holds: ["a number the card never shows"] },
+        },
+      ],
+      relations: [],
+      views: [{ id: "v", members: ["v"] }],
+    }),
+    { styleFile: { path: "style.json", sha256: null, parsed: { house: "drawing" } } },
+  );
+  const facts = platesFacts(
+    model,
+    { state: "none", records: [], owned: new Map(model.components.map(({ id }) => [id, []])) },
+    null,
+  );
+  const { style } = paletteStyle(model, facts);
+  const views = await planViews(model, async (view) =>
+    admitsView(model, view, typefaces, icons, style),
+  );
+  const [plate] = composePlates(model, views, typefaces, icons, style);
+  // Its one-part view cannot stand in columns, so the sheet falls back to tiers; the view named no composition itself.
+  assert.equal(plate.composition.kind, undefined);
+  assert.deepEqual(plate.composition.refused, { kind: "columns", why: "cards" });
+  assert.equal(plate.unfitted, undefined);
+  assert.deepEqual(compositionWarnings([plate]), []);
+  // A sheet keeps its parts' descriptions in the index, not on its cards.
+  assert.equal(plate.composition.details, false);
+  assert.ok(!plate.runs.some(({ text }) => text.includes("a number the card never shows")));
 });

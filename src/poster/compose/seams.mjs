@@ -12,6 +12,9 @@
  * the view's hub, would join `seamsOf` after the groups.
  */
 
+import { HOUSE } from "../../house.mjs";
+import { POSTER } from "../tokens.mjs";
+
 /**
  * The seams of a declared view as the warning names them: its tiers by their labels, where it declares more than one,
  * else the groups that hold some of its own parts and not all of them, by their labels and the number of its parts
@@ -50,15 +53,27 @@ function messageOf(view, groups) {
 
 /**
  * Each plate but a matrix whose figure is set at the smallest type step, as a warning under its view's path that
- * names the seams its author could split the view along, says it has none, or says to declare views.
- * @param {ReadonlyArray<{ views: string[], composition: { kind?: string, step: number } }>} plates
+ * names the seams its author could split the view along, says it has none, or says to declare views. A style that
+ * states the size its card's name prints at (`styles.<name>.figure.cardType`) warns of no plate that prints at that
+ * size or larger: its smallest step is the style's size, as a drawing sheet sets its names at one size on its
+ * schedule and needs no seam for it. Every other style warns of a plate at step 0, as before.
+ * @param {ReadonlyArray<{ views: string[], scale?: number, composition: { kind?: string, step: number } }>} plates
  * @param {ReadonlyArray<import("../../plan/views.mjs").View>} views the planned views the plates draw
  * @param {{ groups: ReadonlyArray<{ label: string, members: string[] }> }} model
+ * @param {any} [style] the edition's style, whose card type the smallest step is weighed against
  * @returns {Array<import("../../refusal.mjs").Problem>}
  */
-export function seamWarnings(plates, views, { groups }) {
-  return plates.flatMap(({ views: [id], composition: { kind, step } }) => {
-    if (kind === "matrix" || step > 0) return [];
+export function seamWarnings(plates, views, { groups }, style = null) {
+  const declared = style?.tokens?.style?.figure?.cardType ?? null;
+  return plates.flatMap(({ views: [id], scale = 1, composition: { kind, step } }) => {
+    if (kind === "matrix") return [];
+    // The size the plate prints, in points of the sheet: the step's name over the scale and the plate's pixels per point.
+    if (
+      declared !== null &&
+      (POSTER.steps[step]?.name ?? 0) / scale / HOUSE.plate.pixelsPerPoint >= declared - 1e-9
+    )
+      return [];
+    if (step > 0) return [];
     const view = views.find((one) => one.id === id);
     if (!view) throw new Error(`seamWarnings: no planned view ${id} for its plate`);
     return [

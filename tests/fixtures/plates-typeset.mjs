@@ -6,7 +6,9 @@ import { platesRecord } from "../../src/plates/record.mjs";
 import { childEnvironment } from "../../src/environment.mjs";
 import { loadIcons } from "../../src/icons.mjs";
 import { CJK, STAGED, stage } from "../../src/overview/typeset.mjs";
+import { validateModel } from "../../src/model/load.mjs";
 import { verifySupply } from "../../src/supply.mjs";
+import { minimalModel } from "./models.mjs";
 import { recordFacts } from "./record-facts.mjs";
 
 const run = promisify(execFile);
@@ -48,13 +50,15 @@ export function plateOf(page, components = ["a"]) {
 
 /**
  * The record of a model's plates as a build writes it, of the plates given.
- * @param {{ model: any, plates?: any[], facts?: ReturnType<typeof recordFacts>, overview?: boolean }} input
+ * @param {{ model: any, plates?: any[], facts?: ReturnType<typeof recordFacts>, overview?: boolean,
+ *   unverified?: Parameters<typeof platesRecord>[0]["unverified"] }} input
  */
 export const recordOf = ({
   model,
   plates = [],
   facts = recordFacts({ date: "2026-11-06" }),
   overview = Boolean(model.overview),
+  unverified,
 }) =>
   platesRecord({
     model,
@@ -66,7 +70,31 @@ export const recordOf = ({
     overview,
     page: `${model.id}.html`,
     time: 1793918078,
+    ...(unverified ? { unverified } : {}),
   });
+
+/** A work of six parts in the language given, one drawn by no plate, with a repository, editors and a license. */
+export const work = (/** @type {string} */ locale) =>
+  validateModel(
+    minimalModel({
+      locale,
+      components: ["a", "b", "c", "d", "e", "f"].map((id) => ({
+        id,
+        label: id.toUpperCase(),
+      })),
+      relations: [{ id: "a-b", from: "a", to: "b", label: "calls" }],
+      repository: {
+        name: "minimal",
+        url: "https://github.com/o/minimal.git",
+        revision: "a".repeat(40),
+      },
+      editors: [{ name: "Yang HENG" }],
+      license: "MIT",
+    }),
+  );
+
+/** The facts a plate's title block and foot are written from: a commit's date and its release. */
+export const FACTS = recordFacts({ date: "2026-11-28", release: "v0.13.0" });
 
 /**
  * What the plates' pages set, read back from Typst: the number of pages, each outlined page by its label, every
@@ -92,11 +120,11 @@ export const SET = `(
  * states one, and evaluate an expression of the typeset document: what the house class records, read back from
  * Typst. A page the class refuses rejects with Typst's own words in `stderr`.
  * @param {import("node:test").TestContext} t
- * @param {Parameters<typeof recordOf>[0]} input
+ * @param {Parameters<typeof recordOf>[0] & { tokens?: any }} input
  * @param {string} expression a Typst expression, such as `query(<archpub-box>).map(it => it.value)`
  */
 export async function evalPlates(t, input, expression) {
-  const staged = await stage(Buffer.from(JSON.stringify(input.model)));
+  const staged = await stage(Buffer.from(JSON.stringify(input.model)), input.tokens ?? null);
   t.after(() => fs.rm(staged.root, { recursive: true, force: true }));
   const own = path.join(staged.root, STAGED);
   await fs.writeFile(path.join(own, "plates.json"), JSON.stringify(recordOf(input)));
