@@ -287,7 +287,7 @@ test("a style's columns fallback names no unfitted composition, and a sheet keep
   const [plate] = composePlates(model, views, typefaces, icons, style);
   // Its one-part view cannot stand in columns, so the sheet falls back to tiers; the view named no composition itself.
   assert.equal(plate.composition.kind, undefined);
-  assert.deepEqual(plate.composition.refused, { kind: "columns", why: "cards" });
+  assert.deepEqual(plate.composition.refused, { kind: "columns", why: "parts" });
   assert.equal(plate.unfitted, undefined);
   assert.deepEqual(compositionWarnings([plate]), []);
   // A sheet keeps its parts' descriptions in the index, not on its cards.
