@@ -373,10 +373,9 @@ kind on every card otherwise. The card's outline tells its part's status and
 its ground whether the part lies inside the repository; a neighbour that a
 group's view shows for context stands on the ground of a part outside.
 
-A plate is composed for cards without their details, so what its parts state
-costs it neither wiring nor type. A plate that sets no notes sets every detail
-on its cards at whatever type step the view needs, giving up type and wiring
-before a description; where no composition holds them, or the plate sets notes,
+A plate is first composed for cards without their details. A plate that sets
+no notes sets every detail on its cards at whatever type step the view needs,
+giving up type and wiring before a description; where no composition holds them, or the plate sets notes,
 or the page is drawn as a sheet, its cards set none. The data and the reader
 file hold every detail of every part.
 
@@ -499,7 +498,8 @@ A view is drawn as one plate of the plates, a page of its own, and as
 one panel of the page, with its own diagram. It has an `id`, an optional `title`,
 `question` and `summary`, and exactly one of the two forms below. A view's
 `summary` is its reading: the plate sets it beside the figure, which keeps the
-house's fixed share of the body, three quarters, beside the reading's column, with where each of the view's
+house's fixed share of the body, three quarters, beside the reading's column (unless the summary stands above the
+figure or in the plate's head, as the [operations reference](operations.md) states), with where each of the view's
 components lives. A
 view without one carries no summary of its own; the model's summary is the
 title page's.

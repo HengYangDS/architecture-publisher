@@ -228,11 +228,13 @@ the [compositions reference](compositions.md).
 
 A plate's page is its figure and its view's reading. Beside a reading the figure keeps the house's one ratio, 75
 percent of the body's width, and the reading's column takes the rest, 40 points of gutter between them. A view
-with a summary sets it beside that figure, unless the figure beside it misses the blank gate and the figure under
-the summary above passes that gate, misses no gate the figure beside passes, wires no worse (no more crossings,
-then no more route defects) and sets a larger type step or, at the same step, strictly better wiring. Where the
-figure at 75 percent would wire worse than at the full width, the summary stands above the full-width figure when
-that costs no wiring: the engine breaks the summary at 17 points of Source Serif 4 into lines of at most 32 ems,
+with a summary sets it beside that figure; where its author and the composition rules leave the view in tiers, it
+notes no part, the figure beside the summary misses the blank gate, and the figure under the summary above passes
+that gate, misses no gate the figure beside passes, wires no worse (no more crossings, then no more route defects)
+and sets a larger type step or, at the same step, strictly better wiring, the summary stands above instead. A view
+whose parts state details keeps the summary at the head of their notes beside the figure. Where a view that notes
+no part has its figure at 75 percent wire worse than at the full width, the summary stands above the full-width
+figure when that costs no wiring: the engine breaks the summary at 17 points of Source Serif 4 into lines of at most 32 ems,
 and the figure takes the body's height less 24 points for each line and 16 points more. The plate then sets the
 summary above the figure, justified within 32 ems in the title's column, its first baseline 24 points below the
 body's top, and the figure stands on the body's bottom. When the figure would wire worse there too, it keeps the
@@ -243,10 +245,11 @@ fit, the plate takes the better of the summary above and the summary beside the 
 defects, the blank gate where the plan weighs it, and type step. One above has neither the paths nor their
 heading. The engine measures the summary as Typst sets it, with a quarter em between Han and the letters and
 digits beside it, some full-width marks at half their width and the faces' own pair kerning; should Typst need
-more lines than the engine reserved, the plate sets the engine's lines flush left. A view without a summary keeps
-the full body's width for its figure; a style that counts what the pin cannot verify (`unverified`) keeps its
-reading column beside every figure that draws parts, at the same 75 percent. A page drawn as a sheet gives its
-figure the whole body and sets the view's summary and its parts' notes in its own block. Where the parts' notes
+more lines than the engine reserved, the plate sets the engine's lines flush left. A view without a summary whose parts state no details keeps
+the full body's width for its figure; where their details stand beside it as notes, the figure keeps the same 75
+percent. A style that counts what the pin cannot verify (`unverified`) keeps its reading column beside every
+figure that draws parts, at the same 75 percent. A page drawn as a sheet gives its figure the sheet's own figure
+box and sets the view's summary as the sheet's general notes; its parts' descriptions stand in the plates' index. Where the parts' notes
 stand beside the figure, the
 summary heads them across their columns, justified where that takes no more
 lines than the engine's, and the reading is `notes`. Otherwise, beside the figure, 40 points from it, the plate sets

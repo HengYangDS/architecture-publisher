@@ -124,8 +124,15 @@ archpub check model.json --repo shop
 │
 │  Plates
 ▲  01  order-path · figure 75% of the body, beside its reading · misses
-│      emptyShare 0.377 (limit 0.12), blankBand 224 (limit 96) and holes 0.78
+│      emptyShare 0.403 (limit 0.12), blankBand 432 (limit 96) and holes 0.822
 │      (limit 0.4)
+│
+│  Data
+●  Statements  3 components, 2 relations and 0 groups: 5 cited, 0 unchecked and
+│              0 uncited
+●  Facts       20 facts
+●  Evidence    3 paths with 0 cited ranges
+◆  Faces       1 plate, each its view's statements
 │
 │  Coverage at b371a1b
 ◆  Files  3 of 3 owned, 0 uncovered, 0 excluded

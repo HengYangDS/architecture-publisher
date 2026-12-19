@@ -28,7 +28,8 @@ pattern (`UNPORTABLE_ID`), so the publication's check uses the one statement the
 - **One id maker for views.** The importer's `componentId`, `kindId` and `groupId` each share one maker across the
   items they name; the view maker moves beside them and is shared across views.
 - **Mark every declaration that holds a file.** An include or exclusion that holds a file is not unmatched, even
-  when another declared path also holds it; the first exclusion still counts the files and bytes it leaves out.
+  when another declared path also holds it; one excluded file is counted once in the excluded total, under the
+  first exclusion that holds it.
 - **Documents from the product.** The how-to names `--media plates`. The operations reference states the house's
   fixed 75:25 figure-to-reading ratio and the summary's fallbacks (above the full-width figure, or in the head)
   as `widthOf` and `standfirstOf` hold them; the details sentences in operations, model and compositions follow the
@@ -50,3 +51,21 @@ pattern (`UNPORTABLE_ID`), so the publication's check uses the one statement the
 - The operations reference describes the width rule in the house's terms (75:25) rather than the old list; if a
   style states its own box or the page is a sheet, the figure takes the box it states, as the reference already
   says.
+
+## Review
+
+An independent read-only review of `9872949c..3d35f222` (2026-12-20) found, and this change answers in code:
+
+- The exclusion half of the coverage fix: overlapping exclusions marked only the first as holding the file. Fixed
+  in `src/sources/scope.mjs` with a test in `tests/sources-errors.test.mjs`; the file counts once, under the first.
+- The operations reference misdescribed a sheet page (its summary is the sheet's general notes and its parts'
+  descriptions stand in the plates' index), a view without a summary whose parts state details (notes beside it at
+  75 percent), and the conditions for a summary above (a view in tiers that notes no part). Rewritten from
+  `widthOf` and the sheet record.
+- The model reference kept the sentence that details cost neither wiring nor type, which the next sentence and
+  the code contradict; dropped. Its summary sentence now names the above and head fallbacks.
+- The tutorial's check sample now holds the output the tutorial's own model prints at this head.
+- The module-boundary reader missed side-effect imports and single-quoted specifiers; `specifiers` now reads
+  both, and the dynamic-import check reads the source without comments.
+- The two summary requirements of the spec delta now state that they apply to a view that notes no part, as
+  `widthOf` holds.

@@ -108,11 +108,12 @@ export function scopeAt(model, root, commit) {
     const including = include?.filter((declared) => holds(declared, file)) ?? [];
     for (const declared of including) matched.add(declared);
     if (include && !including.length) continue;
-    const exclusion = excluded.find(({ path: declared }) => holds(declared, file));
-    if (exclusion) {
-      matched.add(exclusion.path);
-      exclusion.files += 1;
-      exclusion.bytes += bytes;
+    const holding = excluded.filter(({ path: declared }) => holds(declared, file));
+    for (const exclusion of holding) matched.add(exclusion.path);
+    // One file is counted once in the excluded total, under the first exclusion that holds it.
+    if (holding.length) {
+      holding[0].files += 1;
+      holding[0].bytes += bytes;
       continue;
     }
     scope.push([file, bytes]);

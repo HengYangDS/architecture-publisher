@@ -71,3 +71,27 @@ test("overlapping includes that hold a file are not reported as matching none", 
     ["src/main.mjs"],
   );
 });
+
+test("overlapping exclusions that hold a file are not reported as matching none", async (t) => {
+  const { root, revision } = await repository(t);
+  const model = validateModel(
+    minimalModel({
+      coverage: {
+        include: ["src/"],
+        exclude: [
+          { path: "src/main.mjs", reason: "One file." },
+          { path: "src/m*", reason: "A glob over it." },
+        ],
+      },
+      components: [{ id: "a", label: "Alpha" }],
+      relations: [],
+    }),
+  );
+  const { scope, excluded, unmatched } = scopeAt(model, root, revision);
+  assert.deepEqual(unmatched, []);
+  assert.deepEqual(scope, []);
+  assert.deepEqual(
+    excluded.map(({ files }) => files),
+    [1, 0],
+  );
+});

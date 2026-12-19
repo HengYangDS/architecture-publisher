@@ -41,10 +41,11 @@ whether its cards set their details.
 
 ### Requirement: A summary that neither the space above nor the head holds
 
-Where a view's figure wires worse at 75 percent of the body's width and below its summary, and the summary needs more
-lines in the plate's head than the head holds, the plate SHALL take whichever of the summary above a shorter figure and
-the summary beside the figure at the house's share ranks first by crossings, then route defects, then the blank gate
-where the plan weighs it, then type step, and SHALL be refused only where none of them is laid out.
+Where a view that notes no part has its figure wire worse at 75 percent of the body's width than at the full width,
+and the summary needs more lines in the plate's head than the head holds, the plate SHALL take whichever of the
+summary above a shorter figure and the summary beside the figure at the house's share ranks first by crossings, then
+route defects, then the blank gate where the plan weighs it, then type step, and SHALL be refused only where none of
+them is laid out.
 
 #### Scenario: A summary too tall to stand above
 
@@ -60,10 +61,11 @@ where the plan weighs it, then type step, and SHALL be refused only where none o
 
 ### Requirement: A summary above a figure that leaves blank beside it
 
-Where its author and the composition rules leave a view in tiers and its figure at the house's share misses the blank
-gate beside its summary, the summary SHALL stand above the figure at the full width when the figure there passes the
-blank gate, misses no gate the figure beside passes, wires no worse, and is set at a larger type step or, at the same
-step, with fewer crossings or as many and fewer route defects. Otherwise the summary SHALL stay beside the figure.
+Where its author and the composition rules leave a view in tiers, it notes no part, and its figure at the house's
+share misses the blank gate beside its summary, the summary SHALL stand above the figure at the full width when the
+figure there passes the blank gate, misses no gate the figure beside passes, wires no worse, and is set at a larger
+type step or, at the same step, with fewer crossings or as many and fewer route defects. Otherwise the summary SHALL
+stay beside the figure.
 
 #### Scenario: A figure four steps larger above its summary
 

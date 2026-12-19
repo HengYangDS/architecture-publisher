@@ -89,11 +89,10 @@ async function modules(directory) {
 /** Static import specifiers outside comments; JSDoc type references are not runtime imports. */
 const specifiers = (text) =>
   [
-    ...text
-      .replace(/\/\*[\s\S]*?\*\//gu, "")
-      .replace(/^\s*\/\/.*$/gmu, "")
-      .matchAll(/(?:^|\n)\s*(?:import|export)\s[^;]*?from\s*"([^"]+)"|import\(\s*"([^"]+)"\s*\)/gu),
-  ].map((match) => match[1] ?? match[2]);
+    ...code(text).matchAll(
+      /(?:^|\n)\s*(?:import|export)\s[^;]*?from\s*["']([^"']+)["']|(?:^|\n)\s*import\s*["']([^"']+)["']|import\(\s*["']([^"']+)["']\s*\)/gu,
+    ),
+  ].map((match) => match[1] ?? match[2] ?? match[3]);
 const unitOf = (file) =>
   path
     .relative(source, file)
@@ -273,6 +272,6 @@ test("repository tools import no product source statically and reach it only thr
     const text = await fs.readFile(file, "utf8");
     const relative = path.relative(root, file);
     assert.ok(!specifiers(text).some((specifier) => specifier.includes("src")), relative);
-    assert.ok(relative === reader || !/\bimport\s*\(/u.test(text), relative);
+    assert.ok(relative === reader || !/\bimport\s*\(/u.test(code(text)), relative);
   }
 });
