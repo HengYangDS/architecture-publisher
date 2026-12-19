@@ -12,8 +12,8 @@ Forge's `dev` already holds that head. See proposal.md for why the layer is want
 
 **Goals:**
 
-- The accepted line takes the tree the hosted verification passed, with two files split to meet the repository's
-  per-file code ceiling and this Change's artifacts beside it.
+- The accepted line takes the tree the hosted verification passed, with two code files and two documents split to
+  meet the repository's size ceilings and this Change's artifacts beside it.
 - The specifications state the behavior the layer adds, read from the documents and the release notes it carries.
 
 **Non-Goals:**
@@ -34,6 +34,14 @@ Forge's `dev` already holds that head. See proposal.md for why the layer is want
   one-ink tests to `tests/plates-one-ink.test.mjs`, with the work and facts both test files use moved to
   `tests/fixtures/plates-typeset.mjs`. Raising the ceiling in `.ethos/rules.toml` was rejected: the paradigm admits a
   higher value only with a reason, and a file that a split brings under it gives none.
+- **Two documents are split under the length ceiling.** The proof refuses an authored document over 500 nonblank
+  lines; at `260349bd` `docs/reference/model.md` held 505 and `docs/research/layout-and-routing.md` 522. The model
+  reference's guide section, which describes a file beside the model rather than a field of it, moves to
+  `docs/reference/guide.md`; the research page's section on line weight and type, a question of its own, moves to
+  `docs/research/line-weight-and-type.md`. Each moved text keeps its words; the pages that linked to it link to its
+  new place.
+- **The layer rests on two research pages.** The column figure rests on `docs/research/layout-and-routing.md`, and
+  the lines told apart by type on `docs/research/line-weight-and-type.md`.
 - **The specifications follow the layer's code.** Each requirement is drawn from the Unreleased release notes and the
   reference documents in the tested tree, then checked against the code and tests at `260349bd`; where the two
   disagree, the requirement states what the code does. An independent review found eight such places, among them that
@@ -49,8 +57,10 @@ Forge's `dev` already holds that head. See proposal.md for why the layer is want
   commit and its review.
 - [The Forge's `dev` holds commits the accepted line does not] → publication replaces it with the accepted head, so
   both hold one line again.
-- [The split tree is not the one the Forge tested] → the move changes no statement; the static checks and the
-  fourteen test files that import the moved code pass on it, and the full proof runs the whole suite on it.
+- [The split tree is not the one the Forge tested] → the moves change no statement; the static checks and the test
+  files that import the moved code pass on it, and the full proof runs the whole suite on it.
+- [The research index already omitted `portrait-page-form.md` before the layer] → the two pages this layer rests on
+  are indexed here; that older omission stays for its own Change.
 - [A requirement could misstate a behavior] → each was checked against the code by a reviewer that had not written
   it; the full proof runs the layer's tests, not the requirements' words.
 - [The release notes and `docs/reference/lines.md` describe the implied line without naming the figures that draw

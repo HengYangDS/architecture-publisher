@@ -10,6 +10,7 @@ relations:
 
 - [Model reference](model.md): the Architecture Model format.
 - [Overview reference](overview.md): the overview a model states, block by block, with no position.
+- [Guide reference](guide.md): the guide a model names, its files and how they are checked.
 - [Operations reference](operations.md): commands, layout and the delivery.
 - [Compositions reference](compositions.md): how a plate's composition is chosen and drawn, in tiers or as a matrix, a radial figure or a spine.
 - [Refusals reference](refusals.md): every code a check or a build refuses with.

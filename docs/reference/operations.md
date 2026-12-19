@@ -414,7 +414,7 @@ bytes from the same inputs.
 
 ## The guide
 
-When the model names a [guide](model.md#guide), the page is the guide. The build
+When the model names a [guide](guide.md), the page is the guide. The build
 reads the draft and the files its `@diagram source=`, `@chart data=` and `@image
 path=` arguments name, each a regular file in the draft's own directory, and
 refuses a link, another path or a missing file. A draft whose `@meta` names a

@@ -13,15 +13,21 @@ and tested outside the accepted line; this Change brings it in under the reposit
   relations and a drawing block; `monograph` (书志), with its foot in a line; and `signature` (本色), drawn in one ink
   with the palette's accent kept for what the work does not vouch for.
 - A style file gives a kind its `letter`, the capital a drawing sheet letters the kind's parts with.
-- The column figure: a view drawn with its parts in columns from left to right, its wires leaving and entering a
-  card by its side.
-- A plate tells its lines apart by type at one relation weight: implied relations in short dashes, the boundary in a
-  dash-dot line, planned and retired lines in their own patterns; a joint takes a dot and a crossing a gap.
+- The column figure: a view's rows drawn as columns from left to right, its wires leaving and entering a card by a
+  side, its top or its foot and running in lanes between the columns; a view the columns cannot draw is drawn in the
+  grid of tiers.
+- A plate tells its lines apart by type at one relation weight: the boundary in a dash-dot line, planned and retired
+  lines in their own patterns, and, in a figure off the grid of tiers, implied relations in short dashes; a joint
+  takes a dot and a crossing a gap.
 - A one-ink plate tables the files each part claims at the pin, in its reading column or in its notes, and its foot
   counts the parts and relations it cannot verify.
 - A plate's figure takes 75 percent of the body's width beside its reading or notes, which take the rest less the
   gutter. Every delivery's plates change.
-- New refusals: `typeface_missing`, `plates_relations_wider`, `plates_schedule_over` and `overview_sheet_refused`.
+- New refusals: `typeface_missing`, `plates_relations_wider`, `plates_schedule_over` and `overview_sheet_refused`;
+  a drawing sheet's schedule also refuses with `plates_text_wider`.
+- The model reference's guide section moves to a page of its own, and the research page on the column figure's
+  layout gives its section on line weight and type to a page of its own, each document under the length the
+  repository's policy sets.
 
 ## Capabilities
 
@@ -43,3 +49,8 @@ The plates' composition, typesetting and record (`src/poster/`, `src/overview/ho
 tokens and the style file's schema (`src/house.json`, `src/model/`), the fonts' supply, the reference documents
 (`docs/reference/`) and their tests. A model that names no style file, or `register`, keeps its style, but its plates
 change width. The interactive page and its renderers are out of scope.
+
+Queue: `palettes-and-styles`.
+
+It is that item's third part, the house's further styles; style moved beside the model in
+`move-style-beside-the-model` and the palettes landed in `take-in-the-research-palettes`.

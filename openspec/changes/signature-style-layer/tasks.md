@@ -2,10 +2,11 @@
 
 ## 1. The layer on the accepted line
 
-- [x] 1.1 Commit the tree of `260349bd` on this lane as one signed commit, with `src/poster/lines.mjs` and
-      `tests/plates-sheet.test.mjs` split under the code ceiling and this Change's artifacts beside it; done when the
-      lane's tree differs from `260349bd` only in the split's five files and this Change's directory, and
-      `ethos hook commit-range` reports no gap for the lane's range.
+- [x] 1.1 Commit the tree of `260349bd` on this lane as one signed commit, with `src/poster/lines.mjs`,
+      `tests/plates-sheet.test.mjs`, `docs/reference/model.md` and `docs/research/layout-and-routing.md` split under
+      the size ceilings and this Change's artifacts beside it; done when the lane's tree differs from `260349bd` only
+      in the splits' files and this Change's directory, and `ethos hook commit-range` reports no gap for the lane's
+      range.
 - [x] 1.2 Run `npm run check:static` on the lane's head; done when it exits 0.
 
 ## 2. Verification
