@@ -365,3 +365,24 @@ test("deliveries need their own manifest, acceptance and plain files", async (t)
   await fs.symlink("page.html", path.join(out, "alias.html"));
   await assert.rejects(digestTree(out), { code: "delivery_entry_invalid" });
 });
+
+test("a delivery whose model id is no directory name is not published", async (t) => {
+  const root = await workspace(t);
+  for (const id of ["../escape", "con", "shop."]) {
+    const out = path.join(root, "delivery");
+    await fs.rm(out, { recursive: true, force: true });
+    await buildDelivery(await writeModel(t, frontEndsModel()), out, { png: [240] });
+    const manifest = await readJson(path.join(out, "manifest.json"));
+    await fs.writeFile(
+      path.join(out, "manifest.json"),
+      JSON.stringify({ ...manifest, model: { ...manifest.model, id } }),
+    );
+    await assert.rejects(acceptDelivery(out, { reviewer: "Reviewer" }), {
+      code: "delivery_manifest_invalid",
+    });
+    await assert.rejects(publishDelivery(out, path.join(root, "published")), {
+      code: "delivery_manifest_invalid",
+    });
+    await assert.rejects(fs.lstat(path.join(root, "escape")), { code: "ENOENT" });
+  }
+});

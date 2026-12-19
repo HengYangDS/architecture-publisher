@@ -374,11 +374,11 @@ its ground whether the part lies inside the repository; a neighbour that a
 group's view shows for context stands on the ground of a part outside.
 
 A plate is composed for cards without their details, so what its parts state
-costs it neither wiring nor type. Its cards then set every detail when the
-view lays out with them in the same width and height, at the same type step,
-with no more crossings and, at equal crossings, no more route defects;
-otherwise none of its cards sets a detail. The data and the reader file hold
-every detail of every part.
+costs it neither wiring nor type. A plate that sets no notes sets every detail
+on its cards at whatever type step the view needs, giving up type and wiring
+before a description; where no composition holds them, or the plate sets notes,
+or the page is drawn as a sheet, its cards set none. The data and the reader
+file hold every detail of every part.
 
 A strip is as long as the files its part owns are large, on one scale for the whole plates, so a part of 200 KB
 is ten times as long as one of 20 KB on every plate; a part with any bytes is at least 2 px long, and every
@@ -498,8 +498,9 @@ component id. Groups shape the media in two places:
 A view is drawn as one plate of the plates, a page of its own, and as
 one panel of the page, with its own diagram. It has an `id`, an optional `title`,
 `question` and `summary`, and exactly one of the two forms below. A view's
-`summary` is its reading: the plate sets it beside the figure, which gives up
-a fifth of the body for it, with where each of the view's components lives. A
+`summary` is its reading: the plate sets it beside the figure, which keeps the
+house's fixed share of the body, three quarters, beside the reading's column, with where each of the view's
+components lives. A
 view without one carries no summary of its own; the model's summary is the
 title page's.
 

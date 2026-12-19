@@ -216,3 +216,18 @@ test("the parser worker answers one message with the model, its errors or its fa
   assert.equal(failed.reply.status, "failed");
   assert.match(failed.reply.message, /JSON/u);
 });
+
+test("views whose ids differ only in case keep ids of their own", async (t) => {
+  const root = await workspace(t, {
+    "a.c4": [
+      "specification {\n  element service\n}",
+      "model {\n  api = service 'API'\n}",
+      "views {\n  view V {\n    include *\n  }\n  view v {\n    include *\n  }\n}",
+    ].join("\n"),
+  });
+  const { model } = await importLikeC4(root, { id: "api" });
+  assert.deepEqual(
+    model.views.map(({ id }) => id),
+    ["v", "v-2"],
+  );
+});

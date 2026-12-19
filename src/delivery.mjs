@@ -4,6 +4,7 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { promisify } from "node:util";
 import { DELIVERY_FORMAT, digestTree, platePages } from "./build.mjs";
+import { ID, UNPORTABLE_ID } from "./model/vocabulary.mjs";
 import { typesetColophon } from "./plates/colophon.mjs";
 import { ACCEPTANCE, COLOPHON, MANIFEST, SIGNATURE } from "./names.mjs";
 import { refuse } from "./refusal.mjs";
@@ -42,6 +43,16 @@ async function verifyDelivery(directory) {
     refuse(
       "delivery_manifest_invalid",
       `${path.join(directory, MANIFEST)} is not an Architecture Publisher delivery.`,
+    );
+  // The model's id names the directory a publication copies the delivery to, so it is held to the model's own rule.
+  if (
+    typeof manifest.model?.id !== "string" ||
+    !ID.test(manifest.model.id) ||
+    UNPORTABLE_ID.test(manifest.model.id)
+  )
+    refuse(
+      "delivery_manifest_invalid",
+      `${path.join(directory, MANIFEST)} names a model id that is no directory name: ${String(manifest.model?.id)}.`,
     );
   const present = await digestTree(directory, new Set([MANIFEST, ACCEPTANCE, SIGNATURE, COLOPHON]));
   if (JSON.stringify(present) !== JSON.stringify(manifest.artifacts))

@@ -5,6 +5,7 @@ import { validateModel } from "../src/model/load.mjs";
 import { partBoxes } from "../src/poster/part.mjs";
 import { POSTER, figureMetrics, figureStyles } from "../src/poster/tokens.mjs";
 import { ETHOS_PROOF_PLANE_MODEL } from "./fixtures/models.mjs";
+import { denseModel } from "./fixtures/matrix.mjs";
 import { platesIn, stripModel, stripStyle, typefaces } from "./fixtures/strips.mjs";
 
 // A part's details are set where the plate has the room: a plate is composed for its parts' compact cards, their
@@ -137,4 +138,21 @@ test("a part's description too long for the notes' column at any width leaves th
   assert.equal(plate.composition.notes.why, "length");
   assert.ok(plate.composition.notes.tried.length > 0, "the record names no attempt");
   assert.equal(plate.share, 1);
+});
+
+test("a plate without notes sets its parts' details at a smaller type step than its compact figure", async () => {
+  // Nine parts each stating one detail the compact figure cannot hold at its own step: the plate takes no notes and
+  // gives up type for the details rather than dropping them (the holder, 2026-12-08).
+  const detail = Array.from({ length: 40 }, (_, index) => `word${index + 1}`).join(" ");
+  const {
+    plates: [compact],
+  } = await platesIn(denseModel());
+  const {
+    plates: [plate],
+  } = await platesIn(denseModel({}, {}, detail));
+  assert.equal(compact.composition.details, false);
+  assert.equal(plate.notes, undefined);
+  assert.equal(plate.composition.details, true);
+  assert.ok(plate.step < compact.step, `step ${plate.step} is not below ${compact.step}`);
+  assert.ok(plate.runs.some(({ text }) => text.startsWith("holds: word1 ")));
 });

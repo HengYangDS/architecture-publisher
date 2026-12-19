@@ -54,3 +54,20 @@ test("a declared file is compared by its own path", async (t) => {
     ["src/main.mjs"],
   );
 });
+
+test("overlapping includes that hold a file are not reported as matching none", async (t) => {
+  const { root, revision } = await repository(t);
+  const model = validateModel(
+    minimalModel({
+      coverage: { include: ["src/", "src/main.mjs"] },
+      components: [{ id: "a", label: "Alpha" }],
+      relations: [],
+    }),
+  );
+  const { scope, unmatched } = scopeAt(model, root, revision);
+  assert.deepEqual(unmatched, []);
+  assert.deepEqual(
+    scope.map(([file]) => file),
+    ["src/main.mjs"],
+  );
+});

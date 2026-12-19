@@ -49,6 +49,14 @@ remain pre-release contracts and may contain incompatible changes.
   the widest ring a sheet sets on its run, so no count stands under an implied relation's stadium.
 - A drawing sheet's question, or its general notes, that run past the cell its reading column gives them are refused
   with `overview_sheet_refused`.
+- A publication refuses with `delivery_manifest_invalid` a manifest whose model id is not a directory name the
+  model schema accepts, instead of copying the delivery to a path outside its root.
+- The LikeC4 importer shares one id maker across its views, so views whose ids differ only in case or punctuation
+  receive ids of their own.
+- A declared coverage include that holds a file is no longer reported as matching no file when another declared
+  include holds it too.
+- The how-to and reference documents state the commands and rules the product holds: `--media plates`, the fixed
+  75:25 figure-to-reading ratio, the details a plate sets on its cards, and the two files the version tool writes.
 
 ## [0.30.0] - 2026-12-17
 

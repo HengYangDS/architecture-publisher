@@ -28,7 +28,8 @@ then the widest wrapping, layered rows before flatter ones, and the least of the
 weighs a view that declares its tiers: its figure is taken as the box's own was, so the type step chooses the wrapping
 of its tiers, and in a ranked plan the blank gate. A plate's cards set their details where the view lays out with
 them at the figure's type step, from the rows its engine draws or its further rows, with no more crossings and no more
-route defects than its figure of compact cards.
+route defects than its figure of compact cards; a plate without notes sets them at whatever type step the view needs,
+as the [model reference](model.md#parts-and-palette) states.
 
 A plate that still misses a gate is planned ranked: among the compositions that wire as well as the best, the
 blank-rectangle gate passed before the larger type step. The plate takes the ranked layout on its terms, read on the

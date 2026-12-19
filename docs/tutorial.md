@@ -123,7 +123,7 @@ archpub check model.json --repo shop
 ◆  Files  3 files verified
 │
 │  Plates
-▲  01  order-path · figure 65% of the body, beside its reading · misses
+▲  01  order-path · figure 75% of the body, beside its reading · misses
 │      emptyShare 0.377 (limit 0.12), blankBand 224 (limit 96) and holes 0.78
 │      (limit 0.4)
 │

@@ -231,6 +231,7 @@ async function recorded(name, files, plates) {
     await fs.writeFile(path.join(directory, file), text);
   const manifest = {
     format: "architecture-publisher.delivery",
+    model: { id: "hand-recorded" },
     ...(plates ? { plates: { pages: plates } } : {}),
     artifacts: await digestTree(directory),
   };

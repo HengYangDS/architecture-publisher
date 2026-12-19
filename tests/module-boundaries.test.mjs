@@ -74,7 +74,7 @@ const ALLOWED = Object.freeze({
     "style",
     "supply",
   ],
-  delivery: ["build", "digest", "plates", "environment", "names", "refusal"],
+  delivery: ["build", "digest", "plates", "environment", "model", "names", "refusal"],
   cli: ["build", "cli", "delivery", "importers", "names", "refusal"],
 });
 
@@ -265,12 +265,14 @@ test("the LikeC4 worker runs on Node built-ins alone", async () => {
   assert.ok(specifiers(text).every((specifier) => specifier.startsWith("node:")));
 });
 
-test("repository tools stay independent of the product source", async () => {
+test("repository tools import no product source statically and reach it only through their one reader", async () => {
+  // `exported` in tools/docs/references/text.mjs imports a product module by path for a value the reference
+  // documents derive; no other tool imports a module dynamically.
+  const reader = path.join("tools", "docs", "references", "text.mjs");
   for (const file of await modules(path.join(root, "tools"))) {
     const text = await fs.readFile(file, "utf8");
-    assert.ok(
-      !specifiers(text).some((specifier) => specifier.includes("src")),
-      path.relative(root, file),
-    );
+    const relative = path.relative(root, file);
+    assert.ok(!specifiers(text).some((specifier) => specifier.includes("src")), relative);
+    assert.ok(relative === reader || !/\bimport\s*\(/u.test(text), relative);
   }
 });

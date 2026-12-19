@@ -217,43 +217,37 @@ characters, keeping closing punctuation on the line before. A plate draws each p
 card](model.md#parts-and-palette) in the plates' palette; a card is a box as wide as its widest region, so placement
 and every gate run on boxes. It is composed for cards without details. A plate in tiers sets its parts' notes,
 numbered on their cards, beside or under its figure where they fit at no smaller type step and no worse wiring
-([part notes](compositions.md#part-notes)); a plate without notes sets every detail on its cards when that costs it no
-room, no type step and no wiring, which its composition records. A plate is drawn as the SVG of its shapes and a
+([part notes](compositions.md#part-notes)); a plate that sets no notes sets every detail on its cards, giving up
+type and wiring before a part's description, and a sheet page keeps its compact cards because its parts'
+descriptions stand in the plates' index. Its composition records whether its cards set their details. A plate is
+drawn as the SVG of its shapes and a
 list of text runs, which the plates set as text.
 
 How a plate's composition is chosen and drawn, in tiers or as a matrix, a radial figure or a spine, is in
 the [compositions reference](compositions.md).
 
-A plate's page is its figure and its view's reading. The figure takes the
-narrowest of 100, 80 and 65 percent of the body's width at which it wires with
-no more crossings and route defects than at the full width. A view with a
-summary gives up at least a fifth: its figure takes 80 percent, at the type step
-that width allows, or 65 percent when that keeps the same step. Where its author
-and the composition rules leave the view in tiers and that figure misses the
-blank gate, the summary stands above, as below, when the figure under it passes
-that gate, misses no gate the figure beside passes, wires no worse (no more
-crossings, then no more route defects) and sets a larger type step or, at the
-same step, strictly better wiring. When 80 percent
-would wire worse, the figure keeps the full width and gives up the top of the
-body instead: the engine breaks the summary at 17 points of Source Serif 4 into
-lines of at most 32 ems, and the figure takes the body's height less 24 points
-for each line and 16 points more. The plate then sets the summary above the
-figure, justified within 32 ems in the title's column, its first baseline 24
-points below the body's top, and the figure stands on the body's bottom. When
-the figure would wire worse there too, it keeps the whole body and the summary
-stands in its head (the manifest's `omitted`) where it fits there: the engine wraps
-it, every width as Typst sets it, right of the title and of the question with its
-line back, 48 points clear of
-the wider, in at most three lines at least 8 ems wide, and the page takes no
-more lines than that. Where it does not fit, the plate takes the better of the summary above
-and the summary beside a narrower figure, by crossings, route defects, the blank
-gate where the plan weighs it, and type step. One above has neither the paths nor their heading. The engine measures
-the summary as Typst sets it, with a quarter em between Han and the letters and
-digits beside it, some full-width marks at half their width and the faces' own
-pair kerning; should Typst need more lines than the engine reserved, the plate
-sets the engine's lines flush left. A view without a summary gives up only width
-its figure leaves at the full width, at its own step, and only when one of its
-components claims files. Where the parts' notes stand beside the figure, the
+A plate's page is its figure and its view's reading. Beside a reading the figure keeps the house's one ratio, 75
+percent of the body's width, and the reading's column takes the rest, 40 points of gutter between them. A view
+with a summary sets it beside that figure, unless the figure beside it misses the blank gate and the figure under
+the summary above passes that gate, misses no gate the figure beside passes, wires no worse (no more crossings,
+then no more route defects) and sets a larger type step or, at the same step, strictly better wiring. Where the
+figure at 75 percent would wire worse than at the full width, the summary stands above the full-width figure when
+that costs no wiring: the engine breaks the summary at 17 points of Source Serif 4 into lines of at most 32 ems,
+and the figure takes the body's height less 24 points for each line and 16 points more. The plate then sets the
+summary above the figure, justified within 32 ems in the title's column, its first baseline 24 points below the
+body's top, and the figure stands on the body's bottom. When the figure would wire worse there too, it keeps the
+whole body and the summary stands in its head (the manifest's `omitted`) where it fits there: the engine wraps it,
+every width as Typst sets it, right of the title and of the question with its line back, 48 points clear of the
+wider, in at most three lines at least 8 ems wide, and the page takes no more lines than that. Where it does not
+fit, the plate takes the better of the summary above and the summary beside the figure, by crossings, route
+defects, the blank gate where the plan weighs it, and type step. One above has neither the paths nor their
+heading. The engine measures the summary as Typst sets it, with a quarter em between Han and the letters and
+digits beside it, some full-width marks at half their width and the faces' own pair kerning; should Typst need
+more lines than the engine reserved, the plate sets the engine's lines flush left. A view without a summary keeps
+the full body's width for its figure; a style that counts what the pin cannot verify (`unverified`) keeps its
+reading column beside every figure that draws parts, at the same 75 percent. A page drawn as a sheet gives its
+figure the whole body and sets the view's summary and its parts' notes in its own block. Where the parts' notes
+stand beside the figure, the
 summary heads them across their columns, justified where that takes no more
 lines than the engine's, and the reading is `notes`. Otherwise, beside the figure, 40 points from it, the plate sets
 the view's summary, justified like the plates' prose at any width of its

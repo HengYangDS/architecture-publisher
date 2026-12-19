@@ -37,6 +37,7 @@ async function recorded(t, files) {
   }
   const manifest = {
     format: DELIVERY_FORMAT,
+    model: { id: "hand-recorded" },
     plates: { pages: [PLATE] },
     artifacts: await digestTree(directory),
   };

@@ -68,9 +68,9 @@ rule separates that output from authored source, and npm's package `files`
 declaration still includes it when present at pack time.
 
 `VERSION` is the sole version source, not tool configuration. The release
-projection at `tools/release/version.mjs` reads it, derives required npm package
-versions and internal pins, and checks their lockfile identities without
-resolving dependencies. The private root workspace has no version. Use
+projection at `tools/release/version.mjs` reads it and writes the version into
+`package.json` and the root entry and top-level `version` of `package-lock.json`,
+without resolving dependencies; the root package is the published package. Use
 `node tools/release/version.mjs --write` after a version change; the existing
 generated-input gate runs its non-mutating `--check` mode before qualification.
 

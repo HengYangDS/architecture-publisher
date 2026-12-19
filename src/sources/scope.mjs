@@ -105,9 +105,9 @@ export function scopeAt(model, root, commit) {
   /** @type {Array<[string, number]>} */
   const scope = [];
   for (const [file, bytes] of tracked) {
-    const including = include?.find((declared) => holds(declared, file));
-    if (including) matched.add(including);
-    if (include && !including) continue;
+    const including = include?.filter((declared) => holds(declared, file)) ?? [];
+    for (const declared of including) matched.add(declared);
+    if (include && !including.length) continue;
     const exclusion = excluded.find(({ path: declared }) => holds(declared, file));
     if (exclusion) {
       matched.add(exclusion.path);

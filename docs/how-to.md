@@ -155,12 +155,12 @@ delivery.
 ## Build one medium while you work
 
 ```sh
-archpub build model.json --repo <checkout> --out <new-directory> --media edition
+archpub build model.json --repo <checkout> --out <new-directory> --media plates
 ```
 
-`--media edition` builds the print edition, its images and its figures alone without running
+`--media plates` builds the plates, their images and their figures alone without running
 Archify; `--media page` builds the page without Typst. `--png` sets the widths of
-the edition's images.
+the plates' images.
 
 ## Hand a work to a reviewer
 

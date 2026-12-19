@@ -253,6 +253,7 @@ export async function importLikeC4(workspace, identity) {
   const inside = (id) =>
     ids.has(id) ? [ids.get(id)] : (children.get(id) ?? []).flatMap((child) => inside(child));
   const views = [];
+  const viewId = idMaker();
   for (const view of reply.views) {
     if (view.generated) continue;
     if (view.type !== "element") {
@@ -265,7 +266,7 @@ export async function importLikeC4(workspace, identity) {
     }
     const members = [...new Set(view.elements.flatMap((id) => (id ? inside(id) : [])))];
     if (!members.length) continue;
-    views.push({ id: idMaker()(view.id), ...(view.title ? { title: view.title } : {}), members });
+    views.push({ id: viewId(view.id), ...(view.title ? { title: view.title } : {}), members });
   }
   const model = {
     format: MODEL_FORMAT,
