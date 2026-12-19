@@ -307,19 +307,16 @@ largest blank rectangle.
 
 ### Requirement: Plate width
 
-A plate's figure SHALL take the narrowest of 100, 80 and 65 percent of the
-body's width at which its chosen composition has no more crossings and route
-defects than at the full width. A view without a summary SHALL take a narrower
-share only when one of its components claims files, its figure at the full
-width spans no more than that share, and it keeps its type step there. A plate
-whose parts' notes stand beside its figure SHALL give its figure the modules
-the notes leave.
+A plate's figure SHALL take 75 percent of the body's width when its view's reading or its parts' notes stand beside
+it, the reading's column taking the rest less the gutter, and the full width when nothing stands beside it: a view
+without a summary, a summary above the figure or in the plate's head, and a drawing sheet, whose reading stands in
+the sheet's own cells. The share SHALL be one token of the house, the same on every plate.
 
 #### Scenario: A narrow view
 
-- **WHEN** a view's figure spans 47 percent of the body at its largest step
-  and keeps its step and wiring at 65 percent
-- **THEN** its plate's figure takes 65 percent of the body's width
+- **WHEN** a view whose figure spans less than the body sets a summary beside it and notes no part
+- **THEN** its plate's figure takes 75 percent of the body's width, the same share as every plate with a reading beside
+  its figure
 
 #### Scenario: A wide view without a summary
 
@@ -328,22 +325,25 @@ the notes leave.
 
 #### Scenario: Notes beside the figure
 
-- **WHEN** a view's notes stand beside its figure in a column of four modules
-- **THEN** its figure takes the other eight modules, a gutter from the column
+- **WHEN** a view's notes stand beside its figure
+- **THEN** its figure takes 75 percent of the body's width, and the notes' column the rest less the gutter
+
+#### Scenario: The share changed in the house
+
+- **WHEN** the house's token for the figure's share is changed
+- **THEN** every plate with a reading or notes beside its figure takes the new share
 
 ### Requirement: Room for a view's summary
 
-A view with a summary SHALL give up at least a fifth of the body's width: its figure SHALL take 80 percent, at the type
-step that width allows, or 65 percent when that keeps its step at 80 percent, except where its summary stands above a
-figure that leaves blank beside it or heads its parts' notes beside the figure. When 80 percent adds crossings
-or route defects, its figure SHALL keep the full width and its summary SHALL stand above the figure or in the plate's
-head, where either holds it.
+A view with a summary SHALL set it beside its figure at the house's share, except where its summary stands above a
+figure that leaves blank beside it or heads its parts' notes beside the figure. When the figure at that share adds
+crossings or route defects and the view notes no part, its summary SHALL stand above the figure where that wires no
+worse, or in the plate's head where the head holds it, the figure keeping the full width.
 
 #### Scenario: A wide view with a summary
 
-- **WHEN** a view with a summary spans the whole body and keeps its wiring at
-  80 percent
-- **THEN** its plate's figure takes 80 percent of the body's width
+- **WHEN** a view with a summary spans the whole body and keeps its wiring at 75 percent
+- **THEN** its plate's figure takes 75 percent of the body's width, with the summary beside it
 
 #### Scenario: A summary at the head of the notes
 
@@ -1417,3 +1417,24 @@ that tie. The plates SHALL be refused only when no length lays out every view.
 
 - **WHEN** a view cannot be laid out at any of the three lengths
 - **THEN** the plates are refused with `plate_unfittable`, naming the view
+
+### Requirement: The column figure
+
+A page style that names the column composition SHALL draw a view's rows as columns from left to right, two
+neighbouring rows sharing a column where the field cannot hold them side by side, and a column's cards one above
+another. A wire SHALL leave and enter a card by its side, or by its top or foot where no card stands between, and run
+along a lane between columns; one that spans more than a column or runs back SHALL go round above or below the cards.
+
+#### Scenario: A chain of three parts
+
+- **WHEN** a drawing sheet draws a view in which `a` leads to `b` and `b` to `c`
+- **THEN** `a`, `b` and `c` stand in three columns from left to right, and no wire crosses another
+
+### Requirement: A view the columns cannot draw
+
+A view that no column layout draws within the plates' wiring gates SHALL be drawn in the grid of tiers.
+
+#### Scenario: A view the columns cannot draw
+
+- **WHEN** no column layout of a view passes the plates' wiring gates
+- **THEN** its plate is drawn in the grid of tiers, and no column figure is drawn

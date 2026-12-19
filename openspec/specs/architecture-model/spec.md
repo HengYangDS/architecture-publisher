@@ -686,14 +686,20 @@ names and ids, in blocks a command writes from the model's schema and the house'
 
 ### Requirement: Plates page style
 
-A style file MAY name the page style as `house`, one of the house's page styles. A model that names no style file, or
-whose style file names none, SHALL take the house's first style. The publisher SHALL refuse a name the house does not
-hold with `model_style_unknown` at `/style/house`, and its message SHALL list the names the house holds.
+A style file MAY name the page style as `house`, one of the house's page styles: `register` (考工), the first;
+`drawing` (图样), a drawing sheet; `monograph` (书志); and `signature` (本色), drawn in one ink. A model that names no
+style file, or whose style file names none, SHALL take the house's first style. The publisher SHALL refuse a name the
+house does not hold with `model_style_unknown` at `/style/house`, and its message SHALL list the names the house holds.
 
 #### Scenario: A named page style
 
 - **WHEN** a model's style file sets `"house": "register"`
 - **THEN** the model is accepted with its page style `register`
+
+#### Scenario: One of the styles the layer adds
+
+- **WHEN** a model's style file sets `"house": "signature"`
+- **THEN** the model is accepted with its page style `signature`
 
 #### Scenario: A style the house does not hold
 
@@ -766,3 +772,19 @@ refuse and write nothing.
 
 - **WHEN** `style.json` exists beside the file migration would write
 - **THEN** migration refuses, names the file, and writes nothing
+
+### Requirement: A kind's letter
+
+A style file MAY give a kind its `letter`, one capital, which a drawing sheet letters the kind's parts with on its
+schedule. A kind the file gives no letter SHALL take its category's. A letter that is not one capital SHALL be refused
+at `/style/kinds/<kind>/letter`.
+
+#### Scenario: A letter the file gives
+
+- **WHEN** a style file gives the kind `service` the letter `S`
+- **THEN** a drawing sheet's schedule letters every part of that kind with `S`
+
+#### Scenario: A letter that is not a capital
+
+- **WHEN** a style file gives a kind the letter `s`
+- **THEN** the check refuses the model at `/style/kinds/<kind>/letter`
