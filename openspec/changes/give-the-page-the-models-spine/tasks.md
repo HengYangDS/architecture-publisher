@@ -38,10 +38,10 @@
 - [x] 3.2 `npm run check:static` passes in the lane. Done when it exits 0.
 - [x] 3.3 The change has one independent review before archive; its findings are answered in code or in the design.
       Done when the review's findings are each answered.
-- [ ] 3.4 The full ETHOS proof passes on the archived head under one host ticket. Done when it reports pass.
 
 ## Workflow follow-up
 
+- The full ETHOS proof passes on the archived head under one host ticket. Done when it reports pass.
 - The change lands to `dev` and `dev` is published; the lane is retired. No release: the contract is not shipped
   behaviour.
 - After the change lands, a docs-only Change rebuilds the twelve published works with the new `dev` under one host
