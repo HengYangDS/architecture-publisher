@@ -55,7 +55,7 @@ test("a build makes its page beside its plates: the plates are typeset while the
   assert.ok(typeset.start < page.end, "the plates waited for the page");
 });
 
-test("a build starts its page's run of Archify before it lays out its plates", async (t) => {
+test("a build lays out its plates before it starts its page's run of Archify", async (t) => {
   const kept = process.env.ARCHPUB_ARCHIFY_ANSWERS;
   delete process.env.ARCHPUB_ARCHIFY_ANSWERS;
   t.after(() => {
@@ -70,6 +70,7 @@ test("a build starts its page's run of Archify before it lays out its plates", a
   });
   const page = runs.find(({ what }) => what === "finalize explainer");
   assert.ok(page, `the build ran ${runs.map(({ what }) => what).join(", ")}`);
-  // The page needs the planned views, not the plates: its run of Archify goes on while the plates are laid out.
-  assert.ok(page.start < layout, "the page waited for the plates' layout");
+  // The page takes the plate numbers from the layout, so its run of Archify begins after the plates are laid out;
+  // its delivery then goes on beside their typesetting (the test above).
+  assert.ok(layout < page.start, "the page started before the plates' layout");
 });

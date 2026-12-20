@@ -550,7 +550,7 @@ export async function buildDelivery(modelPath, out, options = {}, listener = () 
       for (const { file, bytes } of plates.figures)
         await fs.writeFile(path.join(staging, file), bytes);
     }
-    // The page was started once its views were planned, beside the plates' layout and the plates' typesetting.
+    // The page was started once the plates were laid out, beside the plates' typesetting.
     prepared.page = await prepared.pageWork;
     if (prepared.page) listener("delivering the page");
     // The page was delivered when it was prepared, in the one run of Archify that validated it: a build's page
