@@ -45,6 +45,10 @@ remain pre-release contracts and may contain incompatible changes.
   hair rule closing each note, and its foot counts the parts that claim no file and the relations that cite none on
   the plate, and the edition's on its other pages. It sets titles at semibold (`page.titleWeight`) and lifts no
   figure (`figure.lift: false`).
+- The queue's item `page` is finished: the twelve published works rebuilt with the page's spine (publisher 0.30.0)
+  are titled with the model's question, open with an overview drawn from the model's statement, carry an index of
+  views and parts with an address for each, and link each view's plate number to its address; the pages weigh 3.75
+  to 7.82 MB, each cited file once.
 
 ### Changed
 

@@ -374,6 +374,14 @@ of the publications' `dev` (`872b14dfd0a5`) build with the publisher's `dev` (`5
 records the style `register` and the palette its style file names, and the plates' balance gates record misses on
 55 of the 82 plates (see [the research page](research/palettes-and-styles.md)).
 
+On 2026-12-21 `page` was marked finished. Its spine landed on 2026-12-20 (`give-the-page-the-models-spine`, on the
+publisher's `dev` at `a199b818`), and the Change `finish-page` rebuilt all twelve works of the publications' `dev`
+(`872b14dfd0a5`) with it under one host ticket; all twelve builds exited 0 and none was refused. Every delivered
+page is titled with the model's question, opens with the overview titled with its claim and drawn from the model's
+statement, carries the index of views and parts, an address for every view and part, and a plate link from every
+view that carries a plate; the pages weigh 3.75 to 7.82 MB, each cited file stands once, and what the spine adds
+is counted in [the research page](research/archify-page-offers.md) beside [the weight of the page](research/page-weight.md).
+
 - [x] `carrier`: this queue and its test, the roles named without a kind of holder, and a README that claims no
       more than the check proves.
 - [x] `command-line`: commands, help and status output built on established libraries, for readers at a terminal
@@ -450,7 +458,7 @@ records the style `register` and the palette its style file names, and the plate
       files lose that block.
 - [x] `palettes-and-styles`: style moves beside the model; the built-in palettes take in those the research of
       2026-11-13 held to the print rules; and the house gains further styles, one of them the owner's own.
-- [ ] `page`: the page in a browser for a reader who questions and checks. It shares the work's question and
+- [x] `page`: the page in a browser for a reader who questions and checks. It shares the work's question and
       claim, its terms, its pin and the plates' numbers with the editions, gives each view and part a stable
       address, and is checked against the model for them; then it is measured against what Archify offers, and
       what it leaves unused is taken up. It opens with an overview drawn from the model's statement and is titled
