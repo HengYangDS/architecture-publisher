@@ -1,6 +1,6 @@
 ## Context
 
-The queue item `page` (see [the product contract](../../../docs/product-contract.md), clause `page`) asks one page,
+The queue item `page` (see [the product contract](../../../../docs/product-contract.md), clause `page`) asks one page,
 for a reader who questions and checks, that shares the editions' question, claim, terms, pin and plates' numbers,
 gives each view and part a stable address, is checked against the model, opens with an overview drawn from the
 model's statement and is titled with the model's question. Its weight is measured on the published works.
@@ -24,8 +24,8 @@ What Archify 3.3.5 offers (`renderers/archify/supply/explainer/parse.mjs`): thir
 published pages use nine; `metric`, `diff`, `image` and `snippet` are unused, and each serves content the model's
 statement does not carry (a value with a limit, a diff, an image, a code excerpt). The overview the statement carries
 is content Archify's `steps`, `facts`, `comparison`, `prose` and `list` blocks draw. The census and what it does not
-establish are in [what Archify offers](../../../docs/research/archify-page-offers.md); the weight of the
-published pages is in [page weight](../../../docs/research/page-weight.md).
+establish are in [what Archify offers](../../../../docs/research/archify-page-offers.md); the weight of the
+published pages is in [page weight](../../../../docs/research/page-weight.md).
 
 The plates' numbers come from `composePlates` (`src/build.mjs`), which the page's start in a build today runs
 beside. The page needs the numbers in its draft, so a build lays out the plates before it starts the page.
