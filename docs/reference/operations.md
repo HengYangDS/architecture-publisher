@@ -440,24 +440,13 @@ written, and the checkout is only read. Archify recognizes repositories on
 self-hosted GitLab names `repo_provider=gitlab` in its `@meta`. Without
 `--repo`, or when no page is built, the guide's sources are recorded as declared.
 
-The publisher composes every page under the model's spine. The page is titled with the model's question and
-describes itself with the summary; when the model states an overview, the page opens with the overview's
-panels drawn from that statement, the claim as the first, followed by the index of the views and of the parts,
-each part with its kind and the plate numbers of the views that draw it. On a generated page each view's panel
-carries `{#view-<id>}` and the index row links to it; on a guide the index row carries the address. Every
-part's row carries `{#part-<id>}`, and every plate number is a link to its view's address; a page built without
-plates carries no plate numbers, and a model that states no overview has no overview panel. On a guide the
-model's question is the title, the summary and the author's reasons head the page, the model's scope stands
-before the author's, the author's `@meta` and `@source` lines are kept and a last `@meta` names the model's
-locale and pin, then come the overview and index, the author's heading as a panel `{#guide}` holding the
-introduction, and the author's panels as written; an address the spine takes that the author already names is
-suffixed.
-
-Once Archify has delivered the page, the publisher reads its bytes back and holds them to the model: its
-heading is the model's question, its description the summary, the overview panel is titled with the claim,
-every view and part address is an element id, each plate number is a link to its view's address, and a source
-Archify verified at the model's revision shows it. A page that fails a check is refused with
-`page_model_mismatch`, every failed check named; a page kept from an earlier build is checked too.
+The publisher composes every page under the model's spine: the model's question titles it, the summary describes
+it, the overview panels drawn from the statement come first, and then the index of the views and parts with their
+addresses (`{#view-<id>}`, `{#part-<id>}`) and plate numbers linked to their views; a page built without plates
+carries no plate numbers, and a model that states no overview has no overview panel. On a guide the composition
+keeps the author's draft as written beside the spine ([the guide reference](guide.md#the-composed-page)). Once
+Archify has delivered the page, the publisher reads its bytes back against the model and refuses a page that fails
+a check with `page_model_mismatch`, every failed check named; a page kept from an earlier build is checked too.
 
 `archpub scaffold guide` writes the page the publisher generates as a starting
 guide: `guide.archify.md` and one architecture document per view, without the

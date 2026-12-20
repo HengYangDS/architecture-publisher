@@ -112,7 +112,8 @@ page records what was measured.
 ## Migration Plan
 
 None. Rollback is the revert of this Change's commit. The twelve published works are rebuilt after the Change
-lands to measure the page; their sources do not change.
+lands to measure the page, in the docs-only follow-up Change that records the census and ticks the item; their
+sources do not change.
 
 ## Rests on
 

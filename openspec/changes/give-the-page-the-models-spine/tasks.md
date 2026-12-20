@@ -40,16 +40,12 @@
       Done when the review's findings are each answered.
 - [ ] 3.4 The full ETHOS proof passes on the archived head under one host ticket. Done when it reports pass.
 
-## 4. The published works and the contract
-
-- [ ] 4.1 After the Change lands, rebuild the twelve published works with the new `dev` under one host ticket and
-      record the census of each delivered page (size, overview, index, addresses, plate links) in
-      `docs/research/page-weight.md` and `docs/research/archify-page-offers.md`. Done when all twelve builds exit 0
-      and the pages show the spine.
-- [ ] 4.2 Tick `page` in `docs/product-contract.md` with a dated note in a docs-only Change after the build is
-      measured. Done when the item is ticked and the note names the Change and the measurement.
-
 ## Workflow follow-up
 
 - The change lands to `dev` and `dev` is published; the lane is retired. No release: the contract is not shipped
   behaviour.
+- After the change lands, a docs-only Change rebuilds the twelve published works with the new `dev` under one host
+  ticket and records the census of each delivered page (size, overview, index, addresses, plate links) in
+  `docs/research/page-weight.md` and `docs/research/archify-page-offers.md`, then ticks `page` in
+  `docs/product-contract.md` with a dated note naming the Change and the measurement. Done when all twelve builds
+  exit 0 and the pages show the spine.
