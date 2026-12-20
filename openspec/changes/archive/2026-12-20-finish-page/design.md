@@ -1,6 +1,6 @@
 ## Context
 
-The queue item `page` (see [the product contract](../../../docs/product-contract.md)) asks one page for a reader
+The queue item `page` (see [the product contract](../../../../docs/product-contract.md)) asks one page for a reader
 who questions and checks. The Change `give-the-page-the-models-spine` (archived 2026-12-20) built it: every delivered
 page, generated or the work's guide, takes a spine from the model — the model's question as its title, its summary
 as the conclusion, an overview drawn from the model's statement, an index of the views and parts with an address for
