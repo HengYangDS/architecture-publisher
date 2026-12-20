@@ -57,6 +57,10 @@ remain pre-release contracts and may contain incompatible changes.
   include holds it too.
 - The how-to and reference documents state the commands and rules the product holds: `--media plates`, the fixed
   75:25 figure-to-reading ratio, the details a plate sets on its cards, and the two files the version tool writes.
+- The queue's item `palettes-and-styles` is finished: the house holds eight palettes and four page styles, the
+  owner's `signature` among them; style sits beside the model in a `style.json` (model version 5); and all twelve
+  published works build, each manifest recording the style and palette it is set in and the gates its plates miss
+  (82 plates, 55 with a miss, recorded and not refused).
 
 ## [0.30.0] - 2026-12-17
 

@@ -356,6 +356,14 @@ On 2026-12-14 `page-figures` was marked finished. Its last step had landed in th
 78 diagram files of their `dev` and builds every work from it. What the files still hold, a tree's direction and
 groups by lane, is the author's.
 
+On 2026-12-20 `palettes-and-styles` was marked finished. The palettes were taken in on 2026-12-13
+(`take-in-the-research-palettes`: the house's eight), the style moved beside the model on 2026-12-14
+(`move-style-beside-the-model`, model version 5; the publications migrated on 2026-12-15), and the page styles
+`drawing`, `monograph` and the owner's `signature` landed on 2026-12-19 (`signature-style-layer`). All twelve works
+of the publications' `dev` (`872b14dfd0a5`) build with the publisher's `dev` (`5dbf115f5d1c`); each manifest
+records the style `register` and the palette its style file names, and the plates' balance gates record misses on
+55 of the 82 plates (see [the research page](research/palettes-and-styles.md)).
+
 - [x] `carrier`: this queue and its test, the roles named without a kind of holder, and a README that claims no
       more than the check proves.
 - [x] `command-line`: commands, help and status output built on established libraries, for readers at a terminal
@@ -430,7 +438,7 @@ groups by lane, is the author's.
       file that places anything. The published works' diagram files lose the positions they hold. A diagram
       file states no repository and no pin either: the publisher fills them from the model, and the works'
       files lose that block.
-- [ ] `palettes-and-styles`: style moves beside the model; the built-in palettes take in those the research of
+- [x] `palettes-and-styles`: style moves beside the model; the built-in palettes take in those the research of
       2026-11-13 held to the print rules; and the house gains further styles, one of them the owner's own.
 - [ ] `page`: the page in a browser for a reader who questions and checks. It shares the work's question and
       claim, its terms, its pin and the plates' numbers with the editions, gives each view and part a stable
