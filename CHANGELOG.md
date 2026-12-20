@@ -10,6 +10,18 @@ remain pre-release contracts and may contain incompatible changes.
 
 ### Added
 
+- The page carries the model's spine. It is titled with the model's question and describes itself with the
+  summary; when the model states an overview, the page opens with the overview's panels drawn from that
+  statement, the claim as the first, followed by an index of the views and of the parts, each part with its
+  kind and the plates that draw it. Every view and part has an address on the page, every plate number is a
+  link to its view's address, and the overview's panels are drawn before the page starts so that a page built
+  with the plates carries their numbers. A guide is composed under the spine: the author's draft is validated
+  as written at the build's quality and strict writing level, the composed page carries the model's title,
+  summary, scope, overview and index, the author's reasons, `@meta` and `@source` lines and panels as written,
+  the author's heading as the panel `{#guide}`, and a last `@meta` naming the model's locale and pin; an
+  address the spine takes that the author already names is suffixed.
+- `page_model_mismatch`: the delivered page is read back and refused when it does not carry the spine; every
+  failed check is named.
 - Two page styles of the house beside `register` (考工): `drawing` (图样), a drawing sheet, and `monograph` (书志). A
   style file names one as its `house`; each states its palette unless the file names one, its faces, its figure's
   proportions and its page: `drawing` sets the sheet's zone frame and the band under its figure, three cells on the

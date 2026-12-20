@@ -105,6 +105,18 @@ test("the page draft answers the model's question view by view and cites files a
       '@source source-1 title="Web | front *end*" path="src/main.go"',
       '@source source-2 title="Store" path="src/store.go"',
       "",
+      // The model states no overview, so the page opens with the index of its views and parts; a build without the
+      // plates numbers nothing.
+      "## Index {#index}",
+      "",
+      '@comparison id=index-views label="view" columns="plates"',
+      "| [What does the web do?](#view-web) | — |",
+      "| [Where do orders go?](#view-store) | — |",
+      "",
+      '@comparison id=index-parts label="component" columns="kind,plates"',
+      "| Web \\| front \\*end\\* {#part-web} | — | — |",
+      "| Store {#part-store} | — | — |",
+      "",
       "## What does the web do? {#view-web}",
       "",
       // A view without a title of its own is named by its question.

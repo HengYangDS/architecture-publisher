@@ -14,12 +14,12 @@ import { digestTree } from "./digest.mjs";
 import { guideOf, pinnedEdition, requireDeliveryNames } from "./projection.mjs";
 import { platesFacts } from "./facts/plates.mjs";
 import { loadIcons } from "./icons.mjs";
-import { telling } from "./map/archify.mjs";
 import { explainerPage, writeDelivery, writePage } from "./map/explainer.mjs";
 import { asAuthored } from "./map/guide-figures.mjs";
-import { guidePage, guideSummary } from "./map/guide.mjs";
+import { guideSummary } from "./map/guide.mjs";
+import { pageRunner, sameNumbers } from "./map/page-run.mjs";
 import { loadModel } from "./model/load.mjs";
-import { FIGURES, IMAGES, MANIFEST, TYPST_VERSION, filesOf, two } from "./names.mjs";
+import { FIGURES, IMAGES, MANIFEST, TYPST_VERSION, filesOf, plateNumbersOf } from "./names.mjs";
 import { headLinesOf } from "./plates/head.mjs";
 import { platesRecord } from "./plates/record.mjs";
 import { platesWordsOf } from "./plates/words.mjs";
@@ -201,7 +201,12 @@ async function begun(start) {
  */
 async function prepare(modelPath, options, listener, { deliver = false } = {}) {
   /** Set inside the plan, so held in an object the checker reads as it is typed. */
-  const begunPage = /** @type {BegunPage} */ ({ work: null, stop: null, replaced: [] });
+  const begunPage = /** @type {BegunPage} */ ({
+    work: null,
+    stop: null,
+    replaced: [],
+    plates: null,
+  });
   try {
     return await preparing(modelPath, options, listener, deliver, begunPage);
   } catch (error) {
@@ -212,9 +217,11 @@ async function prepare(modelPath, options, listener, { deliver = false } = {}) {
 }
 
 /**
- * A build's page: its work once started, the switch that stops its runs of Archify, and the work of each page a
- * plan made again for shorter strips replaced, which was stopped and runs on only until it ends.
- * @typedef {{ work: Promise<any> | null, stop: AbortController | null, replaced: Promise<any>[] }} BegunPage
+ * A build's page: its work once started, the switch that stops its runs of Archify, the work of each page a plan
+ * made again for shorter strips replaced, which was stopped and runs on only until it ends, and the plate numbers
+ * the page it runs takes.
+ * @typedef {{ work: Promise<any> | null, stop: AbortController | null, replaced: Promise<any>[],
+ *   plates: Readonly<Record<string, string>> | null }} BegunPage
  */
 
 /**
@@ -295,13 +302,14 @@ async function preparing(modelPath, options, listener, deliver, begunPage) {
   const deliverAs = deliver ? filesOf(model.id).page : undefined;
   // The page hears as each of its runs of Archify begins, a candidate's as well as its own, and stops when the build
   // no longer needs it.
-  /** @param {any[]} planned @param {AbortSignal} signal @returns {(started: () => void) => Promise<any>} */
-  const pageOf = (planned, signal) => (started) =>
-    telling(started, signal, () =>
-      guide
-        ? guidePage(model, guide, { quality, repo: options.repo, deliver: deliverAs })
-        : explainerPage(model, planned, { quality, owned: facts.owned, deliver: deliverAs }),
-    );
+  const startPage = pageRunner(model, guide, {
+    quality,
+    repo: options.repo,
+    owned: facts.owned,
+    deliver: deliverAs,
+    begun,
+    state: begunPage,
+  });
   // The overview is the plates' map: the plates that sets a stated overview refuses a view it does not reach,
   // before any view is planned.
   const unreached = printed && model.overview ? unreachedViews(model) : [];
@@ -322,19 +330,19 @@ async function preparing(modelPath, options, listener, deliver, begunPage) {
       const planned = await planViews(model, async (view) =>
         admitsView(model, view, typefaces, icons, drawn),
       );
-      // The page needs the planned views and not the plates: it starts here, and its run of Archify goes on beside the
-      // plates' layout, which holds this process. A guide needs no view and starts once; a generated page starts again
-      // where shorter strips plan the views again.
-      if (paged && !(guide && begunPage.work)) {
-        // A plan made again starts its page again, and stops the page it replaces.
-        begunPage.stop?.abort();
-        if (begunPage.work) begunPage.replaced.push(begunPage.work);
-        begunPage.stop = new AbortController();
-        begunPage.work = (await begun(pageOf(planned, begunPage.stop.signal))).work;
+      // The page needs the planned views and the plates' numbers: the plates are laid out before it starts, and its
+      // run of Archify goes on beside the plates' typesetting, which holds this process. A page without plates
+      // carries no plate numbers. A guide starts once, and again only where the plate numbers it carries change; a
+      // generated page starts again where shorter strips plan the views again.
+      if (!printed) {
+        if (paged && !begunPage.work) await startPage(planned, {});
+        return { style: drawn, views: planned, plates: [] };
       }
-      if (!printed) return { style: drawn, views: planned, plates: [] };
       listener("laying out the plates");
       const laid = composePlates(model, planned, typefaces, icons, drawn);
+      const numbers = plateNumbersOf(laid);
+      if (paged && (!guide || !begunPage.work || !sameNumbers(begunPage.plates, numbers)))
+        await startPage(planned, numbers);
       return { style: drawn, views: planned, plates: laid };
     },
     // The plates' strips take their width from the body; a view that loses its parts' notes at one length is laid
@@ -347,9 +355,7 @@ async function preparing(modelPath, options, listener, deliver, begunPage) {
     ...seamWarnings(plates, views, model, style),
   );
   // The overview is the plates' map: where a step or a block names a view, the page sets that view's plate number.
-  const plateNumbers = Object.fromEntries(
-    plates.flatMap((plate) => plate.views.map((view) => [view, two(plate.page)])),
-  );
+  const plateNumbers = plateNumbersOf(plates);
   const overview =
     printed && model.overview
       ? await checkOverview({

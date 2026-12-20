@@ -72,19 +72,25 @@ test("a build asks Archify for its page once, and a check validates it once", as
   ]);
 });
 
-test("a build asks once for a guide, and the page holds the lines it cites from the checkout", async (t) => {
+test("a guide's author is validated as written and the composed page delivered once, holding the lines it cites", async (t) => {
   const work = await guideWork(t);
   const out = path.join(work.root, "built");
   const options = { repo: work.source.root, media: ["page"] };
+  // The author's draft as staged is validated at the quality's writing level; the composed page is delivered once,
+  // with the writing checks off.
   assert.deepEqual(await pageRuns(() => buildDelivery(work.model, out, options)), [
+    "validate explainer",
     "finalize explainer",
   ]);
   const { page } = await manifestOf(out);
   assert.deepEqual(page.gates, PASSED);
   assert.equal(page.guide.sources, "verified");
-  // The one run read the cited line at the revision: the page holds it.
+  // The delivery read the cited line at the revision: the page holds it.
   assert.ok((await fs.readFile(path.join(out, "minimal.html"), "utf8")).includes(MAIN.trim()));
-  assert.deepEqual(await pageRuns(() => checkModel(work.model, options)), ["validate explainer"]);
+  assert.deepEqual(await pageRuns(() => checkModel(work.model, options)), [
+    "validate explainer",
+    "validate explainer",
+  ]);
 });
 
 test("a page Archify refuses is validated on its own: a file is withheld, and a build ends as a check ends", async (t) => {
@@ -117,8 +123,8 @@ test("a page Archify refuses is validated on its own: a file is withheld, and a 
   assert.deepEqual(page.withheld, ["internal/secrets/store.go"]);
   assert.deepEqual(page.gates, PASSED);
 
-  // A guide with a sentence too long: the build ends as a check ends, with the finding by its code, after the
-  // refused delivery and one validation, and writes nothing.
+  // A guide with a sentence too long: the author's draft is refused at its own writing check, the build ends as a
+  // check ends, with the finding by its code, and writes nothing.
   const long = await guideWork(t, {
     sentence:
       "The service is one module that the front end calls for every request it sends, and it answers every one of those requests from the code it holds at the pinned revision of its repository.",
@@ -130,16 +136,15 @@ test("a page Archify refuses is validated on its own: a file is withheld, and a 
   await assert.rejects(buildDelivery(long.model, built, options), refusal);
   assert.deepEqual(
     runs.filter((run) => run.endsWith(" explainer")),
-    ["finalize explainer", "validate explainer"],
+    ["validate explainer"],
   );
   await assert.rejects(checkModel(long.model, options), refusal);
   await assert.rejects(fs.stat(built), { code: "ENOENT" });
 });
 
-test("a check lays its plates out once the page's first run of Archify has begun, not after its candidates", async (t) => {
-  // A generated page measures its candidate diagrams before its own run: the plates' layout waits for the first
-  // run of the page's work, of any kind, and the rest goes on beside it (the review of 2026-11-24). Its parts are
-  // named for this test, so no earlier test of this process has measured its candidates.
+test("the plates are laid out before the page starts, so the page carries their numbers", async (t) => {
+  // A generated page sets each view's and part's plate number from the plates, so the plates are laid out before
+  // the page's first run begins, and the page runs beside the plates' typesetting.
   const model = await writeModel(
     t,
     minimalModel({
@@ -157,14 +162,15 @@ test("a check lays its plates out once the page's first run of Archify has begun
     }),
   );
   assert.ok(seen.length > 0, "the plates were laid out");
-  for (const begun of seen) {
-    assert.ok(begun.length > 0, "the layout began before any run of the page");
-    assert.deepEqual(
-      begun.filter((run) => run.endsWith(" explainer")),
-      [],
-      "the layout waited for the page's own run",
-    );
-  }
+  assert.deepEqual(
+    seen[0].filter((run) => run.endsWith(" explainer")),
+    [],
+    "no run of the page began before the plates were laid out",
+  );
+  assert.ok(
+    runs.some((run) => run.endsWith(" explainer")),
+    "the page ran after the plates were laid out",
+  );
 });
 
 test("a check refused after its page began reports once the page's work has ended", async (t) => {

@@ -4,10 +4,12 @@ import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { childEnvironment } from "../environment.mjs";
+import { wordsOf } from "../locale.mjs";
 import { refuse } from "../refusal.mjs";
-import { runArchify } from "./archify.mjs";
+import { archifyIds, runArchify } from "./archify.mjs";
 import { holdDelivery, refusePage, writePage } from "./explainer.mjs";
 import { drawnEntries, refuseStatedPlaces } from "./guide-figures.mjs";
+import { argumentsOf, guideIds, guideWithSpine } from "./page-spine.mjs";
 
 /**
  * The guide: an Archify explainer draft a work's author writes beside the model, which the
@@ -20,25 +22,6 @@ const sha256 = (bytes) => createHash("sha256").update(bytes).digest("hex");
 
 /** The draft arguments that name a local file, by directive. */
 const LOCAL = Object.freeze({ "@diagram": "source", "@chart": "data", "@image": "path" });
-
-/**
- * A directive line's `key=value` arguments, read as Archify's parser reads them: a value in single or double quotes
- * holds spaces, and a backslash escapes only the quote that opened the value and itself.
- * @param {string} line
- */
-function argumentsOf(line) {
-  /** @type {Record<string, string>} */
-  const out = {};
-  for (const [, key, double, single, bare] of line.matchAll(
-    /([^\s=]+)=(?:"((?:[^"\\]|\\.)*)"|'((?:[^'\\]|\\.)*)'|(\S*))/gu,
-  ))
-    out[key] =
-      bare ??
-      (double !== undefined
-        ? double.replace(/\\(["\\])/gu, "$1")
-        : single.replace(/\\(['\\])/gu, "$1"));
-  return out;
-}
 
 /**
  * The draft's directive lines, trimmed, leaving out fenced blocks, as Archify's parser reads them: a line counts
@@ -221,15 +204,19 @@ export async function readGuide(draftPath) {
 }
 
 /**
- * The guide as the page: as the build read it, held to the model's repository and validated by
- * Archify at the build's quality, with strict writing checks at showcase and warnings at standard.
- * With a checkout and a model that names its repository URL and revision, every repository source
- * the guide cites is verified at that revision. With `deliver`, the page's file name in a
- * delivery, as a build prepares its page, Archify is asked once, for a delivery the page then
- * holds; only a guide it refuses is validated on its own, which names every finding.
+ * The guide as the page: the author's draft under the model's spine (title, conclusion, overview and index from the
+ * model, the author's heading, introduction, reasons, sources and panels as written), held to the model's
+ * repository and validated by Archify. The author's draft as staged is validated at the build's quality with strict
+ * writing checks at showcase and warnings at standard; the composed page is delivered, or validated alone, with
+ * those checks off, since the spine's words are the model's. With a checkout and a model that names its repository
+ * URL and revision, every repository source the guide cites is verified at that revision. With `deliver`, the
+ * page's file name in a delivery, as a build prepares its page, Archify delivers the composed page in one run and
+ * the page holds it; only a page Archify refuses is validated on its own, which names every finding.
  * @param {any} model
  * @param {Awaited<ReturnType<typeof readGuide>>} guide the guide as read
- * @param {{ quality: "showcase" | "standard", repo: string | null, deliver?: string }} options
+ * @param {{ quality: "showcase" | "standard", repo: string | null, deliver?: string,
+ *   views?: any[], plates?: Readonly<Record<string, string>> }} options `views` and `plates` are the plan's views
+ *   and each view's plate number, when the build has laid out the plates
  */
 export async function guidePage(model, guide, options) {
   const declared = draftRepository(guide.text);
@@ -247,33 +234,60 @@ export async function guidePage(model, guide, options) {
   // that names a repository, so the publisher names it only where it can be verified.
   const repo =
     options.repo && repository?.url && repository?.revision ? path.resolve(options.repo) : null;
+  const views = options.views ?? [];
+  const plates = options.plates ?? {};
+  const words = wordsOf(model.locale);
+  const ids = guideIds(guide.text, model, views, archifyIds);
+  const id = (key) => /** @type {string} */ (ids.get(key));
+  const composed = guideWithSpine(guide.text, model, views, plates, words, id);
+  // Archify draws the author's files, and the composed draft replaces the author's as the first entry; the
+  // manifest and the citations keep the author's files as written.
+  const authorDrawn = await drawnEntries(
+    guide.entries,
+    options.quality,
+    repo ? { ...declared, url: repository?.url, revision: repository?.revision } : undefined,
+  );
+  const drawn = [{ ...authorDrawn[0], bytes: Buffer.from(composed) }, ...authorDrawn.slice(1)];
+  // Archify shows the pin on the sources it verified with a checkout: a cited repository file with a line range.
+  const verified =
+    repo &&
+    Boolean(repository?.revision) &&
+    directives(composed).some((line) => {
+      if (directiveOf(line) !== "@source") return false;
+      const args = argumentsOf(line);
+      return args.path !== undefined && args.lines !== undefined;
+    });
   const page = {
     kind: /** @type {const} */ ("guide"),
     path: model.guide,
-    // The author's files, which the manifest and the citations record; Archify draws `drawn`, in which the publisher
-    // has laid out each diagram and, with a checkout, named the repository, with the Forge and link mode the draft
-    // names.
+    // The author's files, which the manifest and the citations record; `drawn` is what Archify reads, in which the
+    // publisher has laid out each diagram and, with a checkout, named the repository, with the Forge and link mode
+    // the draft names, under the composed draft.
     entries: guide.entries,
-    drawn: await drawnEntries(
-      guide.entries,
-      options.quality,
-      repo ? { ...declared, url: repository?.url, revision: repository?.revision } : undefined,
-    ),
+    drawn,
     quality: options.quality,
     writing: options.quality === "showcase" ? "strict" : "warn",
+    deliverWriting: "off",
     repo,
     repository,
     delivered: /** @type {import("./explainer.mjs").HeldDelivery | null} */ (null),
+    expected: {
+      model,
+      views,
+      plates,
+      ids,
+      words,
+      revision: verified ? repository.revision : null,
+    },
   };
   const directory = await fs.mkdtemp(path.join(os.tmpdir(), "archpub-guide-"));
   try {
     return await withClone(page, async (repoRoot) => {
-      const held = options.deliver ? await holdDelivery(page, options.deliver, { repoRoot }) : null;
-      if (held?.delivered) return { ...page, delivered: held.delivered };
+      // The author's draft as staged, at the quality's writing level.
       const { answer } = await runArchify([
         "validate",
         "explainer",
-        await writePage(page, directory),
+        await writePage({ ...page, drawn: authorDrawn }, directory),
         "--json",
         "--quality",
         page.quality,
@@ -282,8 +296,24 @@ export async function guidePage(model, guide, options) {
         ...(repoRoot ? ["--repo-root", repoRoot] : []),
       ]);
       if (answer.ok !== true) refusePage(answer);
-      // The guide validates and its delivery was refused: the refusal is the delivery's.
-      if (held) throw held.refusal;
+      if (options.deliver) {
+        const held = await holdDelivery(page, options.deliver, { repoRoot });
+        if (held?.delivered) return { ...page, delivered: held.delivered };
+        throw held.refusal;
+      }
+      // The composed page is validated with Archify's writing checks off, as a generated page is.
+      const { answer: composedAnswer } = await runArchify([
+        "validate",
+        "explainer",
+        await writePage(page, directory),
+        "--json",
+        "--quality",
+        page.quality,
+        "--writing",
+        "off",
+        ...(repoRoot ? ["--repo-root", repoRoot] : []),
+      ]);
+      if (composedAnswer.ok !== true) refusePage(composedAnswer);
       return page;
     });
   } finally {

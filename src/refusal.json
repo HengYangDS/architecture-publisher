@@ -223,6 +223,10 @@
     "section": "refusal",
     "meaning": "Archify did not validate or deliver the page."
   },
+  "page_model_mismatch": {
+    "section": "refusal",
+    "meaning": "The delivered page does not match the model it was built from; each failed check is listed."
+  },
   "answers_unkept": {
     "section": "refusal",
     "meaning": "The path `ARCHPUB_ARCHIFY_ANSWERS` names cannot be made a directory; see [kept answers](command-line.md#answers-kept-between-builds)."

@@ -426,9 +426,9 @@ passes with every route measure zero, else the first it passes; a
 sequence's messages 48 apart from 160 down, as Archify's draft shorthand sets them. With `--repo`, each file names the
 model's repository and revision, and the Forge and link mode the draft names,
 so that Archify verifies the sources it cites. The manifest records the files
-as the author wrote them. Archify validates and delivers the
-draft at the build's quality, with its writing checks strict at `showcase` and
-warnings at `standard`.
+as the author wrote them. Archify validates the author's draft as written at the build's quality, with its
+writing checks strict at `showcase` and warnings at `standard`; the publisher then composes the page under
+the model's spine and Archify delivers the composed page with writing checks off.
 
 With `--repo` and a model that names its repository URL and revision, the build
 hands Archify a temporary clone of the checkout that shares its objects, with
@@ -439,6 +439,25 @@ written, and the checkout is only read. Archify recognizes repositories on
 `github.com`, `gitlab.com` and `gitee.com`; a guide whose repository is a
 self-hosted GitLab names `repo_provider=gitlab` in its `@meta`. Without
 `--repo`, or when no page is built, the guide's sources are recorded as declared.
+
+The publisher composes every page under the model's spine. The page is titled with the model's question and
+describes itself with the summary; when the model states an overview, the page opens with the overview's
+panels drawn from that statement, the claim as the first, followed by the index of the views and of the parts,
+each part with its kind and the plate numbers of the views that draw it. On a generated page each view's panel
+carries `{#view-<id>}` and the index row links to it; on a guide the index row carries the address. Every
+part's row carries `{#part-<id>}`, and every plate number is a link to its view's address; a page built without
+plates carries no plate numbers, and a model that states no overview has no overview panel. On a guide the
+model's question is the title, the summary and the author's reasons head the page, the model's scope stands
+before the author's, the author's `@meta` and `@source` lines are kept and a last `@meta` names the model's
+locale and pin, then come the overview and index, the author's heading as a panel `{#guide}` holding the
+introduction, and the author's panels as written; an address the spine takes that the author already names is
+suffixed.
+
+Once Archify has delivered the page, the publisher reads its bytes back and holds them to the model: its
+heading is the model's question, its description the summary, the overview panel is titled with the claim,
+every view and part address is an element id, each plate number is a link to its view's address, and a source
+Archify verified at the model's revision shows it. A page that fails a check is refused with
+`page_model_mismatch`, every failed check named; a page kept from an earlier build is checked too.
 
 `archpub scaffold guide` writes the page the publisher generates as a starting
 guide: `guide.archify.md` and one architecture document per view, without the

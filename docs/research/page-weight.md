@@ -54,6 +54,41 @@ the explainer are byte for byte those of Archify's `main` at `8509a3d6` on 2026-
   content between entries without changing what Archify writes and reads. The proposal to Archify is its issue 1426
   (tt-a1i/archify), posted 2026-11-21.
 
+## Measured again on 2026-12-20, under Archify 3.3.5
+
+The twelve newest deliveries under `architecture-publications/build/published/` were read the same way on
+2026-12-20: two per work, the `en` and `zh` edition, built by publisher 0.29.0 (`aigw-client`, `filmkit`, 2026-12-16)
+or 0.30.0 (the other four works, 2026-12-18), each recording Archify 3.3.5 in its manifest (supply digest
+`dd7641102f9c76974add599d2d8e9da44592f7485b4c7f99d70aa45de6602bdc`). In the prepared bundle of Archify 3.3.5 a
+citation of a repository file is a `dependencies` entry; a file cited more than once is held once in
+`dependencyContents` and each entry names it by `contentRef`, while a file cited once carries its `contentBase64`
+inline. Counted, in base64 text in the page: each entry's content, the same once per distinct file, and each
+diagram's `htmlGzip`. The script is `measure.py` in this Change's ignored `build/runtime/work/page-spine-research/`.
+
+| Delivery                    | Page, MB | Dependencies | Files cited | Distinct contents | Embedded, MB | Each file once, MB | Explore views, MB | Repeats, share of the page |
+| --------------------------- | -------- | ------------ | ----------- | ----------------- | ------------ | ------------------ | ----------------- | -------------------------- |
+| `aigw-client-en`            | 6.25     | 152          | 64          | 64                | 1.25         | 1.25               | 2.83              | 0%                         |
+| `aigw-client-zh`            | 6.27     | 152          | 64          | 64                | 1.25         | 1.25               | 2.86              | 0%                         |
+| `architecture-publisher-en` | 7.33     | 167          | 53          | 53                | 1.28         | 1.28               | 3.47              | 0%                         |
+| `architecture-publisher-zh` | 7.34     | 167          | 53          | 53                | 1.28         | 1.28               | 3.49              | 0%                         |
+| `ddwg-en`                   | 3.67     | 76           | 30          | 30                | 0.35         | 0.35               | 1.90              | 0%                         |
+| `ddwg-zh`                   | 3.68     | 76           | 30          | 30                | 0.35         | 0.35               | 1.91              | 0%                         |
+| `ethos-en`                  | 5.94     | 105          | 45          | 45                | 1.13         | 1.13               | 2.84              | 0%                         |
+| `ethos-zh`                  | 5.96     | 105          | 45          | 45                | 1.13         | 1.13               | 2.86              | 0%                         |
+| `filmkit-en`                | 7.65     | 180          | 91          | 91                | 2.36         | 2.36               | 2.54              | 0%                         |
+| `filmkit-zh`                | 7.66     | 180          | 91          | 91                | 2.36         | 2.36               | 2.56              | 0%                         |
+| `openai-responses-proxy-en` | 5.93     | 129          | 44          | 44                | 0.89         | 0.89               | 2.84              | 0%                         |
+| `openai-responses-proxy-zh` | 5.94     | 129          | 44          | 44                | 0.89         | 0.89               | 2.86              | 0%                         |
+
+- Archify 3.3.5 has taken up the proposal of issue 1426: each distinct cited file stands in the page once, so the
+  repeat share is 0% on all twelve pages and the embedded bytes equal the bytes each file once.
+- Each page is smaller than the same work measured on 0.16.0 (3.67 to 7.66 MB now, 4.1 to 11.7 MB then): the
+  embedded cited files fell from 0.8 to 7.5 MB to 0.35 to 2.36 MB. The explore views, Archify's native viewers
+  compressed, are 1.90 to 3.49 MB. What remains of the page is the rest of the prepared bundle — diagram SVGs, the
+  source map and source text, the reader script — which this measurement did not split.
+- The two editions of a work carry the same dependencies, distinct contents and embedded bytes; their page sizes
+  differ by at most 0.02 MB.
+
 ## What follows, and where it applies
 
 The page's weight is a fact of the published works that the publisher can measure in every delivery. Until Archify
@@ -63,4 +98,5 @@ stores a cited file once, the repeats stay; the rest of the page is what its rea
 
 - The time a reader waits for a page of this size on a given connection; nothing here measures loading.
 - Whether Archify takes the proposal, and in what form.
-- The pages of the editions built after 0.16.0.
+- The pages of editions built after 0.30.0; the 2026-12-20 measurement covers the twelve published editions at
+  that time.

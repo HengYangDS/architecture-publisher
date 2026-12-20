@@ -2,12 +2,21 @@ import { createHash } from "node:crypto";
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import { SPACE } from "../breaks.mjs";
-import { DEFAULT_LOCALE, detailsText, sentences, wordsOf } from "../locale.mjs";
+import { DEFAULT_LOCALE, detailsText, wordsOf } from "../locale.mjs";
 import { refuse } from "../refusal.mjs";
-import { shortRevisions } from "../names.mjs";
 import { archifyIds, keptAnswer, runArchify, viewCaption } from "./archify.mjs";
 import { chooseDiagram } from "./choice.mjs";
+import {
+  checkPageModel,
+  indexPanel,
+  overviewPanels,
+  pageScope,
+  plain,
+  quoted,
+  spineKeys,
+  text,
+  viewHeading,
+} from "./page-spine.mjs";
 
 /**
  * The interactive page: one native Archify explainer that answers the model's
@@ -27,18 +36,6 @@ const DRAFT = "page.archify.md";
 /** The most reasons an Archify explainer's conclusion holds: its schema's `/answer/reasons` maxItems. */
 const MAXIMUM_REASONS = 4;
 
-/** Spaces between words, folded into one; no-break spaces keep their words together on the page too. */
-const SPACES = new RegExp(`${SPACE.source}+`, "gu");
-/** Model text in the explainer's inline language: markup characters escaped, spaces folded. */
-const text = (value) =>
-  String(value)
-    .replace(SPACES, " ")
-    .trim()
-    .replace(/[\\`*<>[\]|]/gu, "\\$&");
-const quoted = (value) => JSON.stringify(text(value));
-/** Model text for an argument Archify sets as plain text, such as a source's title. */
-const plain = (value) => JSON.stringify(String(value).replace(SPACES, " ").trim());
-
 /**
  * A view's components in its diagram's reading order, row by row from the top
  * and left to right, so that stepping through a panel walks its diagram.
@@ -54,16 +51,19 @@ function readingOrder(view, diagram) {
 }
 
 /**
- * The draft of a page, the file each view's diagram is written to beside it
- * and the files it cites, in citation order. Every panel, diagram and step id
- * is drawn from one namespace, and the cited files are numbered `source-1`
- * onward, so none collide.
+ * The draft of a page, the file each view's diagram is written to beside it,
+ * the files it cites, in citation order, and the addresses it takes. Every
+ * spine, panel, diagram and step id is drawn from one namespace, and the cited
+ * files are numbered `source-1` onward, so none collide. The spine's overview
+ * (when the model states one) and index come first; each plate number is the
+ * view's, when the build has laid out the plates.
  * @param {any} model
  * @param {any[]} views
  * @param {any[]} diagrams one chosen diagram per view, in plan order
  * @param {Set<string>} [withheld] files the page may not cite
  * @param {(id: string) => readonly string[]} [owned] each component's files in citation order, as the layer of
  *   measured facts holds them; without one, as the model names them
+ * @param {Readonly<Record<string, string>>} [plates] each view's plate number, by view id
  */
 export function explainerDraft(
   model,
@@ -71,12 +71,13 @@ export function explainerDraft(
   diagrams,
   withheld = new Set(),
   owned = claimedFiles(model),
+  plates = {},
 ) {
   const words = wordsOf(model.locale);
   const raw = [
     `page-${model.id}`,
+    ...spineKeys(model, views),
     ...views.flatMap((view) => [
-      `view-${view.id}`,
       `diagram-${view.id}`,
       `steps-${view.id}`,
       ...view.components.map(({ id }) => `step-${view.id}-${id}`),
@@ -86,9 +87,6 @@ export function explainerDraft(
   const id = (key) => /** @type {string} */ (ids.get(key));
   // A file is pinned to the revision only when the model names the repository it lies in.
   const repository = model.repository?.url && model.repository?.revision ? model.repository : null;
-  // A view that asks the model's own question, as an overview often does, is
-  // titled with its title, so that the panel does not repeat the page heading.
-  const heading = (view) => (view.question === model.question ? view.title : view.question);
   /** @type {string[]} */
   const cited = [];
   // A file is listed under the name of the component that owns it and cited
@@ -123,7 +121,7 @@ export function explainerDraft(
         )} | ${id(`diagram-${view.id}`)} | ${diagram.nodes.get(component.id)} |`,
     );
     return [
-      `## ${text(heading(view))} {#${id(`view-${view.id}`)}}`,
+      `## ${text(viewHeading(model, view))} {#${id(`view-${view.id}`)}}`,
       "",
       `@diagram architecture id=${id(`diagram-${view.id}`)} source=${diagramFile(id(`diagram-${view.id}`))} title=${quoted(viewCaption(model, view))}`,
       "",
@@ -131,16 +129,7 @@ export function explainerDraft(
       ...steps,
     ].join("\n");
   });
-  const scope = sentences(
-    words,
-    [
-      shortRevisions(model.scope),
-      ...model.limits.map(shortRevisions),
-      model.editors.length ? words.editors(model.editors.map(({ name }) => name)) : null,
-    ]
-      .filter(Boolean)
-      .map(String),
-  );
+  const scope = pageScope(model, words);
   const sources = cited.map(
     (file) =>
       `@source ${sourceId(file)} title=${plain(names.get(file))} path=${JSON.stringify(file)}`,
@@ -151,7 +140,12 @@ export function explainerDraft(
   // views lists none and its numbered panels follow on their own.
   const contents =
     views.length > 1 && views.length <= MAXIMUM_REASONS
-      ? [...views.map((view) => `- [${text(heading(view))}](block:${id(`view-${view.id}`)})`), ""]
+      ? [
+          ...views.map(
+            (view) => `- [${text(viewHeading(model, view))}](block:${id(`view-${view.id}`)})`,
+          ),
+          "",
+        ]
       : [];
   const draft = [
     `# ${text(model.question)} {#${id(`page-${model.id}`)}}`,
@@ -167,10 +161,14 @@ export function explainerDraft(
     }`,
     ...sources,
     "",
-    panels.join("\n\n"),
+    [
+      ...overviewPanels(model, id, plates, words),
+      indexPanel(model, views, id, plates, words),
+      ...panels,
+    ].join("\n\n"),
     "",
   ].join("\n");
-  return { draft, files: views.map((view) => diagramFile(id(`diagram-${view.id}`))), cited };
+  return { draft, files: views.map((view) => diagramFile(id(`diagram-${view.id}`))), cited, ids };
 }
 
 /**
@@ -222,23 +220,27 @@ export async function writePage(page, directory) {
  * a delivery names eight.
  * @param {any} model
  * @param {any[]} views
- * @param {{ quality?: "showcase" | "standard", owned?: (id: string) => readonly string[], deliver?: string }}
- *   [options] `owned` gives each component's files in citation order, as the layer of measured facts holds them
+ * @param {{ quality?: "showcase" | "standard", owned?: (id: string) => readonly string[], deliver?: string,
+ *   plates?: Readonly<Record<string, string>> }} [options] `owned` gives each component's files in citation
+ *   order, as the layer of measured facts holds them; `plates` gives each view's plate number, when the build
+ *   has laid out the plates
  */
 export async function explainerPage(model, views, options = {}) {
   const quality = options.quality ?? "showcase";
+  const plates = options.plates ?? {};
   const diagrams = [];
   for (const view of views) diagrams.push(await chooseDiagram(model, view, quality));
   const withheld = new Set();
   const directory = await fs.mkdtemp(path.join(os.tmpdir(), "archpub-page-"));
   try {
     for (;;) {
-      const { draft, files, cited } = explainerDraft(
+      const { draft, files, cited, ids } = explainerDraft(
         model,
         views,
         diagrams,
         withheld,
         options.owned,
+        plates,
       );
       const page = {
         kind: /** @type {const} */ ("generated"),
@@ -247,6 +249,7 @@ export async function explainerPage(model, views, options = {}) {
         quality,
         withheld: [...withheld].sort(),
         delivered: /** @type {HeldDelivery | null} */ (null),
+        expected: { model, views, plates, ids, words: wordsOf(model.locale), revision: null },
       };
       const held = options.deliver ? await holdDelivery(page, options.deliver) : null;
       if (held?.delivered) return { ...page, delivered: held.delivered };
@@ -292,8 +295,9 @@ export async function explainerPage(model, views, options = {}) {
 export async function holdDelivery(page, file, options = {}) {
   // A generated page delivered without a checkout depends on nothing but itself, this module and the supply: it is
   // kept as a candidate's answer is, its bytes as Base64. A refusal is never kept.
+  let held;
   if (page.kind === "generated" && !options.repoRoot) {
-    const held = await keptAnswer(
+    const kept = await keptAnswer(
       await pageParts(page, file),
       async () => {
         const one = await holdOnce(page, file, options);
@@ -303,11 +307,24 @@ export async function holdDelivery(page, file, options = {}) {
       },
       (answer) => typeof answer?.bytes === "string" && typeof answer?.supplySha256 === "string",
     );
-    return typeof held?.bytes === "string"
-      ? { delivered: { ...held, bytes: Buffer.from(held.bytes, "base64") } }
-      : held;
+    held =
+      typeof kept?.bytes === "string"
+        ? { delivered: { ...kept, bytes: Buffer.from(kept.bytes, "base64") } }
+        : kept;
+  } else {
+    held = await holdOnce(page, file, options);
   }
-  return holdOnce(page, file, options);
+  // The delivered page is read back and held to the model, a kept page as well as a fresh one.
+  if (held?.delivered && page.expected) {
+    const problems = checkPageModel(held.delivered.bytes.toString("utf8"), page.expected);
+    if (problems.length)
+      refuse(
+        "page_model_mismatch",
+        `The delivered page does not match the model: ${problems.map((problem) => problem.message).join("; ")}`,
+        problems,
+      );
+  }
+  return held;
 }
 
 /** The digest of this module's source, read once a process; a read that failed is tried again by the next page. */
@@ -336,6 +353,8 @@ export async function pageParts(page, file) {
     page.diagrams,
     page.quality,
     page.writing ?? null,
+    // The plate numbers and addresses the draft and the check take, which the draft's text alone does not name.
+    page.expected ? [page.expected.plates, [...page.expected.ids]] : null,
   ];
 }
 
@@ -434,7 +453,7 @@ export async function deliverExplainer(page, directory, file, options = {}) {
       "--quality",
       page.quality ?? "showcase",
       "--writing",
-      page.writing ?? "off",
+      page.deliverWriting ?? page.writing ?? "off",
       "--out-dir",
       work,
       ...(options.repoRoot ? ["--repo-root", options.repoRoot] : []),

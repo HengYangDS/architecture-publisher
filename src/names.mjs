@@ -131,6 +131,13 @@ export const OVERVIEW_PAGE = `${two(OVERVIEW)}-overview`;
 export const pageName = (plate) => `${two(plate.page)}-${plate.views.join("+")}`;
 
 /**
+ * Each view's plate number, by view id, as the plates set it.
+ * @param {readonly { page: number, views: readonly string[] }[]} plates
+ */
+export const plateNumbersOf = (plates) =>
+  Object.fromEntries(plates.flatMap((plate) => plate.views.map((view) => [view, two(plate.page)])));
+
+/**
  * The width in pixels a page's image is rendered at unless the caller names its widths. The image at this width is
  * named without its width.
  */

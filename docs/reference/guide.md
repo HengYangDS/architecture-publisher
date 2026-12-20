@@ -52,3 +52,17 @@ mode the draft's `repo_provider` and `repo_link_mode` name. `archpub scaffold gu
 publisher generates as a starting guide, and the
 [operations reference](operations.md#the-guide) describes how a guide is checked
 and delivered.
+
+## The composed page
+
+The publisher composes a guide under the model's spine before Archify reads it. The page is titled with the
+model's question and its description is the model's summary, beside the author's reasons; the model's scope,
+limits and editors stand before the author's own `@answer` scope. The author's `@meta` fields and `@source`
+lines are kept, and a last `@meta` names the model's locale and, over a repository, its URL and revision with
+the Forge and link mode the author names. Then come the overview panels drawn from the model's statement and
+the index of the views and of the parts, each part with its kind and plate numbers. The author's `#` heading
+becomes the panel `{#guide}`, holding the head's introduction, and the author's panels follow as written. An
+address the spine takes (`page-<id>`, `overview`, `index`, `view-<id>`, `part-<id>` and the rest) is suffixed
+where the author's draft already names one; the author's own ids stay as written. The author's draft is
+validated as written at the build's quality and strict writing level; the composed page is delivered with
+writing off, and the delivered bytes are read back against the model (`page_model_mismatch`).

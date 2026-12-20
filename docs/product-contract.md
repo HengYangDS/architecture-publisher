@@ -139,11 +139,21 @@ prints the model digest and the number of files read among its facts, but no
 verification states, claim records or tables. The words the publisher sets
 itself are in the model's language.
 
-A guide is the page as its author wrote it, held by Archify to its checks at
-the build's quality, with strict writing at showcase; with a checkout, its
+Every page carries the model's spine: it is titled with the model's question
+and describes itself with the summary; when the model states an overview, the
+page opens with the overview's panels drawn from that statement, the claim
+first, and both kinds of page hold an index of the views and of the parts,
+each part with its kind and the plates that draw it. Every view and part has
+an address on the page and every plate number is a link to its view's address.
+The build reads the delivered page back and refuses one that does not carry the
+spine (`page_model_mismatch`). A guide is composed under the spine and held by
+Archify to its checks at the build's quality, with strict writing at showcase
+on the author's draft: the delivered page carries the model's title, summary,
+overview and index, the author's reasons, scope and sources, the author's
+introduction and the author's panels as written. With a checkout, its
 repository sources and code excerpts are verified at the model's revision.
-Without a guide, the page heads with the model's question and its summary as the conclusion,
-beside the list of its panels. Each view is a panel with its native Archify
+Without a guide, the page carries the model's panels beside the spine. Each
+view is a panel with its native Archify
 diagram, which opens Archify's full interactive viewer, and one step per
 component with every one of its details and, when the model names its
 repository URL and revision, its first file that Archify will cite, at that
