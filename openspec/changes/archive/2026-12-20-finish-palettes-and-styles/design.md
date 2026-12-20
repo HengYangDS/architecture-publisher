@@ -13,9 +13,9 @@
   in their own Change, `2026-12-15-migrate-to-model-version-5`, and their input checks admit the file.
 - **The styles.** `2026-12-19-signature-style-layer` added `drawing` (图样), `monograph` (书志) and `signature`
   (本色) to the house's `register` (考工). `signature` is the owner's own, taking its base from the page design of the
-  owner's book (see [the figure prototypes](../../../docs/research/figure-prototypes.md)): one ink, the palette's
+  owner's book (see [the figure prototypes](../../../../docs/research/figure-prototypes.md)): one ink, the palette's
   accent for what the work does not vouch for, tables ruled across only. The research the item rests on is
-  [the figure language](../../../docs/research/figure-language.md).
+  [the figure language](../../../../docs/research/figure-language.md).
 
 The contract accepts an item "on the published works as the product builds them, with what its own gates record of
 every plate". The gate records of a build are in its manifest: `plates.pages[]`, each plate's composition, its
@@ -46,7 +46,7 @@ tests hold the mechanism on fixtures, not what the published works are set in.
 **What shows each clause met, read on 2026-12-20.** The twelve works built from the publications' `dev` with the
 publisher's `dev` (`5dbf115f5d1c`) under one host ticket; each build's manifest names the style and palette its
 work is set in and records the gates of every plate. The census is in
-[the research page](../../../docs/research/palettes-and-styles.md).
+[the research page](../../../../docs/research/palettes-and-styles.md).
 
 **The item is marked finished here.** The queue marks an item finished in the Change that finishes it. The last
 step landed in another Change, so this Change marks it.
