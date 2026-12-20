@@ -49,6 +49,35 @@ export const quoted = (value) => JSON.stringify(text(value));
 export const plain = (value) => JSON.stringify(foldedPlain(value));
 
 /**
+ * Model text as a link's label: Archify ends a label at the first `]`, even an escaped one, so a value holding
+ * one is set plain rather than as a link that fails to parse.
+ * @param {unknown} value @param {string} target
+ */
+export const link = (value, target) => {
+  const shown = text(value);
+  return String(value).includes("]") ? shown : `[${shown}](${target})`;
+};
+
+/**
+ * The page's summary: the model's summary, or the words' overview of its title when it states none.
+ * @param {any} model @param {any[]} views @param {import("../locale.mjs").Words} words
+ */
+export const pageSummary = (model, views, words) =>
+  model.summary ?? words.overview(model.title, views.length);
+
+/**
+ * A view's plate number as a link to its address, or empty when the view carries no plate.
+ * @param {string | undefined} view
+ * @param {Readonly<Record<string, string>>} plates
+ * @param {(key: string) => string} id
+ * @param {import("../locale.mjs").Words} words
+ */
+const plateLink = (view, plates, id, words) =>
+  view !== undefined && plates[view] !== undefined
+    ? `[${text(`${words.plate} ${plates[view]}`)}](#${id(`view-${view}`)})`
+    : "";
+
+/**
  * Model text held to `/defs/short`, escaped for the explainer's inline language.
  * @param {unknown} value
  */
@@ -181,10 +210,7 @@ export function overviewPanels(model, id, plates, words) {
   if (!overview) return [];
   const names = overviewNames(model, overview);
   const named = (ref) => names.get(ref) ?? text(ref);
-  const plate = (view) =>
-    view !== undefined && plates[view] !== undefined
-      ? `[${text(`${words.plate} ${plates[view]}`)}](#${id(`view-${view}`)})`
-      : "";
+  const plate = (view) => plateLink(view, plates, id, words);
   const titled = (point) =>
     [text(pointName(model, point)), plate(point.view)].filter(Boolean).join(" ");
   const noted = (head, note) => (note === undefined ? head : `${head}${words.colon}${text(note)}`);
@@ -323,14 +349,12 @@ export function overviewPanels(model, id, plates, words) {
  * @param {{ guide?: boolean }} [options]
  */
 export function indexPanel(model, views, id, plates, words, { guide = false } = {}) {
-  const plate = (view) =>
-    plates[view] !== undefined
-      ? `[${text(`${words.plate} ${plates[view]}`)}](#${id(`view-${view}`)})`
-      : "—";
+  const plate = (view) => plateLink(view, plates, id, words) || "—";
   const viewRows = views.map((view) => {
     const address = id(`view-${view.id}`);
-    const heading = text(viewHeading(model, view));
-    const label = guide ? `${heading} {#${address}}` : `[${heading}](#${address})`;
+    const label = guide
+      ? `${text(viewHeading(model, view))} {#${address}}`
+      : link(viewHeading(model, view), `#${address}`);
     return `| ${label} | ${plate(view.id)} |`;
   });
   const kind = (component) =>
@@ -542,8 +566,11 @@ export function guideWithSpine(draft, model, views, plates, words, id) {
   }
   flush();
 
-  const summary = text(model.summary ?? words.overview(model.title, views.length));
-  const scope = sentences(words, [pageScope(model, words), ...(authorScope ? [authorScope] : [])]);
+  const summary = text(pageSummary(model, views, words));
+  const scope = sentences(
+    words,
+    [pageScope(model, words), ...(authorScope ? [authorScope] : [])].filter(Boolean),
+  );
   const repository = model.repository?.url && model.repository?.revision ? model.repository : null;
   const declared = metas.map(argumentsOf);
   const named = (key) => declared.map((entry) => entry[key]).find((value) => value !== undefined);
@@ -630,9 +657,10 @@ export function checkPageModel(html, expected) {
       `the page is not titled with the model's question ${JSON.stringify(question)}`,
     );
 
-  const summary = foldedPlain(model.summary ?? words.overview(model.title, views.length));
+  // The description is an attribute holding the escaped summary as text; decoding its entities once is all it takes.
+  const described = text(pageSummary(model, views, words));
   const description = /<meta name="description" content="([^"]*)">/u.exec(html)?.[1];
-  if (description === undefined || read(attribute(description)) !== text(summary))
+  if (description === undefined || foldedPlain(attribute(description)) !== described)
     failed("/summary", "the page does not describe itself with the model's summary");
 
   if (model.overview) {

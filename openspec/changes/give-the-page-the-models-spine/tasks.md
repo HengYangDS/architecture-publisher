@@ -36,7 +36,7 @@
       spine and add `tests/page-spine.test.mjs` for the overview, index, plate links, guide composition and
       `page_model_mismatch`. Done when `node --test` passes on the page tests.
 - [x] 3.2 `npm run check:static` passes in the lane. Done when it exits 0.
-- [ ] 3.3 The change has one independent review before archive; its findings are answered in code or in the design.
+- [x] 3.3 The change has one independent review before archive; its findings are answered in code or in the design.
       Done when the review's findings are each answered.
 - [ ] 3.4 The full ETHOS proof passes on the archived head under one host ticket. Done when it reports pass.
 

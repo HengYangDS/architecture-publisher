@@ -13,6 +13,7 @@ import {
 } from "../src/map/page-spine.mjs";
 import { validateModel } from "../src/model/load.mjs";
 import { planViews } from "../src/plan/views.mjs";
+import { pageStartsAgain } from "../src/map/page-run.mjs";
 import { minimalModel } from "./fixtures/models.mjs";
 
 const fits = async () => ({ fits: true, width: 2400, height: 1350 });
@@ -245,6 +246,27 @@ test("a guide is composed under the spine, its own words kept and the spine's ad
   assert.equal(taken.get("overview"), "overview-2");
   assert.equal(taken.get("page-shop"), "page-shop");
   assert.equal(taken.get("guide"), "guide-2");
+  // The delivered page is read back against the addresses the author's ids leave the spine.
+  const overview = taken.get("overview");
+  const plates = { web: "02", store: "01" };
+  const lines = [
+    "<h1>What is minimal?</h1>",
+    '<meta name="description" content="Orders flow from the web to the store.">',
+    `<section id="${overview}"><h2>Two parts, one call</h2></section>`,
+    ...views.map((view) => {
+      const address = taken.get(`view-${view.id}`);
+      return `<tr id="${address}"><a href="#${address}" data-block-ref="${address}">plate ${plates[view.id]}</a></tr>`;
+    }),
+    ...model.components.map((component) => `<tr id="${taken.get(`part-${component.id}`)}"></tr>`),
+  ];
+  const expected = { model, views, plates, ids: taken, words, revision: null };
+  assert.deepEqual(checkPageModel(lines.join(""), expected), []);
+  assert.deepEqual(
+    checkPageModel(lines.join("").replace(`id="${overview}"`, 'id="overview"'), expected).map(
+      ({ path }) => path,
+    ),
+    ["/overview"],
+  );
   const withoutRepo = validateModel({ ...shopInput(), repository: undefined });
   const noPin = guideWithSpine(guideDraft, withoutRepo, views, {}, words, (key) => key);
   assert.match(noPin, /^@meta locale=en$/mu);
@@ -311,4 +333,59 @@ test("a delivered page carries the spine and its plate links, and one that diffe
   const draft = explainerDraft(local, localViews, diagrams).draft;
   assert.match(draft, /^## Index \{#index\}$/mu);
   assert.doesNotMatch(draft, /\{#overview/u);
+});
+
+test("a summary holding < and & is read back as delivered, not stripped as markup", async () => {
+  const model = validateModel({ ...shopInput(), summary: "calls a < b & c > d" });
+  const views = await viewsOf(model);
+  const plates = { web: "02", store: "01" };
+  const page = await explainerPage(model, views, { deliver: "shop.html", plates });
+  const html = page.delivered.bytes.toString("utf8");
+  assert.match(html, /<meta name="description" content="calls a \\&lt; b &amp; c \\&gt; d">/u);
+  await holdDelivery(page, "shop.html");
+});
+
+test("a guide under a model with no scope gets no empty scope sentence", async () => {
+  const model = validateModel(minimalModel());
+  const views = await viewsOf(model);
+  const words = wordsOf("en");
+  const none = guideWithSpine("# Mine {#guide}\n\nIntro.\n", model, views, {}, words, (k) => k);
+  assert.doesNotMatch(none, /@answer/u);
+  const authored = guideWithSpine(
+    '# Mine {#guide}\n\nIntro.\n\n@answer scope="Happy path only."\n',
+    model,
+    views,
+    {},
+    words,
+    (k) => k,
+  );
+  assert.match(authored, /^@answer scope="Happy path only\."$/mu);
+});
+
+test("a view heading holding a bracket is set as text where Archify would end a link label", async () => {
+  const model = validateModel({
+    ...minimalModel(),
+    views: [
+      { id: "w", question: "What does [web] do?", members: ["a", "b"] },
+      { id: "s", question: "Where do orders go?", members: ["a"] },
+    ],
+  });
+  const views = await viewsOf(model);
+  const index = indexPanel(model, views, (key) => key, { w: "01" }, wordsOf("en"));
+  assert.match(index, /^\| What does \\\[web\\\] do\? \| \[plate 01\]\(#view-w\) \|$/mu);
+  assert.match(index, /^\| \[Where do orders go\?\]\(#view-s\) \| — \|$/mu);
+  const diagrams = views.map((view) => diagramCandidates(model, view)[0]);
+  const draft = explainerDraft(model, views, diagrams).draft;
+  assert.match(draft, /^- What does \\\[web\\\] do\?$/mu);
+  assert.match(draft, /^- \[Where do orders go\?\]\(block:view-s\)$/mu);
+});
+
+test("the page starts again only where its plate numbers change", () => {
+  const work = Promise.resolve();
+  const numbers = { web: "02", store: "01" };
+  assert.equal(pageStartsAgain({ work: null, plates: null }, numbers), true);
+  assert.equal(pageStartsAgain({ work, plates: numbers }, { ...numbers }), false);
+  assert.equal(pageStartsAgain({ work, plates: { web: "02" } }, numbers), true);
+  assert.equal(pageStartsAgain({ work, plates: numbers }, { web: "02", store: "02" }), true);
+  assert.equal(pageStartsAgain({ work, plates: {} }, numbers), true);
 });

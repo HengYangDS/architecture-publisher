@@ -117,3 +117,26 @@ lands to measure the page; their sources do not change.
 ## Rests on
 
 `docs/research/page-weight.md`, `docs/research/archify-page-offers.md`.
+
+## Review
+
+One independent review of commit `2882320a` before archive produced seven findings; each is answered in code, in
+tests, or here.
+
+- The summary read-back decoded the description attribute's entities and then stripped tags as markup, so a summary
+  holding `<` or `>` was refused. `checkPageModel` compares the decoded attribute, as text, with the escaped
+  summary; `tests/page-spine.test.mjs` delivers such a page and reads it back.
+- A guide of a model with no scope, limits or editors set `@answer scope="."`. Empty scope texts are dropped before
+  `sentences`, so the directive is omitted or holds only the author's own scope.
+- A generated page restarted on every `withStripLength` pass because the condition tested `!guide`. `pageStartsAgain`
+  in `src/map/page-run.mjs` decides for both carriers from the plate numbers alone, and the build calls it. The
+  predicate is unit-tested; no cheap fixture was found whose plates lose their notes at the longest strip length, so
+  a multi-pass build is not covered end to end.
+- A view heading holding `]` became a broken link label, since Archify ends a label at the first `]`; `link` in
+  `page-spine.mjs` sets such a heading plain in the index and the reasons list.
+- The test gaps the review named are filled for the summary, the scope-less guide, the bracket heading, a read-back
+  under an author-colliding `{#overview}`, and the restart predicate. A delivered guide page carrying plate numbers
+  is still covered only by the composition units and the guide build's run count.
+- The plate link and the page summary are each written once (`plateLink`, `pageSummary`).
+- A guide page costs two Archify runs: validation of the author's draft, then delivery of the composed page. This is
+  the price of checking the author's own writing before composition.

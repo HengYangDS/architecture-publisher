@@ -9,8 +9,10 @@ import { chooseDiagram } from "./choice.mjs";
 import {
   checkPageModel,
   indexPanel,
+  link,
   overviewPanels,
   pageScope,
+  pageSummary,
   plain,
   quoted,
   spineKeys,
@@ -142,7 +144,7 @@ export function explainerDraft(
     views.length > 1 && views.length <= MAXIMUM_REASONS
       ? [
           ...views.map(
-            (view) => `- [${text(viewHeading(model, view))}](block:${id(`view-${view.id}`)})`,
+            (view) => `- ${link(viewHeading(model, view), `block:${id(`view-${view.id}`)}`)}`,
           ),
           "",
         ]
@@ -150,7 +152,7 @@ export function explainerDraft(
   const draft = [
     `# ${text(model.question)} {#${id(`page-${model.id}`)}}`,
     "",
-    text(model.summary ?? words.overview(model.title, views.length)),
+    text(pageSummary(model, views, words)),
     "",
     ...contents,
     ...(scope ? [`@answer scope=${quoted(scope)}`] : []),

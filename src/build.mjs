@@ -17,7 +17,7 @@ import { loadIcons } from "./icons.mjs";
 import { explainerPage, writeDelivery, writePage } from "./map/explainer.mjs";
 import { asAuthored } from "./map/guide-figures.mjs";
 import { guideSummary } from "./map/guide.mjs";
-import { pageRunner, sameNumbers } from "./map/page-run.mjs";
+import { pageRunner, pageStartsAgain } from "./map/page-run.mjs";
 import { loadModel } from "./model/load.mjs";
 import { FIGURES, IMAGES, MANIFEST, TYPST_VERSION, filesOf, plateNumbersOf } from "./names.mjs";
 import { headLinesOf } from "./plates/head.mjs";
@@ -332,8 +332,8 @@ async function preparing(modelPath, options, listener, deliver, begunPage) {
       );
       // The page needs the planned views and the plates' numbers: the plates are laid out before it starts, and its
       // run of Archify goes on beside the plates' typesetting, which holds this process. A page without plates
-      // carries no plate numbers. A guide starts once, and again only where the plate numbers it carries change; a
-      // generated page starts again where shorter strips plan the views again.
+      // carries no plate numbers. The page starts again only where its plate numbers change, which is where
+      // shorter strips plan other views.
       if (!printed) {
         if (paged && !begunPage.work) await startPage(planned, {});
         return { style: drawn, views: planned, plates: [] };
@@ -341,8 +341,7 @@ async function preparing(modelPath, options, listener, deliver, begunPage) {
       listener("laying out the plates");
       const laid = composePlates(model, planned, typefaces, icons, drawn);
       const numbers = plateNumbersOf(laid);
-      if (paged && (!guide || !begunPage.work || !sameNumbers(begunPage.plates, numbers)))
-        await startPage(planned, numbers);
+      if (paged && pageStartsAgain(begunPage, numbers)) await startPage(planned, numbers);
       return { style: drawn, views: planned, plates: laid };
     },
     // The plates' strips take their width from the body; a view that loses its parts' notes at one length is laid

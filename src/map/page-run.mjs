@@ -11,10 +11,18 @@ import { guidePage } from "./guide.mjs";
  * @param {Readonly<Record<string, string>> | null} left
  * @param {Readonly<Record<string, string>>} right
  */
-export const sameNumbers = (left, right) =>
+const sameNumbers = (left, right) =>
   left !== null &&
   Object.keys(left).length === Object.keys(right).length &&
   Object.entries(left).every(([view, number]) => right[view] === number);
+
+/**
+ * Whether the page starts again for the plate numbers the plates laid out: once with numbers it has not run with.
+ * @param {{ work: Promise<any> | null, plates: Readonly<Record<string, string>> | null }} state
+ * @param {Readonly<Record<string, string>>} numbers
+ */
+export const pageStartsAgain = (state, numbers) =>
+  !state.work || !sameNumbers(state.plates, numbers);
 
 /**
  * @param {any} model @param {any} guide
