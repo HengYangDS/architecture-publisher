@@ -10,6 +10,7 @@ import {
 } from "../names.mjs";
 import { wordsOf } from "../locale.mjs";
 import { backOf } from "./back.mjs";
+import { whereaboutsOf } from "./whereabouts.mjs";
 import { platesWordsOf } from "./words.mjs";
 
 /**
@@ -560,6 +561,8 @@ export function platesRecord(input) {
     },
     plates: plateRecords,
     reading: readingOf(input.reading, plates, words.guide, facts, model.locale),
+    // The repository's structure: where each part's files stand at the pin; none without a checkout or files.
+    whereabouts: whereaboutsOf(model, facts, words.whereabouts),
     // What the whole edition cannot verify at the pin, counted, with the words that say it.
     unverified: unverifiedWords(input.unverified?.edition),
   };

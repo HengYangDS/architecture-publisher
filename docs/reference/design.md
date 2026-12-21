@@ -82,6 +82,15 @@ section of `src/house.json`.
   rows side by side — a part, its strip, lines and grounds — whose samples are the edition's own legend entries and
   whose sentences are the plates' words in the model's language. A row stands only where a plate of the edition
   draws its mark; a sentence longer than two lines is refused with `plates_reading_page_too_long`.
+- **The repository's structure page.** One page after the plates and before the index draws where each part's
+  files stand in the repository at the pin, from the files each part owns alone: rows are the directories that
+  hold them, with the forking ancestors that lead to them, indented by the shown ancestors above; columns are the
+  parts that own files, ordered by the row of their largest directory. A bar is the bytes a part places directly
+  in a directory, on one scale for the page, the part's largest directory dark; the number beside it is KB
+  (1,024 bytes); a line joins the directories a part stands in; a row more than one part places files in says how
+  many parts do. A legend under the rows names each mark in the model's language. Without a checkout, or with no
+  part owning a file, the page is absent; rows that do not fit at their least pitch, columns too narrow for a bar
+  and its number, or a part's name over two lines are refused with `plates_structure_page_too_long`.
 - **HTML.** The figure and the prose are composed by the map module and placed by the supplied renderer; this
   product chooses the element and its words, not the renderer's type.
 - **Text, in every form.** A passage set as text is justified to both margins. A revision prints as its first seven

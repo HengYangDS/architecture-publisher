@@ -26,6 +26,12 @@ remain pre-release contracts and may contain incompatible changes.
   edition's own legend entries and whose sentences are the plates' words in en, zh-CN, zh-TW, es and ko. A row
   stands only where a plate draws its mark. `plates_reading_page_too_long`: a sentence that takes more than two
   lines is refused. Every delivery's plates gain the page, so a pinned delivery's bytes and page count change.
+- A repository's structure page stands after the plates and before the index, where each part's files stand in the
+  repository at the pin: rows are the directories that hold them, columns the parts that own files, a bar the
+  bytes a part places directly in a directory on one scale, the part's largest directory dark, a line joining the
+  directories a part stands in, and the count of parts at a directory more than one part places files in, with a
+  legend under the rows. `plates_structure_page_too_long`: rows or columns that do not fit, or a part's name over
+  two lines, are refused. A delivery whose parts own files gains the page, so its bytes and page count change.
 - `page_model_mismatch`: the delivered page is read back and refused when it does not carry the spine; every
   failed check is named.
 - Two page styles of the house beside `register` (考工): `drawing` (图样), a drawing sheet, and `monograph` (书志). A
