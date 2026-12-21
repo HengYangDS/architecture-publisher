@@ -13,6 +13,14 @@
 
 - [x] 2.1 `npm run check:static` passes in the lane. Done when it exits 0.
       Met 2026-12-21: exit 0, 14 of 14 spec checks passed.
+- [x] 2.2 The CLI report tests expect the path display the CLI defines: `tests/cli-commands.test.mjs` and
+      `tests/model-migrate.test.mjs` build expected paths with `near`, and `tests/cli-report.test.mjs` pins
+      `near`'s rule. Done when both files pass with `TMPDIR` inside the lane's `build/tmp/.ethos-prove` and with
+      the host `TMPDIR`.
+      Met 2026-12-21: 23 tests of the two files pass inside and outside the lane; the report test file passes its
+      6 tests; the same two files failed 4 tests inside the lane before the edit.
+- [x] 2.3 `npm run check:static` passes again after the test edits. Done when it exits 0.
+      Met 2026-12-21: exit 0, 14 of 14 spec checks passed.
 
 ## Workflow follow-up
 

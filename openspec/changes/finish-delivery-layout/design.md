@@ -13,6 +13,12 @@ generated from it.
 The Change's full ETHOS proof passed on its archived head `bdf3322f`, it landed to `dev`, `dev` was published to
 the `github` remote, and the lane was retired. Its archived tasks leave the contract's tick to a follow-up Change.
 
+The first archive commit of this Change, `c4011baa`, failed its full proof on 2026-12-21: the `node-behavior` gate
+exited 1 because four report tests in `tests/cli-commands.test.mjs` and `tests/model-migrate.test.mjs` expected
+absolute paths, while the lane's proof step runs with `TMPDIR` at the lane's `build/tmp/.ethos-prove`, inside the
+working directory, where the CLI's `near` shows a path relative to it. The archive was compensated, and this head
+carries the test fix.
+
 ## Goals / Non-Goals
 
 **Goals:**
@@ -20,10 +26,13 @@ the `github` remote, and the lane was retired. Its archived tasks leave the cont
 - The contract ticks `delivery-layout`, with a dated note naming the Change, the delivery version and where the
   names are recorded.
 - The changelog says the item is finished.
+- The CLI report tests expect the path display the CLI defines, so the full proof passes with its temp directory
+  inside the worktree.
 
 **Non-Goals:**
 
-- Any change to the publisher, its tests or the published works: the layout is in place.
+- Any change to the publisher or the published works: the layout is in place; only test expectations follow the
+  path display the CLI already defines.
 - A spec delta: `skip_specs: true`.
 
 ## Decisions
@@ -34,9 +43,17 @@ with a dated note; the note stands after the note of `page` of the same day.
 **The changelog bullet sits under `Added` beside the note for `page`.** The feature bullets under `Changed`
 already describe the new layout; this bullet records that the queue item is finished.
 
+**The tests build expected paths with `near`, the CLI's own rule, and one test pins that rule.** `near` shows a
+path inside the working directory relative to it and any other path as given. A test that hard-codes an absolute
+path fails whenever `os.tmpdir()` lies inside the working directory, as it does under the lane's proof; `near` is
+the single owner of the display rule, and the test added to `tests/cli-report.test.mjs` states its three cases
+(inside, beside and outside the working directory) without depending on the temp directory.
+
 ## Risks / Trade-offs
 
-- None beyond a documentation edit. Rollback is the revert of this Change's commit.
+- None beyond a documentation and test edit. Rollback is the revert of this Change's commit.
+- The test fix changes no publisher behaviour; a later change to `near` must keep the report test and the tests
+  that call it in step.
 
 ## Rests on
 

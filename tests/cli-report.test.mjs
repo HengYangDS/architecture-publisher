@@ -1,5 +1,7 @@
 import assert from "node:assert/strict";
+import path from "node:path";
 import test from "node:test";
+import { near } from "../src/cli/facts.mjs";
 import { reportFailure, reportRefusal, reportResult } from "../src/cli/report.mjs";
 import { Refusal } from "../src/refusal.mjs";
 import { ATTENDED, TIDY, terminal } from "./fixtures/check-results.mjs";
@@ -16,6 +18,13 @@ const TIDY_DATA = [
   ["noted", "Facts", "1 fact"],
   ["noted", "Evidence", "0 paths with 0 cited ranges"],
 ];
+
+test("a path inside the working directory is shown relative to it", () => {
+  assert.equal(near(path.join(process.cwd(), "delivery")), "delivery");
+  const beside = path.join(process.cwd(), "..", "delivery");
+  assert.equal(near(beside), beside);
+  assert.equal(near("/work/delivery"), "/work/delivery");
+});
 
 test("a check's report marks what passed, what needs attention and what a build would refuse", () => {
   assert.deepEqual(reportLines(reportResult("check", ATTENDED, "model.json")), [

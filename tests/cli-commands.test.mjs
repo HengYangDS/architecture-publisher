@@ -4,6 +4,7 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
+import { near } from "../src/cli/facts.mjs";
 import { runCli } from "../src/cli/run.mjs";
 import { json } from "./fixtures/command-line.mjs";
 import {
@@ -198,9 +199,12 @@ test("check, build, accept, publish and import run end to end", async (t) => {
     ["passed", "Views", "1 view"],
     ["passed", "Plates", "1 plate in page.pdf"],
     ["passed", "Page", "page.html"],
-    ["passed", "Directory", out],
+    ["passed", "Directory", near(out)],
   ]);
-  assert.deepEqual(delivered.at(-1), ["closing", `Next: archpub accept ${out} --reviewer <name>`]);
+  assert.deepEqual(delivered.at(-1), [
+    "closing",
+    `Next: archpub accept ${near(out)} --reviewer <name>`,
+  ]);
   assert.equal((await json(["verify", out])).body.code, "acceptance_missing");
   assert.deepEqual(
     reportLines(
@@ -218,12 +222,12 @@ test("check, build, accept, publish and import run end to end", async (t) => {
       ).output,
     ),
     [
-      ["title", `archpub accept · ${out}`],
+      ["title", `archpub accept · ${near(out)}`],
       ["heading", "Acceptance"],
       ["passed", "Reviewer", "Reviewer"],
       ["noted", "Signature", "unsigned"],
-      ["passed", "Colophon", path.join(out, "colophon.pdf")],
-      ["closing", `Next: archpub verify ${out}`],
+      ["passed", "Colophon", near(path.join(out, "colophon.pdf"))],
+      ["closing", `Next: archpub verify ${near(out)}`],
     ],
   );
   const verified = await json(["verify", out]);
@@ -232,7 +236,7 @@ test("check, build, accept, publish and import run end to end", async (t) => {
     [0, "Reviewer", "unsigned"],
   );
   assert.deepEqual(reportLines((await runCli(["verify", out])).output), [
-    ["title", `archpub verify · ${out}`],
+    ["title", `archpub verify · ${near(out)}`],
     ["heading", "Acceptance"],
     [
       "passed",
@@ -241,7 +245,7 @@ test("check, build, accept, publish and import run end to end", async (t) => {
     ],
     ["passed", "Reviewer", `Reviewer at ${verified.body.acceptedAt}`],
     ["noted", "Signature", "unsigned"],
-    ["closing", `Next: archpub publish ${out} --to <root>`],
+    ["closing", `Next: archpub publish ${near(out)} --to <root>`],
   ]);
   const allowed = path.join(root, "allowed-signers");
   const unsigned = await json(["verify", out, "--allowed-signers", allowed]);
@@ -278,12 +282,12 @@ test("check, build, accept, publish and import run end to end", async (t) => {
   assert.deepEqual(reportLines(published.output), [
     ["title", `archpub publish · ${out}`],
     ["heading", "Publication"],
-    ["passed", "Published", copy],
+    ["passed", "Published", near(copy)],
     ["closing", "Done."],
   ]);
   assert.deepEqual(
     reportLines((await runCli(["publish", out, "--to", target, "--version", "v1"])).output)[2],
-    ["noted", "Already published", copy],
+    ["noted", "Already published", near(copy)],
   );
   assert.equal((await runCli(["accept", out, "--reviewer", "Reviewer"])).exitCode, 1);
 
@@ -313,8 +317,8 @@ test("check, build, accept, publish and import run end to end", async (t) => {
       ["attention", "model.c4:24"],
     ],
   );
-  assert.deepEqual([wrote[2][2], wrote[3][2], wrote[4][2]], ["6", "5", imported]);
-  assert.deepEqual(wrote.at(-1), ["closing", `Next: archpub check ${imported}`]);
+  assert.deepEqual([wrote[2][2], wrote[3][2], wrote[4][2]], ["6", "5", near(imported)]);
+  assert.deepEqual(wrote.at(-1), ["closing", `Next: archpub check ${near(imported)}`]);
   assert.equal(JSON.parse(await fs.readFile(imported, "utf8")).id, "shop");
   const again = await json(["import", "likec4", SHOP, "--out", imported, "--id", "shop"]);
   assert.deepEqual([again.exitCode, again.body.code], [1, "import_output_exists"]);
@@ -382,7 +386,7 @@ test("scaffold guide writes a starting guide and says where", async (t) => {
     ["heading", "Guide"],
     ["passed", "Draft", "guide.archify.md"],
     ["passed", "Diagrams", "1 diagram"],
-    ["passed", "Directory", out],
+    ["passed", "Directory", near(out)],
     [
       "noted",
       "Model",
@@ -409,16 +413,16 @@ test("migrate writes a version 5 model, says where and refuses a file that exist
       ["passed", "Claims"],
       ["passed", "Citations"],
       ["passed", "File"],
-      ["closing", `Next: archpub check ${out}`],
+      ["closing", `Next: archpub check ${near(out)}`],
     ],
   );
-  assert.equal(lines[4][2], out);
+  assert.equal(lines[4][2], near(out));
   const again = await runCli(["migrate", input, "--out", out]);
   assert.equal(again.exitCode, 1);
   assert.deepEqual(reportLines(again.output).slice(0, 3), [
     ["title", `archpub migrate · ${input}`],
     ["heading", "Refused"],
-    ["refused", "migrate_output_exists", `${out} already exists.`],
+    ["refused", "migrate_output_exists", `${near(out)} already exists.`],
   ]);
 });
 

@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs/promises";
 import path from "node:path";
 import test from "node:test";
+import { near } from "../src/cli/facts.mjs";
 import { runCli } from "../src/cli/run.mjs";
 import { reportLines } from "./fixtures/report-lines.mjs";
 import { migrateModel } from "../src/importers/model.mjs";
@@ -145,9 +146,9 @@ test("migrate writes a new file and refuses one that exists", async (t) => {
     ["heading", "Model"],
     ["passed", "Claims", "components claim 2 files"],
     ["passed", "Citations", "relations cite 1 file"],
-    ["passed", "File", out],
+    ["passed", "File", near(out)],
     ["noted", "Kept with a", "README.md, no longer cited by b"],
-    ["closing", `Next: archpub check ${out}`],
+    ["closing", `Next: archpub check ${near(out)}`],
   ]);
   assert.equal(JSON.parse(await fs.readFile(out, "utf8")).version, 5);
   await fs.writeFile(out, "kept\n");

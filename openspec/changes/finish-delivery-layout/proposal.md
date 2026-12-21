@@ -11,6 +11,10 @@ the archived tasks leave the contract's tick to this Change: "After the change l
 - `docs/product-contract.md` ticks `delivery-layout` and carries a dated note naming the Change that built it, what
   it delivered and where the names are recorded.
 - `CHANGELOG.md`'s `[Unreleased]` says the item is finished.
+- `tests/cli-commands.test.mjs` and `tests/model-migrate.test.mjs` build the expected paths of the CLI's report
+  with `near`, the CLI's own display rule, and `tests/cli-report.test.mjs` pins that rule. The first archive of
+  this Change failed its proof because the lane's proof runs with its temp directory inside the worktree, where
+  the CLI shows a path relative to the working directory and the tests expected the absolute path.
 
 ## Capabilities
 
@@ -25,7 +29,8 @@ None. The item's behaviour was specified and built by `delivery-layout`; this on
 
 ## Impact
 
-Changed: `docs/product-contract.md` and `CHANGELOG.md`; added: `openspec/changes/finish-delivery-layout/`. No source,
-test or delivered byte.
+Changed: `docs/product-contract.md`, `CHANGELOG.md`, `tests/cli-commands.test.mjs`, `tests/model-migrate.test.mjs`
+and `tests/cli-report.test.mjs`; added: `openspec/changes/finish-delivery-layout/`. No source or delivered byte;
+the tests' expectations change, not the publisher's behaviour.
 
 Queue: `delivery-layout`.
