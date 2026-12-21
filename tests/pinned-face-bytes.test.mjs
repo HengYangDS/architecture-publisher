@@ -71,13 +71,13 @@ test("a drawing that reports what it drew draws the same bytes: shapes, runs and
 });
 
 test("the typeset plates hands back each plate's page in the PDF, counted from 1", () => {
-  // A title page and the contents stand before the first plate, and the index after the last; the plates have no
-  // overview page.
+  // A title page, the contents and the reading page stand before the first plate, and the index after the last;
+  // the plates have no overview page.
   assert.deepEqual(typeset.platePages, [
-    { number: 1, page: 3 },
-    { number: 2, page: 4 },
+    { number: 1, page: 4 },
+    { number: 2, page: 5 },
   ]);
-  assert.equal(typeset.pages, 5);
+  assert.equal(typeset.pages, 6);
 });
 
 test("an overview's page moves every plate one page on and is no plate itself", async () => {
@@ -93,8 +93,8 @@ test("an overview's page moves every plate one page on and is no plate itself", 
     },
   });
   assert.deepEqual(withOverview.platePages, [
-    { number: 1, page: 4 },
-    { number: 2, page: 5 },
+    { number: 1, page: 5 },
+    { number: 2, page: 6 },
   ]);
   assert.deepEqual(
     withOverview.png.map(({ file }) => file),

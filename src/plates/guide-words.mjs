@@ -10,7 +10,7 @@ import { keyedByLanguage } from "../locale.mjs";
  * @typedef {{
  *   title: string, lead: string, specimen: (part: string) => string,
  *   labels: Readonly<Record<"bar" | "name" | "strip" | "kind" | "count" | "details", string>>,
- *   partHeading: string, name: (linked: boolean) => string,
+ *   partHeading: string, name: string,
  *   part: Readonly<{ kind: string, count: string, details: string, bar: string }>,
  *   stripHeading: string, scale: (size: string) => string,
  *   band: (from: number | null, to: number | null, date: string | null) => string,
@@ -40,12 +40,9 @@ export const GUIDE = Object.freeze({
       details: "Details",
     }),
     partHeading: "A part",
-    name: (linked) =>
-      linked
-        ? "The part's name. In the PDF, select it to open the part's entry in the index."
-        : "The part's name.",
+    name: "The part's name. In the PDF, select it to open the part's entry in the index.",
     part: Object.freeze({
-      kind: "The icon and the word after it say which kind of part this is.",
+      kind: "The word says which kind of part this is.",
       count:
         "The files the part owns and their size together, rounded to whole KB of 1000 bytes; a part that owns no file has no strip and no count.",
       details: "Points its author wrote; before the colon, what a point is about.",
@@ -94,10 +91,9 @@ export const GUIDE = Object.freeze({
       details: "说明",
     }),
     partHeading: "部件",
-    name: (linked) =>
-      linked ? "部件的名字。在 PDF 里点它，打开它在索引中的条目。" : "部件的名字。",
+    name: "部件的名字。在 PDF 里点它，打开它在索引中的条目。",
     part: Object.freeze({
-      kind: "图标和它后面的词，说这是哪一种部件。",
+      kind: "后面的词说明这是哪一种部件。",
       count:
         "它拥有的文件数和这些文件的总大小，取整到 KB（1 KB 是 1000 字节）；不拥有文件的部件没有条带和数量。",
       details: "作者写下的要点；冒号前是哪一方面。",
@@ -145,10 +141,9 @@ export const GUIDE = Object.freeze({
       details: "說明",
     }),
     partHeading: "部件",
-    name: (linked) =>
-      linked ? "部件的名字。在 PDF 裡點它，開啟它在索引中的條目。" : "部件的名字。",
+    name: "部件的名字。在 PDF 裡點它，開啟它在索引中的條目。",
     part: Object.freeze({
-      kind: "圖示和它後面的詞，說這是哪一種部件。",
+      kind: "後面的詞說明這是哪一種部件。",
       count:
         "它擁有的檔案數和這些檔案的總大小，取整到 KB（1 KB 是 1000 位元組）；不擁有檔案的部件沒有條帶和數量。",
       details: "作者寫下的要點；冒號前是哪一方面。",
@@ -196,12 +191,9 @@ export const GUIDE = Object.freeze({
       details: "Detalles",
     }),
     partHeading: "Una pieza",
-    name: (linked) =>
-      linked
-        ? "El nombre de la pieza. En el PDF, selecciónalo para abrir su entrada en el índice."
-        : "El nombre de la pieza.",
+    name: "El nombre de la pieza. En el PDF, selecciónalo para abrir su entrada en el índice.",
     part: Object.freeze({
-      kind: "El icono y la palabra que lo sigue dicen qué tipo de pieza es.",
+      kind: "La palabra dice qué tipo de pieza es.",
       count:
         "Los archivos que posee la pieza y su tamaño conjunto, redondeado a KB enteros de 1000 bytes; una pieza que no posee archivos no tiene banda ni recuento.",
       details: "Puntos escritos por su autor; antes de los dos puntos, de qué trata el punto.",
@@ -213,10 +205,10 @@ export const GUIDE = Object.freeze({
     band: (from, to, date) => {
       const when = date ? `el commit del ${date}` : "el commit que nombra el pie";
       return from === null
-        ? `Archivos modificados por última vez dentro de los ${to} días anteriores a ${when}.`
+        ? `Archivos modificados por última vez dentro de los ${to} días anteriores al ${when}.`
         : to === null
-          ? `Archivos modificados por última vez hace más de ${from} días respecto de ${when}.`
-          : `Archivos modificados por última vez hace más de ${from} días y dentro de los ${to} días anteriores a ${when}.`;
+          ? `Archivos modificados por última vez hace más de ${from} días respecto del ${when}.`
+          : `Archivos modificados por última vez hace más de ${from} días y dentro de los ${to} días anteriores al ${when}.`;
     },
     linesHeading: "Líneas y fondos",
     lines: Object.freeze({
@@ -250,12 +242,9 @@ export const GUIDE = Object.freeze({
       details: "세부 사항",
     }),
     partHeading: "부품",
-    name: (linked) =>
-      linked
-        ? "부품의 이름입니다. PDF에서 선택하면 색인의 해당 항목이 열립니다."
-        : "부품의 이름입니다.",
+    name: "부품의 이름입니다. PDF에서 선택하면 색인의 해당 항목이 열립니다.",
     part: Object.freeze({
-      kind: "아이콘과 그 뒤의 단어가 어떤 종류의 부품인지 말합니다.",
+      kind: "그 단어가 어떤 종류의 부품인지 말합니다.",
       count:
         "부품이 가진 파일 수와 그 파일들의 총 크기이며, 1000바이트 단위 KB로 반올림합니다. 파일을 가진 것이 없는 부품에는 띠와 개수가 없습니다.",
       details: "작성자가 적은 요점이며, 콜론 앞은 그 요점이 다루는 항목입니다.",

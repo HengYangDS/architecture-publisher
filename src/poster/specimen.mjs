@@ -1,7 +1,7 @@
 import { presentation } from "../kinds.mjs";
 import { recordedRun } from "./compose/plates.mjs";
 import { cardLift, drawPart, partBoxes } from "./part.mjs";
-import { stripOf } from "./strip.mjs";
+import { KEY_ARROW as ARROW, stripOf } from "./strip.mjs";
 import { POSTER, colorsOf, figureMetrics, figureStyles, linesOf } from "./tokens.mjs";
 
 /**
@@ -17,9 +17,6 @@ const AROUND = 8;
 
 /** A strip of more files than this shows no more of what a segment is, so further files do not count. */
 const FILES_COUNTED = 12;
-
-/** The arrowhead a plate draws at every type step but its largest, as the key's sample line has it. */
-const ARROW = figureMetrics(figureStyles(POSTER.steps[0])).wire.arrow;
 
 /** A strip under this share of the edition's longest shows too little of what a strip is. */
 const LEAST_STRIP = 1 / 8;

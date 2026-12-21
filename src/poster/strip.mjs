@@ -242,7 +242,7 @@ export function drawSegments({ x, y, strip, colors: C }, draw) {
 }
 
 /** The arrowhead of the key's sample line: the one a plate draws at every type step but its largest. */
-const KEY_ARROW = figureMetrics(figureStyles(POSTER.steps[0])).wire.arrow;
+export const KEY_ARROW = figureMetrics(figureStyles(POSTER.steps[0])).wire.arrow;
 
 /**
  * The key's sample of a line the figure tells apart from a plain relation's, as it draws one (`lineLook`): the shape

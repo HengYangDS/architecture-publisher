@@ -15,6 +15,7 @@ import {
   plateKey,
   plateNumber,
   stagedPlate,
+  stagedSpecimen,
 } from "../names.mjs";
 import { CJK, STAGED, stage, typstProblems, typstVersion } from "../overview/typeset.mjs";
 import { refuse } from "../refusal.mjs";
@@ -78,8 +79,7 @@ export async function typesetPlates(input) {
     await fs.mkdir(path.join(own, SHARED.plates));
     for (const plate of input.plates)
       await fs.writeFile(path.join(own, stagedPlate(plate.page)), plate.svg);
-    if (input.specimen)
-      await fs.writeFile(path.join(own, SHARED.plates, "specimen.svg"), input.specimen.svg);
+    if (input.specimen) await fs.writeFile(path.join(own, stagedSpecimen()), input.specimen.svg);
     // The overview is drawn from the model's statement, with the masthead's note of the files read.
     const entry = path.join(own, "plates.typ");
     await fs.writeFile(

@@ -22,8 +22,8 @@ model's parts of that kind.
 
 The reading page SHALL set three groups of rows — a part, its strip, and lines and grounds — each row a sample
 drawn as the plates draw that mark, beside one sentence. A row SHALL stand only for a mark the edition draws, and
-its sample SHALL be the edition's legend entry for that mark. The page's words SHALL be set in the model's
-language.
+its sample SHALL be the edition's legend entry for that mark; the relation's line stands always, drawn as the
+table of lines draws one. The page's words SHALL be set in the model's language.
 
 #### Scenario: A mark the edition does not draw has no row
 
@@ -34,3 +34,13 @@ language.
 
 - **WHEN** the reading page's words cannot be set at two lines a sentence in the space the page keeps
 - **THEN** the build refuses with `plates_reading_page_too_long`
+
+### Requirement: The rows of a matrix edition
+
+The reading page SHALL teach a matrix edition's count, its hub and its statuses as the cells its legend holds for
+them: the count's cell holds a count, a status's cell names its status, and the hub's cell holds neither.
+
+#### Scenario: A matrix edition teaches its cells
+
+- **WHEN** a model is built whose plates draw as a matrix, with a count, a hub and a status
+- **THEN** the count, the hub and the status stand as the matrix's cell samples, and the boundary as its bracket

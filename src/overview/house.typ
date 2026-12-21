@@ -1724,11 +1724,29 @@
     tx(x, b, upper(body), size: "small", weight: "semibold", fill: soft)
   }
   _head(none, g.title, lead: g.lead)
+  // The kinds the plates show, at the top right: a heading, then each kind's icon, label and number of parts, in
+  // columns of equal width, rows 24 points apart, in the model's order down each column.
+  let (kinds-left, kinds-top, kinds-row) = (1048pt, 142pt, 24pt)
+  heading(kinds-left, kinds-top, g.kindsHeading)
+  let columns = if g.kinds.len() > 16 { 3 } else { 2 }
+  let deep = calc.max(1, calc.ceil(g.kinds.len() / columns))
+  let column-width = (body-right - kinds-left) / columns
+  let kinds-bottom = kinds-top + 36pt + (deep - 1) * kinds-row
+  // The rows of the three groups stand 72 points apart at most and never closer than 30 points, the height a
+  // two-line sentence's glyphs need; the specimen shrinks as far as the rows demand, and a page whose kinds and
+  // rows leave no room for it is refused.
+  let (between, apart, least-pitch) = (12pt, 40pt, 30pt)
+  let deepest = calc.max(1, ..g.groups.map(group => group.rows.len()))
+  let rows-room = _frame.body-bottom - 30pt - 76pt - 44pt - (deepest - 1) * least-pitch
   // The specimen, centred in its zone at the largest zoom, 1.8 at most, at which its card is at most 600 points
-  // wide and 260 points tall.
+  // wide and 260 points tall and leaves the rows their room.
   let (zone-left, zone-right, card-top, gloss) = (margin, 1000pt, 172pt, 16pt)
   let card = g.specimen.card
-  let zoom = calc.min(1.8, 600pt / (card.width * _k), 260pt / (card.height * _k))
+  if calc.max(card-top, kinds-bottom) > rows-room {
+    panic("plates_reading_page_too_long: the kinds and the rows leave no room for the specimen")
+  }
+  let zoom = calc.min(1.8, 600pt / (card.width * _k), 260pt / (card.height * _k),
+    (rows-room - card-top) / (card.height * _k))
   let s = _k * zoom
   let (cw, ch) = (card.width * s, card.height * s)
   let cx = (zone-left + zone-right - cw) / 2
@@ -1767,13 +1785,6 @@
       }
     }
   }
-  // The kinds the plates show, at the top right: a heading, then each kind's icon, label and number of parts, in
-  // columns of equal width, rows 24 points apart, in the model's order down each column.
-  let (kinds-left, kinds-top, kinds-row) = (1048pt, 142pt, 24pt)
-  heading(kinds-left, kinds-top, g.kindsHeading)
-  let columns = if g.kinds.len() > 16 { 3 } else { 2 }
-  let deep = calc.max(1, calc.ceil(g.kinds.len() / columns))
-  let column-width = (body-right - kinds-left) / columns
   for (i, kind) in g.kinds.enumerate() {
     let x = kinds-left + calc.floor(i / deep) * column-width
     let b = kinds-top + 36pt + calc.rem(i, deep) * kinds-row
@@ -1790,10 +1801,8 @@
   // sentences share what the body leaves, 40 points apart. The groups begin 76 points under the taller of the
   // specimen and the kinds, and their rows stand 72 points apart at most, so the page is not parted by a band of
   // paper wider than the one between two rows.
-  let (between, apart) = (12pt, 40pt)
-  let groups-top = calc.max(card-top + ch, kinds-top + 36pt + (deep - 1) * kinds-row) + 76pt
+  let groups-top = calc.max(card-top + ch, kinds-bottom) + 76pt
   let first-row = groups-top + 44pt
-  let deepest = calc.max(1, ..g.groups.map(group => group.rows.len()))
   let pitch = calc.min(72pt, (_frame.body-bottom - 30pt - first-row) / calc.max(1, deepest - 1))
   let what(row) = if "shape" in row { _sample(row) } else { set-row(text(weight: "semibold", row.label)) }
   context {
@@ -1806,7 +1815,7 @@
       heading(gx + w + between, groups-top, group.heading)
       for (i, row) in group.rows.enumerate() {
         let b = first-row + i * pitch
-        let sentence = box(width: sentence-width, { set par(leading: 17pt, spacing: 17pt, justify: false, linebreaks: "optimized"); set-row(row.text) })
+        let sentence = box(width: sentence-width, { set par(leading: 17pt, spacing: 17pt); set-row(row.text) })
         if measure(sentence).height > 17pt + 0.5pt { panic("plates_reading_page_too_long: " + row.text) }
         if "shape" in row {
           place(top + left, dx: gx + w - measure(_sample(row)).width, dy: b, block(set-row(_mark(row))))

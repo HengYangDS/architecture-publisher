@@ -61,7 +61,8 @@ test("the reading page's rows are the marks the edition draws, each with its sam
   assert.ok(reading.lead.length > 0);
   assert.equal(reading.specimen.file, "plates/specimen.svg");
   assert.equal(reading.specimen.link, "archpub-part-builder");
-  assert.match(reading.specimen.alt, new RegExp(reading.specimen.label, "u"));
+  assert.ok(reading.specimen.alt.includes(figures.specimen.label), reading.specimen.alt);
+  assert.ok(reading.specimen.alt.includes("Delivery builder"), reading.specimen.alt);
   // The specimen is a part of the work drawn at the largest type step, with its regions' boxes inside its card; the
   // bar straddles the card's left edge, as the plate draws it, and runs down its side.
   assert.equal(reading.specimen.runs[0].size, figureStyles(POSTER.steps.at(-1)).name.size);
@@ -162,6 +163,78 @@ test("the specimen is the part whose strip teaches the most, and the first part 
   const bare = readingFigures({ model, typefaces, icons, style: { tokens: HOUSE_TOKENS } }, []);
   assert.equal(bare.specimen.id, model.components[0].id);
   assert.equal("strip" in bare.specimen.regions, false);
+});
+
+test("a matrix plate's count, hub and statuses stand as its cells, and a legend that holds nothing leaves the relation alone", () => {
+  const model = work("en");
+  const cell = (extra) => ({
+    shape: "cell",
+    side: 40,
+    tint: "#888888",
+    clear: 0.85,
+    rule: "#000000",
+    ...extra,
+  });
+  const matrix = {
+    ...plateOf(1, ["a", "b"]),
+    lines: [],
+    legend: [
+      cell({ count: 3, size: 10, color: "#5f6a78", label: "cited files" }),
+      cell({ label: "to A" }),
+      cell({ status: "planned", color: "#5f6a78", label: "planned" }),
+      cell({ status: "retired", color: "#aaaaaa", label: "retired" }),
+      { shape: "bracket", label: "inside the repository" },
+    ],
+  };
+  const rows = recordOf({ model, plates: [matrix], facts: recordFacts() }).reading.groups[2].rows;
+  assert.deepEqual(
+    rows.map(({ shape }) => shape),
+    ["relation", "cell", "cell", "bracket", "cell", "cell"],
+  );
+  assert.deepEqual(
+    [rows[1].count, rows[2].label, rows[4].status, rows[5].status],
+    [3, "to A", "planned", "retired"],
+  );
+  const bare = recordOf({
+    model,
+    plates: [{ ...plateOf(1, ["a", "b"]), lines: [], legend: [] }],
+    facts: recordFacts(),
+  }).reading;
+  assert.deepEqual(
+    bare.groups[2].rows.map(({ shape }) => shape),
+    ["relation"],
+    "a plate whose legend and lines hold nothing teaches only the relation's line",
+  );
+});
+
+test("the guide's words hold the same sentences in every language", () => {
+  const shape = (value) =>
+    typeof value === "function"
+      ? "function"
+      : value && typeof value === "object"
+        ? Object.fromEntries(
+            Object.keys(value)
+              .toSorted()
+              .map((key) => [key, shape(value[key])]),
+          )
+        : typeof value;
+  const en = shape(platesWordsOf("en").guide);
+  for (const locale of ["zh-CN", "zh-TW", "es", "ko"])
+    assert.deepEqual(shape(platesWordsOf(locale).guide), en, locale);
+});
+
+test("the specimen is the detailed part whose strip is longest", () => {
+  const model = stripModel("en", {
+    components: stripModel().components.map(({ id, label, kind }) => ({
+      id,
+      label,
+      kind,
+      ...(id === "builder" || id === "composer" ? { details: { notes: ["x"] } } : {}),
+    })),
+  });
+  assert.ok(model.components.filter(({ details }) => details).length >= 2);
+  const figures = readingFigures({ model, typefaces, icons, style: stripStyle() }, []);
+  assert.equal(figures.specimen.id, "builder");
 });
 
 test("the reading page stands between the contents and the overview, bookmarked and no row of the contents", async (t) => {

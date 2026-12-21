@@ -5,6 +5,7 @@ import {
   shortRevisions,
   shortRevision,
   stagedPlate,
+  stagedSpecimen,
   two,
 } from "../names.mjs";
 import { wordsOf } from "../locale.mjs";
@@ -178,7 +179,8 @@ const sizeOf = (/** @type {number} */ bytes) =>
 /**
  * The reading page's record: the specimen the engine drew, with its regions' names and boxes; the kinds the plates
  * show; and three groups of rows, each row a region of the specimen or a mark the edition's legend holds, with one
- * sentence. A row stands only where the edition draws its mark.
+ * sentence. A row stands only where the edition draws its mark; a relation's line stands always, drawn as the table
+ * of lines draws one, since no plate's key holds it.
  * @param {any} figures the reading page's figures (`readingFigures`)
  * @param {any[]} plates the edition's composed plates
  * @param {import("./guide-words.mjs").GuideWords} words
@@ -189,9 +191,21 @@ function readingOf(figures, plates, words, facts, locale) {
   const { specimen, relation, kinds } = figures;
   const legend = plates.flatMap((plate) => plate.legend ?? []);
   const drawn = new Set(plates.flatMap((plate) => plate.lines ?? []));
+  // A matrix draws its count, its hub and its statuses as cells; its key's cell for the mark is its entry for it: a
+  // count where the cell holds one, a status where it names one, and the hub's otherwise.
+  const cell = {
+    count: (/** @type {any} */ entry) => "count" in entry,
+    hub: (/** @type {any} */ entry) => !("count" in entry) && entry.status === undefined,
+    planned: (/** @type {any} */ entry) => entry.status === "planned",
+    retired: (/** @type {any} */ entry) => entry.status === "retired",
+  };
   /** The edition's legend entry for a mark, where a plate draws it. */
   const keyed = (/** @type {string} */ shape, /** @type {number | null} */ band = null) =>
-    legend.find((entry) => entry.shape === shape && (band === null || entry.band === band));
+    legend.find(
+      (entry) =>
+        (entry.shape === shape && (band === null || entry.band === band)) ||
+        (entry.shape === "cell" && band === null && cell[shape]?.(entry) === true),
+    );
   /** A row that shows a mark's sample, where a plate of the edition draws the mark. */
   const sampled = (/** @type {any} */ entry, /** @type {string} */ text) =>
     entry ? [{ ...entry, text }] : [];
@@ -217,7 +231,7 @@ function readingOf(figures, plates, words, facts, locale) {
     title: words.title,
     lead: words.lead,
     specimen: {
-      file: `plates/specimen.svg`,
+      file: stagedSpecimen(),
       alt: words.specimen(specimen.label),
       width: specimen.width,
       height: specimen.height,
@@ -233,7 +247,7 @@ function readingOf(figures, plates, words, facts, locale) {
       {
         heading: words.partHeading,
         rows: [
-          ...named("name", words.name(true)),
+          ...named("name", words.name),
           ...named("kind", words.part.kind),
           ...named("count", words.part.count),
           ...named("details", words.part.details),

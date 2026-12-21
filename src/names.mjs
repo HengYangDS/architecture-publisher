@@ -181,6 +181,9 @@ export const plateNumber = (key) => Number(key.slice(SHARED.key.length));
  */
 export const stagedPlate = (page) => `${SHARED.plates}/${two(page)}.svg`;
 
+/** The file the reading page's specimen is staged in beside the class, by which the record names it to the class. */
+export const stagedSpecimen = () => `${SHARED.plates}/specimen.svg`;
+
 /**
  * A revision as a reader is shown it: its first seven characters.
  * @param {string} revision

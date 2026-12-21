@@ -81,10 +81,12 @@ What the plates have today (`src/overview/house.typ`, `src/plates/record.mjs`, `
 - Chosen because: the plates' legend already holds each mark as the plate draws it — a band's dye, the strip's
   length, a count, a hub line's weight and arrowhead, a joint, a crossing, a boundary or its bracket, a matrix
   cell. The reading page takes its rows from the legend of the edition's plates, so a row stands only where a
-  plate draws its mark and a mark added to the legend later joins the list in its own Change. The three groups:
-  "a part" names the regions the specimen has; "its strip" holds the scale, a segment and the age bands the
-  edition shows; "lines and grounds" holds a relation's line (drawn as the table of lines draws one), the count,
-  the hub's line, the implied line, a joint, a crossing, the boundary, the outside ground, planned and retired.
+  plate draws its mark and a mark added to the legend later joins the list in its own Change. A matrix draws its
+  count, its hub and its statuses as cells, and the row finds the legend's cell by what the cell holds: a count,
+  a status, or neither for the hub. The three groups: "a part" names the regions the specimen has; "its strip"
+  holds the scale, a segment and the age bands the edition shows; "lines and grounds" holds a relation's line
+  (drawn as the table of lines draws one, since no plate's key holds it, and so standing always), the count, the
+  hub's line, the implied line, a joint, a crossing, the boundary, the outside ground, planned and retired.
 - Applies to: `src/plates/record.mjs` (`reading`), `src/overview/house.typ`.
 
 ### D4. The record, the staged specimen and the house class
