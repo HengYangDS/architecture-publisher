@@ -44,7 +44,7 @@ export const WHEREABOUTS = Object.freeze({
       bar: "横条表示该部件直接放在一个目录里的文件所占的字节；长度按字节计，全页同一比例，旁边的数字以 KB 计（1000 字节）。",
       dark: "深色横条标出该部件字节最多的目录。",
       line: "竖线连起该部件最上和最下的目录。",
-      shared: "每行右端的数字，是有多少个部件直接在这个目录里放了文件。",
+      shared: "每行右端的数字，表示有多少个部件直接在这个目录里放了文件。",
     }),
   }),
   "zh-TW": Object.freeze({
@@ -57,8 +57,8 @@ export const WHEREABOUTS = Object.freeze({
     legend: Object.freeze({
       bar: "橫條表示該部件直接放在一個目錄裡的檔案所佔的位元組；長度按位元組計，全頁同一比例，旁邊的數字以 KB 計（1000 位元組）。",
       dark: "深色橫條標出該部件位元組最多的目錄。",
-      line: "直線連起該部件最上和最下的目錄。",
-      shared: "每行右端的數字，是有多少個部件直接在這個目錄裡放了檔案。",
+      line: "豎線連起該部件最上和最下的目錄。",
+      shared: "每行右端的數字，表示有多少個部件直接在這個目錄裡放了檔案。",
     }),
   }),
   es: Object.freeze({
@@ -71,7 +71,7 @@ export const WHEREABOUTS = Object.freeze({
     legend: Object.freeze({
       bar: "Una barra muestra los bytes de los archivos que una pieza coloca directamente en un directorio; su longitud representa los bytes, en una sola escala para la página, y el número a su lado está en KB (1000 bytes).",
       dark: "La barra oscura marca el directorio más grande de la pieza.",
-      line: "Una línea une, en la columna de cada pieza, su directorio más alto y el más bajo.",
+      line: "Una línea une, en la columna de cada pieza, su directorio de arriba y el de abajo.",
       shared:
         "El número al final de una fila dice cuántas piezas colocan archivos directamente en ese directorio.",
     }),

@@ -261,7 +261,7 @@ test("the page stands after the plates and before the index, bookmarked and no r
   assert.equal(set.headings.find(({ label }) => label === "archpub-index")?.page, 6);
   assert.ok(
     !set.links.some(({ page, to }) => page === 2 && to === "archpub-whereabouts"),
-    "the contents lists the repository's structure page",
+    "the contents lists no row for the structure page",
   );
   const boxes = set.boxes.filter(({ page }) => page === 5);
   const texts = boxes.map(({ text }) => text);
@@ -380,11 +380,12 @@ test("names in any script break where Typst breaks, and no label overruns its co
     assert.ok(box, `${label}: no box`);
     assert.ok(box.w <= column - 8 + 0.5, `${label}: box ${box.w}pt in a ${column}pt column`);
   }
-  // A Han name that wraps onto two lines is accepted as well.
+  // A Han name that wraps onto two lines is accepted as well, and it really stands on two lines.
+  const hanLabel = "中".repeat(60);
   const han = await evalPlates(
     t,
     {
-      model: twoParts("这是一个非常长的中文部件名称需要换行", "B"),
+      model: twoParts(hanLabel, "B"),
       plates: [plateOf(1, ["a", "b"])],
       facts: factsWith({
         a: measured({ "src/core/x.mjs": 1024 }),
@@ -394,8 +395,19 @@ test("names in any script break where Typst breaks, and no label overruns its co
     PAGE,
   );
   assert.equal(han.pages, 6);
-  // Runs the class does not break and that pass the column are refused.
-  for (const label of ["ー".repeat(60), "。".repeat(120), "12/".repeat(60), "っ".repeat(60)]) {
+  const hanBox = han.boxes.find(({ page, text }) => page === 5 && text === hanLabel);
+  assert.ok(hanBox, "no box for the Han name");
+  assert.ok(hanBox.h > 15, `the Han name stands on one line (h=${hanBox.h})`);
+  // Runs the class does not break and that pass the column are refused: a single line, and a line after a break
+  // whose own piece overflows (digits with hyphens, Han with closing punctuation).
+  for (const label of [
+    "ー".repeat(60),
+    "。".repeat(120),
+    "12/".repeat(60),
+    "っ".repeat(60),
+    `Version ${"12-".repeat(60)}`,
+    `Version 中${"。".repeat(108)}`,
+  ]) {
     const unbroken = twoParts(label, "B");
     await assert.rejects(
       evalPlates(

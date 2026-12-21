@@ -1850,13 +1850,13 @@
   // The pieces of a part's name Typst does not break: it breaks at a space, after a hyphen or a slash, and between
   // Han, Kana and Hangul characters; a piece wider than the column runs into its neighbour.
   // A character the class may break before: a Han, Kana or Hangul letter, not a small kana or a punctuation mark.
-  let no-start = regex("[っゃゅょゎゕゖァィゥェォッャュョヮヵヶｧｨｩｪｫｬｭｮｯ\\p{P}\\p{S}]")
+  let no-start = regex("[っゃゅょゎゕゖァィゥェォッャュョヮヵヶｧｨｩｪｫｬｭｮｯ\\p{P}\\p{S}\\p{Lm}]")
   let breaks-after = regex("[\\p{Pd}]")
   let digit = regex("[0-9]")
   let may-break(c) = c.match(_script) != none and c.match(no-start) == none
   // The pieces of a part's name the class does not break: it breaks at a space or an ideographic space, after a
-  // hyphen, after a slash that is not between two digits, before a breakable script letter and after one; a run of
-  // small kana, prolonged sound marks or punctuation stays whole.
+  // hyphen or a slash that is not between two digits, before a breakable script letter and after one before a
+  // letter; a run of small kana, prolonged sound marks or punctuation stays whole.
   let pieces(label) = {
     let chars = label.clusters()
     let out = ()
@@ -1868,15 +1868,17 @@
         if cur != "" { out.push(cur); cur = "" }
       } else if c.match(breaks-after) != none {
         cur += c
-        out.push(cur)
-        cur = ""
+        if prev.match(digit) == none or next-char.match(digit) == none {
+          out.push(cur)
+          cur = ""
+        }
       } else if c == "/" {
         cur += c
         if prev.match(digit) == none or next-char.match(digit) == none {
           out.push(cur)
           cur = ""
         }
-      } else if cur != "" and (may-break(c) or (may-break(prev) and c.match(regex("[\\p{Lo}]")) == none)) {
+      } else if cur != "" and (may-break(c) or (may-break(prev) and c.match(no-start) == none)) {
         out.push(cur)
         cur = c
       } else { cur += c }

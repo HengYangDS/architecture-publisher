@@ -40,7 +40,7 @@ their scenarios, and modifies "Print plates" for the reading and structure pages
 Changed: `src/plates/record.mjs`, `src/plates/words.mjs`, `src/overview/house.typ`, `src/refusal.json`,
 `docs/reference/design.md`, `docs/reference/refusals.md`, `docs/reference/operations.md`, `CHANGELOG.md`, and
 `tests/fixtures/record-facts.mjs`.
-Added: `src/plates/whereabouts.mjs`, `src/plates/whereabouts-words.mjs`, `tests/plates-whereabouts.test.mjs`, the
-Change's documents.
+Added: `src/plates/whereabouts.mjs`, `src/plates/whereabouts-words.mjs`, `tests/plates-whereabouts.test.mjs`,
+`tests/plates-whereabouts-fit.test.mjs`, `tests/fixtures/whereabouts.mjs`, the Change's documents.
 
 Queue: `carriers`.
