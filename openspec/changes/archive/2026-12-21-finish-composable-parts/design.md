@@ -1,6 +1,6 @@
 ## Context
 
-The queue item `composable-parts` (see [the product contract](../../../docs/product-contract.md)) asks that a part
+The queue item `composable-parts` (see [the product contract](../../../../docs/product-contract.md)) asks that a part
 be a card of regions that compose, drawn where the part has the fact, with the words of a measure made from its
 fact, its kind's icon by its label, a plate's key that keeps the strip and the lines, and one page at the front
 that teaches how the figures are read. The Changes of the item built those pieces; the last, the reading page, is
