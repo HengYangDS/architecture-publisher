@@ -26,7 +26,7 @@ section returns `extra_forbidden:screen`. The installed runtime's `ethos status 
 therefore cannot accept the declaration, and the writes are repaired now so the scan is clean
 without it.
 
-The repair rests on [One source for each fact](../../../docs/research/one-source.md): the rule
+The repair rests on [One source for each fact](../../../../docs/research/one-source.md): the rule
 that a fact has one source applies to the screen-write policy, which eleven files each restated
 by writing the process streams directly.
 
