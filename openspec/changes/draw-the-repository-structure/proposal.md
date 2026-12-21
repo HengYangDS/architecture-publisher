@@ -32,13 +32,14 @@ None.
 
 ### Modified Capabilities
 
-`edition-delivery`: adds the repository's structure page, its rows, its columns and its fit, with their
-scenarios.
+`edition-delivery`: adds the repository's structure page, its rows, its columns, its legend and its fit, with
+their scenarios, and modifies "Print plates" for the reading and structure pages.
 
 ## Impact
 
 Changed: `src/plates/record.mjs`, `src/plates/words.mjs`, `src/overview/house.typ`, `src/refusal.json`,
-`docs/reference/design.md`, `docs/reference/refusals.md`, `CHANGELOG.md`, and `tests/fixtures/record-facts.mjs`.
+`docs/reference/design.md`, `docs/reference/refusals.md`, `docs/reference/operations.md`, `CHANGELOG.md`, and
+`tests/fixtures/record-facts.mjs`.
 Added: `src/plates/whereabouts.mjs`, `src/plates/whereabouts-words.mjs`, `tests/plates-whereabouts.test.mjs`, the
 Change's documents.
 

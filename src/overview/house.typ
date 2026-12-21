@@ -1684,10 +1684,11 @@
 /// fits or is in another script, which breaks at its spaces. Typst may break CJK text between any two characters, so it
 /// would leave one alone on the last line: the title breaks instead at the space whose two lines both fit and whose
 /// wider line is narrowest, or else fills lines of its width divided by the lines it needs, plus half an em.
+// The scripts Typst may break between, one character to the next.
+#let _script = regex("[\\p{Han}\\p{Hiragana}\\p{Katakana}\\p{Hangul}]")
 #let _cover-lines(title, width, size, set-it) = {
   let wide(s) = measure(set-it(s)).width
-  let cjk = regex("[\\p{Han}\\p{Hiragana}\\p{Katakana}\\p{Hangul}]")
-  if title.find(cjk) == none or wide(title) <= width { return none }
+  if title.find(_script) == none or wide(title) <= width { return none }
   let parts = title.split(" ")
   let best = none
   for i in range(1, parts.len()) {
@@ -1848,18 +1849,36 @@
   }
   // The pieces of a part's name Typst does not break: it breaks at a space, after a hyphen or a slash, and between
   // Han, Kana and Hangul characters; a piece wider than the column runs into its neighbour.
-  let cjk = regex("[\u{2E80}-\u{9FFF}\u{3040}-\u{30FF}\u{AC00}-\u{D7AF}\u{F900}-\u{FAFF}]")
+  // A character the class may break before: a Han, Kana or Hangul letter, not a small kana or a punctuation mark.
+  let no-start = regex("[っゃゅょゎゕゖァィゥェォッャュョヮヵヶｧｨｩｪｫｬｭｮｯ\\p{P}\\p{S}]")
+  let breaks-after = regex("[\\p{Pd}]")
+  let digit = regex("[0-9]")
+  let may-break(c) = c.match(_script) != none and c.match(no-start) == none
+  // The pieces of a part's name the class does not break: it breaks at a space or an ideographic space, after a
+  // hyphen, after a slash that is not between two digits, before a breakable script letter and after one; a run of
+  // small kana, prolonged sound marks or punctuation stays whole.
   let pieces(label) = {
+    let chars = label.clusters()
     let out = ()
     let cur = ""
-    for c in label.clusters() {
-      if c == " " or c.match(cjk) != none {
+    for (i, c) in chars.enumerate() {
+      let prev = if i > 0 { chars.at(i - 1) } else { "" }
+      let next-char = if i + 1 < chars.len() { chars.at(i + 1) } else { "" }
+      if c == " " or c == "\u{3000}" {
         if cur != "" { out.push(cur); cur = "" }
-        if c != " " { out.push(c) }
-      } else if c == "-" or c == "/" {
+      } else if c.match(breaks-after) != none {
         cur += c
         out.push(cur)
         cur = ""
+      } else if c == "/" {
+        cur += c
+        if prev.match(digit) == none or next-char.match(digit) == none {
+          out.push(cur)
+          cur = ""
+        }
+      } else if cur != "" and (may-break(c) or (may-break(prev) and c.match(regex("[\\p{Lo}]")) == none)) {
+        out.push(cur)
+        cur = c
       } else { cur += c }
     }
     if cur != "" { out.push(cur) }
@@ -1885,10 +1904,16 @@
     let part-box(p) = box(width: col-width - 8pt, { set par(leading: _text.pitch, spacing: _text.pitch); set-part(p.label) })
     let head-height = calc.max(0pt, ..w.parts.map(p => measure(part-box(p)).height))
     if head-height > _text.pitch + 0.5pt { panic("plates_structure_page_too_long: a part's name takes more than two lines") }
+    // A name the class keeps on one line though its natural width passes the column is a run it does not break.
+    let wide-one = w.parts.filter(p => measure(part-box(p)).height <= 0.5pt
+      and measure(set-part(p.label)).width > col-width - 8pt)
+    if wide-one.len() > 0 { panic("plates_structure_page_too_long: a part's name is wider than its column") }
     let word-width = calc.max(0pt, ..w.parts.map(p => pieces(p.label)).flatten().map(piece => measure(set-part(piece)).width))
     if word-width > col-width - 8pt { panic("plates_structure_page_too_long: a part's name is wider than its column") }
     let sub-width = calc.max(0pt, ..w.parts.map(p => calc.max(measure(set-small(p.totals)).width, measure(set-small(p.directories)).width)))
     if sub-width > col-width - 8pt { panic("plates_structure_page_too_long: a part's totals do not fit its column") }
+    let num-width = calc.max(0pt, ..w.cells.map(c => measure(set-small(c.kb)).width))
+    if num-width > col-width - 8pt { panic("plates_structure_page_too_long: a part's numbers do not fit its column") }
     let legend-width = calc.max(0pt, ..w.legend.map(entry => measure(set-small(entry.text)).width))
     if legend-width > body-right - margin - 24pt { panic("plates_structure_page_too_long: the legend does not fit the body") }
     let rows-top = head-top + head-height + 32pt + 22pt
@@ -1901,7 +1926,7 @@
       let y = rows-top + i * pitch
       tx(margin + row.depth * indent, y, row.label, fill: if row.group { soft } else { ink })
       place(top + left, dx: cols-left - 6pt, dy: y + 4pt, pdf.artifact(line(length: body-right - cols-left + 6pt, stroke: _line.hair + rule)))
-      if row.shared != none { txr(body-right, y, 120pt, row.shared, size: "small", fill: soft) }
+      if row.shared != none { txr(body-right, y, shared-width, row.shared, size: "small", fill: soft) }
     }
     // The columns: each part's name (at most two lines), its totals and its number of directories.
     for (j, part) in w.parts.enumerate() {
@@ -1912,8 +1937,7 @@
     }
     // The bars and their numbers on one scale, the number's width kept clear of the column's end; a page whose
     // files are all empty draws no bar.
-    let num-width = calc.max(0pt, ..w.cells.map(c => measure(set-small(c.kb)).width))
-    let bar-most = calc.max(0pt, col-width - num-width - 10pt)
+    let bar-most = col-width - num-width - 10pt
     for cell in w.cells {
       let y = rows-top + cell.row * pitch
       let x = cols-left + cell.part * col-width
@@ -1926,7 +1950,7 @@
       let rows-of = w.cells.filter(c => c.part == j).map(c => c.row)
       let (first, last) = (calc.min(..rows-of), calc.max(..rows-of))
       if first < last {
-        let x = cols-left + j * col-width - 6pt
+        let x = cols-left + j * col-width - 8pt
         place(top + left, dx: x, dy: rows-top + first * pitch,
           pdf.artifact(line(start: (0pt, 0pt), end: (0pt, (last - first) * pitch), stroke: _line.hair + soft)))
       }
@@ -1934,10 +1958,10 @@
     // The legend: each mark's sample and its sentence.
     for (i, entry) in w.legend.enumerate() {
       let b = legend-first + i * legend-pitch
-      if entry.mark == "bar" { place(top + left, dx: margin, dy: b - 4pt, pdf.artifact(rect(width: 16pt, height: 4pt, fill: mid))) }
-      else if entry.mark == "dark" { place(top + left, dx: margin, dy: b - 4pt, pdf.artifact(rect(width: 16pt, height: 4pt, fill: ink))) }
+      if entry.mark == "bar" { place(top + left, dx: margin, dy: b - 4pt, pdf.artifact(rect(width: 16pt, height: bar-height, fill: mid))) }
+      else if entry.mark == "dark" { place(top + left, dx: margin, dy: b - 4pt, pdf.artifact(rect(width: 16pt, height: bar-height, fill: ink))) }
       else if entry.mark == "line" { place(top + left, dx: margin + 8pt, dy: b - 11pt, pdf.artifact(line(start: (0pt, 0pt), end: (0pt, 11pt), stroke: _line.hair + soft))) }
-      else { tx(margin + 3pt, b, "2", size: "small", fill: soft) }
+      else { place(top + left, dx: margin + 3pt, dy: b, pdf.artifact(text(size: sizes.small, fill: soft, top-edge: "baseline", bottom-edge: "baseline", "2"))) }
       tx(margin + 24pt, b, entry.text, size: "small", fill: soft)
     }
   }

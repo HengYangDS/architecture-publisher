@@ -103,6 +103,8 @@ maintenance Change.
   count.
 - [A work with many directories or many parts is refused] → the refusal names `plates_structure_page_too_long`, and
   the page keeps one figure on one page as every plate does.
+- [Directory names come from file paths, not the model] → a directory name is not checked against the faces, as
+  the model's own text is; a name in a script the faces lack would show missing glyphs.
 - [The page needs a checkout] → without one it is absent, as the strips' facts are.
 
 ## Migration Plan

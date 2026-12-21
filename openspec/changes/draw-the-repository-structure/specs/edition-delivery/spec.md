@@ -74,3 +74,33 @@ number of directories do not fit their column, or its legend passes the body's w
 - **WHEN** a part's name takes more than two lines in its column, or an unbreakable piece of it is wider than its
   column
 - **THEN** the build refuses with `plates_structure_page_too_long`
+
+### Requirement: The legend of the repository's structure page
+
+The page SHALL set a legend under its rows, in the model's language, naming each mark the page draws: the bar and
+its number in KB (1000 bytes), the dark bar, the line, and the count of parts only when a row is shared.
+
+#### Scenario: A legend for the marks drawn
+
+- **WHEN** a directory is shared by two parts
+- **THEN** the legend names the count of parts
+
+#### Scenario: No shared directory
+
+- **WHEN** no directory holds files of two parts
+- **THEN** the legend names no count
+
+## MODIFIED Requirements
+
+### Requirement: Print plates
+
+The plates SHALL be typeset by the bundled Typst with the house class: a title page of the work's name,
+question and summary over a byline of its release, editors, licence and publisher; the contents; the reading
+page; the overview, when the model states one; one plate per view; the repository's structure page, when the
+build has a checkout whose parts own files; and the index.
+
+#### Scenario: The contents link to the plates
+
+- **WHEN** a model with an overview statement and six views is built with a checkout whose parts own files
+- **THEN** its PDF holds twelve pages
+- **AND** the overview's entry and each of the six contents rows link to their pages

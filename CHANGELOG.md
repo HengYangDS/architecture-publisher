@@ -27,10 +27,11 @@ remain pre-release contracts and may contain incompatible changes.
   stands only where a plate draws its mark. `plates_reading_page_too_long`: a sentence that takes more than two
   lines is refused. Every delivery's plates gain the page, so a pinned delivery's bytes and page count change.
 - A repository's structure page stands after the plates and before the index, where each part's files stand in the
-  repository at the pin: rows are the directories that hold them, columns the parts that own files, a bar the
-  bytes a part places directly in a directory on one scale, the part's largest directory dark, a line joining the
-  topmost and bottommost directory a part places files in, and the count of parts at a directory more than one
-  part places files in, with a legend under the rows. `plates_structure_page_too_long`: rows or columns that do
+  repository at the pin: rows are the directories that hold them and the ancestors that fork to them, columns the
+  parts that own files with each part's totals, files and directories, a bar the bytes a part places directly in a
+  directory on one scale, the part's largest directory dark, a line joining the topmost and bottommost directory a
+  part places files in, and the count of parts at a directory more than one part places files in, with a legend
+  under the rows. `plates_structure_page_too_long`: rows or columns that do
   not fit, a part's name over two lines or an unbreakable piece wider than its column, totals or directory counts
   that do not fit their column, or a legend wider than the body are refused. A delivery built with a checkout whose parts own files
   gains the page, so its bytes and page count change.

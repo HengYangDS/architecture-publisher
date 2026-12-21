@@ -6,8 +6,8 @@
  */
 
 /**
- * Bytes as KB of 1,000 bytes: this page's own rule, one decimal below ten and whole from ten, no trailing ".0".
- * Rounded in whole tenths so that a half rounds up whatever the binary fraction.
+ * Bytes as KB of 1,000 bytes: this page's own rule, one decimal below 10,000 bytes (rounded in whole tenths so
+ * that a half rounds up whatever the binary fraction) and the nearest whole KB from 10,000 bytes.
  * @param {number} bytes
  */
 function kbText(bytes) {

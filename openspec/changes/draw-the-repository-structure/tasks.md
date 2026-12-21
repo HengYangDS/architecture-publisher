@@ -39,8 +39,8 @@
       the five languages, the refusal, zero-byte files, root-only parts, a holding directory that is an ancestor,
       a single-branch ancestor, ordering ties, KB boundaries, a two-line name and an unbreakable word, and no
       overlap of the shared count. No existing page-count pin changes.
-      Met 2026-12-22: the tests pass; the existing plates, facts, delivery and line tests pass unchanged because
-      their fixtures carry no checkout.
+      Met 2026-12-22: the tests pass; the existing plates, facts, delivery and line tests pass unchanged, the
+      checkout deliveries among them included, since none pins a page count and the page fits.
 - [x] 4.2 `npm run check:static` passes in the lane, and the focused tests pass. The full suite is run by the
       proof.
       Met 2026-12-22: `check:static` exits 0, 14 of 14 spec checks passed, and the focused tests pass.
