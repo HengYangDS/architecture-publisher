@@ -93,7 +93,7 @@ export const GUIDE = Object.freeze({
     partHeading: "部件",
     name: "部件的名字。在 PDF 里点它，打开它在索引中的条目。",
     part: Object.freeze({
-      kind: "后面的词说明这是哪一种部件。",
+      kind: "这个词说明这是哪一种部件。",
       count:
         "它拥有的文件数和这些文件的总大小，取整到 KB（1 KB 是 1000 字节）；不拥有文件的部件没有条带和数量。",
       details: "作者写下的要点；冒号前是哪一方面。",
@@ -143,7 +143,7 @@ export const GUIDE = Object.freeze({
     partHeading: "部件",
     name: "部件的名字。在 PDF 裡點它，開啟它在索引中的條目。",
     part: Object.freeze({
-      kind: "後面的詞說明這是哪一種部件。",
+      kind: "這個詞說明這是哪一種部件。",
       count:
         "它擁有的檔案數和這些檔案的總大小，取整到 KB（1 KB 是 1000 位元組）；不擁有檔案的部件沒有條帶和數量。",
       details: "作者寫下的要點；冒號前是哪一方面。",
@@ -203,7 +203,7 @@ export const GUIDE = Object.freeze({
     scale: (size) =>
       `Una banda de esta longitud son ${size} de archivos, en una sola escala para todas las láminas; la pieza más pequeña aún muestra una hebra.`,
     band: (from, to, date) => {
-      const when = date ? `el commit del ${date}` : "el commit que nombra el pie";
+      const when = date ? `commit del ${date}` : "commit que nombra el pie";
       return from === null
         ? `Archivos modificados por última vez dentro de los ${to} días anteriores al ${when}.`
         : to === null

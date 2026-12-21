@@ -223,7 +223,7 @@ test("the guide's words hold the same sentences in every language", () => {
     assert.deepEqual(shape(platesWordsOf(locale).guide), en, locale);
 });
 
-test("the specimen is the detailed part whose strip is longest", () => {
+test("the specimen passes over a detailed part whose strip is under an eighth of the longest", () => {
   const model = stripModel("en", {
     components: stripModel().components.map(({ id, label, kind }) => ({
       id,

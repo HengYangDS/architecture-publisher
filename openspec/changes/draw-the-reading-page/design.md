@@ -101,7 +101,8 @@ region's label in the paper beside the card, level with the region; the kinds at
 of rows side by side on one grid, each row's label or sample ending at one edge and its sentence beginning at
 one. The specimen's runs are set as a plate's runs are, and the name links to the component's paragraph in the
 index where the edition links names. A sentence that takes more than two lines at the page's pitch is refused
-with `plates_reading_page_too_long`.
+with `plates_reading_page_too_long`, and so is a page whose kinds and rows leave no room to draw the specimen at
+least as large as a plate draws it; the specimen's zoom is capped so the rows keep at least 30 points of pitch.
 
 ### D5. Words in the five languages
 
@@ -115,8 +116,8 @@ without a native reader, as the plates' other words were; a native reader's corr
 
 - [Every edition built gains a page, so a delivery differs from a pinned one] → pinned deliveries keep the bytes
   they were delivered with; the next release rebuilds the works, and the manifest records the page count.
-- [A sentence too long for its row refuses the build] → the sentences are short and the pitch bounded; the
-  refusal names `plates_reading_page_too_long`.
+- [A sentence too long for its row, or kinds and rows that leave no room for the specimen, refuse the build]
+  → the sentences are short and the pitch bounded; the refusal names `plates_reading_page_too_long`.
 - [A mark added to the legend has no row until its Change adds one] → the row list is explicit in the record
   builder beside the words, so a new mark is taught in the Change that draws it; until then the plate's key still
   names it.

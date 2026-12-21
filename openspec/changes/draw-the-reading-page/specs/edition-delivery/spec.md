@@ -20,8 +20,9 @@ model's parts of that kind.
 
 ### Requirement: The rows of the reading page
 
-The reading page SHALL set three groups of rows — a part, its strip, and lines and grounds — each row a sample
-drawn as the plates draw that mark, beside one sentence. A row SHALL stand only for a mark the edition draws, and
+The reading page SHALL set three groups of rows — a part, its strip, and lines and grounds — each mark's row a
+sample drawn as the plates draw that mark and each region's row its name, beside one sentence. A row SHALL stand
+only for a mark the edition draws, and
 its sample SHALL be the edition's legend entry for that mark; the relation's line stands always, drawn as the
 table of lines draws one. The page's words SHALL be set in the model's language.
 
@@ -30,9 +31,10 @@ table of lines draws one. The page's words SHALL be set in the model's language.
 - **WHEN** a model is built whose plates draw no boundary or no status
 - **THEN** the reading page has no row for that mark
 
-#### Scenario: A sentence too long
+#### Scenario: The page does not fit
 
-- **WHEN** the reading page's words cannot be set at two lines a sentence in the space the page keeps
+- **WHEN** the reading page's words cannot be set at two lines a sentence in the space the page keeps, or its
+  kinds and rows leave no room for the specimen
 - **THEN** the build refuses with `plates_reading_page_too_long`
 
 ### Requirement: The rows of a matrix edition
