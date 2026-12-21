@@ -391,6 +391,13 @@ the pinned data and the reader file in `data/` as `data/model.json`, `data/<mode
 The manifest records delivery version 11; the names come from one table and are recorded in
 [the operations reference](reference/operations.md).
 
+On 2026-12-21 `composable-parts` was marked finished. A part is one card of regions that compose — its outline, its
+name and kind, the strip of what it owns, its counts and its details — each drawn where the part has the fact; the
+words the edition sets of a measure are made from the fact; a kind's icon stands by its label on the card; a
+plate's key keeps the strip and the lines; and the reading page, built by the Change `draw-the-reading-page` and
+landed on `dev` at `e42c8a23`, teaches the figures' marks once after the contents and before the overview
+([the design reference](reference/design.md)).
+
 - [x] `carrier`: this queue and its test, the roles named without a kind of holder, and a README that claims no
       more than the check proves.
 - [x] `command-line`: commands, help and status output built on established libraries, for readers at a terminal
@@ -478,7 +485,7 @@ The manifest records delivery version 11; the names come from one table and are 
       overview, a plate's number and view), where `00-overview` and a first plate of a view named overview read alike
       today; the model, the pinned data and the reader file in `data/`. The owner asked on 2026-11-17 that what is
       delivered be organised and named by a rule.
-- [ ] `composable-parts`: a part is a card of regions that compose: its outline, its name and kind, the strip of
+- [x] `composable-parts`: a part is a card of regions that compose: its outline, its name and kind, the strip of
       what it owns, its counts and its details, each drawn where the part has the fact. Cards and strips are no
       longer two exclusive ways of drawing a part. A planned part that owns no file yet has no strip. The words
       the edition sets of a measure are made from the fact. A kind's icon stands by its label on the card, a

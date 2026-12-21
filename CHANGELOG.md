@@ -58,6 +58,10 @@ remain pre-release contracts and may contain incompatible changes.
 - The queue's item `delivery-layout` is finished: a delivery lays out each thing by kind, the print edition, the
   page and the manifest at its top, each page's image in `images/` named by what it shows, and the model, the pinned
   data and the reader file in `data/`; the manifest records delivery version 11.
+- The queue's item `composable-parts` is finished: a part is one card of regions drawn where the part has the
+  fact, the words of a measure come from its fact, a kind's icon stands by its label on the card, a plate's key
+  keeps the strip and the lines, and a reading page after the contents and before the overview teaches the
+  figures' marks once.
 
 ### Changed
 
