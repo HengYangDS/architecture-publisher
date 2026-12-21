@@ -152,19 +152,19 @@ test("a build draws the overview a model states in the plates, the same bytes tw
   const images = (await fs.readdir(path.join(out, "images"))).sort();
   // The image named without its width is the one at the default width, 3840 px.
   assert.deepEqual(
-    images.filter((name) => name.startsWith("00-")),
-    ["00-overview-2400.png", "00-overview-6000.png", "00-overview.png"],
+    images.filter((name) => name.startsWith("overview")),
+    ["overview-2400.png", "overview-6000.png", "overview.png"],
   );
-  assert.equal(pngWidth(await fs.readFile(path.join(out, "images", "00-overview.png"))), 3840);
-  const image = await fs.readFile(path.join(out, "images", "00-overview-2400.png"));
+  assert.equal(pngWidth(await fs.readFile(path.join(out, "images", "overview.png"))), 3840);
+  const image = await fs.readFile(path.join(out, "images", "overview-2400.png"));
   assert.equal(pngWidth(image), 2400);
-  const wide = await fs.readFile(path.join(out, "images", "00-overview-6000.png"));
+  const wide = await fs.readFile(path.join(out, "images", "overview-6000.png"));
   assert.equal(pngWidth(wide), 6000);
   assert.equal(sha256(image), OVERVIEW_PNG);
   const again = path.join(path.dirname(out), "again");
   await buildDelivery(file, again, { media: ["plates"], png: [2400, 6000] });
-  assert.ok(image.equals(await fs.readFile(path.join(again, "images", "00-overview-2400.png"))));
-  assert.ok(wide.equals(await fs.readFile(path.join(again, "images", "00-overview-6000.png"))));
+  assert.ok(image.equals(await fs.readFile(path.join(again, "images", "overview-2400.png"))));
+  assert.ok(wide.equals(await fs.readFile(path.join(again, "images", "overview-6000.png"))));
   const manifest = JSON.parse(await fs.readFile(path.join(out, "manifest.json"), "utf8"));
   assert.match(manifest.overview.statement.sha256, /^[0-9a-f]{64}$/u);
   assert.equal(manifest.overview.typst, TYPST_VERSION);
@@ -177,6 +177,25 @@ test("a build draws the overview a model states in the plates, the same bytes tw
   const checked = await checkModel(file, { media: ["plates"] });
   assert.equal(checked.overview.typst, TYPST_VERSION);
   assert.equal(checked.overview.date, null);
+});
+
+test("a view named overview is a plate of its own, its image beside the overview's", async (t) => {
+  const statement = everyBlock();
+  statement.blocks[0].view = "overview";
+  const file = await stated(t, {
+    overview: statement,
+    views: [{ id: "overview", members: ["a", "b"] }],
+  });
+  const out = path.join(await temporaryDirectory(t, "archpub-overview-view-"), "delivery");
+  await buildDelivery(file, out, { media: ["plates"], png: [3840] });
+  const images = (await fs.readdir(path.join(out, "images"))).sort();
+  assert.deepEqual(images, ["01-overview.png", "overview.png"]);
+  const [overview, plate] = await Promise.all(
+    ["overview.png", "01-overview.png"].map((name) => fs.readFile(path.join(out, "images", name))),
+  );
+  assert.equal(pngWidth(overview), 3840);
+  assert.equal(pngWidth(plate), 3840);
+  assert.notEqual(sha256(overview), sha256(plate));
 });
 
 test("with the checkout, the overview prints the revision's commit date", async (t) => {

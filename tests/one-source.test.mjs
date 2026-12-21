@@ -53,19 +53,62 @@ const asWord = (name) => new RegExp(`(?<=[\\s"'\`/])${escaped(name)}(?![\\w-]|\\
 const OWN = Object.values(NAMES.filesOf("id")).map((file) => escaped(path.extname(file)));
 
 /**
+ * A staged directory's name where a staged path is formed: at the head of a path in quotes, from the staged root
+ * or not, joined to a path by `path.join`, or given whole to a name; not a JSON pointer into a field of that name
+ * (`/plates/${…}`), a field read by its name, a comparison or a word.
+ */
+const asDirectory = (name) => {
+  const it = escaped(name);
+  return new RegExp(
+    [
+      `(?<=["'\`])${it}/`,
+      `(?<=["'\`]/)${it}/(?!\\$\\{)`,
+      `path\\.join\\([^()]*["'\`]${it}["'\`]`,
+      `(?<![=!<>])=\\s*["'\`]${it}["'\`]`,
+    ].join("|"),
+    "u",
+  );
+};
+
+/** The directories a delivery's files stand in: the head of each path of the table. */
+const DIRECTORIES = Object.freeze([
+  ...new Set(
+    Object.values(NAMES.DELIVERY)
+      .filter((name) => name.includes("/"))
+      .map((name) => name.split("/")[0]),
+  ),
+]);
+
+/** The directory the delivery's images stand in. */
+const MEDIA = NAMES.DELIVERY.overviewImage.split("/")[0];
+
+/** A word of letters alone, such as `images`, `data` or `overview`, which code also uses of other things. */
+const plainWord = (name) => /^[a-z]+$/u.test(name);
+
+/**
  * What the unit of names states or forms, each with the search that finds it written again elsewhere. A name it
  * states is found in quotes: a file's name as a word of a text, between quotes, spaces or a path's slash, and any
  * other name whole or at the head of a path, so that a placeholder such as `<model.json>` or the word "images" in
  * prose is not. A name it forms is found by the form the census found.
  */
 const NAMED = Object.freeze([
-  ...[...new Set(Object.values(NAMES).filter((value) => typeof value === "string"))].map(
-    (value) => ({
-      what: value,
-      pattern: value.includes(".")
-        ? asWord(value)
-        : new RegExp(`(?<=["'\`])${escaped(value)}(?=["'\`/])`, "u"),
-    }),
+  ...[...new Set(Object.values(NAMES).filter((value) => typeof value === "string"))].flatMap(
+    (value) => {
+      if (value.includes(".")) return [{ what: value, pattern: asWord(value) }];
+      // A directory is found where a path is formed; a plain word that is no directory, such as the overview's page
+      // name, only as the file's name under the media's directory, so that the word in code of another thing and an
+      // import of a module of that name are not.
+      if (plainWord(value))
+        return DIRECTORIES.includes(value)
+          ? [{ what: value, pattern: asDirectory(value) }]
+          : [
+              {
+                what: value,
+                pattern: new RegExp(`(?<=${escaped(MEDIA)}/)${escaped(value)}(?=[-.])`, "u"),
+              },
+            ];
+      return [{ what: value, pattern: new RegExp(`(?<=["'\`])${escaped(value)}(?=["'\`/])`, "u") }];
+    },
   ),
   {
     what: "a file named by the model's id",
@@ -90,24 +133,6 @@ const repetitions = (found) =>
 
 /** The table of the names the JavaScript shares with the house class, which both read. */
 const { SHARED } = NAMES;
-
-/**
- * A staged directory's name where a staged path is formed: at the head of a path in quotes, from the staged root
- * or not, joined to a path by `path.join`, or given whole to a name; not a JSON pointer into a field of that name
- * (`/plates/${…}`), a field read by its name, a comparison or a word.
- */
-const asDirectory = (name) => {
-  const it = escaped(name);
-  return new RegExp(
-    [
-      `(?<=["'\`])${it}/`,
-      `(?<=["'\`]/)${it}/(?!\\$\\{)`,
-      `path\\.join\\([^()]*["'\`]${it}["'\`]`,
-      `(?<![=!<>])=\\s*["'\`]${it}["'\`]`,
-    ].join("|"),
-    "u",
-  );
-};
 
 /**
  * Each name of the table, with the search that finds it written again in the JavaScript or the Typst: a staged or
@@ -181,7 +206,7 @@ test("a delivery's files, its pages' and plates' names, a short revision and the
 
 test("a name written again is found however it is written, and a placeholder, a word of prose or a comment is not", () => {
   const found = (text) => repetitions([{ file: "src/scratch.mjs", code: code(text) }]);
-  const { MANIFEST, ACCEPTANCE, SIGNATURE, MODEL, IMAGES, FIGURES, TYPST_VERSION } = NAMES;
+  const { MANIFEST, ACCEPTANCE, SIGNATURE, DATA, MODEL, IMAGES, FIGURES, TYPST_VERSION } = NAMES;
   assert.deepEqual(found('fs.writeFile(path.join(staging, "manifest.json"), bytes);'), [
     `src/scratch.mjs repeats ${MANIFEST}`,
   ]);
@@ -189,9 +214,11 @@ test("a name written again is found however it is written, and a placeholder, a 
     `src/scratch.mjs repeats ${ACCEPTANCE}`,
     `src/scratch.mjs repeats ${SIGNATURE}`,
   ]);
-  assert.deepEqual(found("'#let stated = json(\"model.json\")'"), [
+  assert.deepEqual(found("'#let stated = json(\"data/model.json\")'"), [
+    `src/scratch.mjs repeats ${DATA}`,
     `src/scratch.mjs repeats ${MODEL}`,
   ]);
+  assert.deepEqual(found('import { readOverview } from "./overview.mjs";'), []);
   assert.deepEqual(found('command.argument("<model.json>", "the model to check");'), []);
   assert.deepEqual(found("// writes manifest.json beside the files\nconst kept = MANIFEST;"), []);
   assert.deepEqual(
@@ -223,13 +250,13 @@ test("the names a delivery's files take are the ones it has always delivered", (
   assert.deepEqual(NAMES.filesOf("work"), {
     plates: "work.pdf",
     page: "work.html",
-    data: "work.json",
-    reader: "work.md",
+    data: "data/work.json",
+    reader: "data/work.md",
   });
   const plate = { page: 3, views: ["context", "flow"] };
   assert.equal(NAMES.pageName(plate), "03-context+flow");
   assert.equal(NAMES.pageName({ page: 104, views: ["one"] }), "104-one");
-  assert.equal(NAMES.imageFile(NAMES.DEFAULT_WIDTH, NAMES.OVERVIEW_PAGE), "images/00-overview.png");
+  assert.equal(NAMES.imageFile(NAMES.DEFAULT_WIDTH, NAMES.OVERVIEW_PAGE), "images/overview.png");
   assert.equal(NAMES.imageFile(960, NAMES.pageName(plate)), "images/03-context+flow-960.png");
   assert.deepEqual(NAMES.figureFiles("03-context+flow"), [
     { format: "png", file: "figures/03-context+flow.png" },
@@ -348,7 +375,7 @@ test("the table names what the class has always been staged under and labelled w
   assert.ok(
     Object.isFrozen(SHARED) && Object.isFrozen(SHARED.files) && Object.isFrozen(SHARED.labels),
   );
-  assert.equal(NAMES.MODEL, SHARED.delivered.model);
+  assert.equal(NAMES.MODEL, "data/model.json");
   assert.equal(NAMES.stagedPlate(3), "plates/03.svg");
 });
 

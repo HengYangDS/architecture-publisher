@@ -35,30 +35,23 @@ const table = (/** @type {URL} */ file) =>
 export const SHARED = table(SHARED_FILE);
 
 /**
- * The files at the top of a delivery, each with its name or pattern, when it is written and what it holds: the
- * table beside this module, from which the names below are taken and the operations reference's table is written;
- * `DELIVERY` maps each file's role to its name or pattern, `DELIVERY_ROWS` holds the rows.
+ * The files of a delivery, each with its name or pattern, when it is written and what it holds: the table beside
+ * this module, from which the names below are taken and the operations reference's table is written; `DELIVERY`
+ * maps each file's role to its name or pattern, `DELIVERY_ROWS` holds the rows.
  */
 const DELIVERY_FILES = table(new URL("./delivery.json", import.meta.url));
-// The delivered model's name is the shared table's, which the house class reads to attach it; the row says so.
 export const DELIVERY = Object.freeze(
-  Object.fromEntries(
-    DELIVERY_FILES.files.map((row) => [
-      row.role,
-      row.name === "{shared}" ? SHARED.delivered.model : row.name,
-    ]),
-  ),
+  Object.fromEntries(DELIVERY_FILES.files.map((row) => [row.role, row.name])),
 );
 
 /** The manifest, which names every other file a build delivers, with its digest. */
 export const MANIFEST = DELIVERY.manifest;
 
 /**
- * The model as the build read it, which a delivery carries beside its data and the plates attach by the same
- * name: the table states it, since the class names it too. The model staged for the class is spelt alike and is not
- * the same fact.
+ * The model as the build read it, which a delivery carries in `data/`: the table states it. The plates' PDF
+ * attaches the model by the plain name the shared table gives (`SHARED.delivered.model`), which is not this path.
  */
-export const MODEL = SHARED.delivered.model;
+export const MODEL = DELIVERY.model;
 
 /** The acceptance record, which an acceptance writes beside a build. */
 export const ACCEPTANCE = DELIVERY.acceptance;
@@ -74,6 +67,9 @@ export const IMAGES = DELIVERY.plateImage.split("/")[0];
 
 /** The directory of each plate's figure set alone. */
 export const FIGURES = DELIVERY.figure.split("/")[0];
+
+/** The directory of the delivered model, the pinned data and the reader file. */
+export const DATA = DELIVERY.model.split("/")[0];
 
 /** The roles of the files a delivery names by its model's id: the rows of the table whose pattern holds the id. */
 const BY_ID = DELIVERY_FILES.files
@@ -121,8 +117,8 @@ export const two = (number) => String(number).padStart(2, "0");
 /** The number the overview's page takes, which no plate has: plates are numbered from 1. */
 const OVERVIEW = 0;
 
-/** The name of the overview's page among the plates' images. */
-export const OVERVIEW_PAGE = `${two(OVERVIEW)}-overview`;
+/** The name of the overview's page among the plates' images: what it shows, with no plate's number. */
+export const OVERVIEW_PAGE = "overview";
 
 /**
  * The name of a plate's page among the plates' images and figures: `NN-<view>`.
@@ -149,7 +145,7 @@ export const DELIVERY_ROWS = DELIVERY_FILES.files;
 /**
  * The image file of one page of the plates at one width.
  * @param {number} width
- * @param {string} name a page's name, `00-overview` or `NN-<view>`
+ * @param {string} name a page's name, `overview` or `NN-<view>`
  */
 export const imageFile = (width, name) =>
   width === DEFAULT_WIDTH ? `${IMAGES}/${name}.png` : `${IMAGES}/${name}-${width}.png`;

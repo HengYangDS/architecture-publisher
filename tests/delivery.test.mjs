@@ -35,7 +35,7 @@ test("a delivery holds the plates, its images, its figures alone, the page and a
   assert.deepEqual(built.views, ["containers-tiers", "containers-automatic"]);
   const manifest = await readJson(path.join(out, "manifest.json"));
   assert.equal(manifest.format, "architecture-publisher.delivery");
-  assert.equal(manifest.version, 10);
+  assert.equal(manifest.version, 11);
   // Without a checkout no part has a strip, which is no fallback to warn of; the palette is the default.
   const { palette, names, bands } = manifest.style;
   assert.deepEqual([palette, names, bands], ["indigo", INDIGO, null]);
@@ -64,16 +64,16 @@ test("a delivery holds the plates, its images, its figures alone, the page and a
     manifest.artifacts.map(({ path: file }) => file),
     [
       "big-bank.html",
-      "big-bank.json",
-      "big-bank.md",
       "big-bank.pdf",
+      "data/big-bank.json",
+      "data/big-bank.md",
+      "data/model.json",
       "figures/01-containers-tiers.png",
       "figures/01-containers-tiers.svg",
       "figures/02-containers-automatic.png",
       "figures/02-containers-automatic.svg",
       "images/01-containers-tiers.png",
       "images/02-containers-automatic.png",
-      "model.json",
     ],
   );
   assert.deepEqual(manifest.artifacts, await digestTree(out, new Set(["manifest.json"])));
@@ -238,7 +238,7 @@ test("files verified against the checkout are recorded and cited on the page at 
   // A cited file is recorded once, in the data, with its digest, its owner and the relations that cite it; the
   // manifest keeps the binding's state and the number of files it recorded.
   assert.deepEqual(manifest.sources, { state: "verified", count: 1 });
-  const data = await readJson(path.join(out, "page.json"));
+  const data = await readJson(path.join(out, "data/page.json"));
   assert.deepEqual(formatProblems(data), []);
   assert.deepEqual(
     data.evidence.map(({ path: file, owner, relations: citing, state }) => [

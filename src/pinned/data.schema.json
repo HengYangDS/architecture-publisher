@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$comment": "The delivery format's one statement of its data: the publisher writes the data in the shape it states (src/pinned/format.mjs), each object's keys in the order its properties are listed here; tools/docs/references.mjs writes the data reference's tables from the descriptions; and the tests hold every data file they build to it.",
   "title": "Architecture Publisher data",
-  "description": "The pinned plates as data, `<model id>.json` at the top of a delivery: what the build read, measured and drew of one work at one pin. Each object holds its keys in the order the schema lists them, so two builds of one state write the same bytes. A key the build held no value for is absent; none is written as zero, null or a default. The schema states the data of the release that ships it. A later release of the same delivery version may add a member, a key of an entry or a value of a list; it removes no key and changes the meaning of none, so a reader of its data ignores a key it does not know.",
+  "description": "The pinned plates as data, `data/<model id>.json` in a delivery: what the build read, measured and drew of one work at one pin. Each object holds its keys in the order the schema lists them, so two builds of one state write the same bytes. A key the build held no value for is absent; none is written as zero, null or a default. The schema states the data of the release that ships it. A later release of the same delivery version may add a member, a key of an entry or a value of a list; it removes no key and changes the meaning of none, so a reader of its data ignores a key it does not know.",
   "type": "object",
   "additionalProperties": false,
   "required": [

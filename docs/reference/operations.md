@@ -406,7 +406,7 @@ house faces, Noto Sans CJK SC and no package; each text's glyph box must stay 48
 pt from either side and 16 pt from the top and the bottom, over no other text
 and under no line or ring (`overview_text_over_line`). The plates set
 the page in place with the plates' foot, so its text stays text; it is
-delivered as `images/00-overview.png` and at each other `--png` width, the same
+delivered as `images/overview.png` and at each other `--png` width, the same
 bytes from the same inputs.
 
 ## The guide
@@ -464,13 +464,13 @@ now bundled); Archify's own guidance keeps a page to four native diagrams.
 | ------------------------------- | -------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
 | `<model id>.pdf`                | unless excluded                                    | The plates.                                                                                                 |
 | `<model id>.html`               | unless excluded                                    | The standalone interactive page.                                                                            |
-| `images/00-overview.png`        | with the plates, when the model states an overview | The overview's page at 3840 px wide.                                                                        |
+| `images/overview.png`           | with the plates, when the model states an overview | The overview's page at 3840 px wide.                                                                        |
 | `images/NN-<view>.png`          | with the plates, for each plate                    | Plate `NN`'s page at 3840 px wide, numbered from 01 in reading order.                                       |
 | `images/<name>-<width>.png`     | with the plates, at each other width `--png` names | The overview's or a plate's page at that width.                                                             |
 | `figures/NN-<view>.png`, `.svg` | with the plates, for each plate                    | Plate `NN`'s figure and key alone: a PNG on a transparent ground, and an SVG of shapes and outlined glyphs. |
-| `model.json`                    | in every delivery                                  | The model the build read, byte for byte.                                                                    |
-| `<model id>.json`               | in every delivery                                  | The pinned plates as [data](data.md).                                                                       |
-| `<model id>.md`                 | in every delivery                                  | The [reader file](data.md#the-reader-file).                                                                 |
+| `data/model.json`               | in every delivery                                  | The model the build read, byte for byte.                                                                    |
+| `data/<model id>.json`          | in every delivery                                  | The pinned plates as [data](data.md).                                                                       |
+| `data/<model id>.md`            | in every delivery                                  | The [reader file](data.md#the-reader-file).                                                                 |
 | `manifest.json`                 | in every delivery                                  | The build record, which names every file above with its digest.                                             |
 | `acceptance.json`               | once `archpub accept` has run                      | The acceptance record.                                                                                      |
 | `acceptance.sig`                | when the reviewer signs                            | The record's SSH signature.                                                                                 |
@@ -480,9 +480,10 @@ now bundled); Archify's own guidance keeps a page to four native diagrams.
 
 Nothing else is written at the top of the delivery.
 
-The manifest records its format and version 10 (the deliveries before it recorded the plates as a top-level array and
-their release on `edition`; `platePages` in `src/manifest.mjs` reads either shape, telling them apart by the shape
-rather than the version), the publisher's name and version, the model id, title, language,
+The manifest records its format and version 11 (version 11 moved the model, the data and the reader file into
+`data/` and named the overview's image `overview.png`; the deliveries before version 10 recorded the plates as a
+top-level array and their release on `edition`; `platePages` in `src/manifest.mjs` reads either shape, telling them
+apart by the shape rather than the version), the publisher's name and version, the model id, title, language,
 digest, size and file, the declared repository, the build's quality and media, in `style` the palette the plates
 are drawn in: the palette's id (`custom` for the work's own) with its Chinese and English names and its resolved
 ground, ink, dye

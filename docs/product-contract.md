@@ -91,16 +91,17 @@ when the caller sets `SOURCE_DATE_EPOCH`.
 
 ## Outputs
 
-A delivery holds the print edition as `<model id>.pdf`; the interactive page as
-one standalone `<model id>.html`; in `images/`, the overview's page as
-`00-overview.png` and each plate's page as `NN-<view>.png`, at 3840 px or the
-widths the caller names; in `figures/`, each plate's figure and key alone as
-`NN-<view>.png`, on a transparent ground, and `NN-<view>.svg`; and `manifest.json`. A build may deliver either
-medium alone. The
+A delivery holds at its top the print edition as `<model id>.pdf`, the
+interactive page as one standalone `<model id>.html`, and `manifest.json`; in
+`images/`, the overview's page as `overview.png` and each plate's page as
+`NN-<view>.png`, at 3840 px or the widths the caller names; and in `figures/`,
+each plate's figure and key alone as `NN-<view>.png`, on a transparent ground,
+and `NN-<view>.svg`. A build may deliver either medium alone. The
 [operations reference](reference/operations.md#the-delivery) lists the manifest fields.
 
-Every delivery, whichever media it carries, also holds `model.json`, the model
-the build read, byte for byte; `<model id>.json`, the pinned edition as data:
+Every delivery, whichever media it carries, also holds in `data/` `model.json`,
+the model the build read, byte for byte; `<model id>.json`, the pinned edition
+as data:
 the work, the pin, the views, every component, relation and group with its
 origin, every measured fact, one evidence table of every file the model claims
 or cites and every range the guide cites, and for each plate what it drew and

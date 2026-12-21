@@ -80,8 +80,8 @@ test("the head states the pin, the model, the data's digest, the counts and the 
   assert.deepEqual(head.slice(1, 8), [
     "Reader file of the work `shop` in `en`, written by Architecture Publisher 0.15.0.",
     `- Pin: \`shop\` \`${REVISION}\` · verified at the pin · date 2026-11-10 · release \`v1.2.0\``,
-    `- Model: \`model.json\` · version 5 · ${data.model.bytes} bytes · SHA-256 \`${data.model.sha256}\``,
-    `- Data: \`shop.json\` · SHA-256 \`${digest}\``,
+    `- Model: \`data/model.json\` · version 5 · ${data.model.bytes} bytes · SHA-256 \`${data.model.sha256}\``,
+    `- Data: \`data/shop.json\` · SHA-256 \`${digest}\``,
     "- Statements: components 4 · relations 4 · groups 1 · cited 4 · unchecked 0 · uncited 4",
     "- Also in this delivery: `shop.pdf`, `images/`, `figures/`, `shop.html`, `manifest.json`",
     "- measured at the pin: `largest-part` `4000 bytes` · `pin-date` `2026-11-10` · `pin-release` `v1.2.0` · `files-read` `3 files`",
@@ -242,7 +242,7 @@ test("what is not covered names the excluded paths with their reasons, and the c
   assert.ok(!/no checkout|names no guide|no plates/u.test(uncovered.join("\n")));
   const checking = section(text, "Checking again").join("\n");
   assert.match(checking, /`archpub verify <delivery>`/u);
-  assert.match(checking, /`archpub check model\.json --repo <checkout>`/u);
+  assert.match(checking, /`archpub check data\/model\.json --repo <checkout>`/u);
 });
 
 test("a section with nothing to say is not written", async () => {
@@ -351,7 +351,7 @@ test("a Chinese work is written in Chinese alone, its ids, values and paths as c
   assert.ok(zh.text.includes("- 按清单核验本交付物的文件：`archpub verify <delivery>`\n"));
   // The commands are written alike in every language.
   assert.ok(zh.text.includes("`archpub verify <delivery>`"));
-  assert.ok(zh.text.includes("`archpub check model.json --repo <checkout>`"));
+  assert.ok(zh.text.includes("`archpub check data/model.json --repo <checkout>`"));
 });
 
 test("two builds of one state write the same bytes, and the file names no holder of a role", async () => {

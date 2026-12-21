@@ -59,7 +59,7 @@ async function inked(stated, said, locale = "en") {
   const box = boxes.find(({ text }) => text === said);
   assert.ok(box, `the overview sets no text "${said.slice(0, 30)}…"`);
   const typeset = await typesetWork({ ...work, model }, stated, [WIDTH]);
-  const page = typeset.png.find(({ file }) => file.startsWith("images/00-overview"));
+  const page = typeset.png.find(({ file }) => file.startsWith("images/overview"));
   const image = readPng(page.bytes);
   const region = {
     left: Math.floor(box.x * PX) - 2,

@@ -17,9 +17,17 @@ import { loadIcons } from "./icons.mjs";
 import { explainerPage, writeDelivery, writePage } from "./map/explainer.mjs";
 import { asAuthored } from "./map/guide-figures.mjs";
 import { guideSummary } from "./map/guide.mjs";
-import { pageRunner, pageStartsAgain } from "./map/page-run.mjs";
+import { begun, pageRunner, pageStartsAgain } from "./map/page-run.mjs";
 import { loadModel } from "./model/load.mjs";
-import { FIGURES, IMAGES, MANIFEST, TYPST_VERSION, filesOf, plateNumbersOf } from "./names.mjs";
+import {
+  DATA,
+  FIGURES,
+  IMAGES,
+  MANIFEST,
+  TYPST_VERSION,
+  filesOf,
+  plateNumbersOf,
+} from "./names.mjs";
 import { headLinesOf } from "./plates/head.mjs";
 import { platesRecord } from "./plates/record.mjs";
 import { platesWordsOf } from "./plates/words.mjs";
@@ -163,30 +171,6 @@ const looseLines = (loose) =>
         ? `The overview leaves the line "${line}" short of its measure: it has no place to open. It is a line of the text "${text}".`
         : `The overview leaves the line "${line}" short of its measure: spread, it would open ${opening.toFixed(2)} em at each place. It is a line of the text "${text}".`,
   }));
-
-/**
- * Start a page and wait until its first run of Archify has begun, or until the page is done without one: the work
- * that follows holds this process, and Archify's run goes on beside it in a process of its own.
- * @param {(started: () => void) => Promise<any>} start
- */
-async function begun(start) {
-  /** @type {() => void} */
-  let started = () => {};
-  const running = new Promise((resolve) => {
-    started = () => resolve(undefined);
-  });
-  const work = start(started);
-  work.catch(() => {});
-  await Promise.race([
-    running,
-    work.then(
-      () => {},
-      () => {},
-    ),
-  ]);
-  // Held in an object: an async function that returned the promise itself would wait for it.
-  return { work };
-}
 
 /**
  * Validate, bind, plan and compose without writing anything. Only the media
@@ -566,8 +550,9 @@ export async function buildDelivery(modelPath, out, options = {}, listener = () 
       verifySupply("house"),
       verifySupply("opentype"),
     ]);
-    // With the plates typeset each plate's page is known: the pinned plates is gathered again and written.
+    // With the plates typeset each plate's page is known: the pinned plates is gathered again and written in `data/`.
     const pinned = pinnedEdition(prepared, chosen.png, plates?.platePages);
+    await fs.mkdir(path.join(staging, DATA));
     for (const [file, bytes] of pinned.files) await fs.writeFile(path.join(staging, file), bytes);
     const manifest = deliveryManifest({
       prepared,

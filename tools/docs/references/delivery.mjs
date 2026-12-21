@@ -1,7 +1,6 @@
-// A delivery's files as the table beside the names states them (src/delivery.json), with the delivered model's name
-// the shared table gives (src/shared.json), as the blocks of references.mjs print them: the operations reference's
-// table of the files, and the ids a model may not take, which the tree's own src/names.mjs computes and the data and
-// the refusals references name.
+// A delivery's files as the table beside the names states them (src/delivery.json), as the blocks of references.mjs
+// print them: the operations reference's table of the files, and the ids a model may not take, which the tree's own
+// src/names.mjs computes and the data and the refusals references name.
 import { exported, readJson } from "./text.mjs";
 
 /**
@@ -10,12 +9,9 @@ import { exported, readJson } from "./text.mjs";
  */
 export async function deliveryFiles(root) {
   const delivery = await readJson(root, "src/delivery.json");
-  const shared = await readJson(root, "src/shared.json");
-  /** A file's name or pattern, the delivered model's name in place of `{shared}`. */
-  const named = (/** @type {any} */ row) => row.name.replace("{shared}", shared.delivered.model);
   /** A file's name as a reference prints it: `{id}` as `<model id>`, any other part of a pattern in angle brackets. */
   const shown = (/** @type {any} */ row) =>
-    named(row)
+    row.name
       .split(", ")
       .map(
         (/** @type {string} */ part) =>

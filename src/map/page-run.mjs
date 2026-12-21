@@ -47,3 +47,27 @@ export function pageRunner(model, guide, { quality, repo, owned, deliver, begun,
     state.work = (await begun(pageOf(planned, numbers, state.stop.signal))).work;
   };
 }
+
+/**
+ * Start a page and wait until its first run of Archify has begun, or until the page is done without one: the work
+ * that follows holds this process, and Archify's run goes on beside it in a process of its own.
+ * @param {(started: () => void) => Promise<any>} start
+ */
+export async function begun(start) {
+  /** @type {() => void} */
+  let started = () => {};
+  const running = new Promise((resolve) => {
+    started = () => resolve(undefined);
+  });
+  const work = start(started);
+  work.catch(() => {});
+  await Promise.race([
+    running,
+    work.then(
+      () => {},
+      () => {},
+    ),
+  ]);
+  // Held in an object: an async function that returned the promise itself would wait for it.
+  return { work };
+}

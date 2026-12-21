@@ -46,7 +46,7 @@ test("a delivery's plates are read by one accessor, which reads the array and th
   // the current version records them as an object with `pages`, `release` and `date`. The shape decides, not the
   // version: version 8 and version 9 both wrote the array (a version 9 object also stands in this worktree's own
   // build output), so a reader that keyed on the version would lose a version 8 delivery's plates and its release.
-  assert.equal(DELIVERY_VERSION, 10);
+  assert.equal(DELIVERY_VERSION, 11);
   const pages = [{ page: 1, views: ["one"] }];
   for (const version of [8, 9, 10]) {
     assert.deepEqual(

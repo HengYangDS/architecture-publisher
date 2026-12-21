@@ -41,15 +41,15 @@ test("the data holds its members in one order, and only those the build holds", 
     stated.filter((member) => member !== "overview"),
   );
   assert.deepEqual(formatProblems(data), []);
-  assert.deepEqual(data.delivery, { format: "architecture-publisher.delivery", version: 10 });
+  assert.deepEqual(data.delivery, { format: "architecture-publisher.delivery", version: 11 });
   assert.deepEqual(data.publisher, { name: "architecture-publisher", version: "0.15.0" });
-  assert.deepEqual(data.model, { file: "model.json", ...input.file });
+  assert.deepEqual(data.model, { file: "data/model.json", ...input.file });
   assert.deepEqual(data.media, ["plates", "page"]);
   // A model without a guide has no such member; the overview, drawn from the model's statement, stands before the
   // plates under its statement's digest, without a face.
   const overview = {
     statement: "5".repeat(64),
-    images: [{ width: 3840, file: "images/00-overview.png" }],
+    images: [{ width: 3840, file: "images/overview.png" }],
   };
   const other = platesData({ ...input, guide: null, overview });
   assert.deepEqual(

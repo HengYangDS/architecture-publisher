@@ -1,5 +1,5 @@
 {
-  "$comment": "The files at the top of a delivery, each once, in the operations reference's order: its role, its name or the pattern a build forms it from, when it is written, what it holds, and for a file whose name is fixed or the model's id, what a refusal calls it. src/names.mjs reads the names and the default width, src/projection.mjs the calls, and tools/docs/references.mjs writes the reference's table from the rows. {shared} is the name src/shared.json gives, which the house class reads too. In a pattern, {id} is the model's id, {NN} a plate's number in two digits, {view} its views, {name} a page's name and {width} a width in pixels; {default} in a row's text is the default width.",
+  "$comment": "The files of a delivery, each once, in the operations reference's order: its role, its name or the pattern a build forms it from, when it is written, what it holds, and for a file whose name is fixed or the model's id, what a refusal calls it. src/names.mjs reads the names and the default width, src/projection.mjs the calls, and tools/docs/references.mjs writes the reference's table from the rows. The print edition, the page and the manifest stand at the top; images/ and figures/ hold the pages' images and each plate's figure; data/ holds the model, the pinned data and the reader file. In a pattern, {id} is the model's id, {NN} a plate's number in two digits, {view} its views, {name} a page's name and {width} a width in pixels; {default} in a row's text is the default width.",
   "defaultWidth": 3840,
   "files": [
     {
@@ -18,7 +18,7 @@
     },
     {
       "role": "overviewImage",
-      "name": "images/00-overview.png",
+      "name": "images/overview.png",
       "when": "with the plates, when the model states an overview",
       "holds": "The overview's page at {default} px wide."
     },
@@ -42,21 +42,21 @@
     },
     {
       "role": "model",
-      "name": "{shared}",
+      "name": "data/model.json",
       "when": "in every delivery",
       "holds": "The model the build read, byte for byte.",
       "called": "the model the build read"
     },
     {
       "role": "data",
-      "name": "{id}.json",
+      "name": "data/{id}.json",
       "when": "in every delivery",
       "holds": "The pinned plates as [data](data.md).",
       "called": "its data"
     },
     {
       "role": "reader",
-      "name": "{id}.md",
+      "name": "data/{id}.md",
       "when": "in every delivery",
       "holds": "The [reader file](data.md#the-reader-file).",
       "called": "its reader file"

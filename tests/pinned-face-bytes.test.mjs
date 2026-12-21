@@ -99,7 +99,7 @@ test("an overview's page moves every plate one page on and is no plate itself", 
   assert.deepEqual(
     withOverview.png.map(({ file }) => file),
     [
-      `images/00-overview-${IMAGE_WIDTH}.png`,
+      `images/overview-${IMAGE_WIDTH}.png`,
       `images/01-overview-${IMAGE_WIDTH}.png`,
       `images/02-pipeline-${IMAGE_WIDTH}.png`,
     ],

@@ -52,6 +52,14 @@ remain pre-release contracts and may contain incompatible changes.
 
 ### Changed
 
+- **Breaking:** a delivery is laid out by kind. The print edition `<model id>.pdf`, the page `<model id>.html` and
+  `manifest.json` stand at its top; the overview's page is `images/overview.png` and `images/overview-<width>.png`
+  at other widths, named by what it shows and no longer `00-overview.png`, which read as plate 00 of a view named
+  `overview`; each plate's page stays `images/NN-<view>.png` and its figure `figures/NN-<view>.png` and `.svg`; and
+  the model, the pinned data and the reader file move into `data/` as `data/model.json`, `data/<model id>.json` and
+  `data/<model id>.md`. The manifest records delivery version 11. A model whose id is `model` or `colophon` is still
+  refused with `delivery_name_taken`; `manifest` and `acceptance` are now accepted. The plates' PDF still attaches
+  the model as `model.json`.
 - A plate's figure takes 75% of the body's width, and its reading or part notes the remaining 25% (was 70% and 30%);
   the figure band, its type step and the notes' places are laid out in the wider box, so a delivery's plates change.
 - A plate tells its lines apart by type at one relation weight, weight carrying emphasis alone. A relation other

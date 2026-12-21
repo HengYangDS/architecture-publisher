@@ -221,13 +221,11 @@ test("a signed acceptance verifies for its reviewer with the allowed signers and
       code: "acceptance_sign_failed",
     });
   assert.deepEqual((await fs.readdir(out)).sort(), [
+    "data",
     "figures",
     "images",
     "manifest.json",
-    "minimal.json",
-    "minimal.md",
     "minimal.pdf",
-    "model.json",
   ]);
 
   const unsigned = await copyOf(out, "unsigned");

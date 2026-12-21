@@ -41,7 +41,7 @@ const CALLED = new Map(
 
 /**
  * Refuse a model whose id would name two files of its delivery alike: a file named by the id, such as its data
- * `<model id>.json` or its plates `<model id>.pdf`, that takes the name of a file the delivery names itself.
+ * `data/<model id>.json` or its plates `<model id>.pdf`, that takes the name of a file the delivery names itself.
  * @param {string} id the model's id
  */
 export function requireDeliveryNames(id) {

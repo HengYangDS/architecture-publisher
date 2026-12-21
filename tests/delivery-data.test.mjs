@@ -81,39 +81,39 @@ test("a delivery holds the model, the data and the reader file, and its manifest
   const built = await buildDelivery(model, out, options);
   await buildDelivery(model, again, options);
   const manifest = await readJson(path.join(out, "manifest.json"));
-  // The three files stand at the top of the delivery, listed with their digests like every other file, the
-  // plate's figure set alone among them.
+  // The three files stand in `data/`, listed with their digests like every other file, the plate's figure set
+  // alone among them.
   assert.deepEqual(
     manifest.artifacts.map(({ path: file }) => file),
     [
+      "data/model.json",
+      "data/page.json",
+      "data/page.md",
       "figures/01-architecture.png",
       "figures/01-architecture.svg",
       "images/01-architecture-240.png",
-      "model.json",
-      "page.json",
-      "page.md",
       "page.pdf",
     ],
   );
   assert.deepEqual(manifest.artifacts, await digestTree(out, new Set(["manifest.json"])));
   assert.equal(built.artifacts, 7);
   // The delivered model is the bytes the build read, under the digest the manifest states for the model.
-  const delivered = await fs.readFile(path.join(out, "model.json"));
+  const delivered = await fs.readFile(path.join(out, "data/model.json"));
   assert.ok(delivered.equals(await fs.readFile(model)));
   assert.equal(sha256(delivered), manifest.model.sha256);
-  assert.equal(manifest.version, 10);
+  assert.equal(manifest.version, 11);
   assert.deepEqual(
     [manifest.model.file, manifest.data.file, manifest.reader.file],
-    ["model.json", "page.json", "page.md"],
+    ["data/model.json", "data/page.json", "data/page.md"],
   );
   // The manifest keeps the binding's state and count; the records and the evidence stand once, in the data.
   assert.deepEqual(manifest.sources, { state: "verified", count: 1 });
   assert.equal("evidence" in manifest, false);
-  const data = await readJson(path.join(out, "page.json"));
+  const data = await readJson(path.join(out, "data/page.json"));
   assert.deepEqual(formatProblems(data), []);
-  assert.deepEqual(data.delivery, { format: manifest.format, version: 10 });
+  assert.deepEqual(data.delivery, { format: manifest.format, version: 11 });
   assert.deepEqual(data.model, {
-    file: "model.json",
+    file: "data/model.json",
     sha256: manifest.model.sha256,
     bytes: delivered.length,
     format: "architecture-publisher.model",
@@ -173,7 +173,7 @@ test("a delivery holds the model, the data and the reader file, and its manifest
   assert.deepEqual(plate.figures, FIGURES);
   assert.deepEqual(manifest.plates.pages[0].images, plate.images);
   assert.deepEqual(manifest.plates.pages[0].figures, FIGURES);
-  const page = await fs.readFile(path.join(out, "page.md"), "utf8");
+  const page = await fs.readFile(path.join(out, "data/page.md"), "utf8");
   assert.ok(
     page.includes(
       "- view `architecture` · plate 1 · `images/01-architecture-240.png` · `figures/01-architecture.png` · `figures/01-architecture.svg`\n",
@@ -204,19 +204,19 @@ test("a delivery holds the model, the data and the reader file, and its manifest
       connections: [{ file: DIAGRAM, id: "c1", from: "parts-client", to: "parts-readme" }],
     },
   });
-  const reader = await fs.readFile(path.join(out, "page.md"));
+  const reader = await fs.readFile(path.join(out, "data/page.md"));
   assert.deepEqual(manifest.reader, {
-    file: "page.md",
+    file: "data/page.md",
     bytes: reader.length,
     statements: components.length + relations.length + groups.length,
   });
   // The reader file states the data's digest and ends with the guide as prose, no line of its syntax left.
-  assert.ok(reader.includes(sha256(await fs.readFile(path.join(out, "page.json")))));
+  assert.ok(reader.includes(sha256(await fs.readFile(path.join(out, "data/page.json")))));
   const text = reader.toString("utf8");
   assert.ok(text.includes("\n## The guide\n\n"));
   assert.ok(!/^@|\[\]\(|\{#/mu.test(text.slice(text.indexOf("\n## The guide\n"))));
   // Two builds of one state give the same bytes, file for file.
-  for (const file of ["model.json", "page.json", "page.md", "manifest.json"])
+  for (const file of ["data/model.json", "data/page.json", "data/page.md", "manifest.json"])
     assert.ok(
       (await fs.readFile(path.join(out, file))).equals(await fs.readFile(path.join(again, file))),
       file,
@@ -225,7 +225,7 @@ test("a delivery holds the model, the data and the reader file, and its manifest
   assert.equal((await compareDeliveries(out, again)).identical, true);
   // What verifies a delivery covers the three files with no change of its own: a comparison and an acceptance
   // refuse a delivery in which one of them changed.
-  for (const file of ["model.json", "page.json", "page.md"]) {
+  for (const file of ["data/model.json", "data/page.json", "data/page.md"]) {
     const kept = await fs.readFile(path.join(again, file));
     await fs.writeFile(path.join(again, file), "changed");
     const changed = (error) =>
@@ -238,7 +238,7 @@ test("a delivery holds the model, the data and the reader file, and its manifest
   // An accepted delivery is published with the three files, byte for byte.
   await acceptDelivery(out, { reviewer: "Reviewer" });
   const published = await publishDelivery(out, path.join(root, "published"));
-  for (const file of ["model.json", "page.json", "page.md"])
+  for (const file of ["data/model.json", "data/page.json", "data/page.md"])
     assert.ok(
       (await fs.readFile(path.join(published.target, file))).equals(
         await fs.readFile(path.join(out, file)),
@@ -247,19 +247,23 @@ test("a delivery holds the model, the data and the reader file, and its manifest
     );
   // A delivery of an earlier release holds none of the three and still verifies: compared with this one, the
   // comparison lists the manifest and the three files it lacks, and no plate.
-  for (const file of ["model.json", "page.json", "page.md"]) await fs.rm(path.join(again, file));
+  for (const file of ["data/model.json", "data/page.json", "data/page.md"])
+    await fs.rm(path.join(again, file));
   const { data: counted, reader: read, ...earlier } = { ...manifest, version: 7 };
   earlier.artifacts = await digestTree(again, new Set(["manifest.json"]));
   await fs.writeFile(path.join(again, "manifest.json"), JSON.stringify(earlier));
   const compared = await compareDeliveries(again, out);
-  assert.deepEqual([counted.file, read.file, compared.plates], ["page.json", "page.md", []]);
+  assert.deepEqual(
+    [counted.file, read.file, compared.plates],
+    ["data/page.json", "data/page.md", []],
+  );
   assert.deepEqual(
     compared.files.map(({ path: file, first }) => [file, first === null]),
     [
+      ["data/model.json", true],
+      ["data/page.json", true],
+      ["data/page.md", true],
       ["manifest.json", false],
-      ["model.json", true],
-      ["page.json", true],
-      ["page.md", true],
     ],
   );
   // The commands take an earlier release's delivery as they did before this version: it is accepted and published
@@ -293,31 +297,58 @@ test("a model named `models` checks and builds, and its delivery holds the model
   const model = await writeModel(t, minimalModel({ id: "models" }));
   const out = path.join(await temporaryDirectory(t, "archpub-data-"), "models");
   const options = { media: ["plates"], png: [240] };
-  // The refusal is for the four ids that name a file of the delivery alike; `models` names none of them.
+  // The refusal is for the ids that name a file of the delivery alike; `models` names none of them.
   assert.equal((await checkModel(model, options)).model.id, "models");
   await buildDelivery(model, out, options);
   const manifest = await readJson(path.join(out, "manifest.json"));
   assert.deepEqual(
     [manifest.model.file, manifest.data.file, manifest.reader.file],
-    ["model.json", "models.json", "models.md"],
+    ["data/model.json", "data/models.json", "data/models.md"],
   );
   assert.deepEqual((await fs.readdir(out)).filter((name) => /^models?\./u.test(name)).sort(), [
+    "models.pdf",
+  ]);
+  assert.deepEqual((await fs.readdir(path.join(out, "data"))).sort(), [
     "model.json",
     "models.json",
     "models.md",
-    "models.pdf",
   ]);
   assert.deepEqual(manifest.artifacts, await digestTree(out, new Set(["manifest.json"])));
   // Three files, each its own: the model as the build read it, the data that names it, and the reader file.
   const [read, data, reader] = await Promise.all(
-    ["model.json", "models.json", "models.md"].map((file) => fs.readFile(path.join(out, file))),
+    ["data/model.json", "data/models.json", "data/models.md"].map((file) =>
+      fs.readFile(path.join(out, file)),
+    ),
   );
   assert.ok(read.equals(await fs.readFile(model)));
   const held = JSON.parse(data.toString("utf8"));
   assert.deepEqual(formatProblems(held), []);
-  assert.deepEqual([held.work.id, held.model.file], ["models", "model.json"]);
+  assert.deepEqual([held.work.id, held.model.file], ["models", "data/model.json"]);
   assert.ok(reader.includes(sha256(data)));
   assert.equal(new Set([read, data, reader].map(sha256)).size, 3);
+});
+
+test("a model named `manifest` checks and builds, its manifest beside its files at the top and in data/", async (t) => {
+  const model = await writeModel(t, minimalModel({ id: "manifest" }));
+  const out = path.join(await temporaryDirectory(t, "archpub-data-"), "manifest");
+  const options = { media: ["plates"], png: [240] };
+  assert.equal((await checkModel(model, options)).model.id, "manifest");
+  await buildDelivery(model, out, options);
+  const manifest = await readJson(path.join(out, "manifest.json"));
+  assert.deepEqual(
+    [manifest.model.file, manifest.data.file, manifest.reader.file],
+    ["data/model.json", "data/manifest.json", "data/manifest.md"],
+  );
+  assert.deepEqual((await fs.readdir(out)).filter((name) => /^manifest\./u.test(name)).sort(), [
+    "manifest.json",
+    "manifest.pdf",
+  ]);
+  assert.deepEqual((await fs.readdir(path.join(out, "data"))).sort(), [
+    "manifest.json",
+    "manifest.md",
+    "model.json",
+  ]);
+  assert.deepEqual(manifest.artifacts, await digestTree(out, new Set(["manifest.json"])));
 });
 
 test("a delivery of the page alone holds the three files, and without a checkout no digest, size or date", async (t) => {
@@ -327,7 +358,7 @@ test("a delivery of the page alone holds the three files, and without a checkout
   const build = async (name, model) => {
     const out = path.join(root, name);
     await buildDelivery(await writeModel(t, model), out, options);
-    const data = await readJson(path.join(out, "page.json"));
+    const data = await readJson(path.join(out, "data/page.json"));
     assert.deepEqual(formatProblems(data), [], name);
     return { out, manifest: await readJson(path.join(out, "manifest.json")), data };
   };
@@ -335,7 +366,7 @@ test("a delivery of the page alone holds the three files, and without a checkout
   const { out, manifest, data } = await build("en", english);
   assert.deepEqual(
     manifest.artifacts.map(({ path: file }) => file),
-    ["model.json", "page.html", "page.json", "page.md"],
+    ["data/model.json", "data/page.json", "data/page.md", "page.html"],
   );
   assert.deepEqual(manifest.sources, { state: "unverified", count: 2 });
   // What a build did not measure is absent, and never a zero in its place.
@@ -366,7 +397,7 @@ test("a delivery of the page alone holds the three files, and without a checkout
   const changed = await build("changed", relabelled);
   const compared = await compareDeliveries(out, changed.out);
   const differing = compared.files.map(({ path: file }) => file);
-  for (const file of ["manifest.json", "model.json", "page.json", "page.md"])
+  for (const file of ["manifest.json", "data/model.json", "data/page.json", "data/page.md"])
     assert.ok(differing.includes(file), file);
   // The same work in a second language agrees in every id, fact and row of evidence, and differs in its texts.
   const chinese = await build("zh", {
@@ -385,17 +416,15 @@ test("a delivery of the page alone holds the three files, and without a checkout
   assert.deepEqual(chinese.data.catalogue, data.catalogue);
   assert.notEqual(chinese.data.work.title, data.work.title);
   assert.notDeepEqual(
-    await fs.readFile(path.join(chinese.out, "page.md")),
-    await fs.readFile(path.join(out, "page.md")),
+    await fs.readFile(path.join(chinese.out, "data/page.md")),
+    await fs.readFile(path.join(out, "data/page.md")),
   );
 });
 
 test("a model whose id would name two files of a delivery alike is refused by a check and a build", async (t) => {
   const root = await temporaryDirectory(t, "archpub-data-");
   for (const [id, shared] of [
-    ["model", "model.json"],
-    ["manifest", "manifest.json"],
-    ["acceptance", "acceptance.json"],
+    ["model", "data/model.json"],
     ["colophon", "colophon.pdf"],
   ]) {
     const model = await writeModel(t, minimalModel({ id }));

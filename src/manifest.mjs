@@ -17,8 +17,9 @@ import {
 
 export const DELIVERY_FORMAT = "architecture-publisher.delivery";
 // Version 10 moved the plates from a top-level array to an object with `pages`, and their release and date from
-// `edition` into that object; `platePages` reads both shapes.
-export const DELIVERY_VERSION = 10;
+// `edition` into that object; `platePages` reads both shapes. Version 11 moved the model, the data and the reader
+// file into `data/` and named the overview's image `overview.png`.
+export const DELIVERY_VERSION = 11;
 /** The widths the plates' images are rendered at by default: the one whose image is named without its width. */
 export const PNG_WIDTHS = Object.freeze([DEFAULT_WIDTH]);
 

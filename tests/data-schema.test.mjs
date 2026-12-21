@@ -29,7 +29,7 @@ const FIGURES = Object.freeze({
 });
 const OVERVIEW = Object.freeze({
   statement: "5".repeat(64),
-  images: [{ width: 3840, file: "images/00-overview.png" }],
+  images: [{ width: 3840, file: "images/overview.png" }],
 });
 
 /** The data of the shop as a build writes it, with a guide and an overview unless it is told otherwise. */

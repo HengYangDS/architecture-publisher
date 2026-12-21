@@ -101,7 +101,7 @@ test("a guide's citation of a file absent at the pin is refused with a checkout,
   const model = await guidedModel(t, repositoryOf, cited);
   await buildDelivery(model, out, { media: ["plates"], png: [240] });
   const manifest = JSON.parse(await fs.readFile(path.join(out, "manifest.json"), "utf8"));
-  const data = JSON.parse(await fs.readFile(path.join(out, "page.json"), "utf8"));
+  const data = JSON.parse(await fs.readFile(path.join(out, "data/page.json"), "utf8"));
   assert.deepEqual(formatProblems(data), []);
   assert.deepEqual(manifest.sources, { state: "unverified", count: 2 });
   assert.equal(manifest.data.statements.unchecked, 2);

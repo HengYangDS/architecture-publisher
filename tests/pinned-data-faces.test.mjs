@@ -90,8 +90,8 @@ test("a pinned plates gathered before typesetting carries no page, and a face th
   assert.deepEqual(data.overview, {
     statement: "5".repeat(64),
     images: [
-      { width: 3840, file: "images/00-overview.png" },
-      { width: 960, file: "images/00-overview-960.png" },
+      { width: 3840, file: "images/overview.png" },
+      { width: 960, file: "images/overview-960.png" },
     ],
     face: false,
   });

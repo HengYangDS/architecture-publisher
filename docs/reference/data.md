@@ -8,14 +8,14 @@ relations:
 
 # Data and reader file reference
 
-Every delivery holds the model, the data and the reader file at its top beside its media, whichever media it
+Every delivery holds the model, the data and the reader file in `data/` beside its media, whichever media it
 carries; the [delivery's table](operations.md#the-delivery) names them. Together they are the pinned plates as text:
 what the build read, measured and drew of one work at one pin, for a reader that works from text and not from the
 plates. The model is the author's bytes, unchanged; the data is JSON in UTF-8 with a two-space indent and one final
 newline; the reader file is Markdown in UTF-8, in the model's language.
 
 The manifest lists each among its artifacts with its size and SHA-256, so `archpub verify`, `accept`, `compare` and
-`publish` cover them like every other file, and the digest of `model.json` is the manifest's `model.sha256`. The
+`publish` cover them like every other file, and the digest of `data/model.json` is the manifest's `model.sha256`. The
 delivered model names its overview and its guide as files beside the author's model, which the delivery does not
 hold: it is a record, and no input to build from. No file holds the time of its writing, a host path or the name of
 an account, and keys and lists stand in one fixed order, so two builds of one state on one platform write the same
@@ -23,7 +23,7 @@ bytes of all three.
 
 <!-- taken: written from src/delivery.json by tools/docs/references.mjs; do not edit -->
 
-A model whose id is `model`, `manifest`, `acceptance` or `colophon` would give two files of its delivery one name: `model.json` would be both its data and the model the build read, `manifest.json` would be both its data and the manifest, `acceptance.json` would be both its data and the record an acceptance writes and `colophon.pdf` would be both its the plates and the colophon page an acceptance writes.
+A model whose id is `model` or `colophon` would give two files of its delivery one name: `data/model.json` would be both its data and the model the build read and `colophon.pdf` would be both its the plates and the colophon page an acceptance writes.
 
 <!-- end of taken -->
 
@@ -39,7 +39,7 @@ reference are written from it.
 
 <!-- members: written from src/pinned/data.schema.json by tools/docs/references.mjs; do not edit -->
 
-The pinned plates as data, `<model id>.json` at the top of a delivery: what the build read, measured and drew of one work at one pin. Each object holds its keys in the order the schema lists them, so two builds of one state write the same bytes. A key the build held no value for is absent; none is written as zero, null or a default. The schema states the data of the release that ships it. A later release of the same delivery version may add a member, a key of an entry or a value of a list; it removes no key and changes the meaning of none, so a reader of its data ignores a key it does not know.
+The pinned plates as data, `data/<model id>.json` in a delivery: what the build read, measured and drew of one work at one pin. Each object holds its keys in the order the schema lists them, so two builds of one state write the same bytes. A key the build held no value for is absent; none is written as zero, null or a default. The schema states the data of the release that ships it. A later release of the same delivery version may add a member, a key of an entry or a value of a list; it removes no key and changes the meaning of none, so a reader of its data ignores a key it does not know.
 
 | Member       | Holds                                                                                                                                                                                                                                                                   |
 | ------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -257,7 +257,7 @@ without a checkout no file has an owner and nothing is matched.
 
 ## The reader file
 
-`<model id>.md` is a Markdown document for a reader at a viewer and for an agent, written in the model's language
+`data/<model id>.md` is a Markdown document for a reader at a viewer and for an agent, written in the model's language
 from the data and from the guide as Archify reads it. The data is the one machine source: ids, paths, property names,
 values and units are written as code, as the data holds them, and every other word is in the model's language. Its
 parts, in order:
