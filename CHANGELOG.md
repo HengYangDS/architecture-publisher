@@ -49,6 +49,9 @@ remain pre-release contracts and may contain incompatible changes.
   are titled with the model's question, open with an overview drawn from the model's statement, carry an index of
   views and parts with an address for each, and link each view's plate number to its address; the pages weigh 3.75
   to 7.82 MB, each cited file once.
+- The queue's item `delivery-layout` is finished: a delivery lays out each thing by kind, the print edition, the
+  page and the manifest at its top, each page's image in `images/` named by what it shows, and the model, the pinned
+  data and the reader file in `data/`; the manifest records delivery version 11.
 
 ### Changed
 

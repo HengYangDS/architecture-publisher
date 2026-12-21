@@ -383,6 +383,14 @@ statement, carries the index of views and parts, an address for every view and p
 view that carries a plate; the pages weigh 3.75 to 7.82 MB, each cited file stands once, and what the spine adds
 is counted in [the research page](research/archify-page-offers.md) beside [the weight of the page](research/page-weight.md).
 
+On 2026-12-21 `delivery-layout` was marked finished. The Change `delivery-layout` built it and landed on the
+publisher's `dev` at `bdf3322f`; a delivery lays out each thing by kind: the print edition `<model id>.pdf`, the page
+`<model id>.html` and `manifest.json` at its top; the overview's page `images/overview.png` (`images/overview-<width>.png`
+at other widths) and each plate's page `images/NN-<view>.png` in `images/`, its figure in `figures/`; and the model,
+the pinned data and the reader file in `data/` as `data/model.json`, `data/<model id>.json` and `data/<model id>.md`.
+The manifest records delivery version 11; the names come from one table and are recorded in
+[the operations reference](reference/operations.md).
+
 - [x] `carrier`: this queue and its test, the roles named without a kind of holder, and a README that claims no
       more than the check proves.
 - [x] `command-line`: commands, help and status output built on established libraries, for readers at a terminal
@@ -465,7 +473,7 @@ is counted in [the research page](research/archify-page-offers.md) beside [the w
       what it leaves unused is taken up. It opens with an overview drawn from the model's statement and is titled
       with the model's question. It carries what its reader uses and each cited file once, and its weight is
       measured on the published works ([record](research/page-weight.md)).
-- [ ] `delivery-layout`: a delivery laid out by kind, so a reader finds each thing where its kind says: the print
+- [x] `delivery-layout`: a delivery laid out by kind, so a reader finds each thing where its kind says: the print
       edition, the page and the manifest at the top; each page's image in `images/`, named by what it shows (the
       overview, a plate's number and view), where `00-overview` and a first plate of a view named overview read alike
       today; the model, the pinned data and the reader file in `data/`. The owner asked on 2026-11-17 that what is
