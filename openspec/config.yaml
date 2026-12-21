@@ -20,6 +20,9 @@ rules:
       semantic owner, and reference the proposal and specs instead of restating them.
     - Keep execution history, logs and acceptance reports with their Git, CI and native evidence
       owners, not in design prose.
+    - Link a repository file from the Change's own directory, three levels below the repository root
+      (`../../../docs/...`); the archive rewrites the links to its depth. Never copy a link from an
+      archived Change.
     - state architecture and tradeoffs
   tasks:
     - Use official checkboxes under numbered groups in dependency order, with numbering and nesting
