@@ -9,10 +9,11 @@ with their evidence, so that a reader starts from text that is complete and can 
 
 ### Requirement: A reader file in every delivery
 
-Every delivery SHALL hold `<model id>.md`, the reader file: a Markdown document in the model's language, written
-from the data and the guide, the same bytes from two builds of one state. It SHALL hold, in order: a title and a
-head; a note on its words; scope and limits; the question and summary; a section for each planned view; the
-statements no view selects; what is not covered; how to check again; and last, with a guide, the guide as prose.
+Every delivery SHALL hold `data/<model id>.md`, the reader file in `data/`: a Markdown document in the model's
+language, written from the data and the guide, the same bytes from two builds of one state. It SHALL hold, in
+order: a title and a head; a note on its words; scope and limits; the question and summary; a section for each
+planned view; the statements no view selects; what is not covered; how to check again; and last, with a guide, the
+guide as prose.
 
 #### Scenario: A delivery of the page alone
 
@@ -42,7 +43,7 @@ plates. It SHALL state no time of writing.
 #### Scenario: The data's digest
 
 - **WHEN** a delivery is built
-- **THEN** the SHA-256 the head states for the data is the digest the manifest lists for `<model id>.json`
+- **THEN** the SHA-256 the head states for the data is the digest the manifest lists for `data/<model id>.json`
 
 #### Scenario: A build without a checkout
 

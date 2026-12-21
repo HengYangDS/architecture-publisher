@@ -1,6 +1,6 @@
 ## Context
 
-The queue item `delivery-layout` (see [the product contract](../../../docs/product-contract.md), clause
+The queue item `delivery-layout` (see [the product contract](../../../../docs/product-contract.md), clause
 `delivery-layout`) asks that a delivery be laid out by kind: the print edition, the page and the manifest at the
 top; each page's image in `images/`, named by what it shows; the model, the pinned data and the reader file in
 `data/`. The owner asked on 2026-11-17 that what is delivered be organised and named by a rule.
@@ -18,7 +18,7 @@ What the publisher does today (`src/delivery.json`, `src/names.mjs`, `src/build.
 - The delivery format is version 10.
 
 The research record counts the delivery names and the ids a model may not take in
-[one source](../../../docs/research/one-source.md).
+[one source](../../../../docs/research/one-source.md).
 
 ## Goals / Non-Goals
 

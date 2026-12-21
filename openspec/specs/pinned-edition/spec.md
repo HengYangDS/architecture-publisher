@@ -9,23 +9,23 @@ that a reader working from text finds every statement, fact and source a project
 
 ### Requirement: The delivered model
 
-Every delivery SHALL hold `model.json` at its top: the bytes of the model the build read, unchanged. Its digest in
-the manifest's artifacts SHALL equal the digest the manifest records for the model.
+Every delivery SHALL hold `data/model.json`, in `data/`: the bytes of the model the build read, unchanged. Its
+digest in the manifest's artifacts SHALL equal the digest the manifest records for the model.
 
 #### Scenario: The model's bytes
 
 - **WHEN** a model is built
-- **THEN** the delivery's `model.json` is byte for byte the model file the build was given
+- **THEN** the delivery's `data/model.json` is byte for byte the model file the build was given
 - **AND** its SHA-256 is the manifest's `model.sha256`
 
 #### Scenario: A build of one medium
 
 - **WHEN** a model is built with `--media page`
-- **THEN** the delivery holds `model.json`
+- **THEN** the delivery holds `data/model.json`
 
 ### Requirement: The pinned plates as data
 
-Every delivery SHALL hold `<model id>.json` at its top, the pinned plates as data, with the members the data's
+Every delivery SHALL hold `data/<model id>.json`, the pinned plates as data in `data/`, with the members the data's
 schema states, in its order: `guide` only when the model names one and `overview` only when the build sets one.
 The data's schema SHALL be the format's statement of them, which the tests hold the data to. Its
 `delivery` SHALL state the format and version the manifest states, and its `model` the file, digest, size, format
