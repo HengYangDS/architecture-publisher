@@ -1,6 +1,6 @@
 ## Context
 
-The queue item `delivery-layout` (see [the product contract](../../../docs/product-contract.md)) asks for a
+The queue item `delivery-layout` (see [the product contract](../../../../docs/product-contract.md)) asks for a
 delivery laid out by kind. The Change `delivery-layout` (archived 2026-12-21) built it: the print edition
 `<model id>.pdf`, the page `<model id>.html` and `manifest.json` stand at the top; the overview's page is
 `images/overview.png` and `images/overview-<width>.png` at other widths; each plate's page stays
