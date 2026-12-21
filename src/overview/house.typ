@@ -549,9 +549,10 @@
 
 // ── The plates ─────────────────────────────────────────────────────────────────────────────────────────────
 // The plates typeset a delivery in one pass from `plates.json`, which the publisher writes beside this class: a
-// title page, the contents, the overview when the model states one, one plate per view, and an index of the parts
-// by name. Every page after the title page shares one frame: the head, the body, the key line and the foot. The
-// publisher lays each plate's figure out; the plates set every word, the figure's runs at the engine's positions.
+// title page, the contents, the reading page, the overview when the model states one, one plate per view, the
+// repository's structure page when the facts hold files, and an index of the parts by name. Every page after the
+// title page shares one frame: the head, the body, the key line and the foot. The publisher lays each plate's
+// figure out; the plates set every word, the figure's runs at the engine's positions.
 
 #let _e = _house.plates
 #let _k = 1pt / _house.plate.pixelsPerPoint
@@ -1833,12 +1834,14 @@
 /// directories that hold them, with the ancestors that fork to them, indented by the shown ancestors above; columns
 /// are the parts that own files, ordered by the row of their largest directory. A bar is the bytes a part places
 /// directly in a directory, on one scale for the page; the part's largest directory is dark; a line joins the
-/// directories a part stands in; a row more than one part places files in says how many. The legend under the rows
-/// names each mark. A page whose rows or columns do not fit is refused.
+/// topmost and bottommost directory a part places files in; a row more than one part places files in says how
+/// many at its right. The legend under the rows names each mark. A page whose rows, columns, names, totals or
+/// legend do not fit is refused.
 #let _whereabouts-page(w) = {
   let body-right = page-width - margin
   let set-row = text.with(size: sizes.text, fill: ink, top-edge: "baseline", bottom-edge: "baseline")
   let set-small = text.with(size: sizes.small, fill: soft, top-edge: "baseline", bottom-edge: "baseline")
+  let set-part = text.with(size: sizes.text, weight: "semibold", fill: ink, top-edge: "baseline", bottom-edge: "baseline")
   let col-heading(x, b, body) = {
     set text(tracking: _tracking)
     tx(x, b, upper(body), size: "small", weight: "semibold", fill: soft)
@@ -1850,16 +1853,26 @@
   context {
     // The legend stands under the rows, one entry a line, ending 12 points above the foot's room.
     let legend-first = _frame.body-bottom - 12pt - (w.legend.len() - 1) * legend-pitch
-    // The left column holds each row's label at its indent; the directory heading stands above it.
-    let label-width = calc.max(0pt, ..w.rows.map(r => r.depth * indent + measure(set-row(r.label)).width))
+    // The left column holds each row's label at its indent and the directory heading above it.
+    let heading-width = measure(text(size: sizes.small, weight: "semibold", tracking: _tracking, upper(w.directory))).width
+    let label-width = calc.max(0pt, heading-width, ..w.rows.map(r => r.depth * indent + measure(set-row(r.label)).width))
     let cols-left = margin + label-width + 24pt
+    // A shared count stands at the right of its row; the columns stop short of the widest one and its gap.
+    let shared-width = calc.max(0pt, ..w.rows.map(r => if r.shared == none { 0pt } else { measure(set-small(r.shared)).width }))
+    let gutter = if shared-width > 0pt { shared-width + 12pt } else { 0pt }
     let count = w.parts.len()
-    let col-width = (body-right - cols-left) / count
+    let col-width = (body-right - gutter - cols-left) / count
     if col-width < least-column { panic("plates_structure_page_too_long: the parts leave no room for a column") }
-    let set-part = text.with(size: sizes.text, weight: "semibold", fill: ink, top-edge: "baseline", bottom-edge: "baseline")
-    let part-box(p) = box(width: col-width - 8pt, { set par(leading: 14pt, spacing: 14pt); set-part(p.label) })
+    let part-box(p) = box(width: col-width - 8pt, { set par(leading: _text.pitch, spacing: _text.pitch); set-part(p.label) })
     let head-height = calc.max(0pt, ..w.parts.map(p => measure(part-box(p)).height))
-    if head-height > 14pt + 0.5pt { panic("plates_structure_page_too_long: a part's name takes more than two lines") }
+    if head-height > _text.pitch + 0.5pt { panic("plates_structure_page_too_long: a part's name takes more than two lines") }
+    // A part's name wraps only at its spaces: a word wider than the column runs into its neighbour.
+    let word-width = calc.max(0pt, ..w.parts.map(p => p.label.split(" ")).flatten().map(word => measure(set-part(word)).width))
+    if word-width > col-width - 8pt { panic("plates_structure_page_too_long: a part's name is wider than its column") }
+    let sub-width = calc.max(0pt, ..w.parts.map(p => calc.max(measure(set-small(p.totals)).width, measure(set-small(p.directories)).width)))
+    if sub-width > col-width - 8pt { panic("plates_structure_page_too_long: a part's totals do not fit its column") }
+    let legend-width = calc.max(0pt, ..w.legend.map(entry => measure(set-small(entry.text)).width))
+    if legend-width > body-right - margin - 24pt { panic("plates_structure_page_too_long: the legend does not fit the body") }
     let rows-top = head-top + head-height + 32pt + 22pt
     let room = legend-first - 18pt - rows-top
     let pitch = calc.min(pitch-most, room / calc.max(1, w.rows.len() - 1))
@@ -1875,17 +1888,18 @@
     // The columns: each part's name (at most two lines), its totals and its number of directories.
     for (j, part) in w.parts.enumerate() {
       let x = cols-left + j * col-width
-      tx(x, head-top, part.label, weight: "semibold", w: col-width - 8pt, pitch: 14pt)
+      tx(x, head-top, part.label, weight: "semibold", w: col-width - 8pt, pitch: _text.pitch)
       tx(x, head-top + head-height + 18pt, part.totals, size: "small", fill: soft)
       tx(x, head-top + head-height + 32pt, part.directories, size: "small", fill: soft)
     }
-    // The bars and their numbers on one scale, the number's width kept clear of the column's end.
+    // The bars and their numbers on one scale, the number's width kept clear of the column's end; a page whose
+    // files are all empty draws no bar.
     let num-width = calc.max(0pt, ..w.cells.map(c => measure(set-small(c.kb)).width))
-    let bar-most = col-width - num-width - 10pt
+    let bar-most = calc.max(0pt, col-width - num-width - 10pt)
     for cell in w.cells {
       let y = rows-top + cell.row * pitch
       let x = cols-left + cell.part * col-width
-      let length = cell.bytes / w.scale * bar-most
+      let length = if w.scale > 0 { cell.bytes / w.scale * bar-most } else { 0pt }
       place(top + left, dx: x, dy: y - 4pt, rect(width: length, height: bar-height, fill: if cell.dark { ink } else { mid }))
       tx(x + length + 3pt, y, cell.kb, size: "small", fill: if cell.dark { ink } else { soft })
     }

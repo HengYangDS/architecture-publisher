@@ -87,10 +87,12 @@ section of `src/house.json`.
   hold them, with the forking ancestors that lead to them, indented by the shown ancestors above; columns are the
   parts that own files, ordered by the row of their largest directory. A bar is the bytes a part places directly
   in a directory, on one scale for the page, the part's largest directory dark; the number beside it is KB
-  (1,024 bytes); a line joins the directories a part stands in; a row more than one part places files in says how
-  many parts do. A legend under the rows names each mark in the model's language. Without a checkout, or with no
-  part owning a file, the page is absent; rows that do not fit at their least pitch, columns too narrow for a bar
-  and its number, or a part's name over two lines are refused with `plates_structure_page_too_long`.
+  (1,000 bytes, as the reading page's strip sizes are); a line joins the topmost and bottommost directory a part
+  places files in; a row more than one part places files in says how many parts do at its right. A legend under
+  the rows names each mark in the model's language. Without a checkout, or with no part owning a file, the page is
+  absent; rows that do not fit at their least pitch, columns too narrow for a bar and its number, a part's name
+  over two lines or a word of it wider than its column, a part's totals that do not fit its column, or a legend
+  wider than the body are refused with `plates_structure_page_too_long`.
 - **HTML.** The figure and the prose are composed by the map module and placed by the supplied renderer; this
   product chooses the element and its words, not the renderer's type.
 - **Text, in every form.** A passage set as text is justified to both margins. A revision prints as its first seven

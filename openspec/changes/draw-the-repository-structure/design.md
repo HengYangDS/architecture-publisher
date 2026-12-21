@@ -43,13 +43,13 @@ files read. Without a checkout the facts hold no bytes and no part's files.
 
 ### D2. The rows and the columns
 
-- Rests on: `src/facts/plates.mjs` (`facts.part(component)`, each part's owned files with their bytes) and
-  `src/sources/scope.mjs` (`directoriesOf`).
+- Rests on: `src/facts/plates.mjs` (`facts.part(component)`, each part's owned files with their bytes).
 - Rows: every directory that directly holds a file a part owns at the pin, and every ancestor of such a directory
   that forks (two or more branches lead to such a directory); a row that holds no file of its own is a group row,
   set soft with its trailing slash; every row is labelled by the path from its nearest shown ancestor, and
   indented by the number of shown ancestors above it. A leaf directory whose only shown ancestor is several levels
-  up keeps the path through its unshown ancestors ("supplies/likec4").
+  up keeps the path through its unshown ancestors ("supplies/likec4"). The repository's root is a row only when
+  a part places a file there directly; it is labelled `/`. Rows are ordered by their path.
 - Columns: every part (component) that owns at least one file, ordered by the row of its largest directory, then by
   the bytes it holds directly there, then by the model's order. A part that owns no file, and a group, is no
   column: a group would count its members' files twice.
@@ -61,7 +61,8 @@ files read. Without a checkout the facts hold no bytes and no part's files.
 - Rests on: the Whereabouts prototype and its legend; `src/facts/plates.mjs` (bytes at the pin).
 - One bar per part and directory: the bytes of the files the part places directly in that directory, not its
   subdirectories. Its length is on one scale for the page: the largest bar fills the room a column leaves left of
-  its number. The number beside it is the bytes in KB (1,024 bytes), one decimal below 10 and whole from 10. The
+  its number. The number beside it is the bytes in KB (1,000 bytes), as the reading page's strip sizes are: one
+  decimal below 10 and whole from 10. The
   bar of the part's largest directory (the row that orders the part) is ink; the others are mid.
 - A thin vertical line joins, in each column, the topmost and the bottommost directory the part places files in. A
   row in which more than one part places files says at its right how many parts do.
@@ -80,21 +81,23 @@ files read. Without a checkout the facts hold no bytes and no part's files.
   zh-TW, es and ko, as the reading page's are in `guide-words.mjs`.
 - `house.typ` sets the page (`_whereabouts-page(r.whereabouts)`) after the last plate and before the index, with
   its heading bookmarked `<archpub-whereabouts>` and the foot as the other pages have it (none on a sheet style).
-- A page whose rows do not fit the body at their least pitch, or whose columns leave less than the least width
-  for a bar and its number, is refused with `plates_structure_page_too_long`.
+- A page whose rows do not fit the body at their least pitch, whose columns leave less than the least width for a
+  bar and its number, whose part name takes more than two lines or a word of it is wider than its column, whose
+  part totals do not fit their column, or whose legend passes the body's width, is refused with
+  `plates_structure_page_too_long`.
 - Applies to: `src/plates/record.mjs`, `src/plates/whereabouts-words.mjs` (new), `src/overview/house.typ`,
   `src/refusal.json`.
 
 ### D5. The words in the five languages
 
 `src/plates/whereabouts-words.mjs` holds the title, the lead, the count words (`files`, `directories`, `parts`),
-the unit, the directory heading and the legend's four sentences in en, zh-CN, zh-TW, es and ko. The zh-TW, es and
+the directory heading and the legend's four sentences in en, zh-CN, zh-TW, es and ko. The zh-TW, es and
 ko words are written without a native reader, as the plates' other words were; a native reader's correction is a
 maintenance Change.
 
 ## Risks / Trade-offs
 
-- [Every delivery whose parts own files gains a page, so a delivery differs from a pinned one] → pinned deliveries
+- [Every delivery built with a checkout whose parts own files gains a page, so it differs from a pinned one] → pinned deliveries
   keep the bytes they were delivered with; the next release rebuilds the works, and the manifest records the page
   count.
 - [A work with many directories or many parts is refused] → the refusal names `plates_structure_page_too_long`, and
@@ -103,4 +106,5 @@ maintenance Change.
 
 ## Migration Plan
 
-None; the page is added by the next breaking release of the edition, as every delivery with files gains a page.
+None; the page is added by the next breaking release of the edition, as every delivery built with a checkout
+whose parts own files gains a page.

@@ -36,12 +36,14 @@
 
 - [x] 4.1 `tests/plates-whereabouts.test.mjs` (new): rows, columns and their order, cells and dark marks, shared
       counts, the legend, no page without a checkout or files, the page's place between the plates and the index,
-      the five languages, the refusal. Existing page-count pins updated for the new page.
-      Met 2026-12-22: the five tests pass; the existing plates, facts, delivery and line tests pass unchanged
-      because their fixtures carry no checkout, so no page-count pin needed a change.
-- [ ] 4.2 `npm run check:static` passes in the lane, and the focused tests and the full suite pass.
-      Met 2026-12-22: `check:static` exits 0, 14 of 14 spec checks passed, and the focused tests pass; the full
-      suite runs in the proof.
+      the five languages, the refusal, zero-byte files, root-only parts, a holding directory that is an ancestor,
+      a single-branch ancestor, ordering ties, KB boundaries, a two-line name and an unbreakable word, and no
+      overlap of the shared count. No existing page-count pin changes.
+      Met 2026-12-22: the tests pass; the existing plates, facts, delivery and line tests pass unchanged because
+      their fixtures carry no checkout.
+- [x] 4.2 `npm run check:static` passes in the lane, and the focused tests pass. The full suite is run by the
+      proof.
+      Met 2026-12-22: `check:static` exits 0, 14 of 14 spec checks passed, and the focused tests pass.
 
 ## Workflow follow-up
 

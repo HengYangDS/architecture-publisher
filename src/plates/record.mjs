@@ -16,7 +16,8 @@ import { platesWordsOf } from "./words.mjs";
 /**
  * The record the house class typesets a delivery's plates from: the model's own text, the facts the build
  * records, the plates' words in the model's language, each plate's figure, runs and key with the index entry of
- * each part it draws, and the index of the parts by name, a paragraph each.
+ * each part it draws, the index of the parts by name, a paragraph each, the reading page and the repository's
+ * structure page.
  */
 
 /** The components a plate draws, each once, in the order of its runs. */
@@ -295,15 +296,15 @@ function readingOf(figures, plates, words, facts, locale) {
  * @param {{
  *   model: any, plates: any[], icons: any,
  *   facts: { owned: (id: string) => readonly string[], read: number, date: string | null,
- *     release: string | null, spans: readonly number[] },
+ *     release: string | null, spans: readonly number[], part: (component: any) => any },
  *   reading: any,
  *   publisher: string, typst: string, overview: boolean, page: string,
  *   time: number | null, views?: any[],
  *   unverified?: { plate: (plate: any) => { parts: number, relations: number },
  *     edition: { parts: number, relations: number } },
  * }} input
- *   `facts` are the plates' measured facts: each part's files in claim order, the number of files read, and the
- *   pin's date and release. `time` is the time the plates are dated by, in seconds, or none. `views` are the planned
+ *   `facts` are the plates' measured facts: each part's files in claim order, the number of files read, the
+ *   pin's date and release, and each part's measured files by component (`part`, null without a checkout). `time` is the time the plates are dated by, in seconds, or none. `views` are the planned
  *   views, whose relations include an overview's aggregated ones (`overview-1` and the like).
  */
 export function platesRecord(input) {

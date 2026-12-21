@@ -6,11 +6,12 @@
  */
 
 /**
- * Bytes as KB (1,024 bytes): one decimal below ten, whole from ten, no trailing ".0".
+ * Bytes as KB (1,000 bytes, as the reading page's strip sizes are): one decimal below ten, whole from ten, no
+ * trailing ".0".
  * @param {number} bytes
  */
 function kbText(bytes) {
-  const value = bytes / 1024;
+  const value = bytes / 1000;
   if (value >= 10) return String(Math.round(value));
   const text = value.toFixed(1);
   return text.endsWith(".0") ? text.slice(0, -2) : text;
@@ -89,7 +90,7 @@ export function whereaboutsOf(model, facts, words) {
     const group = !holding.has(directory);
     let label = directory === "" ? "/" : directory.slice(parent.length);
     if (!group && directory !== "" && label.endsWith("/")) label = label.slice(0, -1);
-    const parts = owned.filter(({ byDirectory }) => (byDirectory.get(directory) ?? 0) > 0).length;
+    const parts = owned.filter(({ byDirectory }) => byDirectory.has(directory)).length;
     return {
       label,
       depth: shownAbove.length,
