@@ -56,8 +56,8 @@ files in.
 
 The repository's structure page SHALL be refused with `plates_structure_page_too_long` when its rows do not fit the
 body at their least pitch, its columns leave less than the least width for a bar and its number, a part's name
-takes more than two lines or a word of it is wider than its column, a part's totals do not fit its column, or its
-legend passes the body's width.
+takes more than two lines or a piece of it the class does not break is wider than its column, a part's totals or
+number of directories do not fit their column, or its legend passes the body's width.
 
 #### Scenario: Too many directories
 
@@ -71,5 +71,6 @@ legend passes the body's width.
 
 #### Scenario: A part's name too long
 
-- **WHEN** a part's name takes more than two lines in its column, or a word of it is wider than its column
+- **WHEN** a part's name takes more than two lines in its column, or an unbreakable piece of it is wider than its
+  column
 - **THEN** the build refuses with `plates_structure_page_too_long`

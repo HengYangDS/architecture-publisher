@@ -304,8 +304,9 @@ function readingOf(figures, plates, words, facts, locale) {
  *     edition: { parts: number, relations: number } },
  * }} input
  *   `facts` are the plates' measured facts: each part's files in claim order, the number of files read, the
- *   pin's date and release, and each part's measured files by component (`part`, null without a checkout). `time` is the time the plates are dated by, in seconds, or none. `views` are the planned
- *   views, whose relations include an overview's aggregated ones (`overview-1` and the like).
+ *   pin's date and release, and each part's measured files by component (`part`, null without a checkout).
+ *   `time` is the time the plates are dated by, in seconds, or none. `views` are the planned views, whose
+ *   relations include an overview's aggregated ones (`overview-1` and the like).
  */
 export function platesRecord(input) {
   const { model, plates, icons, facts, time: datedAt } = input;

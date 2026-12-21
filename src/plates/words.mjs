@@ -2,9 +2,10 @@
  * The words the plates state themselves, in each language a model may be read in: the plates' name, the
  * contents and the plates a page of them lists, its reading note, the index and the labels of the facts under it,
  * the repository's structure page's words (held in `whereabouts-words.mjs`), and its foot; and on the colophon
- * page of an accepted delivery the word on the mark's rim and the labels of the acceptance's facts. Everything else in the plates is the model's own text or a fact the publisher records. The
- * reading note calls the page in a browser by `page`, the word that labels it under the index, and the colophon's
- * note names the acceptance record and its signature by the names it is given.
+ * page of an accepted delivery the word on the mark's rim and the labels of the acceptance's facts. Everything
+ * else in the plates is the model's own text or a fact the publisher records. The reading note calls the page in
+ * a browser by `page`, the word that labels it under the index, and the colophon's note names the acceptance
+ * record and its signature by the names it is given.
  */
 
 import { DEFAULT_LOCALE, keyedByLanguage } from "../locale.mjs";

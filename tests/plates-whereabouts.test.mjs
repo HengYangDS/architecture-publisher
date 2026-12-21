@@ -64,12 +64,13 @@ test("the rows, columns and cells follow the files each part owns at the pin", (
   assert.equal(w.title, "Where each part lives in the repository");
   assert.equal(w.directory, "Directory");
   // The root, docs, the forking src/, then core (held by two parts) and web; a group row keeps its slash.
+  // The root is shown because a part places README.md there, so every other row is indented under it.
   assert.deepEqual(w.rows, [
     { label: "/", depth: 0, group: false, shared: null },
-    { label: "docs", depth: 0, group: false, shared: null },
-    { label: "src/", depth: 0, group: true, shared: null },
-    { label: "core", depth: 1, group: false, shared: "2 parts" },
-    { label: "web", depth: 1, group: false, shared: null },
+    { label: "docs", depth: 1, group: false, shared: null },
+    { label: "src/", depth: 1, group: true, shared: null },
+    { label: "core", depth: 2, group: false, shared: "2 parts" },
+    { label: "web", depth: 2, group: false, shared: null },
   ]);
   // B and A both hold most in core; B holds more there, so B leads. KB is 1,000 bytes.
   assert.deepEqual(w.parts, [
@@ -103,14 +104,17 @@ test("KB is 1,000 bytes: one decimal below ten, whole from ten, and zero bytes r
       "k3/x": 9600,
       "k4/x": 10000,
       "k5/x": 1048576,
+      "k6/x": 950,
+      "k7/x": 9950,
+      "k8/x": 9999,
     }),
   });
   const w = whereaboutsOf(model, facts, wordsOf("en"));
   assert.deepEqual(
     w.cells.map(({ kb }) => kb),
-    ["0", "0.5", "1.2", "9.6", "10", "1049"],
+    ["0", "0.5", "1.2", "9.6", "10", "1049", "1", "10", "10"],
   );
-  assert.equal(w.parts[0].totals, "1070 KB · 6 files");
+  assert.equal(w.parts[0].totals, "1091 KB · 9 files");
   assert.equal(w.scale, 1048576);
 });
 
@@ -139,6 +143,11 @@ test("a part whose files stand only at the root gives one row labelled /", async
   const w = whereaboutsOf(model, facts, wordsOf("en"));
   assert.deepEqual(w.rows, [{ label: "/", depth: 0, group: false, shared: null }]);
   assert.deepEqual(w.cells, [{ row: 0, part: 0, bytes: 100, kb: "0.1", dark: true }]);
+  // No row is shared, so the legend names no count.
+  assert.deepEqual(
+    w.legend.map(({ mark }) => mark),
+    ["bar", "dark", "line"],
+  );
   const set = await evalPlates(t, { model, plates: [plateOf(1, ["a", "b"])], facts }, PAGE);
   assert.equal(set.pages, 6);
   assert.ok(set.boxes.some(({ page, text }) => page === 5 && text === "/"));
@@ -178,21 +187,24 @@ test("a single branch through unshown ancestors keeps its whole path as its labe
   ]);
 });
 
-test("a tie in the largest directory's bytes keeps the model's order, and a tie for largest is dark", () => {
+test("a tie between parts keeps the model's order, and a part's tie for largest marks its first directory", () => {
   const model = work("en");
-  const facts = factsWith({ a: measured({ "x/y.mjs": 1000 }), b: measured({ "x/y.mjs": 1000 }) });
+  const facts = factsWith({
+    a: measured({ "x/y.mjs": 1000, "beta/z.mjs": 1000, "alpha/w.mjs": 1000 }),
+    b: measured({ "x/y.mjs": 1000 }),
+  });
   const w = whereaboutsOf(model, facts, wordsOf("en"));
   assert.deepEqual(
     w.parts.map(({ id }) => id),
     ["a", "b"],
   );
-  assert.deepEqual(
-    w.cells.map(({ part, dark }) => ({ part, dark })),
-    [
-      { part: 0, dark: true },
-      { part: 1, dark: true },
-    ],
-  );
+  // A's three directories hold the same bytes: only the first in path order (alpha/) is dark. Each part with one
+  // directory has that directory dark.
+  const dark = w.cells.filter(({ dark }) => dark).map(({ row, part }) => [w.rows[row].label, part]);
+  assert.deepEqual(dark, [
+    ["alpha", 0],
+    ["x", 1],
+  ]);
 });
 
 test("a build without a checkout, or with no part owning a file, has no such page", () => {
@@ -280,8 +292,15 @@ test("every language sets its repository's structure page, and a shared director
     const texts = set.boxes.filter(({ page }) => page === 5).map(({ text }) => text);
     assert.ok(texts.includes(words.title), `${locale}: ${texts.join(" | ")}`);
     assert.ok(texts.includes(words.legend.bar), locale);
+    assert.ok(texts.includes(words.legend.dark), locale);
+    assert.ok(texts.includes(words.legend.line), locale);
     assert.ok(texts.includes(words.legend.shared), locale);
     assert.ok(texts.includes(words.parts(2)), `${locale}: ${texts.join(" | ")}`);
+    assert.ok(
+      texts.some((text) => text.includes(words.files(2))),
+      `${locale}: ${texts.join(" | ")}`,
+    );
+    assert.ok(texts.includes(words.directories(2)), locale);
     const alone = factsWith({ a: measured({ "src/core/x.mjs": 2048 }) });
     const single = await evalPlates(
       t,
@@ -294,6 +313,52 @@ test("every language sets its repository's structure page, and a shared director
       "one part holds core, so no count stands",
     );
   }
+});
+
+test("names that Typst may break still fit: Han characters and hyphens are no unbreakable piece", async (t) => {
+  const model = validateModel(
+    minimalModel({
+      locale: "zh-CN",
+      components: Array.from({ length: 10 }, (_, i) => ({
+        id: `p${i}`,
+        label:
+          i === 0
+            ? "这是一个非常长的中文部件名称需要换行"
+            : i === 1
+              ? "cross-component-identity-gateway"
+              : `部件${i}`,
+      })),
+      relations: [],
+    }),
+  );
+  const parts = Object.fromEntries(
+    Array.from({ length: 10 }, (_, i) => [`p${i}`, measured({ "src/x.mjs": 1000 })]),
+  );
+  const set = await evalPlates(
+    t,
+    { model, plates: [plateOf(1, ["p0", "p1"])], facts: factsWith(parts) },
+    PAGE,
+  );
+  assert.equal(set.pages, 6);
+  assert.ok(set.boxes.some(({ page, text }) => page === 5 && text.includes("这是一个非常长的")));
+});
+
+test("a part's directory count or a legend entry wider than its room is refused", async (t) => {
+  const model = work("en");
+  const facts = factsWith({
+    a: measured({ "src/core/x.mjs": 2048, "src/web/z.mjs": 512 }),
+    b: measured({ "src/core/w.mjs": 4096 }),
+  });
+  const input = { model, plates: [plateOf(1, ["a", "b"])], facts };
+  const refused = (error) => /plates_structure_page_too_long/u.test(error.stderr);
+  const counts = structuredClone(recordOf(input));
+  counts.whereabouts.parts[0].directories = `${"1234567890 ".repeat(15)}directories`;
+  await assert.rejects(evalPlates(t, { ...input, record: counts }, "1"), refused);
+  const legend = structuredClone(recordOf(input));
+  legend.whereabouts.legend[0].text = "A legend sentence that runs past the body's right margin. "
+    .repeat(8)
+    .trim();
+  await assert.rejects(evalPlates(t, { ...input, record: legend }, "1"), refused);
 });
 
 test("too many directories, too many parts, or a part's name or totals too wide are refused", async (t) => {

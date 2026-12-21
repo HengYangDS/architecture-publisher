@@ -6,15 +6,14 @@
  */
 
 /**
- * Bytes as KB (1,000 bytes, as the reading page's strip sizes are): one decimal below ten, whole from ten, no
- * trailing ".0".
+ * Bytes as KB of 1,000 bytes: this page's own rule, one decimal below ten and whole from ten, no trailing ".0".
+ * Rounded in whole tenths so that a half rounds up whatever the binary fraction.
  * @param {number} bytes
  */
 function kbText(bytes) {
-  const value = bytes / 1000;
-  if (value >= 10) return String(Math.round(value));
-  const text = value.toFixed(1);
-  return text.endsWith(".0") ? text.slice(0, -2) : text;
+  if (bytes >= 10000) return String(Math.round(bytes / 1000));
+  const tenths = Math.round(bytes / 100);
+  return tenths % 10 === 0 ? String(tenths / 10) : `${Math.floor(tenths / 10)}.${tenths % 10}`;
 }
 
 /** The directory that holds a file directly, with its trailing slash, or "" at the repository's root. */
@@ -36,7 +35,7 @@ const ancestorsOf = (/** @type {string} */ directory) => {
  *   cells: Array<{ row: number, part: number, bytes: number, kb: string, dark: boolean }>,
  *   scale: number,
  *   title: string, lead: string, directory: string,
- *   legend: ReadonlyArray<{ mark: "bar" | "dark" | "line" | "shared", text: string }>,
+ *   legend: Array<{ mark: "bar" | "dark" | "line" | "shared", text: string }>,
  * }} Whereabouts
  */
 
@@ -81,9 +80,11 @@ export function whereaboutsOf(model, facts, words) {
   ].sort();
   /** @type {Map<string, number>} */
   const index = new Map(shown.map((one, at) => [one, at]));
-  /** The shown ancestors of a row, outermost first. */
-  const above = (/** @type {string} */ directory) =>
-    ancestorsOf(directory).filter((one) => index.has(one));
+  /** The shown ancestors of a row, outermost first; a shown root stands above every other row. */
+  const above = (/** @type {string} */ directory) => [
+    ...(directory !== "" && index.has("") ? [""] : []),
+    ...ancestorsOf(directory).filter((one) => index.has(one)),
+  ];
   const rows = shown.map((directory) => {
     const shownAbove = above(directory);
     const parent = shownAbove.at(-1) ?? "";
@@ -133,6 +134,15 @@ export function whereaboutsOf(model, facts, words) {
       });
     }
   }
+  /** @type {Whereabouts["legend"]} */
+  const legend = [
+    { mark: "bar", text: words.legend.bar },
+    { mark: "dark", text: words.legend.dark },
+    { mark: "line", text: words.legend.line },
+  ];
+  // The legend names the count of parts only when a row is shared.
+  if (rows.some((row) => row.shared !== null))
+    legend.push({ mark: "shared", text: words.legend.shared });
   return {
     title: words.title,
     lead: words.lead,
@@ -141,11 +151,6 @@ export function whereaboutsOf(model, facts, words) {
     parts,
     cells,
     scale,
-    legend: [
-      { mark: "bar", text: words.legend.bar },
-      { mark: "dark", text: words.legend.dark },
-      { mark: "line", text: words.legend.line },
-      { mark: "shared", text: words.legend.shared },
-    ],
+    legend,
   };
 }

@@ -61,15 +61,16 @@ files read. Without a checkout the facts hold no bytes and no part's files.
 - Rests on: the Whereabouts prototype and its legend; `src/facts/plates.mjs` (bytes at the pin).
 - One bar per part and directory: the bytes of the files the part places directly in that directory, not its
   subdirectories. Its length is on one scale for the page: the largest bar fills the room a column leaves left of
-  its number. The number beside it is the bytes in KB (1,000 bytes), as the reading page's strip sizes are: one
-  decimal below 10 and whole from 10. The
-  bar of the part's largest directory (the row that orders the part) is ink; the others are mid.
+  its number. The number beside it is the bytes in KB of 1,000 bytes, by this page's own rule: one decimal below
+  10 and whole from 10 (a plate's caption rounds to whole KB; this page keeps the decimal so a small directory is
+  not shown as 0), rounded in whole tenths. The bar of the part's largest directory (the row that orders the part)
+  is ink; the others are mid.
 - A thin vertical line joins, in each column, the topmost and the bottommost directory the part places files in. A
   row in which more than one part places files says at its right how many parts do.
 - The column head names the part; under it stand its total bytes and number of files, and the number of
   directories it stands in.
-- The legend under the rows states each mark in the page's words: the bar and its number, the dark bar, the line,
-  and the count of parts.
+- The legend under the rows states each mark the page draws in the page's words: the bar and its number, the dark
+  bar, the line, and the count of parts only when a row is shared.
 - Applies to: `src/plates/whereabouts.mjs`, `src/overview/house.typ`.
 
 ### D4. The record, the words and the house class
@@ -82,9 +83,9 @@ files read. Without a checkout the facts hold no bytes and no part's files.
 - `house.typ` sets the page (`_whereabouts-page(r.whereabouts)`) after the last plate and before the index, with
   its heading bookmarked `<archpub-whereabouts>` and the foot as the other pages have it (none on a sheet style).
 - A page whose rows do not fit the body at their least pitch, whose columns leave less than the least width for a
-  bar and its number, whose part name takes more than two lines or a word of it is wider than its column, whose
-  part totals do not fit their column, or whose legend passes the body's width, is refused with
-  `plates_structure_page_too_long`.
+  bar and its number, whose part name takes more than two lines or a piece of it that the class does not break is
+  wider than its column, whose part totals or number of directories do not fit their column, or whose legend
+  passes the body's width, is refused with `plates_structure_page_too_long`.
 - Applies to: `src/plates/record.mjs`, `src/plates/whereabouts-words.mjs` (new), `src/overview/house.typ`,
   `src/refusal.json`.
 

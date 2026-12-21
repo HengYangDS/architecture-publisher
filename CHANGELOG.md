@@ -31,8 +31,8 @@ remain pre-release contracts and may contain incompatible changes.
   bytes a part places directly in a directory on one scale, the part's largest directory dark, a line joining the
   topmost and bottommost directory a part places files in, and the count of parts at a directory more than one
   part places files in, with a legend under the rows. `plates_structure_page_too_long`: rows or columns that do
-  not fit, a part's name over two lines or a word of it wider than its column, totals that do not fit their
-  column, or a legend wider than the body are refused. A delivery built with a checkout whose parts own files
+  not fit, a part's name over two lines or an unbreakable piece wider than its column, totals or directory counts
+  that do not fit their column, or a legend wider than the body are refused. A delivery built with a checkout whose parts own files
   gains the page, so its bytes and page count change.
 - `page_model_mismatch`: the delivered page is read back and refused when it does not carry the spine; every
   failed check is named.

@@ -13,15 +13,15 @@ directory.
 - The plates gain one page of the repository's structure after the plates and before the index, headed by its
   title and a lead and bookmarked, no row of the contents: rows are the directories that hold a part's files at the
   pin (with the forking ancestors that lead to them), columns are the parts that own files; a bar is the bytes a
-  part places directly in a directory on one scale, the part's largest directory dark, a line joins the directories
-  a part stands in, and a shared directory says how many parts place files in it; the legend under the rows states
-  each mark in the page's words, in the five languages.
+  part places directly in a directory on one scale, the part's largest directory dark, a line joins its topmost
+  and bottommost directory, and a shared directory says how many parts place files directly in it; the legend
+  under the rows states each mark the page draws in the page's words, in the five languages.
 - `platesRecord` gains `whereabouts` (null without a checkout or with no part owning a file);
   `src/plates/whereabouts.mjs` and `src/plates/whereabouts-words.mjs` are new; `house.typ` gains
   `_whereabouts-page`.
 - `plates_structure_page_too_long` (with `plates_reading_too_long`): rows at their least pitch, columns at their
-  least width, a part's name over two lines or a word wider than its column, totals wider than their column, or a
-  legend wider than the body are refused.
+  least width, a part's name over two lines or an unbreakable piece wider than its column, totals or directory
+  counts wider than their column, or a legend wider than the body are refused.
 - Every delivery built with a checkout whose parts own files gains one page, so its page count and bytes change.
 
 ## Capabilities
