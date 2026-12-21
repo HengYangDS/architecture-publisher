@@ -31,9 +31,10 @@ repository's presentation modules.
   their reply stream once in a variable: each runs as a child process that cannot import a
   shared module, and their stdout line is a private protocol to the parent process. The bytes do
   not change.
-- The three test fixtures that copy tool files into a temporary directory,
-  `tests/locked-pack.test.mjs`, `tests/version-source.test.mjs` and
-  `tests/ci-projection.test.mjs`, copy `tools/presentation.mjs` with them.
+- The three test fixtures whose copied tool imports the module, `tests/locked-pack.test.mjs`,
+  `tests/version-source.test.mjs` and `tests/ci-projection.test.mjs`, copy
+  `tools/presentation.mjs` with it. `tests/release-archive-members.test.mjs` copies only
+  `tools/release/archive/{assemble,declaration,tar}.mjs`, which do not import the module.
 - `CHANGELOG.md` records the change under `## [Unreleased]`.
 
 Out of scope: `[screen].modules` in `.ethos/profile.toml`, which waits for the ETHOS release that
