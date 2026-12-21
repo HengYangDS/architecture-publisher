@@ -35,8 +35,8 @@ export const WHEREABOUTS = Object.freeze({
   }),
   "zh-CN": Object.freeze({
     title: "各部件在仓库的什么位置",
-    lead: "在固定提交上，各部件拥有的文件，按直接存放它们的目录列出；不拥有文件的部件不列。",
-    directory: "目录",
+    lead: "在固定提交时，各部件拥有的文件，按直接存放它们的目录列出；不拥有文件的部件不列。",
+    directory: "所在目录",
     files: (count) => `${count} 个文件`,
     directories: (count) => `${count} 个目录`,
     parts: (count) => `${count} 个部件`,
@@ -49,8 +49,8 @@ export const WHEREABOUTS = Object.freeze({
   }),
   "zh-TW": Object.freeze({
     title: "各部件在儲存庫的什麼位置",
-    lead: "在固定提交上，各部件擁有的檔案，按直接存放它們的目錄列出；不擁有檔案的部件不列。",
-    directory: "目錄",
+    lead: "在固定提交時，各部件擁有的檔案，按直接存放它們的目錄列出；不擁有檔案的部件不列。",
+    directory: "所在目錄",
     files: (count) => `${count} 個檔案`,
     directories: (count) => `${count} 個目錄`,
     parts: (count) => `${count} 個部件`,

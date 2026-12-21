@@ -3,9 +3,10 @@ import test from "node:test";
 import { validateModel } from "../src/model/load.mjs";
 import { whereaboutsOf } from "../src/plates/whereabouts.mjs";
 import { minimalModel } from "./fixtures/models.mjs";
+import { everyBlock } from "./fixtures/overview-statements.mjs";
 import { evalPlates, plateOf, recordOf, work } from "./fixtures/plates-typeset.mjs";
 import { recordFacts } from "./fixtures/record-facts.mjs";
-import { PAGE, factsWith, measured, twoParts, wordsOf } from "./fixtures/whereabouts.mjs";
+import { PAGE, factsWith, measured, wordsOf } from "./fixtures/whereabouts.mjs";
 
 // The repository's structure page: where each part's files stand in the repository at the pin, drawn from the
 // measured facts alone. Rows are the directories that hold them and the forking ancestors above them; columns are
@@ -194,6 +195,23 @@ test("ties on the sort keys keep the model's order, and a part's tie for largest
   assert.deepEqual(dark, ["alpha"]);
 });
 
+test("columns order by the row of the largest directory before the bytes held there", () => {
+  const model = work("en");
+  const w = whereaboutsOf(
+    model,
+    factsWith({
+      // A holds more bytes in all, but its largest directory (beta/) stands below alpha/, where B holds most.
+      a: measured({ "alpha/x.mjs": 10, "beta/y.mjs": 900 }),
+      b: measured({ "alpha/z.mjs": 50 }),
+    }),
+    wordsOf("en"),
+  );
+  assert.deepEqual(
+    w.parts.map(({ id }) => id),
+    ["b", "a"],
+  );
+});
+
 test("a group is no column, and its members' files are not counted twice", () => {
   const model = validateModel(
     minimalModel({ groups: [{ id: "g", label: "Group", members: ["a", "b"] }] }),
@@ -374,110 +392,40 @@ test("every language sets its repository's structure page, and a shared director
   }
 });
 
-test("names in any script break where Typst breaks, and no label overruns its column", async (t) => {
-  const long = {
-    halfwidth: "ｶ".repeat(96),
-    extB: "\u{20000}".repeat(50),
-    jamo: "\u1100\u1161".repeat(20),
-    hyphen: "cross-component-identity-gateway",
-  };
+test("an overview with six views and a checkout holds twelve pages, the structure page after the plates", async (t) => {
   const model = validateModel(
     minimalModel({
-      locale: "zh-CN",
-      components: Array.from({ length: 4 }, (_, i) => ({
-        id: `p${i}`,
-        label: Object.values(long)[i],
-      })),
-      relations: [],
+      locale: "en",
+      components: ["a", "b", "c", "d", "e", "f"].map((id) => ({ id, label: id.toUpperCase() })),
+      relations: [{ id: "a-b", from: "a", to: "b", label: "calls" }],
+      repository: {
+        name: "minimal",
+        url: "https://github.com/o/minimal.git",
+        revision: "a".repeat(40),
+      },
+      overview: everyBlock(),
     }),
   );
-  const parts = Object.fromEntries(
-    Array.from({ length: 4 }, (_, i) => [`p${i}`, measured({ "src/x.mjs": 1000 })]),
-  );
-  const set = await evalPlates(
-    t,
-    { model, plates: [plateOf(1, ["p0", "p1"])], facts: factsWith(parts) },
-    PAGE,
-  );
-  assert.equal(set.pages, 6);
-  const boxes = set.boxes.filter(({ page }) => page === 5);
-  // The parts' totals stand at each column's left edge: their spacing is the column's width.
-  const totals = boxes.filter(({ text }) => text === "1 KB · 1 个文件").sort((a, b) => a.x - b.x);
-  assert.equal(totals.length, 4);
-  const column = totals[1].x - totals[0].x;
-  for (const label of Object.values(long)) {
-    const box = boxes.find(({ text }) => text === label);
-    assert.ok(box, `${label}: no box`);
-    assert.ok(box.w <= column - 8 + 0.5, `${label}: box ${box.w}pt in a ${column}pt column`);
-  }
-  // A Han name that wraps onto two lines is accepted as well, and it really stands on two lines.
-  const hanLabel = "中".repeat(60);
-  const han = await evalPlates(
-    t,
-    {
-      model: twoParts(hanLabel, "B"),
-      plates: [plateOf(1, ["a", "b"])],
-      facts: factsWith({
-        a: measured({ "src/core/x.mjs": 1024 }),
-        b: measured({ "src/core/y.mjs": 2048 }),
-      }),
-    },
-    PAGE,
-  );
-  assert.equal(han.pages, 6);
-  const hanBox = han.boxes.find(({ page, text }) => page === 5 && text === hanLabel);
-  assert.ok(hanBox, "no box for the Han name");
-  assert.ok(hanBox.h > 15, `the Han name stands on one line (h=${hanBox.h})`);
-  // A hyphen or a slash before digits is no break: a short name like this fits on one line and is accepted.
-  for (const label of [`a-${"1".repeat(104)}`, `a/${"1".repeat(104)}`]) {
-    const numeric = await evalPlates(
-      t,
-      {
-        model: twoParts(label, "B"),
-        plates: [plateOf(1, ["a", "b"])],
-        facts: factsWith({
-          a: measured({ "src/core/x.mjs": 1024 }),
-          b: measured({ "src/core/y.mjs": 2048 }),
-        }),
-      },
-      PAGE,
+  const plates = Array.from({ length: 6 }, (_, index) => plateOf(index + 1, ["a", "b"]));
+  const facts = factsWith({
+    a: measured({ "src/core/x.mjs": 2048 }),
+    b: measured({ "src/core/w.mjs": 4096 }),
+  });
+  const set = await evalPlates(t, { model, plates, facts }, PAGE);
+  // Title, contents, reading page, overview, six plates, structure page, index.
+  assert.equal(set.pages, 12);
+  assert.equal(set.headings.find(({ label }) => label === "archpub-whereabouts")?.page, 11);
+  assert.equal(set.headings.find(({ label }) => label === "archpub-index")?.page, 12);
+  for (let page = 1; page <= 6; page++)
+    assert.equal(set.headings.find(({ label }) => label === `plate-0${page}`)?.page, page + 4);
+  const rows = set.links.filter(({ page }) => page === 2);
+  for (let page = 1; page <= 6; page++)
+    assert.ok(
+      rows.some(({ to }) => to === `plate-0${page}`),
+      `no contents link to plate-0${page}`,
     );
-    assert.equal(numeric.pages, 6, label);
-  }
-  // Runs the class does not break and that pass the column are refused: a single line, and a line after a break
-  // whose own piece overflows (digits with hyphens, Han with closing punctuation).
-  for (const label of [
-    "ー".repeat(60),
-    "。".repeat(120),
-    "12/".repeat(60),
-    "っ".repeat(60),
-    `Version ${"12-".repeat(60)}`,
-    `Version 中${"。".repeat(108)}`,
-    `A 中${"ぁ".repeat(200)}`,
-    `A 中${"\u31F0".repeat(200)}`,
-    `A ${"x\u2011".repeat(160)}`,
-    `A ${"中\u00A0".repeat(120)}`,
-    `A ${"中\u2060".repeat(120)}`,
-    `Version ${"-".repeat(300)}`,
-    `Version ${"x".repeat(40)} ${"/".repeat(300)}`,
-    `Version ${"中\u202F".repeat(150)}`,
-  ]) {
-    const unbroken = twoParts(label, "B");
-    await assert.rejects(
-      evalPlates(
-        t,
-        {
-          model: unbroken,
-          plates: [plateOf(1, ["a", "b"])],
-          facts: factsWith({
-            a: measured({ "src/core/x.mjs": 1024 }),
-            b: measured({ "src/core/y.mjs": 2048 }),
-          }),
-        },
-        "1",
-      ),
-      (error) => /plates_structure_page_too_long/u.test(error.stderr),
-      label,
-    );
-  }
+  assert.ok(
+    !rows.some(({ to }) => to === "archpub-whereabouts"),
+    "the contents lists no row for the structure page",
+  );
 });

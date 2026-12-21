@@ -129,3 +129,118 @@ test("too many directories, too many parts, or a part's name or totals too wide 
   );
   assert.equal(set.pages, 6);
 });
+
+test("names in any script break where Typst breaks, and no label overruns its column", async (t) => {
+  const long = {
+    halfwidth: "ｶ".repeat(96),
+    extB: "\u{20000}".repeat(50),
+    jamo: "\u1100\u1161".repeat(20),
+    hyphen: "cross-component-identity-gateway",
+  };
+  const model = validateModel(
+    minimalModel({
+      locale: "zh-CN",
+      components: Array.from({ length: 4 }, (_, i) => ({
+        id: `p${i}`,
+        label: Object.values(long)[i],
+      })),
+      relations: [],
+    }),
+  );
+  const parts = Object.fromEntries(
+    Array.from({ length: 4 }, (_, i) => [`p${i}`, measured({ "src/x.mjs": 1000 })]),
+  );
+  const set = await evalPlates(
+    t,
+    { model, plates: [plateOf(1, ["p0", "p1"])], facts: factsWith(parts) },
+    PAGE,
+  );
+  assert.equal(set.pages, 6);
+  const boxes = set.boxes.filter(({ page }) => page === 5);
+  // The parts' totals stand at each column's left edge: their spacing is the column's width.
+  const totals = boxes.filter(({ text }) => text === "1 KB · 1 个文件").sort((a, b) => a.x - b.x);
+  assert.equal(totals.length, 4);
+  const column = totals[1].x - totals[0].x;
+  assert.ok(column > 300, `the columns stand ${column}pt apart`);
+  // The recorded box width of a wrapped label is capped at its column, so overflow is caught by the refused list
+  // below, not by a width bound here.
+  for (const label of Object.values(long))
+    assert.ok(
+      boxes.some(({ text }) => text === label),
+      `${label}: no box`,
+    );
+  // A Han name that wraps onto two lines is accepted as well, and it really stands on two lines.
+  const hanLabel = "中".repeat(60);
+  const han = await evalPlates(
+    t,
+    {
+      model: twoParts(hanLabel, "B"),
+      plates: [plateOf(1, ["a", "b"])],
+      facts: factsWith({
+        a: measured({ "src/core/x.mjs": 1024 }),
+        b: measured({ "src/core/y.mjs": 2048 }),
+      }),
+    },
+    PAGE,
+  );
+  assert.equal(han.pages, 6);
+  const hanBox = han.boxes.find(({ page, text }) => page === 5 && text === hanLabel);
+  assert.ok(hanBox, "no box for the Han name");
+  assert.ok(hanBox.h > 15, `the Han name does not wrap onto a second line (h=${hanBox.h})`);
+  // A hyphen or a slash before digits is no break: a short name like this fits on one line and is accepted.
+  for (const label of [`a-${"1".repeat(104)}`, `a/${"1".repeat(104)}`]) {
+    const numeric = await evalPlates(
+      t,
+      {
+        model: twoParts(label, "B"),
+        plates: [plateOf(1, ["a", "b"])],
+        facts: factsWith({
+          a: measured({ "src/core/x.mjs": 1024 }),
+          b: measured({ "src/core/y.mjs": 2048 }),
+        }),
+      },
+      PAGE,
+    );
+    assert.equal(numeric.pages, 6, label);
+  }
+  // Runs the class does not break and that pass the column are refused: a single line, and a line after a break
+  // whose own piece overflows (digits with hyphens, Han with closing punctuation).
+  for (const label of [
+    "ー".repeat(60),
+    "。".repeat(120),
+    "12/".repeat(60),
+    "っ".repeat(60),
+    `Version ${"12-".repeat(60)}`,
+    `Version 中${"。".repeat(108)}`,
+    `A 中${"ぁ".repeat(200)}`,
+    `A 中${"\u31F0".repeat(200)}`,
+    `A ${"x\u2011".repeat(160)}`,
+    `A ${"中\u00A0".repeat(120)}`,
+    `A ${"中\u2060".repeat(120)}`,
+    `Version ${"-".repeat(300)}`,
+    `Version ${"x".repeat(40)} ${"/".repeat(300)}`,
+    `Version ${"中\u202F".repeat(150)}`,
+    `x ${"中\u200D".repeat(60)}中`,
+    `x ${"「".repeat(81)}(中`,
+    `A ${"中\u2007".repeat(120)}`,
+    `A ${"中\uFEFF".repeat(120)}`,
+  ]) {
+    const unbroken = twoParts(label, "B");
+    await assert.rejects(
+      evalPlates(
+        t,
+        {
+          model: unbroken,
+          plates: [plateOf(1, ["a", "b"])],
+          facts: factsWith({
+            a: measured({ "src/core/x.mjs": 1024 }),
+            b: measured({ "src/core/y.mjs": 2048 }),
+          }),
+        },
+        "1",
+      ),
+      (error) => /plates_structure_page_too_long/u.test(error.stderr),
+      label,
+    );
+  }
+});

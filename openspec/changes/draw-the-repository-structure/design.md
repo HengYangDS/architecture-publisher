@@ -61,7 +61,7 @@ files read. Without a checkout the facts hold no bytes and no part's files.
 - Rests on: the Whereabouts prototype and its legend; `src/facts/plates.mjs` (bytes at the pin).
 - One bar per part and directory: the bytes of the files the part places directly in that directory, not its
   subdirectories. Its length is on one scale for the page: the largest bar fills the room a column leaves left of
-  its number. The number beside it is the bytes in KB of 1,000 bytes, by this page's own rule: one decimal below
+  its number. The number beside it is the bytes in KB of 1000 bytes, by this page's own rule: one decimal below
   10 KB and whole from 10 KB (a plate's caption rounds to whole KB; this page keeps the decimal so a small
   directory is not shown as 0), rounded in whole tenths. The bar of the part's largest directory (the row that
   orders the part) is ink; the others are mid. A cell of zero bytes draws no bar, and its number stands.

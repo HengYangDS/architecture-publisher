@@ -87,7 +87,7 @@ section of `src/house.json`.
   hold them, with the forking ancestors that lead to them, indented by the shown ancestors above; columns are the
   parts that own files, ordered by the row of their largest directory. A bar is the bytes a part places directly
   in a directory, on one scale for the page, the part's largest directory dark; the number beside it is KB
-  (1,000 bytes, one decimal below 10 KB and whole from 10 KB); a line joins the topmost and bottommost directory a part
+  (1000 bytes, one decimal below 10 KB and whole from 10 KB); a line joins the topmost and bottommost directory a part
   places files in; a row more than one part places files in says how many parts do at its right. A legend under
   the rows names each mark in the model's language. Without a checkout, or with no part owning a file, the page is
   absent; rows that do not fit at their least pitch, columns too narrow for a bar and its number, a part's name

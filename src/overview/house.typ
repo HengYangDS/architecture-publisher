@@ -1850,11 +1850,15 @@
   // The pieces of a part's name Typst does not break: it breaks at a space, after a hyphen or a slash, and between
   // Han, Kana and Hangul characters; a piece wider than the column runs into its neighbour.
   // A character the class may break before: a Han, Kana or Hangul letter, not a small kana or a punctuation mark.
-  let no-start = regex("[っゃゅょゎゕゖぁぃぅぇぉァィゥェォッャュョヮヵヶｧｨｩｪｫｬｭｮｯ\\u{31F0}-\\u{31FF}\\u{00A0}\\u{2007}\\u{2011}\\u{202F}\\u{2060}\\u{FEFF}\\p{P}\\p{S}\\p{Lm}]")
+  let no-start = regex("[っゃゅょゎゕゖぁぃぅぇぉァィゥェォッャュョヮヵヶｧｨｩｪｫｬｭｮｯ\\u{31F0}-\\u{31FF}\\u{00A0}\\u{2007}\\u{200D}\\u{2011}\\u{202F}\\u{2060}\\u{FEFF}\\p{P}\\p{S}\\p{Lm}]")
   let breaks-after = regex("[\\u{002D}\\u{2010}\\u{2012}\\u{2013}\\u{2014}\\u{2015}]")
-  let glue = regex("[\\u{00A0}\\u{2007}\\u{2011}\\u{202F}\\u{2060}\\u{FEFF}]")
+  let glue = regex("[\\u{00A0}\\u{2007}\\u{200D}\\u{2011}\\u{202F}\\u{2060}\\u{FEFF}]")
+  // Opening punctuation and quotation marks: the class never breaks between them and what follows.
+  let opens = regex("[\\p{Ps}\\p{Pi}]")
   let digit = regex("[0-9]")
   let may-break(c) = c.match(_script) != none and c.match(no-start) == none
+  // shortcut: the pieces approximate Typst's line breaking (UAX #14) for part names; a break the class does not
+  // model may let a pathological name overflow its column, so another script or breaker needs this revisited.
   // The pieces of a part's name the class does not break: it breaks at a space or an ideographic space, after a
   // hyphen (not a non-breaking one) or a slash only when what follows is a letter that is neither a digit, nor a
   // no-start character nor glue, before a breakable script letter and after one before a letter; a run of small
@@ -1868,13 +1872,17 @@
       let next-char = if i + 1 < chars.len() { chars.at(i + 1) } else { "" }
       if c == " " or c == "\u{3000}" {
         if cur != "" { out.push(cur); cur = "" }
+      } else if c == "\u{200B}" {
+        cur += c
+        out.push(cur)
+        cur = ""
       } else if c.match(breaks-after) != none or c == "/" {
         cur += c
         if next-char != "" and next-char.match(digit) == none and next-char.match(no-start) == none {
           out.push(cur)
           cur = ""
         }
-      } else if cur != "" and prev.match(glue) == none and (may-break(c) or (may-break(prev) and c.match(no-start) == none)) {
+      } else if cur != "" and prev.match(glue) == none and prev.match(opens) == none and (may-break(c) or (may-break(prev) and c.match(no-start) == none)) {
         out.push(cur)
         cur = c
       } else { cur += c }
