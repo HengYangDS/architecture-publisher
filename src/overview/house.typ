@@ -1777,7 +1777,7 @@
     if label.id == "bar" {
       let b = card-top - 14pt
       tx(cx, b, label.label, weight: "semibold")
-      place(top + left, pdf.artifact(line(start: (x + w / 2, b + 4pt), end: (x + w / 2, card-top - 1pt), stroke: 0.6pt + rule)))
+      place(top + left, pdf.artifact(line(start: (x + w / 2, b + 4pt), end: (x + w / 2, card-top - 1pt), stroke: _line.fact + rule)))
     } else {
       let b = y + h / 2 + 0.36 * sizes.text
       if x - cx < cw / 2 { txr(cx - gloss, b, 200pt, label.label, weight: "semibold") } else {
@@ -1815,14 +1815,14 @@
       heading(gx + w + between, groups-top, group.heading)
       for (i, row) in group.rows.enumerate() {
         let b = first-row + i * pitch
-        let sentence = box(width: sentence-width, { set par(leading: 17pt, spacing: 17pt); set-row(row.text) })
-        if measure(sentence).height > 17pt + 0.5pt { panic("plates_reading_page_too_long: " + row.text) }
+        let sentence = box(width: sentence-width, { set par(leading: _text.pitch, spacing: _text.pitch); set-row(row.text) })
+        if measure(sentence).height > _text.pitch + 0.5pt { panic("plates_reading_page_too_long: " + row.text) }
         if "shape" in row {
           place(top + left, dx: gx + w - measure(_sample(row)).width, dy: b, block(set-row(_mark(row))))
         } else {
           txr(gx + w, b, w, row.label, weight: "semibold")
         }
-        tx(gx + w + between, b, row.text, w: sentence-width, pitch: 17pt)
+        tx(gx + w + between, b, row.text, w: sentence-width, pitch: _text.pitch)
       }
       gx += w + between + sentence-width + apart
     }
