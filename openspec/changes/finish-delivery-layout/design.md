@@ -51,10 +51,23 @@ the single owner of the display rule, and the test added to `tests/cli-report.te
 
 ## Risks / Trade-offs
 
-- None beyond a documentation and test edit. Rollback is the revert of this Change's commit.
+- None beyond a documentation and test edit. Rollback is the revert of this Change's commits.
 - The test fix changes no publisher behaviour; a later change to `near` must keep the report test and the tests
   that call it in step.
 
 ## Rests on
 
-`docs/reference/operations.md`, `docs/reference/data.md`, `CHANGELOG.md`.
+`docs/research/one-source.md`, `docs/reference/operations.md`, `docs/reference/data.md`, `CHANGELOG.md`.
+
+## Review
+
+One independent review before archive; its findings are answered in code or here.
+
+A fresh agent session on a copy of the lane reviewed `bdf3322f..e9288005`, found the test fix correct and asked
+for changes in the record; the commit after `e9288005` answers them:
+
+- The design named no research page, which the check on active Changes requires of a queued item. `Rests on` now
+  names `docs/research/one-source.md`, the page the archived `delivery-layout` design rests on.
+- The rollback line said "commit" where the Change has more than one; it now says "commits".
+- `src/cli/facts.mjs` treats a sibling such as `<cwd>/..cache` as outside the working directory because it tests
+  for a leading `..`. The defect predates this Change and is left for its own Change.
