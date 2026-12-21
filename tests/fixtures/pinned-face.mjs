@@ -8,6 +8,7 @@ import { platesRecord } from "../../src/plates/record.mjs";
 import { typesetPlates } from "../../src/plates/typeset.mjs";
 import { planViews } from "../../src/plan/views.mjs";
 import { admitsView, composePlates } from "../../src/poster/compose/plates.mjs";
+import { readingFigures } from "../../src/poster/specimen.mjs";
 import { recordFacts } from "./record-facts.mjs";
 import { INDIGO, PARTS, icons, platesIn, stripModel, stripStyle, typefaces } from "./strips.mjs";
 
@@ -96,11 +97,16 @@ export function typesetWork(
   alone = false,
 ) {
   const time = 1_794_000_000;
+  const reading = readingFigures(
+    { model, typefaces, icons, style: style ?? { tokens: INDIGO } },
+    plates,
+  );
   const record = platesRecord({
     model,
     plates,
     icons,
     facts: recordFacts({ date: "2026-11-10" }),
+    reading,
     publisher: "0.0.0",
     typst: "0.0.0",
     overview: Boolean(statement),
@@ -110,6 +116,7 @@ export function typesetWork(
   return typesetPlates({
     record,
     plates,
+    specimen: reading.specimen,
     modelBytes: Buffer.from(JSON.stringify(statement ? { ...model, overview: statement } : model)),
     revision: null,
     date: "2026-11-10",

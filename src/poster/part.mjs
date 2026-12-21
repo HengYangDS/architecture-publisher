@@ -296,11 +296,20 @@ export function iconMarkup(icons, name, x, y, size, color) {
   );
 }
 
+/** The box of one region of a card, as a page that names the regions reads it. */
+const regionBox = (x, y, width, height) => ({
+  x: fixed(x),
+  y: fixed(y),
+  width: fixed(width),
+  height: fixed(height),
+});
+
 /**
  * Draw a part's card over its box: its outline on its ground, the outside ground for a part outside the repository
  * or a group's context, in its status's dashes when it is planned or retired, and the bar of its category, `inset`
  * px from the card's top and from its bottom. The card counts as mass across its whole surface, as a reader sees
- * it. It hands back the part's look and its category's hue.
+ * it. It hands back the part's look, its category's hue and the box of the bar it drew, or none where the style
+ * draws no bar.
  * @param {{ x: number, y: number, width: number, height: number, model: any, component: any, card: any,
  *   colors: ReturnType<typeof import("./tokens.mjs").colorsOf>,
  *   lines: ReturnType<typeof import("./tokens.mjs").linesOf> }} part
@@ -331,7 +340,14 @@ export function drawCard(part, inset, draw) {
         `height="${fixed(height - 2 * inset)}" rx="${card.bar / 2}" fill="${hue}"/>`,
     );
   draw.rects.push({ x, y, width, height, kind: "mass", weight: DARKNESS.card });
-  return { look, hue };
+  return {
+    look,
+    hue,
+    bar:
+      L?.bar === false
+        ? null
+        : regionBox(x - card.bar / 2, y + inset, card.bar, height - 2 * inset),
+  };
 }
 
 /**
@@ -340,7 +356,9 @@ export function drawCard(part, inset, draw) {
  * opens with its kind's icon, and its details, each region at the top its row gives it, so the cards of a row are
  * read across on shared lines and a card with less keeps its spare height where its region is short. In a card too narrow for its caption on one line the count stands under the kind, from
  * the card's left padding. The card counts as mass across its whole surface, as a reader sees it, and each segment
- * of its strip as mass as dark as its dye. It hands back the box.
+ * of its strip as mass as dark as its dye. It hands back the box and, as `regions`, the box of each region it drew
+ * — the bar, the name's lines, the strip, the kind's icon with the kind's label, the count and the details — for a
+ * page that names them; a region the part lacks is absent.
  * @param {{ x: number, y: number, width: number, height: number, model: any, component: any,
  *   text: ReturnType<ReturnType<typeof partBoxes>["text"]>, styles: any, card: any, icons: any,
  *   colors: ReturnType<typeof import("./tokens.mjs").colorsOf>,
@@ -353,7 +371,9 @@ export function drawCard(part, inset, draw) {
  */
 export function drawPart(part, draw) {
   const { x, y, width, height, component, text, styles, card, colors: C } = part;
-  const { look, hue } = drawCard(part, card.pad, draw);
+  const { look, hue, bar } = drawCard(part, card.pad, draw);
+  /** @type {Record<string, { x: number, y: number, width: number, height: number }>} */
+  const regions = bar ? { bar } : {};
   const left = x + card.pad;
   let top = y + card.pad;
   // A card that centres its text centres the name and the kind as one block in the card's box, so the cards of a row,
@@ -377,6 +397,16 @@ export function drawPart(part, draw) {
     const above = styles.card.room ? Math.round(styles.card.room.above * styles.name.size) : 0;
     top = y + above + (height - above - lines) / 2;
   }
+  const nameWidth = Math.max(
+    0,
+    ...text.name.map((line) => draw.typefaces.measure(line, nameStyle)),
+  );
+  regions.name = regionBox(
+    centre ? x + (width - nameWidth) / 2 : left,
+    top,
+    nameWidth,
+    text.name.length * styles.name.line,
+  );
   for (const [index, line] of text.name.entries()) {
     const at = centre ? x + (width - draw.typefaces.measure(line, nameStyle)) / 2 : left;
     draw.text("cards", line, at, top + index * styles.name.line, nameStyle, ink, component.id);
@@ -384,7 +414,10 @@ export function drawPart(part, draw) {
   top += row ? row.name : text.name.length * styles.name.line;
   if (band) {
     top += card.detailGap;
-    if (text.strip) drawSegments({ x: left, y: top, strip: text.strip, colors: C }, draw);
+    if (text.strip) {
+      drawSegments({ x: left, y: top, strip: text.strip, colors: C }, draw);
+      regions.strip = regionBox(left, top, text.strip.length, text.strip.thickness);
+    }
     top += band;
   }
   top += card.detailGap;
@@ -399,14 +432,21 @@ export function drawPart(part, draw) {
     ? x + (width - draw.typefaces.measure(kind, styles.detail)) / 2
     : left + (icon ? size + MARK.gap : 0);
   draw.text("cards", kind, kindX, top, styles.detail, C.muted);
+  const kindWidth = draw.typefaces.measure(kind, styles.detail);
+  const kindLeft = icon ? Math.min(left, kindX) : kindX;
+  const kindRight = Math.max(icon ? left + size : kindX, kindX + kindWidth);
+  regions.kind = regionBox(kindLeft, top, kindRight - kindLeft, styles.detail.line);
   const captionTop = top;
   if (count && text.captionLines === 2) {
     // The count under the kind, from the card's left padding, as a line of the caption.
     top += styles.detail.line;
+    const set = text.counts?.set ?? draw.typefaces.measure(count, styles.detail);
+    regions.count = regionBox(left, top, set, styles.detail.line);
     draw.text("cards", count, left, top, styles.detail, C.muted, null, text.counts);
   } else if (count) {
     // The count ends at the card's right padding, by the width it is set in.
     const set = text.counts?.set ?? draw.typefaces.measure(count, styles.detail);
+    regions.count = regionBox(x + width - card.pad - set, top, set, styles.detail.line);
     draw.text(
       "cards",
       count,
@@ -419,7 +459,16 @@ export function drawPart(part, draw) {
     );
   }
   top = captionTop + (row ? row.caption : text.captionLines * styles.detail.line);
+  if (text.details.length) {
+    const detailWidth = Math.max(
+      ...text.details.map((line, index) => {
+        const set = text.spread[index];
+        return set?.measure ?? set?.set ?? draw.typefaces.measure(line, styles.detail);
+      }),
+    );
+    regions.details = regionBox(left, top, detailWidth, text.details.length * styles.detail.line);
+  }
   for (const [index, line] of text.details.entries())
     top = draw.text("cards", line, left, top, styles.detail, C.muted, null, text.spread[index]);
-  return { x: fixed(x), y: fixed(y), width, height };
+  return { x: fixed(x), y: fixed(y), width, height, regions };
 }

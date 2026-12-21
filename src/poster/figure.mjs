@@ -380,10 +380,11 @@ export function drawFigure(layout, input) {
       },
       { text, shapes, rects, typefaces },
     );
+    // The report keeps the card's box alone, not the regions `drawPart` hands back for the reading page.
     parts.push({
       id: component.id,
       ...(component.group ? { group: true } : {}),
-      box,
+      box: { x: box.x, y: box.y, width: box.width, height: box.height },
     });
   }
   const labels = drawLabels(layout, { at, down, text, rects, colors: C }, input);

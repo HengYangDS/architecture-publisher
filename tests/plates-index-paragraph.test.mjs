@@ -67,11 +67,11 @@ test("a part's paragraph states its kind, details and relations; a part's name o
   ])
     assert.ok(texts.includes(said), `${said}: ${texts.join(" | ")}`);
   // The plate's names lead to the paragraphs; the relations to the other part's; each path that names one file or
-  // folder to the source at the pin.
+  // folder to the source at the pin. The plate stands on the fourth page: title, contents, the reading page, plate.
   const from = (/** @type {number} */ at) =>
     set.links.filter((link) => link.page === at).map(({ to }) => String(to));
   assert.deepEqual(
-    from(3)
+    from(4)
       .filter((to) => to.startsWith("archpub-part-"))
       .sort(),
     ["archpub-part-a", "archpub-part-b"],

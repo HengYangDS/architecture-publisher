@@ -5,6 +5,7 @@ import { platesWordsOf } from "../src/plates/words.mjs";
 import { diagramCandidates } from "../src/map/archify.mjs";
 import { explainerDraft } from "../src/map/explainer.mjs";
 import { validateModel } from "../src/model/load.mjs";
+import { readingFigures } from "../src/poster/specimen.mjs";
 import { minimalModel } from "./fixtures/models.mjs";
 import {
   icons,
@@ -13,6 +14,7 @@ import {
   stripStyle,
   files,
   platesIn,
+  typefaces,
   wiresOf,
   arrowsOf,
   countsOf,
@@ -126,6 +128,9 @@ test("the plates' record takes the files read, the date and the release from the
     plates: [plate],
     icons,
     facts: falsified,
+    reading: readingFigures({ model, typefaces, icons, style: { ...measured, facts: falsified } }, [
+      plate,
+    ]),
     publisher: "0.14.0",
     typst: "0.15.1",
     overview: false,

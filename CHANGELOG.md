@@ -20,6 +20,12 @@ remain pre-release contracts and may contain incompatible changes.
   summary, scope, overview and index, the author's reasons, `@meta` and `@source` lines and panels as written,
   the author's heading as the panel `{#guide}`, and a last `@meta` naming the model's locale and pin; an
   address the spine takes that the author already names is suffixed.
+- A reading page stands after the contents and before the overview, teaching the plates' marks once: a part of the
+  work drawn as a plate draws a part and enlarged, its regions named beside it; the kinds the plates show, each
+  with its icon and count; and three groups of rows — a part, its strip, lines and grounds — whose samples are the
+  edition's own legend entries and whose sentences are the plates' words in en, zh-CN, zh-TW, es and ko. A row
+  stands only where a plate draws its mark. `plates_reading_page_too_long`: a sentence that takes more than two
+  lines is refused. Every delivery's plates gain the page, so a pinned delivery's bytes and page count change.
 - `page_model_mismatch`: the delivered page is read back and refused when it does not carry the spine; every
   failed check is named.
 - Two page styles of the house beside `register` (考工): `drawing` (图样), a drawing sheet, and `monograph` (书志). A

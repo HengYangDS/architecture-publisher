@@ -60,10 +60,11 @@ export function inlined(svg) {
 /**
  * Typeset a delivery's plates.
  * @param {{ record: any, plates: Array<{ page: number, views: string[], svg: string }>, modelBytes: Buffer,
- *   revision: string | null, date: string | null, time: number | null,
+ *   specimen?: { svg: string } | null, revision: string | null, date: string | null, time: number | null,
  *   widths: readonly number[], alone?: boolean, typst?: string,
  *   tokens?: { palette: object, figure: object, dye: object } }} input
  *   `alone` asks for each plate's figure and key alone as well, which needs each plate's `extent` and one width.
+ *   `specimen` is the reading page's specimen, written beside the plate SVGs where the page reads it.
  */
 export async function typesetPlates(input) {
   const typst = input.typst ?? "typst";
@@ -77,6 +78,8 @@ export async function typesetPlates(input) {
     await fs.mkdir(path.join(own, SHARED.plates));
     for (const plate of input.plates)
       await fs.writeFile(path.join(own, stagedPlate(plate.page)), plate.svg);
+    if (input.specimen)
+      await fs.writeFile(path.join(own, SHARED.plates, "specimen.svg"), input.specimen.svg);
     // The overview is drawn from the model's statement, with the masthead's note of the files read.
     const entry = path.join(own, "plates.typ");
     await fs.writeFile(

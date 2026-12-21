@@ -7,6 +7,7 @@ import {
   stagedPlate,
   two,
 } from "../names.mjs";
+import { wordsOf } from "../locale.mjs";
 import { backOf } from "./back.mjs";
 import { platesWordsOf } from "./words.mjs";
 
@@ -170,12 +171,117 @@ function sheetOf({
   };
 }
 
+/** A strip sample's size as its row states it, in bytes of 1000 or KB. */
+const sizeOf = (/** @type {number} */ bytes) =>
+  bytes < 1000 ? `${bytes} B` : `${bytes / 1000} KB`;
+
+/**
+ * The reading page's record: the specimen the engine drew, with its regions' names and boxes; the kinds the plates
+ * show; and three groups of rows, each row a region of the specimen or a mark the edition's legend holds, with one
+ * sentence. A row stands only where the edition draws its mark.
+ * @param {any} figures the reading page's figures (`readingFigures`)
+ * @param {any[]} plates the edition's composed plates
+ * @param {import("./guide-words.mjs").GuideWords} words
+ * @param {{ spans: readonly number[] }} facts the plates' measured facts
+ * @param {string} locale the model's language
+ */
+function readingOf(figures, plates, words, facts, locale) {
+  const { specimen, relation, kinds } = figures;
+  const legend = plates.flatMap((plate) => plate.legend ?? []);
+  const drawn = new Set(plates.flatMap((plate) => plate.lines ?? []));
+  /** The edition's legend entry for a mark, where a plate draws it. */
+  const keyed = (/** @type {string} */ shape, /** @type {number | null} */ band = null) =>
+    legend.find((entry) => entry.shape === shape && (band === null || entry.band === band));
+  /** A row that shows a mark's sample, where a plate of the edition draws the mark. */
+  const sampled = (/** @type {any} */ entry, /** @type {string} */ text) =>
+    entry ? [{ ...entry, text }] : [];
+  const { regions } = specimen;
+  const link = partKey(specimen.id);
+  /** A row that names one of the specimen's regions, where the specimen has it. */
+  const named = (/** @type {string} */ id, /** @type {string} */ text) =>
+    regions[id]
+      ? [{ label: words.labels[/** @type {keyof typeof words.labels} */ (id)], text }]
+      : [];
+  const scale = keyed("length");
+  // A band lies between two counts of days before the pin's commit; the newest has no nearer bound and the oldest
+  // no farther one.
+  const days = facts.spans.map((span) => Math.round(span / 86400));
+  const bounds = [null, ...days, null];
+  const date = keyed("reference")?.date ?? null;
+  const context = legend.some(
+    (entry) => entry.shape === "outside" && entry.label === wordsOf(locale).context,
+  );
+  const boundary =
+    keyed("boundary") ?? keyed("bracket") ?? (drawn.has("boundary") ? { shape: "boundary" } : null);
+  return {
+    title: words.title,
+    lead: words.lead,
+    specimen: {
+      file: `plates/specimen.svg`,
+      alt: words.specimen(specimen.label),
+      width: specimen.width,
+      height: specimen.height,
+      card: specimen.card,
+      runs: specimen.runs,
+      link,
+    },
+    // The specimen's regions, each with its label and its box, in the specimen's own px.
+    labels: /** @type {const} */ (["bar", "name", "strip", "kind", "count", "details"]).flatMap(
+      (id) => (regions[id] ? [{ id, label: words.labels[id], box: regions[id] }] : []),
+    ),
+    groups: [
+      {
+        heading: words.partHeading,
+        rows: [
+          ...named("name", words.name(true)),
+          ...named("kind", words.part.kind),
+          ...named("count", words.part.count),
+          ...named("details", words.part.details),
+          ...named("bar", words.part.bar),
+        ],
+      },
+      {
+        heading: words.stripHeading,
+        rows: [
+          ...sampled(scale, scale ? words.scale(sizeOf(scale.bytes)) : ""),
+          ...bounds
+            .slice(0, -1)
+            .flatMap((from, band) =>
+              sampled(keyed("band", band), words.band(from, bounds[band + 1], date)),
+            ),
+        ],
+      },
+      {
+        heading: words.linesHeading,
+        rows: [
+          { ...relation, text: words.lines.relation },
+          ...sampled(keyed("count"), words.lines.count),
+          ...sampled(keyed("hub"), words.lines.hub),
+          ...sampled(keyed("implied"), words.lines.implied),
+          ...sampled(keyed("joint"), words.lines.joint),
+          ...sampled(keyed("crossing"), words.lines.crossing),
+          ...sampled(boundary, words.lines.boundary),
+          ...sampled(keyed("outside"), words.outside(context)),
+          ...sampled(keyed("planned"), words.lines.planned),
+          ...sampled(keyed("retired"), words.lines.retired),
+        ],
+      },
+    ],
+    kindsHeading: words.kindsHeading,
+    kinds: kinds.map((/** @type {any} */ { count, ...kind }) => ({
+      ...kind,
+      count: words.parts(count),
+    })),
+  };
+}
+
 /**
  * The plates' record.
  * @param {{
  *   model: any, plates: any[], icons: any,
  *   facts: { owned: (id: string) => readonly string[], read: number, date: string | null,
- *     release: string | null },
+ *     release: string | null, spans: readonly number[] },
+ *   reading: any,
  *   publisher: string, typst: string, overview: boolean, page: string,
  *   time: number | null, views?: any[],
  *   unverified?: { plate: (plate: any) => { parts: number, relations: number },
@@ -439,6 +545,7 @@ export function platesRecord(input) {
       foot: short ? words.foot(model.title, release, short, date) : model.title,
     },
     plates: plateRecords,
+    reading: readingOf(input.reading, plates, words.guide, facts, model.locale),
     // What the whole edition cannot verify at the pin, counted, with the words that say it.
     unverified: unverifiedWords(input.unverified?.edition),
   };

@@ -114,15 +114,15 @@ test("the last page indexes every part once, by name, with the plates that draw 
     ],
   );
   const set = await evalPlates(t, { model, plates, facts }, SET);
-  // Title page, contents, three plates, the index.
-  assert.equal(set.pages, 6);
-  const texts = set.boxes.filter(({ page }) => page === 6).map(({ text }) => text);
+  // Title page, contents, the reading page, three plates, the index.
+  assert.equal(set.pages, 7);
+  const texts = set.boxes.filter(({ page }) => page === 7).map(({ text }) => text);
   assert.ok(
     texts.includes("Index") &&
       texts.includes("Each component, what it relates to and the plates that draw it"),
   );
   assert.equal(texts.filter((text) => text === record.words.foot).length, 1);
-  const index = indexOn(set, 6, new Set(parts.map(([, label]) => label)));
+  const index = indexOn(set, 7, new Set(parts.map(([, label]) => label)));
   // Six parts stand in the left column, in order, a twentieth of the body apart: nothing is shared out between
   // the columns or opened up to fill them, and one rule closes the parts under the last.
   assert.deepEqual(
@@ -144,7 +144,7 @@ test("the last page indexes every part once, by name, with the plates that draw 
     pitches(index).every((pitch) => near(pitch, PITCH)),
     pitches(index).join(" "),
   );
-  assert.deepEqual(ends(set), [{ page: 6, half: "left", lines: 6 }]);
+  assert.deepEqual(ends(set), [{ page: 7, half: "left", lines: 6 }]);
   // A number stands in the size a plate's number has in the contents, and the last of a line ends at the
   // column's right edge.
   const inContents = set.boxes.find(({ page, text }) => page === 2 && text === "01");
@@ -154,7 +154,7 @@ test("the last page indexes every part once, by name, with the plates that draw 
       assert.ok(near(line.at(-1).x + line.at(-1).w, part.x + HALF), `${part.label} ends short`);
     }
   // Each number is a link to its plate.
-  const led = set.links.filter(({ page, to }) => page === 6 && /^plate-/u.test(String(to)));
+  const led = set.links.filter(({ page, to }) => page === 7 && /^plate-/u.test(String(to)));
   assert.deepEqual(led.map(({ to }) => to).sort(), [
     "plate-01",
     "plate-01",
@@ -167,7 +167,7 @@ test("the last page indexes every part once, by name, with the plates that draw 
   // On the page's one foot, under its rule: the work's name, the repository, the files read, the page and the data,
   // the folio at the right.
   const closing = set.boxes
-    .filter((box) => box.page === 6 && Math.abs(box.b - foot) < 0.9)
+    .filter((box) => box.page === 7 && Math.abs(box.b - foot) < 0.9)
     .sort((a, b) => a.x - b.x);
   assert.deepEqual(
     closing.map(({ text }) => text),
@@ -181,12 +181,12 @@ test("the last page indexes every part once, by name, with the plates that draw 
       "minimal.html",
       "Data",
       "data/minimal.json",
-      "6",
+      "7",
     ],
   );
   assert.deepEqual(
     set.links
-      .filter(({ page, to }) => page === 6 && /minimal/u.test(String(to)))
+      .filter(({ page, to }) => page === 7 && /minimal/u.test(String(to)))
       .map(({ to }) => to),
     ["https://github.com/o/minimal", "minimal.html", "data/minimal.json"],
   );
@@ -300,8 +300,8 @@ test("an index sets twenty lines a half at one pitch, in order, and a long one t
   const inOrder = (count) => named(count).map(([, label]) => label);
   // 26 parts: twenty in the left column and six in the right, which keeps the pitch and is not filled.
   const short = await evalPlates(t, { model: modelOf(named(26), { relations: [] }) }, SET);
-  assert.equal(short.pages, 3);
-  const one = indexOn(short, 3, labels(26));
+  assert.equal(short.pages, 4);
+  const one = indexOn(short, 4, labels(26));
   assert.deepEqual(columns(one), [20, 6]);
   assert.deepEqual(
     one.map(({ label }) => label),
@@ -313,14 +313,14 @@ test("an index sets twenty lines a half at one pitch, in order, and a long one t
   );
   assert.ok(near(one[0].b, one[20].b), "the right column begins at another height than the left");
   assert.deepEqual(ends(short), [
-    { page: 3, half: "left", lines: 20 },
-    { page: 3, half: "right", lines: 6 },
+    { page: 4, half: "left", lines: 20 },
+    { page: 4, half: "right", lines: 6 },
   ]);
 
   // 42 parts: forty on the first page and two at the top of a second, which is not filled.
   const wide = await evalPlates(t, { model: modelOf(named(42), { relations: [] }) }, SET);
-  assert.equal(wide.pages, 4);
-  const two42 = [3, 4].map((page) => indexOn(wide, page, labels(42)));
+  assert.equal(wide.pages, 5);
+  const two42 = [4, 5].map((page) => indexOn(wide, page, labels(42)));
   assert.deepEqual(two42.map(columns), [
     [20, 20],
     [2, 0],
@@ -332,15 +332,15 @@ test("an index sets twenty lines a half at one pitch, in order, and a long one t
   assert.ok(near(two42[1][0].b, two42[0][0].b), "the second page's first part stands lower");
   assert.ok(near(two42[1][1].b - two42[1][0].b, PITCH));
   assert.deepEqual(ends(wide), [
-    { page: 3, half: "left", lines: 20 },
-    { page: 3, half: "right", lines: 20 },
-    { page: 4, half: "left", lines: 2 },
+    { page: 4, half: "left", lines: 20 },
+    { page: 4, half: "right", lines: 20 },
+    { page: 5, half: "left", lines: 2 },
   ]);
 
   // 120 parts take three pages of forty, each with its title and foot; the facts close the last page alone.
   const long = await evalPlates(t, { model: modelOf(named(120), { relations: [] }) }, SET);
-  assert.equal(long.pages, 5);
-  const pages = [3, 4, 5].map((page) => indexOn(long, page, labels(120)));
+  assert.equal(long.pages, 6);
+  const pages = [4, 5, 6].map((page) => indexOn(long, page, labels(120)));
   assert.deepEqual(
     pages.flat().map(({ label }) => label),
     inOrder(120),
@@ -349,16 +349,16 @@ test("an index sets twenty lines a half at one pitch, in order, and a long one t
     assert.deepEqual(columns(page), [20, 20]);
     assert.ok(
       pitches(page).every((pitch) => near(pitch, PITCH)),
-      `page ${at + 3}: ${pitches(page).join(" ")}`,
+      `page ${at + 4}: ${pitches(page).join(" ")}`,
     );
-    const texts = long.boxes.filter(({ page: on }) => on === at + 3).map(({ text }) => text);
-    assert.ok(texts.includes("Index"), `page ${at + 3} has no title`);
+    const texts = long.boxes.filter(({ page: on }) => on === at + 4).map(({ text }) => text);
+    assert.ok(texts.includes("Index"), `page ${at + 4} has no title`);
     assert.equal(texts.filter((text) => text === "Minimal at aaaaaaa · 2026-11-06").length, 1);
     assert.equal(texts.includes("Repository"), at === 2);
   }
   assert.deepEqual(
     ends(long),
-    [3, 4, 5].flatMap((page) => [
+    [4, 5, 6].flatMap((page) => [
       { page, half: "left", lines: 20 },
       { page, half: "right", lines: 20 },
     ]),

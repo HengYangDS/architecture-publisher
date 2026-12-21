@@ -76,6 +76,12 @@ section of `src/house.json`.
 
 - **Landscape plate.** One view a page, 1600 × 900; the figure takes 75% of the body and the words 25%; the band
   is computed once and the page scales the figure into it.
+- **The reading page.** One page after the contents and before the overview teaches the plates' marks once: one
+  part of the work drawn as a plate draws a part, at the largest type step and enlarged, with each of its regions
+  named in the paper beside it; the kinds the plates show, each with its icon, label and count; and three groups of
+  rows side by side — a part, its strip, lines and grounds — whose samples are the edition's own legend entries and
+  whose sentences are the plates' words in the model's language. A row stands only where a plate of the edition
+  draws its mark; a sentence longer than two lines is refused with `plates_reading_page_too_long`.
 - **HTML.** The figure and the prose are composed by the map module and placed by the supplied renderer; this
   product chooses the element and its words, not the renderer's type.
 - **Text, in every form.** A passage set as text is justified to both margins. A revision prints as its first seven

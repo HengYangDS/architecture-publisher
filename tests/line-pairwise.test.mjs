@@ -5,6 +5,7 @@ import { typesetPlates } from "../src/plates/typeset.mjs";
 import { HOUSE, HOUSE_BODY } from "../src/house.mjs";
 import { validateModel } from "../src/model/load.mjs";
 import { drawLines } from "../src/poster/lines.mjs";
+import { readingFigures } from "../src/poster/specimen.mjs";
 import { POSTER, colorsOf, figureMetrics, figureStyles, linesOf } from "../src/poster/tokens.mjs";
 import { BROKEN, TABLE, WIDTHS } from "./fixtures/line-tables.mjs";
 import { minimalModel } from "./fixtures/models.mjs";
@@ -51,11 +52,16 @@ const total = (values) => values.reduce((sum, value) => sum + value, 0);
 /** The first page picture of a one-plate plates at 1920 px. */
 async function pictureOf(model, plate) {
   const plates = [plate];
+  const reading = readingFigures(
+    { model, typefaces, icons, style: { tokens: HOUSE_TOKENS } },
+    plates,
+  );
   const record = platesRecord({
     model,
     plates,
     icons,
     facts: recordFacts(),
+    reading,
     publisher: "0.14.0",
     typst: "0.15.1",
     overview: false,
@@ -65,6 +71,7 @@ async function pictureOf(model, plate) {
   const typeset = await typesetPlates({
     record,
     plates,
+    specimen: reading.specimen,
     modelBytes: Buffer.from(JSON.stringify(model)),
     composition: null,
     revision: null,

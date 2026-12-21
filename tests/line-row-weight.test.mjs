@@ -5,6 +5,7 @@ import { typesetPlates } from "../src/plates/typeset.mjs";
 import { HOUSE, HOUSE_BODY } from "../src/house.mjs";
 import { validateModel } from "../src/model/load.mjs";
 import { drawLines } from "../src/poster/lines.mjs";
+import { readingFigures } from "../src/poster/specimen.mjs";
 import { POSTER, colorsOf, figureMetrics, figureStyles, linesOf } from "../src/poster/tokens.mjs";
 import { TABLE, WIDTHS } from "./fixtures/line-tables.mjs";
 import { minimalModel } from "./fixtures/models.mjs";
@@ -113,11 +114,16 @@ async function picturesOf(svg, widths) {
       legend: [],
     },
   ];
+  const reading = readingFigures(
+    { model, typefaces, icons, style: { tokens: HOUSE_TOKENS } },
+    plates,
+  );
   const record = platesRecord({
     model,
     plates,
     icons,
     facts: recordFacts(),
+    reading,
     publisher: "0.14.0",
     typst: "0.15.1",
     overview: false,
@@ -127,6 +133,7 @@ async function picturesOf(svg, widths) {
   const typeset = await typesetPlates({
     record,
     plates,
+    specimen: reading.specimen,
     modelBytes: Buffer.from(JSON.stringify(model)),
     composition: null,
     revision: null,

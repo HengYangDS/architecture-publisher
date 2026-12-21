@@ -1,0 +1,226 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import { validateModel } from "../src/model/load.mjs";
+import { platesWordsOf } from "../src/plates/words.mjs";
+import { readingFigures } from "../src/poster/specimen.mjs";
+import { POSTER, figureStyles } from "../src/poster/tokens.mjs";
+import { minimalModel } from "./fixtures/models.mjs";
+import { everyBlock } from "./fixtures/overview-statements.mjs";
+import { evalPlates, plateOf, recordOf, work } from "./fixtures/plates-typeset.mjs";
+import { recordFacts } from "./fixtures/record-facts.mjs";
+import {
+  HOUSE_TOKENS,
+  icons,
+  platesIn,
+  stripModel,
+  stripStyle,
+  typefaces,
+} from "./fixtures/strips.mjs";
+
+// The reading page: one page after the contents and before the overview that teaches the plates' marks once, on a
+// part of the work, with the kinds the plates show and three groups of rows whose samples are the edition's own
+// legend entries. A mark the edition does not draw has no row; a sentence that takes more than two lines is refused.
+
+/** The reading page as Typst reads it back: its pages, headings, text boxes and links. */
+const READING = `(
+  pages: query(<archpub-end>).first().location().page(),
+  headings: query(heading).map(it => (label: str(it.label), outlined: it.outlined, bookmarked: it.bookmarked,
+    page: it.location().page())),
+  boxes: query(<archpub-box>).map(it => (page: it.location().page(), text: it.value.text)),
+  links: query(link).map(it => (page: it.location().page(),
+    to: if type(it.dest) == label { str(it.dest) } else if type(it.dest) == location { it.dest.page() } else { it.dest })),
+)`;
+
+/** A model that states an overview, a scope and a limit, with two parts that call each other. */
+const overviewModel = () =>
+  validateModel(
+    minimalModel({
+      overview: everyBlock(),
+      scope: "The two parts and the one call between them.",
+      limits: ["Nothing outside the two parts."],
+      repository: {
+        name: "minimal",
+        url: "https://github.com/o/minimal.git",
+        revision: "a".repeat(40),
+      },
+    }),
+  );
+
+test("the reading page's rows are the marks the edition draws, each with its sample and one sentence", async () => {
+  const model = stripModel();
+  const style = stripStyle();
+  const { plates } = await platesIn(model, style);
+  const figures = readingFigures({ model, typefaces, icons, style }, plates);
+  const { reading } = recordOf({
+    model,
+    plates,
+    facts: recordFacts({ date: "2026-11-10" }),
+    reading: figures,
+  });
+  assert.equal(reading.title, "How to read the figures");
+  assert.ok(reading.lead.length > 0);
+  assert.equal(reading.specimen.file, "plates/specimen.svg");
+  assert.equal(reading.specimen.link, "archpub-part-builder");
+  assert.match(reading.specimen.alt, new RegExp(reading.specimen.label, "u"));
+  // The specimen is a part of the work drawn at the largest type step, with its regions' boxes inside its card; the
+  // bar straddles the card's left edge, as the plate draws it, and runs down its side.
+  assert.equal(reading.specimen.runs[0].size, figureStyles(POSTER.steps.at(-1)).name.size);
+  for (const label of reading.labels) {
+    assert.ok(label.box.y >= reading.specimen.card.y, label.id);
+    assert.ok(
+      label.box.y + label.box.height <=
+        reading.specimen.card.y + reading.specimen.card.height + 0.1,
+      label.id,
+    );
+    if (label.id !== "bar") {
+      assert.ok(label.box.x >= reading.specimen.card.x, label.id);
+      assert.ok(
+        label.box.x + label.box.width <=
+          reading.specimen.card.x + reading.specimen.card.width + 0.1,
+        label.id,
+      );
+    }
+  }
+  assert.deepEqual(
+    reading.labels.map(({ id }) => id),
+    ["bar", "name", "strip", "kind", "count", "details"],
+  );
+  assert.deepEqual(
+    reading.groups.map(({ heading }) => heading),
+    ["A part", "Its strip", "Lines and grounds"],
+  );
+  const [part, strip, lines] = reading.groups;
+  assert.deepEqual(
+    part.rows.map(({ label }) => label),
+    ["Name", "Kind", "Count", "Details", "Bar"],
+  );
+  assert.ok(part.rows.every((row) => row.text.length > 0 && !("shape" in row)));
+  // The strip's rows are the scale the plates draw and the age bands the plates show, dated by the pin's commit.
+  assert.equal(strip.rows[0].shape, "length");
+  assert.match(strip.rows[0].text, /is \d+ (B|KB) of files/u);
+  const bands = strip.rows.slice(1);
+  assert.ok(bands.length >= 1 && bands.every((row) => row.shape === "band"));
+  assert.ok(
+    bands.every((row) => row.text.includes("2026-11-10")),
+    bands.map((row) => row.text).join(" | "),
+  );
+  // Lines and grounds lead with a relation's line, drawn as the table of lines draws one, then the marks the plates'
+  // own keys hold.
+  assert.deepEqual(
+    [
+      lines.rows[0].shape,
+      lines.rows[0].color,
+      typeof lines.rows[0].weight,
+      typeof lines.rows[0].arrow,
+    ],
+    ["relation", "#5f6a78", "number", "number"],
+  );
+  const shapes = lines.rows.slice(1).map(({ shape }) => shape);
+  assert.ok(shapes.includes("count") && shapes.includes("boundary"), shapes.join(" "));
+  assert.ok(new Set(shapes).size === shapes.length, "a mark stands twice");
+  assert.ok(lines.rows.every((row) => row.text.length > 0));
+  // The kinds are those the plates show, each with its icon, its colour and the number of parts of that kind.
+  assert.ok(reading.kinds.length >= 1);
+  for (const kind of reading.kinds) {
+    assert.ok(kind.label.length > 0 && kind.artwork.length > 0);
+    assert.match(kind.color, /^#[0-9a-f]{6}$/u);
+    assert.match(kind.count, /^\d+$/u);
+  }
+  assert.equal(reading.kindsHeading, "Kinds in the plates");
+});
+
+test("a model without a checkout draws its first part and no strip rows, and a mark no plate draws has no row", () => {
+  const model = work("en");
+  const reading = recordOf({
+    model,
+    plates: [plateOf(1, ["a", "b"])],
+    facts: recordFacts(),
+  }).reading;
+  assert.equal(reading.specimen.link, "archpub-part-a");
+  assert.deepEqual(
+    reading.labels.map(({ id }) => id),
+    ["bar", "name", "kind"],
+  );
+  const [part, strip, lines] = reading.groups;
+  assert.deepEqual(
+    part.rows.map(({ label }) => label),
+    ["Name", "Kind", "Bar"],
+  );
+  assert.deepEqual(strip.rows, [], "a model without a checkout draws no strip");
+  assert.deepEqual(
+    lines.rows.map(({ shape }) => shape),
+    ["relation", "boundary"],
+  );
+  assert.deepEqual(reading.kinds, [], "no plate reports a part, so no kind is shown");
+});
+
+test("the specimen is the part whose strip teaches the most, and the first part where no part has one", () => {
+  const model = stripModel();
+  const figures = readingFigures({ model, typefaces, icons, style: stripStyle() }, []);
+  assert.equal(figures.specimen.id, "builder");
+  assert.ok("strip" in figures.specimen.regions && "details" in figures.specimen.regions);
+  const bare = readingFigures({ model, typefaces, icons, style: { tokens: HOUSE_TOKENS } }, []);
+  assert.equal(bare.specimen.id, model.components[0].id);
+  assert.equal("strip" in bare.specimen.regions, false);
+});
+
+test("the reading page stands between the contents and the overview, bookmarked and no row of the contents", async (t) => {
+  const model = overviewModel();
+  const set = await evalPlates(t, { model, plates: [plateOf(1, ["a", "b"])] }, READING);
+  // Title page, contents, the reading page, the overview, the plate, the index.
+  assert.equal(set.pages, 6);
+  const reading = set.headings.find(({ label }) => label === "archpub-reading");
+  assert.deepEqual(reading, {
+    label: "archpub-reading",
+    outlined: false,
+    bookmarked: true,
+    page: 3,
+  });
+  assert.equal(set.headings.find(({ label }) => label === "archpub-contents").page, 2);
+  const overview = set.headings.find(({ label, page }) => label === "plate-00" && page === 4);
+  assert.ok(overview?.outlined, "the overview's heading stands on the fourth page");
+  // No row of the contents leads to the reading page.
+  assert.ok(
+    !set.links.some(({ page, to }) => page === 2 && to === "archpub-reading"),
+    "the contents lists the reading page",
+  );
+  // The page's own words and labels stand on it, and the specimen's name leads to its paragraph in the index.
+  const texts = set.boxes.filter(({ page }) => page === 3).map(({ text }) => text);
+  for (const said of [
+    "How to read the figures",
+    "Every plate uses the same set of marks. This page names them once, on a part of this work.",
+    "Bar",
+    "Name",
+    "Kind",
+    "A PART",
+    "ITS STRIP",
+    "LINES AND GROUNDS",
+    "KINDS IN THE PLATES",
+  ])
+    assert.ok(texts.includes(said), `${said}: ${texts.join(" | ")}`);
+  assert.ok(
+    set.links.some(({ page, to }) => page === 3 && to === "archpub-part-a"),
+    "the specimen's name does not lead to the index",
+  );
+});
+
+test("every language sets its reading page, and a sentence longer than two lines is refused", async (t) => {
+  for (const locale of ["en", "zh-CN", "zh-TW", "es", "ko"]) {
+    const model = work(locale);
+    const words = platesWordsOf(locale).guide;
+    const set = await evalPlates(t, { model, plates: [plateOf(1, ["a", "b"])] }, READING);
+    // Title page, contents, the reading page, the plate, the index.
+    assert.equal(set.pages, 5, locale);
+    const texts = set.boxes.filter(({ page }) => page === 3).map(({ text }) => text);
+    assert.ok(texts.includes(words.title), `${locale}: ${texts.join(" | ")}`);
+    assert.ok(texts.includes(words.partHeading.toUpperCase()), locale);
+  }
+  const model = work("en");
+  const input = { model, plates: [plateOf(1, ["a", "b"])] };
+  const record = recordOf(input);
+  record.reading.groups[0].rows[0].text =
+    "A sentence that runs on far past the two lines a row holds. ".repeat(6).trim();
+  await assert.rejects(evalPlates(t, { ...input, record }, "1"), (error) =>
+    /plates_reading_page_too_long/u.test(error.stderr),
+  );
+});

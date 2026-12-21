@@ -7,7 +7,14 @@ import { validateModel } from "../src/model/load.mjs";
 import { admitsView, composePlates } from "../src/poster/compose/plates.mjs";
 import { typesetPlates } from "../src/plates/typeset.mjs";
 import { readPng } from "./fixtures/png.mjs";
-import { evalPlates, FACTS, plateOf, recordOf, work } from "./fixtures/plates-typeset.mjs";
+import {
+  evalPlates,
+  FACTS,
+  plateOf,
+  recordOf,
+  specimenOf,
+  work,
+} from "./fixtures/plates-typeset.mjs";
 import { minimalModel } from "./fixtures/models.mjs";
 import { recordFacts } from "./fixtures/record-facts.mjs";
 import { icons, typefaces } from "./fixtures/strips.mjs";
@@ -63,11 +70,12 @@ test("a one-ink style counts what it cannot verify at its foot, clear of the fol
     },
     SIGNATURE_SET,
   );
-  // The contents, the plate's own foot and the index each state the count, right-aligned clear of the folio.
+  // The contents, the reading page, the plate's own foot and the index each state the count, right-aligned clear of
+  // the folio.
   const right = HOUSE.page.width - HOUSE.page.margin - 48;
   assert.deepEqual(
     none.map(({ text, right: at }) => [text, Math.abs(at - right) < 0.5]),
-    Array.from({ length: 3 }, () => ["Not verified: 0 parts, 0 relations", true]),
+    Array.from({ length: 4 }, () => ["Not verified: 0 parts, 0 relations", true]),
   );
   const found = await evalPlates(
     t,
@@ -85,7 +93,7 @@ test("a one-ink style counts what it cannot verify at its foot, clear of the fol
   );
   assert.deepEqual(
     found.map(({ text }) => text),
-    Array.from({ length: 3 }, () => "Not verified: 2 parts, 1 relation"),
+    Array.from({ length: 4 }, () => "Not verified: 2 parts, 1 relation"),
   );
   // A style that does not count what it cannot verify states none at its foot.
   const register = await evalPlates(
@@ -155,9 +163,16 @@ test("a one-ink style tables a plate's parts in the reading column, ruled across
   };
   const page = async (model, owned) => {
     const facts = recordFacts({ owned, date: "2026-11-06" });
-    const out = await typesetPlates({
-      record: recordOf({ model, plates: [plate], facts }),
+    const input = {
+      model,
       plates: [plate],
+      facts,
+      ...(model === signature ? { tokens: signatureTokens } : {}),
+    };
+    const out = await typesetPlates({
+      record: recordOf(input),
+      plates: [plate],
+      specimen: specimenOf(input),
       modelBytes: Buffer.from(JSON.stringify(model)),
       composition: null,
       revision: null,
@@ -261,6 +276,7 @@ test("in a one-ink style, a plate with notes tables them: a rule under each note
   const out = await typesetPlates({
     record: recordOf(recordInput),
     plates: [plate],
+    specimen: specimenOf(recordInput),
     modelBytes: Buffer.from(JSON.stringify(model)),
     composition: null,
     revision: null,
@@ -342,6 +358,7 @@ test("a one-ink plate takes one of the reading column and the notes, never both"
       tokens: style.tokens,
     }),
     plates: [noted],
+    specimen: specimenOf({ model, plates: [noted], tokens: style.tokens }),
     modelBytes: Buffer.from(JSON.stringify(model)),
     composition: null,
     revision: null,
@@ -410,8 +427,9 @@ test("a one-ink reading column with no summary still tables its parts", async ()
     date: "2026-11-06",
   });
   const out = await typesetPlates({
-    record: recordOf({ model: signature, plates: [plate], facts }),
+    record: recordOf({ model: signature, plates: [plate], facts, tokens: signatureTokens }),
     plates: [plate],
+    specimen: specimenOf({ model: signature, plates: [plate], tokens: signatureTokens }),
     modelBytes: Buffer.from(JSON.stringify(signature)),
     composition: null,
     revision: null,

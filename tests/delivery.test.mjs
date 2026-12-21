@@ -79,8 +79,8 @@ test("a delivery holds the plates, its images, its figures alone, the page and a
   assert.deepEqual(manifest.artifacts, await digestTree(out, new Set(["manifest.json"])));
   // The plates are named for the work; each plate's image and its figure set alone are named for its number and
   // view. A build that names no width draws its images 3840 px wide, and names them without the width.
-  // A title page, the contents, the two plates and the index.
-  assert.deepEqual([manifest.plates.file, manifest.plates.pageCount], ["big-bank.pdf", 5]);
+  // A title page, the contents, the reading page, the two plates and the index.
+  assert.deepEqual([manifest.plates.file, manifest.plates.pageCount], ["big-bank.pdf", 6]);
   assert.equal(manifest.page.file, "big-bank.html");
   // Neither of Big Bank's views has a summary. The tiered view's figure spans the body; the other view's parts' notes
   // stand beside its figure in four modules, and the figure takes the eight they leave.

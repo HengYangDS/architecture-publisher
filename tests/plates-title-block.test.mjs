@@ -111,13 +111,14 @@ test("a sheet draws no foot line on its contents, plates or index", async (t) =>
     foots,
   );
   assert.deepEqual(sheet, []);
-  // The register style sets its foot on the contents and the index (its plates take a title block instead).
+  // The register style sets its foot on the contents, the reading page and the index (its plates take a title block
+  // instead).
   const register = await evalPlates(
     t,
     { model: work("en"), plates: [plateOf(1, ["a", "b"])] },
     foots,
   );
-  assert.equal(register.length, 2);
+  assert.equal(register.length, 3);
 });
 
 test("a sheet's drawing block refuses a work title, a plate title or a field wider than its cell", async (t) => {

@@ -10,10 +10,11 @@ import { validateModel } from "../src/model/load.mjs";
 import { bindSources } from "../src/sources/bind.mjs";
 import { commitDate, commitOf, commitTime, releaseOf } from "../src/sources/git.mjs";
 import { paletteStyle } from "../src/style.mjs";
+import { readingFigures } from "../src/poster/specimen.mjs";
 import { formatProblems } from "./fixtures/data-format.mjs";
 import { minimalModel, pageModel, temporaryDirectory, writeModel } from "./fixtures/models.mjs";
 import { repository } from "./fixtures/repository.mjs";
-import { icons, platesIn } from "./fixtures/strips.mjs";
+import { HOUSE_TOKENS, icons, platesIn, typefaces } from "./fixtures/strips.mjs";
 
 // The pin is read once, from the commit facts, before the plates' marks are chosen.
 
@@ -113,6 +114,7 @@ const footOf = (model, facts, plates) =>
     plates,
     icons,
     facts,
+    reading: readingFigures({ model, typefaces, icons, style: { tokens: HOUSE_TOKENS } }, plates),
     publisher: "0.14.0",
     typst: "0.15.1",
     overview: false,

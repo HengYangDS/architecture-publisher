@@ -24,7 +24,8 @@ const halves = (rows) => [
 ];
 /**
  * The rules that close the contents' rows, one under the last row of each half: its page, its half and how far
- * below the body's top. The contents stand on the pages before the fourth; the index closes its own halves.
+ * below the body's top. The contents stand on the pages before the reading page, which is the fourth; the index
+ * closes its own halves.
  */
 const closing = (set) =>
   set.ends
@@ -89,8 +90,8 @@ test("the overview is no row: its entry opens the left half, and the rows are th
   assert.equal("rows" in record, false, "the rows are stated twice");
 
   const set = await evalPlates(t, { model, plates: plates(contentsRows) }, SET);
-  // Title page, one page of contents, the overview, the plates, the index.
-  assert.equal(set.pages, 1 + 1 + 1 + contentsRows + 1);
+  // Title page, one page of contents, the reading page, the overview, the plates, the index.
+  assert.equal(set.pages, 1 + 1 + 1 + 1 + contentsRows + 1);
   const pageOf = new Map(set.outlined);
   const rows = rowsOn(set, 2);
   // A row is a plate's number, title and question, and nothing else: no page number.
@@ -148,7 +149,7 @@ test("the overview is no row: its entry opens the left half, and the rows are th
     plates(contentsRows).map(({ page }) => `plate-${two(page)}`),
   );
   assert.equal(led.filter((to) => to === "plate-00").length, 1);
-  assert.deepEqual([pageOf.get("plate-00"), pageOf.get("plate-01")], [3, 4]);
+  assert.deepEqual([pageOf.get("plate-00"), pageOf.get("plate-01")], [4, 5]);
   // One page of contents does not say how many plates there are: its rows show it.
   assert.ok(!set.boxes.some(({ text }) => /^\d+ plates$/u.test(text)));
   assert.deepEqual(closing(set), [
@@ -162,7 +163,7 @@ test("a half takes ten rows at one pitch; the eleventh stands alone on a second 
   // Without an overview the left half begins with the scope, on the first row's line.
   const model = modelOf({ overview: undefined });
   const set = await evalPlates(t, { model, plates: plates(contentsRows + 1) }, SET);
-  assert.equal(set.pages, 1 + 2 + (contentsRows + 1) + 1);
+  assert.equal(set.pages, 1 + 2 + 1 + (contentsRows + 1) + 1);
   const [first, second] = [rowsOn(set, 2), rowsOn(set, 3)];
   assert.deepEqual(halves(first), [[], range(1, contentsRows)]);
   assert.deepEqual(halves(second), [[two(contentsRows + 1)], []]);
@@ -188,7 +189,7 @@ test("a half takes ten rows at one pitch; the eleventh stands alone on a second 
 test("fewer rows than a half takes keep its pitch: the rest of the half stays empty", async (t) => {
   const pitch = BODY / contentsRows;
   const set = await evalPlates(t, { model: modelOf(), plates: plates(6) }, SET);
-  assert.equal(set.pages, 1 + 1 + 1 + 6 + 1);
+  assert.equal(set.pages, 1 + 1 + 1 + 1 + 6 + 1);
   const rows = rowsOn(set, 2);
   assert.deepEqual(halves(rows), [[], range(1, 6)]);
   for (const [index, row] of rows.entries())
@@ -202,7 +203,7 @@ test("fewer rows than a half takes keep its pitch: the rest of the half stays em
 test("28 plates take two pages of contents, each with its foot and the plates it lists", async (t) => {
   const model = modelOf();
   const set = await evalPlates(t, { model, plates: plates(28) }, SET);
-  assert.equal(set.pages, 1 + 2 + 1 + 28 + 1);
+  assert.equal(set.pages, 1 + 2 + 1 + 1 + 28 + 1);
   const pitch = BODY / 10;
   const numbers = (rows, left) =>
     rows.filter((row) => near(row.left, left)).map(({ texts }) => texts[0]);

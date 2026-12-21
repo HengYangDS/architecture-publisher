@@ -7,9 +7,12 @@ import { loadIcons } from "../src/icons.mjs";
 import { validateModel } from "../src/model/load.mjs";
 import { HOUSE, HOUSE_BODY, HOUSE_FRAME } from "../src/house.mjs";
 import { paletteStyle } from "../src/style.mjs";
+import { loadTypefaces } from "../src/poster/text.mjs";
+import { readingFigures } from "../src/poster/specimen.mjs";
 import { minimalModel } from "./fixtures/models.mjs";
 import { readPng } from "./fixtures/png.mjs";
 import { recordFacts } from "./fixtures/record-facts.mjs";
+import { HOUSE_TOKENS, typefaces } from "./fixtures/strips.mjs";
 
 // A plate's key is one line: its text stands on one baseline on every plate, and each mark, whatever its height, is
 // centred on the middle of the text beside it. The pictures are read back row by row.
@@ -100,11 +103,19 @@ async function platesOf(
       legend,
     },
   ];
+  const tokens = style ? tokensOf(model) : HOUSE_TOKENS;
+  // The specimen is measured in the faces the style sets its text in, as a build measures it.
+  const faces = tokens.style?.faces;
+  const measured = faces
+    ? await loadTypefaces(faces, tokens.style.page?.titleWeight ?? 400)
+    : typefaces;
+  const reading = readingFigures({ model, typefaces: measured, icons, style: { tokens } }, plates);
   const record = platesRecord({
     model,
     plates,
     icons,
     facts: recordFacts({ date }),
+    reading,
     publisher: "0.13.1",
     typst: "0.15.1",
     overview: false,
@@ -114,6 +125,7 @@ async function platesOf(
   const typeset = await typesetPlates({
     record,
     plates,
+    specimen: reading.specimen,
     modelBytes: Buffer.from(JSON.stringify(model)),
     composition: null,
     revision: model.repository?.revision ?? null,
@@ -121,7 +133,7 @@ async function platesOf(
     time: 1793918078,
     widths: [2400],
     alone,
-    ...(style ? { tokens: tokensOf(model) } : {}),
+    ...(style ? { tokens } : {}),
   });
   return { record, typeset };
 }

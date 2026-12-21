@@ -630,9 +630,10 @@
   // A relation's count of cited files as the plate sets it: its figures at their size, in the line's colour.
   text(font: sans, size: entry.size * _k, weight: "regular", fill: rgb(entry.color), top-edge: "cap-height",
     bottom-edge: "baseline", str(entry.count))
-} else if entry.shape == "hub" or entry.shape == "implied" {
-  // A relation's line as the plate draws it, into the hub or where other relations already lead: its weight, its
-  // colour, its dash where it has one, and its arrowhead, which it ends inside.
+} else if entry.shape == "relation" or entry.shape == "hub" or entry.shape == "implied" {
+  // A relation's line as the plate draws it, into the hub, where other relations already lead, or as the table of
+  // lines draws a relation on the reading page: its weight, its colour, its dash where it has one, and its
+  // arrowhead, which it ends inside.
   let (weight, arrow) = (entry.weight * _k, entry.arrow * _k)
   let dash = if "dash" in entry { entry.dash.split(" ").map(length => float(length) * _k) } else { none }
   box(width: 16pt + arrow, height: arrow, {
@@ -1706,6 +1707,119 @@
   lines + (line.trim(),)
 }
 
+/// The reading page: the plates' marks taught once. At the top left one real part of the work, the specimen, drawn
+/// as a plate draws a part and enlarged by one zoom for its shapes and its text alike, each of its regions named in
+/// the paper beside it, level with the region, so that no line has to cross the part; at the top right the kinds of
+/// the parts the plates show. Below, three groups of rows side by side on one grid: a part, its strip, and lines
+/// and grounds; each row is a region's name or a mark's sample drawn as a plate draws it, with one sentence. The
+/// specimen is a figure with an alternative text; every sample and tick is an artifact. A sentence that takes more
+/// than two lines at the page's pitch is refused, since text is never shrunk.
+#let _reading-page(g) = {
+  let body-right = page-width - margin
+  let set-row = text.with(size: sizes.text, fill: ink, top-edge: "baseline", bottom-edge: "baseline")
+  // A label is tracked capitals, as `_caps` sets them, and is recorded with its words: the tracking is set about the
+  // text, where `_caps` would hand the record a styled text it cannot read.
+  let heading(x, b, body) = {
+    set text(tracking: _tracking)
+    tx(x, b, upper(body), size: "small", weight: "semibold", fill: soft)
+  }
+  _head(none, g.title, lead: g.lead)
+  // The specimen, centred in its zone at the largest zoom, 1.8 at most, at which its card is at most 600 points
+  // wide and 260 points tall.
+  let (zone-left, zone-right, card-top, gloss) = (margin, 1000pt, 172pt, 16pt)
+  let card = g.specimen.card
+  let zoom = calc.min(1.8, 600pt / (card.width * _k), 260pt / (card.height * _k))
+  let s = _k * zoom
+  let (cw, ch) = (card.width * s, card.height * s)
+  let cx = (zone-left + zone-right - cw) / 2
+  let (ox, oy) = (cx - card.x * s, card-top - card.y * s)
+  place(top + left, dx: ox, dy: oy, figure(alt: g.specimen.alt, box(width: g.specimen.width * s, height: g.specimen.height * s, {
+    place(top + left, pdf.artifact(image(bytes(read(g.specimen.file)), format: "svg",
+      width: g.specimen.width * s, height: g.specimen.height * s)))
+    for r in g.specimen.runs {
+      let set-run = text.with(font: if r.at("face", default: "sans") == "mono" { mono } else { sans },
+        size: r.size * s, weight: if r.weight >= 600 { "semibold" } else { "regular" },
+        style: if r.at("italic", default: false) { "italic" } else { "normal" },
+        fill: rgb(r.color), top-edge: "baseline", bottom-edge: "baseline")
+      place(top + left, dx: r.x * s, dy: r.baseline * s,
+        if r.at("measure", default: none) != none { _spread(set-run(r.text), r.measure * s, r.text) } else { set-run(r.text) })
+      context if r.at("measure", default: none) == none and measure(set-run(r.text)).width > r.width * s + 0.5pt * zoom { panic("plates_text_wider: " + r.text) }
+      // The part's name leads to its paragraph in the index, as a plate's name does.
+      if "component" in r and g.specimen.link != none {
+        place(top + left, dx: r.x * s, dy: (r.baseline - r.size) * s,
+          link(label(g.specimen.link), box(width: r.width * s, height: r.size * 1.3 * s)))
+      }
+    }
+  })))
+  // A region's label stands in the paper beside the card, level with the region's middle: at the left of a region
+  // that begins in the card's left half, ending one gloss from the card, and at the right of any other. The bar,
+  // which runs down the card's whole side, is named above its top, from a tick that ends at the card.
+  for label in g.labels {
+    let (x, y, w, h) = (ox + label.box.x * s, oy + label.box.y * s, label.box.width * s, label.box.height * s)
+    if label.id == "bar" {
+      let b = card-top - 14pt
+      tx(cx, b, label.label, weight: "semibold")
+      place(top + left, pdf.artifact(line(start: (x + w / 2, b + 4pt), end: (x + w / 2, card-top - 1pt), stroke: 0.6pt + rule)))
+    } else {
+      let b = y + h / 2 + 0.36 * sizes.text
+      if x - cx < cw / 2 { txr(cx - gloss, b, 200pt, label.label, weight: "semibold") } else {
+        tx(cx + cw + gloss, b, label.label, weight: "semibold")
+      }
+    }
+  }
+  // The kinds the plates show, at the top right: a heading, then each kind's icon, label and number of parts, in
+  // columns of equal width, rows 24 points apart, in the model's order down each column.
+  let (kinds-left, kinds-top, kinds-row) = (1048pt, 142pt, 24pt)
+  heading(kinds-left, kinds-top, g.kindsHeading)
+  let columns = if g.kinds.len() > 16 { 3 } else { 2 }
+  let deep = calc.max(1, calc.ceil(g.kinds.len() / columns))
+  let column-width = (body-right - kinds-left) / columns
+  for (i, kind) in g.kinds.enumerate() {
+    let x = kinds-left + calc.floor(i / deep) * column-width
+    let b = kinds-top + 36pt + calc.rem(i, deep) * kinds-row
+    place(top + left, dx: x, dy: b, block(set-row(_mark(kind))))
+    place(top + left, dx: x + 13pt + 7pt, dy: b, block({
+      set-row(kind.label)
+      h(8pt)
+      text(size: sizes.small, fill: soft, top-edge: "baseline", bottom-edge: "baseline", kind.count)
+    }))
+  }
+  // The three groups, side by side on one grid: every group's rows stand at the same heights. In a group the
+  // labels or samples end at one edge and the sentences begin at one, 12 points on; the column of labels or
+  // samples is as wide as the group's widest, so no group stands behind empty paper, and the three columns of
+  // sentences share what the body leaves, 40 points apart. The groups begin 76 points under the taller of the
+  // specimen and the kinds, and their rows stand 72 points apart at most, so the page is not parted by a band of
+  // paper wider than the one between two rows.
+  let (between, apart) = (12pt, 40pt)
+  let groups-top = calc.max(card-top + ch, kinds-top + 36pt + (deep - 1) * kinds-row) + 76pt
+  let first-row = groups-top + 44pt
+  let deepest = calc.max(1, ..g.groups.map(group => group.rows.len()))
+  let pitch = calc.min(72pt, (_frame.body-bottom - 30pt - first-row) / calc.max(1, deepest - 1))
+  let what(row) = if "shape" in row { _sample(row) } else { set-row(text(weight: "semibold", row.label)) }
+  context {
+    let widths = g.groups.map(group => calc.max(0pt, ..group.rows.map(row => measure(what(row)).width)))
+    let count = g.groups.len()
+    let sentence-width = (body-right - margin - widths.sum(default: 0pt) - count * between - (count - 1) * apart) / count
+    let gx = margin
+    for (index, group) in g.groups.enumerate() {
+      let w = widths.at(index)
+      heading(gx + w + between, groups-top, group.heading)
+      for (i, row) in group.rows.enumerate() {
+        let b = first-row + i * pitch
+        let sentence = box(width: sentence-width, { set par(leading: 17pt, spacing: 17pt, justify: false, linebreaks: "optimized"); set-row(row.text) })
+        if measure(sentence).height > 17pt + 0.5pt { panic("plates_reading_page_too_long: " + row.text) }
+        if "shape" in row {
+          place(top + left, dx: gx + w - measure(_sample(row)).width, dy: b, block(set-row(_mark(row))))
+        } else {
+          txr(gx + w, b, w, row.label, weight: "semibold")
+        }
+        tx(gx + w + between, b, row.text, w: sentence-width, pitch: 17pt)
+      }
+      gx += w + between + sentence-width + apart
+    }
+  }
+}
+
 /// The plates of one delivery, from the record the publisher writes; `overview` is the overview's page as
 /// drawn from the model's statement, or none when the model states no overview.
 #let plates(r, overview: none) = {
@@ -1770,6 +1884,12 @@
   pagebreak()
   [#heading(outlined: false, bookmarked: true, words.contents) <archpub-contents>]
   _contents(r)
+  if _foot-look != "sheet" { plates-foot() }
+
+  // The reading page: the marks the plates share, taught once on a part of the work, before the overview.
+  pagebreak()
+  [#heading(outlined: false, bookmarked: true, r.reading.title) <archpub-reading>]
+  _reading-page(r.reading)
   if _foot-look != "sheet" { plates-foot() }
 
   // The overview, drawn from the model's statement in place.

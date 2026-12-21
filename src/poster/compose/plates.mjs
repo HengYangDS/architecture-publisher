@@ -74,6 +74,25 @@ export function compositionWarnings(plates) {
  * @param {any} icons
  * @param {import("../strip.mjs").Style} [style] the house tokens and no measured facts unless given
  */
+/** The record of one run the engine drew, as a plate's record holds it: its text, its place and its style. */
+export function recordedRun(run, typefaces) {
+  return {
+    text: run.value,
+    x: run.x,
+    baseline: typefaces.baseline(run.top, run.style),
+    size: run.style.size,
+    weight: run.style.weight,
+    ...(run.style.italic ? { italic: true } : {}),
+    ...(run.style.face ? { face: run.style.face } : {}),
+    ...(run.style.tracking ? { tracking: run.style.tracking } : {}),
+    color: run.color,
+    // A line laid out by the width Typst sets it in reports that width, so the plates hold Typst to it.
+    width: run.set ?? typefaces.measure(run.value, run.style),
+    ...(run.component ? { component: run.component } : {}),
+    ...(run.measure ? { measure: run.measure } : {}),
+  };
+}
+
 export function composePlates(model, views, typefaces, icons, style = HOUSE_STYLE) {
   const boundaryName = model.repository?.name ?? model.title;
   // Each view as this style draws it: a style that names a composition draws every view it can in that composition.
@@ -298,21 +317,7 @@ export function composePlates(model, views, typefaces, icons, style = HOUSE_STYL
           "</svg>",
           "",
         ].join("\n"),
-        runs: one.figure.runs.map((run) => ({
-          text: run.value,
-          x: run.x,
-          baseline: typefaces.baseline(run.top, run.style),
-          size: run.style.size,
-          weight: run.style.weight,
-          ...(run.style.italic ? { italic: true } : {}),
-          ...(run.style.face ? { face: run.style.face } : {}),
-          ...(run.style.tracking ? { tracking: run.style.tracking } : {}),
-          color: run.color,
-          // A line laid out by the width Typst sets it in reports that width, so the plates hold Typst to it.
-          width: run.set ?? typefaces.measure(run.value, run.style),
-          ...(run.component ? { component: run.component } : {}),
-          ...(run.measure ? { measure: run.measure } : {}),
-        })),
+        runs: one.figure.runs.map((run) => recordedRun(run, typefaces)),
         legend,
         // The number of each card, and the number of each relation's label: a drawing set's schedules and its marks.
         codes: designCodesOf(model, one.figure.report.parts),

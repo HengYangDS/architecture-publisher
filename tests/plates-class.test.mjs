@@ -5,6 +5,7 @@ import { typesetPlates } from "../src/plates/typeset.mjs";
 import { loadIcons } from "../src/icons.mjs";
 import { validateModel } from "../src/model/load.mjs";
 import { plateFrame } from "../src/pinned/face.mjs";
+import { readingFigures } from "../src/poster/specimen.mjs";
 import { loadTypefaces } from "../src/poster/text.mjs";
 import { HOUSE } from "../src/house.mjs";
 import { POSTER, figureStyles } from "../src/poster/tokens.mjs";
@@ -12,8 +13,12 @@ import { minimalModel } from "./fixtures/models.mjs";
 import { countIn, readPdf } from "./fixtures/pdf.mjs";
 import { inkLines, readPng } from "./fixtures/png.mjs";
 import { recordFacts } from "./fixtures/record-facts.mjs";
+import { HOUSE_TOKENS } from "./fixtures/strips.mjs";
 
 const [typefaces, icons] = await Promise.all([loadTypefaces(), loadIcons()]);
+/** The reading page's figures of a model and its plates, drawn in the house's tokens. */
+const readingOf = (model, plates) =>
+  readingFigures({ model, typefaces, icons, style: { tokens: HOUSE_TOKENS } }, plates);
 const { name, detail } = figureStyles(POSTER.steps[0]);
 const SHAPES =
   '<svg xmlns="http://www.w3.org/2000/svg" width="2256" height="1071" viewBox="0 0 2256 1071">' +
@@ -73,6 +78,7 @@ const model = modelWith({ files: ["src/a.mjs"] });
 
 /** Typeset the plates of the given plates, of the test model unless another is given. */
 async function plates(plates, extra = {}, subject = model) {
+  const reading = readingOf(subject, plates);
   const record = platesRecord({
     model: subject,
     plates,
@@ -83,6 +89,7 @@ async function plates(plates, extra = {}, subject = model) {
       date: "2026-11-06",
       release: "v1.0.0",
     }),
+    reading,
     publisher: "0.10.0",
     typst: "0.15.1",
     overview: false,
@@ -92,6 +99,7 @@ async function plates(plates, extra = {}, subject = model) {
   return typesetPlates({
     record,
     plates,
+    specimen: reading.specimen,
     modelBytes: Buffer.from(JSON.stringify(subject)),
     composition: null,
     revision: subject.repository?.revision ?? null,
@@ -104,30 +112,31 @@ async function plates(plates, extra = {}, subject = model) {
 
 test("ten plates' contents fit one page, and eleven or seventeen continue on a second; the index is the last page", async () => {
   const ten = await plates(Array.from({ length: 10 }, (_, index) => plate(index + 1)));
-  // Title page, one contents page, ten plates, the index.
-  assert.equal(ten.pages, 13);
-  // Each plate's page is handed back: the first after the title page and the contents, the last before the index.
+  // Title page, one contents page, the reading page, ten plates, the index.
+  assert.equal(ten.pages, 14);
+  // Each plate's page is handed back: the first after the title page, the contents and the reading page, the last
+  // before the index.
   assert.deepEqual(
     [ten.platePages.length, ten.platePages[0], ten.platePages.at(-1)],
-    [10, { number: 1, page: 3 }, { number: 10, page: 12 }],
+    [10, { number: 1, page: 4 }, { number: 10, page: 13 }],
   );
   // One plate more than a half takes: a second page of contents for it alone.
   const eleven = await plates(Array.from({ length: 11 }, (_, index) => plate(index + 1)));
-  assert.equal(eleven.pages, 15);
+  assert.equal(eleven.pages, 16);
   assert.deepEqual(
     [eleven.platePages[0], eleven.platePages.at(-1)],
     [
-      { number: 1, page: 4 },
-      { number: 11, page: 14 },
+      { number: 1, page: 5 },
+      { number: 11, page: 15 },
     ],
   );
   const seventeen = await plates(Array.from({ length: 17 }, (_, index) => plate(index + 1)));
-  assert.equal(seventeen.pages, 21);
+  assert.equal(seventeen.pages, 22);
   assert.deepEqual(
     [seventeen.platePages[0], seventeen.platePages.at(-1)],
     [
-      { number: 1, page: 4 },
-      { number: 17, page: 20 },
+      { number: 1, page: 5 },
+      { number: 17, page: 21 },
     ],
   );
 });
@@ -170,6 +179,7 @@ test("without a checkout the foot names the title and revision and no date, and 
       page: "minimal.html",
       time: null,
       ...input,
+      reading: readingOf(input.model, input.plates ?? []),
     });
   const pinned = record({ model });
   assert.equal(pinned.words.foot, "Minimal at aaaaaaa");
@@ -186,6 +196,7 @@ test("a narrowed plate sets its view's summary beside its figure, and a summary 
     plates: [narrowed(summary)],
     icons,
     facts: recordFacts({ owned: new Map([["a", ["src/a.mjs"]]]), read: 1 }),
+    reading: readingOf(model, [narrowed(summary)]),
     publisher: "0.10.0",
     typst: "0.15.1",
     overview: false,
@@ -195,7 +206,7 @@ test("a narrowed plate sets its view's summary beside its figure, and a summary 
   const [set] = record.plates;
   assert.deepEqual([set.figureWidth, set.summary], [1466, summary]);
   assert.ok(!("places" in set), "the reading lists where a part lives");
-  assert.equal((await plates([narrowed(summary)])).pages, 4);
+  assert.equal((await plates([narrowed(summary)])).pages, 5);
   await assert.rejects(
     plates([narrowed("A sentence of the summary, at its length. ".repeat(48).trim())]),
     (error) =>
@@ -232,6 +243,7 @@ test("a summary above its figure is set in its lines at the claim column, and th
     plates: [above],
     icons,
     facts: recordFacts({ owned: new Map([["a", ["src/a.mjs"]]]), read: 1 }),
+    reading: readingOf(model, [above]),
     publisher: "0.11.0",
     typst: "0.15.1",
     overview: false,
@@ -244,7 +256,7 @@ test("a summary above its figure is set in its lines at the claim column, and th
     [lines, lines.join(" "), 1071 - 96],
   );
   const typeset = await plates([above]);
-  assert.equal(typeset.pages, 4);
+  assert.equal(typeset.pages, 5);
   // The frame the data gives this plate is where the class set its figure, below the summary: inside the card's
   // rectangle the plate's image holds the card's fill, and a little under the rectangle the paper.
   const frame = plateFrame(above, HOUSE);

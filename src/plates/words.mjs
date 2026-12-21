@@ -8,6 +8,7 @@
  */
 
 import { DEFAULT_LOCALE, keyedByLanguage } from "../locale.mjs";
+import { GUIDE } from "./guide-words.mjs";
 
 /**
  * @typedef {{
@@ -26,6 +27,7 @@ import { DEFAULT_LOCALE, keyedByLanguage } from "../locale.mjs";
  *   manifest: string, signingKey: string, unsigned: string, note: string, colophonScope: string,
  *   colophonNote: (record: string, signature: string | null) => string,
  *   sheet: Readonly<SheetWords>,
+ *   guide: Readonly<import("./guide-words.mjs").GuideWords>,
  * }} PlatesWords
  * @typedef {{
  *   title: string, plate: string, date: string, language: string, license: string, parts: string,
@@ -53,6 +55,7 @@ const WORDS = Object.freeze({
     scope: "Scope",
     limits: "What it leaves out",
     reading: "Reading these plates",
+    guide: GUIDE.en,
     plateCount: (count) => `${count} ${count === 1 ? "plate" : "plates"}`,
     readingNote: (page) =>
       `Each plate answers the question under its title. A card's title links to its component in the index at the end, which gives its kind, details and relations and names the plates that draw it. The page ${page} gives sources for the claims.`,
@@ -128,6 +131,7 @@ const WORDS = Object.freeze({
     scope: "范围",
     limits: "未涵盖",
     reading: "阅读说明",
+    guide: GUIDE["zh-CN"],
     plateCount: (count) => `共 ${count} 幅图版`,
     readingNote: (page) =>
       `每幅图版回答其标题下方的问题。卡片标题链接到册末索引中的该组件；索引按名称写出每个组件的类别、说明和关系，并列出其所在图版。陈述的出处见网页 ${page}。`,
@@ -200,6 +204,7 @@ const WORDS = Object.freeze({
     scope: "範圍",
     limits: "未涵蓋",
     reading: "閱讀說明",
+    guide: GUIDE["zh-TW"],
     plateCount: (count) => `共 ${count} 幅圖版`,
     readingNote: (page) =>
       `每幅圖版回答其標題下方的問題。卡片標題連結到冊末索引中的該元件；索引依名稱寫出每個元件的類別、說明和關係，並列出其所在圖版。陳述的出處見網頁 ${page}。`,
@@ -272,6 +277,7 @@ const WORDS = Object.freeze({
     scope: "Alcance",
     limits: "Lo que no abarca",
     reading: "Cómo leer estas láminas",
+    guide: GUIDE.es,
     plateCount: (count) => `${count} ${count === 1 ? "lámina" : "láminas"}`,
     readingNote: (page) =>
       `Cada lámina responde a la pregunta bajo su título. El título de cada tarjeta enlaza con su componente en el índice final, que indica el tipo, los detalles y las relaciones de cada componente y nombra las láminas que lo dibujan. La página ${page} indica las fuentes de las afirmaciones.`,
@@ -347,6 +353,7 @@ const WORDS = Object.freeze({
     scope: "범위",
     limits: "다루지 않는 것",
     reading: "이 도판을 읽는 법",
+    guide: GUIDE.ko,
     plateCount: (count) => `도판 ${count}점`,
     readingNote: (page) =>
       `각 도판은 제목 아래의 질문에 답합니다. 카드 제목은 끝에 있는 색인의 해당 구성 요소로 연결됩니다. 색인은 구성 요소마다 종류, 세부 사항, 관계를 적고 그것을 그린 도판을 함께 싣습니다. 웹 페이지 ${page}에 주장의 출처가 있습니다.`,

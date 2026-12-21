@@ -30,7 +30,7 @@ function typeset(statement = everyBlock()) {
  * The fixture overview's page image with Typst 0.15.1 and the bundled faces. Every CI platform must reproduce it,
  * so an overview is the same image wherever it is built.
  */
-const OVERVIEW_PNG = "1cfda55e19e258fd456850a18e4ca658b072fadf3656aee5784461942de81790";
+const OVERVIEW_PNG = "7aa152abf0b6a8752b83b7af1b0525d2a207f8c3eb0219b1b2b634f3831d338b";
 const sha256 = (bytes) => createHash("sha256").update(bytes).digest("hex");
 
 /** A PNG's width from its header. */

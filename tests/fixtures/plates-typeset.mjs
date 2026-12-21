@@ -7,9 +7,12 @@ import { childEnvironment } from "../../src/environment.mjs";
 import { loadIcons } from "../../src/icons.mjs";
 import { CJK, STAGED, stage } from "../../src/overview/typeset.mjs";
 import { validateModel } from "../../src/model/load.mjs";
+import { readingFigures } from "../../src/poster/specimen.mjs";
+import { loadTypefaces } from "../../src/poster/text.mjs";
 import { verifySupply } from "../../src/supply.mjs";
 import { minimalModel } from "./models.mjs";
 import { recordFacts } from "./record-facts.mjs";
+import { HOUSE_TOKENS, typefaces } from "./strips.mjs";
 
 const run = promisify(execFile);
 const icons = await loadIcons();
@@ -45,13 +48,49 @@ export function plateOf(page, components = ["a"]) {
       component,
     })),
     legend: [{ label: "component", shape: "boundary" }],
+    lines: [],
+    report: { parts: [], labels: [], paths: [] },
   };
 }
 
+/** The reading page's figures of a test's model and plates, measured in the given typefaces and the tokens' or house's. */
+const figuresOf = (
+  /** @type {{ model: any, plates?: any[], tokens?: any }} */ input,
+  /** @type {any} */ measured,
+) =>
+  readingFigures(
+    {
+      model: input.model,
+      typefaces: measured,
+      icons,
+      style: { tokens: input.tokens ?? HOUSE_TOKENS },
+    },
+    input.plates ?? [],
+  );
+
+/** The reading page's figures of a test's model and plates, measured in the house's typefaces. */
+const readingOf = (/** @type {{ model: any, plates?: any[], tokens?: any }} */ input) =>
+  figuresOf(input, typefaces);
+
+/** The reading page's figures measured in the faces the edition's tokens name, as a build measures them. */
+const readingFor = async (/** @type {{ model: any, plates?: any[], tokens?: any }} */ input) => {
+  const faces = input.tokens?.style?.faces;
+  const measured = faces
+    ? await loadTypefaces(faces, input.tokens.style.page?.titleWeight ?? 400)
+    : typefaces;
+  return figuresOf(input, measured);
+};
+
+/** The reading page's specimen, as `typesetPlates` is handed it. */
+export const specimenOf = (/** @type {{ model: any, plates?: any[], tokens?: any }} */ input) =>
+  readingOf(input).specimen;
+
 /**
- * The record of a model's plates as a build writes it, of the plates given.
+ * The record of a model's plates as a build writes it, of the plates given; `reading` overrides the reading page's
+ * figures where a caller measured them in the edition's own faces.
  * @param {{ model: any, plates?: any[], facts?: ReturnType<typeof recordFacts>, overview?: boolean,
- *   unverified?: Parameters<typeof platesRecord>[0]["unverified"], views?: any[] }} input
+ *   unverified?: Parameters<typeof platesRecord>[0]["unverified"], views?: any[], tokens?: any,
+ *   reading?: any }} input
  */
 export const recordOf = ({
   model,
@@ -60,12 +99,15 @@ export const recordOf = ({
   overview = Boolean(model.overview),
   unverified,
   views,
+  tokens,
+  reading,
 }) =>
   platesRecord({
     model,
     plates,
     icons,
     facts,
+    reading: reading ?? readingOf({ model, plates, tokens }),
     publisher: "0.10.1",
     typst: "0.15.1",
     overview,
@@ -122,20 +164,23 @@ export const SET = `(
  * states one, and evaluate an expression of the typeset document: what the house class records, read back from
  * Typst. A page the class refuses rejects with Typst's own words in `stderr`.
  * @param {import("node:test").TestContext} t
- * @param {Parameters<typeof recordOf>[0] & { tokens?: any }} input
+ * @param {Parameters<typeof recordOf>[0] & { tokens?: any, record?: any }} input
  * @param {string} expression a Typst expression, such as `query(<archpub-box>).map(it => it.value)`
  */
 export async function evalPlates(t, input, expression) {
   const staged = await stage(Buffer.from(JSON.stringify(input.model)), input.tokens ?? null);
   t.after(() => fs.rm(staged.root, { recursive: true, force: true }));
   const own = path.join(staged.root, STAGED);
-  await fs.writeFile(path.join(own, "plates.json"), JSON.stringify(recordOf(input)));
+  const reading = await readingFor(input);
+  const record = input.record ?? recordOf({ ...input, reading });
+  await fs.writeFile(path.join(own, "plates.json"), JSON.stringify(record));
   await fs.mkdir(path.join(own, "plates"));
   for (const plate of input.plates ?? [])
     await fs.writeFile(
       path.join(own, "plates", `${String(plate.page).padStart(2, "0")}.svg`),
       plate.svg,
     );
+  await fs.writeFile(path.join(own, "plates", "specimen.svg"), reading.specimen.svg);
   const entry = path.join(own, "plates.typ");
   await fs.writeFile(
     entry,

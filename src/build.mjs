@@ -42,6 +42,7 @@ import {
 } from "./poster/compose/plates.mjs";
 import { notesRefused } from "./poster/compose/notes.mjs";
 import { seamWarnings } from "./poster/compose/seams.mjs";
+import { readingFigures } from "./poster/specimen.mjs";
 import { longestOf, measuredOf, withStripLength } from "./poster/strip.mjs";
 import { loadTypefaces, requireGlyphs } from "./poster/text.mjs";
 import { refuse } from "./refusal.mjs";
@@ -372,6 +373,8 @@ async function preparing(modelPath, options, listener, deliver, begunPage) {
     media,
     views,
     plates,
+    // The reading page's figures: the specimen part, a relation's line and the kinds the plates show.
+    reading: printed ? readingFigures({ model, typefaces, icons, style }, plates) : null,
     page,
     overview,
     commit,
@@ -516,8 +519,10 @@ export async function buildDelivery(modelPath, out, options = {}, listener = () 
             page: files.page,
             time: dated.time,
             views: prepared.views,
+            reading: prepared.reading,
           }),
           plates: prepared.plates,
+          specimen: prepared.reading?.specimen ?? null,
           modelBytes: prepared.loaded.content,
           revision: model.repository?.revision ?? null,
           date: prepared.commit?.date ?? null,

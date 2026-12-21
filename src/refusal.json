@@ -131,6 +131,9 @@
   "plates_closing_too_long": {
     "with": "plates_reading_too_long"
   },
+  "plates_reading_page_too_long": {
+    "with": "plates_reading_too_long"
+  },
   "plates_typst_warning": {
     "section": "refusal",
     "meaning": "Typst warned or failed while setting the plates."
