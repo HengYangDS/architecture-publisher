@@ -50,6 +50,7 @@ export function whereaboutsOf(model, facts, words) {
   /** @type {Array<{ component: any, part: any, byDirectory: Map<string, number>, order: number }>} */
   const owned = [];
   for (const component of model.components) {
+    if (component.group) continue;
     const part = facts.part(component);
     if (!part || !part.files.length) continue;
     /** @type {Map<string, number>} */

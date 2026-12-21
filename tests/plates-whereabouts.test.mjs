@@ -99,6 +99,11 @@ test("zero-byte files still count their part in a shared directory, with a zero 
       { kb: "0", dark: true },
     ],
   );
+  // A shared row and no part in two directories: the legend names the count and no line.
+  assert.deepEqual(
+    w.legend.map(({ mark }) => mark),
+    ["bar", "dark", "shared"],
+  );
   const set = await evalPlates(t, { model, plates: [plateOf(1, ["a", "b"])], facts }, PAGE);
   assert.equal(set.pages, 6);
   const texts = set.boxes.filter(({ page }) => page === 5).map(({ text }) => text);
@@ -153,6 +158,11 @@ test("a single branch through unshown ancestors keeps its whole path as its labe
     { label: "core", depth: 1, group: false, shared: null },
     { label: "supplies/like4", depth: 0, group: false, shared: null },
   ]);
+  // One part stands in two directories and no row is shared: the legend names the line and no count.
+  assert.deepEqual(
+    w.legend.map(({ mark }) => mark),
+    ["bar", "dark", "line"],
+  );
 });
 
 test("ties on the sort keys keep the model's order, and a part's tie for largest marks its first directory", () => {
@@ -193,11 +203,20 @@ test("a group is no column, and its members' files are not counted twice", () =>
     b: measured({ "src/b.mjs": 2000 }),
     g: measured({ "src/a.mjs": 1000, "src/b.mjs": 2000 }),
   });
-  const w = whereaboutsOf(model, facts, wordsOf("en"));
+  const called = [];
+  const spied = {
+    ...facts,
+    part: (component) => {
+      called.push(component.id);
+      return facts.part(component);
+    },
+  };
+  const w = whereaboutsOf(model, spied, wordsOf("en"));
   assert.deepEqual(
     w.parts.map(({ id }) => id),
     ["b", "a"],
   );
+  assert.deepEqual(called, ["a", "b"], "a group's files are never read for a column");
   assert.equal(
     w.cells.reduce((sum, cell) => sum + cell.bytes, 0),
     3000,
@@ -409,6 +428,22 @@ test("names in any script break where Typst breaks, and no label overruns its co
   const hanBox = han.boxes.find(({ page, text }) => page === 5 && text === hanLabel);
   assert.ok(hanBox, "no box for the Han name");
   assert.ok(hanBox.h > 15, `the Han name stands on one line (h=${hanBox.h})`);
+  // A hyphen or a slash before digits is no break: a short name like this fits on one line and is accepted.
+  for (const label of [`a-${"1".repeat(104)}`, `a/${"1".repeat(104)}`]) {
+    const numeric = await evalPlates(
+      t,
+      {
+        model: twoParts(label, "B"),
+        plates: [plateOf(1, ["a", "b"])],
+        facts: factsWith({
+          a: measured({ "src/core/x.mjs": 1024 }),
+          b: measured({ "src/core/y.mjs": 2048 }),
+        }),
+      },
+      PAGE,
+    );
+    assert.equal(numeric.pages, 6, label);
+  }
   // Runs the class does not break and that pass the column are refused: a single line, and a line after a break
   // whose own piece overflows (digits with hyphens, Han with closing punctuation).
   for (const label of [
@@ -423,6 +458,9 @@ test("names in any script break where Typst breaks, and no label overruns its co
     `A ${"x\u2011".repeat(160)}`,
     `A ${"中\u00A0".repeat(120)}`,
     `A ${"中\u2060".repeat(120)}`,
+    `Version ${"-".repeat(300)}`,
+    `Version ${"x".repeat(40)} ${"/".repeat(300)}`,
+    `Version ${"中\u202F".repeat(150)}`,
   ]) {
     const unbroken = twoParts(label, "B");
     await assert.rejects(

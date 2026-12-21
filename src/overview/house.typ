@@ -1850,15 +1850,15 @@
   // The pieces of a part's name Typst does not break: it breaks at a space, after a hyphen or a slash, and between
   // Han, Kana and Hangul characters; a piece wider than the column runs into its neighbour.
   // A character the class may break before: a Han, Kana or Hangul letter, not a small kana or a punctuation mark.
-  let no-start = regex("[っゃゅょゎゕゖぁぃぅぇぉァィゥェォッャュョヮヵヶｧｨｩｪｫｬｭｮｯ\\u{31F0}-\\u{31FF}\\u{00A0}\\u{2011}\\u{2060}\\u{FEFF}\\p{P}\\p{S}\\p{Lm}]")
+  let no-start = regex("[っゃゅょゎゕゖぁぃぅぇぉァィゥェォッャュョヮヵヶｧｨｩｪｫｬｭｮｯ\\u{31F0}-\\u{31FF}\\u{00A0}\\u{2007}\\u{2011}\\u{202F}\\u{2060}\\u{FEFF}\\p{P}\\p{S}\\p{Lm}]")
   let breaks-after = regex("[\\u{002D}\\u{2010}\\u{2012}\\u{2013}\\u{2014}\\u{2015}]")
-  let glue = regex("[\\u{00A0}\\u{2011}\\u{2060}\\u{FEFF}]")
+  let glue = regex("[\\u{00A0}\\u{2007}\\u{2011}\\u{202F}\\u{2060}\\u{FEFF}]")
   let digit = regex("[0-9]")
   let may-break(c) = c.match(_script) != none and c.match(no-start) == none
   // The pieces of a part's name the class does not break: it breaks at a space or an ideographic space, after a
-  // hyphen (not a non-breaking one) or a slash that is not between two digits, before a breakable script letter and
-  // after one before a letter; a run of small kana, prolonged sound marks, punctuation or glue characters stays
-  // whole.
+  // hyphen (not a non-breaking one) or a slash only when what follows is a letter that is neither a digit, nor a
+  // no-start character nor glue, before a breakable script letter and after one before a letter; a run of small
+  // kana, prolonged sound marks, punctuation or glue characters stays whole.
   let pieces(label) = {
     let chars = label.clusters()
     let out = ()
@@ -1868,15 +1868,9 @@
       let next-char = if i + 1 < chars.len() { chars.at(i + 1) } else { "" }
       if c == " " or c == "\u{3000}" {
         if cur != "" { out.push(cur); cur = "" }
-      } else if c.match(breaks-after) != none {
+      } else if c.match(breaks-after) != none or c == "/" {
         cur += c
-        if prev.match(digit) == none or next-char.match(digit) == none {
-          out.push(cur)
-          cur = ""
-        }
-      } else if c == "/" {
-        cur += c
-        if prev.match(digit) == none or next-char.match(digit) == none {
+        if next-char != "" and next-char.match(digit) == none and next-char.match(no-start) == none {
           out.push(cur)
           cur = ""
         }
@@ -1925,7 +1919,7 @@
     let pitch = calc.min(pitch-most, room / calc.max(1, w.rows.len() - 1))
     if pitch < least-pitch { panic("plates_structure_page_too_long: the directories do not fit the page") }
     // The directory heading and the rows: a hair rule under each row, the shared count at its right.
-    col-heading(margin, rows-top - 14pt, w.directory)
+    col-heading(margin, head-top + head-height + 32pt, w.directory)
     for (i, row) in w.rows.enumerate() {
       let y = rows-top + i * pitch
       tx(margin + row.depth * indent, y, row.label, fill: if row.group { soft } else { ink })
@@ -1946,7 +1940,9 @@
       let y = rows-top + cell.row * pitch
       let x = cols-left + cell.part * col-width
       let length = if w.scale > 0 { cell.bytes / w.scale * bar-most } else { 0pt }
-      place(top + left, dx: x, dy: y - 4pt, pdf.artifact(rect(width: length, height: bar-height, fill: if cell.dark { ink } else { mid })))
+      if length > 0pt {
+        place(top + left, dx: x, dy: y - 4pt, pdf.artifact(rect(width: length, height: bar-height, fill: if cell.dark { ink } else { mid })))
+      }
       tx(x + length + 3pt, y, cell.kb, size: "small", fill: if cell.dark { ink } else { soft })
     }
     // A line joins, in each column, the topmost and the bottommost directory the part places files in.

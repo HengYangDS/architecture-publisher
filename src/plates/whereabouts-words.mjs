@@ -20,7 +20,7 @@ import { keyedByLanguage } from "../locale.mjs";
 export const WHEREABOUTS = Object.freeze({
   en: Object.freeze({
     title: "Where each part lives in the repository",
-    lead: "The files each part owns, by the directory that holds them directly, at the pin. A part that owns no file is not listed.",
+    lead: "The files each part owns, by the directory that holds them directly, at the commit. A part that owns no file is not listed.",
     directory: "Directory",
     files: (count) => `${count} ${count === 1 ? "file" : "files"}`,
     directories: (count) => `${count} ${count === 1 ? "directory" : "directories"}`,
@@ -41,7 +41,7 @@ export const WHEREABOUTS = Object.freeze({
     directories: (count) => `${count} 个目录`,
     parts: (count) => `${count} 个部件`,
     legend: Object.freeze({
-      bar: "横条表示该部件直接放在一个目录里的文件所占的字节；长度按字节计，全页同一比例，旁边的数字以 KB 计（1000 字节）。",
+      bar: "横条表示该部件直接放在一个目录里的文件所占的字节；长度与字节数成正比，全页同一比例，旁边的数字以 KB 计（1000 字节）。",
       dark: "深色横条标出该部件字节最多的目录。",
       line: "竖线连起该部件最上和最下的目录。",
       shared: "每行右端的数字，表示有多少个部件直接在这个目录里放了文件。",
@@ -55,7 +55,7 @@ export const WHEREABOUTS = Object.freeze({
     directories: (count) => `${count} 個目錄`,
     parts: (count) => `${count} 個部件`,
     legend: Object.freeze({
-      bar: "橫條表示該部件直接放在一個目錄裡的檔案所佔的位元組；長度按位元組計，全頁同一比例，旁邊的數字以 KB 計（1000 位元組）。",
+      bar: "橫條表示該部件直接放在一個目錄裡的檔案所佔的位元組；長度與位元組數成正比，全頁同一比例，旁邊的數字以 KB 計（1000 位元組）。",
       dark: "深色橫條標出該部件位元組最多的目錄。",
       line: "豎線連起該部件最上和最下的目錄。",
       shared: "每行右端的數字，表示有多少個部件直接在這個目錄裡放了檔案。",
@@ -63,7 +63,7 @@ export const WHEREABOUTS = Object.freeze({
   }),
   es: Object.freeze({
     title: "Dónde vive cada pieza en el repositorio",
-    lead: "Los archivos que posee cada pieza, por el directorio que los contiene directamente, en la revisión fijada. Una pieza que no posee archivos no aparece.",
+    lead: "Los archivos que posee cada pieza, por el directorio que los contiene directamente, en el commit fijado. Una pieza que no posee archivos no aparece.",
     directory: "Directorio",
     files: (count) => `${count} ${count === 1 ? "archivo" : "archivos"}`,
     directories: (count) => `${count} ${count === 1 ? "directorio" : "directorios"}`,
@@ -78,7 +78,7 @@ export const WHEREABOUTS = Object.freeze({
   }),
   ko: Object.freeze({
     title: "각 부품이 저장소의 어디에 있는지",
-    lead: "고정 리비전에서 각 부품이 가진 파일을, 그 파일을 직접 담고 있는 디렉터리별로 보여 줍니다. 파일을 가진 것이 없는 부품은 나오지 않습니다.",
+    lead: "고정된 커밋에서 각 부품이 가진 파일을, 그 파일을 직접 담고 있는 디렉터리별로 보여 줍니다. 파일이 없는 부품은 나오지 않습니다.",
     directory: "디렉터리",
     files: (count) => `파일 ${count}개`,
     directories: (count) => `디렉터리 ${count}개`,
