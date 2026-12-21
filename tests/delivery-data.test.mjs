@@ -351,6 +351,28 @@ test("a model named `manifest` checks and builds, its manifest beside its files 
   assert.deepEqual(manifest.artifacts, await digestTree(out, new Set(["manifest.json"])));
 });
 
+test("a model named `acceptance` checks and builds, its data and reader file in data/ and no record of that name", async (t) => {
+  const model = await writeModel(t, minimalModel({ id: "acceptance" }));
+  const out = path.join(await temporaryDirectory(t, "archpub-data-"), "acceptance");
+  const options = { media: ["plates"], png: [240] };
+  assert.equal((await checkModel(model, options)).model.id, "acceptance");
+  await buildDelivery(model, out, options);
+  const manifest = await readJson(path.join(out, "manifest.json"));
+  assert.deepEqual(
+    [manifest.model.file, manifest.data.file, manifest.reader.file],
+    ["data/model.json", "data/acceptance.json", "data/acceptance.md"],
+  );
+  assert.deepEqual((await fs.readdir(out)).filter((name) => /^acceptance\./u.test(name)).sort(), [
+    "acceptance.pdf",
+  ]);
+  assert.deepEqual((await fs.readdir(path.join(out, "data"))).sort(), [
+    "acceptance.json",
+    "acceptance.md",
+    "model.json",
+  ]);
+  assert.deepEqual(manifest.artifacts, await digestTree(out, new Set(["manifest.json"])));
+});
+
 test("a delivery of the page alone holds the three files, and without a checkout no digest, size or date", async (t) => {
   const repositoryOf = { name: "fixture", revision: "0123456789abcdef0123456789abcdef01234567" };
   const root = await temporaryDirectory(t, "archpub-data-");

@@ -42,9 +42,10 @@ None.
 
 ## Impact
 
-Changed: `src/delivery.json`, `src/names.mjs`, `src/build.mjs`, `src/manifest.mjs`, `src/projection.mjs`,
-`src/pinned/reader.mjs`, `docs/product-contract.md`, `docs/reference/operations.md`, `docs/reference/data.md`,
-`docs/tutorial.md`, `skills/architecture-publisher/SKILL.md`, `CHANGELOG.md` and the delivery tests. Added:
+Changed: `src/delivery.json`, `src/names.mjs`, `src/build.mjs`, `src/map/page-run.mjs`, `src/manifest.mjs`,
+`src/projection.mjs`, `src/pinned/data.schema.json`, `tools/docs/references/delivery.mjs`, `docs/product-contract.md`,
+`docs/reference/operations.md`, `docs/reference/data.md`, `docs/reference/refusals.md`, `docs/tutorial.md`,
+`skills/architecture-publisher/SKILL.md`, `CHANGELOG.md` and the delivery, overview, pinned and reader tests. Added:
 `openspec/changes/delivery-layout/specs/`. No model, no vendored file and no delivery already published changes.
 
 Queue: `delivery-layout`.

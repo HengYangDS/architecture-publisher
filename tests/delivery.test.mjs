@@ -133,7 +133,7 @@ test("a delivery holds the plates, its images, its figures alone, the page and a
   assert.equal(automatic.tangles + automatic.joins + automatic.hugs, 0);
   assert.deepEqual(manifest.page.withheld, []);
   // The evidence the drawings leave out stands in the data, once, and no longer in the manifest.
-  const data = await readJson(path.join(out, "big-bank.json"));
+  const data = await readJson(path.join(out, "data", "big-bank.json"));
   const customer = data.statements.components.find(({ id }) => id === "customer");
   assert.equal(customer.kind, "person");
   assert.equal(typeof customer.details, "object");

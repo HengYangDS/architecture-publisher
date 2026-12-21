@@ -180,7 +180,7 @@ test("the last page indexes every part once, by name, with the plates that draw 
       "Page",
       "minimal.html",
       "Data",
-      "minimal.json",
+      "data/minimal.json",
       "6",
     ],
   );
@@ -188,7 +188,7 @@ test("the last page indexes every part once, by name, with the plates that draw 
     set.links
       .filter(({ page, to }) => page === 6 && /minimal/u.test(String(to)))
       .map(({ to }) => to),
-    ["https://github.com/o/minimal", "minimal.html", "minimal.json"],
+    ["https://github.com/o/minimal", "minimal.html", "data/minimal.json"],
   );
   // No acceptance and no digest stand on this page.
   assert.ok(!texts.some((text) => /SHA-256|accept/iu.test(text)), texts.join(" | "));
@@ -241,7 +241,7 @@ test("the index's one foot carries the facts after the work's name, none running
       "Page",
       "minimal.html",
       "Data",
-      "minimal.json",
+      "data/minimal.json",
       String(set.pages),
     ],
   );

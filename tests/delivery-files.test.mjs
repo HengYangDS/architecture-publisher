@@ -1,7 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import TABLE from "../src/delivery.json" with { type: "json" };
-import SHARED from "../src/shared.json" with { type: "json" };
 import {
   ACCEPTANCE,
   COLOPHON,
@@ -16,15 +15,9 @@ import {
 } from "../src/names.mjs";
 
 // The queue item `derived-references`: a delivery's files are named in one table (src/delivery.json), which the
-// operations reference's table is written from. This holds the names the source forms to the table's rows, and
-// the one name the house class shares (the delivered model) to its row.
+// operations reference's table is written from. This holds the names the source forms to the table's rows.
 
-const row = Object.fromEntries(
-  TABLE.files.map((each) => [
-    each.role,
-    each.name === "{shared}" ? SHARED.delivered.model : each.name,
-  ]),
-);
+const row = Object.fromEntries(TABLE.files.map((each) => [each.role, each.name]));
 
 test("the table holds each file of a delivery once, by a role of its own", () => {
   const roles = TABLE.files.map(({ role }) => role);

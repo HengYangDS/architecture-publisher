@@ -51,7 +51,7 @@ test("the writer refuses a table changed by hand, naming its document, and write
       ],
       ["docs/reference/operations.md", "`commander` 15.1.0", "`commander` 15.0.0"],
       ["docs/reference/operations.md", "`TMP` and `SystemRoot`.", "`TMP`."],
-      ["docs/reference/data.md", "`acceptance` or `colophon`", "`acceptance`"],
+      ["docs/reference/data.md", "`model` or `colophon`", "`model`"],
       ["docs/reference/data.md", "pin: `verified` or `unverified`.", "pin."],
       ["docs/reference/data.md", "| `media`      |", "| `formats`    |"],
       ["docs/reference/model.md", "of 320, 264 or 208 px", "of 320 or 208 px"],
@@ -236,7 +236,7 @@ test("the writer writes the data reference from the data's schema, and the ids a
     await editJson("src/delivery.json", (table) => {
       table.files.push({
         role: "index",
-        name: "index.json",
+        name: "data/index.json",
         when: "always",
         holds: "An index.",
         called: "the index",
@@ -258,11 +258,11 @@ test("the writer writes the data reference from the data's schema, and the ids a
     );
     assert.match(
       data,
-      /\nA model whose id is `model`, `manifest`, `acceptance`, `colophon` or `index` would give two files of its delivery one name: .* and `index\.json` would be both its data and the index\.\n/u,
+      /\nA model whose id is `model`, `colophon` or `index` would give two files of its delivery one name: .* and `data\/index\.json` would be both its data and the index\.\n/u,
     );
     assert.match(
       await read("docs/reference/refusals.md"),
-      /\| The model's id is `model`, `manifest`, `acceptance`, `colophon` or `index`, so two files /u,
+      /\| The model's id is `model`, `colophon` or `index`, so two files /u,
     );
     // A key the schema says nothing of stops the writer, naming it.
     await editJson("src/pinned/data.schema.json", (schema) => {

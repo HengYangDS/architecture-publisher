@@ -66,8 +66,9 @@ with any file (`data/manifest.json` is beside `manifest.json` at the top), so th
 still names the file and the two things it would be.
 
 **The format version is 11.** The manifest and the data state version 11; the readers keep reading earlier versions
-by shape, as they read version 8 and 9 plates and the manifest of a delivery before version 10. Nothing in the
-publisher reads a delivery by version number except the comparison's report of a differing version.
+by shape, as they read version 8 and 9 plates and the manifest of a delivery before version 10. No code reads a
+delivery's version number: `archpub compare` reports the manifest as differing when its bytes differ, and the
+manifest's bytes carry the version.
 
 **The reader file's check command follows the name.** It names `MODEL`, so it becomes
 `archpub check data/model.json --repo <checkout>` with no separate change.
@@ -92,3 +93,14 @@ None. Rollback is the revert of this Change's commit.
 ## Review
 
 One independent review before archive; its findings are answered in code or here.
+
+The review of `f1cf7e24` found no must-fix defect and five small findings, each answered in the commit after it:
+
+- The version sentence above claimed the comparison reads the version; it now says what the code does.
+- The Impact list named `src/pinned/reader.mjs`, which the Change does not touch, and left out `src/map/page-run.mjs`,
+  `src/pinned/data.schema.json` and `docs/reference/refusals.md`; it now lists the files the Change changes.
+- `tests/delivery-files.test.mjs` kept a `{shared}` branch the table no longer uses; removed.
+- `src/delivery.json` called the plates "its the plates"; it calls them "the plates", and the references are
+  regenerated from it.
+- No test built a model whose id is `acceptance`; `tests/delivery-data.test.mjs` now builds one, as it does
+  `manifest`.
