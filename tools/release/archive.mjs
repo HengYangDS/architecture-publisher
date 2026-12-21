@@ -3,6 +3,7 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { parseArgs } from "node:util";
 import { lockedPackProblems } from "../checks/locked-pack.mjs";
+import { diagnose, sayJson } from "../presentation.mjs";
 import { assemble, lockedPlatforms } from "./archive/assemble.mjs";
 import { declaration } from "./archive/declaration.mjs";
 import { installedSource, officialSource } from "./archive/sources.mjs";
@@ -48,7 +49,7 @@ if (positionals[0] === "assemble" && values.package && values.out) {
   const packageArchive = await fs.readFile(values.package);
   const problems = await lockedPackProblems({ root, archive: packageArchive });
   if (problems.length) {
-    for (const problem of problems) console.error(`archive_pack_mismatch: ${problem}`);
+    for (const problem of problems) diagnose(`archive_pack_mismatch: ${problem}`);
     throw Error(`archive_pack_mismatch:${problems[0]}`);
   }
   const platforms = lockedPlatforms(
@@ -68,14 +69,7 @@ if (positionals[0] === "assemble" && values.package && values.out) {
     const archive = assemble({ platform, platforms, packageArchive, mtime, ...source });
     const file = path.join(values.out, archive.name);
     await fs.writeFile(file, archive.bytes);
-    console.log(
-      JSON.stringify({
-        platform,
-        file,
-        bytes: archive.bytes.length,
-        sha256: sha256(archive.bytes),
-      }),
-    );
+    sayJson({ platform, file, bytes: archive.bytes.length, sha256: sha256(archive.bytes) });
   }
 } else if (positionals[0] === "declare" && values.dir && values.version && values["base-url"]) {
   const pattern = new RegExp(
@@ -98,7 +92,7 @@ if (positionals[0] === "assemble" && values.package && values.out) {
     file,
     declaration({ version: values.version, base: values["base-url"], archives }),
   );
-  console.log(JSON.stringify({ file, platforms: archives.map((archive) => archive.platform) }));
+  sayJson({ file, platforms: archives.map((archive) => archive.platform) });
 } else {
   throw Error(usage);
 }

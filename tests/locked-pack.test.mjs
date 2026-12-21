@@ -343,6 +343,10 @@ async function toolRoot(t) {
   t.after(() => fs.rm(app, { recursive: true, force: true }));
   for (const tool of ["checks", "release"])
     await fs.cp(path.join(root, "tools", tool), path.join(app, "tools", tool), { recursive: true });
+  await fs.copyFile(
+    path.join(root, "tools/presentation.mjs"),
+    path.join(app, "tools/presentation.mjs"),
+  );
   return app;
 }
 

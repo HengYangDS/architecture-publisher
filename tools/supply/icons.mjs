@@ -3,6 +3,7 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { parse } from "smol-toml";
+import { say } from "../presentation.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const policy = parse(
@@ -72,6 +73,4 @@ for (const [name, bytes] of [...files, ["supply.json", manifest]]) {
   } else if (!(await fs.readFile(path.join(target, name))).equals(bytes))
     throw Error("icon_supply_input_drift");
 }
-process.stdout.write(
-  `Lucide ${policy.version} SVG artwork supply ${mode === "--write" ? "generated" : "verified"}\n`,
-);
+say(`Lucide ${policy.version} SVG artwork supply ${mode === "--write" ? "generated" : "verified"}`);

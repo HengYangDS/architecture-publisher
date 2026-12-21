@@ -15,6 +15,7 @@ const owned = [
   ".config/mise/config.toml",
   ".config/checks/prettier/prettier.toml",
   "tools/ci/projection.mjs",
+  "tools/presentation.mjs",
 ];
 
 const projections = [".github/workflows/verify.yml"];

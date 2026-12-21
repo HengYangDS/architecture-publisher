@@ -4,6 +4,7 @@ import os from "node:os";
 import path from "node:path";
 import { publint } from "publint";
 import { formatMessage } from "publint/utils";
+import { say } from "../presentation.mjs";
 import { lockedPackProblems } from "./locked-pack.mjs";
 
 const npm = process.env.npm_execpath;
@@ -25,15 +26,15 @@ try {
   // The archive is what npm would publish, so it must be the checkout and the lock it was cut from. npm packs the
   // working directory, so that directory, not this script's own repository, is the checkout to compare with.
   const problems = await lockedPackProblems({ root: process.cwd(), archive });
-  for (const problem of problems) console.log(`mismatch: ${problem}`);
+  for (const problem of problems) say(`mismatch: ${problem}`);
   if (problems.length) {
     process.exitCode = 1;
     throw Error(`the packed archive does not match its checkout and lock: ${problems[0]}`);
   }
   const { messages, pkg } = await publint({ pack: { tarball: archive } });
-  for (const message of messages) console.log(`${message.type}: ${formatMessage(message, pkg)}`);
+  for (const message of messages) say(`${message.type}: ${formatMessage(message, pkg)}`);
   if (messages.some((message) => message.type === "error")) process.exitCode = 1;
-  else console.log("Packed package checked successfully");
+  else say("Packed package checked successfully");
 } finally {
   await fs.rm(directory, { recursive: true, force: true });
 }

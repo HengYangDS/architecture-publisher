@@ -4,6 +4,7 @@ import { builtinModules } from "node:module";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { build, version as esbuildVersion } from "esbuild";
+import { say } from "../presentation.mjs";
 import { includedPackages } from "./notices.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
@@ -139,7 +140,7 @@ async function main() {
       await fs.writeFile(path.join(destination, name), /** @type {Buffer} */ (files.get(name)));
   }
   await verifyDirectory(destination, files);
-  process.stdout.write(`LikeC4 supply ${mode === "--write" ? "written" : "verified"}\n`);
+  say(`LikeC4 supply ${mode === "--write" ? "written" : "verified"}`);
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url))

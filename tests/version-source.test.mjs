@@ -16,7 +16,7 @@ async function fixture(t) {
   await fs.mkdir(parent, { recursive: true });
   const directory = await fs.mkdtemp(path.join(parent, "version-source-"));
   t.after(() => fs.rm(directory, { recursive: true, force: true }));
-  for (const name of [...files, "tools/release/version.mjs"]) {
+  for (const name of [...files, "tools/release/version.mjs", "tools/presentation.mjs"]) {
     const destination = path.join(directory, name);
     await fs.mkdir(path.dirname(destination), { recursive: true });
     await fs.copyFile(path.join(root, name), destination);

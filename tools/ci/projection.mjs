@@ -5,6 +5,7 @@ import { fileURLToPath } from "node:url";
 import { format, resolveConfig } from "prettier";
 import { parse } from "smol-toml";
 import { stringify } from "yaml";
+import { say } from "../presentation.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const mode = process.argv[2];
@@ -63,4 +64,4 @@ if (mode === "--check") {
     await fs.writeFile(target, content);
   }
 }
-process.stdout.write(`CI projections ${mode === "--check" ? "verified" : "generated"}\n`);
+say(`CI projections ${mode === "--check" ? "verified" : "generated"}`);

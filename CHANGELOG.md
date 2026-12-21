@@ -55,6 +55,9 @@ remain pre-release contracts and may contain incompatible changes.
 
 ### Changed
 
+- Repository tools and the command line write their screen output through presentation modules: the new
+  `tools/presentation.mjs` (`say`, `sayJson`, `diagnose`), `src/cli/report.mjs` (`writeOutput`) and a held
+  reply stream in the two worker processes. No output text changes.
 - **Breaking:** a delivery is laid out by kind. The print edition `<model id>.pdf`, the page `<model id>.html` and
   `manifest.json` stand at its top; the overview's page is `images/overview.png` and `images/overview-<width>.png`
   at other widths, named by what it shows and no longer `00-overview.png`, which read as plate 00 of a view named

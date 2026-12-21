@@ -537,6 +537,15 @@ export function reportResult(command, result, subject, stream = process.stdout, 
 }
 
 /**
+ * Write a command's finished output to its stream.
+ * @param {string} text
+ * @param {NodeJS.WritableStream} [stream]
+ */
+export function writeOutput(text, stream = process.stdout) {
+  stream.write(text);
+}
+
+/**
  * A refusal: its code and message, then each problem on a line with its path, or with its code when it names none.
  * @param {string} command
  * @param {import("../refusal.mjs").Refusal} refusal

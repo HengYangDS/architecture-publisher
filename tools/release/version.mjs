@@ -1,6 +1,7 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import { valid } from "semver";
+import { say } from "../presentation.mjs";
 
 const mode = process.argv[2];
 if (process.argv.length !== 3 || !["--check", "--write"].includes(mode))
@@ -34,6 +35,4 @@ const changed = [manifest, lock]
 if (mode === "--check" && changed.length) throw Error("version_projection_drift");
 if (mode === "--write")
   await Promise.all(changed.map(({ file, projected }) => fs.writeFile(file, projected)));
-process.stdout.write(
-  `VERSION ${version} projections ${mode === "--check" ? "verified" : "updated"}\n`,
-);
+say(`VERSION ${version} projections ${mode === "--check" ? "verified" : "updated"}`);

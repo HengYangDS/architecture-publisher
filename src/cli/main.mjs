@@ -1,6 +1,7 @@
 #!/usr/bin/env node
+import { writeOutput } from "./report.mjs";
 import { runCli } from "./run.mjs";
 
 const { exitCode, output } = await runCli(process.argv.slice(2));
-process.stdout.write(output);
+writeOutput(output);
 process.exitCode = exitCode;

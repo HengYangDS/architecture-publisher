@@ -1,6 +1,7 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import { parseArgs } from "node:util";
+import { say } from "../presentation.mjs";
 import { gunzip, readTar } from "../release/archive/tar.mjs";
 
 /**
@@ -158,7 +159,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === import.meta.filename) {
     root: path.resolve(values.root ?? path.resolve(import.meta.dirname, "../..")),
     archive: await fs.readFile(values.archive),
   });
-  for (const problem of problems) console.log(problem);
+  for (const problem of problems) say(problem);
   if (problems.length) process.exitCode = 1;
-  else console.log("Packed archive matches its checkout and lock");
+  else say("Packed archive matches its checkout and lock");
 }

@@ -5,7 +5,8 @@ import fs from "node:fs";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 
-const reply = (value) => process.stdout.write(`${JSON.stringify(value)}\n`);
+const out = process.stdout;
+const reply = (value) => out.write(`${JSON.stringify(value)}\n`);
 
 try {
   const { files } = JSON.parse(fs.readFileSync(0, "utf8"));

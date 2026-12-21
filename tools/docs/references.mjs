@@ -15,6 +15,7 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { format, resolveConfig } from "prettier";
+import { diagnose, say } from "../presentation.mjs";
 import { commandLineBlocks } from "./references/command-line.mjs";
 import { dataBlocks } from "./references/data.mjs";
 import { measuresBlocks } from "./references/measures.mjs";
@@ -79,7 +80,7 @@ const settle = async (
   const written = await format(text, { ...policy, parser });
   if (written === (await fs.readFile(target, "utf8"))) return;
   if (mode === "--check") {
-    process.stderr.write(`references_drift: ${file}: run node tools/docs/references.mjs --write\n`);
+    diagnose(`references_drift: ${file}: run node tools/docs/references.mjs --write`);
     drift += 1;
   } else await fs.writeFile(target, written);
 };
@@ -104,4 +105,4 @@ for (const file of [...new Set(BLOCKS.map((block) => block.file))]) {
   await settle(file, form.parser, text);
 }
 if (drift) throw new Error("references_drift");
-process.stdout.write(`reference tables ${mode === "--check" ? "verified" : "written"}\n`);
+say(`reference tables ${mode === "--check" ? "verified" : "written"}`);
