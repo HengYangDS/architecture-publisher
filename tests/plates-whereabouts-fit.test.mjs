@@ -6,8 +6,8 @@ import { evalPlates, plateOf, recordOf, work } from "./fixtures/plates-typeset.m
 import { PAGE, factsWith, measured, twoParts } from "./fixtures/whereabouts.mjs";
 
 // The repository's structure page's refusals: rows that do not fit at their least pitch, columns that leave less
-// than the least width, names over two lines or with an unbreakable piece wider than the column, totals or the
-// number of directories wider than the column, and a legend wider than the body.
+// than the least width, names over two lines or with an unbreakable piece wider than the column, totals, the
+// number of directories or the numbers beside the bars wider than the column, and a legend wider than the body.
 
 test("a part's directory count or a legend entry wider than its room is refused", async (t) => {
   const model = work("en");
@@ -25,6 +25,9 @@ test("a part's directory count or a legend entry wider than its room is refused"
     .repeat(8)
     .trim();
   await assert.rejects(evalPlates(t, { ...input, record: legend }, "1"), refused);
+  const numbers = structuredClone(recordOf(input));
+  numbers.whereabouts.cells[0].kb = "0".repeat(140);
+  await assert.rejects(evalPlates(t, { ...input, record: numbers }, "1"), refused);
 });
 
 test("too many directories, too many parts, or a part's name or totals too wide are refused", async (t) => {

@@ -91,8 +91,9 @@ section of `src/house.json`.
   places files in; a row more than one part places files in says how many parts do at its right. A legend under
   the rows names each mark in the model's language. Without a checkout, or with no part owning a file, the page is
   absent; rows that do not fit at their least pitch, columns too narrow for a bar and its number, a part's name
-  over two lines or a piece of it wider than its column, a part's totals or number of directories that do not fit
-  their column, or a legend wider than the body are refused with `plates_structure_page_too_long`. A legend names
+  over two lines or a piece of it wider than its column, a part's totals, number of directories or numbers beside
+  its bars that do not fit their column, or a legend wider than the body are refused with
+  `plates_structure_page_too_long`. A legend names the line only when a part stands in two or more directories and
   the count of parts only when a row is shared.
 - **HTML.** The figure and the prose are composed by the map module and placed by the supplied renderer; this
   product chooses the element and its words, not the renderer's type.

@@ -1850,13 +1850,15 @@
   // The pieces of a part's name Typst does not break: it breaks at a space, after a hyphen or a slash, and between
   // Han, Kana and Hangul characters; a piece wider than the column runs into its neighbour.
   // A character the class may break before: a Han, Kana or Hangul letter, not a small kana or a punctuation mark.
-  let no-start = regex("[っゃゅょゎゕゖァィゥェォッャュョヮヵヶｧｨｩｪｫｬｭｮｯ\\p{P}\\p{S}\\p{Lm}]")
-  let breaks-after = regex("[\\p{Pd}]")
+  let no-start = regex("[っゃゅょゎゕゖぁぃぅぇぉァィゥェォッャュョヮヵヶｧｨｩｪｫｬｭｮｯ\\u{31F0}-\\u{31FF}\\u{00A0}\\u{2011}\\u{2060}\\u{FEFF}\\p{P}\\p{S}\\p{Lm}]")
+  let breaks-after = regex("[\\u{002D}\\u{2010}\\u{2012}\\u{2013}\\u{2014}\\u{2015}]")
+  let glue = regex("[\\u{00A0}\\u{2011}\\u{2060}\\u{FEFF}]")
   let digit = regex("[0-9]")
   let may-break(c) = c.match(_script) != none and c.match(no-start) == none
   // The pieces of a part's name the class does not break: it breaks at a space or an ideographic space, after a
-  // hyphen or a slash that is not between two digits, before a breakable script letter and after one before a
-  // letter; a run of small kana, prolonged sound marks or punctuation stays whole.
+  // hyphen (not a non-breaking one) or a slash that is not between two digits, before a breakable script letter and
+  // after one before a letter; a run of small kana, prolonged sound marks, punctuation or glue characters stays
+  // whole.
   let pieces(label) = {
     let chars = label.clusters()
     let out = ()
@@ -1878,7 +1880,7 @@
           out.push(cur)
           cur = ""
         }
-      } else if cur != "" and (may-break(c) or (may-break(prev) and c.match(no-start) == none)) {
+      } else if cur != "" and prev.match(glue) == none and (may-break(c) or (may-break(prev) and c.match(no-start) == none)) {
         out.push(cur)
         cur = c
       } else { cur += c }
@@ -1913,9 +1915,9 @@
     let word-width = calc.max(0pt, ..w.parts.map(p => pieces(p.label)).flatten().map(piece => measure(set-part(piece)).width))
     if word-width > col-width - 8pt { panic("plates_structure_page_too_long: a part's name is wider than its column") }
     let sub-width = calc.max(0pt, ..w.parts.map(p => calc.max(measure(set-small(p.totals)).width, measure(set-small(p.directories)).width)))
-    if sub-width > col-width - 8pt { panic("plates_structure_page_too_long: a part's totals do not fit its column") }
+    if sub-width > col-width - 8pt { panic("plates_structure_page_too_long: a part's totals or directory counts do not fit its column") }
     let num-width = calc.max(0pt, ..w.cells.map(c => measure(set-small(c.kb)).width))
-    if num-width > col-width - 8pt { panic("plates_structure_page_too_long: a part's numbers do not fit its column") }
+    if num-width > col-width - 10pt { panic("plates_structure_page_too_long: a part's numbers do not fit its column") }
     let legend-width = calc.max(0pt, ..w.legend.map(entry => measure(set-small(entry.text)).width))
     if legend-width > body-right - margin - 24pt { panic("plates_structure_page_too_long: the legend does not fit the body") }
     let rows-top = head-top + head-height + 32pt + 22pt
@@ -1939,7 +1941,7 @@
     }
     // The bars and their numbers on one scale, the number's width kept clear of the column's end; a page whose
     // files are all empty draws no bar.
-    let bar-most = col-width - num-width - 10pt
+    let bar-most = calc.max(0pt, col-width - num-width - 10pt)
     for cell in w.cells {
       let y = rows-top + cell.row * pitch
       let x = cols-left + cell.part * col-width
@@ -1952,7 +1954,7 @@
       let rows-of = w.cells.filter(c => c.part == j).map(c => c.row)
       let (first, last) = (calc.min(..rows-of), calc.max(..rows-of))
       if first < last {
-        let x = cols-left + j * col-width - 8pt
+        let x = cols-left + j * col-width - 4pt
         place(top + left, dx: x, dy: rows-top + first * pitch,
           pdf.artifact(line(start: (0pt, 0pt), end: (0pt, (last - first) * pitch), stroke: _line.hair + soft)))
       }

@@ -111,10 +111,10 @@ test("a part whose files stand only at the root gives one row labelled /", async
   const w = whereaboutsOf(model, facts, wordsOf("en"));
   assert.deepEqual(w.rows, [{ label: "/", depth: 0, group: false, shared: null }]);
   assert.deepEqual(w.cells, [{ row: 0, part: 0, bytes: 100, kb: "0.1", dark: true }]);
-  // No row is shared, so the legend names no count.
+  // No row is shared and the part stands in one directory, so the legend names neither the count nor the line.
   assert.deepEqual(
     w.legend.map(({ mark }) => mark),
-    ["bar", "dark", "line"],
+    ["bar", "dark"],
   );
   const set = await evalPlates(t, { model, plates: [plateOf(1, ["a", "b"])], facts }, PAGE);
   assert.equal(set.pages, 6);
@@ -292,6 +292,17 @@ test("the page stands after the plates and before the index, bookmarked and no r
       shared.y < box.y + box.h,
   );
   assert.deepEqual(overlaps, [], "a box stands on the shared count");
+  // The second column's connector line stands 4 points left of the column's start, clear of the first column's
+  // widest number.
+  const columnOf = (text) => boxes.find(({ text: t }) => t === text).x;
+  const first = columnOf("4.1 KB · 1 file");
+  const second = columnOf("2.6 KB · 2 files");
+  assert.ok(second - first > 100, "the two parts' columns stand apart");
+  const number = boxes.find(({ text }) => text === "4.1");
+  assert.ok(
+    number.x + number.w <= second - 4 - 2,
+    "the connector line runs into the widest number",
+  );
 });
 
 test("every language sets its repository's structure page, and a shared directory counts in its words", async (t) => {
@@ -407,6 +418,11 @@ test("names in any script break where Typst breaks, and no label overruns its co
     "っ".repeat(60),
     `Version ${"12-".repeat(60)}`,
     `Version 中${"。".repeat(108)}`,
+    `A 中${"ぁ".repeat(200)}`,
+    `A 中${"\u31F0".repeat(200)}`,
+    `A ${"x\u2011".repeat(160)}`,
+    `A ${"中\u00A0".repeat(120)}`,
+    `A ${"中\u2060".repeat(120)}`,
   ]) {
     const unbroken = twoParts(label, "B");
     await assert.rejects(

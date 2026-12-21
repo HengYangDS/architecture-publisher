@@ -44,7 +44,8 @@ labelled `/`.
 The page SHALL draw a column for each part that owns files, ordered by the row of its largest directory: a bar
 for the bytes a part places directly in a directory on one scale, the part's largest directory dark, a line
 joining its topmost and bottommost directory, and the count of parts in a directory more than one part places
-files in.
+files in. Under each part's name the column SHALL state its total bytes and number of files, and the number of
+directories it stands in.
 
 #### Scenario: A part in two directories
 
@@ -56,8 +57,9 @@ files in.
 
 The repository's structure page SHALL be refused with `plates_structure_page_too_long` when its rows do not fit the
 body at their least pitch, its columns leave less than the least width for a bar and its number, a part's name
-takes more than two lines or a piece of it the class does not break is wider than its column, a part's totals or
-number of directories do not fit their column, or its legend passes the body's width.
+takes more than two lines or a piece of it the class does not break is wider than its column, a part's totals,
+number of directories or the numbers beside its bars do not fit their column, or its legend passes the body's
+width.
 
 #### Scenario: Too many directories
 
@@ -78,7 +80,8 @@ number of directories do not fit their column, or its legend passes the body's w
 ### Requirement: The legend of the repository's structure page
 
 The page SHALL set a legend under its rows, in the model's language, naming each mark the page draws: the bar and
-its number in KB (1000 bytes), the dark bar, the line, and the count of parts only when a row is shared.
+its number in KB (1000 bytes), the dark bar, the line only when a part stands in two or more directories, and the
+count of parts only when a row is shared.
 
 #### Scenario: A legend for the marks drawn
 

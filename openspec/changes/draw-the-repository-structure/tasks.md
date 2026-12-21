@@ -27,10 +27,11 @@
 
 ## 3. The record of the change
 
-- [x] 3.1 `docs/reference/design.md`, `docs/reference/refusals.md` (regenerated) and `CHANGELOG.md` describe the
-      page and the refusal.
-      Met 2026-12-22: the design bullet stands before the HTML bullet, `refusals.md` is regenerated and the
-      changelog bullet stands under `[Unreleased]`.
+- [x] 3.1 `docs/reference/design.md`, `docs/reference/refusals.md` (regenerated), `docs/reference/operations.md`
+      and `CHANGELOG.md` describe the page and the refusal.
+      Met 2026-12-22: the design bullet stands before the HTML bullet, `refusals.md` is regenerated, the
+      operations reference lists the reading and structure pages, and the changelog bullet stands under
+      `[Unreleased]`.
 
 ## 4. Checks
 

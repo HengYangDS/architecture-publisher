@@ -70,7 +70,8 @@ files read. Without a checkout the facts hold no bytes and no part's files.
 - The column head names the part; under it stand its total bytes and number of files, and the number of
   directories it stands in.
 - The legend under the rows states each mark the page draws in the page's words: the bar and its number, the dark
-  bar, the line, and the count of parts only when a row is shared.
+  bar, the line only when a part stands in two or more directories, and the count of parts only when a row is
+  shared.
 - Applies to: `src/plates/whereabouts.mjs`, `src/overview/house.typ`.
 
 ### D4. The record, the words and the house class
@@ -84,8 +85,8 @@ files read. Without a checkout the facts hold no bytes and no part's files.
   its heading bookmarked `<archpub-whereabouts>` and the foot as the other pages have it (none on a sheet style).
 - A page whose rows do not fit the body at their least pitch, whose columns leave less than the least width for a
   bar and its number, whose part name takes more than two lines or a piece of it that the class does not break is
-  wider than its column, whose part totals or number of directories do not fit their column, or whose legend
-  passes the body's width, is refused with `plates_structure_page_too_long`.
+  wider than its column, whose part totals, number of directories or numbers beside the bars do not fit their
+  column, or whose legend passes the body's width, is refused with `plates_structure_page_too_long`.
 - Applies to: `src/plates/record.mjs`, `src/plates/whereabouts-words.mjs` (new), `src/overview/house.typ`,
   `src/refusal.json`.
 

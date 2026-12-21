@@ -138,9 +138,11 @@ export function whereaboutsOf(model, facts, words) {
   const legend = [
     { mark: "bar", text: words.legend.bar },
     { mark: "dark", text: words.legend.dark },
-    { mark: "line", text: words.legend.line },
   ];
-  // The legend names the count of parts only when a row is shared.
+  // The legend names the line only when a part stands in two or more directories, and the count of parts only when
+  // a row is shared.
+  if (columns.some((column) => column.cells.length > 1))
+    legend.push({ mark: "line", text: words.legend.line });
   if (rows.some((row) => row.shared !== null))
     legend.push({ mark: "shared", text: words.legend.shared });
   return {
