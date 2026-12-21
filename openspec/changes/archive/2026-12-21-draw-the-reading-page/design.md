@@ -1,6 +1,6 @@
 ## Context
 
-The queue item `composable-parts` (see [the product contract](../../../docs/product-contract.md), clause
+The queue item `composable-parts` (see [the product contract](../../../../docs/product-contract.md), clause
 `composable-parts`) asks that "one page at the front teaches how the figures are read". The rest of the item is in
 the product: the part as one card of regions (`draw-a-part-as-one-card`), the words of a measure made from its
 fact (`name-a-measure-by-its-fact`), the kinds' icons on the cards, the index's paragraphs. The research page on
@@ -47,7 +47,7 @@ What the plates have today (`src/overview/house.typ`, `src/plates/record.mjs`, `
 
 ### D1. A page of its own after the contents, before the overview
 
-- Rests on: [the figure language](../../../docs/research/figure-language.md) (the key and the reading page; the
+- Rests on: [the figure language](../../../../docs/research/figure-language.md) (the key and the reading page; the
   sample book's page 3, "How to read a page") and the contract's end state, which lists the pages as "the title,
   the contents, how to read the figures, the overview, ...".
 - Considered: growing the contents' reading note into the teaching; a section of the overview.
@@ -58,7 +58,7 @@ What the plates have today (`src/overview/house.typ`, `src/plates/record.mjs`, `
 
 ### D2. The specimen and the kinds are drawn by the engine's own part drawing
 
-- Rests on: [the prototypes of the edition's figures](../../../docs/research/figure-prototypes.md) (the sample
+- Rests on: [the prototypes of the edition's figures](../../../../docs/research/figure-prototypes.md) (the sample
   book's page on how to read a page); `src/poster/part.mjs` (`partBoxes`, `drawCard`, `drawPart`).
 - Considered: drawing the specimen by hand in Typst; re-deriving its regions' boxes in the specimen module.
 - Chosen because: the specimen must be the part every figure draws ("the same part stands in every figure", the
