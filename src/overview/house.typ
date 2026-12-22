@@ -1447,7 +1447,7 @@
   let col(k) = m + k * body / s.rule.ticks
   let fills = (accent: ochre, ink: ink, paper: paper, field: rgb(_house.dye.newest))
   // A run of text whose first baseline stands at y, within a width it wraps in.
-  let run(x, y, it, size, weight: "regular", fill: ink, w: none, pitch: auto, tracking: 0pt, at-end: false) = {
+  let run(x, y, it, size, weight: "regular", fill: ink, w: none, pitch: 1em, tracking: 0pt, at-end: false) = {
     if w == none { place(top + left, dx: x, dy: y, text(size: size, weight: weight, fill: fill, tracking: tracking, top-edge: "baseline", bottom-edge: "baseline", it)) } else {
       place(top + left, dx: x, dy: y, block(width: w, {
         set par(leading: pitch, spacing: 0pt, justify: false)
