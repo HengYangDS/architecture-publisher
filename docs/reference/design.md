@@ -95,6 +95,20 @@ section of `src/house.json`.
   its bars that do not fit their column, or a legend wider than the body are refused with
   `plates_structure_page_too_long`. A legend names the line only when a part stands in two or more directories and
   the count of parts only when a row is shared.
+- **The opened part page.** One page after the repository's structure page and before the index opens one part:
+  the component that owns a file at the pin and that the most relations touch; ties go to the part more of those
+  relations cite a file of, then the part holding more bytes, then the model's order. Its title names the part and
+  that it is opened, its lead the rule; a line states the kind where it has one, the files, their KB (1000 bytes,
+  one decimal below 10 KB and whole from 10 KB) and the relations that touch it, and each detail stands with its
+  name beside its values. A row for each file the part owns, in path order, carries the path, a bar of its bytes on
+  one scale for the page with the number in KB, and the file's age band in the plates' words; a column for each
+  relation that starts or ends at the part, in the model's relation order, carries the other part's name and the
+  relation's label with → when it leaves the part and ← when it arrives, and a dot stands in the row of each file
+  the relation cites. A legend under the rows names each mark drawn in the model's language. Without a checkout, or
+  with no component owning a file, the page is absent; a title or counts line past the body, a detail's name past
+  the body, rows that do not fit at their least pitch, columns too narrow, a name over two lines or an unbreakable
+  piece of a name or a path wider than its column, a relation's line wider than its column, paths, numbers or
+  bands that do not fit, or a legend wider than the body are refused with `plates_opened_part_too_long`.
 - **HTML.** The figure and the prose are composed by the map module and placed by the supplied renderer; this
   product chooses the element and its words, not the renderer's type.
 - **Text, in every form.** A passage set as text is justified to both margins. A revision prints as its first seven

@@ -10,14 +10,15 @@ import {
 } from "../names.mjs";
 import { wordsOf } from "../locale.mjs";
 import { backOf } from "./back.mjs";
+import { openedOf } from "./opened.mjs";
 import { whereaboutsOf } from "./whereabouts.mjs";
 import { platesWordsOf } from "./words.mjs";
 
 /**
  * The record the house class typesets a delivery's plates from: the model's own text, the facts the build
  * records, the plates' words in the model's language, each plate's figure, runs and key with the index entry of
- * each part it draws, the index of the parts by name, a paragraph each, the reading page and the repository's
- * structure page.
+ * each part it draws, the index of the parts by name, a paragraph each, the reading page, the repository's
+ * structure page and the opened part page.
  */
 
 /** The components a plate draws, each once, in the order of its runs. */
@@ -565,6 +566,9 @@ export function platesRecord(input) {
     reading: readingOf(input.reading, plates, words.guide, facts, model.locale),
     // The repository's structure: where each part's files stand at the pin; none without a checkout or files.
     whereabouts: whereaboutsOf(model, facts, words.whereabouts),
+    // The opened part: the component the most relations touch, its files and the relations that cite them; none
+    // without a checkout or files.
+    opened: openedOf(model, facts, words.opened),
     // What the whole edition cannot verify at the pin, counted, with the words that say it.
     unverified: unverifiedWords(input.unverified?.edition),
   };

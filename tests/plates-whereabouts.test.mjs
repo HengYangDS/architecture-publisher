@@ -107,7 +107,7 @@ test("zero-byte files still count their part in a shared directory, with a zero 
     ["bar", "shared"],
   );
   const set = await evalPlates(t, { model, plates: [plateOf(1, ["a", "b"])], facts }, PAGE);
-  assert.equal(set.pages, 6);
+  assert.equal(set.pages, 7);
   const texts = set.boxes.filter(({ page }) => page === 5).map(({ text }) => text);
   assert.ok(texts.includes("2 parts"), texts.join(" | "));
 });
@@ -124,7 +124,7 @@ test("a part whose files stand only at the root gives one row labelled /", async
     ["bar", "dark"],
   );
   const set = await evalPlates(t, { model, plates: [plateOf(1, ["a", "b"])], facts }, PAGE);
-  assert.equal(set.pages, 6);
+  assert.equal(set.pages, 7);
   assert.ok(set.boxes.some(({ page, text }) => page === 5 && text === "/"));
 });
 
@@ -285,8 +285,9 @@ test("the page stands after the plates and before the index, bookmarked and no r
     b: measured({ "src/core/w.mjs": 4096 }),
   });
   const set = await evalPlates(t, { model, plates: [plateOf(1, ["a", "b"])], facts }, PAGE);
-  // Title page, contents, the reading page, the plate, the repository's structure page, the index.
-  assert.equal(set.pages, 6);
+  // Title page, contents, the reading page, the plate, the repository's structure page, the opened part page,
+  // the index.
+  assert.equal(set.pages, 7);
   assert.deepEqual(
     set.headings.find(({ label }) => label === "archpub-whereabouts"),
     {
@@ -297,7 +298,7 @@ test("the page stands after the plates and before the index, bookmarked and no r
     },
   );
   assert.equal(set.headings.find(({ label }) => label === "plate-01")?.page, 4);
-  assert.equal(set.headings.find(({ label }) => label === "archpub-index")?.page, 6);
+  assert.equal(set.headings.find(({ label }) => label === "archpub-index")?.page, 7);
   assert.ok(
     !set.links.some(({ page, to }) => page === 2 && to === "archpub-whereabouts"),
     "the contents lists no row for the structure page",
@@ -361,7 +362,7 @@ test("every language sets its repository's structure page, and a shared director
       { model, plates: [plateOf(1, ["a", "b"])], facts: shared },
       PAGE,
     );
-    assert.equal(set.pages, 6, locale);
+    assert.equal(set.pages, 7, locale);
     const texts = set.boxes.filter(({ page }) => page === 5).map(({ text }) => text);
     assert.ok(texts.includes(words.title), `${locale}: ${texts.join(" | ")}`);
     assert.ok(texts.includes(words.lead), `${locale}: ${texts.join(" | ")}`);
@@ -394,7 +395,7 @@ test("every language sets its repository's structure page, and a shared director
   }
 });
 
-test("an overview with six views and a checkout holds twelve pages, the structure page after the plates", async (t) => {
+test("an overview with six views and a checkout holds thirteen pages, the structure page after the plates", async (t) => {
   const model = validateModel(
     minimalModel({
       locale: "en",
@@ -414,10 +415,10 @@ test("an overview with six views and a checkout holds twelve pages, the structur
     b: measured({ "src/core/w.mjs": 4096 }),
   });
   const set = await evalPlates(t, { model, plates, facts }, PAGE);
-  // Title, contents, reading page, overview, six plates, structure page, index.
-  assert.equal(set.pages, 12);
+  // Title, contents, reading page, overview, six plates, structure page, opened part page, index.
+  assert.equal(set.pages, 13);
   assert.equal(set.headings.find(({ label }) => label === "archpub-whereabouts")?.page, 11);
-  assert.equal(set.headings.find(({ label }) => label === "archpub-index")?.page, 12);
+  assert.equal(set.headings.find(({ label }) => label === "archpub-index")?.page, 13);
   for (let page = 1; page <= 6; page++)
     assert.equal(set.headings.find(({ label }) => label === `plate-0${page}`)?.page, page + 4);
   const rows = set.links.filter(({ page }) => page === 2);

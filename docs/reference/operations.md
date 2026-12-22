@@ -264,8 +264,7 @@ The plates are typeset by Typst, at the version [the table](#what-it-needs)
 gives, with the house class into
 `<model id>.pdf`, pages of 1600 × 900 points:
 
-- a title page of the work's name, question and summary over a byline of its
-  release and revision, editors, licence and publisher;
+- a title page of the work's name, question and summary over a byline of its release and revision, editors, licence and publisher;
 - contents: the overview's entry, scope, limits and reading note, then a linked row a plate, ten a half at most;
 - the reading page: how to read the figures, its marks and kinds named once;
 - the overview, drawn from what the model states when it states one;
@@ -275,8 +274,9 @@ gives, with the house class into
   not say: the commit the age bands count from, whose date the title block states, the bands, a scale bar, a count of cited
   files, a line into the hub, the boundary, the ground of a part outside it or,
   in a group's view, outside the group, and the statuses, and no kind;
-- the repository's structure page, when the delivery was built with a checkout whose parts own files: where each
-  part's files stand in the repository at the pin, as rows of directories and columns of parts;
+- the repository's structure page, when the delivery was built with a checkout whose parts own files: where each part's files stand in the repository at the pin, as rows of directories and columns of parts;
+- the opened part page, when the delivery was built with a checkout whose parts own files: the part the most
+  relations touch, its files at the pin and the file that carries each relation;
 - an index of the parts by name, each a short paragraph: its kind and its plates' numbers as links, the details
   the model states, the parts it reaches and those that reach it, each a link to that part's paragraph, and the
   paths it claims, each a link to the source at the pin (the house's `indexPaths` at most, the rest counted; a path

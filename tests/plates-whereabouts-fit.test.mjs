@@ -127,7 +127,7 @@ test("too many directories, too many parts, or a part's name or totals too wide 
     },
     PAGE,
   );
-  assert.equal(set.pages, 6);
+  assert.equal(set.pages, 7);
 });
 
 test("names in any script break where Typst breaks, and no label overruns its column", async (t) => {
@@ -150,12 +150,13 @@ test("names in any script break where Typst breaks, and no label overruns its co
   const parts = Object.fromEntries(
     Array.from({ length: 4 }, (_, i) => [`p${i}`, measured({ "src/x.mjs": 1000 })]),
   );
-  const set = await evalPlates(
-    t,
-    { model, plates: [plateOf(1, ["p0", "p1"])], facts: factsWith(parts) },
-    PAGE,
-  );
-  assert.equal(set.pages, 6);
+  const input = { model, plates: [plateOf(1, ["p0", "p1"])], facts: factsWith(parts) };
+  // This is the structure page's test: the opened part page names the chosen part in its title, whose name here
+  // is too long for a title and is refused by its own page's test, so its title is set aside for this build.
+  const record = recordOf(input);
+  record.opened.title = "Part, opened";
+  const set = await evalPlates(t, { ...input, record }, PAGE);
+  assert.equal(set.pages, 7);
   const boxes = set.boxes.filter(({ page }) => page === 5);
   // The parts' totals stand at each column's left edge: their spacing is the column's width.
   const totals = boxes.filter(({ text }) => text === "1 KB · 1 个文件").sort((a, b) => a.x - b.x);
@@ -183,7 +184,7 @@ test("names in any script break where Typst breaks, and no label overruns its co
     },
     PAGE,
   );
-  assert.equal(han.pages, 6);
+  assert.equal(han.pages, 7);
   const hanBox = han.boxes.find(({ page, text }) => page === 5 && text === hanLabel);
   assert.ok(hanBox, "no box for the Han name");
   assert.ok(hanBox.h > 15, `the Han name does not wrap onto a second line (h=${hanBox.h})`);
@@ -206,7 +207,7 @@ test("names in any script break where Typst breaks, and no label overruns its co
       },
       PAGE,
     );
-    assert.equal(numeric.pages, 6, label);
+    assert.equal(numeric.pages, 7, label);
   }
   // Runs the class does not break and that pass the column are refused: a single line, and a line after a break
   // whose own piece overflows (digits with hyphens, Han with closing punctuation).
@@ -239,19 +240,19 @@ test("names in any script break where Typst breaks, and no label overruns its co
     `${"x".repeat(130)}\u200B${"x".repeat(20)}`,
   ]) {
     const unbroken = twoParts(label, "B");
+    const input = {
+      model: unbroken,
+      plates: [plateOf(1, ["a", "b"])],
+      facts: factsWith({
+        a: measured({ "src/core/x.mjs": 1024 }),
+        b: measured({ "src/core/y.mjs": 2048 }),
+      }),
+    };
+    // This test judges the structure page's refusal; the opened part page's own refusal is set aside.
+    const record = recordOf(input);
+    record.opened = null;
     await assert.rejects(
-      evalPlates(
-        t,
-        {
-          model: unbroken,
-          plates: [plateOf(1, ["a", "b"])],
-          facts: factsWith({
-            a: measured({ "src/core/x.mjs": 1024 }),
-            b: measured({ "src/core/y.mjs": 2048 }),
-          }),
-        },
-        "1",
-      ),
+      evalPlates(t, { ...input, record }, "1"),
       (error) => /plates_structure_page_too_long/u.test(error.stderr),
       label,
     );

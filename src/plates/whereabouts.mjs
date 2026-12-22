@@ -5,16 +5,7 @@
  * places directly in a directory. No checkout, or no part owning a file, gives no page.
  */
 
-/**
- * Bytes as KB of 1,000 bytes: this page's own rule, one decimal below 10,000 bytes (rounded in whole tenths so
- * that a half rounds up whatever the binary fraction) and the nearest whole KB from 10,000 bytes.
- * @param {number} bytes
- */
-function kbText(bytes) {
-  if (bytes >= 10000) return String(Math.round(bytes / 1000));
-  const tenths = Math.round(bytes / 100);
-  return tenths % 10 === 0 ? String(tenths / 10) : `${Math.floor(tenths / 10)}.${tenths % 10}`;
-}
+import { kbText } from "./sizes.mjs";
 
 /** The directory that holds a file directly, with its trailing slash, or "" at the repository's root. */
 const directoryOf = (/** @type {string} */ path) => {
