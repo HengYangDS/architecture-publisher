@@ -1,6 +1,6 @@
 ## Context
 
-The queue item `carriers` (see [the product contract](../../../docs/product-contract.md)) asks, among the figures
+The queue item `carriers` (see [the product contract](../../../../docs/product-contract.md)) asks, among the figures
 drawn from what the product already reads, for "its history in time" and "the change between two pins". The
 history in time page landed on 2026-12-22 and lists the releases reachable from the pin, each with its commits
 and files changed. This Change builds the next: what changed between the pin and the release before it.
