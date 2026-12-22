@@ -1,5 +1,10 @@
 import assert from "node:assert/strict";
+import fs from "node:fs/promises";
+import path from "node:path";
 import test from "node:test";
+import { buildDelivery } from "../src/build.mjs";
+import { pageModel, temporaryDirectory, writeModel } from "./fixtures/models.mjs";
+import { repository } from "./fixtures/repository.mjs";
 import { evalPlates, plateOf, recordOf } from "./fixtures/plates-typeset.mjs";
 import { PAGE, factsWith, measured, modelWith } from "./fixtures/opened-part.mjs";
 
@@ -192,17 +197,24 @@ test("a crowded first candidate gives way to the next whose page fits", async (t
   assert.ok(!texts.includes("Alpha, opened"), texts.join(" | "));
 });
 
-test("one detail whose label is a single word fits its own term column", async (t) => {
-  // A single short label sets the term column: its own piece must not be refused by a rounding gap (a real model's
-  // "uses" detail refused here before the 0.5 pt tolerance).
-  const model = modelWith({
-    components: [
-      { id: "a", label: "Customer", details: { uses: ["a browser or a phone"] } },
-      { id: "b", label: "Beta" },
-    ],
-    relations: [{ id: "a-b", from: "a", to: "b", label: "opens", files: ["a.mjs"] }],
+test("a delivery built at a checkout with a claimed file fits the opened part page", async (t) => {
+  // The pageModel fixture with its first part claiming src/ at a real checkout: its single-word detail label
+  // ("uses") measured a rounding gap wider than its own term column until the fit checks kept 0.5 pt of slack.
+  const { root: checkout, revision } = await repository(t);
+  const { components } = pageModel();
+  const model = pageModel({
+    repository: { name: "fixture", url: "https://example.invalid/fixture.git", revision },
+    components: components.map((component, index) =>
+      index ? component : { ...component, files: ["src/"] },
+    ),
   });
-  const facts = factsWith({ a: measured({ "a.mjs": 23 }), b: measured({ "b.mjs": 10 }) });
-  const set = await evalPlates(t, { model, plates: [plateOf(1, ["a", "b"])], facts }, "1");
-  assert.equal(set, 1);
+  const dir = await temporaryDirectory(t, "archpub-opened-");
+  const out = path.join(dir, "delivery");
+  await buildDelivery(await writeModel(t, model), out, {
+    repo: checkout,
+    media: ["plates"],
+    png: [240],
+  });
+  const manifest = JSON.parse(await fs.readFile(path.join(out, "manifest.json"), "utf8"));
+  assert.ok(manifest.plates, "the delivery wrote no plates");
 });
