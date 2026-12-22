@@ -187,11 +187,14 @@ test("the key draws an outside part's sample at a card's width and a planned or 
   const house = await sourceOf("src/overview/house.typ");
   const outside = house.match(/entry\.shape == "outside"[\s\S]*?\} else/u)?.[0] ?? "";
   assert.match(outside, /\bstroke: _house\.strokes\.card \* _k\b/u);
-  // A card's stroke is the house's token, or the weight the edition's page style declares in its place.
+  // A card's stroke is the house's token, or the weight the edition's page style declares in its place; a card on
+  // a field of its own takes the field's weight, and a dashed card on a field without a stroke takes the house's.
+  const part = await sourceOf("src/poster/part.mjs");
   assert.match(
-    await sourceOf("src/poster/part.mjs"),
-    /stroke-width="\$\{L\?\.weight \?\? HOUSE\.strokes\.card\}"/u,
+    part,
+    /let weight = field \? field\.weight : \(L\?\.weight \?\? HOUSE\.strokes\.card\);/u,
   );
+  assert.match(part, /stroke-width="\$\{weight\}"/u);
   // A line into the hub or of a relation other relations already lead to draws the weight its entry names, which the
   // key reads from the table of lines, in the dash the entry carries where it has one.
   const hub =
