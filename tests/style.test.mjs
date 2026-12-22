@@ -4,7 +4,8 @@ import test from "node:test";
 import { platesFacts } from "../src/facts/plates.mjs";
 import { facesOf, paletteStyle, titleWeightOf } from "../src/style.mjs";
 import { inkTokens, resolvePalette } from "../src/model/palette.mjs";
-import { colorsOf } from "../src/poster/tokens.mjs";
+import { drawCard } from "../src/poster/part.mjs";
+import { colorsOf, linesOf } from "../src/poster/tokens.mjs";
 import { loadTypefaces } from "../src/poster/text.mjs";
 
 const HOUSE = JSON.parse(await fs.readFile(new URL("../src/house.json", import.meta.url), "utf8"));
@@ -219,4 +220,36 @@ test("the swiss style names its accent from the seal's cinnabar, sets Work Sans,
   });
   // Every other style fills its cards as the house does, with no per-kind field.
   assert.equal(colorsOf(styleOf(modelOf(null), bound([])).style.tokens).fills, null);
+});
+
+test("a part outside the system is drawn in its kind's fill, not the external ground, when the style fills by kind", () => {
+  const { style } = styleOf({ ...modelOf(null), style: "swiss" }, bound([]));
+  const C = colorsOf(style.tokens);
+  const model = { locale: "en", kinds: [{ id: "external", category: "external" }] };
+  const card = (colors) => {
+    const draw = { shapes: [], rects: [] };
+    drawCard(
+      {
+        x: 0,
+        y: 0,
+        width: 100,
+        height: 60,
+        model,
+        component: { id: "x", kind: "external" },
+        card: { pad: 4, radius: 0, bar: 2 },
+        colors,
+        lines: linesOf(),
+      },
+      4,
+      draw,
+    );
+    return draw.shapes[0];
+  };
+  // The ink role fills the card, as the key's swatch for the kind shows: the external ground would leave the paper
+  // ink of its name unreadable on it.
+  assert.match(card(C), /fill="#111111"/);
+  assert.ok(!card(C).includes(C.external));
+  // A style that fills its cards as the house does keeps the external ground for the part outside.
+  const house = colorsOf(styleOf(modelOf(null), bound([])).style.tokens);
+  assert.ok(card(house).includes(`fill="${house.external}"`));
 });

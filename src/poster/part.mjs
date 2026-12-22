@@ -334,7 +334,7 @@ export function drawCard(part, inset, draw) {
   if (L?.box !== false)
     draw.shapes.push(
       `<rect x="${fixed(x)}" y="${fixed(y)}" width="${width}" height="${height}" rx="${L ? L.radius : card.radius}" ` +
-        `fill="${muted ? C.external : field ? field.fill : C.card}" stroke="${muted ? C.externalStroke : field ? field.stroke : C.cardStroke}" ` +
+        `fill="${field ? field.fill : muted ? C.external : C.card}" stroke="${field ? field.stroke : muted ? C.externalStroke : C.cardStroke}" ` +
         `stroke-width="${field ? field.weight : (L?.weight ?? HOUSE.strokes.card)}"${L?.lift === false ? "" : ' filter="url(#lift)"'}${dash}/>`,
     );
   if (L?.bar !== false)
