@@ -45,7 +45,13 @@ Non-Goals:
 5. **The figure's fields follow the kind.** The parts are flat rectangles without radius, filled by the kind's
    category (the accent for the kind the view emphasises, the ink, the field grey, or the paper with an ink stroke),
    and the names print on the fill in the contrasting ink; the wires are black at the house's relation weight, and
-   the relations the view emphasises take the accent at the heavier weight.
+   the relations the view emphasises take the accent at the heavier weight. The category-to-fill role lives once in
+   `src/kinds.mjs` (`fillRoleOf`), which both the figure's colours and the plate's key read.
+6. **The figure's box is the prototype's, and it densifies when refused.** The figure takes the box the prototype
+   gives it (`page.body`, 340 to 1540 by 320 to 768 points) and no notes or reading column stands beside it, as on
+   a drawing sheet (`wholeFigure` in `compositions.mjs`). Real works do not fit that box at the plate's step, so
+   the page draws the view denser on the same plate, as a drawing sheet does; the style states no printed card
+   size, so a sparse view keeps the largest type step that fits.
 
 ## Risks / Trade-offs
 

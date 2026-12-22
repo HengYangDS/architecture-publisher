@@ -2,15 +2,15 @@
 
 ## 1. Fonts and declaration
 
-- [ ] 1.1 Add Work Sans Regular and Bold with its OFL licence to `renderers/house/supply/work-sans/` and list them in
+- [x] 1.1 Add Work Sans Regular and Bold with its OFL licence to `renderers/house/supply/work-sans/` and list them in
       the supply manifest. Done when the supply check passes and the manifest names both weights.
-- [ ] 1.2 Declare `styles.swiss` in `src/house.json`: names, palette (accent from `seal.cinnabar`), faces, page and
+- [x] 1.2 Declare `styles.swiss` in `src/house.json`: names, palette (accent from `seal.cinnabar`), faces, page and
       figure; regenerate `src/model/style.schema.json`. Done when the style file's schema enumerates `swiss` after
       `signature` and `npm run check:static` passes.
 
 ## 2. Drawing
 
-- [ ] 2.1 Resolve the palette accent that names `seal.cinnabar` and the swiss faces in `src/model/palette.mjs` and
+- [x] 2.1 Resolve the palette accent that names `seal.cinnabar` and the swiss faces in `src/model/palette.mjs` and
       `src/style.mjs`. Done when a model with `"house": "swiss"` takes the palette and the faces.
 - [ ] 2.2 Draw the swiss page in `src/overview/house.typ` and stage what it reads in `src/poster/compose/plates.mjs`:
       the top rule and twelve column ticks, the title block and the three counts, the numbered statements, the
@@ -22,7 +22,7 @@
 
 ## 3. Documents and tests
 
-- [ ] 3.1 Update the spec deltas, the reference documents and `CHANGELOG.md`; add tests for the style's declaration,
+- [x] 3.1 Update the spec deltas, the reference documents and `CHANGELOG.md`; add tests for the style's declaration,
       palette, page and figure. Done when `npm run check:static` and the targeted tests pass.
 
 ## 4. Samples and acceptance
