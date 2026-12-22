@@ -123,8 +123,7 @@ archpub --version | --help [--json]
 - `import likec4` writes a model from a LikeC4 workspace and lists, with its
   file and line, every construct the model cannot represent. `--locale` names
   the model's language; the import's own words, an unnamed relation's label and
-  a missing question, are set in it. It names no editors and refuses to
-  overwrite an existing file.
+  a missing question, are set in it. It names no editors and refuses to overwrite an existing file.
 - `scaffold guide` writes the page the publisher generates for a model as a
   starting [guide](#the-guide) into a new directory.
 - `migrate` writes a model of an earlier version as the current one into a new
@@ -132,11 +131,9 @@ archpub --version | --help [--json]
   refuses to overwrite an existing file.
 - `accept` records a named reviewer's acceptance of an unchanged delivery and
   sets its [colophon page](#acceptance-and-publication). `--seal-name` names the
-  mark instead of the reviewer, and `--sign` signs the acceptance record with an
-  SSH key.
+  mark instead of the reviewer, and `--sign` signs the acceptance record with an SSH key.
 - `verify` checks an accepted delivery against its manifest, its acceptance
-  record and its colophon page, and with `--allowed-signers` the record's
-  signature.
+  record and its colophon page, and with `--allowed-signers` the record's signature.
 - `publish` copies an accepted delivery with its colophon page, acceptance
   record and signature to `<root>/<model id>/<version>/`, in any directory the
   caller names.
