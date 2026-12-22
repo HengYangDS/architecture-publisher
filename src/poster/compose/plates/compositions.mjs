@@ -6,6 +6,7 @@ import { HOUSE, HOUSE_BODY } from "../../../house.mjs";
 import { presentation } from "../../../kinds.mjs";
 import { wordsOf } from "../../../locale.mjs";
 import { ROW_LIMIT, viewRows } from "../../../layout/rows.mjs";
+import { mayTrunk } from "../../../layout/placement.mjs";
 import { refuse } from "../../../refusal.mjs";
 import { compare, platesOf } from "../../plate.mjs";
 import { HOUSE_STYLE, POSTER } from "../../tokens.mjs";
@@ -206,15 +207,30 @@ export function unfittable(view, where = "in the plates' body") {
  * @param {import("../../strip.mjs").Style} [style] the house tokens and no measured facts unless given
  */
 export function admitsView(model, view, typefaces, icons, style = HOUSE_STYLE) {
+  const scene = { model, typefaces, icons, style };
   for (const scale of plateScales(style)) {
     const box = figureBoxOf(style, scale);
-    for (const { found } of compositions(
-      { model, typefaces, icons, style, box },
-      styledView(view, style),
-    ))
-      if (found.length) return { fits: true, scale, width: box.width, height: box.height };
+    if (laysOut(scene, styledView(view, style), box, mayTrunk(view.relations)))
+      return { fits: true, scale, width: box.width, height: box.height };
   }
   return unfittable(view);
+}
+
+/**
+ * Whether some composition lays the view out in a box, as `composePlates` asks: with the trunks the view's relations
+ * may take where it may take one, and then without them too, since a plate whose trunked plan draws a trunk also
+ * lays out the plan without trunks.
+ * @param {any} scene the model, typefaces, icons and style
+ * @param {any} view the view, as the style draws it
+ * @param {{ width: number, height: number }} box the figure's box in px
+ * @param {boolean} trunks whether the view's relations may take a trunk
+ */
+function laysOut(scene, view, box, trunks) {
+  const fits = (/** @type {boolean} */ withTrunks) =>
+    [...compositions({ ...scene, box, trunks: withTrunks }, view)].some(
+      ({ found }) => found.length,
+    );
+  return fits(trunks) && (!trunks || fits(false));
 }
 
 /**
@@ -247,13 +263,13 @@ const printedAt = (name, scale) => name / scale / HOUSE.plate.pixelsPerPoint;
  * that size, so the sheet keeps its prototype's type rather than filling the body with the largest it admits. */
 export function plateScaleOf(model, view, typefaces, icons, style = HOUSE_STYLE) {
   const styled = styledView(view, style);
-  const scene = { model, typefaces, icons, style };
+  const trunks = mayTrunk(view.relations);
+  const scene = { model, typefaces, icons, style, trunks };
   const declared = style?.tokens?.style?.figure?.cardType ?? null;
-  /** Whether the grid of tiers lays the view out at a scale: the slowest question asked here, so asked last. */
+  /** Whether the grid of tiers lays the view out at a scale, with the trunks `composePlates` plans it with: the
+   * slowest question asked here, so asked last. */
   const fitsAt = (/** @type {number} */ scale) =>
-    [...compositions({ ...scene, box: figureBoxOf(style, scale) }, styled)].some(
-      ({ found }) => found.length,
-    );
+    laysOut(scene, styled, figureBoxOf(style, scale), trunks);
   /** The scale whose figure prints its type as the style asks, and how far off it prints, where the style names a
    * composition. */
   /** @type {{ scale: number, printed: number } | null} */

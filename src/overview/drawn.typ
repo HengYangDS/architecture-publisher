@@ -35,6 +35,9 @@
     first: 24pt, lead: 24pt),
   (head: 21pt, note: 21pt, channel: 21pt, label: 21pt, line: 14pt, under: 21pt, text: 21pt, row: 14pt, item: 7pt,
     first: 21pt, lead: 21pt),
+  // A third, closer spacing for a page style whose faces set wider than the house's: the same sizes, narrower gaps.
+  (head: 18pt, note: 18pt, channel: 18pt, label: 18pt, line: 12pt, under: 18pt, text: 18pt, row: 8pt, item: 6pt,
+    first: 18pt, lead: 18pt),
 )
 
 /// A line through the given points, recorded with its width for the publisher's check that no text lies under a line.
