@@ -12,7 +12,8 @@
       `provenance = "github-attestations"`, and no other entry changes. Done when `mise lock --dry-run` reports
       every entry unchanged.
       Met 2026-12-22: `mise lock github:HengYangDS/ethos` wrote the three 0.2.0-beta.18 entries with
-      `provenance = "github-attestations"` and pruned the 0.2.0-beta.14 entry; only that tool's block changed.
+      `provenance = "github-attestations"` and pruned the 0.2.0-beta.14 entry; only that tool's block changed, and
+      `mise lock --dry-run` reports 0 of 18 platform entries would change.
 - [x] 1.3 `.ethos/profile.toml` declares `[screen]` `modules = ["src/cli/report.mjs", "tools/presentation.mjs"]`.
       Done when the paradigm scan reports no `screen-output` or `structured-logging` gap and no entry naming
       nothing.
@@ -22,7 +23,8 @@
 ## 2. Record
 
 - [x] 2.1 `CHANGELOG.md` records the change under `### Changed`. Done when `npm run check:format` passes.
-      Met 2026-12-22: the entry stands first under Unreleased `### Changed`; `npm run check:static` passes.
+      Met 2026-12-22: the entry stands first under Unreleased `### Changed`; `npm run check:static` passes,
+      which runs `check:format`.
 
 ## Workflow follow-up
 

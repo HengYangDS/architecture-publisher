@@ -34,3 +34,7 @@ gaps on `dev` `38f44df4`.
   `structured-logging` for it, and the declaration is extended then.
 - [GitHub's unauthenticated attestation API rate limit during install] → unchanged from the 0.2.0-beta.14 pin; the
   proof's locked install verifies provenance again.
+- [The JavaScript compact-JSON rule matches `console.log` and `process.stdout.write` only] → the declared modules
+  print compact JSON through `stream.write` (`sayJson`, the CLI's `--json` path) and beta.18 reports no gap; if a
+  later ETHOS widens the form, those writes would be reported as `screen-output` even inside a declared module and
+  need a Change of their own.

@@ -13,6 +13,7 @@ already records that the `[screen].modules` declaration follows once the bound E
 - `.ethos/profile.toml` declares `[screen]` `modules = ["src/cli/report.mjs", "tools/presentation.mjs"]`, the two
   modules that write the CLI's and the tools' screen streams.
 - `CHANGELOG.md` records the change under `### Changed`.
+- `tools/presentation.mjs` updates its comment to say `.ethos/profile.toml` declares the module under `[screen]`.
 
 ## Capabilities
 
@@ -26,6 +27,7 @@ None; `.openspec.yaml` sets `skip_specs: true`.
 
 ## Impact
 
-Changed: `.config/mise/config.toml`, `.config/mise/mise.lock`, `.ethos/profile.toml`, `CHANGELOG.md`.
+Changed: `.config/mise/config.toml`, `.config/mise/mise.lock`, `.ethos/profile.toml`, `tools/presentation.mjs`
+(comment only), `CHANGELOG.md`.
 
 Queue: maintenance.
