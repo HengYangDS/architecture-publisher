@@ -1471,7 +1471,7 @@
   for (k, (n, label)) in counts.enumerate() {
     let x = col(s.counts.first) + k * pt(s.counts.step)
     context {
-      let wide = measure(text(size: pt(s.counts.size), weight: "bold", tracking: track(-1.5), str(n))).width
+      let wide = measure(text(str(n), size: pt(s.counts.size), weight: "bold", tracking: track(-1.5))).width
       if wide > pt(s.counts.step - 8) { panic("overview_swiss_refused: the count " + str(n) + " is wider than its column") }
     }
     run(x, pt(s.counts.top), str(n), pt(s.counts.size), weight: "bold", tracking: track(-1.5))
@@ -1514,20 +1514,25 @@
   // The figure in the box the page states (`page.body`, in points from the page's edges).
   let box = _page-look.body
   _plate(p, body-top: pt(box.top), body-bottom: pt(box.bottom), body-left: pt(box.left))
-  // The key: each kind's colour block with its name and count.
+  // The key: each kind's colour block with its name and count. A view of many kinds sets the rows closer so that
+  // the last stays above the foot rule; a view whose rows cannot close enough is refused.
+  let n = sw.kinds.len()
+  let room = pt(s.foot.ruleTop - s.key.top) - pt(s.key.blockHeight * 0.28) - 4pt
+  let step = if n > 1 { calc.min(pt(s.key.step), room / (n - 1)) } else { pt(s.key.step) }
+  if n > 1 and step < pt(s.key.size * 1.3) { panic("overview_swiss_refused: the key runs past the foot rule") }
   let y = pt(s.key.top)
   for kind in sw.kinds {
     context {
       let label = [#kind.label #h(pt(6)) #text(weight: "bold")[#str(kind.count)]]
-      if measure(text(size: pt(s.key.size), label)).width > pt(box.left - (m + pt(s.key.gap))) + 0.01pt {
+      if measure(text(label, size: pt(s.key.size))).width > pt(box.left - (m + pt(s.key.gap))) + 0.01pt {
         panic("overview_swiss_refused: the key's label " + kind.label + " runs into the figure's column")
       }
     }
     place(top + left, dx: m, dy: y - pt(s.key.blockHeight * 0.72), rect(width: pt(s.key.blockWidth), height: pt(s.key.blockHeight), fill: fills.at(kind.fill), stroke: if kind.fill == "paper" { pt(s.key.stroke) + ink } else { none }))
     run(m + pt(s.key.gap), y, [#kind.label #h(pt(6)) #text(weight: "bold")[#str(kind.count)]], pt(s.key.size))
-    y += pt(s.key.step)
+    y += step
   }
-  if sw.kinds.len() > 0 and y - pt(s.key.step) + pt(s.key.blockHeight * 0.28) > pt(s.foot.ruleTop) + 0.01pt {
+  if n > 0 and y - step + pt(s.key.blockHeight * 0.28) > pt(s.foot.ruleTop) + 0.01pt {
     panic("overview_swiss_refused: the key runs past the foot rule")
   }
   // The foot: a heavy rule over a line of facts at the left and the publisher at the right.
@@ -1538,8 +1543,8 @@
   let right-text = sw.foot.publisher
   if sw.foot.license != none { right-text += "   " + sw.foot.license }
   context {
-    let left-w = measure(text(size: pt(s.foot.size), weight: "bold", tracking: track(1.2), up(left))).width
-    let right-w = measure(text(size: pt(s.foot.size), tracking: track(1.2), up(right-text))).width
+    let left-w = measure(text(up(left), size: pt(s.foot.size), weight: "bold", tracking: track(1.2))).width
+    let right-w = measure(text(up(right-text), size: pt(s.foot.size), tracking: track(1.2))).width
     if right-w > pt(600) + 0.01pt or left-w + right-w + pt(24) > body + 0.01pt {
       panic("overview_swiss_refused: the foot's two texts meet")
     }
