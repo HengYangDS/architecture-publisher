@@ -16,7 +16,7 @@
 - [x] 1.3 `platesRecord` gains `change`; `build.mjs` reads the change at the checkout when the plates are
       printed and passes it to the record; `src/plates/words.mjs` carries the change words in each language.
       Met 2026-12-22: `platesRecord` adds `change` from `changeOf(model, input.change, words.change)`;
-      `build.mjs` reads `changeAt` with the history in one lazy `pages` thunk for printed plates (500 effective
+      `build.mjs` reads `pagesAt` with the history in one lazy `pages` thunk for printed plates (500 effective
       lines); the record test covers present and null.
 
 ## 2. The page

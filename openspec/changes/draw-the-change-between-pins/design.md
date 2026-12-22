@@ -6,7 +6,7 @@ history in time page landed on 2026-12-22 and lists the releases reachable from 
 and files changed. This Change builds the next: what changed between the pin and the release before it.
 
 What the product reads today: `src/sources/history.mjs` lists the releases reachable from the pin, oldest first,
-with their commits and files changed; `src/sources/scope.mjs` (`ownershipAt`) resolves each component's claims to
+with their commits and files changed; `src/sources/bind.mjs` (`ownershipAt`) resolves each component's claims to
 the files it owns at any commit, with the files' bytes; `src/sources/git.mjs` names a commit's release. The
 `structure-and-change` prototype drew the change between two releases of one view: files kept, altered, added and
 removed, and bytes before and after.
