@@ -191,3 +191,18 @@ test("a crowded first candidate gives way to the next whose page fits", async (t
   assert.ok(texts.includes("Beta, opened"), texts.join(" | "));
   assert.ok(!texts.includes("Alpha, opened"), texts.join(" | "));
 });
+
+test("one detail whose label is a single word fits its own term column", async (t) => {
+  // A single short label sets the term column: its own piece must not be refused by a rounding gap (a real model's
+  // "uses" detail refused here before the 0.5 pt tolerance).
+  const model = modelWith({
+    components: [
+      { id: "a", label: "Customer", details: { uses: ["a browser or a phone"] } },
+      { id: "b", label: "Beta" },
+    ],
+    relations: [{ id: "a-b", from: "a", to: "b", label: "opens", files: ["a.mjs"] }],
+  });
+  const facts = factsWith({ a: measured({ "a.mjs": 23 }), b: measured({ "b.mjs": 10 }) });
+  const set = await evalPlates(t, { model, plates: [plateOf(1, ["a", "b"])], facts }, "1");
+  assert.equal(set, 1);
+});
