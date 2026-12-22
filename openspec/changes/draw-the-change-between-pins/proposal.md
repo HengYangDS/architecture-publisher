@@ -7,7 +7,7 @@ pins. The structure page, the opened part page and the history in time page land
 (`draw-the-repository-structure`, `open-an-important-part`, `draw-the-history-in-time`). The product reads the
 releases reachable from the pin and, through the binding, each part's files and bytes at the pin; it does not yet
 read what changed between the pin and the release before it. The `structure-and-change` prototype of 2026-11-15
-([prototypes of the edition's figures](../../../../docs/research/figure-prototypes.md), round 3) drew a measured
+([prototypes of the edition's figures](../../../docs/research/figure-prototypes.md), round 3) drew a measured
 change between two releases: files kept, altered, added and removed, with their bytes before and after.
 
 ## What Changes
