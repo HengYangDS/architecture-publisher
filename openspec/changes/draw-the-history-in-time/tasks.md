@@ -24,9 +24,12 @@
       Met 2026-12-22: the page test reads the heading at page 7 after the opened page, its rows, and 80 releases
       continued on further pages before the index.
 - [x] 2.2 `plates_history_page_too_long` in `src/refusal.json` (with `plates_reading_too_long`) and its meaning;
-      the page refuses a title, release name, date or numbers that leave the body or the half.
-      Met 2026-12-22: the refusal is declared, its meaning names the title and the row's columns, the refusal test
-      covers the title, the name, the date and both word columns, and `docs/reference/refusals.md` is regenerated.
+      the page refuses a title or lead, release name, date or numbers that leave the body or the half.
+      Met 2026-12-22: the refusal is declared, its meaning names the title, the lead and the row's columns, the
+      refusal test covers the title, the lead, the name, the date and both word columns, and
+      `docs/reference/refusals.md` is regenerated. The quiet look's serif italic leads were measured
+      separately (widest 808.25 pt against the body's 1504 pt) since the monograph reading page refuses Korean
+      before the history page is reached.
 
 ## 3. The record of the change
 

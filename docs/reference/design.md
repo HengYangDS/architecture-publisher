@@ -114,9 +114,8 @@ section of `src/house.json`.
   it brings since the release before (the first release's being every commit reachable from it) on one scale for
   the page with the commits' words, and the files those commits changed (the first release's being the files in
   its tree) in the page's words. Rows stand in two halves and take the pages they need, as the index's do. Without
-  a checkout or with no release reachable the page is absent; a title past the body, a row that does not fit its
-  half, or an unbreakable piece of a release name wider than its column is refused with
-  `plates_history_page_too_long`.
+  a checkout or with no release reachable the page is absent; a title or lead past the body, or a row that does
+  not fit its half, is refused with `plates_history_page_too_long`.
 - **HTML.** The figure and the prose are composed by the map module and placed by the supplied renderer; this
   product chooses the element and its words, not the renderer's type.
 - **Text, in every form.** A passage set as text is justified to both margins. A revision prints as its first seven

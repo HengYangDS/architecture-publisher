@@ -39,8 +39,8 @@ remain pre-release contracts and may contain incompatible changes.
   pin's commit, oldest first, one per commit by the highest version among its tags. Each row states the release's
   name and date, a bar of the commits it brings since the release before on one scale for the page with the
   commits' words, and the files those commits changed; rows take the pages they need as the index's do. Without a
-  checkout or a release reachable the page is absent; `plates_history_page_too_long` refuses a title or a row
-  that does not fit its half.
+  checkout or a release reachable the page is absent; `plates_history_page_too_long` refuses a title or lead, or
+  a row that does not fit its half.
 - An opened part page stands after the repository's structure page and before the index: the component the most
   relations touch whose page fits the body, opened on its files at the pin. The title names the part and that it is opened, the lead the
   rule; a line states its kind, the number of its files, their bytes in KB of 1000 bytes and the relations that

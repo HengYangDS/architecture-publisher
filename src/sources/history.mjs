@@ -53,10 +53,6 @@ export function historyAt(root, pinned) {
     const [commit, time, date] = line.split("\t");
     if (commit && time && date) dated.set(commit, { time: Number(time), date });
   }
-  for (const { commit } of named) {
-    if (!dated.has(commit))
-      refuse("source_read_failed", `Git could not read the date of ${commit}.`);
-  }
   const ordered = named
     .map((one) => ({
       ...one,
@@ -69,10 +65,14 @@ export function historyAt(root, pinned) {
     const before = ordered[index - 1]?.commit ?? null;
     // A release on another line (a backport, or a clock that runs ahead) counts from the common ancestor it shares
     // with the release before, so its commits and files stay those of its own line.
+    /** @type {string | null} */
     let base = before;
     if (before) {
       const shared = readGit(root, ["merge-base", before, release.commit]);
       if (shared.status === 0) base = shared.stdout.toString("utf8").trim();
+      else if (shared.status !== null && shared.status > 1)
+        refuse("source_read_failed", `Git could not find the lines of ${release.name}.`);
+      else base = null;
     }
     const range = base ? `${base}..${release.commit}` : release.commit;
     const count = readGit(root, ["rev-list", "--count", range]);
