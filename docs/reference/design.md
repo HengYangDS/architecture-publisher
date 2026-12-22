@@ -82,19 +82,22 @@ section of `src/house.json`.
   rows side by side — a part, its strip, lines and grounds — whose samples are the edition's own legend entries and
   whose sentences are the plates' words in the model's language. A row stands only where a plate of the edition
   draws its mark; a sentence longer than two lines is refused with `plates_reading_page_too_long`.
-- **The repository's structure page.** One page after the plates and before the index draws where each part's
-  files stand in the repository at the pin, from the files each part owns alone: rows are the directories that
-  hold them, with the forking ancestors that lead to them, indented by the shown ancestors above; columns are the
-  parts that own files, ordered by the row of their largest directory. A bar is the bytes a part places directly
-  in a directory, on one scale for the page, the part's largest directory dark; the number beside it is KB
-  (1000 bytes, one decimal below 10 KB and whole from 10 KB); a line joins the topmost and bottommost directory a part
-  places files in; a row more than one part places files in says how many parts do at its right. A legend under
-  the rows names each mark in the model's language. Without a checkout, or with no part owning a file, the page is
-  absent; rows that do not fit at their least pitch, columns too narrow for a bar and its number, a part's name
-  over two lines or a piece of it wider than its column, a part's totals, number of directories or numbers beside
-  its bars that do not fit their column, or a legend wider than the body are refused with
-  `plates_structure_page_too_long`. A legend names the line only when a part stands in two or more directories and
-  the count of parts only when a row is shared.
+- **The repository's structure page.** One or more pages after the plates and before the index draw where each
+  part's files stand in the repository at the pin, from the files each part owns alone: rows are the directories
+  that hold them, with the forking ancestors that lead to them, indented by the shown ancestors above; columns are
+  the parts that own files, ordered by the row of their largest directory. A bar is the bytes a part places
+  directly in a directory, on one scale for the page, the part's largest directory dark; the number beside it is
+  KB (1000 bytes, one decimal below 10 KB and whole from 10 KB); a line joins the topmost and bottommost
+  directory a part places files in within a page's rows; a row more than one part places files in says how many
+  parts do at its right. A legend under the rows names each mark in the model's language. Each part column takes
+  the narrowest width, at least 72 points, that holds every part's name in two lines and its totals, directory
+  count and numbers; the columns a page holds follow from that width, and columns and rows that do not fit
+  continue on further pages under the same head, each carrying its band of rows, its band of columns and the
+  legend, the pages running over the rows first. Without a checkout, or with no part owning a file, the page is
+  absent; a body without room for one row or one column, a part's name over two lines or a piece of it wider than
+  the body, totals, directory counts or numbers beside the bars wider than the body, or a legend wider than the
+  body are refused with `plates_structure_page_too_long`. A legend names the line only when a part stands in two
+  or more directories and the count of parts only when a row is shared.
 - **The opened part page.** One page after the repository's structure page and before the index opens one part:
   the first component in the order of the relations touching it (ties: the relations that cite a file of it, then
   bytes, then the model's order) whose page fits the body; groups are never opened. Its title names the part and

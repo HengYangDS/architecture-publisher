@@ -31,10 +31,13 @@ remain pre-release contracts and may contain incompatible changes.
   parts that own files with each part's totals, files and directories, a bar the bytes a part places directly in
   a directory on one scale, the part's largest directory dark, a line joining the topmost and bottommost
   directory a part places files in, and the count of parts at a directory more than one part places files in,
-  with a legend under the rows. `plates_structure_page_too_long`: rows or columns that do not fit, a part's name
-  over two lines or an unbreakable piece wider than its column, totals, directory counts or the numbers beside
-  the bars that do not fit their column, or a legend wider than the body are refused. A delivery built with a
-  checkout whose parts own files gains the page, so its bytes and page count change.
+  with a legend under the rows. Each column takes the narrowest width, at least 72 points, that holds every
+  part's name in two lines and its totals, directory count and numbers; columns and rows that do not fit continue
+  on further pages under the same head, each carrying its band of rows, its band of columns and the legend.
+  `plates_structure_page_too_long`: a body without room for one row or one column, a part's name over two lines or
+  an unbreakable piece wider than the body, totals, directory counts or the numbers beside the bars wider than
+  the body, or a legend wider than the body are refused. A delivery built with a checkout whose parts own files
+  gains the page, so its bytes and page count change.
 - A history in time page stands after the opened part page and before the index: the releases reachable from the
   pin's commit, oldest first, one per commit by the highest version among its tags. Each row states the release's
   name and date, a bar of the commits it brings since the release before on one scale for the page with the

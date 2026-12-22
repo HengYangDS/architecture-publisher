@@ -5,11 +5,11 @@ import { minimalModel } from "./fixtures/models.mjs";
 import { evalPlates, plateOf, recordOf, work } from "./fixtures/plates-typeset.mjs";
 import { PAGE, factsWith, measured, twoParts } from "./fixtures/whereabouts.mjs";
 
-// The repository's structure page's refusals: rows that do not fit at their least pitch, columns that leave less
-// than the least width, names over two lines or with an unbreakable piece wider than the column, totals, the
-// number of directories or the numbers beside the bars wider than the column, and a legend wider than the body.
+// The repository's structure page's refusals: a body that leaves no room for one row at its least pitch or one
+// column at the least width, names over two lines or with an unbreakable piece wider than the body, totals, the
+// number of directories or the numbers beside the bars wider than the body, and a legend wider than the body.
 
-test("a part's directory count or a legend entry wider than its room is refused", async (t) => {
+test("a part's directory count, its numbers or a legend entry wider than the body is refused", async (t) => {
   const model = work("en");
   const facts = factsWith({
     a: measured({ "src/core/x.mjs": 2048, "src/web/z.mjs": 512 }),
@@ -18,7 +18,7 @@ test("a part's directory count or a legend entry wider than its room is refused"
   const input = { model, plates: [plateOf(1, ["a", "b"])], facts };
   const refused = (error) => /plates_structure_page_too_long/u.test(error.stderr);
   const counts = structuredClone(recordOf(input));
-  counts.whereabouts.parts[0].directories = `${"1234567890 ".repeat(15)}directories`;
+  counts.whereabouts.parts[0].directories = `${"1234567890 ".repeat(30)}directories`;
   await assert.rejects(evalPlates(t, { ...input, record: counts }, "1"), refused);
   const legend = structuredClone(recordOf(input));
   legend.whereabouts.legend[0].text = "A legend sentence that runs past the body's right margin. "
@@ -26,24 +26,30 @@ test("a part's directory count or a legend entry wider than its room is refused"
     .trim();
   await assert.rejects(evalPlates(t, { ...input, record: legend }, "1"), refused);
   const numbers = structuredClone(recordOf(input));
-  numbers.whereabouts.cells[0].kb = "0".repeat(140);
+  numbers.whereabouts.cells[0].kb = "0".repeat(400);
   await assert.rejects(evalPlates(t, { ...input, record: numbers }, "1"), refused);
 });
 
-test("too many directories, too many parts, or a part's name or totals too wide are refused", async (t) => {
+test("a page without room for a row, a name over two lines, or a piece wider than the body is refused", async (t) => {
   const model = work("en");
   const refused = (error) => /plates_structure_page_too_long/u.test(error.stderr);
-  const many = Object.fromEntries(
-    Array.from({ length: 120 }, (_, i) => [`d${String(i).padStart(3, "0")}/x.mjs`, 1024]),
+  const small = factsWith({
+    a: measured({ "src/core/x.mjs": 1024 }),
+    b: measured({ "src/core/y.mjs": 2048 }),
+  });
+  // Enough legend entries leave no room for one row at its least pitch.
+  const legend = structuredClone(
+    recordOf({ model, plates: [plateOf(1, ["a", "b"])], facts: small }),
   );
+  legend.whereabouts.legend = Array.from({ length: 60 }, (_, i) => ({
+    mark: "bar",
+    text: `Entry ${i}`,
+  }));
   await assert.rejects(
-    evalPlates(
-      t,
-      { model, plates: [plateOf(1, ["a", "b"])], facts: factsWith({ a: measured(many) }) },
-      "1",
-    ),
+    evalPlates(t, { model, plates: [plateOf(1, ["a", "b"])], facts: small, record: legend }, "1"),
     refused,
   );
+  // Many parts and wide totals widen the columns and continue on further pages instead of refusing.
   const wide = validateModel(
     minimalModel({
       components: Array.from({ length: 40 }, (_, i) => ({ id: `p${i}`, label: `Part ${i}` })),
@@ -53,15 +59,12 @@ test("too many directories, too many parts, or a part's name or totals too wide 
   const parts = Object.fromEntries(
     Array.from({ length: 40 }, (_, i) => [`p${i}`, measured({ "src/x.mjs": 1024 })]),
   );
-  await assert.rejects(
-    evalPlates(
-      t,
-      { model: wide, plates: [plateOf(1, ["p0", "p1"])], facts: factsWith(parts) },
-      "1",
-    ),
-    refused,
+  const many = await evalPlates(
+    t,
+    { model: wide, plates: [plateOf(1, ["p0", "p1"])], facts: factsWith(parts) },
+    PAGE,
   );
-  // Eighteen parts still leave the least column, but a gigabyte's totals are wider than it.
+  assert.ok(many.pages > 7, `forty parts take ${many.pages} pages`);
   const tight = validateModel(
     minimalModel({
       components: Array.from({ length: 18 }, (_, i) => ({ id: `p${i}`, label: `P${i}` })),
@@ -71,43 +74,23 @@ test("too many directories, too many parts, or a part's name or totals too wide 
   const big = Object.fromEntries(
     Array.from({ length: 18 }, (_, i) => [`p${i}`, measured({ "src/x.mjs": 1073741824 })]),
   );
-  await assert.rejects(
-    evalPlates(t, { model: tight, plates: [plateOf(1, ["p0", "p1"])], facts: factsWith(big) }, "1"),
-    refused,
+  const gigabytes = await evalPlates(
+    t,
+    { model: tight, plates: [plateOf(1, ["p0", "p1"])], facts: factsWith(big) },
+    PAGE,
   );
+  assert.ok(gigabytes.pages > 7, `a gigabyte's totals take ${gigabytes.pages} pages`);
   const longName = twoParts(
-    Array(5).fill("A part whose name runs on far past the width of its column").join(" and "),
+    Array(12).fill("A part whose name runs on far past the width of its column").join(" and "),
     "B",
   );
   await assert.rejects(
-    evalPlates(
-      t,
-      {
-        model: longName,
-        plates: [plateOf(1, ["a", "b"])],
-        facts: factsWith({
-          a: measured({ "src/core/x.mjs": 1024 }),
-          b: measured({ "src/core/y.mjs": 2048 }),
-        }),
-      },
-      "1",
-    ),
+    evalPlates(t, { model: longName, plates: [plateOf(1, ["a", "b"])], facts: small }, "1"),
     refused,
   );
-  const unbreakable = twoParts("Supercalifragilisticexpialidocious".repeat(6), "B");
+  const unbreakable = twoParts("Supercalifragilisticexpialidocious".repeat(10), "B");
   await assert.rejects(
-    evalPlates(
-      t,
-      {
-        model: unbreakable,
-        plates: [plateOf(1, ["a", "b"])],
-        facts: factsWith({
-          a: measured({ "src/core/x.mjs": 1024 }),
-          b: measured({ "src/core/y.mjs": 2048 }),
-        }),
-      },
-      "1",
-    ),
+    evalPlates(t, { model: unbreakable, plates: [plateOf(1, ["a", "b"])], facts: small }, "1"),
     refused,
   );
   // A name that wraps onto two lines still fits.
@@ -117,14 +100,7 @@ test("too many directories, too many parts, or a part's name or totals too wide 
   );
   const set = await evalPlates(
     t,
-    {
-      model: twoLines,
-      plates: [plateOf(1, ["a", "b"])],
-      facts: factsWith({
-        a: measured({ "src/core/x.mjs": 1024 }),
-        b: measured({ "src/core/y.mjs": 2048 }),
-      }),
-    },
+    { model: twoLines, plates: [plateOf(1, ["a", "b"])], facts: small },
     PAGE,
   );
   assert.equal(set.pages, 7);
@@ -171,21 +147,23 @@ test("names in any script break where Typst breaks, and no label overruns its co
       `${label}: no box`,
     );
   // A Han name that wraps onto two lines is accepted as well, and it really stands on two lines.
-  const hanLabel = "中".repeat(60);
-  const han = await evalPlates(
-    t,
-    {
-      model: twoParts(hanLabel, "B"),
-      plates: [plateOf(1, ["a", "b"])],
-      facts: factsWith({
-        a: measured({ "src/core/x.mjs": 1024 }),
-        b: measured({ "src/core/y.mjs": 2048 }),
-      }),
-    },
-    PAGE,
-  );
-  assert.equal(han.pages, 7);
-  const hanBox = han.boxes.find(({ page, text }) => page === 5 && text === hanLabel);
+  const hanLabel = "中".repeat(200);
+  const hanInput = {
+    model: twoParts(hanLabel, "B"),
+    plates: [plateOf(1, ["a", "b"])],
+    facts: factsWith({
+      a: measured({ "src/core/x.mjs": 1024 }),
+      b: measured({ "src/core/y.mjs": 2048 }),
+    }),
+  };
+  // The opened part page's own title refusal is set aside here, as above.
+  const hanRecord = recordOf(hanInput);
+  hanRecord.opened = hanRecord.opened.map((one) => ({ ...one, title: "Part, opened" }));
+  const han = await evalPlates(t, { ...hanInput, record: hanRecord }, PAGE);
+  // The wide name widens the column to the body and leaves one column a page, so the two parts take two pages.
+  assert.equal(han.pages, 8);
+  // The wide name takes the whole body, so the parts stand one a page: B on the first, the Han part on the second.
+  const hanBox = han.boxes.find(({ page, text }) => page === 6 && text === hanLabel);
   assert.ok(hanBox, "no box for the Han name");
   assert.ok(hanBox.h > 15, `the Han name does not wrap onto a second line (h=${hanBox.h})`);
   // A hyphen or a slash before digits is no break, and a zero-width space is a break: these short names are
@@ -209,35 +187,35 @@ test("names in any script break where Typst breaks, and no label overruns its co
     );
     assert.equal(numeric.pages, 7, label);
   }
-  // Runs the class does not break and that pass the column are refused: a single line, and a line after a break
-  // whose own piece overflows (digits with hyphens, Han with closing punctuation).
+  // Runs the class does not break and that are wider than the body even in one column are refused: a single
+  // line, and a line after a break whose own piece overflows (digits with hyphens, Han with closing punctuation).
   for (const label of [
-    "ー".repeat(60),
-    "。".repeat(120),
-    "12/".repeat(60),
-    "っ".repeat(60),
-    `Version ${"12-".repeat(60)}`,
-    `Version 中${"。".repeat(108)}`,
+    "ー".repeat(120),
+    "。".repeat(240),
+    "12/".repeat(100),
+    "っ".repeat(120),
+    `Version ${"12-".repeat(120)}`,
+    `Version 中${"。".repeat(240)}`,
     `A 中${"ぁ".repeat(200)}`,
     `A 中${"\u31F0".repeat(200)}`,
     `A ${"x\u2011".repeat(160)}`,
     `A ${"中\u00A0".repeat(120)}`,
     `A ${"中\u2060".repeat(120)}`,
-    `Version ${"-".repeat(300)}`,
-    `Version ${"x".repeat(40)} ${"/".repeat(300)}`,
+    `Version ${"-".repeat(700)}`,
+    `Version ${"x".repeat(40)} ${"/".repeat(700)}`,
     `Version ${"中\u202F".repeat(150)}`,
-    `x ${"中\u200D".repeat(60)}中`,
-    `x ${"「".repeat(81)}(中`,
+    `x ${"中\u200D".repeat(120)}中`,
+    `x ${"「".repeat(180)}(中`,
     `A ${"中\u2007".repeat(120)}`,
     `A ${"中\uFEFF".repeat(120)}`,
-    `z abc ${"( ".repeat(40)}${"x".repeat(105)}`,
-    `z abc ${"“ ".repeat(40)}${"x".repeat(105)}`,
+    `z abc ${"( ".repeat(260)}${"x".repeat(105)}`,
+    `z abc ${"“ ".repeat(260)}${"x".repeat(105)}`,
     `z abc ${"中”".repeat(120)}`,
     `z abc ${"中’".repeat(120)}`,
     `z abc ${'中"'.repeat(120)}`,
     `z abc ${"中'".repeat(120)}`,
     `z abc ${"中»".repeat(120)}`,
-    `${"x".repeat(130)}\u200B${"x".repeat(20)}`,
+    `${"x".repeat(300)}\u200B${"x".repeat(20)}`,
   ]) {
     const unbroken = twoParts(label, "B");
     const input = {

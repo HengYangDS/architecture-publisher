@@ -1,18 +1,22 @@
 ## Context
 
-See [proposal.md](proposal.md). The repository's structure page (Change `draw-the-repository-structure`) draws the
+See [proposal.md](proposal.md). The repository's structure page (Change `draw-the-repository-structure`) drew the
 directories that hold files as rows and the parts that own files as columns on one page, refusing with
-`plates_structure_page_too_long: the parts leave no room for a column` when the columns fall below the least width
-(72 points). A real work with 28 or 38 parts cannot fit one page: the columns measure 46.9 and 32.0 points.
-Neighbouring list pages (index, history, change) already continue on further pages under the same head.
+`plates_structure_page_too_long: the parts leave no room for a column` when the columns fell below the least width
+(72 points). Real works do not fit: architecture-publisher has 28 parts, leaving 46.9 points a column, and ETHOS
+has 42 parts and 92 directory rows. A part's name such as "Acceptance and publication" also needs more than two
+lines at 72 points. Neighbouring list pages (index, history, change) already continue on further pages under the
+same head.
 
 ## Goals / Non-Goals
 
 **Goals:**
 
-- One page holds as many part columns as fit at the least column width; the rest continue on further pages under
-  the same head, each page carrying the rows, the legend and the foot.
-- A single part column still needs the least width; the refusal remains for a left column that leaves none.
+- Each part column takes the narrowest width, at least 72 points, that holds every part's name in two lines and
+  its totals, directory count and numbers; the columns a page holds follow from that width.
+- Rows and columns that do not fit one page continue on further pages under the same head, each page carrying
+  its band of rows, its band of columns, the legend and the foot.
+- Refusals remain for content that does not fit the body at all.
 
 **Non-Goals:**
 
@@ -21,34 +25,48 @@ Neighbouring list pages (index, history, change) already continue on further pag
 
 ## Decisions
 
-### D1. Columns continue on further pages
+### D1. The column width follows the content
 
-- The columns per page are `floor((body - gutter - cols-left) / least-column)`, at least one; the column width is
-  `(body - gutter - cols-left) / per-page` and is the same on every page, so the last page's few columns align
-  with the others.
-- Each page repeats the head (title and lead), the directory rows and the legend; the first page's heading stays
-  bookmarked `<archpub-whereabouts>`; the last page's foot is set by `plates()` as for every page.
+- A `fits(width)` test holds when every part's name takes at most two lines in `width - 8pt`, every unbreakable
+  piece of a name is at most `width - 8pt`, every totals and directory string at most `width - 8pt`, and every
+  number beside a bar at most `width - 10pt`.
+- The column width is the least width at or above 72 points where `fits` holds, found by bisection between 72
+  points and the room the rows leave; when `fits` does not hold at the full room the width stays at 72 points and
+  the checks below refuse.
+- The columns per page are `min(count, floor(room / width))` at least one; the drawn column width is
+  `room / per-page`, so the last page's few columns align with the others.
 - Applies to: `src/overview/house.typ` (`_whereabouts-page`).
 
-### D2. The refusal
+### D2. Rows and columns continue on further pages
 
-- When the rows' left column leaves less than the least width for one part column, the build refuses with
-  `plates_structure_page_too_long: the parts leave no room for a column`, as before.
-- The checks of a part's name, totals, directories, numbers and legend stay against the page's column width and
-  the body.
+- Rows per page are `floor(room / least-pitch) + 1` at least one; the pitch is `min(28pt, room / (rows - 1))`.
+- Pages run over the row bands first and the column bands within each: a row band repeats across its column
+  pages, and each page repeats the head (title and lead), its directory rows, its column headings and the legend.
+  The first page's heading stays bookmarked `<archpub-whereabouts>`; the foot is set on each page as for every
+  page.
+- A line joins the topmost and bottommost directory of the page's row band a part places files in.
+- Applies to: `src/overview/house.typ` (`_whereabouts-page`).
+
+### D3. The refusal
+
+- When the room leaves less than 72 points for one column, or the room holds less than one row at the least
+  pitch, the build refuses with `plates_structure_page_too_long`, as before.
+- A part's name over two lines in the body's width, an unbreakable piece, totals, directory count or numbers
+  wider than the body, and a legend wider than the body are refused.
 - Applies to: `src/overview/house.typ`, the spec.
 
-### D3. Tests
+### D4. Tests
 
-- The structure page tests gain a case with more parts than one page holds: the columns continue on further
-  pages, the continued page carries the head, the rows and the legend, and the index follows the last page.
-- The fit tests keep the refusals that still apply (rows, one column without the least width, a name or totals
-  too wide, the legend wider than the body) and drop the expectation that many parts alone are refused.
+- The structure page tests gain a case with more parts than one page holds and a case with more rows than one
+  page holds: the band continues on further pages, each page carries the head, its rows or columns and the
+  legend, and the index follows the last page.
+- The fit tests keep the refusals that still apply and check that many parts and wide totals widen the columns
+  and continue on further pages instead of refusing.
 - Applies to: `tests/plates-whereabouts.test.mjs`, `tests/plates-whereabouts-fit.test.mjs`.
 
 ## Risks / Trade-offs
 
-- [A page with many rows and many parts repeats the rows on each page] → the rows fit the body at their least
-  pitch as before; a work with too many rows is still refused.
-- [Deliveries with many parts gain pages, so their page count and bytes change] → expected; the manifest records
-  the page count.
+- [A wide name widens every column of the page, so fewer columns fit a page] → the columns stay aligned and the
+  parts continue on further pages.
+- [Deliveries with many parts or rows gain pages, so their page count and bytes change] → expected; the manifest
+  records the page count.

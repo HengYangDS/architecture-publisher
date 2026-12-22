@@ -395,6 +395,66 @@ test("every language sets its repository's structure page, and a shared director
   }
 });
 
+test("many parts continue on further pages under the same head, the rows repeated, before the index", async (t) => {
+  const model = validateModel(
+    minimalModel({
+      locale: "en",
+      components: Array.from({ length: 40 }, (_, i) => ({ id: `p${i}`, label: `Part ${i}` })),
+      relations: [],
+    }),
+  );
+  const parts = Object.fromEntries(
+    Array.from({ length: 40 }, (_, i) => [`p${i}`, measured({ "src/x.mjs": 1024 })]),
+  );
+  const words = wordsOf("en");
+  const set = await evalPlates(
+    t,
+    { model, plates: [plateOf(1, ["p0", "p1"])], facts: factsWith(parts) },
+    PAGE,
+  );
+  const where = set.headings.find(({ label }) => label === "archpub-whereabouts")?.page;
+  const index = set.headings.find(({ label }) => label === "archpub-index")?.page;
+  assert.equal(where, 5);
+  assert.ok(index - where >= 3, `the parts take ${index - where} pages`);
+  const texts = (page) => set.boxes.filter((box) => box.page === page).map(({ text }) => text);
+  for (const page of [where, where + 1, where + 2]) {
+    assert.ok(texts(page).includes(words.title), `page ${page} carries the head`);
+    assert.ok(texts(page).includes(words.lead), `page ${page} carries the lead`);
+    assert.ok(texts(page).includes(words.legend.bar), `page ${page} carries the legend`);
+    assert.ok(texts(page).includes("src"), `page ${page} repeats the rows`);
+    assert.ok(texts(page).includes(words.parts(40)), `page ${page} repeats the shared count`);
+  }
+  assert.ok(texts(where).includes("Part 0"));
+  assert.ok(!texts(where).includes("Part 19"));
+  assert.ok(texts(where + 1).includes("Part 19"));
+  assert.ok(texts(where + 2).includes("Part 39"));
+});
+
+test("many directories continue on further pages, the columns repeated, before the index", async (t) => {
+  const model = work("en");
+  const many = Object.fromEntries(
+    Array.from({ length: 120 }, (_, i) => [`d${String(i).padStart(3, "0")}/x.mjs`, 1024]),
+  );
+  const facts = factsWith({ a: measured(many), b: measured({ "src/core/w.mjs": 2048 }) });
+  const words = wordsOf("en");
+  const input = { model, plates: [plateOf(1, ["a", "b"])], facts };
+  const set = await evalPlates(t, input, PAGE);
+  const where = set.headings.find(({ label }) => label === "archpub-whereabouts")?.page;
+  const index = set.headings.find(({ label }) => label === "archpub-index")?.page;
+  assert.ok(index - where > 1, `the rows take ${index - where} pages`);
+  const at = (page, text) => set.boxes.some((box) => box.page === page && box.text === text);
+  assert.ok(at(where, "d000"), "the first row stands on the first page");
+  assert.ok(!at(where, "d119"), "the last row does not stand on the first page");
+  const last = set.boxes.find(({ text }) => text === "d119");
+  assert.ok(last && last.page > where && last.page < index, JSON.stringify(last));
+  const totals = recordOf(input).whereabouts.parts.map(({ totals }) => totals);
+  for (let page = where; page <= last.page; page++) {
+    assert.ok(at(page, words.title), `page ${page} carries the head`);
+    assert.ok(at(page, words.legend.bar), `page ${page} carries the legend`);
+    for (const said of totals) assert.ok(at(page, said), `page ${page} repeats the column ${said}`);
+  }
+});
+
 test("an overview with six views and a checkout holds thirteen pages, the structure page after the plates", async (t) => {
   const model = validateModel(
     minimalModel({
