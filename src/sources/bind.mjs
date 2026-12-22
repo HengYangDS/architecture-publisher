@@ -5,7 +5,7 @@ import { commitOf, readGit } from "./git.mjs";
 import { directoriesOf, scopeAt } from "./scope.mjs";
 
 /** How Git answers a name that is a file it can read: the object's id, its type and its size in bytes. */
-const BLOB = /^[0-9a-f]+ blob (\d+)$/u;
+const BLOB = /^([0-9a-f]+) blob (\d+)$/u;
 
 /** The name Git reads a file by at a commit, one to a line of a batch. */
 const namesAt = (commit, files) => `${files.map((file) => `${commit}:${file}`).join("\n")}\n`;
@@ -32,12 +32,41 @@ function readFiles(root, commit, files) {
   let offset = 0;
   return files.map((file) => {
     const end = output.indexOf(10, offset);
-    const size = Number(BLOB.exec(output.subarray(offset, end).toString("utf8"))?.[1]);
+    const size = Number(BLOB.exec(output.subarray(offset, end).toString("utf8"))?.[2]);
     const bytes = output.subarray(end + 1, end + 1 + size);
     if (bytes.length !== size) refuse("source_read_failed", `Git could not read ${file}.`);
     offset = end + 1 + size + 1;
     return bytes;
   });
+}
+
+/**
+ * The blob and the bytes of each named file at a commit, by path, from one batch read of one name a line. A path
+ * that holds a line break, a name Git does not hold as a blob, or a read Git does not finish is refused, so that
+ * no file is recorded under bytes that are not its own.
+ * @param {string} root
+ * @param {string} commit
+ * @param {readonly string[]} files
+ * @returns {Map<string, { oid: string, bytes: number }>}
+ */
+export function blobsAt(root, commit, files) {
+  const broken = files.filter((file) => file.includes("\n")).map((file) => JSON.stringify(file));
+  if (broken.length)
+    refuse(
+      "source_read_failed",
+      `Git could not read ${broken.join(", ")}: a path that holds a line break cannot be read by name.`,
+    );
+  if (!files.length) return new Map();
+  const read = readGit(root, ["cat-file", "--batch-check"], namesAt(commit, files));
+  if (read.status !== 0) refuse("source_read_failed", `Git could not read the files at ${commit}.`);
+  const answers = read.stdout.toString("utf8").split("\n");
+  return new Map(
+    files.map((file, index) => {
+      const found = BLOB.exec(answers[index] ?? "");
+      if (!found) refuse("source_read_failed", `Git could not read ${file} at ${commit}.`);
+      return [file, { oid: /** @type {string} */ (found[1]), bytes: Number(found[2]) }];
+    }),
+  );
 }
 
 /** Records in path order; no two records share a path. */

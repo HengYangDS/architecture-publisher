@@ -75,3 +75,53 @@ export const changeModel = (extra = {}) => ({
   relations: [{ id: "a-b", from: "a", to: "b", label: "calls", files: [] }],
   ...extra,
 });
+
+/**
+ * A repository whose files test paths with spaces and glob claims: a Markdown guide altered between two releases
+ * and a source file kept while another with a space in its name is added.
+ */
+export async function spacedChangeRepository(t) {
+  const root = await temporaryDirectory(t, "archpub-spaced-");
+  const git = (args, date) =>
+    execFileSync("git", ["-C", root, "-c", "core.hooksPath=/dev/null", ...args], {
+      encoding: "utf8",
+      env: {
+        ...process.env,
+        GIT_CONFIG_NOSYSTEM: "1",
+        ...(date ? { GIT_AUTHOR_DATE: date, GIT_COMMITTER_DATE: date } : {}),
+      },
+    }).trim();
+  const write = (file, text) => {
+    fs.mkdirSync(path.dirname(path.join(root, file)), { recursive: true });
+    fs.writeFileSync(path.join(root, file), text);
+  };
+  const commit = (message, date) => {
+    git(["add", "-A", "."]);
+    git(
+      [
+        "-c",
+        "user.name=Test",
+        "-c",
+        "user.email=test@example.invalid",
+        "-c",
+        "commit.gpgsign=false",
+        "commit",
+        "--quiet",
+        "--message",
+        message,
+      ],
+      date,
+    );
+    return git(["rev-parse", "HEAD"]);
+  };
+  git(["init", "--quiet", "--initial-branch=main"]);
+  write("docs/guide one.md", "one\n");
+  write("src/glob.txt", "g\n");
+  commit("first", "2026-01-01T10:00:00Z");
+  git(["tag", "v0.1.0"]);
+  write("docs/guide one.md", "two\n");
+  write("src/glob extra.txt", "extra\n");
+  const second = commit("second", "2026-01-05T10:00:00Z");
+  git(["tag", "v0.2.0"]);
+  return { root, second };
+}

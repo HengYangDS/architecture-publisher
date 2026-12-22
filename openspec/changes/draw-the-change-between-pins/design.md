@@ -44,16 +44,17 @@ removed, and bytes before and after.
 
 - The later pin is the pin's commit; its name is the release tagged on it (`releaseOf`), or its short revision.
 - The earlier pin is the newest release reachable from the pin whose commit is not the pin's commit, as the
-  history page orders them. Without a checkout, or with no such release, there is no page.
+  history page orders them (by commit time, so a release dated ahead of its ancestor would be taken). Without a
+  checkout, or with no such release, there is no page.
 - Applies to: `src/sources/change.mjs` (new), `src/build.mjs`.
 
 ### D3. What the page compares
 
 - At each pin, the model's claims resolve through `ownershipAt` to the files each component owns there; a claim
   that owns no file at the earlier pin owns none there, and nothing is refused for it.
-- A file of a part is kept when it is at both pins with the same blob, altered when it is at both with another
-  blob, added when it is only at the pin and removed when it is only at the earlier pin. A part's bytes at a pin
-  are the bytes of its owned files there.
+- A file of a part is kept when it is at both pins with the same blob (a change of mode alone keeps the blob),
+  altered when it is at both with another blob, added when it is only at the pin and removed when it is only at
+  the earlier pin. A part's bytes at a pin are the bytes of its owned files there.
 - A part appears when it owns a file at either pin; its row is kept in the model's order.
 - Applies to: `src/sources/change.mjs` (new), `src/plates/change.mjs` (new).
 

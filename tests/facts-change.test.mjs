@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { changeAt } from "../src/sources/change.mjs";
-import { changeModel, changeRepository } from "./fixtures/change.mjs";
+import { pagesAt } from "../src/sources/change.mjs";
+import { changeModel, changeRepository, spacedChangeRepository } from "./fixtures/change.mjs";
+import { historyRepository } from "./fixtures/history.mjs";
 import { repository } from "./fixtures/repository.mjs";
 
 // The change between two pins: the pin's commit and the newest release reachable from it whose commit is not the
@@ -9,7 +10,11 @@ import { repository } from "./fixtures/repository.mjs";
 
 test("the pin's release is compared with the release before it", async (t) => {
   const { root, second } = await changeRepository(t);
-  const change = changeAt(changeModel(), root, second);
+  const { history, change } = pagesAt(changeModel(), root, second);
+  assert.deepEqual(
+    history.releases.map(({ name }) => name),
+    ["v0.1.0", "v0.2.0"],
+  );
   assert.equal(change.earlier.name, "v0.1.0");
   assert.equal(change.later.release, "v0.2.0");
   assert.deepEqual(change.parts, [
@@ -21,7 +26,7 @@ test("the pin's release is compared with the release before it", async (t) => {
 
 test("an untagged pin is compared with the newest release reachable from it, named by its short revision", async (t) => {
   const { root, tip } = await changeRepository(t);
-  const change = changeAt(changeModel(), root, tip);
+  const { change } = pagesAt(changeModel(), root, tip);
   assert.equal(change.earlier.name, "v0.2.0");
   assert.equal(change.later.release, null);
   assert.equal(change.later.commit, tip);
@@ -34,10 +39,43 @@ test("an untagged pin is compared with the newest release reachable from it, nam
 
 test("no release before the pin gives none", async (t) => {
   const { root, first } = await changeRepository(t);
-  assert.equal(changeAt(changeModel(), root, first), null);
+  assert.equal(pagesAt(changeModel(), root, first).change, null);
 });
 
 test("a repository with no tag gives none", async (t) => {
   const { root, revision } = await repository(t);
-  assert.equal(changeAt(changeModel(), root, revision), null);
+  assert.equal(pagesAt(changeModel(), root, revision).change, null);
+});
+
+test("a path with spaces resolves under a directory claim at both pins", async (t) => {
+  const { root, second } = await spacedChangeRepository(t);
+  const { change } = pagesAt(
+    changeModel({
+      components: [
+        { id: "g", label: "Guides", files: ["docs/"] },
+        { id: "s", label: "Sources", files: ["src/"] },
+      ],
+      relations: [],
+    }),
+    root,
+    second,
+  );
+  assert.deepEqual(change.parts, [
+    { id: "g", bytesBefore: 4, bytesAfter: 4, kept: 0, altered: 1, added: 0, removed: 0 },
+    { id: "s", bytesBefore: 2, bytesAfter: 8, kept: 1, altered: 0, added: 1, removed: 0 },
+  ]);
+});
+
+test("the earlier release is named by its highest version across annotated tags on one commit", async (t) => {
+  const { root, second } = await historyRepository(t);
+  const model = changeModel({
+    components: [{ id: "all", label: "All", files: ["a.txt", "b.txt", "c.txt"] }],
+    relations: [],
+  });
+  const { change } = pagesAt(model, root, second);
+  assert.equal(change.earlier.name, "v0.1.1");
+  assert.equal(change.later.release, "v0.2.0");
+  assert.deepEqual(change.parts, [
+    { id: "all", bytesBefore: 8, bytesAfter: 22, kept: 1, altered: 1, added: 1, removed: 0 },
+  ]);
 });

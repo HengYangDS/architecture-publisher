@@ -5,10 +5,10 @@
 - [x] 1.1 `src/sources/change.mjs` (new): find the earlier pin (the newest release reachable from the pin whose
       commit is not the pin's), resolve each component's owned files at both pins through `ownershipAt`, and
       classify them kept, altered, added or removed with the bytes of each pin.
-      Met 2026-12-22: `changeAt` reads the history, takes the newest release whose commit is not the pin's,
-      resolves ownership at both pins and reads each owned file's blob and bytes with `cat-file --batch-check`;
-      `tests/facts-change.test.mjs` proves the two pins, the four counts and bytes, and none without an earlier
-      release.
+      Met 2026-12-22: `pagesAt` reads the history once for both pages, takes the newest release whose commit is
+      not the pin's, resolves ownership at both pins and reads each owned file's blob and bytes through
+      `blobsAt` in `src/sources/bind.mjs`; `tests/facts-change.test.mjs` proves the two pins, the four counts and
+      bytes, a path with spaces, annotated tags on one commit, and none without an earlier release.
 - [x] 1.2 `src/plates/change.mjs` (new) and `src/plates/change-words.mjs` (new): build the record from the change
       alone, or null without a checkout or an earlier release; words in en, zh-CN, zh-TW, es and ko.
       Met 2026-12-22: `changeOf` builds the rows, bytes words and counts words, or null without a change or
@@ -46,7 +46,7 @@
       (new, with `tests/fixtures/change.mjs`): the two pins, the files and bytes, the record, the five languages,
       the page's place, pagination, the refusals and no page without a checkout or an earlier release; no
       existing page-count pin changes where no earlier release is reachable.
-      Met 2026-12-22: the three new suites (13 tests) pass, and the module-boundary test passes after
+      Met 2026-12-22: the three new suites (15 tests) pass, and the module-boundary test passes after
       `shortRevision` moved to the plates layer.
 - [x] 4.2 `npm run check:static` passes in the lane, and the focused tests pass. The full suite is run by the
       proof.
