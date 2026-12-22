@@ -2157,6 +2157,33 @@
   }, between: _line.hair)
 }
 
+#let _change-page(c) = context {
+  let set-name = text.with(size: sizes.text, weight: "semibold", fill: ink, top-edge: "baseline", bottom-edge: "baseline")
+  let set-small = text.with(size: sizes.small, fill: soft, top-edge: "baseline", bottom-edge: "baseline")
+  let (pitch, gap) = (26pt, 16pt)
+  let base = _row-base(pitch)
+  let body-right = page-width - margin
+  if measure(text(font: display, weight: _title-weight, size: sizes.title, c.title)).width > body-right - margin + 0.5pt {
+    panic("plates_change_page_too_long: the title passes the body")
+  }
+  let lead-font = if _quiet-look { serif } else { sans }
+  let lead-style = if _quiet-look { "italic" } else { "normal" }
+  if measure(text(font: lead-font, size: sizes.text, style: lead-style, c.lead)).width > body-right - margin + 0.5pt {
+    panic("plates_change_page_too_long: the lead passes the body")
+  }
+  let name-width = calc.max(0pt, ..c.rows.map(row => measure(set-name(row.name)).width))
+  let bytes-width = calc.max(0pt, ..c.rows.map(row => measure(set-small(row.bytesText)).width))
+  let counts-width = calc.max(0pt, ..c.rows.map(row => measure(set-small(row.countsText)).width))
+  let counts-left = name-width + gap + bytes-width + gap
+  if counts-left + counts-width > _half + 0.5pt { panic("plates_change_page_too_long: a row does not fit its half") }
+  _list(c.title, c.lead, _halves(c.rows, _ => pitch), (row, x, y) => {
+    let b = y + base
+    tx(x, b, row.name, weight: "semibold")
+    tx(x + name-width + gap, b, row.bytesText, size: "small", fill: soft)
+    tx(x + counts-left, b, row.countsText, size: "small", fill: soft)
+  }, between: _line.hair)
+}
+
 /// The plates of one delivery, from the record the publisher writes; `overview` is the overview's page as
 /// drawn from the model's statement, or none when the model states no overview.
 #let plates(r, overview: none) = {
@@ -2325,6 +2352,16 @@
     pagebreak()
     [#heading(outlined: false, bookmarked: true, r.history.title) <archpub-history>]
     _history-page(r.history)
+    if _foot-look != "sheet" { plates-foot() }
+  }
+
+  // The change between two pins: the pin and the release before it, each part's files kept, altered, added and
+  // removed with its bytes at the two pins, after the history in time page and before the index; none without a
+  // checkout or an earlier release.
+  if r.at("change", default: none) != none {
+    pagebreak()
+    [#heading(outlined: false, bookmarked: true, r.change.title) <archpub-change>]
+    _change-page(r.change)
     if _foot-look != "sheet" { plates-foot() }
   }
 

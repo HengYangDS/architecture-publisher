@@ -10,6 +10,7 @@ import {
 } from "../names.mjs";
 import { wordsOf } from "../locale.mjs";
 import { backOf } from "./back.mjs";
+import { changeOf } from "./change.mjs";
 import { historyOf } from "./history.mjs";
 import { openedOf } from "./opened.mjs";
 import { whereaboutsOf } from "./whereabouts.mjs";
@@ -301,7 +302,7 @@ function readingOf(figures, plates, words, facts, locale) {
  *     release: string | null, spans: readonly number[], part: (component: any) => any },
  *   reading: any,
  *   publisher: string, typst: string, overview: boolean, page: string,
- *   time: number | null, views?: any[], history?: any,
+ *   time: number | null, views?: any[], history?: any, change?: any,
  *   unverified?: { plate: (plate: any) => { parts: number, relations: number },
  *     edition: { parts: number, relations: number } },
  * }} input
@@ -310,6 +311,7 @@ function readingOf(figures, plates, words, facts, locale) {
  *   `time` is the time the plates are dated by, in seconds, or none. `views` are the planned views, whose
  *   relations include an overview's aggregated ones (`overview-1` and the like).
  *   `history` is the releases reachable from the pin, as `src/sources/history.mjs` reads them, or none.
+ *   `change` is the change between the pin and the release before it, as `src/sources/change.mjs` reads it, or none.
  */
 export function platesRecord(input) {
   const { model, plates, icons, facts, time: datedAt } = input;
@@ -574,6 +576,9 @@ export function platesRecord(input) {
     // The history in time page: the releases reachable from the pin, oldest first, each with its commits and
     // files; none without a checkout or a release reachable from the pin.
     history: historyOf(input.history, words.history),
+    // The change between two pins: the pin and the release before it, each part's files kept, altered, added and
+    // removed with its bytes at the two pins; none without a checkout or an earlier release.
+    change: changeOf(model, input.change, words.change),
     // What the whole edition cannot verify at the pin, counted, with the words that say it.
     unverified: unverifiedWords(input.unverified?.edition),
   };

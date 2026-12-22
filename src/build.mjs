@@ -49,6 +49,7 @@ import { refuse } from "./refusal.mjs";
 import { bindSources } from "./sources/bind.mjs";
 import { measureCoverage, uncitedStatements } from "./sources/coverage.mjs";
 import { commitDate, commitOf, commitTime, releaseOf } from "./sources/git.mjs";
+import { changeAt } from "./sources/change.mjs";
 import { historyAt } from "./sources/history.mjs";
 import { facesOf, paletteStyle, titleWeightOf } from "./style.mjs";
 import { verifySupply } from "./supply.mjs";
@@ -410,7 +411,7 @@ function commitFacts(model, repo) {
     date: commitDate(root, commit),
     time: commitTime(root, commit),
     release: releaseOf(root, commit),
-    history: () => historyAt(root, commit),
+    pages: () => ({ history: historyAt(root, commit), change: changeAt(model, root, commit) }),
   };
 }
 
@@ -522,7 +523,7 @@ export async function buildDelivery(modelPath, out, options = {}, listener = () 
             time: dated.time,
             views: prepared.views,
             reading: prepared.reading,
-            history: prepared.commit ? prepared.commit.history() : null,
+            ...(prepared.commit ? prepared.commit.pages() : { history: null, change: null }),
           }),
           plates: prepared.plates,
           specimen: prepared.reading?.specimen ?? null,

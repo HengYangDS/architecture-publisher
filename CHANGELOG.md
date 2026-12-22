@@ -41,6 +41,10 @@ remain pre-release contracts and may contain incompatible changes.
   commits' words, and the files those commits changed; rows take the pages they need as the index's do. Without a
   checkout or a release reachable the page is absent; `plates_history_page_too_long` refuses a title or lead, or
   a row that does not fit its half.
+- A change between two pins page stands after the history in time page and before the index: the pin and the
+  newest release reachable before it, one row for each part that owns a file at either pin with its bytes at the
+  two pins and the counts of its files kept, altered, added and removed. `plates_change_page_too_long` refuses a
+  title or lead, or a row that does not fit its half.
 - An opened part page stands after the repository's structure page and before the index: the component the most
   relations touch whose page fits the body, opened on its files at the pin. The title names the part and that it is opened, the lead the
   rule; a line states its kind, the number of its files, their bytes in KB of 1000 bytes and the relations that
