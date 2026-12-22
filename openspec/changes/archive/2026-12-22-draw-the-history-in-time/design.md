@@ -1,9 +1,9 @@
 ## Context
 
-The queue item `carriers` (see [the product contract](../../../docs/product-contract.md)) asks, among the figures
+The queue item `carriers` (see [the product contract](../../../../docs/product-contract.md)) asks, among the figures
 drawn from what the product already reads, for "its history in time" and "the change between two pins". This
 Change builds the first: the releases of the work in time. The Whereabouts and Part Plate prototypes landed
-before it; the Chronicle prototype ([prototypes of the edition's figures](../../../docs/research/figure-prototypes.md),
+before it; the Chronicle prototype ([prototypes of the edition's figures](../../../../docs/research/figure-prototypes.md),
 round 3, `flow-and-time`) drew the releases of one work on a time axis with a bar for what each brought. The
 committee of 2026-11-15 kept until then "a table of releases dated from tags" on a statement page.
 

@@ -7,7 +7,7 @@ pins. The repository's structure page and the opened part page landed on 2026-12
 (`draw-the-repository-structure`, `open-an-important-part`). The product already reads at the pin its commit's
 date and time, the release that tags it, and every owned file with its bytes and last-change time; it does not yet
 read the releases reachable from the pin nor what each brought. The Chronicle prototype of 2026-11-15
-([prototypes of the edition's figures](../../../docs/research/figure-prototypes.md), round 3, `flow-and-time`)
+([prototypes of the edition's figures](../../../../docs/research/figure-prototypes.md), round 3, `flow-and-time`)
 ranked first of its territory: the releases of one work on a time axis, each with a bar of what it brought.
 
 ## What Changes
