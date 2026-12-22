@@ -8,8 +8,8 @@ import { evalPlates, plateOf, recordOf } from "./fixtures/plates-typeset.mjs";
 import { recordFacts } from "./fixtures/record-facts.mjs";
 import { PAGE, factsWith, measured, modelWith, wordsOf } from "./fixtures/opened-part.mjs";
 
-// The opened part page: the part the most relations touch, opened on its files at the pin and the file that carries
-// each relation. The part is chosen by rule, its files stand in path order with their bars, KB numbers and age
+// The opened part page: the part the most relations touch that fits on one page, opened on its files at the pin and
+// the file that carries each relation. The part is chosen by rule, its files stand in path order with their bars, KB numbers and age
 // bands, and each relation that starts or ends at it stands as a column with a dot in each file it cites. No
 // checkout or no files gives no page; a title, rows, columns, names, paths or legend that do not fit are refused.
 
@@ -46,7 +46,9 @@ const partFacts = () =>
 test("the part the most relations touch opens, with its counts, details, rows and relations", () => {
   const model = partModel();
   const facts = partFacts();
-  const o = openedOf(model, facts, wordsOf("en"));
+  const candidates = openedOf(model, facts, wordsOf("en"));
+  assert.equal(candidates.length, 3);
+  const o = candidates[0];
   assert.equal(o.title, "Alpha, opened");
   assert.equal(o.lead, wordsOf("en").lead);
   assert.equal(o.counts, "Core · 2 files · 2.5 KB · 3 relations");
@@ -54,19 +56,19 @@ test("the part the most relations touch opens, with its counts, details, rows an
     { label: "role", text: "the base" },
     { label: "writes", text: "the model, the notes" },
   ]);
-  assert.equal(o.file, "File");
-  assert.equal(o.changed, "Last changed");
+  assert.equal(o.fileHeading, "File");
+  assert.equal(o.ageHeading, "Last changed");
   // The rows keep the facts' path order; KB is 1,000 bytes, whole from ten; the bands are the plates' words.
   assert.deepEqual(o.rows, [
-    { path: "src/a.mjs", bytes: 2048, kb: "2", band: 0, changed: "≤ 7 d" },
-    { path: "src/lib/x.mjs", bytes: 500, kb: "0.5", band: 2, changed: "30–90 d" },
+    { path: "src/a.mjs", bytes: 2048, kb: "2", age: "≤ 7 d" },
+    { path: "src/lib/x.mjs", bytes: 500, kb: "0.5", age: "30–90 d" },
   ]);
   // A relation leaving Alpha cites src/a.mjs; one arriving from Gamma cites only Gamma's file; one leaving cites
   // src/a.mjs and Gamma's file: only Alpha's own files take a dot.
   assert.deepEqual(o.relations, [
-    { other: "Beta", label: "calls", leaves: true, arrow: "→ calls", cited: [0] },
-    { other: "Gamma", label: "reads", leaves: false, arrow: "← reads", cited: [] },
-    { other: "Gamma", label: "notifies", leaves: true, arrow: "→ notifies", cited: [0] },
+    { other: "Beta", arrow: "→ calls", cited: [0] },
+    { other: "Gamma", arrow: "← reads", cited: [] },
+    { other: "Gamma", arrow: "→ notifies", cited: [0] },
   ]);
   assert.equal(o.scale, 2048);
   assert.deepEqual(
@@ -75,8 +77,8 @@ test("the part the most relations touch opens, with its counts, details, rows an
   );
   assert.equal(o.legend[1].sample, "≤ 7 d");
   assert.ok(o.legend.every(({ text }) => text.length > 0));
-  // The plates' record carries the page.
-  assert.deepEqual(recordOf({ model, plates: [], facts }).opened, o);
+  // The plates' record carries the candidates in the rule's order.
+  assert.deepEqual(recordOf({ model, plates: [], facts }).opened, candidates);
 });
 
 test("the age bands take the plates' four words from the spans", () => {
@@ -89,9 +91,9 @@ test("the age bands take the plates' four words from the spans", () => {
       "a/3": { bytes: 1, band: 3 },
     }),
   });
-  const o = openedOf(model, facts, wordsOf("en"));
+  const [o] = openedOf(model, facts, wordsOf("en"));
   assert.deepEqual(
-    o.rows.map(({ changed }) => changed),
+    o.rows.map(({ age }) => age),
     ["≤ 7 d", "7–30 d", "30–90 d", "> 90 d"],
   );
 });
@@ -110,7 +112,7 @@ test("ties go to the carried relations, then bytes, then the model's order", () 
       { id: "b-a", from: "b", to: "a", label: "replies" },
     ],
   });
-  assert.equal(openedOf(carried, one, words).title, "Alpha, opened");
+  assert.equal(openedOf(carried, one, words)[0].title, "Alpha, opened");
   // The same tie with the cited file Beta's: Beta's files carry it.
   const other = modelWith({
     components: [
@@ -122,7 +124,7 @@ test("ties go to the carried relations, then bytes, then the model's order", () 
       { id: "b-a", from: "b", to: "a", label: "replies" },
     ],
   });
-  assert.equal(openedOf(other, one, words).title, "Beta, opened");
+  assert.equal(openedOf(other, one, words)[0].title, "Beta, opened");
   // No relation touches any part: neither is carried, so the part holding more bytes opens.
   const none = modelWith({
     components: [
@@ -131,27 +133,29 @@ test("ties go to the carried relations, then bytes, then the model's order", () 
     ],
     relations: [],
   });
-  assert.equal(openedOf(none, one, words).title, "Beta, opened");
+  assert.equal(openedOf(none, one, words)[0].title, "Beta, opened");
   // Equal bytes: the first in the model's order opens.
   const equal = factsWith({ a: measured({ "a.mjs": 100 }), b: measured({ "b.mjs": 100 }) });
-  assert.equal(openedOf(none, equal, words).title, "Alpha, opened");
+  assert.equal(openedOf(none, equal, words)[0].title, "Alpha, opened");
 });
 
 test("a group is not opened", () => {
-  const model = validateModel(
-    minimalModel({
-      components: [
-        { id: "a", label: "Alpha" },
-        { id: "b", label: "Beta" },
-      ],
-      relations: [{ id: "a-b", from: "a", to: "b", label: "calls" }],
-      groups: [{ id: "g", label: "Group", members: ["a", "b"] }],
-    }),
+  const parts = {
+    components: [
+      { id: "a", label: "Alpha" },
+      { id: "b", label: "Beta" },
+    ],
+    relations: [{ id: "a-b", from: "a", to: "b", label: "calls" }],
+  };
+  const grouped = validateModel(
+    minimalModel({ ...parts, groups: [{ id: "g", label: "Group", members: ["a", "b"] }] }),
   );
+  const plain = modelWith(parts);
   const facts = factsWith({ a: measured({ "a.mjs": 10 }), b: measured({ "b.mjs": 20 }) });
-  const o = openedOf(model, facts, wordsOf("en"));
-  assert.equal(o.title, "Beta, opened");
-  assert.ok(!model.components.some(({ id }) => id === "g"));
+  const o = openedOf(grouped, facts, wordsOf("en"));
+  assert.equal(o[0].title, "Beta, opened");
+  assert.deepEqual(o, openedOf(plain, facts, wordsOf("en")));
+  assert.ok(!grouped.components.some(({ id }) => id === "g"));
 });
 
 test("a build without a checkout, or with no part owning a file, has no opened part page", () => {
@@ -173,7 +177,7 @@ test("the legend names the arrows and the dot only where the page draws them", (
     ],
     relations: [],
   });
-  const one = openedOf(alone, factsWith({ a: measured({ "a.mjs": 100 }) }), words);
+  const [one] = openedOf(alone, factsWith({ a: measured({ "a.mjs": 100 }) }), words);
   assert.deepEqual(
     one.legend.map(({ mark }) => mark),
     ["bar", "band"],
@@ -190,7 +194,7 @@ test("the legend names the arrows and the dot only where the page draws them", (
       { id: "a-c", from: "a", to: "c", label: "sees" },
     ],
   });
-  const out = openedOf(
+  const [out] = openedOf(
     leaving,
     factsWith({ a: measured({ "a.mjs": 100 }), b: measured({ "b.mjs": 100 }), c: measured({}) }),
     words,
@@ -200,10 +204,10 @@ test("the legend names the arrows and the dot only where the page draws them", (
     ["bar", "band", "leaves"],
   );
   assert.deepEqual(
-    out.relations.map(({ leaves, cited }) => ({ leaves, cited })),
+    out.relations.map(({ arrow, cited }) => ({ arrow, cited })),
     [
-      { leaves: true, cited: [] },
-      { leaves: true, cited: [] },
+      { arrow: "→ calls", cited: [] },
+      { arrow: "→ sees", cited: [] },
     ],
   );
   // Two relations arriving at Alpha, neither citing its file: ← stands, no dot, no →.
@@ -218,7 +222,7 @@ test("the legend names the arrows and the dot only where the page draws them", (
       { id: "c-a", from: "c", to: "a", label: "reads", files: ["c.mjs"] },
     ],
   });
-  const into = openedOf(
+  const [into] = openedOf(
     arriving,
     factsWith({
       a: measured({ "a.mjs": 100 }),
@@ -246,7 +250,7 @@ test("a part with no kind, no details and no relations sets only its files, byte
     relations: [],
   });
   const facts = factsWith({ a: measured({ "a.mjs": 2048 }) });
-  const o = openedOf(model, facts, wordsOf("en"));
+  const [o] = openedOf(model, facts, wordsOf("en"));
   assert.equal(o.counts, "1 file · 2 KB · 0 relations");
   assert.deepEqual(o.details, []);
   assert.deepEqual(o.relations, []);
@@ -355,11 +359,11 @@ test("every language sets its opened part page in its words", async (t) => {
       b: measured({ "src/b.mjs": 2048 }),
       c: measured({ "src/c.mjs": 512 }),
     });
-    const o = openedOf(model, facts, words);
+    const [o] = openedOf(model, facts, words);
     assert.equal(o.title, words.title("Alpha"), locale);
     assert.equal(o.lead, words.lead, locale);
-    assert.equal(o.file, words.file, locale);
-    assert.equal(o.changed, words.changed, locale);
+    assert.equal(o.fileHeading, words.file, locale);
+    assert.equal(o.ageHeading, words.changed, locale);
     assert.ok(o.counts.includes(words.files(1)), `${locale}: ${o.counts}`);
     assert.ok(o.counts.includes(words.relations(2)), `${locale}: ${o.counts}`);
     assert.equal(o.relations[0].arrow, words.leaves("calls"), locale);
@@ -378,6 +382,18 @@ test("every language sets its opened part page in its words", async (t) => {
       words.legend.arrives,
     ])
       assert.ok(texts.includes(sentence), `${locale}: ${texts.join(" | ")}`);
+    // Every legend sentence starts clear of its sample: the band sample, → and ← stand in boxes of their own.
+    const boxes = set.boxes.filter(({ page }) => page === 6);
+    for (const [sample, sentence] of [
+      [o.legend.find(({ mark }) => mark === "band").sample, words.legend.band],
+      ["→", words.legend.leaves],
+      ["←", words.legend.arrives],
+    ]) {
+      const a = boxes.find(({ text }) => text === sample);
+      const b = boxes.find(({ text }) => text === sentence);
+      assert.ok(a && b, `${locale}: no box for ${sample}`);
+      assert.ok(a.x + a.w <= b.x + 0.5, `${locale}: ${sample} runs into its legend sentence`);
+    }
   }
 });
 
@@ -411,4 +427,62 @@ test("an overview with six views and a checkout holds thirteen pages, the opened
     !rows.some(({ to }) => to === "archpub-opened"),
     "the contents lists no row for the opened part page",
   );
+});
+
+test("a relation between two other parts that cites the opened part's file has no column and no dot", () => {
+  const model = modelWith({
+    components: [
+      { id: "a", label: "Alpha" },
+      { id: "b", label: "Beta" },
+      { id: "c", label: "Gamma" },
+    ],
+    relations: [
+      { id: "a-b", from: "a", to: "b", label: "calls", files: ["src/a.mjs"] },
+      { id: "c-a", from: "c", to: "a", label: "reads", files: ["src/c.mjs"] },
+      { id: "a-c", from: "a", to: "c", label: "notifies", files: ["src/c.mjs"] },
+      { id: "b-a", from: "b", to: "a", label: "pings", files: ["src/b.mjs"] },
+      { id: "b-c", from: "b", to: "c", label: "imports", files: ["src/a.mjs"] },
+    ],
+  });
+  const facts = factsWith({
+    a: measured({ "src/a.mjs": 2048 }),
+    b: measured({ "src/b.mjs": 1024 }),
+    c: measured({ "src/c.mjs": 1024 }),
+  });
+  const [o] = openedOf(model, facts, wordsOf("en"));
+  assert.equal(o.title, "Alpha, opened");
+  assert.deepEqual(
+    o.relations.map(({ arrow }) => arrow),
+    ["→ calls", "← reads", "→ notifies", "← pings"],
+  );
+  // Only a-b cites Alpha's file: one dot on the row of src/a.mjs; b-c cites it too but has no column of Alpha's.
+  assert.deepEqual(
+    o.relations.map(({ cited }) => cited),
+    [[0], [], [], []],
+  );
+});
+
+test("a part whose files are all empty bytes draws no bar and keeps its rows", async (t) => {
+  const model = modelWith({
+    components: [
+      { id: "a", label: "Alpha" },
+      { id: "b", label: "Beta" },
+    ],
+    relations: [],
+  });
+  const facts = factsWith({ a: measured({ "a.mjs": 0, "b.mjs": 0 }) });
+  const [o] = openedOf(model, facts, wordsOf("en"));
+  assert.equal(o.scale, 0);
+  assert.equal(o.counts, "2 files · 0 KB · 0 relations");
+  assert.deepEqual(
+    o.rows.map(({ path, kb }) => ({ path, kb })),
+    [
+      { path: "a.mjs", kb: "0" },
+      { path: "b.mjs", kb: "0" },
+    ],
+  );
+  const set = await evalPlates(t, { model, plates: [plateOf(1, ["a", "b"])], facts }, PAGE);
+  assert.equal(set.pages, 7);
+  const texts = set.boxes.filter(({ page }) => page === 6).map(({ text }) => text);
+  assert.ok(texts.includes("a.mjs") && texts.includes("b.mjs"), texts.join(" | "));
 });

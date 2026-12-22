@@ -57,20 +57,24 @@ it cites (`files`); each component's kind and details. Without a checkout no par
   and `model.relations`.
 - Candidates: the model's components (not its groups) that own at least one file at the pin. Without a checkout,
   or with no such component, there is no page, as the structure page has none.
-- Rule: the candidate the most relations touch (a relation touches a part when it starts or ends at it); ties:
-  the most of those relations that cite at least one of the part's files; then the largest bytes; then the first
-  in the model's order.
+- Order: candidates by the relations that touch them (a relation touches a part when it starts or ends at it);
+  ties: the most of those relations that cite at least one of the part's files; then the largest bytes; then the
+  first in the model's order.
+- Choice: the first candidate in that order whose page fits the body (D5). A crowded part therefore gives way to
+  the next instead of refusing the work; the page refuses only when no candidate fits.
 - Considered: the largest part by bytes (the prototype's countable measure); the part whose files the most
   relations cite, whether or not they start or end at it (a relation between two other parts would open it).
 - Chosen because: the page lists the part's relations and the file that carries each, so the part the most
-  relations touch is the one whose page holds the most; ties favour the part whose files carry them.
+  relations touch is the one whose page holds the most; ties favour the part whose files carry them. Walking the
+  order until one fits keeps a work with one very crowded part from being refused while another part would open
+  cleanly, at the cost that a work whose first part is too crowded opens a later one.
 - Applies to: `src/plates/opened.mjs` (new).
 
 ### D3. The part's own block
 
 - Rests on: the model's `components` (`label`, `kind`, `details`) and `model.kinds`; `facts.part`.
 - Title: the part's name and the word that it is opened ("Editor, opened"); a title wider than the body is refused.
-- Lead: one sentence that names the rule (the part the most relations touch).
+- Lead: one sentence that names the rule (the part the most relations touch that fits on one page).
 - Counts line: the kind's label (where the part has a kind), the number of its files, their bytes in KB of 1000
   bytes (this edition's pages' rule: one decimal below 10 KB and whole from 10 KB, rounded in whole tenths), and
   the number of relations that touch it.
@@ -107,11 +111,12 @@ it cites (`files`); each component's kind and details. Without a checkout no par
 - `house.typ` sets the page (`_opened-page(r.opened)`) after the last plate (after the structure page where it
   stands) and before the index, with its heading bookmarked `<archpub-opened>` and the foot as the other pages have
   it (none on a sheet style).
-- A page whose title passes the body, whose files do not fit the body at their least pitch, whose file column and
-  bands leave less than the least width for a relation column, whose relation's other part name takes more than
-  two lines, whose relation line or a piece of a name or a path the class does not break is wider than its column,
-  whose file paths, numbers or band words do not fit their columns, or whose legend passes the body's width, is
-  refused with `plates_opened_part_too_long`.
+- A candidate's page fits when its title, counts line and legend pass the body's width; its files fit the body at
+  their least pitch; its file column and bands leave at least the least width for a relation column; a relation's
+  other part name takes at most two lines; its relation line, and every piece of a name, a path or a detail the
+  class does not break, fits its column; its file paths, numbers or band words fit their columns; and its legend's
+  sentences start past its widest sample. The class opens the first candidate whose page fits; when none fits,
+  the build refuses with `plates_opened_part_too_long`.
 - Applies to: `src/plates/record.mjs`, `src/plates/opened-words.mjs` (new), `src/overview/house.typ`,
   `src/refusal.json`.
 
@@ -127,7 +132,7 @@ native reader's correction is a maintenance Change.
 - [Every delivery built with a checkout whose parts own files gains a page, so it differs from a pinned one] →
   pinned deliveries keep the bytes they were delivered with; the next release rebuilds the works, and the manifest
   records the page count.
-- [A work whose chosen part has long names, many files or many relations is refused] → the refusal names
+- [A work whose parts all have long names, many files or many relations is refused] → the refusal names
   `plates_opened_part_too_long`, and the page keeps one figure on one page as every plate does.
 - [The page's files are the part's own, and a relation citing a file from another part has no dot] → the legend
   says a column without a dot cites no file of the part; the relation still stands with its other part and label.

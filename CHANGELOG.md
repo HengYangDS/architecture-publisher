@@ -36,14 +36,14 @@ remain pre-release contracts and may contain incompatible changes.
   the bars that do not fit their column, or a legend wider than the body are refused. A delivery built with a
   checkout whose parts own files gains the page, so its bytes and page count change.
 - An opened part page stands after the repository's structure page and before the index: the component the most
-  relations touch, opened on its files at the pin. The title names the part and that it is opened, the lead the
+  relations touch whose page fits the body, opened on its files at the pin. The title names the part and that it is opened, the lead the
   rule; a line states its kind, the number of its files, their bytes in KB of 1000 bytes and the relations that
   touch it, and each detail it states stands with its name beside its values. Each file it owns stands on a row in
   path order with a bar on one scale, its number in KB and its age band in the plates' words; each relation that
   starts or ends at the part stands as a column with → (leaving) or ← (arriving) and its other part, with a dot in
   the row of each file of the part it cites, and a legend under the rows names the marks the page draws. Without a
-  checkout or files the page is absent; `plates_opened_part_too_long` refuses a title, counts line, detail name,
-  legend, rows, relation columns, names, paths or relation lines that do not fit. A delivery built with a checkout
+  checkout or files the page is absent; `plates_opened_part_too_long` refuses a work when no candidate's title,
+  counts line, details, legend, rows, columns, names, paths or relation lines fit. A delivery built with a checkout
   whose parts own files gains the page, so its bytes and page count change.
 - `page_model_mismatch`: the delivered page is read back and refused when it does not carry the spine; every
   failed check is named.

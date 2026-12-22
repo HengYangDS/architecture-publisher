@@ -19,10 +19,9 @@ contents. The page's words SHALL be set in the model's language.
 
 ### Requirement: The part the opened page names
 
-The page SHALL open the component, not a group, that owns at least one file at the pin and that the most relations
-touch; ties SHALL favour the part more of whose touching relations cite at least one of its files, then the part
-holding more bytes, then the first in the model's order. The title SHALL name the part and the word that it is
-opened, and the lead SHALL name the rule.
+The page SHALL open a component, not a group, that owns a file at the pin: the first candidate, in the order the
+scenarios state, whose page fits the body. The title SHALL name the part and the word that it is opened; the lead
+SHALL name the rule.
 
 #### Scenario: The part the most relations touch opens
 
@@ -34,6 +33,11 @@ opened, and the lead SHALL name the rule.
 - **WHEN** two parts are touched by as many relations
 - **THEN** the part more of those relations cite a file of wins, then the part holding more bytes, then the first
   in the model's order
+
+#### Scenario: A crowded part gives way to the next
+
+- **WHEN** the first candidate's page does not fit the body and a later candidate's page does
+- **THEN** the page opens the later candidate
 
 #### Scenario: A group is not opened
 
@@ -95,26 +99,32 @@ column.
 
 ### Requirement: The opened part page fits
 
-The opened part page SHALL be refused with `plates_opened_part_too_long` when its title passes the body, its files
-do not fit the body at their least pitch, its file column and age bands leave less than the least width for a
-relation column, a relation's other part name takes more than two lines, its relation line or a piece of a name
-or a path the class does not break is wider than its column, its paths, numbers or band words do not fit their
-columns, or its legend passes the body's width.
+The opened part page SHALL be refused with `plates_opened_part_too_long` when no candidate's page fits the body. A
+candidate's page fits when its head, details, rows, columns, names, relation lines, paths, numbers, band words and
+legend stay within the body and their columns, as the scenarios state.
+
+#### Scenario: What fits
+
+- **WHEN** a candidate's title and counts line pass the body, its details fit, its files fit at their least pitch,
+  its columns keep at least the least width, its relation names take at most two lines, no unbreakable piece of a
+  name, path or detail passes its column, and its legend's sentences start past their widest sample and pass the
+  body's width
+- **THEN** that candidate's page fits
 
 #### Scenario: Too many files
 
-- **WHEN** the opened part owns more files than the body holds at the least pitch
+- **WHEN** every candidate part owns more files than the body holds at the least pitch
 - **THEN** the build refuses with `plates_opened_part_too_long`
 
 #### Scenario: Too many relations
 
-- **WHEN** the relations of the opened part leave less than the least width for a column
+- **WHEN** every candidate part's relations leave less than the least width for a column
 - **THEN** the build refuses with `plates_opened_part_too_long`
 
 #### Scenario: A name or a path too long
 
-- **WHEN** the part's name passes the title's line, or a relation's other part name takes more than two lines, or
-  an unbreakable piece of a name or a path is wider than its column
+- **WHEN** for every candidate, the part's name passes the title's line, or a relation's other part name takes
+  more than two lines, or an unbreakable piece of a name, a path or a detail is wider than its column
 - **THEN** the build refuses with `plates_opened_part_too_long`
 
 ### Requirement: The legend of the opened part page

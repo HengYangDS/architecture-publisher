@@ -340,6 +340,28 @@ export function wordsOf(locale) {
 export const measureWordsOf = (locale) => wordsOf(locale).measures;
 
 /**
+ * The words the age bands are named by, in the language's own measure words, newest first: the newest up to the
+ * first span, each band between two spans by both its bounds, and the oldest beyond the last span. A band after
+ * the newest and before the oldest is named by both bounds, so no reader takes one to hold a neighbour's files.
+ * @param {readonly number[]} spans the spans, in seconds
+ * @param {{ newest: (days: number) => string, middle: (from: number, to: number) => string,
+ *   oldest: (days: number) => string }} bands the language's age band words
+ * @returns {string[]}
+ */
+export function bandWords(spans, { newest, middle, oldest }) {
+  const days = spans.map((span) => Math.round(span / 86400));
+  /** @type {string[]} */
+  const names = [newest(days[0])];
+  for (const [index, from] of days.slice(0, -1).entries()) {
+    const day = days[index + 1];
+    if (day !== undefined) names.push(middle(from, day));
+  }
+  const last = days.at(-1);
+  if (last !== undefined) names.push(oldest(last));
+  return names;
+}
+
+/**
  * One named detail as a reader reads it: its name, then its values as a list.
  * @param {Readonly<Words>} words
  * @param {string} name

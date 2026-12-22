@@ -154,7 +154,7 @@ test("names in any script break where Typst breaks, and no label overruns its co
   // This is the structure page's test: the opened part page names the chosen part in its title, whose name here
   // is too long for a title and is refused by its own page's test, so its title is set aside for this build.
   const record = recordOf(input);
-  record.opened.title = "Part, opened";
+  record.opened = record.opened.map((one) => ({ ...one, title: "Part, opened" }));
   const set = await evalPlates(t, { ...input, record }, PAGE);
   assert.equal(set.pages, 7);
   const boxes = set.boxes.filter(({ page }) => page === 5);

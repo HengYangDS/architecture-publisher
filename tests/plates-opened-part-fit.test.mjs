@@ -1,12 +1,20 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { evalPlates, plateOf, recordOf } from "./fixtures/plates-typeset.mjs";
-import { factsWith, measured, modelWith } from "./fixtures/opened-part.mjs";
+import { PAGE, factsWith, measured, modelWith } from "./fixtures/opened-part.mjs";
 
-// The opened part page's refusals: a title, counts line, detail name or legend wider than the body; files that do
-// not fit at their least pitch; relations that leave less than the least width for a column; another part's name
-// over two lines or with an unbreakable piece wider than its column; a relation's line wider than its column; and
-// a file's path that leaves no room for the columns after it.
+// The opened part page's refusals, and the fallback: the page opens the first candidate in the rule's order whose
+// page fits, and refuses with `plates_opened_part_too_long` only when no candidate fits — its title, counts line,
+// detail name or text, or legend wider than the body; files that do not fit at their least pitch; relations that
+// leave less than the least width for a column; another part's name over two lines or with an unbreakable piece
+// wider than its column; a relation's line wider than its column; or a file's path that leaves no room for the
+// columns after it.
+
+// Every candidate of the record changed the same way, so no later candidate can be opened in its place.
+const each = (record, change) => ({
+  ...record,
+  opened: record.opened.map((one) => change(one)),
+});
 
 const refused = (error) => /plates_opened_part_too_long/u.test(error.stderr);
 
@@ -24,19 +32,33 @@ const base = () => {
 
 test("a title, counts line, detail name or legend wider than the body is refused", async (t) => {
   const input = base();
-  const title = structuredClone(recordOf(input));
-  title.opened.title = `${"Alpha ".repeat(40)}opened`;
+  const record = recordOf(input);
+  const title = each(record, (one) => ({ ...one, title: `${"Alpha ".repeat(40)}opened` }));
   await assert.rejects(evalPlates(t, { ...input, record: title }, "1"), refused);
-  const counts = structuredClone(recordOf(input));
-  counts.opened.counts = "1234567890 ".repeat(30).trim();
+  const counts = each(record, (one) => ({ ...one, counts: "1234567890 ".repeat(30).trim() }));
   await assert.rejects(evalPlates(t, { ...input, record: counts }, "1"), refused);
-  const detail = structuredClone(recordOf(input));
-  detail.opened.details = [{ label: "1234567890 ".repeat(30).trim(), text: "x" }];
-  await assert.rejects(evalPlates(t, { ...input, record: detail }, "1"), refused);
-  const legend = structuredClone(recordOf(input));
-  legend.opened.legend[0].text = "A legend sentence that runs past the body's right margin. "
-    .repeat(8)
-    .trim();
+  const label = each(record, (one) => ({
+    ...one,
+    details: [{ label: "1234567890 ".repeat(30).trim(), text: "x" }],
+  }));
+  await assert.rejects(evalPlates(t, { ...input, record: label }, "1"), refused);
+  // One unbreakable word in a detail's text wider than the text's column.
+  const text = each(record, (one) => ({
+    ...one,
+    details: [{ label: "role", text: "W".repeat(200) }],
+  }));
+  await assert.rejects(evalPlates(t, { ...input, record: text }, "1"), refused);
+  const legend = each(record, (one) => ({
+    ...one,
+    legend: one.legend.map((entry, at) =>
+      at === 0
+        ? {
+            ...entry,
+            text: "A legend sentence that runs past the body's right margin. ".repeat(8).trim(),
+          }
+        : entry,
+    ),
+  }));
   await assert.rejects(evalPlates(t, { ...input, record: legend }, "1"), refused);
 });
 
@@ -60,8 +82,12 @@ test("too many files or a file path too long for the columns after it is refused
     refused,
   );
   const input = base();
-  const path = structuredClone(recordOf(input));
-  path.opened.rows[0].path = `src/${"a".repeat(300)}.mjs`;
+  const path = each(recordOf(input), (one) => ({
+    ...one,
+    rows: one.rows.map((row, at) =>
+      at === 0 ? { ...row, path: `src/${"a".repeat(300)}.mjs` } : row,
+    ),
+  }));
   await assert.rejects(evalPlates(t, { ...input, record: path }, "1"), refused);
 });
 
@@ -134,4 +160,34 @@ test("another part's name or a relation's line wider than its column is refused,
   // A name that wraps onto two lines still fits.
   const set = await evalPlates(t, build("Beta beta beta beta beta", "calls"), "1");
   assert.equal(set, 1);
+});
+
+test("a crowded first candidate gives way to the next whose page fits", async (t) => {
+  // Alpha and Gamma are touched by forty relations and cannot fit their columns; Beta is touched by one and fits.
+  const components = [
+    { id: "a", label: "Alpha" },
+    { id: "b", label: "Beta" },
+    { id: "c", label: "Gamma" },
+  ];
+  const relations = [
+    { id: "a-b", from: "a", to: "b", label: "calls", files: ["a.mjs"] },
+    ...Array.from({ length: 39 }, (_, i) => ({
+      id: `r${i}`,
+      from: "a",
+      to: "c",
+      label: "notifies",
+      files: ["a.mjs"],
+    })),
+  ];
+  const model = modelWith({ components, relations });
+  const facts = factsWith({
+    a: measured({ "a.mjs": 1024 }),
+    b: measured({ "b.mjs": 512 }),
+    c: measured({ "c.mjs": 256 }),
+  });
+  const set = await evalPlates(t, { model, plates: [plateOf(1, ["a", "b"])], facts }, PAGE);
+  assert.equal(set.pages, 7);
+  const texts = set.boxes.filter(({ page }) => page === 6).map(({ text }) => text);
+  assert.ok(texts.includes("Beta, opened"), texts.join(" | "));
+  assert.ok(!texts.includes("Alpha, opened"), texts.join(" | "));
 });

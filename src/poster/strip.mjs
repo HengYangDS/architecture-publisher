@@ -1,4 +1,4 @@
-import { measureWordsOf } from "../locale.mjs";
+import { bandWords, measureWordsOf } from "../locale.mjs";
 import { darkness } from "./balance.mjs";
 import { POSTER, colorsOf, figureMetrics, figureStyles, fixed, linesOf } from "./tokens.mjs";
 
@@ -291,17 +291,7 @@ export function stripKey(model, view, style, drawn) {
   const shown = drawStrips(style) ? seen.bands : new Set();
   // A band is named by its days before the commit, never by a calendar word
   // such as "this week", which would read from the day the plate is read.
-  const spans = facts.spans.map((span) => Math.round(span / 86400));
-  const bands = measures["file-age-band"];
-  // Every band after the newest and before the oldest is named by both its bounds, so no reader takes one to hold a
-  // neighbour's files.
-  const names = [bands.newest(spans[0])];
-  for (const [index, from] of spans.slice(0, -1).entries()) {
-    const day = spans[index + 1];
-    if (day !== undefined) names.push(bands.middle(from, day));
-  }
-  const last = spans.at(-1);
-  if (last !== undefined) names.push(bands.oldest(last));
+  const names = bandWords(facts.spans, measures["file-age-band"]);
   // The pin's date leads the bands it dates, so that the bands' own words are a bound and a unit and no more.
   /** @type {Array<{ shape: string, label: string, [field: string]: unknown }>} */
   const key =

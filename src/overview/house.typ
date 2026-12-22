@@ -1680,14 +1680,8 @@
   }, between: _line.hair)
 }
 
-/// The lines of a cover title that holds Han, Kana or Hangul and is wider than its column, or none for a title that
-/// fits or is in another script, which breaks at its spaces. Typst may break CJK text between any two characters, so it
-/// would leave one alone on the last line: the title breaks instead at the space whose two lines both fit and whose
-/// wider line is narrowest, or else fills lines of its width divided by the lines it needs, plus half an em.
 // The scripts Typst may break between, one character to the next.
 #let _script = regex("[\\p{Han}\\p{Hiragana}\\p{Katakana}\\p{Hangul}]")
-// The pieces of a part's name Typst does not break: it breaks at a space, after a hyphen or a slash, and between
-// Han, Kana and Hangul characters; a piece wider than the column runs into its neighbour.
 // A character the class may break before: a Han, Kana or Hangul letter, not a small kana or a punctuation mark.
 #let _name-no-start = regex("[っゃゅょゎゕゖぁぃぅぇぉァィゥェォッャュョヮヵヶｧｨｩｪｫｬｭｮｯ\\u{31F0}-\\u{31FF}\\u{00A0}\\u{2007}\\u{200D}\\u{2011}\\u{202F}\\u{2060}\\u{FEFF}\\p{P}\\p{S}\\p{Lm}]")
 #let _name-breaks-after = regex("[\\u{002D}\\u{2010}\\u{2012}\\u{2013}\\u{2014}\\u{2015}]")
@@ -1698,13 +1692,13 @@
 #let _name-holds = regex("[\\p{Ps}\\p{Pi}\\p{Pf}\"']")
 #let _name-digit = regex("[0-9]")
 #let _name-may-break(c) = c.match(_script) != none and c.match(_name-no-start) == none
-// shortcut: the pieces approximate Typst's line breaking (UAX #14) for part names; a break the class does not
-// model may let a pathological name overflow its column, so another script or breaker needs this revisited.
 // The pieces of a part's name the class does not break: it breaks at a space or an ideographic space (but not
 // right after opening punctuation), after a hyphen (not a non-breaking one) or a slash only when what follows is
 // a letter that is neither a digit, nor a no-start character nor glue, before a breakable script letter and after
 // one before a letter; a run of small kana, prolonged sound marks, punctuation, quotation marks or glue
 // characters stays whole.
+// shortcut: the pieces approximate Typst's line breaking (UAX #14) for part names; a break the class does not
+// model may let a pathological name overflow its column, so another script or breaker needs this revisited.
 #let _name-pieces(label) = {
   let chars = label.clusters()
   let out = ()
@@ -1741,6 +1735,10 @@
   out
 }
 
+/// The lines of a cover title that holds Han, Kana or Hangul and is wider than its column, or none for a title that
+/// fits or is in another script, which breaks at its spaces. Typst may break CJK text between any two characters, so it
+/// would leave one alone on the last line: the title breaks instead at the space whose two lines both fit and whose
+/// wider line is narrowest, or else fills lines of its width divided by the lines it needs, plus half an em.
 #let _cover-lines(title, width, size, set-it) = {
   let wide(s) = measure(set-it(s)).width
   if title.find(_script) == none or wide(title) <= width { return none }
@@ -1987,138 +1985,142 @@
   }
 }
 
-/// The plates of one delivery, from the record the publisher writes; `overview` is the overview's page as
-/// drawn from the model's statement, or none when the model states no overview.
-#let _opened-page(o) = {
+/// The opened part page: the first part in the record's order — most relations touching it first — whose page
+/// fits the body: its title, counts and details, a row for each file it owns, a column for each relation that
+/// starts or ends at it, and the legend. Refused with `plates_opened_part_too_long` when none fits.
+#let _opened-page(p) = context {
   let body-right = page-width - margin
   let set-row = text.with(size: sizes.text, fill: ink, top-edge: "baseline", bottom-edge: "baseline")
   let set-small = text.with(size: sizes.small, fill: soft, top-edge: "baseline", bottom-edge: "baseline")
   let set-part = text.with(size: sizes.text, weight: "semibold", fill: ink, top-edge: "baseline", bottom-edge: "baseline")
-  _head(none, o.title, lead: o.lead)
-  context {
-    if measure(text(font: display, weight: _title-weight, size: sizes.title, o.title)).width > body-right - margin + 0.5pt {
-      panic("plates_opened_part_too_long: the title passes the body")
-    }
-    // The least room a row and a relation's column take, and the longest a bar is drawn; as on the structure page.
-    let (least-pitch, pitch-most, least-column, bar-height, legend-pitch, bar-most, gap) = (15pt, 28pt, 72pt, 5pt, 14pt, 160pt, 24pt)
-    let (head-top, detail-top) = (146pt, 146pt + 28pt)
+  let (least-pitch, pitch-most, least-column, bar-height, legend-pitch, bar-most, gap) = (15pt, 28pt, 72pt, 5pt, 14pt, 160pt, 24pt)
+  let (head-top, detail-top) = (146pt, 146pt + 28pt)
+  let caps-width(body) = measure(text(size: sizes.small, weight: "semibold", tracking: _tracking, upper(body))).width
+  // The layout of one candidate where it fits the body, or none.
+  let layout-of(o) = {
+    if measure(text(font: display, weight: _title-weight, size: sizes.title, o.title)).width > body-right - margin + 0.5pt { return none }
+    if measure(set-part(o.counts)).width > body-right - margin + 0.5pt { return none }
     let legend-first = _frame.body-bottom - 12pt - (o.legend.len() - 1) * legend-pitch
-    // The counts line, then each detail the part states: its name beside its values, justified where it wraps.
-    if measure(set-part(o.counts)).width > body-right - margin + 0.5pt {
-      panic("plates_opened_part_too_long: the counts line passes the body")
-    }
-    tx(margin, head-top, o.counts, weight: "semibold")
     let term-width = calc.max(16pt, ..o.details.map(d => measure(set-part(d.label)).width)) + 14pt
-    if term-width >= body-right - margin {
-      panic("plates_opened_part_too_long: a detail's name passes the body")
-    }
+    if term-width >= body-right - margin { return none }
     let detail-width = body-right - margin - term-width
-    let detail-tall(d) = calc.max(
-      measure(wrapped(d.label, term-width - 14pt, _style(_size("text"), sans, "semibold", ink, "normal"))).height,
-      measure(wrapped(d.text, detail-width, _style(_size("text"), sans, "regular", ink, "normal"), spread: true)).height)
+    for d in o.details {
+      if calc.max(0pt, .._name-pieces(d.label).map(piece => measure(set-part(piece)).width)) > term-width - 14pt { return none }
+      if calc.max(0pt, .._name-pieces(d.text).map(piece => measure(set-row(piece)).width)) > detail-width { return none }
+    }
     let b = detail-top
     for d in o.details {
-      tx(margin, b, d.label, weight: "semibold", w: term-width - 14pt)
-      tx(margin + term-width, b, d.text, w: detail-width, spread: true)
-      b += detail-tall(d) + _text.pitch
+      b += calc.max(
+        measure(wrapped(d.label, term-width - 14pt, _style(_size("text"), sans, "semibold", ink, "normal"))).height,
+        measure(wrapped(d.text, detail-width, _style(_size("text"), sans, "regular", ink, "normal"), spread: true)).height) + _text.pitch
     }
     let table-top = (if o.details.len() == 0 { head-top + _text.pitch } else { b - _text.pitch }) + 28pt
-    // The columns: the file's path, its bar and number on one scale, its age band, and a column for each relation.
-    let caps-width(body) = measure(text(size: sizes.small, weight: "semibold", tracking: _tracking, upper(body))).width
-    let file-width = calc.max(caps-width(o.file), ..o.rows.map(r => measure(set-row(r.path)).width))
-    let num-width = calc.max(0pt, ..o.rows.map(r => measure(set-small(r.kb)).width))
-    let band-width = calc.max(caps-width(o.changed), ..o.rows.map(r => measure(set-small(r.changed)).width))
+    let file-width = calc.max(caps-width(o.fileHeading), ..o.rows.map(row => measure(set-row(row.path)).width))
+    let num-width = calc.max(0pt, ..o.rows.map(row => measure(set-small(row.kb)).width))
+    let band-width = calc.max(caps-width(o.ageHeading), ..o.rows.map(row => measure(set-small(row.age)).width))
     let bar-left = margin + file-width + gap
-    let bar-right = bar-left + bar-most + 10pt + num-width
-    let band-left = bar-right + gap
+    let band-left = bar-left + bar-most + 10pt + num-width + gap
     let rel-left = band-left + band-width + gap
     let count = o.relations.len()
     let rel-width = if count == 0 { 0pt } else { (body-right - rel-left) / count }
-    if count > 0 and rel-width < least-column {
-      panic("plates_opened_part_too_long: the relations leave no room for a column")
-    }
-    if count == 0 and band-left + band-width > body-right + 0.5pt {
-      panic("plates_opened_part_too_long: the files or their bands pass the body")
-    }
-    // Each relation's column: the other part's name (at most two lines), and under it the relation with its arrow.
+    if count > 0 and rel-width < least-column { return none }
+    if count == 0 and band-left + band-width > body-right + 0.5pt { return none }
+    // A relation's name is at most two lines under its column, with the arrow on a line of its own.
     let other-box(rel) = box(width: rel-width - 8pt, { set par(leading: _text.pitch, spacing: _text.pitch); set-part(rel.other) })
     let head-height = calc.max(0pt, ..o.relations.map(rel => measure(other-box(rel)).height))
-    if head-height > _text.pitch + 0.5pt {
-      panic("plates_opened_part_too_long: another part's name takes more than two lines")
-    }
-    let wide-one = o.relations.filter(rel => measure(other-box(rel)).height <= 0.5pt
-      and measure(set-part(rel.other)).width > rel-width - 8pt)
-    if wide-one.len() > 0 {
-      panic("plates_opened_part_too_long: another part's name is wider than its column")
-    }
+    if head-height > _text.pitch + 0.5pt { return none }
     let word-width = calc.max(0pt, ..o.relations.map(rel => _name-pieces(rel.other)).flatten().map(piece => measure(set-part(piece)).width))
-    if count > 0 and word-width > rel-width - 8pt {
-      panic("plates_opened_part_too_long: another part's name is wider than its column")
-    }
+    if count > 0 and word-width > rel-width - 8pt { return none }
     let arrow-width = calc.max(0pt, ..o.relations.map(rel => measure(set-small(rel.arrow)).width))
-    if count > 0 and arrow-width > rel-width - 8pt {
-      panic("plates_opened_part_too_long: a relation's line is wider than its column")
-    }
+    if count > 0 and arrow-width > rel-width - 8pt { return none }
+    // The legend: the widest sample decides where the sentences start.
+    let sample-width(entry) = if entry.mark == "bar" or entry.mark == "dot" { 16pt }
+      else if entry.mark == "leaves" or entry.mark == "arrives" { measure(set-small(if entry.mark == "leaves" { "→" } else { "←" })).width }
+      else { measure(set-small(entry.sample)).width }
+    let legend-gap = calc.max(24pt, ..o.legend.map(entry => sample-width(entry) + 8pt))
     let legend-width = calc.max(0pt, ..o.legend.map(entry => measure(set-small(entry.text)).width))
-    if legend-width > body-right - margin - 24pt {
-      panic("plates_opened_part_too_long: the legend does not fit the body")
-    }
+    if legend-gap + legend-width > body-right - margin + 0.5pt { return none }
     let sub-top = table-top + head-height + 18pt
     let rows-top = sub-top + 22pt
-    let room = legend-first - 18pt - rows-top
-    let pitch = calc.min(pitch-most, room / calc.max(1, o.rows.len() - 1))
-    if pitch < least-pitch {
-      panic("plates_opened_part_too_long: the files do not fit the page")
+    let pitch = calc.min(pitch-most, (legend-first - 18pt - rows-top) / calc.max(1, o.rows.len() - 1))
+    if pitch < least-pitch { return none }
+    (
+      o: o, term-width: term-width, detail-width: detail-width, table-top: table-top, file-width: file-width,
+      num-width: num-width, band-width: band-width, bar-left: bar-left, band-left: band-left, rel-left: rel-left,
+      rel-width: rel-width, head-height: head-height, sub-top: sub-top, rows-top: rows-top, pitch: pitch,
+      legend-first: legend-first, legend-gap: legend-gap,
+    )
+  }
+  let chosen = none
+  for candidate in p {
+    let layout = layout-of(candidate)
+    if layout != none { chosen = layout; break }
+  }
+  if chosen == none { panic("plates_opened_part_too_long: no part's page fits the body") }
+  let o = chosen.o
+  [#heading(outlined: false, bookmarked: true, o.title) <archpub-opened>]
+  _head(none, o.title, lead: o.lead)
+  // The counts line, then each detail the part states: its name beside its values.
+  tx(margin, head-top, o.counts, weight: "semibold")
+  let b = detail-top
+  for d in o.details {
+    tx(margin, b, d.label, weight: "semibold", w: chosen.term-width - 14pt)
+    tx(margin + chosen.term-width, b, d.text, w: chosen.detail-width, spread: true)
+    b += calc.max(
+      measure(wrapped(d.label, chosen.term-width - 14pt, _style(_size("text"), sans, "semibold", ink, "normal"))).height,
+      measure(wrapped(d.text, chosen.detail-width, _style(_size("text"), sans, "regular", ink, "normal"), spread: true)).height) + _text.pitch
+  }
+  // The relation columns' names and relations; the file and age headings stand on the relation line.
+  for (j, rel) in o.relations.enumerate() {
+    let x = chosen.rel-left + j * chosen.rel-width
+    tx(x, chosen.table-top, rel.other, weight: "semibold", w: chosen.rel-width - 8pt, pitch: _text.pitch)
+    tx(x, chosen.sub-top, rel.arrow, size: "small", fill: soft)
+  }
+  let heading(x, body) = {
+    set text(tracking: _tracking)
+    tx(x, chosen.sub-top, upper(body), size: "small", weight: "semibold", fill: soft)
+  }
+  heading(margin, o.fileHeading)
+  heading(chosen.band-left, o.ageHeading)
+  // The rows: each file's path, its bar and the number beside it on one scale, its age band, and a dot in each
+  // relation's column that cites it, above a hair rule. The marks are artifacts.
+  for (i, row) in o.rows.enumerate() {
+    let y = chosen.rows-top + i * chosen.pitch
+    tx(margin, y, row.path)
+    let length = if o.scale > 0 { row.bytes / o.scale * bar-most } else { 0pt }
+    if length > 0pt {
+      place(top + left, dx: chosen.bar-left, dy: y - 4pt, pdf.artifact(rect(width: length, height: bar-height, fill: mid)))
     }
-    // The relation columns' names and their relation lines; the file and age headings stand on the relation line.
+    tx(chosen.bar-left + length + 3pt, y, row.kb, size: "small", fill: soft)
+    tx(chosen.band-left, y, row.age, size: "small", fill: soft)
+    place(top + left, dx: margin, dy: y + 4pt, pdf.artifact(line(length: body-right - margin, stroke: _line.hair + rule)))
     for (j, rel) in o.relations.enumerate() {
-      let x = rel-left + j * rel-width
-      tx(x, table-top, rel.other, weight: "semibold", w: rel-width - 8pt, pitch: _text.pitch)
-      tx(x, sub-top, rel.arrow, size: "small", fill: soft)
-    }
-    let heading(x, body) = {
-      set text(tracking: _tracking)
-      tx(x, sub-top, upper(body), size: "small", weight: "semibold", fill: soft)
-    }
-    heading(margin, o.file)
-    heading(band-left, o.changed)
-    // The rows: each file's path, its bar and number on one scale, its age band, and a dot in each relation's column
-    // that cites it, under a hair rule.
-    for (i, row) in o.rows.enumerate() {
-      let y = rows-top + i * pitch
-      tx(margin, y, row.path)
-      let length = if o.scale > 0 { row.bytes / o.scale * bar-most } else { 0pt }
-      if length > 0pt {
-        place(top + left, dx: bar-left, dy: y - 4pt, pdf.artifact(rect(width: length, height: bar-height, fill: mid)))
-      }
-      txr(bar-right, y, num-width, row.kb, size: "small", fill: soft)
-      tx(band-left, y, row.changed, size: "small", fill: soft)
-      place(top + left, dx: margin, dy: y + 4pt, pdf.artifact(line(length: body-right - margin, stroke: _line.hair + rule)))
-      for (j, rel) in o.relations.enumerate() {
-        if i in rel.cited {
-          disc(rel-left + (j + 0.5) * rel-width, y - 4pt, r: 2.5pt, c: ink)
-        }
+      if i in rel.cited {
+        place(top + left, dx: chosen.rel-left + j * chosen.rel-width + 3pt - 2.5pt, dy: y - 4pt - 2.5pt,
+          pdf.artifact(circle(radius: 2.5pt, fill: ink)))
       }
     }
-    // The legend: each mark's sample and its sentence.
-    for (i, entry) in o.legend.enumerate() {
-      let b = legend-first + i * legend-pitch
-      if entry.mark == "bar" {
-        place(top + left, dx: margin, dy: b - 4pt, pdf.artifact(rect(width: 16pt, height: bar-height, fill: mid)))
-      } else if entry.mark == "dot" {
-        disc(margin + 8pt, b - 4pt, r: 2.5pt, c: ink)
-      } else if entry.mark == "leaves" {
-        tx(margin, b, "→", size: "small", fill: soft)
-      } else if entry.mark == "arrives" {
-        tx(margin, b, "←", size: "small", fill: soft)
-      } else {
-        tx(margin, b, entry.sample, size: "small", fill: soft)
-      }
-      tx(margin + 24pt, b, entry.text, size: "small", fill: soft)
+  }
+  // The legend: each mark's sample and its sentence.
+  for (i, entry) in o.legend.enumerate() {
+    let b = chosen.legend-first + i * legend-pitch
+    if entry.mark == "bar" {
+      place(top + left, dx: margin, dy: b - 4pt, pdf.artifact(rect(width: 16pt, height: bar-height, fill: mid)))
+    } else if entry.mark == "dot" {
+      place(top + left, dx: margin + 8pt - 2.5pt, dy: b - 4pt - 2.5pt, pdf.artifact(circle(radius: 2.5pt, fill: ink)))
+    } else if entry.mark == "leaves" {
+      tx(margin, b, "→", size: "small", fill: soft)
+    } else if entry.mark == "arrives" {
+      tx(margin, b, "←", size: "small", fill: soft)
+    } else {
+      tx(margin, b, entry.sample, size: "small", fill: soft)
     }
+    tx(margin + chosen.legend-gap, b, entry.text, size: "small", fill: soft)
   }
 }
 
+/// The plates of one delivery, from the record the publisher writes; `overview` is the overview's page as
+/// drawn from the model's statement, or none when the model states no overview.
 #let plates(r, overview: none) = {
   let words = r.words
   // Whether the plates have an overview is one fact, which the build states to the record and to this class.
@@ -2275,7 +2277,6 @@
   // repository's structure page and before the index; none without a checkout or with no part owning a file.
   if r.at("opened", default: none) != none {
     pagebreak()
-    [#heading(outlined: false, bookmarked: true, r.opened.title) <archpub-opened>]
     _opened-page(r.opened)
     if _foot-look != "sheet" { plates-foot() }
   }
