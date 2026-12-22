@@ -1489,7 +1489,7 @@
     if pt(s.title.top) + tall(p.title, pt(s.title.size), "bold", ink, pt(s.title.width), pt(s.title.pitch), track(-1.5)) > pt(s.title.questionTop) + 0.01pt {
       panic("overview_swiss_refused: the title takes more lines than fit above its question")
     }
-    let question-bottom = pt(s.title.questionTop) + tall(p.question, pt(s.title.questionSize), "regular", ink, pt(s.title.questionWidth), pt(s.title.questionPitch), track(0pt))
+    let question-bottom = pt(s.title.questionTop) + tall(p.question, pt(s.title.questionSize), "regular", ink, pt(s.title.questionWidth), pt(s.title.questionPitch), track(0))
     if question-bottom > calc.min(pt(s.statements.top), pt(box.top)) + 0.01pt {
       panic("overview_swiss_refused: the question takes more lines than fit above the statements and the figure")
     }
