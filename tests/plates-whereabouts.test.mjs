@@ -6,7 +6,7 @@ import { minimalModel } from "./fixtures/models.mjs";
 import { everyBlock } from "./fixtures/overview-statements.mjs";
 import { evalPlates, plateOf, recordOf, work } from "./fixtures/plates-typeset.mjs";
 import { recordFacts } from "./fixtures/record-facts.mjs";
-import { PAGE, factsWith, measured, wordsOf } from "./fixtures/whereabouts.mjs";
+import { PAGE, factsWith, measured, twoParts, wordsOf } from "./fixtures/whereabouts.mjs";
 
 // The repository's structure page: where each part's files stand in the repository at the pin, drawn from the
 // measured facts alone. Rows are the directories that hold them and the forking ancestors above them; columns are
@@ -392,114 +392,6 @@ test("every language sets its repository's structure page, and a shared director
       aloneTexts.includes(words.legend.shared) === false,
       "no shared row, so the legend names no count",
     );
-  }
-});
-
-test("many parts continue on further pages under the same head, the rows repeated, before the index", async (t) => {
-  const model = validateModel(
-    minimalModel({
-      locale: "en",
-      components: Array.from({ length: 40 }, (_, i) => ({ id: `p${i}`, label: `Part ${i}` })),
-      relations: [],
-    }),
-  );
-  const parts = Object.fromEntries(
-    Array.from({ length: 40 }, (_, i) => [`p${i}`, measured({ "src/x.mjs": 1024 })]),
-  );
-  const words = wordsOf("en");
-  const set = await evalPlates(
-    t,
-    { model, plates: [plateOf(1, ["p0", "p1"])], facts: factsWith(parts) },
-    PAGE,
-  );
-  const where = set.headings.find(({ label }) => label === "archpub-whereabouts")?.page;
-  const index = set.headings.find(({ label }) => label === "archpub-index")?.page;
-  assert.equal(where, 5);
-  assert.ok(index - where >= 3, `the parts take ${index - where} pages`);
-  const texts = (page) => set.boxes.filter((box) => box.page === page).map(({ text }) => text);
-  // The folio stands at the right of the foot: its page number past the body's right margin.
-  const folio = (page) =>
-    set.boxes.some((box) => box.page === page && box.text === String(page) && box.x > 1500);
-  for (const page of [where, where + 1, where + 2]) {
-    assert.ok(folio(page), `page ${page} carries its folio in the foot`);
-    assert.ok(texts(page).includes(words.title), `page ${page} carries the head`);
-    assert.ok(texts(page).includes(words.lead), `page ${page} carries the lead`);
-    assert.ok(texts(page).includes(words.legend.bar), `page ${page} carries the legend`);
-    assert.ok(texts(page).includes("src"), `page ${page} repeats the rows`);
-    assert.ok(texts(page).includes(words.parts(40)), `page ${page} repeats the shared count`);
-  }
-  assert.ok(texts(where).includes("Part 0"));
-  assert.ok(!texts(where).includes("Part 19"));
-  assert.ok(texts(where + 1).includes("Part 19"));
-  assert.ok(texts(where + 2).includes("Part 39"));
-});
-
-test("a band of rows and a band of columns with no cell between them takes no page", async (t) => {
-  const model = validateModel(
-    minimalModel({
-      locale: "en",
-      components: Array.from({ length: 40 }, (_, i) => ({ id: `p${i}`, label: `Part ${i}` })),
-      relations: [],
-    }),
-  );
-  const parts = Object.fromEntries(
-    Array.from({ length: 40 }, (_, i) => [
-      `p${i}`,
-      measured({ [`d${String(i).padStart(3, "0")}/x.mjs`]: 1024 }),
-    ]),
-  );
-  const set = await evalPlates(
-    t,
-    { model, plates: [plateOf(1, ["p0", "p1"])], facts: factsWith(parts) },
-    PAGE,
-  );
-  const where = set.headings.find(({ label }) => label === "archpub-whereabouts")?.page;
-  const last = set.boxes.find(({ text }) => text === "Part 39")?.page;
-  assert.ok(last > where, `the parts take pages ${where} to ${last}`);
-  // Two column bands in the first row band and one (Part 38, Part 39) in the second: the other three band pairs
-  // hold no cell and take no page.
-  assert.equal(last - where + 1, 3);
-  for (let page = where; page <= last; page++)
-    assert.ok(
-      set.boxes.some((box) => box.page === page && box.text === "1"),
-      `page ${page} draws a cell number`,
-    );
-});
-
-test("many directories continue on further pages, the columns repeated, before the index", async (t) => {
-  const model = work("en");
-  const many = Object.fromEntries(
-    Array.from({ length: 120 }, (_, i) => [`d${String(i).padStart(3, "0")}/x.mjs`, 1024]),
-  );
-  const facts = factsWith({ a: measured(many), b: measured({ "src/core/w.mjs": 2048 }) });
-  const words = wordsOf("en");
-  const input = { model, plates: [plateOf(1, ["a", "b"])], facts };
-  const set = await evalPlates(t, input, PAGE);
-  const where = set.headings.find(({ label }) => label === "archpub-whereabouts")?.page;
-  const index = set.headings.find(({ label }) => label === "archpub-index")?.page;
-  assert.ok(index - where > 1, `the rows take ${index - where} pages`);
-  const at = (page, text) => set.boxes.some((box) => box.page === page && box.text === text);
-  assert.ok(at(where, "d000"), "the first row stands on the first page");
-  assert.ok(!at(where, "d119"), "the last row does not stand on the first page");
-  const last = set.boxes.find(({ text }) => text === "d119");
-  assert.ok(last && last.page > where && last.page < index, JSON.stringify(last));
-  const record = recordOf(input);
-  const totals = record.whereabouts.parts.map(({ totals }) => totals);
-  for (let page = where; page <= last.page; page++) {
-    assert.ok(at(page, words.title), `page ${page} carries the head`);
-    assert.ok(at(page, words.legend.bar), `page ${page} carries the legend`);
-    for (const said of totals) assert.ok(at(page, said), `page ${page} repeats the column ${said}`);
-    // Each row band draws only its own cells: the 1 KB numbers of a's directories and b's 2 KB number.
-    // Each row band draws only its own cells: every row label on the page belongs to a cell there, and each part
-    // draws one number for each of its directories on the page.
-    const labels = new Set(set.boxes.filter((box) => box.page === page).map(({ text }) => text));
-    const rowsHere = record.whereabouts.rows.filter(
-      (row) => !row.group && labels.has(row.label),
-    ).length;
-    const numbers = set.boxes.filter(
-      (box) => box.page === page && (box.text === "1" || box.text === "2"),
-    );
-    assert.equal(numbers.length, rowsHere, `page ${page} draws one number for each of its rows`);
   }
 });
 

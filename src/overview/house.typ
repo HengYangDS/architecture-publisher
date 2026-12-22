@@ -2052,7 +2052,8 @@
 /// topmost and bottommost directory of the page's rows a part places files in; a row more than one part places
 /// files in says how many at its right. The legend under the rows names each mark. Rows and columns that do not
 /// fit one page continue on further pages under the same head, each band of rows and columns that holds a cell
-/// on a page of its own; content that does not fit the body is refused.
+/// on a page of its own (a row band of only forking ancestors takes one page); content that does not fit the
+/// room the rows leave, or a legend wider than the body, is refused.
 #let _whereabouts-page(w) = {
   let body-right = page-width - margin
   let set-row = text.with(size: sizes.text, fill: ink, top-edge: "baseline", bottom-edge: "baseline")
@@ -2105,10 +2106,10 @@
     // A name the class keeps on one line though its natural width passes the column is a run it does not break.
     let wide-one = w.parts.filter(p => measure(part-box(p, col-width)).height <= 0.5pt
       and measure(set-part(p.label)).width > col-width - 8pt)
-    if wide-one.len() > 0 { panic("plates_structure_page_too_long: a part's name is wider than its column") }
-    if word-width > col-width - 8pt { panic("plates_structure_page_too_long: a part's name is wider than its column") }
-    if sub-width > col-width - 8pt { panic("plates_structure_page_too_long: a part's totals or directory counts do not fit its column") }
-    if num-width > col-width - 10pt { panic("plates_structure_page_too_long: a part's numbers do not fit its column") }
+    if wide-one.len() > 0 { panic("plates_structure_page_too_long: a part's name is wider than the room the rows leave") }
+    if word-width > col-width - 8pt { panic("plates_structure_page_too_long: a part's name is wider than the room the rows leave") }
+    if sub-width > col-width - 8pt { panic("plates_structure_page_too_long: a part's totals or directory counts do not fit the room the rows leave") }
+    if num-width > col-width - 10pt { panic("plates_structure_page_too_long: a part's numbers do not fit the room the rows leave") }
     let legend-width = calc.max(0pt, ..w.legend.map(entry => measure(set-small(entry.text)).width))
     if legend-width > body-right - margin - 24pt { panic("plates_structure_page_too_long: the legend does not fit the body") }
     let rows-top = head-top + head-height + 32pt + 22pt
@@ -2124,13 +2125,13 @@
     for row-page in range(calc.ceil(row-count / rows-per-page)) {
       let row-first = row-page * rows-per-page
       let row-last = calc.min(row-count, row-first + rows-per-page)
+      let band-has-cells = w.cells.any(c => c.row >= row-first and c.row < row-last)
       for col-page in range(col-pages) {
         let first = col-page * per-page
         let last = calc.min(count, first + per-page)
         // A band of rows and a band of columns with no cell between them takes no page, unless the row band holds
         // no cell at all (only forking ancestors): its rows still stand, once, on the first column band's page.
         let cells-here = w.cells.filter(c => c.part >= first and c.part < last and c.row >= row-first and c.row < row-last)
-        let band-has-cells = w.cells.any(c => c.row >= row-first and c.row < row-last)
         if cells-here.len() == 0 and (band-has-cells or col-page > 0) { continue }
         if drawn > 0 {
           if _foot-look != "sheet" { plates-foot() }

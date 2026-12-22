@@ -82,6 +82,6 @@ that width and share the room equally.
 
 #### Scenario: A name that needs two lines widens the columns
 
-- **WHEN** a part's name takes two lines at the least column width
+- **WHEN** a part's name takes more than two lines at the least column width
 - **THEN** every column on the page is wide enough to hold the name in two lines, and the columns a page holds
   follow from that width

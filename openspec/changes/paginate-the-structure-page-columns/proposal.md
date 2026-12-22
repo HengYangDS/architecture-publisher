@@ -2,10 +2,10 @@
 
 The repository's structure page draws one column for each part that owns files on one page. Real works have more
 parts than one page holds at the least column width (72 points): the architecture-publisher sample has 28 parts
-and the ETHOS sample 38, whose columns measure 46.9 and 32.0 points, so the build refuses with
+(46.9 points a column) and the ETHOS sample 42 parts and 92 directory rows, so the build refuses with
 `plates_structure_page_too_long: the parts leave no room for a column` at `house.typ` (reproduced on
-`publications/architecture-publisher/en` at pin `6163167a`). The page should continue its columns on further
-pages, as the history, change and index pages continue their rows.
+`publications/architecture-publisher/en` at pin `6163167a`). The page should continue its columns and rows on
+further pages, as the history, change and index pages continue their rows.
 
 ## What Changes
 
