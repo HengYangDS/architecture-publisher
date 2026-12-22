@@ -1731,7 +1731,8 @@
   _list(r.words.contents, if pages.len() > 1 { r.words.plateCount }, pages, (plate, x, y) => {
     let b = _row-base(pitch)
     // A style's face wider than the house's may set a question past the half: it then stands closer under its
-    // title at a tighter pitch, and a row whose question still runs past the row is refused.
+    // title at a tighter pitch. The grid poster refuses a row whose question still runs past it; the other styles
+    // keep building a plate whose question is very long, as they always have.
     let room = _half - _indent
     context {
       let s = _size("text")
@@ -1739,7 +1740,7 @@
       let wraps = measure(plain).width > room + 0.01pt
       let gap = if wraps { 16pt } else { 22pt }
       let line = if wraps { 14pt } else { _text.pitch }
-      if wraps {
+      if wraps and _swiss-look != none {
         // The question's box as `tx` sets it: with the baseline edges its height is the last line's baseline and
         // descent below the first, which must stay above the row's foot.
         let tall = measure(block(width: room, {
