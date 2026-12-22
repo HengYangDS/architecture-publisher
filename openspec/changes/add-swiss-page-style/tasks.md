@@ -12,11 +12,11 @@
 
 - [x] 2.1 Resolve the palette accent that names `seal.cinnabar` and the swiss faces in `src/model/palette.mjs` and
       `src/style.mjs`. Done when a model with `"house": "swiss"` takes the palette and the faces.
-- [ ] 2.2 Draw the swiss page in `src/overview/house.typ` and stage what it reads in `src/poster/compose/plates.mjs`:
+- [x] 2.2 Draw the swiss page in `src/overview/house.typ` and stage what it reads in `src/poster/compose/plates.mjs`:
       the top rule and twelve column ticks, the title block and the three counts, the numbered statements, the
       colour-block key with counts, and the rule and line of facts in the foot. Done when a plate of each sample
       renders with those parts.
-- [ ] 2.3 Draw the swiss figure: flat fills by kind with the contrasting name ink, radius zero, no bar or icon, the
+- [x] 2.3 Draw the swiss figure: flat fills by kind with the contrasting name ink, radius zero, no bar or icon, the
       black wires at the relation weight and the accent at the heavier weight for emphasised relations. Done when
       the samples' figures show them and the existing style tests pass for the other styles.
 
