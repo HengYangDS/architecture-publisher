@@ -164,3 +164,59 @@ test("a style that names a title weight sets its titles in that weight of its di
   assert.ok(semibold.measure("View 1", title) > regular.measure("View 1", title));
   assert.equal(await loadTypefaces(facesOf(model), titleWeightOf(model)), semibold);
 });
+
+test("the swiss style names its accent from the seal's cinnabar, sets Work Sans, and fills its parts by kind", () => {
+  const { style, record } = styleOf({ ...modelOf(null), style: "swiss" }, bound([]));
+  const { palette, dye } = style.tokens;
+  // The accent is the house's seal token named, not a second hex: the palette reads the token's value.
+  assert.equal(HOUSE.styles.swiss.palette.accent, "seal.cinnabar");
+  assert.equal(palette.ochre, HOUSE.seal.cinnabar);
+  // The palette is white paper, black ink and the greys of the field; the record keeps its roles.
+  assert.equal(palette.paper, "#ffffff");
+  assert.equal(palette.ink, "#111111");
+  assert.equal(dye.newest, "#e8e8e3");
+  assert.equal(record.style, "swiss");
+  assert.equal(record.palette, "custom");
+  // The record states the resolved roles: the accent is the seal's value, read from the token.
+  assert.equal(record.roles.accent, HOUSE.seal.cinnabar);
+  assert.deepEqual({ ...record.roles, accent: "seal.cinnabar" }, HOUSE.styles.swiss.palette);
+  // Work Sans sets the page and the figure, and the titles in its bold.
+  assert.deepEqual(
+    [
+      facesOf({ style: "swiss" }).sans,
+      facesOf({ style: "swiss" }).serif,
+      facesOf({ style: "swiss" }).display,
+    ],
+    ["Work Sans", "Work Sans", "Work Sans"],
+  );
+  assert.equal(titleWeightOf({ style: "swiss" }), 700);
+  // The figure's flat fields follow the kind's category: the accent and its contrasting paper ink, the ink for what
+  // lies outside, the field grey for the rest, and the paper within an ink stroke for the database.
+  const C = colorsOf(style.tokens);
+  assert.deepEqual(C.fills.security, {
+    fill: palette.ochre,
+    ink: palette.paper,
+    stroke: "none",
+    weight: 0,
+  });
+  assert.deepEqual(C.fills.external, {
+    fill: palette.ink,
+    ink: palette.paper,
+    stroke: "none",
+    weight: 0,
+  });
+  assert.deepEqual(C.fills.backend, {
+    fill: dye.newest,
+    ink: palette.ink,
+    stroke: "none",
+    weight: 0,
+  });
+  assert.deepEqual(C.fills.database, {
+    fill: palette.paper,
+    ink: palette.ink,
+    stroke: palette.ink,
+    weight: 4.8,
+  });
+  // Every other style fills its cards as the house does, with no per-kind field.
+  assert.equal(colorsOf(styleOf(modelOf(null), bound([])).style.tokens).fills, null);
+});

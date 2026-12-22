@@ -91,6 +91,16 @@ remain pre-release contracts and may contain incompatible changes.
   fact, the words of a measure come from its fact, a kind's icon stands by its label on the card, a plate's key
   keeps the strip and the lines, and a reading page after the contents and before the overview teaches the
   figures' marks once.
+- A fourth page style of the house beside `register`, `drawing` and `monograph`, and the second in one ink, is
+  `swiss` (瑞士): a grid poster with a heavy rule under twelve column ticks, the plate's number in the accent, a
+  large bold grotesque title and its question, the view's counts of parts, relations and paths at the right, its
+  statements numbered down the left column, a key of colour blocks with counts and a foot of facts over a rule. Its
+  figures are flat fields filled by their kind's category (`figure.fill: "kind"`): the accent for the category the
+  house marks with the accent, the ink for one outside the system, the paper within an ink stroke for the database
+  and the palette's lightest dye for the rest, with names in the contrasting ink; the figure takes its box on the
+  page and densifies, as a drawing sheet does, when the box refuses the view. Its palette is white paper, black
+  ink, greys and the accent, the accent the house's `seal.cinnabar` token named rather than written again; Work
+  Sans Regular and Bold join the house's supply under the OFL.
 
 ### Changed
 
