@@ -1,10 +1,10 @@
 ## Context
 
-The queue item `carriers` (see [the product contract](../../../docs/product-contract.md)) asks for figures of the
+The queue item `carriers` (see [the product contract](../../../../docs/product-contract.md)) asks for figures of the
 edition's own for what a work covers beyond its structure, drawn from what the model states and none from positions
 its author gives; first, from what the product already reads: the structure of its repository, an important part
 opened, its history in time and the change between two pins. The Whereabouts prototype of 2026-11-15
-([prototypes of the edition's figures](../../../docs/research/figure-prototypes.md), round 3, `mass-and-place`)
+([prototypes of the edition's figures](../../../../docs/research/figure-prototypes.md), round 3, `mass-and-place`)
 ranked first of its territory: rows are directories, columns parts, a bar for the bytes each part holds in each
 directory, the parts ordered by the directory where they hold most.
 
