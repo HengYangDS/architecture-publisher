@@ -277,6 +277,7 @@ gives, with the house class into
   in a group's view, outside the group, and the statuses, and no kind;
 - the repository's structure page, when the delivery was built with a checkout whose parts own files: where each part's files stand in the repository at the pin, as rows of directories and columns of parts;
 - the opened part page, when the delivery was built with a checkout whose parts own files: the part the most relations touch that fits the page, its files at the pin and the file that carries each relation;
+- the history in time page, when the delivery was built with a checkout that holds a release tag reachable from the pin: the releases oldest first, each with a bar for the commits since the release before and the files changed;
 - an index of the parts by name, each a short paragraph: its kind and its plates' numbers as links, the details
   the model states, the parts it reaches and those that reach it, each a link to that part's paragraph, and the
   paths it claims, each a link to the source at the pin (the house's `indexPaths` at most, the rest counted; a path

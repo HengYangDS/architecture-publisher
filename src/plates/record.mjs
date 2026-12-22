@@ -10,6 +10,7 @@ import {
 } from "../names.mjs";
 import { wordsOf } from "../locale.mjs";
 import { backOf } from "./back.mjs";
+import { historyOf } from "./history.mjs";
 import { openedOf } from "./opened.mjs";
 import { whereaboutsOf } from "./whereabouts.mjs";
 import { platesWordsOf } from "./words.mjs";
@@ -300,7 +301,7 @@ function readingOf(figures, plates, words, facts, locale) {
  *     release: string | null, spans: readonly number[], part: (component: any) => any },
  *   reading: any,
  *   publisher: string, typst: string, overview: boolean, page: string,
- *   time: number | null, views?: any[],
+ *   time: number | null, views?: any[], history?: any,
  *   unverified?: { plate: (plate: any) => { parts: number, relations: number },
  *     edition: { parts: number, relations: number } },
  * }} input
@@ -308,6 +309,7 @@ function readingOf(figures, plates, words, facts, locale) {
  *   pin's date and release, and each part's measured files by component (`part`, null without a checkout).
  *   `time` is the time the plates are dated by, in seconds, or none. `views` are the planned views, whose
  *   relations include an overview's aggregated ones (`overview-1` and the like).
+ *   `history` is the releases reachable from the pin, as `src/sources/history.mjs` reads them, or none.
  */
 export function platesRecord(input) {
   const { model, plates, icons, facts, time: datedAt } = input;
@@ -569,6 +571,9 @@ export function platesRecord(input) {
     // The opened part page's candidates, most touched first: each one's files and the relations touching it; none
     // without a checkout or files.
     opened: openedOf(model, facts, words.opened),
+    // The history in time page: the releases reachable from the pin, oldest first, each with its commits and
+    // files; none without a checkout or a release reachable from the pin.
+    history: historyOf(input.history, words.history),
     // What the whole edition cannot verify at the pin, counted, with the words that say it.
     unverified: unverifiedWords(input.unverified?.edition),
   };

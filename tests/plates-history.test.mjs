@@ -1,0 +1,160 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import { historyOf } from "../src/plates/history.mjs";
+import { platesWordsOf } from "../src/plates/words.mjs";
+import { validateModel } from "../src/model/load.mjs";
+import { minimalModel } from "./fixtures/models.mjs";
+import { evalPlates, plateOf, recordOf } from "./fixtures/plates-typeset.mjs";
+import { recordFacts } from "./fixtures/record-facts.mjs";
+import { PAGE, factsWith, measured, modelWith } from "./fixtures/opened-part.mjs";
+
+// The history in time page: the releases reachable from the pin, oldest first, each with its date, a bar for the
+// commits since the release before and the files changed. The rows take the pages they need as the index's do; no
+// checkout or no release gives no page.
+
+const wordsOf = (locale) => platesWordsOf(locale).history;
+
+const releases = (count) =>
+  Array.from({ length: count }, (_, i) => ({
+    name: `v0.${i + 1}.0`,
+    commit: String(i).padStart(40, "0"),
+    date: `2026-01-${String((i % 28) + 1).padStart(2, "0")}`,
+    time: 1767225600 + i * 86400,
+    commits: i + 1,
+    files: (i + 1) * 2,
+  }));
+
+const history = (count = 2) => ({ releases: releases(count) });
+
+const partModel = () =>
+  modelWith({
+    components: [
+      { id: "a", label: "Alpha" },
+      { id: "b", label: "Beta" },
+    ],
+    relations: [{ id: "a-b", from: "a", to: "b", label: "calls", files: ["src/a.mjs"] }],
+  });
+
+const partFacts = () =>
+  factsWith({ a: measured({ "src/a.mjs": 2048 }), b: measured({ "src/b.mjs": 1024 }) });
+
+test("the record lists the releases oldest first with their texts and one scale for the page", () => {
+  const words = wordsOf("en");
+  const o = historyOf(history(), words);
+  assert.equal(o.title, words.title);
+  assert.equal(o.lead, words.lead);
+  assert.deepEqual(o.rows, [
+    {
+      name: "v0.1.0",
+      date: "2026-01-01",
+      commitsText: "1 commit",
+      filesText: "2 files",
+      ratio: 0.5,
+    },
+    {
+      name: "v0.2.0",
+      date: "2026-01-02",
+      commitsText: "2 commits",
+      filesText: "4 files",
+      ratio: 1,
+    },
+  ]);
+  assert.equal(historyOf(null, words), null);
+  assert.equal(historyOf({ releases: [] }, words), null);
+  assert.equal(historyOf(undefined, words), null);
+});
+
+test("the page stands after the opened part page and before the index, bookmarked and no row of the contents", async (t) => {
+  const model = partModel();
+  const facts = partFacts();
+  const set = await evalPlates(
+    t,
+    { model, plates: [plateOf(1, ["a", "b"])], facts, history: history() },
+    PAGE,
+  );
+  // Title page, contents, the reading page, the plate, the structure page, the opened part page, the history page,
+  // the index.
+  assert.equal(set.pages, 8);
+  assert.deepEqual(
+    set.headings.find(({ label }) => label === "archpub-history"),
+    { label: "archpub-history", outlined: false, bookmarked: true, page: 7 },
+  );
+  assert.equal(set.headings.find(({ label }) => label === "archpub-opened")?.page, 6);
+  assert.equal(set.headings.find(({ label }) => label === "archpub-index")?.page, 8);
+  assert.ok(
+    !set.links.some(({ page, to }) => page === 2 && to === "archpub-history"),
+    "the contents lists no row for the history page",
+  );
+  const texts = set.boxes.filter(({ page }) => page === 7).map(({ text }) => text);
+  const words = wordsOf("en");
+  for (const said of [
+    words.title,
+    words.lead,
+    "v0.1.0",
+    "v0.2.0",
+    "2026-01-01",
+    "2026-01-02",
+    "1 commit",
+    "2 commits",
+    "2 files",
+    "4 files",
+  ])
+    assert.ok(texts.includes(said), `${said}: ${texts.join(" | ")}`);
+});
+
+test("many releases continue on further pages under the same head and before the index", async (t) => {
+  const model = partModel();
+  const facts = partFacts();
+  const count = 80;
+  const set = await evalPlates(
+    t,
+    { model, plates: [plateOf(1, ["a", "b"])], facts, history: history(count) },
+    PAGE,
+  );
+  const indexPage = set.headings.find(({ label }) => label === "archpub-index")?.page;
+  assert.ok(indexPage > 8, `expected the history to take pages, index on ${indexPage}`);
+  // The last release stands on a page after the first history page.
+  const last = releases(count).at(-1);
+  const lastBox = set.boxes.find(({ text }) => text === last.name);
+  assert.ok(lastBox && lastBox.page > 7 && lastBox.page < indexPage, JSON.stringify(lastBox));
+  // The continued page repeats the head's title and lead.
+  assert.ok(
+    set.boxes.some(({ page, text }) => page === lastBox.page && text === wordsOf("en").title),
+    "the continued page carries the head",
+  );
+});
+
+test("every language sets its history page in its words", async (t) => {
+  for (const locale of ["en", "zh-CN", "zh-TW", "es", "ko"]) {
+    const words = wordsOf(locale);
+    const model = validateModel(minimalModel({ locale }));
+    const facts = recordFacts({ date: "2026-11-10" });
+    const set = await evalPlates(
+      t,
+      { model, plates: [plateOf(1, ["a", "b"])], facts, history: history() },
+      PAGE,
+    );
+    const historyPage = set.headings.find(({ label }) => label === "archpub-history")?.page;
+    assert.ok(historyPage, locale);
+    const texts = set.boxes.filter(({ page }) => page === historyPage).map(({ text }) => text);
+    for (const said of [
+      words.title,
+      words.lead,
+      words.commits(1),
+      words.commits(2),
+      words.files(2),
+      words.files(4),
+    ])
+      assert.ok(texts.includes(said), `${locale}: ${said}`);
+  }
+});
+
+test("a delivery at a checkout with a release tag records the history; one without a checkout or a tag has none", () => {
+  const model = partModel();
+  const facts = partFacts();
+  const recorded = recordOf({ model, plates: [], facts, history: history() }).history;
+  assert.deepEqual(recorded, historyOf(history(), wordsOf("en")));
+  assert.equal(recordOf({ model, plates: [], facts }).history, null);
+  assert.equal(recordOf({ model, plates: [], facts, history: { releases: [] } }).history, null);
+  assert.equal(recordOf({ model, plates: [], facts: recordFacts() }).history, null);
+});

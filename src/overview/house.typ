@@ -2119,6 +2119,39 @@
   }
 }
 
+/// The history in time page: the releases reachable from the pin, oldest first, each a row with its name, its date,
+/// a bar of the commits it brings since the release before on one scale for the page, the commits' words and the
+/// files changed; the rows are a list that takes the pages it needs, as the index's do.
+#let _history-page(h) = context {
+  let set-name = text.with(size: sizes.text, weight: "semibold", fill: ink, top-edge: "baseline", bottom-edge: "baseline")
+  let set-small = text.with(size: sizes.small, fill: soft, top-edge: "baseline", bottom-edge: "baseline")
+  let (pitch, bar-most, gap, bar-height) = (26pt, 160pt, 16pt, 5pt)
+  let base = _row-base(pitch)
+  let body-right = page-width - margin
+  if measure(text(font: display, weight: _title-weight, size: sizes.title, h.title)).width > body-right - margin + 0.5pt {
+    panic("plates_history_page_too_long: the title passes the body")
+  }
+  let name-width = calc.max(0pt, ..h.rows.map(row => measure(set-name(row.name)).width))
+  let date-width = calc.max(0pt, ..h.rows.map(row => measure(set-small(row.date)).width))
+  let commit-width = calc.max(0pt, ..h.rows.map(row => measure(set-small(row.commitsText)).width))
+  let file-width = calc.max(0pt, ..h.rows.map(row => measure(set-small(row.filesText)).width))
+  let bar-left = name-width + gap + date-width + gap
+  let commit-left = bar-left + bar-most + 8pt
+  let file-left = commit-left + commit-width + gap
+  if file-left + file-width > _half + 0.5pt { panic("plates_history_page_too_long: a row does not fit its half") }
+  _list(h.title, h.lead, _halves(h.rows, _ => pitch), (row, x, y) => {
+    let b = y + base
+    tx(x, b, row.name, weight: "semibold")
+    tx(x + name-width + gap, b, row.date, size: "small", fill: soft)
+    let length = row.ratio * bar-most
+    if length > 0pt {
+      place(top + left, dx: x + bar-left, dy: b - 4pt, pdf.artifact(rect(width: length, height: bar-height, fill: mid)))
+    }
+    tx(x + commit-left, b, row.commitsText, size: "small", fill: soft)
+    tx(x + file-left, b, row.filesText, size: "small", fill: soft)
+  }, between: _line.hair)
+}
+
 /// The plates of one delivery, from the record the publisher writes; `overview` is the overview's page as
 /// drawn from the model's statement, or none when the model states no overview.
 #let plates(r, overview: none) = {
@@ -2278,6 +2311,15 @@
   if r.at("opened", default: none) != none {
     pagebreak()
     _opened-page(r.opened)
+    if _foot-look != "sheet" { plates-foot() }
+  }
+
+  // The history in time: the releases reachable from the pin, oldest first, after the opened part page and before
+  // the index; none without a checkout or a release reachable from the pin.
+  if r.at("history", default: none) != none {
+    pagebreak()
+    [#heading(outlined: false, bookmarked: true, r.history.title) <archpub-history>]
+    _history-page(r.history)
     if _foot-look != "sheet" { plates-foot() }
   }
 

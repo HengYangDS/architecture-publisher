@@ -78,9 +78,8 @@ no other tag and no commit between tags.
 - `house.typ` sets the page (`_history-page(r.history)`) after the opened part page and before the index, with
   the heading bookmarked `<archpub-history>`; its rows pass through `_list` and `_halves`, as the index's do,
   and each continued page carries the foot.
-- `plates_history_page_too_long` (with `plates_reading_too_long`): the title wider than the body, a release name
-  wider than its column or with an unbreakable piece wider than it, or a row whose date, commits words or files
-  words leave the half.
+- `plates_history_page_too_long` (with `plates_reading_too_long`): the title wider than the body, or a row whose
+  release name, date, commits words or files words leave the half.
 - Applies to: `src/plates/record.mjs`, `src/plates/words.mjs`, `src/plates/history-words.mjs` (new),
   `src/overview/house.typ`, `src/refusal.json`.
 

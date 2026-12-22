@@ -90,7 +90,7 @@ export const specimenOf = (/** @type {{ model: any, plates?: any[], tokens?: any
  * figures where a caller measured them in the edition's own faces.
  * @param {{ model: any, plates?: any[], facts?: ReturnType<typeof recordFacts>, overview?: boolean,
  *   unverified?: Parameters<typeof platesRecord>[0]["unverified"], views?: any[], tokens?: any,
- *   reading?: any }} input
+ *   reading?: any, history?: any }} input
  */
 export const recordOf = ({
   model,
@@ -101,6 +101,7 @@ export const recordOf = ({
   views,
   tokens,
   reading,
+  history,
 }) =>
   platesRecord({
     model,
@@ -115,6 +116,7 @@ export const recordOf = ({
     time: 1793918078,
     ...(views ? { views } : {}),
     ...(unverified ? { unverified } : {}),
+    ...(history ? { history } : {}),
   });
 
 /** A work of six parts in the language given, one drawn by no plate, with a repository, editors and a license. */

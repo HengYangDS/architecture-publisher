@@ -1,0 +1,42 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import { historyAt } from "../src/sources/history.mjs";
+import { historyRepository } from "./fixtures/history.mjs";
+import { repository } from "./fixtures/repository.mjs";
+
+// The releases reachable from the pin: one release per commit by its highest version, oldest first, each with its
+// commit date, the commits since the release before and the files those commits changed.
+
+test("the releases reachable from the pin are one per commit, oldest first, with what each brought", async (t) => {
+  const { root, first, second, tip } = await historyRepository(t);
+  const { releases } = historyAt(root, tip);
+  assert.deepEqual(
+    releases.map(({ name, commit, date, commits, files }) => ({
+      name,
+      commit,
+      date,
+      commits,
+      files,
+    })),
+    [
+      { name: "v0.1.1", commit: first, date: "2026-01-01", commits: 1, files: 2 },
+      { name: "v0.2.0", commit: second, date: "2026-01-05", commits: 1, files: 2 },
+    ],
+  );
+  // Oldest first by commit time.
+  assert.ok(releases[0].time < releases[1].time);
+});
+
+test("a pin before a release lists only the releases reachable from it", async (t) => {
+  const { root, first } = await historyRepository(t);
+  const { releases } = historyAt(root, first);
+  assert.deepEqual(
+    releases.map(({ name, commit }) => ({ name, commit })),
+    [{ name: "v0.1.1", commit: first }],
+  );
+});
+
+test("a repository with no tag reachable has no release", async (t) => {
+  const { root, revision } = await repository(t);
+  assert.deepEqual(historyAt(root, revision), { releases: [] });
+});

@@ -2,7 +2,7 @@
  * The words the plates state themselves, in each language a model may be read in: the plates' name, the
  * contents and the plates a page of them lists, its reading note, the index and the labels of the facts under it,
  * the repository's structure page's words (held in `whereabouts-words.mjs`), the opened part page's (held in
- * `opened-words.mjs`), and its foot; and on the colophon
+ * `opened-words.mjs`), the history in time page's (held in `history-words.mjs`), and its foot; and on the colophon
  * page of an accepted delivery the word on the mark's rim and the labels of the acceptance's facts. Everything
  * else in the plates is the model's own text or a fact the publisher records. The reading note calls the page in
  * a browser by `page`, the word that labels it under the index, and the colophon's note names the acceptance
@@ -11,6 +11,7 @@
 
 import { DEFAULT_LOCALE, keyedByLanguage } from "../locale.mjs";
 import { GUIDE } from "./guide-words.mjs";
+import { HISTORY } from "./history-words.mjs";
 import { OPENED } from "./opened-words.mjs";
 import { WHEREABOUTS } from "./whereabouts-words.mjs";
 
@@ -34,6 +35,7 @@ import { WHEREABOUTS } from "./whereabouts-words.mjs";
  *   guide: Readonly<import("./guide-words.mjs").GuideWords>,
  *   whereabouts: Readonly<import("./whereabouts-words.mjs").WhereaboutsWords>,
  *   opened: Readonly<import("./opened-words.mjs").OpenedWords>,
+ *   history: Readonly<import("./history-words.mjs").HistoryWords>,
  * }} PlatesWords
  * @typedef {{
  *   title: string, plate: string, date: string, language: string, license: string, parts: string,
@@ -64,6 +66,7 @@ const WORDS = Object.freeze({
     guide: GUIDE.en,
     whereabouts: WHEREABOUTS.en,
     opened: OPENED.en,
+    history: HISTORY.en,
     plateCount: (count) => `${count} ${count === 1 ? "plate" : "plates"}`,
     readingNote: (page) =>
       `Each plate answers the question under its title. A card's title links to its component in the index at the end, which gives its kind, details and relations and names the plates that draw it. The page ${page} gives sources for the claims.`,
@@ -142,6 +145,7 @@ const WORDS = Object.freeze({
     guide: GUIDE["zh-CN"],
     whereabouts: WHEREABOUTS["zh-CN"],
     opened: OPENED["zh-CN"],
+    history: HISTORY["zh-CN"],
     plateCount: (count) => `共 ${count} 幅图版`,
     readingNote: (page) =>
       `每幅图版回答其标题下方的问题。卡片标题链接到册末索引中的该组件；索引按名称写出每个组件的类别、说明和关系，并列出其所在图版。陈述的出处见网页 ${page}。`,
@@ -217,6 +221,7 @@ const WORDS = Object.freeze({
     guide: GUIDE["zh-TW"],
     whereabouts: WHEREABOUTS["zh-TW"],
     opened: OPENED["zh-TW"],
+    history: HISTORY["zh-TW"],
     plateCount: (count) => `共 ${count} 幅圖版`,
     readingNote: (page) =>
       `每幅圖版回答其標題下方的問題。卡片標題連結到冊末索引中的該元件；索引依名稱寫出每個元件的類別、說明和關係，並列出其所在圖版。陳述的出處見網頁 ${page}。`,
@@ -292,6 +297,7 @@ const WORDS = Object.freeze({
     guide: GUIDE.es,
     whereabouts: WHEREABOUTS.es,
     opened: OPENED.es,
+    history: HISTORY.es,
     plateCount: (count) => `${count} ${count === 1 ? "lámina" : "láminas"}`,
     readingNote: (page) =>
       `Cada lámina responde a la pregunta bajo su título. El título de cada tarjeta enlaza con su componente en el índice final, que indica el tipo, los detalles y las relaciones de cada componente y nombra las láminas que lo dibujan. La página ${page} indica las fuentes de las afirmaciones.`,
@@ -370,6 +376,7 @@ const WORDS = Object.freeze({
     guide: GUIDE.ko,
     whereabouts: WHEREABOUTS.ko,
     opened: OPENED.ko,
+    history: HISTORY.ko,
     plateCount: (count) => `도판 ${count}점`,
     readingNote: (page) =>
       `각 도판은 제목 아래의 질문에 답합니다. 카드 제목은 끝에 있는 색인의 해당 구성 요소로 연결됩니다. 색인은 구성 요소마다 종류, 세부 사항, 관계를 적고 그것을 그린 도판을 함께 싣습니다. 웹 페이지 ${page}에 주장의 출처가 있습니다.`,

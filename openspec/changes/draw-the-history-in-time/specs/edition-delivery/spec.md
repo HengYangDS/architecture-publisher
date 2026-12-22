@@ -44,17 +44,11 @@ first release's being the files in its tree).
 ### Requirement: The history page's rows fit
 
 The history page SHALL be refused with `plates_history_page_too_long` when its title passes the body, or a row's
-release name, date, commits words or files words do not fit the half's columns, or an unbreakable piece of a
-release name is wider than its column.
+release name, date, commits words or files words do not fit the half's columns.
 
 #### Scenario: A row wider than its half
 
 - **WHEN** a release name, its date or its words leave no room in the half beside the other columns
-- **THEN** the build refuses with `plates_history_page_too_long`
-
-#### Scenario: A name too long for its column
-
-- **WHEN** an unbreakable piece of a release name is wider than the name's column
 - **THEN** the build refuses with `plates_history_page_too_long`
 
 ## MODIFIED Requirements
