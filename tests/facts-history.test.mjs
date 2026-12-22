@@ -5,6 +5,7 @@ import {
   branchingHistoryRepository,
   historyRepository,
   nestedTagRepository,
+  unrelatedHistoryRepository,
 } from "./fixtures/history.mjs";
 import { repository } from "./fixtures/repository.mjs";
 
@@ -64,5 +65,17 @@ test("a tag pointing at another tag names the release of the commit it peels to"
   assert.deepEqual(
     releases.map(({ name, commit }) => ({ name, commit })),
     [{ name: "v0.2.0", commit: first }],
+  );
+});
+
+test("a release with no common ancestor with the release before counts from its own start", async (t) => {
+  const { root, orphan, tip } = await unrelatedHistoryRepository(t);
+  const { releases } = historyAt(root, tip);
+  assert.deepEqual(
+    releases.map(({ name, commit, commits, files }) => ({ name, commit, commits, files })),
+    [
+      { name: "v0.1.0", commit: releases[0].commit, commits: 1, files: 1 },
+      { name: "v0.4.0", commit: orphan, commits: 1, files: 3 },
+    ],
   );
 });

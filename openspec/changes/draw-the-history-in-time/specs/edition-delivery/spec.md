@@ -26,15 +26,19 @@ needs, as the index's do, each page carrying the head; its words SHALL be set in
 
 The page SHALL list the tags reachable from the pin's commit, one release per commit named by the highest version
 among its tags, oldest first by commit time then by name. Each row SHALL state the release's name and its commit
-date, the commits it brings since the release before (the first release's being every commit reachable from it)
-as a bar on one scale for the page with the count in the page's words, and the files those commits changed (the
-first release's being the files in its tree).
+date, a bar of the commits it brings since the release before on one scale for the page with the count in the
+page's words, and the files those commits changed.
 
 #### Scenario: Releases are one per commit, oldest first
 
 - **WHEN** the pin has three tags reachable, two of them on one commit, and an unreachable tag
 - **THEN** the page lists two releases, the higher version on the shared commit, oldest first, and not the
   unreachable tag
+
+#### Scenario: A release on another line counts from its common ancestor
+
+- **WHEN** a release follows the release before on another line, with or without a common ancestor
+- **THEN** its commits and files count from the common ancestor, or from its own start with none
 
 #### Scenario: What a release brought
 

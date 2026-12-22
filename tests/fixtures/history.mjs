@@ -164,3 +164,34 @@ export async function nestedTagRepository(t) {
   git([...identity, "tag", "-a", "v0.2.0", "v0.1.0", "--message", "outer"]);
   return { root, first };
 }
+
+/** A repository whose two releases have no common ancestor: an orphan line merged into main at the tip. */
+export async function unrelatedHistoryRepository(t) {
+  const { root, git, commit } = await freshRepository(t, "archpub-orphan-");
+  const first = commit("first", "2026-01-01T10:00:00Z", { "a.txt": "one\n" });
+  git(["tag", "v0.1.0"]);
+  git(["checkout", "--quiet", "--orphan", "other"]);
+  const orphan = commit("orphan", "2026-01-05T10:00:00Z", { "d.txt": "d\n", "e.txt": "e\n" });
+  git(["tag", "v0.4.0"]);
+  git(["checkout", "--quiet", "main"]);
+  git(
+    [
+      "-c",
+      "user.name=Test",
+      "-c",
+      "user.email=test@example.invalid",
+      "-c",
+      "commit.gpgsign=false",
+      "merge",
+      "--allow-unrelated-histories",
+      "--no-ff",
+      "--quiet",
+      "--message",
+      "merge",
+      "other",
+    ],
+    "2026-01-10T10:00:00Z",
+  );
+  const tip = git(["rev-parse", "HEAD"]);
+  return { root, first, orphan, tip };
+}

@@ -51,10 +51,11 @@ no other tag and no commit between tags.
   (`git tag --points-at <commit> --sort=-version:refname`). Releases are ordered by their commit time, oldest
   first, then by name.
 - For each release: its date is its commit's committer date (`YYYY-MM-DD`); the commits it brings are the commits
-  from the release before (exclusive) to it (inclusive), `git rev-list --count`; the first release's commits are
-  every commit reachable from it. The files it changed are the paths Git reports changed between the two commits
-  with rename detection off (`git diff-tree -r --no-renames --name-only -z`), each path once; the first release's
-  files are the files in its tree (`git ls-tree -r --name-only -z`).
+  from the release before (exclusive) to it (inclusive), `git rev-list --count`; a release on another line counts
+  from the common ancestor it shares with the release before, and the first release or one with no common ancestor
+  counts every commit reachable from it. The files it changed are the paths Git reports changed between those two
+  commits with rename detection off (`git diff-tree -r --no-renames --name-only -z`), each path once; the first
+  release's or one with no common ancestor's files are the files in its tree (`git ls-tree -r --name-only -z`).
 - Without a checkout, or with no tag reachable from the pin, there is no page.
 - Applies to: `src/sources/history.mjs` (new), `src/build.mjs`.
 
