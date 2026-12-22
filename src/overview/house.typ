@@ -1486,10 +1486,10 @@
       set text(size: size, weight: weight, fill: fill, tracking: tracking, top-edge: "baseline", bottom-edge: "baseline")
       it
     })).height
-    if pt(s.title.top) + tall(p.title, pt(s.title.size), weight: "bold", w: pt(s.title.width), pitch: pt(s.title.pitch), tracking: track(-1.5)) > pt(s.title.questionTop) + 0.01pt {
+    if pt(s.title.top) + tall(p.title, pt(s.title.size), "bold", ink, pt(s.title.width), pt(s.title.pitch), track(-1.5)) > pt(s.title.questionTop) + 0.01pt {
       panic("overview_swiss_refused: the title takes more lines than fit above its question")
     }
-    let question-bottom = pt(s.title.questionTop) + tall(p.question, pt(s.title.questionSize), w: pt(s.title.questionWidth), pitch: pt(s.title.questionPitch))
+    let question-bottom = pt(s.title.questionTop) + tall(p.question, pt(s.title.questionSize), "regular", ink, pt(s.title.questionWidth), pt(s.title.questionPitch))
     if question-bottom > calc.min(pt(s.statements.top), pt(box.top)) + 0.01pt {
       panic("overview_swiss_refused: the question takes more lines than fit above the statements and the figure")
     }
@@ -1524,7 +1524,7 @@
   for kind in sw.kinds {
     context {
       let label = [#kind.label #h(pt(6)) #text(weight: "bold")[#str(kind.count)]]
-      if measure(text(label, size: pt(s.key.size))).width > pt(box.left - (m + pt(s.key.gap))) + 0.01pt {
+      if measure(text(label, size: pt(s.key.size))).width > pt(box.left) - (m + pt(s.key.gap)) + 0.01pt {
         panic("overview_swiss_refused: the key's label " + kind.label + " runs into the figure's column")
       }
     }
