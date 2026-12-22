@@ -2006,7 +2006,7 @@
     let detail-width = body-right - margin - term-width
     for d in o.details {
       if calc.max(0pt, .._name-pieces(d.label).map(piece => measure(set-part(piece)).width)) > term-width - 14pt + 0.5pt { return none }
-      if calc.max(0pt, .._name-pieces(d.text).map(piece => measure(set-row(piece)).width)) > detail-width + 0.5pt { return none }
+      if calc.max(0pt, .._name-pieces(d.text).map(piece => measure(set-row(piece)).width)) > detail-width { return none }
     }
     let b = detail-top
     for d in o.details {
@@ -2030,9 +2030,9 @@
     let head-height = calc.max(0pt, ..o.relations.map(rel => measure(other-box(rel)).height))
     if head-height > _text.pitch + 0.5pt { return none }
     let word-width = calc.max(0pt, ..o.relations.map(rel => _name-pieces(rel.other)).flatten().map(piece => measure(set-part(piece)).width))
-    if count > 0 and word-width > rel-width - 8pt + 0.5pt { return none }
+    if count > 0 and word-width > rel-width - 8pt { return none }
     let arrow-width = calc.max(0pt, ..o.relations.map(rel => measure(set-small(rel.arrow)).width))
-    if count > 0 and arrow-width > rel-width - 8pt + 0.5pt { return none }
+    if count > 0 and arrow-width > rel-width - 8pt { return none }
     // The legend: the widest sample decides where the sentences start.
     let sample-width(entry) = if entry.mark == "bar" or entry.mark == "dot" { 16pt }
       else if entry.mark == "leaves" or entry.mark == "arrives" { measure(set-small(if entry.mark == "leaves" { "→" } else { "←" })).width }

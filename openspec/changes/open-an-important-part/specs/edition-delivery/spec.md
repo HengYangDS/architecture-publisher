@@ -105,10 +105,10 @@ legend stay within the body and their columns, as the scenarios state.
 
 #### Scenario: What fits
 
-- **WHEN** a candidate's title and counts line pass the body, its details fit, its files fit at their least pitch,
-  its columns keep at least the least width, its relation names take at most two lines, no unbreakable piece of a
-  name, path or detail passes its column, and its legend's sentences start past their widest sample and pass the
-  body's width
+- **WHEN** a candidate's title and counts line pass the body, its details fit (a detail's label within half a point
+  of its term column), its files fit at their least pitch, its columns keep at least the least width, its relation
+  names take at most two lines, no unbreakable piece of a name, path or detail passes its column, and its legend's
+  sentences start past their widest sample and pass the body's width
 - **THEN** that candidate's page fits
 
 #### Scenario: Too many files

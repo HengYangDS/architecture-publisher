@@ -116,8 +116,9 @@ it cites (`files`); each component's kind and details. Without a checkout no par
 - A candidate's page fits when its title, counts line and legend pass the body's width; its files fit the body at
   their least pitch; its file column and bands leave at least the least width for a relation column; a relation's
   other part name takes at most two lines; its relation line, and every piece of a name, a path or a detail the
-  class does not break, fits its column; its file paths, numbers or band words fit their columns; and its legend's
-  sentences start past its widest sample. The class opens the first candidate whose page fits; when none fits,
+  class does not break, fits its column (a detail's label may pass its term column by half a point, as the title and
+  counts line pass the body); its file paths, numbers or band words fit their columns; and its legend's sentences
+  start past its widest sample. The class opens the first candidate whose page fits; when none fits,
   the build refuses with `plates_opened_part_too_long`.
 - Applies to: `src/plates/record.mjs`, `src/plates/opened-words.mjs` (new), `src/overview/house.typ`,
   `src/refusal.json`.
