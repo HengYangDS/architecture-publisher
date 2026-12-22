@@ -2049,9 +2049,10 @@
 /// directories that hold them, with the ancestors that fork to them, indented by the shown ancestors above; columns
 /// are the parts that own files, ordered by the row of their largest directory. A bar is the bytes a part places
 /// directly in a directory, on one scale for the page; the part's largest directory is dark; a line joins the
-/// topmost and bottommost directory a part places files in; a row more than one part places files in says how
-/// many at its right. The legend under the rows names each mark. A page whose rows, columns, names, totals or
-/// legend do not fit is refused.
+/// topmost and bottommost directory of the page's rows a part places files in; a row more than one part places
+/// files in says how many at its right. The legend under the rows names each mark. Rows and columns that do not
+/// fit one page continue on further pages under the same head, each band of rows and columns that holds a cell
+/// on a page of its own; content that does not fit the body is refused.
 #let _whereabouts-page(w) = {
   let body-right = page-width - margin
   let set-row = text.with(size: sizes.text, fill: ink, top-edge: "baseline", bottom-edge: "baseline")
@@ -2076,6 +2077,7 @@
     let shared-width = calc.max(0pt, ..w.rows.map(r => if r.shared == none { 0pt } else { measure(set-small(r.shared)).width }))
     let gutter = if shared-width > 0pt { shared-width + 12pt } else { 0pt }
     let count = w.parts.len()
+    if count == 0 or w.rows.len() == 0 { return }
     let room-all = body-right - gutter - cols-left
     let part-box(p, width) = box(width: width - 8pt, { set par(leading: _text.pitch, spacing: _text.pitch); set-part(p.label) })
     let word-width = calc.max(0pt, ..w.parts.map(p => _name-pieces(p.label)).flatten().map(piece => measure(set-part(piece)).width))
@@ -2118,18 +2120,22 @@
     let pitch = calc.min(pitch-most, room / calc.max(1, rows-per-page - 1))
     if pitch < least-pitch { panic("plates_structure_page_too_long: the directories do not fit the page") }
     let col-pages = calc.ceil(count / per-page)
+    let drawn = 0
     for row-page in range(calc.ceil(row-count / rows-per-page)) {
       let row-first = row-page * rows-per-page
       let row-last = calc.min(row-count, row-first + rows-per-page)
       for col-page in range(col-pages) {
-        let page = row-page * col-pages + col-page
-        if page > 0 {
+        let first = col-page * per-page
+        let last = calc.min(count, first + per-page)
+        // A band of rows and a band of columns with no cell between them takes no page.
+        let cells-here = w.cells.filter(c => c.part >= first and c.part < last and c.row >= row-first and c.row < row-last)
+        if cells-here.len() == 0 { continue }
+        if drawn > 0 {
           if _foot-look != "sheet" { plates-foot() }
           pagebreak()
           _head(none, w.title, lead: w.lead)
         }
-        let first = col-page * per-page
-        let last = calc.min(count, first + per-page)
+        drawn += 1
         // The directory heading and the rows: a hair rule under each row, the shared count at its right. The rows
         // repeat on each page of columns, the columns on each page of rows.
         col-heading(margin, head-top + head-height + 32pt, w.directory)
@@ -2151,7 +2157,7 @@
         // The bars and their numbers on one scale, the number's width kept clear of the column's end; a page whose
         // files are all empty draws no bar.
         let bar-most = calc.max(0pt, col-width - num-width - 10pt)
-        for cell in w.cells.filter(c => c.part >= first and c.part < last and c.row >= row-first and c.row < row-last) {
+        for cell in cells-here {
           let y = rows-top + (cell.row - row-first) * pitch
           let x = cols-left + (cell.part - first) * col-width
           let length = if w.scale > 0 { cell.bytes / w.scale * bar-most } else { 0pt }
@@ -2163,14 +2169,12 @@
         // A line joins, in each column, the topmost and the bottommost directory of the row band the part places
         // files in.
         for j in range(first, last) {
-          let rows-of = w.cells.filter(c => c.part == j and c.row >= row-first and c.row < row-last).map(c => c.row)
+          let rows-of = cells-here.filter(c => c.part == j).map(c => c.row)
           if rows-of.len() > 1 {
             let (low, high) = (calc.min(..rows-of), calc.max(..rows-of))
-            if low < high {
-              let x = cols-left + (j - first) * col-width - 4pt
-              place(top + left, dx: x, dy: rows-top + (low - row-first) * pitch,
-                pdf.artifact(line(start: (0pt, 0pt), end: (0pt, (high - low) * pitch), stroke: _line.hair + soft)))
-            }
+            let x = cols-left + (j - first) * col-width - 4pt
+            place(top + left, dx: x, dy: rows-top + (low - row-first) * pitch,
+              pdf.artifact(line(start: (0pt, 0pt), end: (0pt, (high - low) * pitch), stroke: _line.hair + soft)))
           }
         }
         // The legend: each mark's sample and its sentence.

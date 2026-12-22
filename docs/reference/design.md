@@ -89,11 +89,12 @@ section of `src/house.json`.
   directly in a directory, on one scale for the page, the part's largest directory dark; the number beside it is
   KB (1000 bytes, one decimal below 10 KB and whole from 10 KB); a line joins the topmost and bottommost
   directory a part places files in within a page's rows; a row more than one part places files in says how many
-  parts do at its right. A legend under the rows names each mark in the model's language. Each part column takes
-  the narrowest width, at least 72 points, that holds every part's name in two lines and its totals, directory
-  count and numbers; the columns a page holds follow from that width, and columns and rows that do not fit
-  continue on further pages under the same head, each carrying its band of rows, its band of columns and the
-  legend, the pages running over the rows first. Without a checkout, or with no part owning a file, the page is
+  parts do at its right. A legend under the rows names each mark in the model's language. The page sizes its
+  part columns by the narrowest width, at least 72 points, that holds every part's name in two lines and its
+  totals, directory count and numbers; the columns a page holds follow from that width and share the room
+  equally. Rows and columns that do not fit continue on further pages under the same head, each carrying its band
+  of rows, its band of columns and the legend, the pages running over the rows first, and a band pair with no
+  cell takes no page. Without a checkout, or with no part owning a file, the page is
   absent; a body without room for one row or one column, a part's name over two lines or a piece of it wider than
   the body, totals, directory counts or numbers beside the bars wider than the body, or a legend wider than the
   body are refused with `plates_structure_page_too_long`. A legend names the line only when a part stands in two

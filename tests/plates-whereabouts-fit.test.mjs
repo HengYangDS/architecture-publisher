@@ -64,7 +64,12 @@ test("a page without room for a row, a name over two lines, or a piece wider tha
     { model: wide, plates: [plateOf(1, ["p0", "p1"])], facts: factsWith(parts) },
     PAGE,
   );
-  assert.ok(many.pages > 7, `forty parts take ${many.pages} pages`);
+  const where = many.headings.find(({ label }) => label === "archpub-whereabouts")?.page;
+  assert.equal(
+    many.boxes.find(({ text }) => text === "Part 39")?.page,
+    where + 2,
+    "forty parts take three pages",
+  );
   const tight = validateModel(
     minimalModel({
       components: Array.from({ length: 18 }, (_, i) => ({ id: `p${i}`, label: `P${i}` })),
@@ -79,7 +84,12 @@ test("a page without room for a row, a name over two lines, or a piece wider tha
     { model: tight, plates: [plateOf(1, ["p0", "p1"])], facts: factsWith(big) },
     PAGE,
   );
-  assert.ok(gigabytes.pages > 7, `a gigabyte's totals take ${gigabytes.pages} pages`);
+  const wideWhere = gigabytes.headings.find(({ label }) => label === "archpub-whereabouts")?.page;
+  assert.equal(
+    gigabytes.boxes.find(({ text }) => text === "P17")?.page,
+    wideWhere + 1,
+    "a gigabyte's totals take two pages",
+  );
   const longName = twoParts(
     Array(12).fill("A part whose name runs on far past the width of its column").join(" and "),
     "B",

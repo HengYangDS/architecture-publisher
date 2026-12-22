@@ -33,8 +33,8 @@ same head.
 - The column width is the least width at or above 72 points where `fits` holds, found by bisection between 72
   points and the room the rows leave; when `fits` does not hold at the full room the width stays at 72 points and
   the checks below refuse.
-- The columns per page are `min(count, floor(room / width))` at least one; the drawn column width is
-  `room / per-page`, so the last page's few columns align with the others.
+- The columns per page are `min(count, floor(room / need))` at least one; the drawn column width is
+  `room / per-page`, so the columns share the room equally and the last page's few columns align with the others.
 - Applies to: `src/overview/house.typ` (`_whereabouts-page`).
 
 ### D2. Rows and columns continue on further pages
@@ -42,8 +42,9 @@ same head.
 - Rows per page are `floor(room / least-pitch) + 1` at least one; the pitch is `min(28pt, room / (rows - 1))`.
 - Pages run over the row bands first and the column bands within each: a row band repeats across its column
   pages, and each page repeats the head (title and lead), its directory rows, its column headings and the legend.
-  The first page's heading stays bookmarked `<archpub-whereabouts>`; the foot is set on each page as for every
-  page.
+  A band of rows and a band of columns with no cell between them takes no page, so a work whose parts each stand
+  in one directory does not gain blank pages. The first page's heading stays bookmarked `<archpub-whereabouts>`;
+  the foot is set on each page as for every page.
 - A line joins the topmost and bottommost directory of the page's row band a part places files in.
 - Applies to: `src/overview/house.typ` (`_whereabouts-page`).
 
@@ -70,3 +71,5 @@ same head.
   parts continue on further pages.
 - [Deliveries with many parts or rows gain pages, so their page count and bytes change] → expected; the manifest
   records the page count.
+- [The legend names every mark the structure page draws somewhere, though a row band may draw none of a mark, such
+  as a line for a part with one cell in that band] → accepted; the legend words stay one set for the page.
