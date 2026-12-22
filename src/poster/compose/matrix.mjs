@@ -225,7 +225,8 @@ function headsOf({ typefaces, style }, parts, styles, card) {
   const nameWidth = Math.ceil(widest(typefaces, set.flat(), styles.name));
   const strips = parts.map((part) => stripOf(style, part));
   const longest = Math.max(0, ...strips.map((strip) => strip?.length ?? 0));
-  const icon = styles.name.size + MARK.gap;
+  // A style that draws no icon on its cards leaves no room for one before the name here either.
+  const icon = colorsOf(style.tokens).look?.icon === false ? 0 : styles.name.size + MARK.gap;
   const lines = Math.max(...set.map((name) => name.length));
   return {
     names: set,

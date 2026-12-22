@@ -198,13 +198,14 @@ function drawHeads(planned, grid, { model, icons }, draw) {
     const y = grid.rowY(index) + inset;
     if (component.status && component.status !== "implemented") rows.add(component.status);
     const part = { x, y, width: heads.width, height: heads.height, model, component, card };
-    const { look, hue } = drawCard({ ...part, colors: C, lines }, card.detailGap, draw);
+    const { look, hue, field } = drawCard({ ...part, colors: C, lines }, card.detailGap, draw);
     const left = x + card.pad;
     const top = y + card.detailGap;
     const size = styles.name.size;
     const middle = typefaces.baseline(top, styles.name) - MARK.middle * size;
-    shapes.push(iconMarkup(icons, look.icon, left, middle - size / 2, size, hue));
-    const ink = component.status === "retired" ? C.muted : C.ink;
+    if (C.look?.icon !== false)
+      shapes.push(iconMarkup(icons, look.icon, left, middle - size / 2, size, hue));
+    const ink = component.status === "retired" ? C.muted : (field?.ink ?? C.ink);
     heads.names[index].forEach((line, at) =>
       text(
         "cards",

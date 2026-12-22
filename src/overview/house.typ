@@ -1685,11 +1685,33 @@
   _front(r, _e.contentsRows)
   _list(r.words.contents, if pages.len() > 1 { r.words.plateCount }, pages, (plate, x, y) => {
     let b = _row-base(pitch)
-    place(top + left, dx: x, dy: y, link(label(plate.key), box(width: _half, height: pitch, {
-      tx(0pt, b, plate.number, .._number)
-      tx(_indent, b, plate.title, size: "head", font: serif)
-      tx(_indent, b + 22pt, plate.question, fill: soft, w: _half - _indent)
-    })))
+    // A style's face wider than the house's may set a question past the half: it then stands closer under its
+    // title at a tighter pitch, and a row whose question still runs past the row is refused.
+    let room = _half - _indent
+    context {
+      let s = _size("text")
+      let plain = text(.._style(s, sans, "regular", soft, "normal"), plate.question)
+      let wraps = measure(plain).width > room + 0.01pt
+      let gap = if wraps { 16pt } else { 22pt }
+      let line = if wraps { 14pt } else { _text.pitch }
+      if wraps {
+        let tall = measure(block(width: room, {
+          set par(leading: 0pt, spacing: 0pt, justify: false)
+          text(size: s, font: sans, fill: soft, plate.question)
+        })).height
+        let one = measure(text(size: s, font: sans, fill: soft, "Ag")).height
+        let lines = calc.round(tall / one)
+        let (_, descent) = _extent(_style(s, sans, "regular", soft, "normal"), plate.question)
+        if b + gap + (lines - 1) * line + descent > pitch + 0.01pt {
+          panic("plates_contents_too_long: " + plate.question)
+        }
+      }
+      place(top + left, dx: x, dy: y, link(label(plate.key), box(width: _half, height: pitch, {
+        tx(0pt, b, plate.number, .._number)
+        tx(_indent, b, plate.title, size: "head", font: serif)
+        tx(_indent, b + gap, plate.question, fill: soft, w: room, pitch: line)
+      })))
+    }
   })
 }
 
