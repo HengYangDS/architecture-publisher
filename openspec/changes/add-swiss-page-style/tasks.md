@@ -27,5 +27,5 @@
 
 ## 4. Samples and acceptance
 
-- [ ] 4.1 Build two works (ETHOS and architecture-publisher, en and zh) in `swiss` in a scratch checkout and show
+- [x] 4.1 Build two works (ETHOS and architecture-publisher, en and zh) in `swiss` in a scratch checkout and show
       the owner the pages beside the prototype. Done when the owner accepts the style or names what to change.
