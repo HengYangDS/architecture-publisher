@@ -100,7 +100,10 @@ export function partBoxes({
           : null;
       facts = {
         strip,
-        caption: { kind: cased(presentation(model, component).label, styles.name), count },
+        caption: {
+          kind: cased(presentation(model, component).label, styles.name),
+          count,
+        },
       };
       known.set(component, facts);
     }
@@ -331,11 +334,19 @@ export function drawCard(part, inset, draw) {
   // A style whose parts are flat fields filled by kind (`fill: "kind"`) draws this card's field in its category's
   // fill, its stroke and the ink its name prints in.
   const field = C.fills?.[/** @type {keyof typeof C.fills} */ (look.category)] ?? null;
+  // A planned or retired card on a field with no stroke of its own takes a dashed outline in the ink that contrasts
+  // with the field, so its status still reads on it.
+  let stroke = field ? field.stroke : muted ? C.externalStroke : C.cardStroke;
+  let weight = field ? field.weight : (L?.weight ?? HOUSE.strokes.card);
+  if (dash && stroke === "none") {
+    stroke = field ? field.ink : C.ink;
+    weight = HOUSE.strokes.card;
+  }
   if (L?.box !== false)
     draw.shapes.push(
       `<rect x="${fixed(x)}" y="${fixed(y)}" width="${width}" height="${height}" rx="${L ? L.radius : card.radius}" ` +
-        `fill="${field ? field.fill : muted ? C.external : C.card}" stroke="${field ? field.stroke : muted ? C.externalStroke : C.cardStroke}" ` +
-        `stroke-width="${field ? field.weight : (L?.weight ?? HOUSE.strokes.card)}"${L?.lift === false ? "" : ' filter="url(#lift)"'}${dash}/>`,
+        `fill="${field ? field.fill : muted ? C.external : C.card}" stroke="${stroke}" ` +
+        `stroke-width="${weight}"${L?.lift === false ? "" : ' filter="url(#lift)"'}${dash}/>`,
     );
   if (L?.bar !== false)
     draw.shapes.push(
@@ -383,11 +394,15 @@ export function drawPart(part, draw) {
   // A card that centres its text centres the name and the kind as one block in the card's box, so the cards of a row,
   // all as tall as its tallest, keep their blank above and below the block alike.
   const centre = styles.card?.centre === true;
-  const ink = component.status === "retired" ? C.muted : (field?.ink ?? C.ink);
+  // A field card prints in the ink that contrasts with its fill, a retired one as much as any other.
+  const ink = field ? field.ink : component.status === "retired" ? C.muted : C.ink;
   // Each region starts where the row's region starts, so the cards of a row are read across on shared lines; a row's
   // names stand at the one size that sets them all on one line.
   const { row } = part;
-  const nameStyle = { ...styles.name, size: row?.nameSize ?? text.nameSize ?? styles.name.size };
+  const nameStyle = {
+    ...styles.name,
+    size: row?.nameSize ?? text.nameSize ?? styles.name.size,
+  };
   const band = row ? row.strip : text.strip ? text.strip.thickness : 0;
   if (centre) {
     // The block a centred card centres: its name, strip where it has one, caption and every detail line.

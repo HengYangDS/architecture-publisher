@@ -1,7 +1,7 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
-import { SPACE, atoms, joined, orphan } from "../breaks.mjs";
+import { SPACE, UNSPACED, atoms, joined, orphan } from "../breaks.mjs";
 import { HOUSE } from "../house.mjs";
 import { detailPieces, detailsText } from "../locale.mjs";
 import { kerningOf } from "./kerning.mjs";
@@ -105,9 +105,6 @@ function softSegments(word) {
  * Han beside a letter or digit, where Typst sets a quarter em between the two: a Han character, Hiragana or
  * Katakana on one side, and on the other a Latin, Greek or Cyrillic letter, a digit, a Roman numeral, or #, $, % or &.
  */
-/** A Han character, Hiragana or Katakana: the characters Typst spaces from Latin and sets a space after apart. */
-const HAN = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]/u;
-
 const HAN_NEIGHBOUR =
   /(?<=[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}])(?=[\p{Script=Latin}\p{Script=Greek}\p{Script=Cyrillic}\p{Nd}\u2160-\u217F#$%&])|(?<=[\p{Script=Latin}\p{Script=Greek}\p{Script=Cyrillic}\p{Nd}\u2160-\u217F#$%&])(?=[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}])/gu;
 
@@ -168,9 +165,9 @@ function createTypefaces(chains, kerning) {
     let previous = "";
     const pieces = asTypeset
       ? Array.from(text, (character) => {
-          // Typst sets a space after Han in a run of its own: it takes no pair kerning from the Han before it or
-          // from the glyph after it, as its shaper breaks the line there.
-          const isolated = SPACE.test(character) && HAN.test(previous);
+          // Typst sets a space after Han or CJK punctuation in a run of its own: it takes no pair kerning from the
+          // character before it or from the glyph after it, as its shaper breaks the line there.
+          const isolated = SPACE.test(character) && UNSPACED.test(previous);
           if (!SPACE.test(character)) previous = character;
           return {
             text: character,
@@ -330,7 +327,10 @@ function createTypefaces(chains, kerning) {
         }
       }
       if (piece) pieces.push(piece);
-      return pieces.map((text, index) => ({ text, gap: index ? "" : atom.gap }));
+      return pieces.map((text, index) => ({
+        text,
+        gap: index ? "" : atom.gap,
+      }));
     });
   }
 

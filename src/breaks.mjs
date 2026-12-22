@@ -21,7 +21,7 @@ const SPACES = new RegExp(`${SPACE.source}+`, "u");
  * Characters set without spaces between words: Han, Kana, the CJK symbols and
  * punctuation block and the fullwidth forms.
  */
-const UNSPACED = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}、-〿！-￯]/u;
+export const UNSPACED = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}、-〿！-￯]/u;
 /** Marks that never begin a line: closing brackets and quotes, stops, commas and iteration marks. */
 const CLOSING = /^[、。，．：；！？）」』】〕〉》〗〙〛”’…‥ー々ゝゞヽヾ〜・,.;:!?)\]}%]/u;
 /** Marks that never end a line: opening brackets and quotes. */

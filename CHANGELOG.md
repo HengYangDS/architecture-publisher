@@ -91,8 +91,8 @@ remain pre-release contracts and may contain incompatible changes.
   fact, the words of a measure come from its fact, a kind's icon stands by its label on the card, a plate's key
   keeps the strip and the lines, and a reading page after the contents and before the overview teaches the
   figures' marks once.
-- A fourth page style of the house beside `register`, `drawing` and `monograph`, and the second in one ink, is
-  `swiss` (瑞士): a grid poster with a heavy rule under twelve column ticks, the plate's number in the accent, a
+- A fifth page style of the house beside `register`, `drawing`, `monograph` and `signature` is `swiss` (瑞士): a
+  grid poster with a heavy rule under twelve column ticks, the plate's number in the accent, a
   large bold grotesque title and its question, the view's counts of parts, relations and paths at the right, its
   statements numbered down the left column, a key of colour blocks with counts and a foot of facts over a rule. Its
   figures are flat fields filled by their kind's category (`figure.fill: "kind"`): the accent for the category the

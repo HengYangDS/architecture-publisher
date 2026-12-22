@@ -52,6 +52,14 @@ Non-Goals:
    a drawing sheet (`wholeFigure` in `compositions.mjs`). Real works do not fit that box at the plate's step, so
    the page draws the view denser on the same plate, as a drawing sheet does; the style states no printed card
    size, so a sparse view keeps the largest type step that fits.
+7. **Shared rules the wider face needed.** The style's face is wider than the house's, so a few rules the page class
+   shares with the other styles changed for every style that uses them, each only where its own face needs it: a
+   space after Han or CJK punctuation is set as Typst sets it, in a run of its own with no pair kerning
+   (`src/poster/text.mjs`); the contents' question stands closer under its title at a tighter pitch when it wraps,
+   and a wrapped question that runs past its row is refused (`plates_contents_too_long`); the front page's notes
+   stand nearer their rules when the wider face sets them longer; and a card whose style sets no lift draws no
+   shadow (`figure.lift: false`). The grid poster's own fit checks refuse a plate whose title, question, statements,
+   key or foot pass their places (`overview_swiss_refused`).
 
 ## Risks / Trade-offs
 

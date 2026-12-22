@@ -110,7 +110,7 @@ const WORDS = Object.freeze({
     swiss: Object.freeze({
       parts: "parts",
       relations: "relations",
-      paths: (revision) => `paths at ${revision}`,
+      paths: (revision) => (revision ? `paths at ${revision}` : "paths"),
     }),
     sheet: Object.freeze({
       generalNotes: "General notes",
@@ -193,7 +193,7 @@ const WORDS = Object.freeze({
     swiss: Object.freeze({
       parts: "部件数",
       relations: "关系数",
-      paths: (revision) => `钉在 ${revision} 的路径数`,
+      paths: (revision) => (revision ? `钉在 ${revision} 的路径数` : "路径数"),
     }),
     sheet: Object.freeze({
       generalNotes: "说明",
@@ -275,7 +275,7 @@ const WORDS = Object.freeze({
     swiss: Object.freeze({
       parts: "部件數",
       relations: "關係數",
-      paths: (revision) => `釘在 ${revision} 的路徑數`,
+      paths: (revision) => (revision ? `釘在 ${revision} 的路徑數` : "路徑數"),
     }),
     sheet: Object.freeze({
       generalNotes: "說明",
@@ -359,7 +359,7 @@ const WORDS = Object.freeze({
     swiss: Object.freeze({
       parts: "partes",
       relations: "relaciones",
-      paths: (revision) => `rutas en ${revision}`,
+      paths: (revision) => (revision ? `rutas en ${revision}` : "rutas"),
     }),
     sheet: Object.freeze({
       generalNotes: "Notas generales",
@@ -443,7 +443,7 @@ const WORDS = Object.freeze({
     swiss: Object.freeze({
       parts: "부품 수",
       relations: "관계 수",
-      paths: (revision) => `${revision}의 경로 수`,
+      paths: (revision) => (revision ? `${revision}의 경로 수` : "경로 수"),
     }),
     sheet: Object.freeze({
       generalNotes: "일반 사항",

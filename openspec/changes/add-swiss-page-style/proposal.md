@@ -32,9 +32,10 @@ None.
 
 - `architecture-model`: the house's page styles include `swiss`.
 - `edition-delivery`: the page and the figure of the `swiss` style.
+- `overview-page`: the grid poster page, its counts, key and foot.
 
 ## Impact
 
-- `src/house.json`, `src/style.mjs`, `src/poster/*`, `src/overview/house.typ`, `renderers/house/supply/*`,
+- `src/house.json`, `src/poster/*`, `src/plates/*`, `src/overview/house.typ`, `renderers/house/supply/*`,
   `src/model/style.schema.json` (generated), `docs/reference/*`, `CHANGELOG.md`, tests.
 - No published work changes: no work names `swiss`, and the default style stays `register`.

@@ -11,6 +11,7 @@ import { refuse } from "../../../refusal.mjs";
 import { compare, platesOf } from "../../plate.mjs";
 import { HOUSE_STYLE, POSTER } from "../../tokens.mjs";
 import { columnsStepOf } from "../columns.mjs";
+import { compositionOf, readsTiers, shapesOf } from "../composition.mjs";
 import { gutterFor } from "./key.mjs";
 
 /**
@@ -218,19 +219,25 @@ export function admitsView(model, view, typefaces, icons, style = HOUSE_STYLE) {
 
 /**
  * Whether some composition lays the view out in a box, as `composePlates` asks: with the trunks the view's relations
- * may take where it may take one, and then without them too, since a plate whose trunked plan draws a trunk also
- * lays out the plan without trunks.
+ * may take where it may take one, and without them too where a composition draws a trunk and the rules read the
+ * figure in tiers (`readsTiers`), since `composePlates` then plans the plate without trunks.
  * @param {any} scene the model, typefaces, icons and style
  * @param {any} view the view, as the style draws it
  * @param {{ width: number, height: number }} box the figure's box in px
  * @param {boolean} trunks whether the view's relations may take a trunk
  */
 function laysOut(scene, view, box, trunks) {
-  const fits = (/** @type {boolean} */ withTrunks) =>
-    [...compositions({ ...scene, box, trunks: withTrunks }, view)].some(
-      ({ found }) => found.length,
-    );
-  return fits(trunks) && (!trunks || fits(false));
+  const found = (/** @type {boolean} */ withTrunks) =>
+    [...compositions({ ...scene, box, trunks: withTrunks }, view)].flatMap((group) => group.found);
+  const withTrunks = found(trunks);
+  if (withTrunks.length === 0) return false;
+  if (!trunks || !withTrunks.some(({ one }) => one.layout.trunked)) return true;
+  const kind = compositionOf(
+    view,
+    withTrunks[0].one.layout.measures.routes,
+    shapesOf(scene.model, view),
+  );
+  return !readsTiers(view, kind) || found(false).length > 0;
 }
 
 /**

@@ -1470,8 +1470,29 @@
   let counts = ((sw.counts.parts, sw.counts.labels.parts), (sw.counts.relations, sw.counts.labels.relations), (sw.counts.paths, sw.counts.labels.paths))
   for (k, (n, label)) in counts.enumerate() {
     let x = col(s.counts.first) + k * pt(s.counts.step)
+    context {
+      let wide = measure(text(size: pt(s.counts.size), weight: "bold", tracking: track(-1.5), str(n))).width
+      if wide > pt(s.counts.step - 8) { panic("overview_swiss_refused: the count " + str(n) + " is wider than its column") }
+    }
     run(x, pt(s.counts.top), str(n), pt(s.counts.size), weight: "bold", tracking: track(-1.5))
     run(x, pt(s.counts.top + s.counts.labelTop), up(label), pt(s.counts.labelSize), fill: mid, tracking: track(1.2), w: pt(s.counts.labelWidth), pitch: pt(s.counts.labelPitch))
+  }
+  // The fit of the grid: the title above its question, the question above the statements and the figure, the
+  // statements above the key, the key above the foot rule and clear of the figure's column, and the two foot texts apart.
+  context {
+    let box = _page-look.body
+    let tall(it, size, weight: "regular", fill: ink, w, pitch, tracking: 0pt) = measure(block(width: w, {
+      set par(leading: pitch, spacing: 0pt, justify: false)
+      set text(size: size, weight: weight, fill: fill, tracking: tracking, top-edge: "baseline", bottom-edge: "baseline")
+      it
+    })).height
+    if pt(s.title.top) + tall(p.title, pt(s.title.size), weight: "bold", w: pt(s.title.width), pitch: pt(s.title.pitch), tracking: track(-1.5)) > pt(s.title.questionTop) + 0.01pt {
+      panic("overview_swiss_refused: the title takes more lines than fit above its question")
+    }
+    let question-bottom = pt(s.title.questionTop) + tall(p.question, pt(s.title.questionSize), w: pt(s.title.questionWidth), pitch: pt(s.title.questionPitch))
+    if question-bottom > calc.min(pt(s.statements.top), pt(box.top)) + 0.01pt {
+      panic("overview_swiss_refused: the question takes more lines than fit above the statements and the figure")
+    }
   }
   // The view's statements, numbered down the left column.
   context {
@@ -1486,6 +1507,9 @@
       })).height
       y += height + pt(s.statements.after)
     }
+    if sw.statements.len() > 0 and y - pt(s.statements.after) > pt(s.key.top) + 0.01pt {
+      panic("overview_swiss_refused: the statements run past the key")
+    }
   }
   // The figure in the box the page states (`page.body`, in points from the page's edges).
   let box = _page-look.body
@@ -1493,9 +1517,18 @@
   // The key: each kind's colour block with its name and count.
   let y = pt(s.key.top)
   for kind in sw.kinds {
+    context {
+      let label = [#kind.label #h(pt(6)) #text(weight: "bold")[#str(kind.count)]]
+      if measure(text(size: pt(s.key.size), label)).width > pt(box.left - (m + pt(s.key.gap))) + 0.01pt {
+        panic("overview_swiss_refused: the key's label " + kind.label + " runs into the figure's column")
+      }
+    }
     place(top + left, dx: m, dy: y - pt(s.key.blockHeight * 0.72), rect(width: pt(s.key.blockWidth), height: pt(s.key.blockHeight), fill: fills.at(kind.fill), stroke: if kind.fill == "paper" { pt(s.key.stroke) + ink } else { none }))
     run(m + pt(s.key.gap), y, [#kind.label #h(pt(6)) #text(weight: "bold")[#str(kind.count)]], pt(s.key.size))
     y += pt(s.key.step)
+  }
+  if sw.kinds.len() > 0 and y - pt(s.key.step) + pt(s.key.blockHeight * 0.28) > pt(s.foot.ruleTop) + 0.01pt {
+    panic("overview_swiss_refused: the key runs past the foot rule")
   }
   // The foot: a heavy rule over a line of facts at the left and the publisher at the right.
   place(top + left, dx: m, dy: pt(s.foot.ruleTop), rect(width: body, height: pt(s.foot.ruleHeight), fill: ink))
@@ -1504,6 +1537,13 @@
   if sw.foot.date != none { left += "   " + sw.foot.date }
   let right-text = sw.foot.publisher
   if sw.foot.license != none { right-text += "   " + sw.foot.license }
+  context {
+    let left-w = measure(text(size: pt(s.foot.size), weight: "bold", tracking: track(1.2), up(left))).width
+    let right-w = measure(text(size: pt(s.foot.size), tracking: track(1.2), up(right-text))).width
+    if right-w > pt(600) + 0.01pt or left-w + right-w + pt(24) > body + 0.01pt {
+      panic("overview_swiss_refused: the foot's two texts meet")
+    }
+  }
   run(m, pt(s.foot.top), up(left), pt(s.foot.size), weight: "bold", tracking: track(1.2))
   run(page-width - m - pt(600), pt(s.foot.top), up(right-text), pt(s.foot.size), tracking: track(1.2), w: pt(600), at-end: true)
 }
@@ -1695,14 +1735,14 @@
       let gap = if wraps { 16pt } else { 22pt }
       let line = if wraps { 14pt } else { _text.pitch }
       if wraps {
+        // The question's box as `tx` sets it: with the baseline edges its height is the last line's baseline and
+        // descent below the first, which must stay above the row's foot.
         let tall = measure(block(width: room, {
-          set par(leading: 0pt, spacing: 0pt, justify: false)
-          text(size: s, font: sans, fill: soft, plate.question)
+          set par(leading: line, spacing: 0pt, justify: false)
+          set text(size: s, font: sans, fill: soft, top-edge: "baseline", bottom-edge: "baseline")
+          plate.question
         })).height
-        let one = measure(text(size: s, font: sans, fill: soft, "Ag")).height
-        let lines = calc.round(tall / one)
-        let (_, descent) = _extent(_style(s, sans, "regular", soft, "normal"), plate.question)
-        if b + gap + (lines - 1) * line + descent > pitch + 0.01pt {
+        if b + gap + tall > pitch + 0.01pt {
           panic("plates_contents_too_long: " + plate.question)
         }
       }

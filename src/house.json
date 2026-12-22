@@ -566,7 +566,7 @@
             "gap": 42,
             "size": 11,
             "step": 28,
-            "stroke": 2.4
+            "stroke": 3.2
           },
           "foot": {
             "ruleTop": 830,
@@ -586,14 +586,13 @@
         "box": true,
         "radius": 0,
         "fill": "kind",
+        "lift": false,
         "stroke": "ink",
-        "weight": 1.6,
         "bar": false,
         "icon": false,
         "strip": false,
         "count": false,
         "caps": true,
-        "mark": "square",
         "line": "ink",
         "hub": "accent",
         "nameWeight": 700

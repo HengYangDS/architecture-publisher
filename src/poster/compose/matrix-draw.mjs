@@ -92,7 +92,12 @@ function drawCells(planned, grid, draw) {
           `stroke-dasharray="${look.dash}"/>`,
       );
     }
-    const box = { x: fixed(at), y: fixed(top), width: cell.width, height: cell.height };
+    const box = {
+      x: fixed(at),
+      y: fixed(top),
+      width: cell.width,
+      height: cell.height,
+    };
     paths.push({ relations: relations.map(named), points: corners(box) });
     if (set.length) labels.push({ relations: relations.map(({ id }) => id), box });
     let line = top + (cell.height - height) / 2;
@@ -149,7 +154,10 @@ function drawRules(planned, grid, { shapes, rects, colors: C }) {
   }
   path(steps.join(" "), HOUSE.strokes.cellRule);
   const weight = HOUSE.strokes.cellRule;
-  const ink = { kind: "stroke", weight: DARKNESS.stroke * darkness(C.rule, C.paper) };
+  const ink = {
+    kind: "stroke",
+    weight: DARKNESS.stroke * darkness(C.rule, C.paper),
+  };
   const span = (at, low, high) => [Math.max(low, at - weight), Math.min(high, at + weight)];
   for (let index = 0; index <= planned.parts.length; index += 1) {
     const [top, bottom] = span(grid.rowY(index), grid.top, grid.bottom);
@@ -197,7 +205,15 @@ function drawHeads(planned, grid, { model, icons }, draw) {
   const drawn = parts.map((component, index) => {
     const y = grid.rowY(index) + inset;
     if (component.status && component.status !== "implemented") rows.add(component.status);
-    const part = { x, y, width: heads.width, height: heads.height, model, component, card };
+    const part = {
+      x,
+      y,
+      width: heads.width,
+      height: heads.height,
+      model,
+      component,
+      card,
+    };
     const { look, hue, field } = drawCard({ ...part, colors: C, lines }, card.detailGap, draw);
     const left = x + card.pad;
     const top = y + card.detailGap;
@@ -205,7 +221,7 @@ function drawHeads(planned, grid, { model, icons }, draw) {
     const middle = typefaces.baseline(top, styles.name) - MARK.middle * size;
     if (C.look?.icon !== false)
       shapes.push(iconMarkup(icons, look.icon, left, middle - size / 2, size, hue));
-    const ink = component.status === "retired" ? C.muted : (field?.ink ?? C.ink);
+    const ink = field ? field.ink : component.status === "retired" ? C.muted : C.ink;
     heads.names[index].forEach((line, at) =>
       text(
         "cards",
@@ -245,7 +261,12 @@ function drawHeads(planned, grid, { model, icons }, draw) {
     return {
       id: component.id,
       ...(component.group ? { group: true } : {}),
-      box: { x: fixed(x), y: fixed(y), width: heads.width, height: heads.height },
+      box: {
+        x: fixed(x),
+        y: fixed(y),
+        width: heads.width,
+        height: heads.height,
+      },
     };
   });
   return { parts: drawn, labels };
@@ -386,7 +407,15 @@ export function drawMatrix(planned, scene) {
     });
     return top + textStyle.line;
   };
-  const draw = { text, shapes, rects, typefaces, rows, lines: linesOf(style.lines), colors: C };
+  const draw = {
+    text,
+    shapes,
+    rects,
+    typefaces,
+    rows,
+    lines: linesOf(style.lines),
+    colors: C,
+  };
   const grid = gridOf(planned);
   const cells = drawCells(planned, grid, draw);
   drawRules(planned, grid, draw);
@@ -403,7 +432,12 @@ export function drawMatrix(planned, scene) {
     styles.detail,
     C.muted,
   );
-  const box = { x: planned.x, y: planned.y, width: planned.width, height: planned.height };
+  const box = {
+    x: planned.x,
+    y: planned.y,
+    width: planned.width,
+    height: planned.height,
+  };
   return {
     shapes,
     runs,

@@ -8,12 +8,13 @@ import {
   stagedSpecimen,
   two,
 } from "../names.mjs";
-import { fillRoleOf } from "../kinds.mjs";
 import { wordsOf } from "../locale.mjs";
 import { backOf } from "./back.mjs";
 import { changeOf } from "./change.mjs";
 import { historyOf } from "./history.mjs";
+import { generalNotesOf } from "./notes-of.mjs";
 import { openedOf } from "./opened.mjs";
+import { swissOf } from "./swiss.mjs";
 import { whereaboutsOf } from "./whereabouts.mjs";
 import { platesWordsOf } from "./words.mjs";
 
@@ -52,7 +53,9 @@ export function compareNames(one, other, locale) {
   const [a, b] = [runsOf(one), runsOf(other)];
   for (let index = 0; index < Math.min(a.length, b.length); index += 1) {
     if (a[index].latin !== b[index].latin) return a[index].latin ? -1 : 1;
-    const order = a[index].run.localeCompare(b[index].run, locale, { numeric: true });
+    const order = a[index].run.localeCompare(b[index].run, locale, {
+      numeric: true,
+    });
     if (order !== 0) return order;
   }
   if (a.length !== b.length) return a.length - b.length;
@@ -61,39 +64,6 @@ export function compareNames(one, other, locale) {
 
 /** The label of a part's paragraph in the index, which a part's name on a plate links to. */
 const partKey = (/** @type {string} */ id) => `archpub-part-${id}`;
-
-/**
- * A view's summary as a drawing sheet's general notes: one note a sentence of it, or a clause it sets apart with a
- * semicolon where the summary carries several facts in one sentence, each beginning with a capital and ending with a
- * full stop. A Chinese or Japanese sentence ends at its full-width stop, which no space follows, and after the closing
- * quote or bracket that stands against the stop, if any; any other language's sentences are the segments the locale's
- * sentence rules give, so an abbreviation such as "i.e." or "etc." does not end one. A sheet with no summary has no
- * notes.
- * @param {string | null} summary
- * @param {string} locale
- */
-function generalNotesOf(summary, locale) {
-  if (!summary) return [];
-  const han = locale.startsWith("zh") || locale.startsWith("ja");
-  const stop = /[.!?。！？][”’」』）")\]]?$/u;
-  const ends = han ? "。" : ".";
-  const sentences = han
-    ? summary.split(/(?<=[.!?])\s+|(?<=[。！？][”’」』）]?)(?![”’」』）])\s*/u)
-    : [...new Intl.Segmenter(locale, { granularity: "sentence" }).segment(summary)].map(
-        ({ segment }) => segment,
-      );
-  return sentences
-    .flatMap((sentence) => sentence.split(/(?<=[;；])\s*/u))
-    .map((one) => one.trim())
-    .filter(Boolean)
-    .map((one) => {
-      // Each note stands on its own line, numbered, so each opens with a capital and closes with a full stop; a
-      // clause the summary ended with a semicolon loses it, since a note is not followed by another.
-      const said = one.trim().replace(/[;；]$/u, "");
-      const note = said.charAt(0).toUpperCase() + said.slice(1);
-      return stop.test(note) ? note : note + ends;
-    });
-}
 
 /**
  * A plate's title block, which takes the foot's place on its page, as a drawing sheet's (ISO 7200's data fields):
@@ -167,7 +137,10 @@ function sheetOf({
     // the scale over the licence, and who drew it over the acceptance.
     drawing: [
       { label: labels.drawing, value: pages[index] },
-      { label: labels.sheetNumber, value: labels.of(pages[index], two(pages.length)) },
+      {
+        label: labels.sheetNumber,
+        value: labels.of(pages[index], two(pages.length)),
+      },
       { label: labels.revision, value: revision ?? "—" },
       { label: labels.date, value: date ?? "—" },
       { label: labels.scale, value: labels.notToScale },
@@ -220,7 +193,12 @@ function readingOf(figures, plates, words, facts, locale) {
   /** A row that names one of the specimen's regions, where the specimen has it. */
   const named = (/** @type {string} */ id, /** @type {string} */ text) =>
     regions[id]
-      ? [{ label: words.labels[/** @type {keyof typeof words.labels} */ (id)], text }]
+      ? [
+          {
+            label: words.labels[/** @type {keyof typeof words.labels} */ (id)],
+            text,
+          },
+        ]
       : [];
   const scale = keyed("length");
   // A band lies between two counts of days before the pin's commit; the newest has no nearer bound and the oldest
@@ -296,54 +274,6 @@ function readingOf(figures, plates, words, facts, locale) {
 }
 
 /**
- * The Swiss page's record: the view's statements, the sentences of its summary; its three counts, the parts the
- * plate draws, the relations its figure draws and the paths those parts claim at the pin; its key, each kind drawn
- * with its count and its category; and the facts of its foot.
- */
-function swissOf({ plate, model, words, facts, drawn, release, short, date, publisher }) {
-  const owned = new Set();
-  for (const id of drawn) {
-    const group = model.groups.find((/** @type {any} */ one) => one.id === id);
-    for (const member of group ? group.members : [id])
-      for (const path of facts.owned(member)) owned.add(path);
-  }
-  const kindOf = (/** @type {string} */ id) =>
-    model.components.find((/** @type {any} */ one) => one.id === id)?.kind ?? null;
-  const kinds = model.kinds
-    .map((/** @type {any} */ kind) => ({
-      label: kind.label,
-      category: kind.category,
-      fill: fillRoleOf(kind.category),
-      count: drawn.filter((id) => kindOf(id) === kind.id).length,
-    }))
-    .filter((one) => one.count > 0);
-  const relations = (plate.report?.paths ?? []).reduce(
-    (sum, path) => sum + path.relations.length,
-    0,
-  );
-  return {
-    statements: generalNotesOf(plate.summary ?? null, model.locale),
-    counts: {
-      parts: drawn.length,
-      relations,
-      paths: owned.size,
-      labels: {
-        parts: words.swiss.parts,
-        relations: words.swiss.relations,
-        paths: words.swiss.paths(short ?? ""),
-      },
-    },
-    kinds,
-    foot: {
-      work: `${model.title}${release ? ` ${release}` : ""}`,
-      revision: short,
-      date,
-      publisher: `Architecture Publisher ${publisher}`,
-      license: model.license ?? null,
-    },
-  };
-}
-
 /**
  * The plates' record.
  * @param {{
@@ -495,7 +425,11 @@ export function platesRecord(input) {
       // sets each sample (a band's dye, a strip's length, a count) at the plate's own scale.
       marks: plate.legend.map((entry) =>
         entry.icon
-          ? { label: entry.label, artwork: icons.artwork(entry.icon), color: entry.color }
+          ? {
+              label: entry.label,
+              artwork: icons.artwork(entry.icon),
+              color: entry.color,
+            }
           : { ...entry },
       ),
       // Each part the plate draws, by the key of its paragraph in the index, which its name links to.
@@ -584,12 +518,20 @@ export function platesRecord(input) {
         out: once(
           model.relations
             .filter(({ from }) => from === component.id)
-            .map(({ label, to }) => ({ label, key: partKey(to), other: labelOf(to) })),
+            .map(({ label, to }) => ({
+              label,
+              key: partKey(to),
+              other: labelOf(to),
+            })),
         ),
         in: once(
           model.relations
             .filter(({ to }) => to === component.id)
-            .map(({ label, from }) => ({ label, key: partKey(from), other: labelOf(from) })),
+            .map(({ label, from }) => ({
+              label,
+              key: partKey(from),
+              other: labelOf(from),
+            })),
         ),
         plates: plateRecords
           .filter((_, index) => drawn[index].includes(component.id))

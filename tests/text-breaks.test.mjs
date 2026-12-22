@@ -211,7 +211,12 @@ test("right-to-left and shaped scripts are refused by name, and undrawable chara
 
 test("a space after Han takes no pair kerning from the glyph after it, as Typst sets it", async () => {
   const work = await loadTypefaces(
-    { ...HOUSE.faces, sans: "Work Sans", serif: "Work Sans", display: "Work Sans" },
+    {
+      ...HOUSE.faces,
+      sans: "Work Sans",
+      serif: "Work Sans",
+      display: "Work Sans",
+    },
     700,
   );
   const sans = { size: 20, weight: 400, line: 26 };
@@ -225,4 +230,9 @@ test("a space after Han takes no pair kerning from the glyph after it, as Typst 
   assert.equal(work.measure("运行 ARCHIFY", sans), 131.16);
   // After a Latin letter the space still kerns with the capital beside it.
   assert.equal(work.measure("x A", sans), 29.48);
+  // CJK punctuation ends the run as Han does: Typst sets no kerning after its space either.
+  assert.equal(
+    work.measure("运。 A", sans),
+    work.measure("运。", sans) + work.measure(" ", sans) + work.measure("A", sans),
+  );
 });
