@@ -2127,9 +2127,11 @@
       for col-page in range(col-pages) {
         let first = col-page * per-page
         let last = calc.min(count, first + per-page)
-        // A band of rows and a band of columns with no cell between them takes no page.
+        // A band of rows and a band of columns with no cell between them takes no page, unless the row band holds
+        // no cell at all (only forking ancestors): its rows still stand, once, on the first column band's page.
         let cells-here = w.cells.filter(c => c.part >= first and c.part < last and c.row >= row-first and c.row < row-last)
-        if cells-here.len() == 0 { continue }
+        let band-has-cells = w.cells.any(c => c.row >= row-first and c.row < row-last)
+        if cells-here.len() == 0 and (band-has-cells or col-page > 0) { continue }
         if drawn > 0 {
           if _foot-look != "sheet" { plates-foot() }
           pagebreak()

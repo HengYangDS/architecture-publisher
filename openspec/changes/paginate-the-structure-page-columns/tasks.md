@@ -22,10 +22,11 @@
 
 - [x] 3.1 `tests/plates-whereabouts.test.mjs` and `tests/plates-whereabouts-fit.test.mjs`: many parts and many
       directories continue on further pages under the same head, each page carrying its band, the legend and the
-      foot; the refusals that remain are kept; existing page counts where the page fits one page stay. (Met:
-      `node --test tests/plates-whereabouts.test.mjs tests/plates-whereabouts-fit.test.mjs`, 19 pass.)
+      foot; a band pair with no cell takes no page; the refusals that remain are kept, one column without the
+      least width among them; existing page counts where the page fits one page stay. (Met: both files run,
+      20 pass.)
 - [x] 3.2 `npm run check:static` passes in the lane, and the focused tests pass. The full suite is run by the
-      proof. (Met: `check:static` 14 items passed; focused tests 19 pass.)
+      proof. (Met: `check:static` 14 items passed; focused tests 20 pass.)
 
 ## Workflow follow-up
 

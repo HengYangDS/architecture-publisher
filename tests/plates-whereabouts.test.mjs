@@ -11,8 +11,8 @@ import { PAGE, factsWith, measured, wordsOf } from "./fixtures/whereabouts.mjs";
 // The repository's structure page: where each part's files stand in the repository at the pin, drawn from the
 // measured facts alone. Rows are the directories that hold them and the forking ancestors above them; columns are
 // the parts that own files, ordered by the row of their largest directory; a bar is the bytes a part places
-// directly in a directory, its number KB of 1,000 bytes. No checkout or no files gives no page; rows, columns,
-// names, totals or a legend that do not fit are refused.
+// directly in a directory, its number KB of 1,000 bytes. No checkout or no files gives no page; rows and columns
+// that do not fit one page continue on further pages, and content that does not fit the room is refused.
 
 test("the rows, columns and cells follow the files each part owns at the pin", () => {
   const model = work("en");

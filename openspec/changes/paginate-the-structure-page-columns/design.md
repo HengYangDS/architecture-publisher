@@ -43,7 +43,8 @@ same head.
 - Pages run over the row bands first and the column bands within each: a row band repeats across its column
   pages, and each page repeats the head (title and lead), its directory rows, its column headings and the legend.
   A band of rows and a band of columns with no cell between them takes no page, so a work whose parts each stand
-  in one directory does not gain blank pages. The first page's heading stays bookmarked `<archpub-whereabouts>`;
+  in one directory does not gain blank pages; a row band of only forking ancestors (no cell at all) still takes
+  one page so its rows are not lost. The first page's heading stays bookmarked `<archpub-whereabouts>`;
   the foot is set on each page as for every page.
 - A line joins the topmost and bottommost directory of the page's row band a part places files in.
 - Applies to: `src/overview/house.typ` (`_whereabouts-page`).
@@ -52,8 +53,8 @@ same head.
 
 - When the room leaves less than 72 points for one column, or the room holds less than one row at the least
   pitch, the build refuses with `plates_structure_page_too_long`, as before.
-- A part's name over two lines in the body's width, an unbreakable piece, totals, directory count or numbers
-  wider than the body, and a legend wider than the body are refused.
+- A part's name over two lines in the room the rows leave, an unbreakable piece, totals, directory count or
+  numbers wider than that room, and a legend wider than the body are refused.
 - Applies to: `src/overview/house.typ`, the spec.
 
 ### D4. Tests

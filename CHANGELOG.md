@@ -35,10 +35,10 @@ remain pre-release contracts and may contain incompatible changes.
   holds every part's name in two lines and its totals, directory count and numbers; the columns a page holds
   follow from that width and share the room equally. Rows and columns that do not fit continue on further pages
   under the same head, each carrying its band of rows, its band of columns and the legend, and a band pair with
-  no cell takes no page.
+  no cell takes no page unless its row band holds no cell at all.
   `plates_structure_page_too_long`: a body without room for one row or one column, a part's name over two lines or
-  an unbreakable piece wider than the body, totals, directory counts or the numbers beside the bars wider than
-  the body, or a legend wider than the body are refused. A delivery built with a checkout whose parts own files
+  an unbreakable piece wider than the room the rows leave, totals, directory counts or the numbers beside the
+  bars wider than that room, or a legend wider than the body are refused. A delivery built with a checkout whose parts own files
   gains the page, so its bytes and page count change.
 - A history in time page stands after the opened part page and before the index: the releases reachable from the
   pin's commit, oldest first, one per commit by the highest version among its tags. Each row states the release's

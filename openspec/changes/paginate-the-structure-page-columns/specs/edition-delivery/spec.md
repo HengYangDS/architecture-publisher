@@ -5,8 +5,7 @@
 The plates SHALL set the repository's structure after the plates and before the index, on one or more pages headed
 by its title and a lead and bookmarked, and it SHALL be no row of the contents. Its rows and columns SHALL
 continue on further pages under the same head, each page carrying its band of rows, its band of columns, the
-legend and the foot; a band pair with no cell takes no page. The page's words SHALL be set in the model's
-language.
+legend and the foot. The page's words SHALL be set in the model's language.
 
 #### Scenario: The page stands between the plates and the index
 
@@ -24,6 +23,11 @@ language.
 - **WHEN** the parts that own files stand in more columns than one page holds at their column width
 - **THEN** the columns continue on further pages under the same head, each carrying its rows and the legend,
   before the index
+
+#### Scenario: A band with no cell takes no page
+
+- **WHEN** a band of rows and a band of columns share no cell
+- **THEN** no page is set for the pair, unless the row band holds no cell at all, whose rows take one page
 
 #### Scenario: Many directories take further pages
 
@@ -49,8 +53,8 @@ column repeats on each page of its column band.
 
 The repository's structure page SHALL be refused with `plates_structure_page_too_long` when the body leaves no
 room for one row at its least pitch or one column at the least width, a part's name takes more than two lines in
-the body's width or an unbreakable piece is wider than the body, totals, directory count or numbers are wider
-than the body, or the legend passes the body's width.
+the room the rows leave or an unbreakable piece is wider than that room, totals, directory count or numbers are
+wider than that room, or the legend passes the body's width.
 
 #### Scenario: Too many directories
 
@@ -64,8 +68,8 @@ than the body, or the legend passes the body's width.
 
 #### Scenario: A part's name too long
 
-- **WHEN** a part's name takes more than two lines in the body's width, or an unbreakable piece of it is wider than
-  the body
+- **WHEN** a part's name takes more than two lines in the room the rows leave, or an unbreakable piece of it is
+  wider than that room
 - **THEN** the build refuses with `plates_structure_page_too_long`
 
 ## ADDED Requirements

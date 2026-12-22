@@ -37,6 +37,17 @@ test("a page without room for a row, a name over two lines, or a piece wider tha
     a: measured({ "src/core/x.mjs": 1024 }),
     b: measured({ "src/core/y.mjs": 2048 }),
   });
+  // A row label wider than the body leaves less than the least width for one part column.
+  const narrow = twoParts("A", "B");
+  const longDir = factsWith({
+    a: measured({ [`${"d".repeat(230)}/x.mjs`]: 1024 }),
+    b: measured({ "src/core/y.mjs": 2048 }),
+  });
+  await assert.rejects(
+    evalPlates(t, { model: narrow, plates: [plateOf(1, ["a", "b"])], facts: longDir }, "1"),
+    (error) =>
+      /plates_structure_page_too_long: the parts leave no room for a column/u.test(error.stderr),
+  );
   // Enough legend entries leave no room for one row at its least pitch.
   const legend = structuredClone(
     recordOf({ model, plates: [plateOf(1, ["a", "b"])], facts: small }),

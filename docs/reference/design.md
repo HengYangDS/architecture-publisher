@@ -94,10 +94,10 @@ section of `src/house.json`.
   totals, directory count and numbers; the columns a page holds follow from that width and share the room
   equally. Rows and columns that do not fit continue on further pages under the same head, each carrying its band
   of rows, its band of columns and the legend, the pages running over the rows first, and a band pair with no
-  cell takes no page. Without a checkout, or with no part owning a file, the page is
-  absent; a body without room for one row or one column, a part's name over two lines or a piece of it wider than
-  the body, totals, directory counts or numbers beside the bars wider than the body, or a legend wider than the
-  body are refused with `plates_structure_page_too_long`. A legend names the line only when a part stands in two
+  cell takes no page unless its row band holds no cell at all. Without a checkout, or with no part owning a
+  file, the page is absent; a body without room for one row or one column, a part's name over two lines or a
+  piece of it wider than the room the rows leave, totals, directory counts or numbers beside the bars wider than
+  that room, or a legend wider than the body are refused with `plates_structure_page_too_long`. A legend names the line only when a part stands in two
   or more directories and the count of parts only when a row is shared.
 - **The opened part page.** One page after the repository's structure page and before the index opens one part:
   the first component in the order of the relations touching it (ties: the relations that cite a file of it, then
