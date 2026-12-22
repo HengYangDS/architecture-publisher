@@ -1,11 +1,11 @@
 ## Context
 
-The queue item `carriers` (see [the product contract](../../../docs/product-contract.md)) asks for figures of the
+The queue item `carriers` (see [the product contract](../../../../docs/product-contract.md)) asks for figures of the
 edition's own for what a work covers beyond its structure, drawn from what the model states and none from
 positions its author gives; first, from what the product already reads: the structure of its repository, an
 important part opened, its history in time and the change between two pins. The structure page landed on
 2026-12-22 (`draw-the-repository-structure`). The Part Plate prototype of 2026-11-15 (round 3, `local-expansion`,
-in [prototypes of the edition's figures](../../../docs/research/figure-prototypes.md)) was kept to build first:
+in [prototypes of the edition's figures](../../../../docs/research/figure-prototypes.md)) was kept to build first:
 the whole with a part marked, and the part opened on its own plate, its files by name and the file that carries
 each relation; the round 4 system keeps it among the compositions, and the contract's end state names "a plate of
 its own that lists its files and the file that carries each relation" as the part's third size.
