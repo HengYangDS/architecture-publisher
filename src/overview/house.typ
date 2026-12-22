@@ -1046,7 +1046,8 @@
 #let _hair = 0.01pt
 #let _plate(p, body-top: _e.bodyTop * 1pt, body-bottom: _frame.body-bottom, body-left: margin) = {
   let body = page-width - 2 * margin
-  // The plate's step, densified where a sheet draws this figure smaller on the same plate.
+  // The plate's step, densified where a page that draws its whole plate around its figure (a sheet or the Swiss
+  // poster) draws this figure smaller on the same plate.
   let scale = p.at("scale", default: none)
   let k = 1pt / (_house.plate.pixelsPerPoint * if scale == none { 1 } else { scale })
   let width = p.figureWidth * k
@@ -1480,9 +1481,9 @@
       y += height + pt(s.statements.after)
     }
   }
-  // The figure in its box.
-  let k = 1pt / _house.plate.pixelsPerPoint
-  _plate(p, body-top: pt(s.figure.top), body-bottom: pt(s.figure.top) + p.figureHeight * k, body-left: pt(s.figure.left))
+  // The figure in the box the page states (`page.body`, in points from the page's edges).
+  let box = _page-look.body
+  _plate(p, body-top: pt(box.top), body-bottom: pt(box.bottom), body-left: pt(box.left))
   // The key: each kind's colour block with its name and count.
   let y = pt(s.key.top)
   for kind in sw.kinds {

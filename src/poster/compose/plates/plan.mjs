@@ -10,7 +10,7 @@ import { balanceOfPlate, gateFailures } from "../gates.mjs";
 import { notedParts } from "../notes.mjs";
 import { admittedOver, bestOf, missesBlank, outlineOf, wiresNoWorse } from "../rank.mjs";
 import { termsOf } from "../terms.mjs";
-import { BODY, compositions, unfittable } from "./compositions.mjs";
+import { BODY, compositions, unfittable, wholeFigure } from "./compositions.mjs";
 
 /** @typedef {import("./compositions.mjs").Scene} Scene */
 
@@ -188,8 +188,9 @@ export function aboveRatherThanBeside(beside, above) {
 function widthOf(scene, view, full) {
   const within = (share) => bestWithin(scene, view, Math.round(scene.box.width * share));
   const page = scene.style?.tokens?.style?.page;
-  // A page drawn as a sheet gives its figure the whole width and sets the view's summary in the sheet's notes.
-  if (page?.foot === "sheet") return { chosen: full, share: 1, reading: "none" };
+  // A page that draws the whole plate around its figure (a sheet or the Swiss poster) gives its figure the whole
+  // box and sets the view's summary in its own furniture, not beside the figure.
+  if (wholeFigure(page)) return { chosen: full, share: 1, reading: "none" };
   // A style that counts what the pin cannot verify (`unverified`) tables each drawn part's files in the reading
   // column, so a plate that draws parts always keeps that column beside its figure, summary or none, unless notes
   // take its place; a figure no composition lays out beside the column is refused.
@@ -252,7 +253,7 @@ function widthOf(scene, view, full) {
  * @param {any} compact the composition chosen for the plate
  */
 function withDetails(scene, view, compact) {
-  if (scene.style?.tokens?.style?.page?.foot === "sheet") return compact;
+  if (wholeFigure(scene.style?.tokens?.style?.page)) return compact;
   if (!view.components.some((component) => component.details.length)) return compact;
   const detailed =
     bestWithin(

@@ -217,14 +217,24 @@ export function admitsView(model, view, typefaces, icons, style = HOUSE_STYLE) {
   return unfittable(view);
 }
 
-/** The scales a page draws a figure at, from the plate's own step: a page drawn as a sheet that its body refuses at
- * the plate's step draws the figure smaller on the same plate, as a drafting sheet draws a busier drawing smaller. A
- * page not drawn as a sheet draws at one scale, as it always has. */
+/**
+ * Whether a page draws the whole plate around its figure: a drawing sheet (`foot: "sheet"`) and the Swiss poster
+ * (`foot: "swiss"`). Such a page states the figure's own box (`page.body`), sets no notes or reading column beside
+ * it, and draws a figure its box refuses at the plate's step smaller on the same plate, as a drafting sheet draws a
+ * busier drawing smaller.
+ * @param {any} page the style's page look
+ */
+export function wholeFigure(page) {
+  return page?.foot === "sheet" || page?.foot === "swiss";
+}
+
+/** The scales such a page draws a figure at, from the plate's own step. A page that sets the figure in its own
+ * furniture draws at one scale, as it always has. */
 const SHEET_SCALES = Object.freeze([0.88, 0.94, 0.97, 1.05, 1.1, 1.2, 1.3, 1.4, 1.5, 1.75, 2]);
 
 function* plateScales(style) {
   yield 1;
-  if (style?.tokens?.style?.page?.foot !== "sheet") return;
+  if (!wholeFigure(style?.tokens?.style?.page)) return;
   yield* SHEET_SCALES;
 }
 

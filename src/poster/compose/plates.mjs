@@ -17,7 +17,13 @@ import {
 import { gateFailures } from "./gates.mjs";
 import { notedParts, notesOf } from "./notes.mjs";
 import { takenPlan } from "./terms.mjs";
-import { figureBoxOf, plateScaleOf, styledView, unfittable } from "./plates/compositions.mjs";
+import {
+  figureBoxOf,
+  plateScaleOf,
+  styledView,
+  unfittable,
+  wholeFigure,
+} from "./plates/compositions.mjs";
 import { designCodesOf, legendOf, relationMarksOf } from "./plates/key.mjs";
 import { bestWithin, extentOf, shareOf, tiersOf } from "./plates/plan.mjs";
 
@@ -187,7 +193,7 @@ export function composePlates(model, views, typefaces, icons, style = HOUSE_STYL
       const steps = [...POSTER.steps.keys()];
       // A page drawn as a sheet sets the view's summary and its parts' notes in the sheet's own block, under the
       // schedule, so its figure takes the whole body and no column stands beside it.
-      const sheet = settled.style?.tokens?.style?.page?.foot === "sheet";
+      const sheet = wholeFigure(settled.style?.tokens?.style?.page);
       // A style that counts what it cannot verify carries each note's file count at its name line's right end, as
       // the notes stand in for the one-ink table: the count of the files the part claims at the pin, or the words
       // for a part that claims none.
@@ -216,7 +222,7 @@ export function composePlates(model, views, typefaces, icons, style = HOUSE_STYL
           : null;
       const noted =
         other || sheet
-          ? { record: { why: other ? "kind" : "sheet" } }
+          ? { record: { why: other ? "kind" : "page" } }
           : notesOf({
               typefaces,
               model,
@@ -250,7 +256,7 @@ export function composePlates(model, views, typefaces, icons, style = HOUSE_STYL
       // A drawing sheet is the exception: its parts' descriptions stand in the plates' index, each part once, and
       // its schedule has no room for them (measured 2026-12-13: 252–434 pt against the block's 200), so its figure
       // keeps the sheet's proportions and its stated type instead of a card tall enough to hold a description.
-      const sheetPage = settled.style?.tokens?.style?.page?.foot === "sheet";
+      const sheetPage = wholeFigure(settled.style?.tokens?.style?.page);
       const detailed =
         !notes && !sheetPage && notedParts(view).length && !standing.one.details
           ? bestWithin(settled, view, standing.width, standing.height, {

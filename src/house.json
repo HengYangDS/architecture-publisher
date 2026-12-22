@@ -568,11 +568,6 @@
             "step": 28,
             "stroke": 2.4
           },
-          "figure": {
-            "left": 310,
-            "top": 320,
-            "width": 1200
-          },
           "foot": {
             "ruleTop": 830,
             "ruleHeight": 3,
@@ -583,8 +578,8 @@
         "body": {
           "top": 320,
           "bottom": 768,
-          "left": 310,
-          "right": 1510
+          "left": 340,
+          "right": 1540
         }
       },
       "figure": {
@@ -601,9 +596,7 @@
         "mark": "square",
         "line": "ink",
         "hub": "accent",
-        "emphasisWeight": 3.2,
-        "nameWeight": 700,
-        "cardType": 15
+        "nameWeight": 700
       }
     }
   }

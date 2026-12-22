@@ -124,11 +124,12 @@ export const notedParts = (view) => view.components.filter((component) => compon
  * reading column, or a figure that leaves no room for them, may fit once the strips take less of the body. A view
  * whose parts carry no notes, and one whose notes stand, is not refused. Neither is a plate drawn in another
  * composition: `composePlates` records `kind` for a matrix, a radial figure or a spine, where notes were never
- * attempted, so that reason is not a refusal a shorter strip could mend; nor is a sheet, which `composePlates` records
- * as `sheet`: it sets no notes beside its figure, and its parts' details stand on their cards.
+ * attempted, so that reason is not a refusal a shorter strip could mend; nor is a page that draws the whole plate
+ * around its figure (a sheet or the Swiss poster), which `composePlates` records as `page`: it sets no notes beside
+ * its figure, and its parts' details stand on their cards.
  * @param {{ why?: string } | undefined} record
  */
-const NOT_REFUSED = Object.freeze(["none", "kind", "sheet"]);
+const NOT_REFUSED = Object.freeze(["none", "kind", "page"]);
 export const notesRefused = (record) =>
   record !== undefined && record.why !== undefined && !NOT_REFUSED.includes(record.why);
 
