@@ -264,8 +264,7 @@ The plates are typeset by Typst, at the version [the table](#what-it-needs)
 gives, with the house class into
 `<model id>.pdf`, pages of 1600 × 900 points:
 
-- a title page of the work's name, question and summary over a byline of its
-  release and revision, editors, licence and publisher;
+- a title page: the work's name, question and summary over a byline of its release and revision, editors, licence and publisher;
 - contents: the overview's entry, scope, limits and reading note, then a linked row a plate, ten a half at most;
 - the reading page: how to read the figures, its marks and kinds named once;
 - the overview, drawn from what the model states when it states one;
