@@ -470,6 +470,11 @@
   let rev = _inputs.at("revision", default: "")
   let date = _inputs.at("date", default: "")
   tx(margin, _baseline.title, name, size: "head", weight: "semibold")
+  // The note at the right yields the title's line when the claim, in a face wider than the house's, would run into it:
+  // the note then stands on the lead's line, clear of the claim and of the lead.
+  let note-w = if read-from == none { 0pt } else { measure(text(size: _size("text"), font: sans, read-from)).width }
+  let claim-w = measure(text(size: _size("title"), font: display, weight: _title-weight, claim)).width
+  let crowded = read-from != none and claim-x + claim-w + 16pt > page-width - margin - note-w
   tx(claim-x, _baseline.title, claim, size: "title", font: display, weight: _title-weight)
   tx(margin, _baseline.lead, lead, fill: soft)
   // The overview checked alone states its build in its head; in the plates the foot states it, once a page.
@@ -477,7 +482,7 @@
     let built = "As built at " + rev.slice(0, calc.min(7, rev.len())) + (if date != "" { " · " + date } else { "" })
     txr(page-width - margin, 34pt, 420pt, built, fill: soft)
   }
-  if read-from != none { txr(page-width - margin, 50pt, 420pt, read-from, fill: soft) }
+  if read-from != none { txr(page-width - margin, if crowded { _baseline.lead } else { 50pt }, 420pt, read-from, fill: soft) }
 }
 
 /// The plates' foot: a rule, the work's title, release, revision and date linked to the contents, then, where the
@@ -1445,7 +1450,8 @@
   let run(x, y, it, size, weight: "regular", fill: ink, w: none, pitch: auto, tracking: 0pt, at-end: false) = {
     if w == none { place(top + left, dx: x, dy: y, text(size: size, weight: weight, fill: fill, tracking: tracking, top-edge: "baseline", bottom-edge: "baseline", it)) } else {
       place(top + left, dx: x, dy: y, block(width: w, {
-        set par(leading: pitch, spacing: 0pt, justify: false, align: if at-end { right } else { left })
+        set par(leading: pitch, spacing: 0pt, justify: false)
+        set align(if at-end { right } else { left })
         set text(size: size, weight: weight, fill: fill, tracking: tracking, top-edge: "baseline", bottom-edge: "baseline")
         it
       }))
