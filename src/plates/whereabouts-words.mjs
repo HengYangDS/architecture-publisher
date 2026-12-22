@@ -20,7 +20,7 @@ import { keyedByLanguage } from "../locale.mjs";
 export const WHEREABOUTS = Object.freeze({
   en: Object.freeze({
     title: "Where each part lives in the repository",
-    lead: "The files each part owns, by the directory that holds them directly, at the commit. A part that owns no file is not listed.",
+    lead: "The files each part owns, by the directory that holds them directly, at the pinned commit. A part that owns no file is not listed.",
     directory: "Directory",
     files: (count) => `${count} ${count === 1 ? "file" : "files"}`,
     directories: (count) => `${count} ${count === 1 ? "directory" : "directories"}`,
@@ -69,7 +69,7 @@ export const WHEREABOUTS = Object.freeze({
     directories: (count) => `${count} ${count === 1 ? "directorio" : "directorios"}`,
     parts: (count) => `${count} ${count === 1 ? "pieza" : "piezas"}`,
     legend: Object.freeze({
-      bar: "Una barra muestra los bytes de los archivos que una pieza coloca directamente en un directorio; su longitud representa los bytes, en una sola escala para la página, y el número a su lado está en KB (1000 bytes).",
+      bar: "Una barra muestra los bytes de los archivos que una pieza coloca directamente en un directorio; su longitud es proporcional a los bytes, en una sola escala para la página, y el número a su lado está en KB (1000 bytes).",
       dark: "La barra oscura marca el directorio más grande de la pieza.",
       line: "Una línea une, en la columna de cada pieza, su directorio de arriba y el de abajo.",
       shared:
@@ -84,7 +84,7 @@ export const WHEREABOUTS = Object.freeze({
     directories: (count) => `디렉터리 ${count}개`,
     parts: (count) => `부품 ${count}개`,
     legend: Object.freeze({
-      bar: "막대는 한 부품이 한 디렉터리에 직접 둔 파일의 바이트를 나타냅니다. 막대의 길이는 페이지 전체가 같은 눈금으로 바이트 수를 나타내며, 옆의 숫자는 KB(1000바이트)입니다.",
+      bar: "막대는 한 부품이 한 디렉터리에 직접 둔 파일의 바이트를 나타냅니다. 막대의 길이는 페이지 전체가 같은 눈금으로 바이트 수에 비례하며, 옆의 숫자는 KB(1000바이트)입니다.",
       dark: "짙은 막대는 그 부품의 가장 큰 디렉터리를 표시합니다.",
       line: "선은 각 부품의 열에서 가장 위와 가장 아래 디렉터리를 잇습니다.",
       shared: "행 오른쪽의 숫자는 그 디렉터리에 파일을 직접 둔 부품의 수입니다.",

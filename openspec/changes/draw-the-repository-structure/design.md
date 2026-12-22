@@ -70,8 +70,8 @@ files read. Without a checkout the facts hold no bytes and no part's files.
 - The column head names the part; under it stand its total bytes and number of files, and the number of
   directories it stands in.
 - The legend under the rows states each mark the page draws in the page's words: the bar and its number, the dark
-  bar, the line only when a part stands in two or more directories, and the count of parts only when a row is
-  shared.
+  bar only when some bar is drawn, the line only when a part stands in two or more directories, and the count of
+  parts only when a row is shared.
 - Applies to: `src/plates/whereabouts.mjs`, `src/overview/house.typ`.
 
 ### D4. The record, the words and the house class

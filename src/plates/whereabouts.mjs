@@ -136,12 +136,10 @@ export function whereaboutsOf(model, facts, words) {
     }
   }
   /** @type {Whereabouts["legend"]} */
-  const legend = [
-    { mark: "bar", text: words.legend.bar },
-    { mark: "dark", text: words.legend.dark },
-  ];
-  // The legend names the line only when a part stands in two or more directories, and the count of parts only when
-  // a row is shared.
+  const legend = [{ mark: "bar", text: words.legend.bar }];
+  // The legend names the dark bar only when some bar is drawn, the line only when a part stands in two or more
+  // directories, and the count of parts only when a row is shared.
+  if (scale > 0) legend.push({ mark: "dark", text: words.legend.dark });
   if (columns.some((column) => column.cells.length > 1))
     legend.push({ mark: "line", text: words.legend.line });
   if (rows.some((row) => row.shared !== null))

@@ -35,11 +35,13 @@
 
 ## 4. Checks
 
-- [x] 4.1 `tests/plates-whereabouts.test.mjs` (new): rows, columns and their order, cells and dark marks, shared
-      counts, the legend, no page without a checkout or files, the page's place between the plates and the index,
-      the five languages, the refusal, zero-byte files, root-only parts, a holding directory that is an ancestor,
-      a single-branch ancestor, ordering ties, KB boundaries, a two-line name and an unbreakable word, and no
-      overlap of the shared count. No existing page-count pin changes.
+- [x] 4.1 `tests/plates-whereabouts.test.mjs` and `tests/plates-whereabouts-fit.test.mjs` (new, with
+      `tests/fixtures/whereabouts.mjs`): rows, columns and their order, cells and dark marks, shared counts, the
+      legend, no page without a checkout or files, the page's place between the plates and the index, the five
+      languages, the twelve pages with an overview and six views, zero-byte files, root-only parts, a holding
+      directory that is an ancestor, a single-branch ancestor, ordering ties, KB boundaries, a two-line name, the
+      refusals and the names the class does not break, and no overlap of the shared count. No existing
+      page-count pin changes.
       Met 2026-12-22: the tests pass; the existing plates, facts, delivery and line tests pass unchanged, the
       checkout deliveries among them included, since none pins a page count and the page fits.
 - [x] 4.2 `npm run check:static` passes in the lane, and the focused tests pass. The full suite is run by the

@@ -187,8 +187,13 @@ test("names in any script break where Typst breaks, and no label overruns its co
   const hanBox = han.boxes.find(({ page, text }) => page === 5 && text === hanLabel);
   assert.ok(hanBox, "no box for the Han name");
   assert.ok(hanBox.h > 15, `the Han name does not wrap onto a second line (h=${hanBox.h})`);
-  // A hyphen or a slash before digits is no break: a short name like this fits on one line and is accepted.
-  for (const label of [`a-${"1".repeat(104)}`, `a/${"1".repeat(104)}`]) {
+  // A hyphen or a slash before digits is no break, and a zero-width space is a break: these short names are
+  // accepted.
+  for (const label of [
+    `a-${"1".repeat(104)}`,
+    `a/${"1".repeat(104)}`,
+    `${"x".repeat(60)}\u200B${"x".repeat(60)}`,
+  ]) {
     const numeric = await evalPlates(
       t,
       {
@@ -224,6 +229,14 @@ test("names in any script break where Typst breaks, and no label overruns its co
     `x ${"「".repeat(81)}(中`,
     `A ${"中\u2007".repeat(120)}`,
     `A ${"中\uFEFF".repeat(120)}`,
+    `z abc ${"( ".repeat(40)}${"x".repeat(105)}`,
+    `z abc ${"“ ".repeat(40)}${"x".repeat(105)}`,
+    `z abc ${"中”".repeat(120)}`,
+    `z abc ${"中’".repeat(120)}`,
+    `z abc ${'中"'.repeat(120)}`,
+    `z abc ${"中'".repeat(120)}`,
+    `z abc ${"中»".repeat(120)}`,
+    `${"x".repeat(130)}\u200B${"x".repeat(20)}`,
   ]) {
     const unbroken = twoParts(label, "B");
     await assert.rejects(

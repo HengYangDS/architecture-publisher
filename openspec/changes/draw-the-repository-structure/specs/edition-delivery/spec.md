@@ -80,8 +80,8 @@ width.
 ### Requirement: The legend of the repository's structure page
 
 The page SHALL set a legend under its rows, in the model's language, naming each mark the page draws: the bar and
-its number in KB (1000 bytes), the dark bar, the line only when a part stands in two or more directories, and the
-count of parts only when a row is shared.
+its number in KB (1000 bytes), the dark bar only when some bar is drawn, the line only when a part stands in two
+or more directories, and the count of parts only when a row is shared.
 
 #### Scenario: A legend for the marks drawn
 

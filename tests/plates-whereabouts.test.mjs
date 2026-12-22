@@ -100,10 +100,11 @@ test("zero-byte files still count their part in a shared directory, with a zero 
       { kb: "0", dark: true },
     ],
   );
-  // A shared row and no part in two directories: the legend names the count and no line.
+  // No bar is drawn, a shared row stands and no part stands in two directories: the legend names the bar (whose
+  // number stands), the count and neither the dark bar nor the line.
   assert.deepEqual(
     w.legend.map(({ mark }) => mark),
-    ["bar", "dark", "shared"],
+    ["bar", "shared"],
   );
   const set = await evalPlates(t, { model, plates: [plateOf(1, ["a", "b"])], facts }, PAGE);
   assert.equal(set.pages, 6);
@@ -271,6 +272,7 @@ test("nested group rows through unshown ancestors, and a root shared by two part
 test("a build without a checkout, or with no part owning a file, has no such page", () => {
   const model = work("en");
   assert.equal(whereaboutsOf(model, recordFacts(), wordsOf("en")), null);
+  assert.equal(whereaboutsOf(model, { ...recordFacts(), part: undefined }, wordsOf("en")), null);
   const none = factsWith({ a: measured({}), b: measured({}) });
   assert.equal(whereaboutsOf(model, none, wordsOf("en")), null);
   assert.equal(recordOf({ model, plates: [], facts: recordFacts() }).whereabouts, null);

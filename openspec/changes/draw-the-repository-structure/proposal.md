@@ -20,8 +20,8 @@ directory.
   `src/plates/whereabouts.mjs` and `src/plates/whereabouts-words.mjs` are new; `house.typ` gains
   `_whereabouts-page`.
 - `plates_structure_page_too_long` (with `plates_reading_too_long`): rows at their least pitch, columns at their
-  least width, a part's name over two lines or an unbreakable piece wider than its column, totals or directory
-  counts wider than their column, or a legend wider than the body are refused.
+  least width, a part's name over two lines or an unbreakable piece wider than its column, totals, directory
+  counts or the numbers beside its bars wider than their column, or a legend wider than the body are refused.
 - Every delivery built with a checkout whose parts own files gains one page, so its page count and bytes change.
 
 ## Capabilities
