@@ -1657,9 +1657,10 @@ them: the count's cell holds a count, a status's cell names its status, and the 
 
 ### Requirement: The repository's structure page
 
-The plates SHALL set one page of the repository's structure after the plates and before the index, headed by its
-title and a lead and bookmarked, and it SHALL be no row of the contents. The page's words SHALL be set in the
-model's language.
+The plates SHALL set the repository's structure after the plates and before the index, on one or more pages headed
+by its title and a lead and bookmarked, and it SHALL be no row of the contents. Its rows and columns SHALL
+continue on further pages under the same head, each page carrying its band of rows, its band of columns, the
+legend and the foot. The page's words SHALL be set in the model's language.
 
 #### Scenario: The page stands between the plates and the index
 
@@ -1671,6 +1672,23 @@ model's language.
 
 - **WHEN** a model is built without a checkout, or no part of it owns a file
 - **THEN** the plates have no repository's structure page
+
+#### Scenario: Many parts take further pages
+
+- **WHEN** the parts that own files stand in more columns than one page holds at their column width
+- **THEN** the columns continue on further pages under the same head, each carrying its rows and the legend,
+  before the index
+
+#### Scenario: A band with no cell takes no page
+
+- **WHEN** a band of rows and a band of columns share no cell
+- **THEN** no page is set for the pair, unless the row band holds no cell at all, whose rows take one page
+
+#### Scenario: Many directories take further pages
+
+- **WHEN** the directories stand in more rows than one page holds at the least pitch
+- **THEN** the rows continue on further pages under the same head, each carrying its columns and the legend,
+  before the index
 
 ### Requirement: The rows of the repository's structure page
 
@@ -1697,10 +1715,10 @@ labelled `/`.
 ### Requirement: The columns of the repository's structure page
 
 The page SHALL draw a column for each part that owns files, ordered by the row of its largest directory: a bar
-for the bytes a part places directly in a directory on one scale, the part's largest directory dark, a line
-joining its topmost and bottommost directory, and the count of parts in a directory more than one part places
-files in. Under each part's name the column SHALL state its total bytes and number of files, and the number of
-directories it stands in.
+for the bytes a part places directly in a directory on one scale, its largest directory dark, a line joining its
+topmost and bottommost directory within the page's row band, and the count of parts in a directory more than one
+part places files in. Under each name the column states its total bytes, files and directories, and a part's
+column repeats on each page of its column band.
 
 #### Scenario: A part in two directories
 
@@ -1710,26 +1728,25 @@ directories it stands in.
 
 ### Requirement: The repository's structure page fits
 
-The repository's structure page SHALL be refused with `plates_structure_page_too_long` when its rows do not fit the
-body at their least pitch, its columns leave less than the least width for a bar and its number, a part's name
-takes more than two lines or a piece of it the class does not break is wider than its column, a part's totals,
-number of directories or the numbers beside its bars do not fit their column, or its legend passes the body's
-width.
+The repository's structure page SHALL be refused with `plates_structure_page_too_long` when the body leaves no
+room for one row at its least pitch or one column at the least width, a part's name takes more than two lines in
+the room the rows leave or an unbreakable piece is wider than that room, totals, directory count or numbers are
+wider than that room, or the legend passes the body's width.
 
 #### Scenario: Too many directories
 
-- **WHEN** the directories a model's parts own files in are too many for the body at the least pitch
+- **WHEN** the body leaves no room for one row at the least pitch
 - **THEN** the build refuses with `plates_structure_page_too_long`
 
 #### Scenario: Too many parts
 
-- **WHEN** the parts that own files leave less than the least width for a column
+- **WHEN** the rows' left column leaves less than the least width for one part column
 - **THEN** the build refuses with `plates_structure_page_too_long`
 
 #### Scenario: A part's name too long
 
-- **WHEN** a part's name takes more than two lines in its column, or an unbreakable piece of it is wider than its
-  column
+- **WHEN** a part's name takes more than two lines in the room the rows leave, or an unbreakable piece of it is
+  wider than that room
 - **THEN** the build refuses with `plates_structure_page_too_long`
 
 ### Requirement: The legend of the repository's structure page
@@ -2054,3 +2071,15 @@ drawn in the accent at the heavier weight. The style SHALL set no bar, icon or s
 - **WHEN** a plate in the `swiss` style draws a relation the view emphasises
 - **THEN** its wire is drawn in the accent at the heavier weight, and every other wire in the ink at the relation
   weight
+
+### Requirement: The column width of the repository's structure page
+
+The page SHALL size its part columns by the narrowest width, at least the least column width, that holds every
+part's name in two lines and its totals, directory count and numbers; the columns a page holds SHALL follow from
+that width and share the room equally.
+
+#### Scenario: A name that needs two lines widens the columns
+
+- **WHEN** a part's name takes more than two lines at the least column width
+- **THEN** every column on the page is wide enough to hold the name in two lines, and the columns a page holds
+  follow from that width
