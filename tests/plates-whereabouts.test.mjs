@@ -6,7 +6,7 @@ import { minimalModel } from "./fixtures/models.mjs";
 import { everyBlock } from "./fixtures/overview-statements.mjs";
 import { evalPlates, plateOf, recordOf, work } from "./fixtures/plates-typeset.mjs";
 import { recordFacts } from "./fixtures/record-facts.mjs";
-import { PAGE, factsWith, measured, twoParts, wordsOf } from "./fixtures/whereabouts.mjs";
+import { PAGE, factsWith, measured, wordsOf } from "./fixtures/whereabouts.mjs";
 
 // The repository's structure page: where each part's files stand in the repository at the pin, drawn from the
 // measured facts alone. Rows are the directories that hold them and the forking ancestors above them; columns are
