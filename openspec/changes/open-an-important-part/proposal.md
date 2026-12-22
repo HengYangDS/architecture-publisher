@@ -6,7 +6,7 @@ reads: the structure of its repository, an important part opened, its history in
 pins. The structure page landed on 2026-12-22 (`draw-the-repository-structure`). The product reads at the pin each
 part's owned files with their bytes and age bands, each relation's ends, label and cited files, and each part's
 kind and details; no page yet opens one part: its files by name and the file that carries each relation. The
-Part Plate prototype of 2026-11-15 ([prototypes of the edition's figures](../../../../docs/research/figure-prototypes.md),
+Part Plate prototype of 2026-11-15 ([prototypes of the edition's figures](../../../docs/research/figure-prototypes.md),
 round 3, `local-expansion`) was kept to build first: the part opened on its own plate lists its files by name and
 the file that carries each relation; the round 4 system keeps it, and the contract's end state names "a plate of
 its own that lists its files and the file that carries each relation" as the part's third size.
