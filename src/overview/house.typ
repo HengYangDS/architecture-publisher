@@ -1481,7 +1481,7 @@
   // statements above the key, the key above the foot rule and clear of the figure's column, and the two foot texts apart.
   context {
     let box = _page-look.body
-    let tall(it, size, weight: "regular", fill: ink, w, pitch, tracking: 0pt) = measure(block(width: w, {
+    let tall(it, size, weight, fill, w, pitch, tracking) = measure(block(width: w, {
       set par(leading: pitch, spacing: 0pt, justify: false)
       set text(size: size, weight: weight, fill: fill, tracking: tracking, top-edge: "baseline", bottom-edge: "baseline")
       it
@@ -1489,7 +1489,7 @@
     if pt(s.title.top) + tall(p.title, pt(s.title.size), "bold", ink, pt(s.title.width), pt(s.title.pitch), track(-1.5)) > pt(s.title.questionTop) + 0.01pt {
       panic("overview_swiss_refused: the title takes more lines than fit above its question")
     }
-    let question-bottom = pt(s.title.questionTop) + tall(p.question, pt(s.title.questionSize), "regular", ink, pt(s.title.questionWidth), pt(s.title.questionPitch))
+    let question-bottom = pt(s.title.questionTop) + tall(p.question, pt(s.title.questionSize), "regular", ink, pt(s.title.questionWidth), pt(s.title.questionPitch), track(0pt))
     if question-bottom > calc.min(pt(s.statements.top), pt(box.top)) + 0.01pt {
       panic("overview_swiss_refused: the question takes more lines than fit above the statements and the figure")
     }
