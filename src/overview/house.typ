@@ -1591,9 +1591,16 @@
   let bases = range(inner.len()).map(i => if i == 0 { base } else { close })
   if not _fits(inner.zip(bases).map(((h, b)) => h + b).sum()) { bases = inner.map(_ => close) }
   let heights = inner.zip(bases).map(((h, b)) => h + b)
+  // A face wider than the house's sets the notes longer: the close then stands nearer its rule, down to the floor
+  // that keeps a label clear of the rule above it.
   if not _fits(heights.sum()) {
-    panic("plates_front_too_long: the overview's entry, the scope, the limits and the reading note are "
-      + str(calc.ceil(heights.sum().pt())) + " points tall, and the page holds " + str(_body.pt()))
+    let nearer = (heights.sum() - _body) / inner.len()
+    if close - nearer < 16pt {
+      panic("plates_front_too_long: the overview's entry, the scope, the limits and the reading note are "
+        + str(calc.ceil(heights.sum().pt())) + " points tall, and the page holds " + str(_body.pt()))
+    }
+    bases = bases.map(b => b - nearer)
+    heights = inner.zip(bases).map(((h, b)) => h + b)
   }
   let gap = (_body - heights.sum()) / inner.len()
   let (y, tops) = (first, ())
