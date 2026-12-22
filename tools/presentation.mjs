@@ -1,7 +1,6 @@
 // The repository tools' presentation module, the one place their result lines (standard output) and diagnostic
 // lines (standard error) are written. The Screen Surface standard of the product design contract asks every
-// screen write to go through a presentation module; the `[screen].modules` declaration follows once the bound
-// ETHOS reads it.
+// screen write to go through a presentation module; `.ethos/profile.toml` declares this module under `[screen]`.
 
 /**
  * Write one result line to standard output.

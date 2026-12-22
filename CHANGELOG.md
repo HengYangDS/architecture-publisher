@@ -94,6 +94,9 @@ remain pre-release contracts and may contain incompatible changes.
 
 ### Changed
 
+- ETHOS 0.2.0-beta.18 replaces 0.2.0-beta.14 for linux-arm64, linux-x64 and macos-arm64, locked through
+  `github:HengYangDS/ethos` with provenance; `.ethos/profile.toml` declares `[screen]` modules `src/cli/report.mjs`
+  and `tools/presentation.mjs`. No output text changes.
 - Repository tools and the command line write their screen output through presentation modules: the new
   `tools/presentation.mjs` (`say`, `sayJson`, `diagnose`), `src/cli/report.mjs` (`writeOutput`) and a held
   reply stream in the two worker processes. No output text changes.
