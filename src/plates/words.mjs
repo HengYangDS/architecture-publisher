@@ -107,7 +107,11 @@ const WORDS = Object.freeze({
       "Acceptance records who accepted which bytes and when; it does not certify that the architecture is correct.",
     colophonNote: (record, signature) =>
       `The acceptance record published with these plates (${signature ? `${record} and ${signature}` : record}) holds the SHA-256 of this page and the manifest; check it with archpub verify.`,
-    swiss: Object.freeze({ parts: "parts", relations: "relations", paths: (revision) => `paths at ${revision}` }),
+    swiss: Object.freeze({
+      parts: "parts",
+      relations: "relations",
+      paths: (revision) => `paths at ${revision}`,
+    }),
     sheet: Object.freeze({
       generalNotes: "General notes",
       relationNumber: "Rel. no.",
@@ -186,7 +190,11 @@ const WORDS = Object.freeze({
     colophonScope: "验收记录写明谁在何时验收了哪些字节，并不证明架构正确。",
     colophonNote: (record, signature) =>
       `随本图册出版的验收记录（${signature ? `${record} 与 ${signature}` : record}）载有本页与清单的 SHA-256，可用 archpub verify 核验。`,
-    swiss: Object.freeze({ parts: "部件数", relations: "关系数", paths: (revision) => `钉在 ${revision} 的路径数` }),
+    swiss: Object.freeze({
+      parts: "部件数",
+      relations: "关系数",
+      paths: (revision) => `钉在 ${revision} 的路径数`,
+    }),
     sheet: Object.freeze({
       generalNotes: "说明",
       relationNumber: "关系编号",
@@ -264,7 +272,11 @@ const WORDS = Object.freeze({
     colophonScope: "驗收記錄寫明誰在何時驗收了哪些位元組，並不證明架構正確。",
     colophonNote: (record, signature) =>
       `隨本圖冊出版的驗收記錄（${signature ? `${record} 與 ${signature}` : record}）載有本頁與清單的 SHA-256，可用 archpub verify 核驗。`,
-    swiss: Object.freeze({ parts: "部件數", relations: "關係數", paths: (revision) => `釘在 ${revision} 的路徑數` }),
+    swiss: Object.freeze({
+      parts: "部件數",
+      relations: "關係數",
+      paths: (revision) => `釘在 ${revision} 的路徑數`,
+    }),
     sheet: Object.freeze({
       generalNotes: "說明",
       relationNumber: "關係編號",
@@ -344,7 +356,11 @@ const WORDS = Object.freeze({
       "La aceptación registra quién aceptó qué bytes y cuándo; no certifica que la arquitectura sea correcta.",
     colophonNote: (record, signature) =>
       `El registro de aceptación publicado con estas láminas (${signature ? `${record} y ${signature}` : record}) contiene el SHA-256 de esta página y del manifiesto; compruébelo con archpub verify.`,
-    swiss: Object.freeze({ parts: "partes", relations: "relaciones", paths: (revision) => `rutas en ${revision}` }),
+    swiss: Object.freeze({
+      parts: "partes",
+      relations: "relaciones",
+      paths: (revision) => `rutas en ${revision}`,
+    }),
     sheet: Object.freeze({
       generalNotes: "Notas generales",
       relationNumber: "N.º rel.",
@@ -424,7 +440,11 @@ const WORDS = Object.freeze({
       "승인은 누가 언제 어떤 바이트를 승인했는지 기록하며, 아키텍처가 옳음을 보증하지는 않습니다.",
     colophonNote: (record, signature) =>
       `이 도판과 함께 발행된 승인 기록(${signature ? `${record} 및 ${signature}` : record})에는 이 쪽과 매니페스트의 SHA-256이 담겨 있으며, archpub verify로 확인할 수 있습니다.`,
-    swiss: Object.freeze({ parts: "부품 수", relations: "관계 수", paths: (revision) => `${revision}의 경로 수` }),
+    swiss: Object.freeze({
+      parts: "부품 수",
+      relations: "관계 수",
+      paths: (revision) => `${revision}의 경로 수`,
+    }),
     sheet: Object.freeze({
       generalNotes: "일반 사항",
       relationNumber: "관계 번호",

@@ -21,6 +21,23 @@ const LOOKS = JSON.parse(
 export const CATEGORY_LOOKS = LOOKS.categories;
 /** The category of a part that names no kind: the model's default category. */
 const KINDLESS_CATEGORY = LOOKS.kindless;
+/**
+ * The role a kind's colour block takes when a style fills parts by their kind's category (`fill: "kind"`): the
+ * accent for the category the house marks with the accent, the ink for one outside the system, the paper for the
+ * database, and the field for every other.
+ * @param {string} category
+ * @returns {"accent" | "ink" | "paper" | "field"}
+ */
+export function fillRoleOf(category) {
+  const look = CATEGORY_LOOKS[category];
+  return look?.accent
+    ? "accent"
+    : look?.outside
+      ? "ink"
+      : category === "database"
+        ? "paper"
+        : "field";
+}
 /** How a group that stands for its members looks: its own icon, and the category whose look it takes. */
 const GROUP_LOOK = LOOKS.group;
 

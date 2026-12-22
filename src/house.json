@@ -98,12 +98,7 @@
       "colours": "Indigo blues on a warm white, with a brown accent.",
       "ground": "#f6f5f1",
       "ink": "#25282c",
-      "dye": [
-        "#b7d8db",
-        "#7099ae",
-        "#507089",
-        "#334965"
-      ],
+      "dye": ["#b7d8db", "#7099ae", "#507089", "#334965"],
       "accent": "#7a5534"
     },
     "persimmon": {
@@ -114,12 +109,7 @@
       "colours": "Persimmon-tannin browns, with a slate blue accent.",
       "ground": "#f6f4ef",
       "ink": "#2b2622",
-      "dye": [
-        "#e0d2bd",
-        "#b8a48d",
-        "#947761",
-        "#6c4d3c"
-      ],
+      "dye": ["#e0d2bd", "#b8a48d", "#947761", "#6c4d3c"],
       "accent": "#3e5873"
     },
     "soot": {
@@ -130,12 +120,7 @@
       "colours": "The greys of pine-soot ink, with a warm grey accent.",
       "ground": "#f5f5f3",
       "ink": "#232527",
-      "dye": [
-        "#d5d8da",
-        "#9ea1a4",
-        "#6a6d71",
-        "#3a3d41"
-      ],
+      "dye": ["#d5d8da", "#9ea1a4", "#6a6d71", "#3a3d41"],
       "accent": "#66625a"
     },
     "patina": {
@@ -146,12 +131,7 @@
       "colours": "The green that grows on bronze, with a brown accent.",
       "ground": "#f3f3ec",
       "ink": "#192724",
-      "dye": [
-        "#bcd2b7",
-        "#8aad8d",
-        "#508a74",
-        "#1a655d"
-      ],
+      "dye": ["#bcd2b7", "#8aad8d", "#508a74", "#1a655d"],
       "accent": "#754d36"
     },
     "gromwell": {
@@ -162,12 +142,7 @@
       "colours": "Gromwell-root purples, with a haze-wood gold accent.",
       "ground": "#f4f3f7",
       "ink": "#2b1f2d",
-      "dye": [
-        "#dec5da",
-        "#b699b2",
-        "#8e708c",
-        "#694868"
-      ],
+      "dye": ["#dec5da", "#b699b2", "#8e708c", "#694868"],
       "accent": "#8a6429"
     },
     "lavender": {
@@ -178,12 +153,7 @@
       "colours": "The purples of Werner's Nomenclature, with a verdigris green accent.",
       "ground": "#f0f3f7",
       "ink": "#212635",
-      "dye": [
-        "#d0c4e0",
-        "#a09dbf",
-        "#72779f",
-        "#47527f"
-      ],
+      "dye": ["#d0c4e0", "#a09dbf", "#72779f", "#47527f"],
       "accent": "#246e62"
     },
     "chestnut": {
@@ -194,12 +164,7 @@
       "colours": "Red-black lacquer browns, with a sunken green lacquer accent.",
       "ground": "#f5efe7",
       "ink": "#271c19",
-      "dye": [
-        "#d8b5a8",
-        "#b18b80",
-        "#8c645a",
-        "#673e36"
-      ],
+      "dye": ["#d8b5a8", "#b18b80", "#8c645a", "#673e36"],
       "accent": "#316354"
     },
     "kariyasu": {
@@ -210,12 +175,7 @@
       "colours": "Kariyasu yellows that age to green, with a deep indigo accent.",
       "ground": "#f4f3ea",
       "ink": "#22291c",
-      "dye": [
-        "#d4d9ac",
-        "#a1b38d",
-        "#6f8f70",
-        "#3d6c54"
-      ],
+      "dye": ["#d4d9ac", "#a1b38d", "#6f8f70", "#3d6c54"],
       "accent": "#1c587c"
     }
   },
@@ -251,10 +211,7 @@
         "meaning": "a relation another relation already leads to",
         "answers": "Does a reader reach this relation through another line of the view?",
         "page": "a connection's line, as the page's renderer draws it",
-        "dash": [
-          9,
-          6
-        ],
+        "dash": [9, 6],
         "tested": false,
         "key": "implied"
       },
@@ -263,12 +220,7 @@
         "answers": "Is part X inside the described repository?",
         "page": "a region around the parts inside, as the page's renderer draws it",
         "stroke": 1.6,
-        "dash": [
-          24,
-          4,
-          2.5,
-          4
-        ],
+        "dash": [24, 4, 2.5, 4],
         "tested": true,
         "key": "boundary"
       },
@@ -299,10 +251,7 @@
         "meaning": "a planned part or relation",
         "answers": "Is X built, planned or retired?",
         "page": "a dashed line for a relation, the same as a retired one",
-        "dash": [
-          24,
-          6
-        ],
+        "dash": [24, 6],
         "tested": false,
         "key": "planned",
         "keyDash": "dashed"
@@ -311,10 +260,7 @@
         "meaning": "a retired part or relation",
         "answers": "Is X built, planned or retired?",
         "page": "a dashed line for a relation, the same as a planned one",
-        "dash": [
-          1.5,
-          3.5
-        ],
+        "dash": [1.5, 3.5],
         "tested": false,
         "key": "retired",
         "keyDash": "dotted"
@@ -374,12 +320,7 @@
       "palette": {
         "ground": "#ffffff",
         "ink": "#11406b",
-        "dye": [
-          "#d4dfea",
-          "#a0b5c9",
-          "#6f8ca9",
-          "#3f6489"
-        ],
+        "dye": ["#d4dfea", "#a0b5c9", "#6f8ca9", "#3f6489"],
         "accent": "#11406b"
       },
       "faces": {
@@ -494,9 +435,7 @@
         "boundaryMono": true,
         "composition": "columns"
       },
-      "omits": [
-        "emphasis"
-      ]
+      "omits": ["emphasis"]
     },
     "monograph": {
       "name": {
@@ -506,12 +445,7 @@
       "palette": {
         "ground": "#ffffff",
         "ink": "#161616",
-        "dye": [
-          "#dcdcdc",
-          "#afafaf",
-          "#848484",
-          "#5c5c5c"
-        ],
+        "dye": ["#dcdcdc", "#afafaf", "#848484", "#5c5c5c"],
         "accent": "#a3171b"
       },
       "faces": {
@@ -561,12 +495,7 @@
         "lift": false
       },
       "ink": {
-        "dye": [
-          0.82,
-          0.56,
-          0.3,
-          0
-        ]
+        "dye": [0.82, 0.56, 0.3, 0]
       }
     },
     "swiss": {
@@ -577,12 +506,7 @@
       "palette": {
         "ground": "#ffffff",
         "ink": "#111111",
-        "dye": [
-          "#e8e8e3",
-          "#c4c4bf",
-          "#8c8c88",
-          "#4d4d4a"
-        ],
+        "dye": ["#e8e8e3", "#c4c4bf", "#8c8c88", "#4d4d4a"],
         "accent": "seal.cinnabar"
       },
       "faces": {

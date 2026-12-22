@@ -1,5 +1,5 @@
 import { HOUSE } from "../house.mjs";
-import { CATEGORY_LOOKS } from "../kinds.mjs";
+import { CATEGORY_LOOKS, fillRoleOf } from "../kinds.mjs";
 import { ROUTE } from "../layout/measure.mjs";
 
 /**
@@ -160,25 +160,26 @@ export function colorsOf({ palette, figure, dye, style = null }) {
       field: dye.newest,
       none: "none",
     })[name] ?? otherwise;
-  // A style whose parts are flat fields filled by their kind's category (`fill: "kind"`) draws each category as the
-  // house's table places it: the accent for the category marked with the accent, the ink for one outside the system,
-  // the paper within an ink stroke for the database, and the palette's lightest dye for every other; the name prints
-  // in the ink that contrasts with the fill.
+  // A style whose parts are flat fields filled by their kind's category (`fill: "kind"`) draws each category in
+  // the role its kind's category takes (see fillRoleOf): the name prints in the ink that contrasts with the fill.
+  const fillRoles = Object.freeze({
+    accent: Object.freeze({ fill: palette.ochre, ink: palette.paper, stroke: "none", weight: 0 }),
+    ink: Object.freeze({ fill: palette.ink, ink: palette.paper, stroke: "none", weight: 0 }),
+    paper: Object.freeze({
+      fill: palette.paper,
+      ink: palette.ink,
+      stroke: palette.ink,
+      weight: 4.8,
+    }),
+    field: Object.freeze({ fill: dye.newest, ink: palette.ink, stroke: "none", weight: 0 }),
+  });
   const fills =
     look?.fill === "kind"
       ? Object.freeze(
           Object.fromEntries(
-            Object.entries(CATEGORY_LOOKS).map(([category, look]) => [
+            Object.keys(CATEGORY_LOOKS).map((category) => [
               category,
-              Object.freeze(
-                look.accent
-                  ? { fill: palette.ochre, ink: palette.paper, stroke: "none", weight: 0 }
-                  : look.outside
-                    ? { fill: palette.ink, ink: palette.paper, stroke: "none", weight: 0 }
-                    : category === "database"
-                      ? { fill: palette.paper, ink: palette.ink, stroke: palette.ink, weight: 4.8 }
-                      : { fill: dye.newest, ink: palette.ink, stroke: "none", weight: 0 },
-              ),
+              fillRoles[fillRoleOf(category)],
             ]),
           ),
         )

@@ -377,7 +377,12 @@ export function inkTokens(palette, shares) {
  */
 function declaredColor(value) {
   if (COLOR.test(value)) return lower(value);
-  const found = value.split(".").reduce((/** @type {any} */ at, key) => (at == null ? at : at[key]), HOUSE);
+  const found = value
+    .split(".")
+    .reduce(
+      (/** @type {any} */ at, key) => (at === null || at === undefined ? at : at[key]),
+      HOUSE,
+    );
   if (typeof found !== "string") throw new Error(`The style names no house colour "${value}".`);
   return lower(found);
 }
