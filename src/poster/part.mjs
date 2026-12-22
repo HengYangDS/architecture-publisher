@@ -328,11 +328,14 @@ export function drawCard(part, inset, draw) {
   // The plates' style says whether a card has an outline, how round and heavy it is, whether it is lifted, and
   // whether it carries its category's bar, which straddles the card's left edge.
   const L = C.look;
+  // A style whose parts are flat fields filled by kind (`fill: "kind"`) draws this card's field in its category's
+  // fill, its stroke and the ink its name prints in.
+  const field = C.fills?.[/** @type {keyof typeof C.fills} */ (look.category)] ?? null;
   if (L?.box !== false)
     draw.shapes.push(
       `<rect x="${fixed(x)}" y="${fixed(y)}" width="${width}" height="${height}" rx="${L ? L.radius : card.radius}" ` +
-        `fill="${muted ? C.external : C.card}" stroke="${muted ? C.externalStroke : C.cardStroke}" ` +
-        `stroke-width="${L?.weight ?? HOUSE.strokes.card}"${L?.lift === false ? "" : ' filter="url(#lift)"'}${dash}/>`,
+        `fill="${muted ? C.external : field ? field.fill : C.card}" stroke="${muted ? C.externalStroke : field ? field.stroke : C.cardStroke}" ` +
+        `stroke-width="${field ? field.weight : (L?.weight ?? HOUSE.strokes.card)}"${L?.lift === false ? "" : ' filter="url(#lift)"'}${dash}/>`,
     );
   if (L?.bar !== false)
     draw.shapes.push(
@@ -343,6 +346,7 @@ export function drawCard(part, inset, draw) {
   return {
     look,
     hue,
+    field,
     bar:
       L?.bar === false
         ? null
@@ -371,7 +375,7 @@ export function drawCard(part, inset, draw) {
  */
 export function drawPart(part, draw) {
   const { x, y, width, height, component, text, styles, card, colors: C } = part;
-  const { look, hue, bar } = drawCard(part, card.pad, draw);
+  const { look, hue, field, bar } = drawCard(part, card.pad, draw);
   /** @type {Record<string, { x: number, y: number, width: number, height: number }>} */
   const regions = bar ? { bar } : {};
   const left = x + card.pad;
@@ -379,7 +383,7 @@ export function drawPart(part, draw) {
   // A card that centres its text centres the name and the kind as one block in the card's box, so the cards of a row,
   // all as tall as its tallest, keep their blank above and below the block alike.
   const centre = styles.card?.centre === true;
-  const ink = component.status === "retired" ? C.muted : C.ink;
+  const ink = component.status === "retired" ? C.muted : (field?.ink ?? C.ink);
   // Each region starts where the row's region starts, so the cards of a row are read across on shared lines; a row's
   // names stand at the one size that sets them all on one line.
   const { row } = part;
@@ -431,7 +435,7 @@ export function drawPart(part, draw) {
   const kindX = centre
     ? x + (width - draw.typefaces.measure(kind, styles.detail)) / 2
     : left + (icon ? size + MARK.gap : 0);
-  draw.text("cards", kind, kindX, top, styles.detail, C.muted);
+  draw.text("cards", kind, kindX, top, styles.detail, field?.ink ?? C.muted);
   const kindWidth = draw.typefaces.measure(kind, styles.detail);
   const kindLeft = icon ? Math.min(left, kindX) : kindX;
   const kindRight = Math.max(icon ? left + size : kindX, kindX + kindWidth);

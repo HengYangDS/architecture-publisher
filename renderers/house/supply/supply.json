@@ -35,6 +35,13 @@
       "license": "OFL-1.1",
       "license_file": "noto-serif-sc/LICENSE",
       "origin": "Unmodified members SubsetOTF/SC/NotoSerifSC-Regular.otf, SubsetOTF/SC/NotoSerifSC-Bold.otf and LICENSE of https://github.com/notofonts/noto-cjk/releases/download/Serif2.003/14_NotoSerifSC.zip (SHA-256 c58cd035ab2adb003510846db9ec80c35b1b97755d329486c3a1e88edfe6e98e); the licence is kept as LICENSE, its bytes unchanged"
+    },
+    {
+      "family": "Work Sans",
+      "version": "2.012",
+      "license": "OFL-1.1",
+      "license_file": "work-sans/LICENSE",
+      "origin": "Unmodified members WorkSans-Regular.ttf, WorkSans-Bold.ttf and WorkSans-OFL.txt taken from the style prototypes' font folder (build/runtime/work/style-prototypes/fonts, the Work Sans project's release 2.012); the licence is kept as LICENSE, its bytes unchanged"
     }
   ],
   "files": [
@@ -158,6 +165,27 @@
       "path": "noto-serif-sc/LICENSE",
       "bytes": 4301,
       "sha256": "6a73f9541c2de74158c0e7cf6b0a58ef774f5a780bf191f2d7ec9cc53efe2bf2"
+    },
+    {
+      "path": "work-sans/WorkSans-Regular.ttf",
+      "bytes": 188916,
+      "sha256": "e67985a843df0d3cdee51a3d0f329eb1774a344ad9ff0c9ab923751f1577e2a4",
+      "family": "Work Sans",
+      "weight": 400,
+      "style": "normal"
+    },
+    {
+      "path": "work-sans/WorkSans-Bold.ttf",
+      "bytes": 191304,
+      "sha256": "240d125fc9f8561363dc1ea3f513501253bd70942f41468f48f0b0cafb0c82e2",
+      "family": "Work Sans",
+      "weight": 700,
+      "style": "normal"
+    },
+    {
+      "path": "work-sans/LICENSE",
+      "bytes": 4397,
+      "sha256": "ace8c22a3326318b54e67c3691857929634205533f454a70ef5a3473ddb2e2ba"
     }
   ]
 }

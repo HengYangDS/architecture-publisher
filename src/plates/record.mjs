@@ -8,6 +8,7 @@ import {
   stagedSpecimen,
   two,
 } from "../names.mjs";
+import { CATEGORY_LOOKS } from "../kinds.mjs";
 import { wordsOf } from "../locale.mjs";
 import { backOf } from "./back.mjs";
 import { changeOf } from "./change.mjs";
@@ -295,6 +296,58 @@ function readingOf(figures, plates, words, facts, locale) {
 }
 
 /**
+ * The Swiss page's record: the view's statements, the sentences of its summary; its three counts, the parts the
+ * plate draws, the relations its figure draws and the paths those parts claim at the pin; its key, each kind drawn
+ * with its count and its category; and the facts of its foot.
+ */
+function swissOf({ plate, model, words, facts, drawn, release, short, date, publisher }) {
+  const owned = new Set();
+  for (const id of drawn) {
+    const group = model.groups.find((/** @type {any} */ one) => one.id === id);
+    for (const member of group ? group.members : [id]) for (const path of facts.owned(member)) owned.add(path);
+  }
+  const kindOf = (/** @type {string} */ id) =>
+    model.components.find((/** @type {any} */ one) => one.id === id)?.kind ?? null;
+  // The fill a kind's colour block takes on the Swiss key: the accent for the category the house marks with the
+  // accent, the ink for one outside the system, the paper within an ink stroke for the database, the lightest dye
+  // for every other.
+  const fillOf = (/** @type {string} */ category) => {
+    const look = CATEGORY_LOOKS[category];
+    return look?.accent ? "accent" : look?.outside ? "ink" : category === "database" ? "paper" : "field";
+  };
+  const kinds = model.kinds
+    .map((/** @type {any} */ kind) => ({
+      label: kind.label,
+      category: kind.category,
+      fill: fillOf(kind.category),
+      count: drawn.filter((id) => kindOf(id) === kind.id).length,
+    }))
+    .filter((one) => one.count > 0);
+  const relations = (plate.report?.paths ?? []).reduce((sum, path) => sum + path.relations.length, 0);
+  return {
+    statements: generalNotesOf(plate.summary ?? null, model.locale),
+    counts: {
+      parts: drawn.length,
+      relations,
+      paths: owned.size,
+      labels: {
+        parts: words.swiss.parts,
+        relations: words.swiss.relations,
+        paths: words.swiss.paths(short ?? ""),
+      },
+    },
+    kinds,
+    foot: {
+      work: `${model.title}${release ? ` ${release}` : ""}`,
+      revision: short,
+      date,
+      publisher: `Architecture Publisher ${publisher}`,
+      license: model.license ?? null,
+    },
+  };
+}
+
+/**
  * The plates' record.
  * @param {{
  *   model: any, plates: any[], icons: any,
@@ -392,6 +445,8 @@ export function platesRecord(input) {
         index,
         publisher: input.publisher,
       }),
+      // The Swiss page's record: its statements, counts, key and foot.
+      swiss: swissOf({ plate, model, words, facts, drawn: drawn[index], release, short, date, publisher: input.publisher }),
       // The sheet's general notes, which a drawing set numbers under its schedule: the view's own words.
       generalNotes: generalNotesOf(plate.summary ?? null, model.locale),
       schedule,

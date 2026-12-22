@@ -371,6 +371,18 @@ export function inkTokens(palette, shares) {
 }
 
 /**
+ * A colour a style declares: a hex value, or the dotted path of a house token (`seal.cinnabar`), which the house
+ * states once so a style names it and does not write its value a second time.
+ * @param {string} value
+ */
+function declaredColor(value) {
+  if (COLOR.test(value)) return lower(value);
+  const found = value.split(".").reduce((/** @type {any} */ at, key) => (at == null ? at : at[key]), HOUSE);
+  if (typeof found !== "string") throw new Error(`The style names no house colour "${value}".`);
+  return lower(found);
+}
+
+/**
  * Resolve a valid palette to its roles and tokens: null is the schema's default palette; a name is a
  * built-in palette, with its names in Chinese and English; roles are a custom palette, which has
  * none. Every palette derives its tokens from its roles in the same way.
@@ -385,7 +397,7 @@ export function resolvePalette(spec) {
     ground: lower(given.ground),
     ink: lower(given.ink),
     dye: Object.freeze(given.dye.map(lower)),
-    accent: lower(given.accent ?? given.dye[OLDEST]),
+    accent: declaredColor(given.accent ?? given.dye[OLDEST]),
   });
   return Object.freeze({ name, names, roles, tokens: derive(roles) });
 }

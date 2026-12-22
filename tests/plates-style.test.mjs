@@ -283,7 +283,7 @@ test("a page style the house does not hold is refused with the names it holds", 
     () => validateModel(styled(), options({ house: "cards" })),
     ({ problems }) =>
       problems[0].message ===
-        "must be one of register, drawing, monograph, signature in style.json" &&
+        "must be one of register, drawing, monograph, signature, swiss in style.json" &&
       problems[0].path === "/style/house",
   );
 });

@@ -34,6 +34,8 @@
 // cells, its notes, its schedule of parts and its drawing block, close the page.
 #let _sheet-look = if _foot-look == "sheet" { _page-look.sheet } else { none }
 #let _sheet-body = if _foot-look == "sheet" { _page-look.body } else { none }
+// A page drawn as the Swiss style (`foot: "swiss"`) is a grid poster whose measures its page states (`page.swiss`).
+#let _swiss-look = if _foot-look == "swiss" { _page-look.swiss } else { none }
 // A style whose quiet text is italic sets a plate's question so, in the serif its title is set in.
 #let _quiet-look = _look != none and _look.at("figure", default: none) != none and _look.figure.at("italic", default: false)
 // A style that sets its titles in a heavier weight names it in its page (`titleWeight`, 600 or more): its claim,
@@ -1051,12 +1053,12 @@
   let whole = p.standfirst == none
   let height = if whole { body-bottom - body-top } else { p.figureHeight * k }
   let figure-top = if whole { body-top } else { body-bottom - height }
-  if p.notes != none { _notes(p.notes) }
-  // A sheet draws its key down the right margin; no reading column stands beside a sheet's figure.
-  if _sheet-look == none and width < body - 1pt and p.notes == none {
+  if p.notes != none and _swiss-look == none { _notes(p.notes) }
+  // A sheet draws its key down the right margin; no reading column stands beside a sheet's or a Swiss page's figure.
+  if _sheet-look == none and _swiss-look == none and width < body - 1pt and p.notes == none {
     _reading(p, margin + width + 40pt, body - width - 40pt, height)
   }
-  if p.standfirst != none { _standfirst(p.standfirst, p.summary) }
+  if p.standfirst != none and _swiss-look == none { _standfirst(p.standfirst, p.summary) }
   place(top + left, dx: body-left, dy: figure-top, figure(alt: p.alt, box(width: width, height: height, {
     let canvas = (width: page-width - _hair, height: page-width - _hair)
     let shown = (canvas.width / k, canvas.height / k).map(str)
@@ -1420,6 +1422,78 @@
   _sheet-marks(p)
   _sheet-reading(p)
   _sheet-block(p)
+}
+
+// A page drawn as the Swiss style (`foot: "swiss"`): a grid poster. A heavy rule across the body under twelve column
+// ticks; the plate's number in the accent, a large bold grotesque title and its question at the left; the view's
+// counts of parts, relations and paths as large figures at the right; its statements numbered down the left column;
+// the figure in its box; a key of colour blocks with counts at the left; and a foot of a heavy rule over a line
+// naming the work at the left and the publisher at the right.
+#let _swiss-page(p, r) = {
+  let s = _swiss-look
+  let sw = p.swiss
+  let pt(n) = n * 1pt
+  let m = pt(s.margin)
+  let body = page-width - 2 * m
+  let zh = r.locale.split("-").first() == "zh"
+  let up(it) = if zh { it } else { upper(it) }
+  let track(n) = if zh { 0pt } else { n * 1pt }
+  let col(k) = m + k * body / s.rule.ticks
+  let fills = (accent: ochre, ink: ink, paper: paper, field: rgb(_house.dye.newest))
+  // A run of text whose first baseline stands at y, within a width it wraps in.
+  let run(x, y, it, size, weight: "regular", fill: ink, w: none, pitch: auto, tracking: 0pt, right: false) = {
+    if w == none { place(top + left, dx: x, dy: y, text(size: size, weight: weight, fill: fill, tracking: tracking, top-edge: "baseline", bottom-edge: "baseline", it)) } else {
+      place(top + left, dx: x, dy: y, block(width: w, {
+        set par(leading: pitch, spacing: 0pt, justify: false, align: if right { right } else { left })
+        set text(size: size, weight: weight, fill: fill, tracking: tracking, top-edge: "baseline", bottom-edge: "baseline")
+        it
+      }))
+    }
+  }
+  // The grid's ticks and the heavy rule over the title.
+  for k in range(s.rule.ticks + 1) {
+    let x = if k == s.rule.ticks { m + body - pt(s.rule.tickLength) } else { col(k) }
+    place(top + left, dx: x, dy: pt(s.rule.tickTop), line(length: pt(s.rule.tickLength), angle: 90deg, stroke: pt(s.rule.tickWidth) + mid))
+  }
+  place(top + left, dx: m, dy: pt(s.rule.top), rect(width: body, height: pt(s.rule.height), fill: ink))
+  // The title block: the plate's number in the accent, its title and its question; the view's counts at the right.
+  run(m, pt(s.title.numberTop), up(p.number), pt(s.title.numberSize), weight: "bold", fill: ochre, tracking: track(1.2))
+  run(m, pt(s.title.top), p.title, pt(s.title.size), weight: "bold", w: pt(s.title.width), pitch: pt(s.title.pitch), tracking: track(-1.5))
+  run(m, pt(s.title.questionTop), p.question, pt(s.title.questionSize), w: pt(s.title.questionWidth), pitch: pt(s.title.questionPitch))
+  let counts = ((sw.counts.parts, sw.counts.labels.parts), (sw.counts.relations, sw.counts.labels.relations), (sw.counts.paths, sw.counts.labels.paths))
+  for (k, (n, label)) in counts.enumerate() {
+    let x = col(s.counts.first) + k * pt(s.counts.step)
+    run(x, pt(s.counts.top), str(n), pt(s.counts.size), weight: "bold", tracking: track(-1.5))
+    run(x, pt(s.counts.top + s.counts.labelTop), up(label), pt(s.counts.labelSize), fill: mid, tracking: track(1.2), w: pt(s.counts.labelWidth), pitch: pt(s.counts.labelPitch))
+  }
+  // The view's statements, numbered down the left column.
+  context {
+    let y = pt(s.statements.top)
+    for (k, said) in sw.statements.enumerate() {
+      run(m, y, str(k + 1), pt(s.statements.numberSize), weight: "bold", fill: ochre)
+      run(m + pt(s.statements.indent), y, said, pt(s.statements.size), w: pt(s.statements.width), pitch: pt(s.statements.pitch))
+      let height = measure(block(width: pt(s.statements.width), {
+        set par(leading: pt(s.statements.pitch), spacing: 0pt, justify: false)
+        set text(size: pt(s.statements.size), top-edge: "baseline", bottom-edge: "baseline")
+        said
+      })).height
+      y += height + pt(s.statements.after)
+    }
+  }
+  // The figure in its box.
+  let k = 1pt / _house.plate.pixelsPerPoint
+  _plate(p, body-top: pt(s.figure.top), body-bottom: pt(s.figure.top) + p.figureHeight * k, body-left: pt(s.figure.left))
+  // The key: each kind's colour block with its name and count.
+  let y = pt(s.key.top)
+  for kind in sw.kinds {
+    place(top + left, dx: m, dy: y - pt(s.key.blockHeight * 0.72), rect(width: pt(s.key.blockWidth), height: pt(s.key.blockHeight), fill: fills.at(kind.fill), stroke: if kind.fill == "paper" { pt(s.key.stroke) + ink } else { none }))
+    run(m + pt(s.key.gap), y, [#kind.label #h(pt(6)) #text(weight: "bold")[#str(kind.count)]], pt(s.key.size))
+    y += pt(s.key.step)
+  }
+  // The foot: a heavy rule over a line of facts at the left and the publisher at the right.
+  place(top + left, dx: m, dy: pt(s.foot.ruleTop), rect(width: body, height: pt(s.foot.ruleHeight), fill: ink))
+  run(m, pt(s.foot.top), up([#sw.foot.work #h(pt(8)) #if sw.foot.revision != none { sw.foot.revision } #h(pt(8)) #if sw.foot.date != none { sw.foot.date }]), pt(s.foot.size), weight: "bold", tracking: track(1.2))
+  run(page-width - m - pt(600), pt(s.foot.top), up([#sw.foot.publisher #if sw.foot.license != none [#h(pt(8)) #sw.foot.license]]), pt(s.foot.size), tracking: track(1.2), w: pt(600), right: true)
 }
 
 /// The two halves of a page of rows, the gap between them, and the four columns the facts under the index stand at.
@@ -2272,7 +2346,7 @@
     }
     // A page drawn as a sheet rules no head and sets no key or title block: its caption, its schedule and its
     // drawing block stand in their place.
-    if _foot-look == "sheet" { _sheet-page(p) } else {
+    if _foot-look == "sheet" { _sheet-page(p) } else if _foot-look == "swiss" { _swiss-page(p, r) } else {
     _head(p.number, p.title, lead: p.question, label-style: (size: "title", font: display, fill: green, weight: _title-weight))
     // The line back: after the question, on its line, the overview's element that names this plate's view. Where it
     // passes the margin it gives way to the overview's word, and where that passes too there is none: a long question

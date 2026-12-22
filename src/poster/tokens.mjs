@@ -157,10 +157,35 @@ export function colorsOf({ palette, figure, dye, style = null }) {
       mid: palette.mid,
       accent: palette.ochre,
       paper: palette.paper,
+      field: dye.newest,
       none: "none",
     })[name] ?? otherwise;
+  // A style whose parts are flat fields filled by their kind's category (`fill: "kind"`) draws each category as the
+  // house's table places it: the accent for the category marked with the accent, the ink for one outside the system,
+  // the paper within an ink stroke for the database, and the palette's lightest dye for every other; the name prints
+  // in the ink that contrasts with the fill.
+  const fills =
+    look?.fill === "kind"
+      ? Object.freeze(
+          Object.fromEntries(
+            Object.entries(CATEGORY_LOOKS).map(([category, look]) => [
+              category,
+              Object.freeze(
+                look.accent
+                  ? { fill: palette.ochre, ink: palette.paper, stroke: "none", weight: 0 }
+                  : look.outside
+                    ? { fill: palette.ink, ink: palette.paper, stroke: "none", weight: 0 }
+                    : category === "database"
+                      ? { fill: palette.paper, ink: palette.ink, stroke: palette.ink, weight: 4.8 }
+                      : { fill: dye.newest, ink: palette.ink, stroke: "none", weight: 0 },
+              ),
+            ]),
+          ),
+        )
+      : null;
   return Object.freeze({
     look,
+    fills,
     paper: palette.paper,
     ink: palette.ink,
     muted: palette.soft,

@@ -9,7 +9,7 @@
     "house": {
       "description": "A page style of the house; the first is the style of a file that names none.",
       "type": "string",
-      "enum": ["register", "drawing", "monograph", "signature"],
+      "enum": ["register", "drawing", "monograph", "signature", "swiss"],
       "default": "register"
     },
     "palette": {
