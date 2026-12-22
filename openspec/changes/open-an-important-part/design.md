@@ -87,8 +87,9 @@ it cites (`files`); each component's kind and details. Without a checkout no par
 - Rests on: `facts.part(component).files` (path, bytes, band) and `model.relations` (`from`, `to`, `label`,
   `files`).
 - Files: one row per file the part owns, in the facts' path order: the path as the model states it, a bar of its
-  bytes on one scale for the page (the largest file fills the room the number leaves), the number in KB beside it,
-  and its age band in the edition's own band words ("≤ 7 d" and the like, from the model's language).
+  bytes on one scale for the page (160 points for the largest file; each other proportional to its bytes), the
+  number in KB beside it, and its age band in the edition's own band words ("≤ 7 d" and the like, from the model's
+  language).
 - Relations: one column for each relation that starts or ends at the part, in the model's relation order: the
   other part's name (at most two lines), and under it the relation's label with an arrow, → when the relation
   starts at the part and ← when it ends at it. A dot stands in a file's row in the relation's column when the
@@ -102,14 +103,15 @@ it cites (`files`); each component's kind and details. Without a checkout no par
 
 ### D5. The record, the words and the house class
 
-- `platesRecord` gains `opened`: title, lead, counts, details (`label`, `text`), the file and age headings, rows
-  (`path`, `bytes`, `kb`, `band`, `changed`), relations (`other`, `label`, `leaves`, `cited` as its row indexes),
-  `scale` (the largest file's bytes) and the legend (mark and words, with the sample text the class draws for the
-  band and the arrows). It is null without a checkout or with no component owning a file. The page's words are held
+- `platesRecord` gains `opened`: the candidate pages in the rule's order, or null without a checkout or with no
+  component owning a file. Each candidate holds title, lead, counts, details (`label`, `text`), the file and age
+  headings (`fileHeading`, `ageHeading`), rows (`path`, `bytes`, `kb`, `age`), relations (`other`, `arrow`, `cited`
+  as its row indexes), `scale` (the largest file's bytes) and the legend (each entry's mark and words, with the
+  sample text the class draws for the band). The page's words are held
   in `src/plates/opened-words.mjs` in en, zh-CN, zh-TW, es and ko, as the structure page's are in
   `whereabouts-words.mjs`.
-- `house.typ` sets the page (`_opened-page(r.opened)`) after the last plate (after the structure page where it
-  stands) and before the index, with its heading bookmarked `<archpub-opened>` and the foot as the other pages have
+- `house.typ` sets the page (`_opened-page(r.opened)`, which draws the first candidate that fits) after the last
+  plate (after the structure page where it stands) and before the index, with its heading bookmarked `<archpub-opened>` and the foot as the other pages have
   it (none on a sheet style).
 - A candidate's page fits when its title, counts line and legend pass the body's width; its files fit the body at
   their least pitch; its file column and bands leave at least the least width for a relation column; a relation's

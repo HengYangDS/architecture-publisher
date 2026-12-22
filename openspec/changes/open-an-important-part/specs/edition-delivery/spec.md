@@ -67,7 +67,7 @@ edition's own band words.
 
 - **WHEN** the opened part owns files
 - **THEN** each stands on a row with its path, a bar on the page's one scale, its number in KB and its age band
-- **AND** the largest file fills the room the number leaves
+- **AND** the largest file's bar is 160 points long
 
 #### Scenario: A small file keeps its decimal
 

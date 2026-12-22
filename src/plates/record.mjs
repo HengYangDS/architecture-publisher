@@ -566,7 +566,7 @@ export function platesRecord(input) {
     reading: readingOf(input.reading, plates, words.guide, facts, model.locale),
     // The repository's structure: where each part's files stand at the pin; none without a checkout or files.
     whereabouts: whereaboutsOf(model, facts, words.whereabouts),
-    // The opened part: the component the most relations touch, its files and the relations that cite them; none
+    // The opened part page's candidates, most touched first: each one's files and the relations touching it; none
     // without a checkout or files.
     opened: openedOf(model, facts, words.opened),
     // What the whole edition cannot verify at the pin, counted, with the words that say it.

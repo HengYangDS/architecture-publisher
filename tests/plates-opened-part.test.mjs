@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { platesFacts } from "../src/facts/plates.mjs";
 import { validateModel } from "../src/model/load.mjs";
+import { paletteStyle } from "../src/style.mjs";
 import { openedOf } from "../src/plates/opened.mjs";
 import { everyBlock } from "./fixtures/overview-statements.mjs";
 import { minimalModel } from "./fixtures/models.mjs";
@@ -485,4 +487,43 @@ test("a part whose files are all empty bytes draws no bar and keeps its rows", a
   assert.equal(set.pages, 7);
   const texts = set.boxes.filter(({ page }) => page === 6).map(({ text }) => text);
   assert.ok(texts.includes("a.mjs") && texts.includes("b.mjs"), texts.join(" | "));
+});
+
+test("under the drawing look the page stands within the body and keeps its seven pages", async (t) => {
+  const model = validateModel(
+    minimalModel({
+      style: "style.json",
+      kinds: { core: { label: "Core" }, tool: { label: "Tool" } },
+      components: [
+        {
+          id: "a",
+          label: "Alpha",
+          kind: "core",
+          details: { role: "the base", writes: ["the model", "the notes"] },
+        },
+        { id: "b", label: "Beta", kind: "tool" },
+        { id: "c", label: "Gamma" },
+      ],
+      relations: [
+        { id: "a-b", from: "a", to: "b", label: "calls", files: ["src/a.mjs", "src/b.mjs"] },
+        { id: "c-a", from: "c", to: "a", label: "reads", files: ["src/c.mjs"] },
+        { id: "a-c", from: "a", to: "c", label: "notifies", files: ["src/a.mjs", "src/c.mjs"] },
+      ],
+    }),
+    { styleFile: { path: "style.json", sha256: null, parsed: { house: "drawing" } } },
+  );
+  const facts = partFacts();
+  const tokens = paletteStyle(
+    model,
+    platesFacts(model, { state: "none", records: [], owned: new Map() }, null),
+  ).style.tokens;
+  const set = await evalPlates(t, { model, plates: [plateOf(1, ["a", "b"])], facts, tokens }, PAGE);
+  assert.equal(set.pages, 7);
+  const boxes = set.boxes.filter(({ page }) => page === 6);
+  assert.ok(
+    boxes.some(({ text }) => text === "Alpha, opened"),
+    boxes.map(({ text }) => text).join(" | "),
+  );
+  for (const box of boxes)
+    assert.ok(box.x >= 0 && box.x + box.w <= 1600, `${box.text}: ${box.x}..${box.x + box.w}`);
 });
