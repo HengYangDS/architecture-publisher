@@ -1442,10 +1442,10 @@
   let col(k) = m + k * body / s.rule.ticks
   let fills = (accent: ochre, ink: ink, paper: paper, field: rgb(_house.dye.newest))
   // A run of text whose first baseline stands at y, within a width it wraps in.
-  let run(x, y, it, size, weight: "regular", fill: ink, w: none, pitch: auto, tracking: 0pt, right: false) = {
+  let run(x, y, it, size, weight: "regular", fill: ink, w: none, pitch: auto, tracking: 0pt, at-end: false) = {
     if w == none { place(top + left, dx: x, dy: y, text(size: size, weight: weight, fill: fill, tracking: tracking, top-edge: "baseline", bottom-edge: "baseline", it)) } else {
       place(top + left, dx: x, dy: y, block(width: w, {
-        set par(leading: pitch, spacing: 0pt, justify: false, align: if right { right } else { left })
+        set par(leading: pitch, spacing: 0pt, justify: false, align: if at-end { right } else { left })
         set text(size: size, weight: weight, fill: fill, tracking: tracking, top-edge: "baseline", bottom-edge: "baseline")
         it
       }))
@@ -1493,8 +1493,13 @@
   }
   // The foot: a heavy rule over a line of facts at the left and the publisher at the right.
   place(top + left, dx: m, dy: pt(s.foot.ruleTop), rect(width: body, height: pt(s.foot.ruleHeight), fill: ink))
-  run(m, pt(s.foot.top), up([#sw.foot.work #h(pt(8)) #if sw.foot.revision != none { sw.foot.revision } #h(pt(8)) #if sw.foot.date != none { sw.foot.date }]), pt(s.foot.size), weight: "bold", tracking: track(1.2))
-  run(page-width - m - pt(600), pt(s.foot.top), up([#sw.foot.publisher #if sw.foot.license != none [#h(pt(8)) #sw.foot.license]]), pt(s.foot.size), tracking: track(1.2), w: pt(600), right: true)
+  let left = sw.foot.work
+  if sw.foot.revision != none { left += "   " + sw.foot.revision }
+  if sw.foot.date != none { left += "   " + sw.foot.date }
+  let right-text = sw.foot.publisher
+  if sw.foot.license != none { right-text += "   " + sw.foot.license }
+  run(m, pt(s.foot.top), up(left), pt(s.foot.size), weight: "bold", tracking: track(1.2))
+  run(page-width - m - pt(600), pt(s.foot.top), up(right-text), pt(s.foot.size), tracking: track(1.2), w: pt(600), at-end: true)
 }
 
 /// The two halves of a page of rows, the gap between them, and the four columns the facts under the index stand at.
