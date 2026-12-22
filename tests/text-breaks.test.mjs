@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { atoms, joined, spreadAtoms } from "../src/breaks.mjs";
+import { HOUSE } from "../src/house.mjs";
 import { loadIcons } from "../src/icons.mjs";
 import { wordsOf } from "../src/locale.mjs";
 import { validateModel } from "../src/model/load.mjs";
@@ -206,4 +207,22 @@ test("right-to-left and shaped scripts are refused by name, and undrawable chara
           ["glyph_missing", "/components/0/label"],
         ]),
   );
+});
+
+test("a space after Han takes no pair kerning from the glyph after it, as Typst sets it", async () => {
+  const work = await loadTypefaces(
+    { ...HOUSE.faces, sans: "Work Sans", serif: "Work Sans", display: "Work Sans" },
+    700,
+  );
+  const sans = { size: 20, weight: 400, line: 26 };
+  // Work Sans kerns a space against a following capital: " A" is 0.8 points narrower than its two glyphs.
+  assert.ok(work.measure(" A", sans) < work.measure(" ", sans) + work.measure("A", sans));
+  // After Han, Typst sets the space as a run of its own: the line is the three widths summed, as measured in Typst.
+  assert.equal(
+    work.measure("运行 A", sans),
+    work.measure("运行", sans) + work.measure(" ", sans) + work.measure("A", sans),
+  );
+  assert.equal(work.measure("运行 ARCHIFY", sans), 131.16);
+  // After a Latin letter the space still kerns with the capital beside it.
+  assert.equal(work.measure("x A", sans), 29.48);
 });

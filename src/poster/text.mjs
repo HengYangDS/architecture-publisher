@@ -105,6 +105,9 @@ function softSegments(word) {
  * Han beside a letter or digit, where Typst sets a quarter em between the two: a Han character, Hiragana or
  * Katakana on one side, and on the other a Latin, Greek or Cyrillic letter, a digit, a Roman numeral, or #, $, % or &.
  */
+/** A Han character, Hiragana or Katakana: the characters Typst spaces from Latin and sets a space after apart. */
+const HAN = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]/u;
+
 const HAN_NEIGHBOUR =
   /(?<=[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}])(?=[\p{Script=Latin}\p{Script=Greek}\p{Script=Cyrillic}\p{Nd}\u2160-\u217F#$%&])|(?<=[\p{Script=Latin}\p{Script=Greek}\p{Script=Cyrillic}\p{Nd}\u2160-\u217F#$%&])(?=[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}])/gu;
 
@@ -154,7 +157,7 @@ function createTypefaces(chains, kerning) {
    * in one face are joined.
    */
   const runsKnown = new Map();
-  /** @returns {Array<{ text: string, face: any }>} */
+  /** @returns {Array<{ text: string, face: any, isolated?: boolean }>} */
   const runsOf = (text, style, asTypeset = typeset(style)) => {
     const key = `${asTypeset}\u0000${weightOf(style)}\u0000${text}`;
     let runs = runsKnown.get(key);
@@ -162,11 +165,19 @@ function createTypefaces(chains, kerning) {
     const chain = /** @type {any[]} */ (chains.get(weightOf(style)));
     const whole = chain.find((face) => drawsAll(face, text));
     runs = [];
+    let previous = "";
     const pieces = asTypeset
-      ? Array.from(text, (character) => ({
-          text: character,
-          face: chain.find((each) => draws(each, character)) ?? chain[0],
-        }))
+      ? Array.from(text, (character) => {
+          // Typst sets a space after Han in a run of its own: it takes no pair kerning from the Han before it or
+          // from the glyph after it, as its shaper breaks the line there.
+          const isolated = SPACE.test(character) && HAN.test(previous);
+          if (!SPACE.test(character)) previous = character;
+          return {
+            text: character,
+            face: chain.find((each) => draws(each, character)) ?? chain[0],
+            ...(isolated ? { isolated: true } : {}),
+          };
+        })
       : whole
         ? [{ text, face: whole }]
         : (text.match(/\S+\s*|\s+/gu) ?? []).flatMap((word) => {
@@ -180,7 +191,8 @@ function createTypefaces(chains, kerning) {
           });
     for (const piece of pieces) {
       const last = runs.at(-1);
-      if (last && last.face === piece.face) last.text += piece.text;
+      if (last && last.face === piece.face && last.isolated === piece.isolated)
+        last.text += piece.text;
       else runs.push({ ...piece });
     }
     runsKnown.set(key, runs);
@@ -194,9 +206,10 @@ function createTypefaces(chains, kerning) {
   /**
    * The width of a run in its face: its glyphs' advances and, in a house face, what the face's kerning adds between
    * each two of them, which the font reader does not read.
-   * @param {{ text: string, face: any }} run @param {number} size
+   * @param {{ text: string, face: any, isolated?: boolean }} run @param {number} size
    */
-  const runWidth = ({ text, face }, size) => {
+  const runWidth = ({ text, face, isolated }, size) => {
+    if (isolated) return face.getAdvanceWidth(text, size, { kerning: false });
     const pairs = kerning.get(face);
     if (!pairs) return face.getAdvanceWidth(text, size, { kerning: true });
     const glyphs = face.stringToGlyphs(text);
