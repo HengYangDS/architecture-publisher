@@ -66,8 +66,9 @@ no other tag and no commit between tags.
   beside the bar in the page's words ("14 commits"), and the files changed in the page's words ("23 files").
 - The rows stand in two halves of the body on each page, as the index's do, with the rule over each row; the
   list takes as many pages as the rows need. The first page carries the title and the lead under the bookmark.
-- The lead names the rule: every release tagged on the way to the pin, oldest first, a bar for the commits since
-  the release before on one scale for the page, the first release counting from the repository's first commit.
+- The lead names the rule: the releases reachable from the pin, oldest first, a bar for the commits since the
+  release before on one scale for the page, with the files changed; the first release counts from the repository's
+  first commit.
 - Applies to: `src/plates/history.mjs` (new), `src/overview/house.typ` (`_history-page`).
 
 ### D4. The record, the words, the house class and the refusal

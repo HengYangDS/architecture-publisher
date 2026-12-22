@@ -79,3 +79,10 @@ test("a release name, date, commits words or files words that leave the half are
     await assert.rejects(evalPlates(t, input, "1"), refused);
   }
 });
+
+test("a lead wider than the body is refused", async (t) => {
+  const input = withRecord(base(), (h) => {
+    h.lead = "lead ".repeat(200).trim();
+  });
+  await assert.rejects(evalPlates(t, input, "1"), refused);
+});

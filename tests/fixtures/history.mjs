@@ -72,3 +72,95 @@ export async function historyRepository(t) {
   const tip = commit("tip", "2026-01-10T10:00:00Z");
   return { root, first, second, side, tip };
 }
+
+/** Run Git in a new repository for a test, with fixed dates given to each commit. */
+async function freshRepository(t, name) {
+  const root = await temporaryDirectory(t, name);
+  const git = (args, date) =>
+    execFileSync("git", ["-C", root, "-c", "core.hooksPath=/dev/null", ...args], {
+      encoding: "utf8",
+      env: {
+        ...process.env,
+        GIT_CONFIG_NOSYSTEM: "1",
+        ...(date ? { GIT_AUTHOR_DATE: date, GIT_COMMITTER_DATE: date } : {}),
+      },
+    }).trim();
+  const commit = (message, date, files) => {
+    for (const [file, text] of Object.entries(files)) {
+      // Synchronous write keeps the helper small; the directory already exists.
+      execFileSync("sh", ["-c", `cat > "$1"`, "sh", `${root}/${file}`], { input: text });
+    }
+    const names = Object.keys(files);
+    git(["add", ...names]);
+    git(
+      [
+        "-c",
+        "user.name=Test",
+        "-c",
+        "user.email=test@example.invalid",
+        "-c",
+        "commit.gpgsign=false",
+        "commit",
+        "--quiet",
+        "--message",
+        message,
+      ],
+      date,
+    );
+    return git(["rev-parse", "HEAD"]);
+  };
+  git(["init", "--quiet", "--initial-branch=main"]);
+  return { root, git, commit };
+}
+
+/**
+ * A repository whose releases stand on two lines: a first release, a second on main, a third on a branch cut from
+ * the first and dated after the second, and a merge at the tip.
+ */
+export async function branchingHistoryRepository(t) {
+  const { root, git, commit } = await freshRepository(t, "archpub-branch-");
+  const first = commit("first", "2026-01-01T10:00:00Z", { "a.txt": "one\n" });
+  git(["tag", "v0.1.0"]);
+  const second = commit("second", "2026-01-05T10:00:00Z", { "a.txt": "two\n", "b.txt": "b\n" });
+  git(["tag", "v0.2.0"]);
+  git(["checkout", "--quiet", "-b", "line", first]);
+  const branch = commit("branch", "2026-01-07T10:00:00Z", { "c.txt": "c\n" });
+  git(["tag", "v0.3.0"]);
+  git(["checkout", "--quiet", "main"]);
+  git(
+    [
+      "-c",
+      "user.name=Test",
+      "-c",
+      "user.email=test@example.invalid",
+      "-c",
+      "commit.gpgsign=false",
+      "merge",
+      "--no-ff",
+      "--quiet",
+      "--message",
+      "merge",
+      "line",
+    ],
+    "2026-01-10T10:00:00Z",
+  );
+  const tip = git(["rev-parse", "HEAD"]);
+  return { root, first, second, branch, tip };
+}
+
+/** A repository whose release is an annotated tag pointing at another annotated tag. */
+export async function nestedTagRepository(t) {
+  const { root, git, commit } = await freshRepository(t, "archpub-nested-");
+  const first = commit("first", "2026-01-01T10:00:00Z", { "a.txt": "one\n" });
+  const identity = [
+    "-c",
+    "user.name=Test",
+    "-c",
+    "user.email=test@example.invalid",
+    "-c",
+    "advice.nestedTag=false",
+  ];
+  git([...identity, "tag", "-a", "v0.1.0", "--message", "inner"]);
+  git([...identity, "tag", "-a", "v0.2.0", "v0.1.0", "--message", "outer"]);
+  return { root, first };
+}

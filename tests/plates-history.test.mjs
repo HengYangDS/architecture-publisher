@@ -146,7 +146,38 @@ test("every language sets its history page in its words", async (t) => {
       words.files(4),
     ])
       assert.ok(texts.includes(said), `${locale}: ${said}`);
+    // The lead stands on one line within the body's width.
+    const lead = set.boxes.find(({ page, text }) => page === historyPage && text === words.lead);
+    assert.ok(lead, `${locale}: no lead box`);
+    assert.ok(lead.x + lead.w <= 1600 - 48 + 0.5, `${locale}: the lead ends at ${lead.x + lead.w}`);
   }
+});
+
+test("a release that brings no commit draws no bar and keeps its row", async (t) => {
+  const words = wordsOf("en");
+  const empty = {
+    releases: [
+      {
+        name: "v0.1.0",
+        commit: "0".repeat(40),
+        date: "2026-01-01",
+        time: 1767225600,
+        commits: 0,
+        files: 0,
+      },
+    ],
+  };
+  const [row] = historyOf(empty, words).rows;
+  assert.equal(row.ratio, 0);
+  assert.equal(row.commitsText, "0 commits");
+  assert.equal(row.filesText, "0 files");
+  const set = await evalPlates(
+    t,
+    { model: partModel(), plates: [plateOf(1, ["a", "b"])], facts: partFacts(), history: empty },
+    PAGE,
+  );
+  assert.equal(set.pages, 8);
+  assert.ok(set.boxes.some(({ page, text }) => page === 7 && text === "v0.1.0"));
 });
 
 test("a delivery at a checkout with a release tag records the history; one without a checkout or a tag has none", () => {

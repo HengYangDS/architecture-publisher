@@ -2131,6 +2131,11 @@
   if measure(text(font: display, weight: _title-weight, size: sizes.title, h.title)).width > body-right - margin + 0.5pt {
     panic("plates_history_page_too_long: the title passes the body")
   }
+  let lead-font = if _quiet-look { serif } else { sans }
+  let lead-style = if _quiet-look { "italic" } else { "normal" }
+  if measure(text(font: lead-font, size: sizes.text, style: lead-style, h.lead)).width > body-right - margin + 0.5pt {
+    panic("plates_history_page_too_long: the lead passes the body")
+  }
   let name-width = calc.max(0pt, ..h.rows.map(row => measure(set-name(row.name)).width))
   let date-width = calc.max(0pt, ..h.rows.map(row => measure(set-small(row.date)).width))
   let commit-width = calc.max(0pt, ..h.rows.map(row => measure(set-small(row.commitsText)).width))

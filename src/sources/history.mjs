@@ -53,25 +53,39 @@ export function historyAt(root, pinned) {
     const [commit, time, date] = line.split("\t");
     if (commit && time && date) dated.set(commit, { time: Number(time), date });
   }
+  for (const { commit } of named) {
+    if (!dated.has(commit))
+      refuse("source_read_failed", `Git could not read the date of ${commit}.`);
+  }
   const ordered = named
-    .map((one) => ({ ...one, ...(dated.get(one.commit) ?? { time: 0, date: "" }) }))
+    .map((one) => ({
+      ...one,
+      .../** @type {{ time: number, date: string }} */ (dated.get(one.commit)),
+    }))
     .sort((a, b) => a.time - b.time || (a.name < b.name ? -1 : a.name > b.name ? 1 : 0));
   /** @type {Release[]} */
   const releases = [];
   for (const [index, release] of ordered.entries()) {
     const before = ordered[index - 1]?.commit ?? null;
-    const range = before ? `${before}..${release.commit}` : release.commit;
+    // A release on another line (a backport, or a clock that runs ahead) counts from the common ancestor it shares
+    // with the release before, so its commits and files stay those of its own line.
+    let base = before;
+    if (before) {
+      const shared = readGit(root, ["merge-base", before, release.commit]);
+      if (shared.status === 0) base = shared.stdout.toString("utf8").trim();
+    }
+    const range = base ? `${base}..${release.commit}` : release.commit;
     const count = readGit(root, ["rev-list", "--count", range]);
     if (count.status !== 0)
       refuse("source_read_failed", `Git could not count the commits of ${release.name}.`);
-    const changed = before
+    const changed = base
       ? readGit(root, [
           "diff-tree",
           "-r",
           "--no-renames",
           "--name-only",
           "-z",
-          before,
+          base,
           release.commit,
         ])
       : readGit(root, ["ls-tree", "-r", "--name-only", "-z", release.commit]);

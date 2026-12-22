@@ -410,7 +410,7 @@ function commitFacts(model, repo) {
     date: commitDate(root, commit),
     time: commitTime(root, commit),
     release: releaseOf(root, commit),
-    history: historyAt(root, commit),
+    history: () => historyAt(root, commit),
   };
 }
 
@@ -522,7 +522,7 @@ export async function buildDelivery(modelPath, out, options = {}, listener = () 
             time: dated.time,
             views: prepared.views,
             reading: prepared.reading,
-            history: prepared.commit?.history ?? null,
+            history: prepared.commit ? prepared.commit.history() : null,
           }),
           plates: prepared.plates,
           specimen: prepared.reading?.specimen ?? null,
