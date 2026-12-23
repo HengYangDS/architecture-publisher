@@ -80,10 +80,20 @@ The owner's principles of 2026-12-23 govern the page: one paradigm, no hand-set 
 composition, the page filled, zones in a strong logical order, clean and tidy, friendly to the reader, and taste.
 The page follows them as the Swiss page does: every measure stands in `styles.notebook.page` of `src/house.json`
 and the page class reads it, deriving positions from the page's edges and the body's box rather than writing
-coordinates in the Typst source. Its zones: the header at the top left (the title on its highlighter swash, the
-question, the plate's line); the view's summary on the sticky note at the top right; the figure in the body's box
-from 60 to 1260 across and from 320 to 846 down, filling the page between the header and the foot; the key in the
-right margin from the figure's top, its rows closing above the foot; and the foot line under the figure.
+coordinates in the Typst source. Its regions, in points on the 1600 by 900 page:
+
+- **Header band**, 60 to 1540 across and 40 to 206 down: the title on its highlighter swash, the question and the
+  plate's line at the left, and the sticky note with its tape at the right (1060 to 1530).
+- **Figure region**, 60 to 1260 across and 216 to 846 down: the figure in the box the page states (`page.body`),
+  filling the left and centre of the page below the header and above the foot.
+- **Key column**, 1280 to 1540 across and 216 to 846 down: the key anchored at the bottom of the column, its last
+  row on the figure's bottom edge, so the right foot of the page stands full.
+- **Foot line**, at 866 down, under the figure.
+
+The sticky note is a memo, not a paragraph: it holds the first sentence of the view's summary and nothing more.
+A note that would pass the header band into the figure is refused (`overview_notebook_refused`), so the author
+shortens the view's summary rather than the page hiding or shrinking it. The same rule refuses a key whose rows
+cannot fit its column.
 
 ## Risks / Trade-offs
 

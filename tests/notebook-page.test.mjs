@@ -121,7 +121,7 @@ test("the notebook record holds the view's summary, the kinds by fill role and t
     time: null,
   });
   const notebook = plates[0].notebook;
-  assert.deepEqual(notebook.summary, ["First fact.", "Second fact.", "Third fact."]);
+  assert.equal(notebook.note, "First fact.");
   assert.deepEqual(
     notebook.kinds.map(({ label, count, fill }) => [label, count, fill]),
     [

@@ -209,7 +209,7 @@
   },
   "overview_notebook_refused": {
     "section": "refusal",
-    "meaning": "A notebook page's title, question, sticky note, key or foot do not fit the spaces its page gives them: the title runs into the sticky note, the question passes the plate's line, the note runs into the figure, a key label passes the margin, the key's rows cannot close enough to stay above the foot, or the foot passes the margin."
+    "meaning": "A notebook page's title, question, sticky note, key or foot do not fit the regions its page gives them: the title runs into the note's column, the question passes the plate's line, the note (the summary's first sentence) runs into the figure, a key label passes the margin, the key's rows cannot fit its column, or the foot passes the margin."
   },
   "overview_reference_unknown": {
     "section": "refusal",

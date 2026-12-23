@@ -2,8 +2,9 @@ import { generalNotesOf } from "./notes-of.mjs";
 import { footOf, kindsOf } from "./swiss.mjs";
 
 /**
- * The notebook page's record: the view's summary, the sentences the sticky note holds; the plate's line; the
- * labels of its key; its kinds, each drawn with its count and its category; and the facts of its foot.
+ * The notebook page's record: the view's summary as a short note (its first sentence, the rest is not drawn: a sticky
+ * note is a memo, not a paragraph); the plate's line; the labels of its key; its kinds, each drawn with its count
+ * and its category; and the facts of its foot.
  */
 export function notebookOf({
   plate,
@@ -18,7 +19,7 @@ export function notebookOf({
   publisher,
 }) {
   return {
-    summary: generalNotesOf(plate.summary ?? null, model.locale),
+    note: generalNotesOf(plate.summary ?? null, model.locale)[0] ?? null,
     plate: words.notebook.plate(number, total),
     key: words.notebook.key,
     emphasis: words.notebook.emphasis,
