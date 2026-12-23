@@ -1,7 +1,7 @@
 import { atoms } from "../../breaks.mjs";
 import { presentation } from "../../kinds.mjs";
 import { HOUSE } from "../../house.mjs";
-import { insideLength, measureLayout, measureSheet } from "../../layout/measure.mjs";
+import { insideLength, measureLayout } from "../../layout/measure.mjs";
 import { wordsOf } from "../../locale.mjs";
 import { drawFigure } from "../figure.mjs";
 import { partBoxes } from "../part.mjs";
@@ -29,41 +29,6 @@ import { balanceOfPlate, gateFailures } from "./gates.mjs";
 export const FAULTS = Object.freeze(["cards", "boundary", "lines", "labels"]);
 
 /**
- * The pairs of wires whose runs lie on one line: their ink reads as one line, and neither relation on it can be told
- * apart, so a figure that draws one is not the figure a sheet takes. Two runs count only where they lie level with each
- * other over more than a point; two wires that meet at a right angle cross, and a crossing is drawn at a hop.
- * @param {Array<{ points: number[][] }>} paths
- */
-const sharedRuns = (paths) => {
-  const runs = paths.map(({ points }) => {
-    const out = [];
-    for (let index = 1; index < points.length; index += 1) {
-      const [p, q] = [points[index - 1], points[index]];
-      if (Math.abs(p[1] - q[1]) < 0.5)
-        out.push({ level: true, at: p[1], from: Math.min(p[0], q[0]), to: Math.max(p[0], q[0]) });
-      else if (Math.abs(p[0] - q[0]) < 0.5)
-        out.push({ level: false, at: p[0], from: Math.min(p[1], q[1]), to: Math.max(p[1], q[1]) });
-    }
-    return out;
-  });
-  let shared = 0;
-  for (let one = 0; one < runs.length; one += 1)
-    for (let other = one + 1; other < runs.length; other += 1)
-      if (
-        runs[one].some((a) =>
-          runs[other].some(
-            (b) =>
-              a.level === b.level &&
-              Math.abs(a.at - b.at) < 0.5 &&
-              Math.min(a.to, b.to) - Math.max(a.from, b.from) > 0.5,
-          ),
-        )
-      )
-        shared += 1;
-  return shared;
-};
-
-/**
  * A free layout's wiring by the layout's measure, and its first fault (`FAULTS`), or null where it may be drawn: the
  * measure's defects are lines through a card or along another line, and labels over a card, another label, another
  * relation's line or the boundary's edge; a label its composition found no place for is one too.
@@ -72,36 +37,19 @@ const sharedRuns = (paths) => {
  *   labels: Array<{ relations: Array<{ id: string }>, x: number, y: number, width: number, height: number }>,
  *   arrows: Array<{ relations: Array<{ id: string }>, x: number, y: number }>, arrow: number,
  *   boundary: { x: number, y: number, width: number, height: number } | null, unplaced: string[] }} layout
- * @param {{ width: number, height: number } | null} [field] the field the figure is drawn in, for the sheet's measure
- * @param {((id: string) => boolean) | null} [inside] whether a part is inside the package, for the boundary's measure
  */
-export function measureFree(layout, field = null, inside = null) {
-  // A figure measured on its sheet is the drawing sheet's column figure, whose card sides share their length evenly
-  // among their wires (rule 1 of the sheet); a radial figure or a spine is measured without one.
-  const { crossings, bends, defects, routes, crossed } = measureLayout(layout, {
-    slanting: true,
-    evenSides: field !== null,
-  });
+export function measureFree(layout) {
+  const { crossings, bends, defects, routes } = measureLayout(layout, { slanting: true });
   /** @type {Set<string>} */
   const faults = new Set(
     defects.map(({ code }) => (code === "layout_label_collision" ? "labels" : "lines")),
   );
   if (layout.unplaced.length) faults.add("labels");
-  // What the route measure does not see: a wire along a card's outline reads as the card's edge, a label away from
-  // its wire names nothing, and a wire between two parts inside the boundary that leaves it says they are not. A
-  // figure that draws any of them is not drawn.
-  const sheet = field ? measureSheet(layout, field, inside ? { inside } : {}) : null;
-  if (sheet && sheet.away.length) faults.add("labels");
-  if (sheet && sheet.leaving) faults.add("boundary");
   return {
     crossings,
-    shared: sharedRuns(layout.paths),
     bends,
     routes: routes.length,
     routeDefects: routes,
-    outline: sheet ? sheet.outline : 0,
-    returns: sheet ? sheet.returns : 0,
-    crossed,
     fault: FAULTS.find((fault) => faults.has(fault)) ?? null,
   };
 }
@@ -386,8 +334,7 @@ export function drawFree(scene, view, cards, layout, field) {
 
 /**
  * The order of a figure's candidates, as the grid orders its own: the fewest crossings, then the fewest route
- * defects, then the largest type step; then the fewest gates missed, the least blank, and compact cards before
- * detailed ones.
+ * defects, then the largest type step; then the fewest gates missed, the least blank.
  */
 export const rankFree = (candidate) => [
   candidate.measured.crossings * HOUSE.rank.crossing +

@@ -187,11 +187,12 @@ test("a view with neither tiers nor a group to split along says so", async () =>
 test("a part whose text is wider than a card is named, and a view that stands at the larger step is not", async () => {
   const model = chain({});
   const views = await plannedOf(model);
-  const held = { reason: "label_broken", id: "c", width: 300, room: 280 };
+  const path = "/components/c/label";
+  const held = { reason: "label_broken", id: "c", path, width: 300, room: 280 };
   assert.deepEqual(seamWarnings([plateOf("flow", held, 1)], views, model), [
     {
       code: "plate_type_reduced",
-      path: "/components/c",
+      path,
       message:
         "The name of c is wider than a card and sets the work's names at 13.3 pt and not at 16. Shorten it.",
     },

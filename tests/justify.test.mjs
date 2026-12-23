@@ -8,10 +8,10 @@ test("a layout is spread to its height by its channels alone, and one row is cen
   const layout = {
     height: 100,
     channels: [
-      { top: 0, bottom: 40, labelRows: [] },
-      { top: 60, bottom: 100, labelRows: [] },
+      { index: 0, top: 0, bottom: 40, labelRows: [] },
+      { index: 1, top: 60, bottom: 100, labelRows: [] },
     ],
-    rows: [],
+    rows: [{ top: 0 }, { top: 40 }, { top: 100 }],
     cards: new Map([["a", { x: 0, y: 40, width: 10, height: 20 }]]),
     paths: [],
     labels: [],
@@ -21,10 +21,17 @@ test("a layout is spread to its height by its channels alone, and one row is cen
   assert.deepEqual([spread.height, spread.stretch, spread.padding], [160, 1.75, 0]);
   assert.deepEqual(spread.cards.get("a"), { x: 0, y: 70, width: 10, height: 20 });
   const alone = justify(
-    { ...layout, height: 20, channels: [], cards: new Map([["a", { y: 0, height: 20 }]]) },
+    {
+      ...layout,
+      height: 30,
+      // A wire runs under the one row, in a channel that holds no two rows apart.
+      channels: [{ index: 0, top: 20, bottom: 30, labelRows: [] }],
+      rows: [{ top: 0 }],
+      cards: new Map([["a", { y: 0, height: 20 }]]),
+    },
     100,
   );
-  assert.deepEqual([alone.padding, alone.cards.get("a").y], [80, 40]);
+  assert.deepEqual([alone.stretch, alone.padding, alone.cards.get("a").y], [1, 70, 35]);
 });
 
 test("a label stays centred on its line when the channel it stands in is stretched", () => {
@@ -32,8 +39,8 @@ test("a label stays centred on its line when the channel it stands in is stretch
   // target that grows the channel, the run moves to its mapped height and the label, its size kept, moves with it.
   const layout = {
     height: 60,
-    channels: [{ top: 0, bottom: 40, labelRows: [] }],
-    rows: [],
+    channels: [{ index: 0, top: 0, bottom: 40, labelRows: [] }],
+    rows: [{ top: 0 }, { top: 40 }],
     cards: new Map(),
     paths: [
       {

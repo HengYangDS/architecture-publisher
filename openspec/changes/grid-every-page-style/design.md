@@ -40,10 +40,11 @@ Two rulings bound the notes and the names: a part's description may not be missi
 3. **A row may be spread.** Placement keeps cards near those they relate to, which left a row of two in the middle. Each
    placement is offered again with its rows of several cards at the region's sides, and the cost chooses. The blank of
    architecture-publisher's five-tier overview fell from 0.30 of the region to 0.09 without strips.
-4. **A wire leaves the region only when the figure is much the better for it.** The layout took a lane outside the cards
-   to save one crossing. Each such layout is offered again with its wires kept between the outermost cards, and an outside
-   lane costs as much as five crossings. Over 82 plates of the register none leaves the region, for 0.2 crossings more a
-   plate. A lane between two parts inside the boundary runs round the cards, and the boundary takes it in.
+4. **A wire stays in its region.** The layout took a lane outside the cards to save one crossing. Each such layout is
+   offered again with its wires kept between the outermost cards, and an outside lane costs as much as five crossings. It
+   is drawn only where the page leaves it room, as a sheet's frame does, or at the least type step. What had forced lanes
+   was a wire sent through a gap that a label filled: a wire now passes beside the label or by another gap. A lane between
+   two parts inside runs round the cards, and the boundary takes it in.
 5. **Words to the side, structure in the figure.** The region and the column are the page's, so neither gives way to the
    other. A note takes the text size or the least smaller one that fits, then each part's first detail alone. What still
    does not fit is left out, and the build names the view. The number of a part's files moved from its card to its note,
@@ -63,6 +64,15 @@ Two rulings bound the notes and the names: a part's description may not be missi
 11. **The page that teaches the marks shows a card as it is drawn.** Its specimen set the part's details, which no plate's
     card holds any more. It now carries the number of the part's note instead, and a group of marks the edition does not
     draw leaves the page. With it went the code that set details on a card.
+12. **What the boundary says is checked on the figure drawn.** Spreading a row, and a lane round the cards, could widen the
+    boundary over a part outside. A figure whose boundary covers such a card is not drawn, so the claim rests on the
+    drawing and not on the steps before it. Of 973 random models, 808 plates with a boundary broke it nowhere; the engine
+    before broke it on 23 of 132.
+13. **A named composition stands alone.** It takes a type step of its own and no longer holds the work's step down. A
+    matrix is not drawn on a page that keys its figure or schedules its relations itself, since such a page has no words
+    for its cells; no published work names one.
+14. **A sheet's number stands over the name.** The name kept clear of the number at its sides, which set it as small as 9
+    points. The card now leaves the number its height, 9 px more at the least step and none at the others.
 
 Alternatives set aside: the style-by-style numbers of Change 1, which a new face would have to tune again; laying a
 structure out for the work's own card width, which gives two languages two figures; four columns at every step, which

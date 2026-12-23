@@ -167,7 +167,6 @@ test("the specimen is the part whose strip teaches the most, and the first part 
   // The specimen is a card as a plate draws it: its details stand in its note, whose number it carries where the
   // plates set one.
   assert.equal(figures.specimen.disc, null);
-  const [first] = figures.specimen.runs;
   assert.deepEqual(
     figures.specimen.runs.map(({ text }) => text),
     [figures.specimen.label, "stage"],
@@ -176,8 +175,8 @@ test("the specimen is the part whose strip teaches the most, and the first part 
     { discs: [{ id: "builder", number: 4, x: 0, y: 0 }] },
   ]).specimen;
   assert.equal(noted.disc.number, 4);
-  assert.deepEqual([noted.disc.x, noted.disc.y], [noted.card.x + noted.card.width, noted.card.y]);
-  assert.ok(first.x < noted.regions.number.x);
+  assert.deepEqual([noted.disc.x, noted.disc.y], [noted.card.x, noted.card.y]);
+  assert.ok(noted.regions.number.x < noted.card.x);
   const bare = readingFigures({ model, typefaces, icons, style: { tokens: HOUSE_TOKENS } }, []);
   assert.equal(bare.specimen.id, model.components[0].id);
   assert.equal("strip" in bare.specimen.regions, false);

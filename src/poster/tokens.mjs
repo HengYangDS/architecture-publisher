@@ -21,12 +21,11 @@ export const POSTER = Object.freeze({
   cardMeasure: 16,
   /**
    * Figure type steps, densest first: card label, detail and relation-label
-   * sizes, each on the type scale. A dense view takes the first step and a
-   * sparse one a later, larger step, with its cards, padding and gaps scaled
-   * with its text, so a figure of a few components fills its page instead of
-   * floating in it. No size grows past 1.8 times its size at the first step,
-   * and every step stays below the plate heading, so a sparse figure is set
-   * larger without changing voice.
+   * sizes, each on the type scale, with cards, padding and gaps scaled with
+   * their text. The figures of a work in rows share one of the steps the grid
+   * states (`plates.grid.steps`, src/house.json); a composition an author
+   * names may take a larger one. No size grows past 1.8 times its size at the
+   * first step, and every step stays below the plate heading.
    */
   steps: Object.freeze([
     Object.freeze({ name: 18, detail: 14, edge: 14 }),
@@ -325,8 +324,6 @@ export function figureStyles(step, look = null) {
     // regular, reads under the parts it joins rather than as loud as them.
     edge: style(step.edge, quiet),
     edgeDetail: style(step.detail, quiet),
-    tier: style(step.detail, { weight: 700 }),
-    note: style(POSTER.floor, { weight: 700 }),
     count: style(POSTER.floor),
     // A drawing style letters the boundary's name in its fixed-pitch face, as a drawing set letters the edge of a
     // package; every other style leaves it in its sans.
@@ -338,8 +335,8 @@ export function figureStyles(step, look = null) {
     // letters a card; elsewhere against its left padding, at its top.
     card: Object.freeze({
       centre: look?.cardCentre === true,
-      // A card that centres its text keeps a margin each side of it, in ems of its name, that the card's code stands in.
-      side: look?.cardSide ?? 0,
+      // The height of the number a sheet sets in the card's corner, in the figure's px.
+      tag: (look?.tag ?? 0) * HOUSE.plate.pixelsPerPoint,
     }),
   });
 }
@@ -391,9 +388,14 @@ export function figureMetrics(styles) {
   const round = (value) => Math.max(8, Math.round(value / 8) * 8);
   const separation = Math.max(POSTER.spacing.separation, round(2 * POSTER.wire.arrow * unit));
   const pad = round(HOUSE.plates.grid.pad * styles.name.size);
+  // The capitals of a card's name stand under the number in its corner, 2 px clear of it.
+  const { size, line } = styles.name;
+  const under = styles.card.tag ? styles.card.tag + 2 - ((line - size) / 2 + 0.18 * size) : 0;
   return Object.freeze({
     card: Object.freeze({
       pad,
+      // The paper over a card's name and under its kind.
+      margin: Math.max(pad, Math.ceil(under)),
       radius: round(10 * unit),
       detailGap: round(6 * unit),
       // The paper over and under a card's strip is the baseline's step, so the strip reads with the name over it.

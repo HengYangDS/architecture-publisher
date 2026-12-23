@@ -30,9 +30,9 @@ renderer is a defect, and `tests/one-source-tokens.test.mjs` refuses one.
 is a whole number of 4 px baseline steps.
 
 **Type.** A plate's words take four sizes: title 34, head 18, text 12.5 and small 11. A figure's type comes from its
-own scale, 14 to 48 (`src/poster/tokens.mjs`), in one of five steps, densest first: a dense view takes the first
-and a sparse one a later, larger step, its cards and gaps scaled with its text, and no step reaches the plate's
-heading.
+own scale, 14 to 48 (`src/poster/tokens.mjs`), in steps, its cards and gaps scaled with its text. The figures of a work
+in rows share one of the three steps the grid states (`plates.grid.steps`), the largest at which every view stands; a
+composition an author names may take a larger one. No step reaches the plate's heading.
 
 The type ladder the portrait booklet set its roles on (anchor 16, ratio 1.2) left the product with the booklet;
 0.27.0 is the last release that holds it, should the plates' type be revised onto a ladder.
@@ -57,7 +57,7 @@ it, and that is a decision, not an omission.
 | Element     | Means                                                                 | Landscape plate                          | HTML                   |
 | ----------- | --------------------------------------------------------------------- | ---------------------------------------- | ---------------------- |
 | mark        | an ordered step, or a part's node                                     | a numbered disc on the spine             | a badge                |
-| card        | one component                                                         | a card: name, kind, details, a strip     | a card                 |
+| card        | one component                                                         | a card: name, strip, kind; and a note    | a card                 |
 | strip       | a part's size                                                         | a bar in its card                        | a bar                  |
 | relation    | one part acts on another                                              | a line                                   | an edge                |
 | emphasis    | many relations lead into one                                          | double the relation's weight, an arrow   | a heavier edge         |
@@ -79,8 +79,8 @@ section of `src/house.json`.
   [grid](compositions.md#the-figure-and-its-region) that divides the region is one for every style.
 - **The reading page.** One page after the contents and before the overview teaches the plates' marks once: one
   part of the work drawn as a plate draws a part, at the largest type step and enlarged, with each of its regions
-  named in the paper beside it, and the number that leads to its note; the kinds the plates show, each with its icon, label and count; and three groups of
-  rows side by side — a part, its strip, lines and grounds — whose samples are the edition's own legend entries and
+  named in the paper beside it, and the number that leads to its note; the kinds the plates show, each with its icon, label and count; and groups of
+  rows side by side — a part, its strip where the plates draw strips, lines and grounds — whose samples are the edition's own legend entries and
   whose sentences are the plates' words in the model's language. A row stands only where a plate of the edition
   draws its mark; a sentence longer than two lines is refused with `plates_reading_page_too_long`.
 - **The repository's structure page.** One or more pages after the plates and before the index draw where each

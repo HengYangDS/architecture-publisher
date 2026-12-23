@@ -6,7 +6,7 @@ import { atStep } from "../strip.mjs";
 import { POSTER, figureMetrics, figureStyles } from "../tokens.mjs";
 import { drawnRelations } from "./free.mjs";
 import { balanceOfPlate } from "./gates.mjs";
-import { columnsIn, faultsOf, structuresOf } from "./structure.mjs";
+import { columnsIn, faultsOf, mayLeave, structuresOf } from "./structure.mjs";
 
 /**
  * A work's plates on one grid (`plates.grid`, src/house.json): the region the page gives every figure, divided into
@@ -21,7 +21,7 @@ const { steps: STEPS } = HOUSE.plates.grid;
  * Why a view does not stand on the grid at a step: a part's text wider than any card (`broken`), or no arrangement of
  * its rows, or none with its words, that the region holds.
  * @typedef {{ view: import("../../plan/views.mjs").View,
- *   broken?: { reason: string, id: string, width: number, room: number } }} Refused
+ *   broken?: { reason: string, id: string, path: string, width: number, room: number } }} Refused
  */
 
 /**
@@ -29,7 +29,7 @@ const { steps: STEPS } = HOUSE.plates.grid;
  * whole rather than drawing its groups: in the widest card the grid allows, since the work's other views may ask for it.
  * @param {{ model: any, typefaces: any, icons: any, style: any }} scene
  * @param {import("../../plan/views.mjs").View} view
- * @param {{ width: number, height: number }} region
+ * @param {{ width: number, height: number, aside?: number }} region
  * @returns {Refused | null} why it does not, or null
  */
 export function refusedOnGrid(scene, view, region) {
@@ -47,11 +47,12 @@ export function refusedOnGrid(scene, view, region) {
  * The figures of a work's views on its grid, at the largest of the type steps at which every view stands; or, where
  * none holds them all, the first view that does not stand at the least, and why. Below the largest step each view that
  * does not stand at the step above says so, and why (`held`): it is what sets the whole work smaller. A work that stands
- * at no step in the card its words ask for is set in the widest, which the views were admitted and arranged in.
+ * at no step in the card its words ask for is set in the widest, which the views were admitted and arranged in. `step` is
+ * that type step and `style` the plates' style at it.
  * @param {{ model: any, typefaces: any, icons: any, style: any }} scene
  * @param {import("../../plan/views.mjs").View[]} views
- * @param {{ width: number, height: number }} region the box the cards fill, in px
- * @returns {{ figures: any[], refused?: undefined } | { figures?: undefined, refused: Refused }}
+ * @param {{ width: number, height: number, aside?: number }} region the box the cards fill, in px
+ * @returns {{ figures: any[], step: number, style: any } | { figures?: undefined, refused: Refused }}
  */
 export function figuresOnGrid(scene, views, region) {
   const widthsAt = [
@@ -70,7 +71,7 @@ export function figuresOnGrid(scene, views, region) {
           result.figures[place].held =
             at(scene, [view], region, above, widthAt(above)).refused ?? null;
       }
-      return result;
+      return { ...result, step, style: atStep(scene.style, step) };
     }
   return result;
 }
@@ -153,8 +154,8 @@ function figureOf(input, plate, region, set) {
       .flatMap((structure) => {
         const { made } = plateOn(input, plate, structure, { ...set, inset: set.hang.x });
         if (!made) return [];
-        const { cost } = faultsOf(made.layout, set.hang, plate.field.width);
-        return [{ structure, made, cost }];
+        const { cost, lanes } = faultsOf(made.layout, set.hang, plate.field.width);
+        return lanes && !mayLeave(region, set.hang, set.step) ? [] : [{ structure, made, cost }];
       })
       .sort((a, b) => a.cost - b.cost);
     if (!best) continue;
@@ -174,7 +175,6 @@ function figureOf(input, plate, region, set) {
       width,
       height,
       hang: set.hang,
-      style,
       grid: { columns: placement.columns, card: set.width, arrangement: taken },
       balance: balanceOfPlate(one, typefaces, width, height, style.tokens.palette.paper),
     };

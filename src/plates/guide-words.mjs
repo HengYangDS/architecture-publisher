@@ -92,7 +92,7 @@ export const GUIDE = Object.freeze({
     part: Object.freeze({
       kind: "这个词说明这是哪一种部件。",
       bar: "和种类的图标同色：security 类一色，仓库之外的一色，其余同为一色。",
-      number: "图旁同号的说明写作者为它写下的要点；构建时读了仓库的，还写它有多少文件。",
+      number: "图旁同号的说明写作者给它的要点；读过仓库的，还写它的文件数。",
     }),
     stripHeading: "条带",
     scale: (size) => `这么长是 ${size} 的文件，全书一个比例；再小的部件也留一小段。`,
@@ -139,7 +139,7 @@ export const GUIDE = Object.freeze({
     part: Object.freeze({
       kind: "這個詞說明這是哪一種部件。",
       bar: "和種類的圖示同色：security 類一色，儲存庫之外的一色，其餘同為一色。",
-      number: "圖旁同號的說明寫作者為它寫下的要點；建置時讀了儲存庫的，還寫它有多少檔案。",
+      number: "圖旁同號的說明寫作者給它的要點；讀過儲存庫的，還寫它的檔案數。",
     }),
     stripHeading: "條帶",
     scale: (size) => `這麼長是 ${size} 的檔案，全書一個比例；再小的部件也留一小段。`,

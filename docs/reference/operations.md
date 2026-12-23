@@ -256,7 +256,7 @@ part's details wrap as a paragraph, a last line of one character taking the unit
 before it, and each line but a detail's last is spread to their measure unless
 its slack is over a tenth of an em for each place it opens. A plate's notes are set on the
 engine's lines too, each number in a disc of its card's size. A run Typst sets
-wider, a note's line wider than its column, or a summary line above its figure wider than 32 ems, is refused with
+wider or a note's line wider than its column is refused with
 `plates_text_wider`, a title longer than its line with
 `plates_title_too_long`. A card's title links to its component's paragraph in
 the index, whose paths link to the source at the pinned revision where the model's

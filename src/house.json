@@ -419,7 +419,6 @@
         "cardDetailMono": true,
         "outsideDash": "10 6",
         "boundaryMono": true,
-        "cardSide": 0.85,
         "implied": true
       },
       "omits": ["emphasis"]

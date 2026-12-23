@@ -521,7 +521,7 @@ it draws and a cell for the relations from one to another, holding their label;
 round it; or `spine`, the view's main path folded into rows across the plate,
 the other parts beside their stations. It names the composition of the view's
 plate; the page's diagram of the view is not changed by it. No rule chooses one
-for the author. A radial figure needs a part at its centre with at least three
+for the author. A radial figure needs a part at its centre with at least two
 others. A spine needs a main path that follows its relations' direction through
 parts inside the repository but for its two ends; the path is sought among at
 most 200,000 partial paths, its parts taken in the order of their ids, so a

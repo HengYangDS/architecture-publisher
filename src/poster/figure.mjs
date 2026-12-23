@@ -173,14 +173,34 @@ export function drawFigure(layout, input) {
                 );
           }
         }
+        // A wire under the last tier's cards, or over the first's, stands inside as well.
+        const inner = layout.paths.filter(({ relations }) => relations.every(within));
+        const heights = inner.flatMap(({ points }) => points.map(([, level]) => level));
+        bands[0].top = Math.min(bands[0].top, Math.max(half, Math.min(...heights) - pad));
+        bands.at(-1).bottom = Math.max(
+          bands.at(-1).bottom,
+          Math.min(layout.height - half, Math.max(...heights) + pad),
+        );
         // The edge still steps only outward down the tiers, and the foot closes on the region's widest edge.
         for (let index = 1; index < bands.length; index += 1)
           bands[index].right = Math.max(bands[index].right, bands[index - 1].right);
         const x = Math.min(...bands.map((band) => band.left));
         const y = Math.min(...bands.map((band) => band.top));
+        // A card outside stands beyond the region: one a band covers would be read as the repository's own.
+        const encloses = [...outside].some((id) => {
+          const card = layout.cards.get(id);
+          return bands.some(
+            (band) =>
+              card.x < band.right &&
+              card.x + card.width > band.left &&
+              card.y < band.bottom &&
+              card.y + card.height > band.top,
+          );
+        });
         return {
           ...boundaryIn,
           bands,
+          encloses,
           cardsLeft,
           x,
           y,
@@ -233,8 +253,12 @@ export function drawFigure(layout, input) {
     // The name stands on the boundary's left edge, over the cards there, whichever tier that edge belongs to: a
     // notch tier indented from it must not carry the name away from the cards it belongs with.
     // Where a wire inside runs round the cards and the region's edge moves out to hold it, the name stays over the cards.
-    let tabX = at(boundary.cardsLeft + metrics.spacing.boundaryPad + metrics.card.pad - 12);
+    const overCards = at(boundary.cardsLeft + metrics.spacing.boundaryPad + metrics.card.pad - 12);
+    let tabX = overCards;
     while (crossings.some((x) => at(x) > tabX - 12 && at(x) < tabX + tabWidth + 12)) tabX += 12;
+    // Where no stretch of the edge is clear of the wires that cross it, the name keeps its place over the cards.
+    if (tabX + tabWidth > at((boundary.bands?.[0] ?? frame).right ?? boundary.x + boundary.width))
+      tabX = overCards;
     // The boundary is the region around the parts inside: a card outside stands beyond it, and no rule runs on a
     // card's own border (the holder, 2026-12-08). Its dash and stroke are the line table's own (`lines.boundary()`);
     // a region that opens a notch is drawn as a path, one that steps nowhere as a rounded rect.
@@ -393,6 +417,7 @@ export function drawFigure(layout, input) {
     stroked,
     lines: [...rows],
     touching,
+    encloses: Boolean(boundary?.encloses),
     report: { parts, paths, labels },
   };
 }

@@ -105,7 +105,14 @@ export const resolvedTokens = (house) => ({
     Object.entries(house.styles ?? {}).map(([name, style]) => [
       name,
       style.page
-        ? { ...style, page: regionPage(sheetPage(style.page, house.page), house.page) }
+        ? {
+            ...style,
+            page: regionPage(sheetPage(style.page, house.page), house.page),
+            // A sheet sets a part's number in its card's corner, over the name: the figure leaves it that height.
+            ...(style.page.sheet
+              ? { figure: { ...style.figure, tag: style.page.sheet.markHeight } }
+              : {}),
+          }
         : style,
     ]),
   ),

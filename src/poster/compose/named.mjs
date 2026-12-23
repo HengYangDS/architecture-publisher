@@ -22,6 +22,10 @@ const freePlate = ({ measured, cards, drawn }) => ({
 
 const DRAWN = Object.freeze({
   matrix(scene, view, box) {
+    // A page that sets a key and columns of its own has no place for a matrix's cells: a sheet writes its relations in a
+    // schedule, and the other keys sample the lines of a figure.
+    const { page } = scene.style.tokens.style ?? {};
+    if (page?.side || page?.sheet) return { fault: "page" };
     const one = [...matrices(scene, view, { x: 0, y: 0, ...box })].at(-1);
     if (!one) return { fault: "size" };
     const { typefaces, style } = scene;
@@ -53,6 +57,10 @@ const DRAWN = Object.freeze({
     return { ...freePlate(figures[0]), said: { stations: plan.stations, rows: split } };
   },
 });
+
+/** Whether a view's author names a composition to draw in place of its rows. */
+export const isNamed = (/** @type {import("../../plan/views.mjs").View} */ { composition }) =>
+  Object.hasOwn(DRAWN, composition ?? "");
 
 /**
  * The composition a view's author names, drawn in a box; or null where the author names none, or its rows.

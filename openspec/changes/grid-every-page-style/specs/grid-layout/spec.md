@@ -11,22 +11,32 @@ the free column gap or empty cell that crosses the fewest wires, and a layout in
   medium keeps its wires between the cards
 - **THEN** it runs in the column gap
 
+### Requirement: A wire clear of a label in its gap
+
+Where a medium draws its own wires, a relation that skips rows SHALL pass a gap between two cards that a labelled arrow
+joins only beside the arrow's label, `labelClear` px clear of it.
+
+#### Scenario: A gap its label fills
+
+- **WHEN** the shortest way of a relation that skips a row is a gap whose arrow's label leaves no room beside it, and
+  another gap of the row is free
+- **THEN** the relation takes the other gap, and the view is not refused for a label under a wire
+
 ## MODIFIED Requirements
 
 ### Requirement: Lanes beyond the cards
 
-A medium that draws its own wires SHALL, when a layout crosses and has
-relations that skip rows, lay the view out again with room for a lane beyond
-the cards on each side, and keep the layout with fewer crossings. A lane SHALL
+A medium that draws its own wires SHALL leave a lane's room beyond the cards on
+each side, and MAY run a relation that skips rows there where every gap between
+the cards crosses more wires. A lane SHALL
 keep twice the least distance between parallel wires from the outermost cards
 and the system boundary; a lane between two parts inside the boundary SHALL keep
 it from the cards alone, and the boundary SHALL take the lane in.
 
 #### Scenario: A skipping relation that crosses
 
-- **WHEN** a poster figure crosses a wire and holds a relation that skips rows
-- **THEN** the figure is also laid out with a lane on each side
-- **AND** the layout with fewer crossings is drawn
+- **WHEN** a relation that skips a row would cross a wire in every gap of the row, and none beyond the cards
+- **THEN** it is laid out in a lane beyond the cards
 
 #### Scenario: A lane inside the boundary
 

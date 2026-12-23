@@ -271,7 +271,7 @@ test("check prints coverage and currency with --repo and --against", async (t) =
   };
   assert.deepEqual(
     body.plates[0].misses.map(({ measure }) => measure),
-    ["emptyShare", "blankBand", "holes", "centroidY"],
+    ["emptyShare", "blankBand", "holes"],
   );
   // The command to run next names the checkout the check read.
   assert.deepEqual(lines.at(-1), [

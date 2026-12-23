@@ -2,8 +2,8 @@
  * Set one laid-out figure to a field's height: the rows and cards keep their
  * size, and the channels between them deepen by one shared factor until the
  * figure reaches the field, which widens the band the wires and their labels
- * sit in; nothing is scaled, so every card, stroke and glyph keeps its size. A figure of one row has no channel, and
- * is centred in its field.
+ * sit in; nothing is scaled, so every card, stroke and glyph keeps its size. A channel under the last row keeps its
+ * depth, since it holds no two rows apart: a figure of one row is centred in its field.
  */
 
 /**
@@ -11,7 +11,9 @@
  * @param {number} target the height the figure should occupy
  */
 export function justify(layout, target) {
-  const channels = [...layout.channels].sort((a, b) => a.top - b.top);
+  const channels = layout.channels
+    .filter(({ index }) => index < layout.rows.length - 1)
+    .sort((a, b) => a.top - b.top);
   const natural = layout.height;
   const gaps = channels.reduce((sum, channel) => sum + (channel.bottom - channel.top), 0);
   const fixed = natural - gaps;

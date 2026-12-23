@@ -54,7 +54,7 @@ const points = (/** @type {number} */ step) => pointsOf(POSTER.steps[step].name)
  * What sets a work's figures below the largest type step: each view that does not stand at the step above, under its own
  * path, or under its part's where the part's text is wider than a card there.
  * @param {ReadonlyArray<{ views: string[], step: number,
- *   composition: { held?: { reason: string, id?: string } } }>} plates
+ *   composition: { held?: { reason: string, id?: string, path?: string } } }>} plates
  * @param {ReadonlyArray<import("../../plan/views.mjs").View>} views the planned views the plates draw
  * @param {{ groups: ReadonlyArray<{ label: string, members: string[] }> }} model
  * @returns {Array<import("../../refusal.mjs").Problem>}
@@ -71,7 +71,7 @@ export const seamWarnings = (plates, views, { groups }) =>
       held.id
         ? {
             code: "plate_type_reduced",
-            path: `/components/${held.id}`,
+            path: /** @type {string} */ (held.path),
             message:
               `The ${TEXTS[/** @type {keyof typeof TEXTS} */ (held.reason)]} of ${held.id} is wider than a card and sets ${sets}. ` +
               "Shorten it.",

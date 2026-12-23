@@ -179,7 +179,8 @@ reader file with their digests and counts, and no longer repeats them.
   vertical only; no segment is shared by two relations, no wire crosses a card
   and no label touches a card, a label, another wire or the system boundary. A layout that cannot meet this is never drawn, and a view no
   layout draws is refused. Crossings the relations force are allowed and
-  counted, as are route defects, and each plate prefers the fewest of both.
+  counted, as are route defects; a plate weighs both with the blank an
+  arrangement leaves, and takes the one that costs its reader least.
 - Archify delivers the page at the build's quality profile, showcase unless the
   build asks for standard, and every view diagram passes Archify's checks at
   that profile, or the build is refused with Archify's findings. In a 1440 × 900 window every preview fits its panel,

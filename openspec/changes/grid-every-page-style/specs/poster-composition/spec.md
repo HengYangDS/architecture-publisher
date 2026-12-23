@@ -27,8 +27,9 @@ that, so that a smaller type step holds more of them.
 
 Of the arrangements that fit its region a view SHALL take the one that costs a reader least: wires that cross, routes read
 as another's, wires that run outside the outermost cards, the largest blank rectangle, and channels drawn out by too few
-rows. Each arrangement SHALL be weighed also with its rows of several cards spread to the region's sides, unless a row
-holds parts inside the repository and outside, and also with its wires kept between the outermost cards.
+rows. Each arrangement SHALL be weighed also with its rows of several cards spread to the region's sides, unless parts
+outside the repository stand in or between the rows of those inside, and also with its wires kept between the outermost
+cards.
 
 #### Scenario: Two cards over four
 
@@ -39,6 +40,44 @@ holds parts inside the repository and outside, and also with its wires kept betw
 
 - **WHEN** a wire that runs round the outermost cards crosses one wire less than between them
 - **THEN** the figure keeps its wires between the cards
+
+### Requirement: A wire outside its region
+
+A figure SHALL run a wire outside its region only where the page leaves a lane's room beside the region, as a drawing
+sheet does inside its frame, or at the least type step.
+
+#### Scenario: A lane in the page's margin
+
+- **WHEN** a view of the default style stands at 24/18/18 px only with a wire outside its region, and at 20/16/16 px with
+  every wire inside
+- **THEN** the work is set at 20/16/16 px
+
+#### Scenario: A lane on a sheet
+
+- **WHEN** a drawing sheet's figure runs a wire round its outermost cards
+- **THEN** the wire stands inside the sheet's ruled cell
+
+### Requirement: Parts outside beyond the boundary
+
+A card of a part outside the repository SHALL stand wholly beyond the boundary, and every wire between two parts inside
+wholly within it. An arrangement that cannot be drawn so SHALL NOT be drawn. The boundary's name SHALL stand over the
+cards at its left edge, or further right where no wire crosses it, and SHALL keep the first place where none is clear.
+
+#### Scenario: An outside tier between two inside
+
+- **WHEN** a view declares three tiers: one part inside, one outside, and two inside
+- **THEN** the outside part's card stands beside the boundary, not in it
+
+#### Scenario: A wire under a single row
+
+- **WHEN** a view of one row relates its first part inside to its third
+- **THEN** the wire runs under the row, the boundary closes under the wire, and the row stands in the middle of the
+  region's height
+
+#### Scenario: A name with no clear place
+
+- **WHEN** wires cross the boundary's upper edge along its whole length
+- **THEN** the name stands over the cards at the left, and the view is not refused for it
 
 ### Requirement: The words of a plate beside its figure
 
@@ -77,7 +116,7 @@ split it along, or say it has none; for a generated view it SHALL say that decla
 #### Scenario: A name too wide
 
 - **WHEN** one part's name is wider than a card at the largest step and fits one at the next
-- **THEN** the warning stands at `/components/<id>`, says at which size the work's names are set, and asks for a shorter
+- **THEN** the warning stands at `/components/<id>/label`, says at which size the work's names are set, and asks for a shorter
   name
 
 #### Scenario: A view with declared tiers
@@ -162,8 +201,8 @@ corridor or lane inside the field; an arrangement in which it has none is not co
 
 A work's figures SHALL share one step of card label, kind and relation-label sizes, the largest of 24/18/18, 20/16/16 and
 18/14/14 px at which every view stands. A step SHALL scale the cards' padding, icons, gaps and wires with its text, and
-every card label SHALL be smaller than the view heading. A composition its view's author names MAY take a step of its own,
-up to 32/24/24.
+every card label SHALL be smaller than the view heading. A composition its view's author names MAY take a step of its
+own, up to 32/24/24, and SHALL set no other view's.
 
 #### Scenario: One dense view
 
@@ -184,7 +223,7 @@ figure only.
 
 A view that no arrangement lays out in its region with its words at the smallest step SHALL be planned by its model's
 groups, or refused with `plate_unfittable` where it has none, and the build SHALL write nothing. The refusal SHALL name
-the part whose name, kind or detail no card holds, under the part's path, or else how many parts and relations the view
+the part whose name or kind no card holds, under the place in the model that holds that text, or else how many parts and relations the view
 has.
 
 #### Scenario: A view too large for its region
@@ -195,7 +234,12 @@ has.
 #### Scenario: A name no card holds
 
 - **WHEN** a part's name is wider than the widest card at the least size of every step
-- **THEN** the build refuses with `plate_unfittable` at `/components/<id>`
+- **THEN** the build refuses with `plate_unfittable` at `/components/<id>/label`, or at `/groups/<id>/label` for a group
+
+#### Scenario: A kind no card holds
+
+- **WHEN** the label of a part's kind is wider than the widest card at every step
+- **THEN** the build refuses with `plate_unfittable` at `/kinds/<id>/label`
 
 ### Requirement: A strip's length
 
@@ -272,13 +316,19 @@ column does not hold them.
 
 ### Requirement: A named composition that does not fit
 
-A named matrix, radial figure or spine that its region does not hold SHALL leave the view in rows, its record saying which
-was refused and why, and the build SHALL warn with `plate_composition_unfitted` under the view's `composition`.
+A named matrix, radial figure or spine that its region does not hold, and a matrix on a page that keys its figure or
+schedules its relations itself, SHALL leave the view in rows, its record saying which was refused and why, and the build
+SHALL warn with `plate_composition_unfitted` under the view's `composition`.
 
 #### Scenario: A centre outside the repository
 
 - **WHEN** a view names `radial` and the part related to the most others lies outside the repository, others inside
 - **THEN** its plate is drawn in rows, and its record gives the boundary as the reason
+
+#### Scenario: A matrix on a sheet
+
+- **WHEN** a view names `matrix` in a work set as a drawing sheet
+- **THEN** its plate is drawn in rows, and its record gives the page as the reason
 
 ## MODIFIED Requirements
 
@@ -314,8 +364,8 @@ and the size of its files SHALL stand at the end of its note's name line.
 ### Requirement: A composition named by the view's author
 
 A view MAY name its composition, `tiers`, `matrix`, `radial` or `spine`, and the model's schema SHALL refuse any other
-value. A view SHALL be drawn in rows unless its author names another, on every page style. A named matrix, radial figure
-or spine SHALL stand in the region its rows would have, at the largest type step it fits at, its parts' notes beside it.
+value. A view SHALL be drawn in rows unless its author names another. A named matrix, radial figure or spine SHALL stand
+in the region its rows would have, at a type step of its own, its parts' notes beside it.
 
 #### Scenario: A named matrix
 

@@ -28,10 +28,12 @@ region, so the languages of a work share one figure. The rows are the tiers the 
 relations: as the engine layers them, wrapped at each narrower limit, layered under one, or with a lone card set in the
 row above or below. A tier is cut into further rows only where it holds more cards than the region has columns, and two
 tiers never share a row; a tier's name is not printed. Each arrangement is weighed also with its rows of several cards
-spread to the region's sides, unless a row holds parts inside the repository and outside; with its wires kept between
-the outermost cards; and with a trunk where its rows give one. Of those that fit, the plate takes the one that costs its
+spread to the region's sides, unless parts outside the repository stand in or between the rows of those inside; with its
+wires kept between the outermost cards; and with a trunk where its rows give one. Of those that fit, the plate takes the one that costs its
 reader least: wires that cross, routes read as another's, wires that run round the outside, the largest blank rectangle,
-and channels drawn out by too few rows. It takes the cheapest arrangement its own words fit.
+and channels drawn out by too few rows. A wire leaves the region only where the page leaves it room beside, as a sheet's
+frame does, or at the least type step; a part outside always stands beyond the boundary. The plate takes the cheapest
+arrangement its own words fit.
 
 The figures of a work share one type step, the largest at which every view stands, and one card, as wide as the widest
 name, kind or strip of the work asks and no wider than a column. A name wider than the card is set smaller, down to its
@@ -69,13 +71,15 @@ kinds and the status drawn so, and each line but a plain relation's.
 
 ## The matrix, the radial figure and the spine
 
-A view may name its composition ([where](model.md#views)). It is drawn in the same region, at the largest type step it
-fits at, with the same words beside it; no rule chooses one for a view that names none. Where it does not fit, the plate
+A view may name its composition ([where](model.md#views)). It is drawn in the same region at a type step of its
+own, with the same words beside it, and leaves the step of the views in rows to them; no rule chooses one for a view that
+names none. Where it does not fit, the plate
 is drawn in rows, the build reports `plate_composition_unfitted` and the composition records `refused` with its `kind`
-and `why`: `size` for a matrix, and for the others `parts`, `cards`, `boundary`, `lines` or `labels`, the furthest its
+and `why`: `size` for a matrix that fits at no step, `page` for one on a page that keys its figure or schedules its
+relations itself, and for the others `parts`, `cards`, `boundary`, `lines` or `labels`, the furthest its
 layouts came to.
 
-In a matrix each part has a row and a column, in the order its relations flow, sources first and the parts of a cycle
+A matrix takes the largest type step it fits at. In it each part has a row and a column, in the order its relations flow, sources first and the parts of a cycle
 together; a cell holds the label of the relations from one part to another, tinted in their line's colour, and the
 number of files they cite where the plates count them. A label that every mark of a row or a column shares is said once
 at its head, the boundary is a bracket over the inside rows and columns, and the empty corner reads "from ↓ to →" in the
@@ -85,7 +89,8 @@ blank; not its diagonal or brackets. Its key draws the boundary as a bracket and
 edged in its dash, as the matrix draws them.
 
 A radial figure ([why](../research/radial.md)) sets the part related to the most others in the middle and the others
-round it, a part outside the repository beyond the boundary; a centre outside it is not drawn. Its lines run straight
+round it, a part outside the repository beyond the boundary; a centre outside it is not drawn. Of its layouts it takes the
+one whose crossings, route defects, bends, gates missed and blank weigh least, then the largest type step. Its lines run straight
 at any slant, each label on its own line and as far from other lines as the route measure's label clearance.
 
 A spine ([why](../research/spine.md)) folds the view's main path into two or three rows read left to right and back, the
@@ -94,8 +99,9 @@ to most, a part outside beyond the boundary or in a row of its own, and one rela
 rows. Lines run across and down: a branch's with one bend at most, a relation between stations not next to each other
 down, with one bend or as a Z, or, for one at most, over or under its row. No card comes nearer the frame than the
 figure's row padding. Each relation from a station to the next takes the table's heavy weight, dye and arrowhead, as one
-into the hub does, and the key names that line the main path; every other line is plain. A main path too short to fold is
-refused with `parts`.
+into the hub does, and the key names that line the main path; every other line is plain. Of its folds it
+takes the one with the fewest crossings, then route defects, then balance gates missed, then the largest type step. A
+main path too short to fold is refused with `parts`.
 
 ## What the record holds
 
@@ -106,7 +112,8 @@ A plate's `composition` in the manifest and in `check --json` records how it was
 - `grid`: its `columns`, its `card` in px, and which `arrangement` in order of cost its words fitted, 0 the first; or
   `kind` with a radial figure's `centre` or a spine's `stations` and the cards in each of its `rows`;
 - `refused`: a composition its author named that is not drawn, and why;
-- `step`: the work's type step, and `held`: why this view does not stand at the step above;
+- `step`: the type step it is drawn at, the work's for a view in rows, and `held`: why this view does not stand at the
+  step above;
 - `notes`: `shown`, `details` or `lead`; their `count` and, as `numbers`, the parts in the order the discs and the notes
   share; their `size` where it is under the text size; the cards whose disc `moved` off the top left corner, or found no
   clear corner (`touching`); or, on a plate without notes, `why`: `none` where no part states a detail, `length` where

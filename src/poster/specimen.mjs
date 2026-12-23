@@ -67,7 +67,7 @@ function chosenPart(model, style) {
 /**
  * The specimen: the chosen part drawn alone at the largest type step and its natural width, in an SVG of its own
  * with a little paper around it, with its runs as a plate records them, its card's box and its regions' boxes. Where
- * the plates set a note of the part, the specimen carries its number, on a corner of the card as they do.
+ * the plates set a note of the part, the specimen carries its number, on the card's top left corner as they do.
  * @param {{ model: any, typefaces: any, icons: any, style: import("./strip.mjs").Style }} scene
  * @param {any[]} plates
  */
@@ -127,15 +127,14 @@ function specimenOf({ model, typefaces, icons, style }, plates) {
   const noted = plates
     .flatMap(({ discs = [] }) => discs)
     .find((/** @type {any} */ { id }) => id === component.id);
-  const corner = { x: box.x + box.width, y: box.y };
   if (noted)
     // A style that sets the number after the card's name has it on the name's line; its label stands there.
     regions.number =
       colors.look?.mark === "number"
-        ? { ...regions.name, x: corner.x, width: 0 }
+        ? { ...regions.name, x: box.x + box.width, width: 0 }
         : {
-            x: corner.x - DISC.radius,
-            y: corner.y - DISC.radius,
+            x: box.x - DISC.radius,
+            y: box.y - DISC.radius,
             width: 2 * DISC.radius,
             height: 2 * DISC.radius,
           };
@@ -147,7 +146,14 @@ function specimenOf({ model, typefaces, icons, style }, plates) {
     card: box,
     regions,
     disc: noted
-      ? { ...corner, id: component.id, number: noted.number, radius: DISC.radius, size: DISC.size }
+      ? {
+          x: box.x,
+          y: box.y,
+          id: component.id,
+          number: noted.number,
+          radius: DISC.radius,
+          size: DISC.size,
+        }
       : null,
     svg: [
       `<svg xmlns="http://www.w3.org/2000/svg" width="${size.width}" height="${size.height}" viewBox="0 0 ${size.width} ${size.height}">`,

@@ -19,7 +19,7 @@ import { refuse } from "../refusal.mjs";
  * @param {number} x2
  * @param {Array<{ x: number, first: number, last: number }>} taken
  * @param {{ channels: Channel[], straights: Array<{ row: number, left: { x: number, width: number },
- *   right: { x: number } }>, enclosed: boolean }} wired the channels' wires and the straight arrows so far, and whether
+ *   right: { x: number }, label: { width: number } }>, enclosed: boolean }} wired the channels' wires and the straight arrows so far, and whether
  *   both ends of this one lie inside the boundary
  */
 export function corridor(input, first, last, x1, x2, taken, wired) {
@@ -44,6 +44,14 @@ export function corridor(input, first, last, x1, x2, taken, wired) {
       (edge) =>
         Math.abs(edge - x) >= (x < frame[0] || x > frame[1] ? beyond : 1) * spacing.separation,
     );
+  // The label of a straight arrow stands in the middle of its gap: a wire the medium draws passes beside the label, or
+  // by another gap.
+  const labelled = (input.lanes ? wired.straights : [])
+    .filter(({ row }) => row > first && row < last)
+    .map(({ left, right, label }) => ({
+      x: (left.x + left.width + right.x) / 2,
+      reach: label.width / 2 + spacing.labelClear,
+    }));
   const free = (x) =>
     inside(x) &&
     order
@@ -52,6 +60,7 @@ export function corridor(input, first, last, x1, x2, taken, wired) {
         row.every((id) => x < box.get(id).x - 12 || x > box.get(id).x + box.get(id).width + 12),
       ) &&
     fromFrame(x) &&
+    labelled.every(({ x: middle, reach }) => Math.abs(x - middle) >= reach) &&
     !taken.some(
       (use) =>
         Math.abs(use.x - x) < spacing.separation && use.first <= last - 1 && first <= use.last - 1,

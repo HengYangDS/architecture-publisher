@@ -15,7 +15,7 @@ import { POSTER, figureMetrics, figureStyles, ringLabelOf } from "./tokens.mjs";
  */
 
 /** Row wrappings tried for every view, widest first. */
-const LIMITS = Object.freeze([ROW_LIMIT, 4, 3, 2, 1]);
+const LIMITS = Object.freeze([ROW_LIMIT, 5, 4, 3, 2, 1]);
 
 /**
  * Every distinct set of rows a plate tries for a view: its rows wrapped at each
@@ -217,6 +217,7 @@ function attempt(input) {
     cardText: metrics.cardText,
     cardRow: metrics.cardRow,
   });
+  if (figure.encloses) return { rejected: { reason: "outside_enclosed" } };
   // Nothing is drawn outside the plate.
   const outside = coverOf(figure).find(
     (rect) =>

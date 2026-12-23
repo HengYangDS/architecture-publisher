@@ -71,9 +71,6 @@ remain pre-release contracts and may contain incompatible changes.
   italic of Source Serif 4; a face a page style names that neither supply holds is refused with `typeface_missing`.
 - A style file gives a kind its `letter`, the one capital a drawing sheet letters its parts with; a kind it states
   none for takes its category's.
-- The column figure: a view drawn with its parts in columns from left to right, the cards of a column stacked one
-  above another and every part right of the parts that lead into it, its wires leaving and entering a card by its
-  side and following lanes and tracks of their own, its labels beside the wire.
 - The plates' line table (`lines` in `src/house.json`) and its reference, `docs/reference/lines.md`; the record of
   the routing and the sheet, `docs/research/layout-and-routing.md`.
 - `plates_relations_wider`: Typst sets a plate's relation labels wider than the engine measured them.
@@ -138,7 +135,7 @@ remain pre-release contracts and may contain incompatible changes.
 - A relation's label on a line at the figure's edge stands inside the figure. A layout whose label reached past the edge
   was refused, so some plates of every style take another layout.
 - The data states where a figure stands on its page for every page style. It named the register's place on the pages of
-  `swiss`, and the register's scale on a drawing sheet drawn denser.
+  `swiss`.
 - ETHOS 0.2.0 replaces 0.2.0-beta.18 for linux-arm64, linux-x64 and macos-arm64, locked through
   `github:HengYangDS/ethos` with provenance. 0.2.0 is the first stable release after 0.2.0-beta.18; it changes no
   gate verdict this repository reads and adds no screen gap. No output text changes.

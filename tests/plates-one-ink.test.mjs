@@ -104,13 +104,10 @@ test("a one-ink style counts what it cannot verify at its foot, clear of the fol
   assert.deepEqual(register, []);
 });
 
-/** The inner edges of the reading column's table, in the plate's own pixels (1 px to the pt at the page's width). */
+/** The edges of the reading column's table, in the plate's own pixels (1 px to the pt at the page's width). */
 const TABLE_INNER = [
-  HOUSE.page.margin +
-    HOUSE_BODY.width * HOUSE.plates.grid.figure +
-    HOUSE.plates.grid.gutter +
-    HOUSE.plates.panel.inset,
-  HOUSE.page.width - HOUSE.page.margin - HOUSE.plates.panel.inset,
+  HOUSE.page.margin + HOUSE_BODY.width * HOUSE.plates.grid.figure + HOUSE.plates.grid.gutter,
+  HOUSE.page.width - HOUSE.page.margin,
 ];
 
 /** The pixel at x, y of a page image, as three channels. */
@@ -119,26 +116,23 @@ const rgbAt = (image, x, y) => {
   return [image.pixels[i], image.pixels[i + 1], image.pixels[i + 2]];
 };
 
-/**
- * A pixel of the rule's colour over the panel's tint: warm, where the panel's grey and the green text's blends are not,
- * and lighter than the text.
- */
-const ruledPixel = ([r, g, b]) => {
-  const mean = (r + g + b) / 3;
-  return r >= g && g >= b && r - b <= 6 && mean >= 195 && mean <= 222;
-};
+/** A pixel of a hair rule's colour as it blends with the plate's paper: warm, and darker than the paper alone. */
+const ruledPixel = ([r, g, b]) => r >= g && g >= b - 2 && r <= 242 && r >= b + 3 && r >= 205;
 
-/** The rows of the reading column's table that are ruled across its whole width. */
+/** The rules across the whole width of the reading column in the plate's body, one row for each; a rule is no higher than two. */
 function ruledRows(image) {
   const [x0, x1] = TABLE_INNER;
-  const rows = [];
-  for (let y = 0; y < image.height; y += 1) {
+  const bands = [];
+  for (let y = HOUSE_BODY.y; y < HOUSE_BODY.y + HOUSE_BODY.height; y += 1) {
     let count = 0;
     for (let x = Math.ceil(x0) + 2; x <= Math.floor(x1) - 2; x += 1)
       if (ruledPixel(rgbAt(image, x, y))) count += 1;
-    if (count >= (x1 - x0 - 4) * 0.95) rows.push(y);
+    if (count < (x1 - x0 - 4) * 0.95) continue;
+    if (bands.at(-1)?.at(-1) === y - 1) bands.at(-1).push(y);
+    else bands.push([y]);
   }
-  return rows;
+  // The summary's tinted paper is as warm as a rule, and stands in higher bands.
+  return bands.filter(({ length }) => length <= 2).map(([y]) => y);
 }
 
 /** The pixels warm enough for the accent (its red well over its blue) between two rows of the table. */
@@ -371,26 +365,8 @@ test("a one-ink plate takes one of the reading column and the notes, never both"
     tokens: style.tokens,
   });
   const image = readPng(out.png[0].bytes);
-  const notesX0 =
-    HOUSE.page.margin + HOUSE_BODY.width * HOUSE.plates.grid.figure + HOUSE.plates.grid.gutter;
-  const notesX1 = HOUSE.page.width - HOUSE.page.margin;
-  let tableRows = 0;
-  let noteRows = 0;
-  for (let y = 0; y < image.height; y += 1) {
-    let table = 0;
-    let note = 0;
-    for (let x = Math.ceil(notesX0) + 2; x <= Math.floor(notesX1) - 2; x += 1) {
-      const [r, g, b] = rgbAt(image, x, y);
-      const mean = (r + g + b) / 3;
-      if (r >= g && g >= b && r - b <= 6 && mean >= 195 && mean <= 222) table += 1;
-      if (r >= g && g >= b - 2 && r <= 242 && r >= b + 3 && r >= 205) note += 1;
-    }
-    if (table >= (notesX1 - notesX0 - 4) * 0.9) tableRows += 1;
-    if (note >= (notesX1 - notesX0 - 4) * 0.9) noteRows += 1;
-  }
-  // The notes stand under their hair rules, and the reading column's ruled table is not drawn beside them.
-  assert.ok(noteRows >= 2, `expected note rules in the notes column, got ${noteRows}`);
-  assert.equal(tableRows, 0, "the notes plate draws no reading table");
+  // A note's rule begins an indent in, so no rule runs the column's whole width, as each of the table's does.
+  assert.deepEqual(ruledRows(image), []);
 });
 
 test("a one-ink style keeps the reading column beside every figure that draws parts, summary or none", async () => {

@@ -737,17 +737,47 @@
   }
 }
 
-/// A plate's reading in the width its figure leaves: the view's summary, justified as prose at any width, and, in a
-/// style that keeps its accent for what the work does not vouch for, the parts the plate draws in a table ruled across
-/// only, each with the files it claims at the pin and the accent on a part that claims none. A summary taller than the
-/// body is refused, since text is never shrunk.
-#let _reading(p, x, w, height) = {
+/// A view's summary on tinted paper with an accent edge at its left (the holder, 2026-12-08: 横版的文字说明也应该用底色块),
+/// its text `w` wide at x and its first baseline at y, justified as prose. Where that takes more lines than the engine
+/// broke it into (`lines`), it stands on the engine's lines. The paper covers the summary alone, reaches an inset past
+/// the text's column on each side, and is as high as the text's own ascent and descent with a lift beyond each, measured
+/// from the face at the summary's size (the holder, 2026-12-08: 底色块上下留白不等，块顶浮在正文区之外). `under` is handed
+/// the paper's foot, for what stands below it.
+#let _panel(x, y, w, body, lines: none, under: foot => none) = context {
   let (size, pitch) = (_view-summary.size, _view-summary.pitch)
-  // The reading stands on tinted paper with an accent edge at its left (the holder, 2026-12-08:
-  // 横版的文字说明也应该用底色块).
-  let inset = _house.plates.panel.inset * 1pt
-  let lift = _house.plates.panel.lift * 1pt
-  let schedule-table() = grid(
+  let (inset, lift) = (_house.plates.panel.inset * 1pt, _house.plates.panel.lift * 1pt)
+  let justified = prose(w, body, size: size, font: serif, pitch: pitch)
+  let height = measure(justified).height
+  let engine = if lines == none { height } else { (lines.len() - 1) * pitch }
+  let fits = lines == none or height <= engine + 0.5pt
+  // A paragraph's own line height at this size and pitch, measured from the same call that sets the summary, so its
+  // last baseline comes off the block's height and never off the size.
+  let line = measure(prose(w, "一", size: size, font: serif, pitch: pitch)).height
+  let last = if fits { y + height - line } else { y + engine }
+  let ascent = measure(text(font: serif, size: size, top-edge: "ascender", bottom-edge: "baseline", "H")).height
+  let descent = measure(text(font: serif, size: size, top-edge: "baseline", bottom-edge: "descender", "H")).height
+  let (top-edge, foot) = (y - ascent - lift, last + descent + lift)
+  place(left + top, dx: x - inset, dy: top-edge,
+    pdf.artifact(rect(width: w + 2 * inset, height: foot - top-edge,
+      fill: rgb(_house.figure.tint), stroke: (left: _house.plates.panel.edge * _pt + green))))
+  if fits { place(left + top, dx: x, dy: y, justified) } else {
+    let set-line = text.with(size: size, font: serif, fill: ink, hyphenate: false, top-edge: "baseline",
+      bottom-edge: "baseline")
+    for (i, value) in lines.enumerate() {
+      if measure(set-line(value)).width > w + 0.5pt { panic("plates_text_wider: " + value) }
+      place(left + top, dx: x, dy: y + i * pitch, set-line(value))
+    }
+  }
+  under(foot)
+}
+
+/// A plate's words beside a figure whose parts have no notes: the view's summary, and, in a style that keeps its accent
+/// for what the work does not vouch for, the parts the plate draws in a table ruled across only, each with the files it
+/// claims at the pin and the accent on a part that claims none. Words that pass the body's foot are refused, since text
+/// is never shrunk.
+#let _reading(p, x, w) = {
+  let (body-top, body-foot) = (_e.bodyTop * 1pt, _frame.body-bottom)
+  let schedule-table = grid(
     columns: (1fr, auto),
     // Each later cell's left inset is the gap between columns, so a row's rule runs unbroken across.
     inset: (x, y) => (left: if x == 0 { 0pt } else { 12pt }, right: 0pt, top: 7pt, bottom: 7pt),
@@ -764,24 +794,18 @@
       },
     )).flatten(),
   )
-  let reading-column() = block(width: w, fill: rgb(_house.figure.tint),
-    inset: (x: inset, y: lift), stroke: (left: _house.plates.panel.edge * _pt + green), {
-    set block(spacing: 0pt)
-    if p.summary != none { prose(w - 2 * inset, p.summary, size: size, font: serif, pitch: pitch) }
-    if _counts-unverified and p.schedule.len() > 0 {
-      // A reading column that holds the table alone leaves no gap above it.
-      if p.summary != none { v(pitch) }
-      schedule-table()
-    }
-  })
-  context {
-    let limit = height - pitch - 2 * lift
-    let whole = reading-column()
-    let tables = _counts-unverified and p.schedule.len() > 0
-    if (p.summary == none and not tables) or measure(whole).height > limit {
-      panic("plates_reading_too_long: " + p.title)
-    }
-    place(top + left, dx: x, dy: _e.bodyTop * 1pt + pitch, whole)
+  let within(foot) = if foot > body-foot { panic("plates_reading_too_long: " + p.title) }
+  // The table stands on the plate's own paper, as notes do, a summary's pitch under the summary or at the body's top.
+  let table(top-edge) = if _counts-unverified and p.schedule.len() > 0 {
+    let set-table = block(width: w, schedule-table)
+    within(top-edge + measure(set-table).height)
+    place(left + top, dx: x, dy: top-edge, set-table)
+  }
+  if p.summary == none { context table(body-top) } else {
+    _panel(x, body-top + _view-summary.pitch, w, p.summary, under: foot => {
+      within(foot)
+      table(foot + _view-summary.pitch)
+    })
   }
 }
 
@@ -831,58 +855,22 @@
 }
 
 /// A plate's part notes as the engine set them (src/poster/compose/notes.mjs), in one column at its place in the body.
-/// The view's summary stands at their head, justified as prose where that takes no more lines than the engine broke it
-/// into, which raises the notes by the lines it saves, and otherwise on the engine's lines. Each note stands on the
-/// engine's lines and baselines an indent in, its number's disc in the indent on its first line; a line that names a
-/// measure is spread to it, as a card's detail is. A line wider than its column is refused, since text is never shrunk.
-/// In a style that counts what it cannot verify, the notes stand in for the one-ink table: each note's name carries the
-/// files its part claims at the pin at its right end, the accent where it claims none, and a hair rule closes each note
-/// across the column.
+/// The view's summary stands at their head (`_panel`), and each note on the engine's lines and baselines an indent in,
+/// its number's disc in the indent on its first line; a line that names a measure is spread to it. A line wider than its
+/// column is refused, since text is never shrunk. In a style that counts what it cannot verify, the notes stand in for
+/// the one-ink table: each note's name carries the files its part claims at the pin at its right end, the accent where
+/// it claims none, and a hair rule closes each note across the column.
 #let _notes(n) = {
   let body-top = _e.bodyTop * 1pt
-  let inset = _house.plates.panel.inset * 1pt
-  let lift = _house.plates.panel.lift * 1pt
   let set-run(r) = text(font: sans, size: r.size * 1pt, weight: if r.weight >= 600 { "semibold" } else { "regular" },
     fill: if r.fill == "ink" { ink } else { soft }, hyphenate: false, top-edge: "baseline", bottom-edge: "baseline",
     r.text)
   let placed(r) = if "measure" in r { _spread(set-run(r), r.measure * 1pt, r.text) } else { set-run(r) }
+  let s = n.summary
+  if s.lines.len() > 0 {
+    _panel(margin + s.x * 1pt, body-top + s.first * 1pt, s.width * 1pt, s.text, lines: s.lines)
+  }
   context {
-    if n.summary.lines.len() > 0 {
-      let (size, pitch) = (_view-summary.size, _view-summary.pitch)
-      let (x, y, w) = (margin + n.summary.x * 1pt, body-top + n.summary.first * 1pt, n.summary.width * 1pt)
-      let engine = (n.summary.lines.len() - 1) * pitch
-      let justified = prose(w, n.summary.text, size: size, font: serif, pitch: pitch)
-      let fits = measure(justified).height <= engine + 0.5pt
-      // A paragraph's own line height at this size and pitch, measured from the same call that sets the reading, so
-      // its last baseline comes off the block's height and never off the size.
-      let line = measure(prose(w, "一", size: size, font: serif, pitch: pitch)).height
-      let set-line = text.with(size: size, font: serif, fill: ink, hyphenate: false, top-edge: "baseline",
-        bottom-edge: "baseline")
-      // The reading stands on the same tinted paper as a page's answer, its accent edge at the left (the holder,
-      // 2026-12-08: 横版的文字说明也应该用底色块). It covers the reading alone: the parts' notes below stand on the
-      // plate's own paper, as the figure does. Its band is the reading's own first and last baselines, from the
-      // record's geometry, so no page states a height of its own; its foot is the last baseline plus the face's own
-      // descent at the reading's size, measured from the font rather than taken as a share of the size.
-      let foot = if fits { y + measure(justified).height - line } else { y + engine }
-      // Both edges are the face's own: the ascent above the first baseline and the descent below the last, measured
-      // at the reading's size, and the paper's lift beyond each. A full em stands in for neither (the holder,
-      // 2026-12-08: 底色块上下留白不等，块顶浮在正文区之外).
-      let ascent = measure(text(font: serif, size: size, top-edge: "ascender", bottom-edge: "baseline", "H")).height
-      let descent = measure(text(font: serif, size: size, top-edge: "baseline", bottom-edge: "descender", "H")).height
-      let band-top = y - ascent - lift
-      let band-bottom = foot + descent + lift
-      place(left + top, dx: x - inset, dy: band-top,
-        pdf.artifact(rect(width: w + 2 * inset, height: band-bottom - band-top,
-          fill: rgb(_house.figure.tint), stroke: (left: _house.plates.panel.edge * _pt + green))))
-      if fits {
-        place(left + top, dx: x, dy: y, justified)
-      } else {
-        for (i, line) in n.summary.lines.enumerate() {
-          if measure(set-line(line)).width > w + 0.5pt { panic("plates_text_wider: " + line) }
-          place(left + top, dx: x, dy: y + i * pitch, set-line(line))
-        }
-      }
-    }
     for column in n.columns {
       let x = margin + column.x * 1pt
       for entry in column.lines {
@@ -1052,7 +1040,7 @@
   // The register's figure gives up width to its reading; a page that states its figure's box has its own columns.
   if p.beside {
     let (share, gutter) = (_house.plates.grid.figure, _house.plates.grid.gutter * 1pt)
-    _reading(p, margin + body * share + gutter, body * (1 - share) - gutter, _frame.body-bottom - _e.bodyTop * 1pt)
+    _reading(p, margin + body * share + gutter, body * (1 - share) - gutter)
   }
   place(top + left, dx: figure-left, dy: figure-top, figure(alt: p.alt, box(width: width, height: height, {
     let canvas = (width: page-width - _hair, height: page-width - _hair)
@@ -1939,8 +1927,8 @@
 /// The reading page: the plates' marks taught once. At the top left one real part of the work, the specimen, drawn
 /// as a plate draws a part and enlarged by one zoom for its shapes and its text alike, each of its regions named in
 /// the paper beside it, level with the region, so that no line has to cross the part; at the top right the kinds of
-/// the parts the plates show. Below, three groups of rows side by side on one grid: a part, its strip, and lines
-/// and grounds; each row is a region's name or a mark's sample drawn as a plate draws it, with one sentence. The
+/// the parts the plates show. Below, the groups of rows side by side on one grid: a part, its strip where the
+/// plates draw strips, and lines and grounds; each row is a region's name or a mark's sample drawn as a plate draws it, with one sentence. The
 /// specimen is a figure with an alternative text; every sample and tick is an artifact. A sentence that takes more
 /// than two lines at the page's pitch is refused, since text is never shrunk.
 #let _reading-page(g) = {
@@ -1961,7 +1949,7 @@
   let deep = calc.max(1, calc.ceil(g.kinds.len() / columns))
   let column-width = (body-right - kinds-left) / columns
   let kinds-bottom = kinds-top + 36pt + (deep - 1) * kinds-row
-  // The rows of the three groups stand 72 points apart at most and never closer than 30 points, the height a
+  // The rows of the groups stand 72 points apart at most and never closer than 30 points, the height a
   // two-line sentence's glyphs need; the specimen shrinks as far as the rows demand, and a page whose kinds and
   // rows leave no room for it is refused.
   let (between, apart, least-pitch) = (12pt, 40pt, 30pt)
@@ -2001,17 +1989,17 @@
     if d != none { _numbered(d, g.specimen.runs, (radius: d.radius * s / 1pt, size: d.size * s / 1pt), s, 0pt, 0pt) }
   })))
   // A region's label stands in the paper beside the card, level with the region's middle: at the left of a region
-  // that begins in the card's left half, ending one gloss from the card, and at the right of any other. The bar,
-  // which runs down the card's whole side, is named above its top, from a tick that ends at the card.
+  // that begins in the card's left half, ending one gloss from the card and from the region, and at the right of any
+  // other. The bar, which runs down the card's whole side, is named under its foot, from a tick that begins at the card.
   for label in g.labels {
     let (x, y, w, h) = (ox + label.box.x * s, oy + label.box.y * s, label.box.width * s, label.box.height * s)
     if label.id == "bar" {
-      let b = card-top - 14pt
-      tx(cx, b, label.label, weight: "semibold")
-      place(top + left, pdf.artifact(line(start: (x + w / 2, b + 4pt), end: (x + w / 2, card-top - 1pt), stroke: _line.fact + rule)))
+      let foot = card-top + ch
+      tx(cx, foot + 14pt + 0.72 * sizes.text, label.label, weight: "semibold")
+      place(top + left, pdf.artifact(line(start: (x + w / 2, foot + 1pt), end: (x + w / 2, foot + 10pt), stroke: _line.fact + rule)))
     } else {
       let b = y + h / 2 + 0.36 * sizes.text
-      if x - cx < cw / 2 { txr(cx - gloss, b, 200pt, label.label, weight: "semibold") } else {
+      if x - cx < cw / 2 { txr(calc.min(cx, x) - gloss, b, 200pt, label.label, weight: "semibold") } else {
         tx(cx + cw + gloss, b, label.label, weight: "semibold")
       }
     }
@@ -2026,9 +2014,9 @@
       text(size: sizes.small, fill: soft, top-edge: "baseline", bottom-edge: "baseline", kind.count)
     }))
   }
-  // The three groups, side by side on one grid: every group's rows stand at the same heights. In a group the
+  // The groups, side by side on one grid: every group's rows stand at the same heights. In a group the
   // labels or samples end at one edge and the sentences begin at one, 12 points on; the column of labels or
-  // samples is as wide as the group's widest, so no group stands behind empty paper, and the three columns of
+  // samples is as wide as the group's widest, so no group stands behind empty paper, and the columns of
   // sentences share what the body leaves, 40 points apart. The groups begin 76 points under the taller of the
   // specimen and the kinds, and their rows stand 72 points apart at most, so the page is not parted by a band of
   // paper wider than the one between two rows.

@@ -28,13 +28,6 @@ export const ROUTE = Object.freeze({
   jump: 400,
   label: 16,
   heads: 2,
-  /** A wire nearer a card's outline than this reads as that card's edge: a card's edge keeps from a wire the room
-   *  another wire does. */
-  outline: ROOM,
-  /** A run along a card's edge reads as that edge once it runs along it for more than this. */
-  along: 12,
-  /** A relation label further than this from its own wire names nothing. */
-  reach: 24,
 });
 
 /**
@@ -65,14 +58,12 @@ const staggered = ([a1, a2, b1, b2]) =>
  *   arrow?: number }} geometry `arrow` is the length of one arrowhead
  * @param {ReturnType<typeof import("./stretches.mjs").segmentsOf>} segments
  * @param {number} [limit] the most defects to find: the measure stops there
- * @param {boolean} [evenSides] where each card side shares its length evenly among its wires, as a drawing sheet's
- *   does: two ports of one side are then not read against the room two wires keep alongside
  * @returns {Array<{ kind: string, relations: string, at: number[], apart?: number[] }>}
  *   `kind` names the defect, a measure that ranks candidate layouts and no
  *   refusal's code; `at` is a point of the layout where the defect lies, and
  *   `apart` how far a label stands from the other wire across and down
  */
-export function routeDefects(geometry, segments, limit = Infinity, evenSides = false) {
+export function routeDefects(geometry, segments, limit = Infinity) {
   const found = [];
   /** Adds a defect, and says whether as many are found as were asked for. */
   const add = (defect) => found.push(defect) >= limit;
@@ -80,32 +71,6 @@ export function routeDefects(geometry, segments, limit = Infinity, evenSides = f
   const fan = (s, u) =>
     s.relations.some((p) =>
       u.relations.some((q) => (p.to && p.to === q.to) || (p.from && p.from === q.from)),
-    );
-  // The side of a card a stretch stands on: the stretch ends at that edge of the card, within its length.
-  const standsOn = (s, card) => {
-    if (!card) return null;
-    const [at, low, high, from, to] = s.vertical
-      ? [s.x1, card.x, card.x + card.width, card.y, card.y + card.height]
-      : [s.y1, card.y, card.y + card.height, card.x, card.x + card.width];
-    if (at < low - 0.5 || at > high + 0.5) return null;
-    const [start, end] = s.vertical ? [s.y1, s.y2] : [s.x1, s.x2];
-    if (Math.abs(end - from) < 0.5) return "before";
-    return Math.abs(start - to) < 0.5 ? "after" : null;
-  };
-  // Two wires that stand on one side of one card are that side's ports. A drawing sheet's side shares its length
-  // evenly among its wires (rule 1 of the sheet), so its ports stand nearer than two wires may run elsewhere: 30
-  // apart on a 90 px side that carries two. Only the stretches at the card are excused; the same two wires laid
-  // alongside anywhere else are read as any two are. A figure whose sides do not share their length so, as the grid
-  // of tiers, is read without the excuse (`evenSides`).
-  const ports = (s, u) =>
-    s.relations.some((p) =>
-      u.relations.some((q) =>
-        [p.from, p.to].some((id) => {
-          if (!id || (id !== q.from && id !== q.to)) return false;
-          const side = standsOn(s, geometry.cards.get(id));
-          return side !== null && side === standsOn(u, geometry.cards.get(id));
-        }),
-      ),
     );
   // A third relation's vertical across the line between two horizontals in
   // line, within the gap between them, where the two are no fan: read as one
@@ -127,7 +92,6 @@ export function routeDefects(geometry, segments, limit = Infinity, evenSides = f
   const between = (a, b) => {
     // Across the wires, and along them: positive overlap, negative gap.
     const apart = a.vertical ? Math.abs(a.x1 - b.x1) : Math.abs(a.y1 - b.y1);
-    if (evenSides && ports(a, b)) return null;
     const along = a.vertical
       ? Math.min(a.y2, b.y2) - Math.max(a.y1, b.y1)
       : Math.min(a.x2, b.x2) - Math.max(a.x1, b.x1);

@@ -293,7 +293,7 @@ async function preparing(modelPath, options, listener, deliver, begunPage) {
   // The page needs the planned views and the plates' numbers: the plates are laid out before it starts, and its run of
   // Archify goes on beside the plates' typesetting, which holds this process.
   if (paged) await startPage(views, plateNumbersOf(plates));
-  const style = plates.length ? atStep(chosen, plates[0].step) : chosen;
+  const style = plates.length ? atStep(chosen, plates[0].workStep) : chosen;
   warnings.push(...figureWarnings(plates, style), ...seamWarnings(plates, views, model));
   // The overview is the plates' map: where a step or a block names a view, the page sets that view's plate number.
   const plateNumbers = plateNumbersOf(plates);

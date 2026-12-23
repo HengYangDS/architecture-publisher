@@ -251,7 +251,7 @@ test("a view the grid does not hold is refused by name", async () => {
       /View architecture cannot be laid out on its page's grid: the name of c1/u.test(
         error.message,
       ) &&
-      error.problems[0].path === "/components/c1",
+      error.problems[0].path === "/components/c1/label",
   );
   // Of two declared views the one the grid does not hold is refused, under the part its author can shorten.
   const two = validateModel({
@@ -265,7 +265,7 @@ test("a view the grid does not hold is refused by name", async () => {
     assert.equal(error.code, "plate_unfittable");
     assert.deepEqual(
       error.problems.map(({ path }) => path),
-      ["/components/c1"],
+      ["/components/c1/label"],
     );
     return true;
   });

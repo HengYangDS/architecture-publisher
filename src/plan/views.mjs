@@ -234,7 +234,9 @@ function viewProblems(view, measured) {
     const under = `/views/${view.id}`;
     return measured.refusal.problems.map((problem) => ({
       ...problem,
-      path: [under, "/components/"].some((own) => problem.path?.startsWith(own))
+      path: [under, "/components/", "/groups/", "/kinds/"].some((own) =>
+        problem.path?.startsWith(own),
+      )
         ? problem.path
         : `${under}${problem.path ?? ""}`,
     }));

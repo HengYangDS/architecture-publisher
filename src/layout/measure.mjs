@@ -5,7 +5,7 @@
  * each is measured along its own line by the same spacings, so the two
  * compositions are measured alike.
  */
-import { ROUTE, routeDefects } from "./measure/defects.mjs";
+import { routeDefects } from "./measure/defects.mjs";
 import {
   inLine,
   insideLength,
@@ -17,7 +17,6 @@ import {
   segmentsOf,
   straddlesFrame,
   stretchesCross,
-  turnsBack,
 } from "./measure/stretches.mjs";
 
 export { ROUTE } from "./measure/defects.mjs";
@@ -35,10 +34,9 @@ export { insideLength, kin, slanted } from "./measure/stretches.mjs";
  *   arrows?: Array<{ relations: Array<{ id: string }>, x: number, y: number }>,
  *   arrow?: number,
  *   boundary: { x: number, y: number, width: number, height: number } | null }} geometry
- * @param {{ slanting?: boolean, evenSides?: boolean }} [options] `evenSides` where each card side shares its length
- *   evenly among its wires (`routeDefects`)
+ * @param {{ slanting?: boolean }} [options]
  */
-export function measureLayout(geometry, { slanting = false, evenSides = false } = {}) {
+export function measureLayout(geometry, { slanting = false } = {}) {
   const segments = segmentsOf(geometry.paths);
   const defects = [];
   let crossings = 0;
@@ -59,11 +57,7 @@ export function measureLayout(geometry, { slanting = false, evenSides = false } 
   // crosses the bus crosses the sheet once, and a reader reads it once. The count is therefore of the points where
   // two lines meet, however many relations each of them carries.
   const places = new Set();
-  /** The relations that cross another, by owner: what a search may hold to another side to clear the crossing. */
-  const crossed = new Set();
-  const cross = (/** @type {number} */ x, /** @type {number} */ y, a, b) => {
-    crossed.add(a.owner);
-    crossed.add(b.owner);
+  const cross = (/** @type {number} */ x, /** @type {number} */ y) => {
     // Two crossings of distinct wires stand at least a wire's room apart, so a thousandth of a pixel tells one place
     // from another without splitting one place into two.
     const key = `${Math.round(x * 1000)},${Math.round(y * 1000)}`;
@@ -90,7 +84,7 @@ export function measureLayout(geometry, { slanting = false, evenSides = false } 
       if (kin(a, b)) continue;
       if (a.slanted || b.slanted) {
         const at = stretchesCross(a.a, a.b, b.a, b.b) ? meet(a.a, a.b, b.a, b.b) : null;
-        if (at) cross(a.a[0] + at[0] * (a.b[0] - a.a[0]), a.a[1] + at[0] * (a.b[1] - a.a[1]), a, b);
+        if (at) cross(a.a[0] + at[0] * (a.b[0] - a.a[0]), a.a[1] + at[0] * (a.b[1] - a.a[1]));
         else if (!linked(a, b) && inLine(a, b))
           defects.push({
             code: "layout_wire_shared",
@@ -100,7 +94,7 @@ export function measureLayout(geometry, { slanting = false, evenSides = false } 
       } else if (a.vertical !== b.vertical) {
         const [v, h] = a.vertical ? [a, b] : [b, a];
         if (v.x1 > h.x1 + 0.5 && v.x1 < h.x2 - 0.5 && h.y1 > v.y1 + 0.5 && h.y1 < v.y2 - 0.5)
-          cross(v.x1, h.y1, v, h);
+          cross(v.x1, h.y1);
       } else if (
         !linked(a, b) &&
         a.vertical &&
@@ -198,8 +192,7 @@ export function measureLayout(geometry, { slanting = false, evenSides = false } 
     crossings,
     bends,
     defects,
-    routes: routeDefects(geometry, segments, Infinity, evenSides),
-    crossed: [...crossed],
+    routes: routeDefects(geometry, segments),
   };
 }
 
@@ -214,101 +207,4 @@ export function measureLayout(geometry, { slanting = false, evenSides = false } 
  */
 export function measureRoutes(geometry, limit = Infinity) {
   return routeDefects(geometry, segmentsOf(geometry.paths), limit);
-}
-
-/**
- * What a reader sees of a drawn sheet that its route defects do not: a wire run along a card's outline, which reads
- * as that card's edge; a relation label away from its own wire, which names nothing; how much of the field the
- * figure fills; and a wire between two parts inside the boundary that leaves it. Each is read from the geometry alone.
- * `edge` is the room within which a run along a card's top, foot or side for more than `ROUTE.along` reads as its
- * outline, `reach` the most a label may stand from its own wire.
- * @param {{ cards: Map<string, { x: number, y: number, width: number, height: number }>,
- *   paths: Array<{ relations: Array<{ id: string, from?: string, to?: string }>, points: number[][] }>,
- *   labels: Array<{ relations: Array<{ id: string } | string>, x: number, y: number, width: number, height: number }>,
- *   boundary?: { x: number, y: number, width: number, height: number } | null }} geometry
- * @param {{ width: number, height: number }} field
- * @param {{ edge?: number, reach?: number, inside?: (id: string) => boolean }} [rule]
- */
-export function measureSheet(geometry, field, rule = {}) {
-  const edge = rule.edge ?? ROUTE.outline;
-  const reach = rule.reach ?? ROUTE.reach;
-  const cards = [...geometry.cards.values()];
-  /** Runs along a card's outline: their count and length. */
-  let outline = 0;
-  let outlineLength = 0;
-  for (const { points } of geometry.paths)
-    for (let index = 1; index < points.length; index += 1) {
-      const [x1, y1] = points[index - 1];
-      const [x2, y2] = points[index];
-      const across = Math.abs(y1 - y2) < 0.5;
-      const upright = Math.abs(x1 - x2) < 0.5;
-      if (!across && !upright) continue;
-      for (const card of cards) {
-        const near = across
-          ? Math.min(Math.abs(y1 - card.y), Math.abs(y1 - card.y - card.height))
-          : Math.min(Math.abs(x1 - card.x), Math.abs(x1 - card.x - card.width));
-        const over = across
-          ? Math.min(Math.max(x1, x2), card.x + card.width) - Math.max(Math.min(x1, x2), card.x)
-          : Math.min(Math.max(y1, y2), card.y + card.height) - Math.max(Math.min(y1, y2), card.y);
-        if (near < edge && over > ROUTE.along) {
-          outline += 1;
-          outlineLength += over;
-        }
-      }
-    }
-  /** Labels further from their own wire than `reach`. */
-  const away = [];
-  for (const label of geometry.labels) {
-    const ids = label.relations.map((one) => (typeof one === "string" ? one : one.id));
-    let nearest = Infinity;
-    for (const { relations, points } of geometry.paths) {
-      if (!relations.some((one) => ids.includes(one.id))) continue;
-      for (let index = 1; index < points.length; index += 1) {
-        const [x1, y1] = points[index - 1];
-        const [x2, y2] = points[index];
-        const dx = Math.max(
-          label.x - Math.max(x1, x2),
-          Math.min(x1, x2) - label.x - label.width,
-          0,
-        );
-        const dy = Math.max(
-          label.y - Math.max(y1, y2),
-          Math.min(y1, y2) - label.y - label.height,
-          0,
-        );
-        nearest = Math.min(nearest, Math.hypot(dx, dy));
-      }
-    }
-    if (nearest > reach) away.push(Math.round(nearest));
-  }
-  /** The cards' extent down the field, as a share of its height. */
-  const top = Math.min(...cards.map((card) => card.y));
-  const foot = Math.max(...cards.map((card) => card.y + card.height));
-  const filled = cards.length ? (foot - top) / field.height : 0;
-  /** Wires between two parts inside the boundary that pass outside it. */
-  const frame = geometry.boundary ?? null;
-  const inside = rule.inside ?? (() => true);
-  let leaving = 0;
-  if (frame)
-    for (const { relations, points } of geometry.paths) {
-      if (
-        !relations.every(
-          (one) => (one.from ? inside(one.from) : true) && (one.to ? inside(one.to) : true),
-        )
-      )
-        continue;
-      if (
-        points.some(
-          ([x, y]) =>
-            x < frame.x - 0.5 ||
-            x > frame.x + frame.width + 0.5 ||
-            y < frame.y - 0.5 ||
-            y > frame.y + frame.height + 0.5,
-        )
-      )
-        leaving += 1;
-    }
-  /** Wires that turn back on themselves: a run past its end and back is a detour the reader must follow round. */
-  const returns = geometry.paths.filter(({ points }) => turnsBack(points)).length;
-  return { outline, outlineLength: Math.round(outlineLength), away, filled, leaving, returns };
 }

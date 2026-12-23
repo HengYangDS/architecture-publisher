@@ -258,7 +258,7 @@ function edges(lines) {
 
 test("a summary beside its figure is justified at any column width, its last line short", async () => {
   const summary =
-    "Alpha calls Beta, and Beta answers it with the result it has stored. The reviewer reads the answer beside the figure and accepts the delivery by name. The root records the version the reviewer gives, and no page is set by hand.";
+    "Alpha calls Beta, and Beta answers it with the result it has stored. The reviewer reads the answer beside the figure and accepts the delivery by name. The root records the version the reviewer gives, and no page of it is set by hand by anyone who reads it.";
   // The reading column holds a quarter of the body, about 20 ems, where a summary could be set flush left.
   const narrowed = plate(1, { reading: "set", summary });
   const [page] = (await plates([narrowed], {}, modelWith({}))).png;

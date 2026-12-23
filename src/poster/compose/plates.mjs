@@ -5,12 +5,13 @@
 import { wordsOf } from "../../locale.mjs";
 import { two } from "../../names.mjs";
 import { keyOf } from "../key.mjs";
+import { labelPathOf } from "../part.mjs";
 import { setWidth } from "../spread.mjs";
 import { factsFor, kilobytes, stripOf } from "../strip.mjs";
-import { HOUSE_STYLE, POSTER, pointsOf } from "../tokens.mjs";
+import { HOUSE_STYLE, POSTER, figureMetrics, figureStyles, pointsOf } from "../tokens.mjs";
 import { gateFailures } from "./gates.mjs";
 import { figuresOnGrid } from "./grid.mjs";
-import { namedOf } from "./named.mjs";
+import { isNamed, namedOf } from "./named.mjs";
 import { notedParts, notesBeside } from "./notes.mjs";
 import { designCodesOf, legendOf, lineWarnings, relationMarksOf } from "./plates/key.mjs";
 import { figureBoxOf, offGrid, regionOf } from "./plates/region.mjs";
@@ -28,33 +29,47 @@ export { lineWarnings } from "./plates/key.mjs";
 export const figureWarnings = (plates, style) => [
   ...lineWarnings(plates, style),
   ...compositionWarnings(plates),
-  ...nameWarnings(plates),
+  ...nameWarnings(plates, style),
   ...noteWarnings(plates),
 ];
 
 /**
- * What a build says of names wider than a work's one card. Such a name is set smaller, with the row it stands in, so
- * the row reads as one line; its author may shorten it and have every name at one size.
- * @param {Array<{ page: number, step: number, runs: Array<{ component?: string, size: number, text: string }>,
- *   composition: { grid?: object } }>} plates
+ * What a build says of names wider than a work's one card, once for each. Such a name is set smaller, with the row it
+ * stands in, so the row reads as one line; its author may shorten it and have every name at one size.
+ * @param {any[]} plates
+ * @param {import("../strip.mjs").Style} style
  * @returns {Array<import("../../refusal.mjs").Problem>}
  */
-function nameWarnings(plates) {
-  return plates.flatMap(({ page, step, runs, composition }) => {
-    const full = POSTER.steps[step].name;
-    const reduced = runs.filter(({ component, size }) => component && size < full);
-    if (!composition.grid || !reduced.length) return [];
-    const longest = reduced.reduce((a, b) => (b.text.length > a.text.length ? b : a));
-    return [
-      {
-        code: "plate_name_reduced",
-        path: `/components/${longest.component}/label`,
-        message:
-          `Plate ${two(page)} sets a row of names at ${pointsOf(longest.size)} pt and not at ${pointsOf(full)}: ` +
-          `"${longest.text}" is wider than a card. Shorten it to set every name at one size.`,
-      },
-    ];
-  });
+function nameWarnings(plates, style) {
+  /** @type {Map<string, { text: string, full: number, size: number, pages: number[] }>} */
+  const wide = new Map();
+  for (const { page, step, runs, report, composition } of plates.filter(
+    (p) => p.composition.grid,
+  )) {
+    const styles = figureStyles(POSTER.steps[step], style.tokens.style?.figure);
+    const { card } = figureMetrics(styles);
+    const full = styles.name.size;
+    const room = composition.grid.card - 2 * card.pad;
+    for (const { component, text, size, width } of runs) {
+      // A name reduced for a wider one in its row is not the one to shorten.
+      if (!component || size >= full || (width * full) / size <= room + 0.5) continue;
+      const path = labelPathOf(report.parts.find((/** @type {any} */ { id }) => id === component));
+      const known = wide.get(path);
+      wide.set(path, {
+        text,
+        full,
+        size: Math.min(size, known?.size ?? size),
+        pages: [...(known?.pages ?? []), page],
+      });
+    }
+  }
+  return [...wide].map(([path, { text, full, size, pages }]) => ({
+    code: "plate_name_reduced",
+    path,
+    message:
+      `${pages.length > 1 ? "Plates" : "Plate"} ${pages.map(two).join(", ")} set${pages.length > 1 ? "" : "s"} a row of names at ` +
+      `${pointsOf(size)} pt and not at ${pointsOf(full)}: "${text}" is wider than a card. Shorten it to set every name at one size.`,
+  }));
 }
 
 /**
@@ -77,7 +92,8 @@ export const compositionWarnings = (plates) =>
   );
 
 /**
- * What a build says of a view whose parts' notes the column beside its figure does not hold at the least size: the
+ * What a build says of a view whose parts' notes the column beside its figure does not hold under its summary at the
+ * least size: the
  * plate states the view's summary alone, and its parts' details stand in the index.
  * @param {Array<{ views: string[], composition: { notes: { why?: string } } }>} plates
  * @returns {Array<import("../../refusal.mjs").Problem>}
@@ -89,7 +105,7 @@ const noteWarnings = (plates) =>
           {
             code: "plate_notes_unset",
             path: `/views/${id}`,
-            message: `View ${id}: the column beside its figure does not hold the notes of its parts at the least size, so the plate sets none. Shorten their details or split the view.`,
+            message: `View ${id}: the column beside its figure does not hold its summary and the notes of its parts at the least size, so the plate sets no notes. Shorten the summary or the parts' details, or split the view.`,
           },
         ]
       : [],
@@ -129,15 +145,31 @@ function extentOf(one, typefaces) {
  */
 export function composePlates(model, views, typefaces, icons, style = HOUSE_STYLE) {
   const region = figureBoxOf(style);
-  const result = figuresOnGrid({ model, typefaces, icons, style }, views, region);
-  if (result.refused) return offGrid(result.refused);
-  return result.figures.map((onGrid, index) => {
+  const given = { model, typefaces, icons, style };
+  /** The views drawn in rows, which share the work's type step: a view joins them where the composition named for it fails. */
+  let inRows = views.filter((view) => !isNamed(view));
+  for (;;) {
+    const result = figuresOnGrid(given, inRows, region);
+    if (!result.figures) return offGrid(result.refused);
     // Every plate is drawn in the style at the work's type step, so its strips keep one scale.
-    const scene = { model, typefaces, icons, style: onGrid.style };
-    const named = namedOf(scene, views[index], region);
-    const figure = named?.one ? { ...named, hang: { x: 0, y: 0 }, held: onGrid.held } : onGrid;
-    return plateOf(scene, views[index], index, figure, named);
-  });
+    const scene = { ...given, style: result.style };
+    const named = new Map(
+      views.filter(isNamed).map((view) => [view, namedOf(scene, view, region)]),
+    );
+    const failed = views.filter((view) => !inRows.includes(view) && !named.get(view)?.one);
+    if (!failed.length)
+      return views.map((view, index) => {
+        const at = inRows.indexOf(view);
+        const drawn = named.get(view);
+        const figure = at < 0 ? { ...drawn, hang: { x: 0, y: 0 }, held: null } : result.figures[at];
+        return {
+          ...plateOf(scene, view, index, figure, at < 0 ? null : drawn),
+          // The work's type step, which its strips are drawn at on every plate.
+          workStep: result.step,
+        };
+      });
+    inRows = views.filter((view) => inRows.includes(view) || failed.includes(view));
+  }
 }
 
 /**

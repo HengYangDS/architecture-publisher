@@ -4,11 +4,14 @@
 import { HOUSE, HOUSE_REGION } from "../../../house.mjs";
 import { refuse } from "../../../refusal.mjs";
 import { HOUSE_STYLE } from "../../tokens.mjs";
+import { atStep } from "../../strip.mjs";
 import { refusedOnGrid } from "../grid.mjs";
+import { namedOf } from "../named.mjs";
 
 /**
  * The box a plate's figure is composed in, in the figure's px: the one its page states (`styles.<name>.page.body`,
- * which src/house.mjs lays out, in points from the page's edges), or the house's beside its reading column.
+ * which src/house.mjs lays out, in points from the page's edges), or the house's beside its reading column; and the
+ * paper the page leaves the figure at each side of it (`aside`), which a sheet's frame encloses.
  * @param {import("../../strip.mjs").Style} [style]
  */
 export function figureBoxOf(style) {
@@ -17,6 +20,9 @@ export function figureBoxOf(style) {
   return Object.freeze({
     width: Math.round((right - left) * px),
     height: Math.round((bottom - top) * px),
+    aside: Math.round(
+      (style?.tokens?.style?.page?.sheet?.inset.x ?? HOUSE.plates.grid.hang.x) * px,
+    ),
   });
 }
 
@@ -45,7 +51,7 @@ export function offGrid({ view, broken }) {
     const text = TEXTS[/** @type {keyof typeof TEXTS} */ (broken.reason)];
     return fault(
       `View ${view.id} cannot be laid out on its page's grid: the ${text} of ${broken.id} is wider than a card. Shorten it.`,
-      `/components/${broken.id}`,
+      broken.path,
       `The ${text} takes ${broken.width} px at its least size, and a card has ${broken.room}.`,
     );
   }
@@ -58,7 +64,8 @@ export function offGrid({ view, broken }) {
 }
 
 /**
- * Whether the region admits a view in the plates' style: it stands on the grid, or is refused with `plate_unfittable`.
+ * Whether the region admits a view in the plates' style: the composition its author names is drawn there, or it stands
+ * on the grid; or it is refused with `plate_unfittable`.
  * @param {any} model
  * @param {import("../../../plan/views.mjs").View} view
  * @param {any} typefaces
@@ -67,6 +74,10 @@ export function offGrid({ view, broken }) {
  */
 export function admitsView(model, view, typefaces, icons, style = HOUSE_STYLE) {
   const region = figureBoxOf(style);
-  const refused = refusedOnGrid({ model, typefaces, icons, style }, view, region);
+  const scene = { model, typefaces, icons, style };
+  const [step] = HOUSE.plates.grid.steps;
+  if (namedOf({ ...scene, style: atStep(style, step) }, view, region)?.one)
+    return { fits: true, ...region };
+  const refused = refusedOnGrid(scene, view, region);
   return refused ? offGrid(refused) : { fits: true, ...region };
 }

@@ -8,33 +8,17 @@ export const owner = (relations) => relations.map(({ id }) => id).join(",");
 /**
  * Whether two marks are one relation's to a reader: drawn for the same relations, or the one a trunk's bar or stem
  * (`trunk`) and the other a branch of that trunk or its label (`branch`), each tagged with the trunk's name
- * (channels.mjs). A branch that joins two trunks names both, apart by a space (wire-columns.mjs).
+ * (channels.mjs).
  * @param {{ owner: string, trunk?: string, branch?: string }} a
  * @param {{ owner: string, trunk?: string, branch?: string }} b
  */
 export const kin = (a, b) =>
   a.owner === b.owner ||
-  (a.trunk !== undefined && (b.branch ?? "").split(" ").includes(a.trunk)) ||
-  (b.trunk !== undefined && (a.branch ?? "").split(" ").includes(b.trunk));
+  (a.trunk !== undefined && b.branch === a.trunk) ||
+  (b.trunk !== undefined && a.branch === b.trunk);
 
 /** Whether a stretch runs at a slant, neither across nor down: only a figure drawn off the grid draws one. */
 export const slanted = (p, q) => Math.abs(q[0] - p[0]) >= 0.5 && Math.abs(q[1] - p[1]) >= 0.5;
-
-/**
- * Whether a wire turns back on itself: it runs one way along an axis and later the other, past its end and back.
- * @param {number[][]} points
- */
-export const turnsBack = (points) => {
-  let [dx, dy] = [0, 0];
-  for (let index = 1; index < points.length; index += 1) {
-    const sx = Math.sign(Math.round(points[index][0] - points[index - 1][0]));
-    const sy = Math.sign(Math.round(points[index][1] - points[index - 1][1]));
-    if ((sx && dx && sx !== dx) || (sy && dy && sy !== dy)) return true;
-    if (sx) dx = sx;
-    if (sy) dy = sy;
-  }
-  return false;
-};
 
 /**
  * The share along a stretch p→q at which it meets the stretch r→s, and the share along r→s, or null where they are

@@ -59,6 +59,16 @@ export function faultsOf({ measures, paths }, hang, width) {
   };
 }
 
+/**
+ * Whether a figure may run a wire outside its region at a type step: where the page leaves a lane's room beside it, and
+ * elsewhere at the least step alone, where no smaller type is left to hold the wire between the cards.
+ * @param {{ aside?: number }} region
+ * @param {{ x: number }} hang
+ * @param {number} step
+ */
+export const mayLeave = ({ aside = 0 }, hang, step) =>
+  aside >= hang.x || step === HOUSE.plates.grid.steps.at(-1);
+
 /** The structures already chosen, by view. */
 const chosen = new WeakMap();
 
@@ -100,7 +110,7 @@ export function columnsIn({ typefaces, style }, region, step) {
  * The structures a view can take in a region at one type step, best first; none where no arrangement of its rows fits.
  * @param {{ model: any, typefaces: any, style: any }} scene
  * @param {import("../../plan/views.mjs").View} view
- * @param {{ width: number, height: number }} region
+ * @param {{ width: number, height: number, aside?: number }} region
  * @param {number} step
  * @returns {Structure[]}
  */
@@ -109,7 +119,8 @@ export function structuresOf(scene, view, region, step) {
   const known = chosen.get(view);
   const { style } = scene;
   const strips = factsFor(style, "strip") !== null;
-  const key = JSON.stringify([region.width, region.height, step, style.tokens.style?.name, strips]);
+  const { width, height, aside } = region;
+  const key = JSON.stringify([width, height, aside, step, style.tokens.style?.name, strips]);
   if (!known.has(key)) known.set(key, [...candidates(scene, view, region, step)].sort(byRank));
   return known.get(key);
 }
@@ -167,7 +178,7 @@ function* candidates(scene, view, region, step) {
     view.components.filter((part) => presentation(model, part).outside).map(({ id }) => id),
   );
   const height =
-    2 * own.card.pad +
+    2 * own.card.margin +
     styles.name.line +
     (factsFor(style, "strip") ? 2 * own.card.stripGap + STRIP.thickness : own.card.detailGap) +
     styles.detail.line;
@@ -190,6 +201,7 @@ function* candidates(scene, view, region, step) {
         );
         if (!layout) continue;
         const faults = faultsOf(layout, hang, field.width);
+        if (faults.lanes && !mayLeave(region, hang, step)) continue;
         // A layout that split its trunk is the plain figure on a placement costed for a trunk.
         const made = trunked && !layout.trunked ? null : weighed(layout, faults.cost);
         if (made)
@@ -283,16 +295,20 @@ function* candidates(scene, view, region, step) {
 /**
  * A placement with each row of several cards spread evenly over the region's columns, in the row's own order. Placement
  * keeps a row's cards near the cards they relate to, which leaves a row of two in the middle of a region of four; spread,
- * the row takes its sides. None where it is so already, or where a row holds parts inside the repository and outside,
- * which one boundary keeps apart.
+ * the row takes its sides. None where a row holds parts inside the repository and outside, which one boundary keeps
+ * apart, nor where a row of parts outside stands between two of parts inside, which the boundary spread would take in.
  * @param {ReturnType<typeof placementOf>} placed
  * @param {Set<string>} outside
  */
 function spreadOut(placed, outside) {
   const { order, position, slots } = placed;
-  const mixed = order.some((row) => new Set(row.map((id) => outside.has(id))).size > 1);
+  const kinds = order.map((row) => new Set(row.map((id) => outside.has(id))));
+  const inside = kinds.flatMap((kind, at) => (kind.has(false) ? [at] : []));
+  const parted = kinds.some(
+    (kind, at) => kind.has(true) && at >= inside[0] && at <= /** @type {number} */ (inside.at(-1)),
+  );
   const wide = order.filter((row) => row.length > 1);
-  if (mixed || !wide.length) return [];
+  if (parted || !wide.length) return [];
   const spread = new Map(position);
   for (const row of wide)
     for (const [at, id] of row.entries())

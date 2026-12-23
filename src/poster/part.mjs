@@ -25,6 +25,10 @@ export const MARK = Object.freeze({
   middle: HOUSE.mark.middle,
 });
 
+/** Where the model holds the name a figure's card sets: a component's, or that of the group the card stands for. */
+export const labelPathOf = (/** @type {{ id: string, group?: boolean }} */ { id, group }) =>
+  `/${group ? "groups" : "components"}/${id}/label`;
+
 /**
  * How parts size and set their regions at one type step: each box as wide as its name, its strip and its caption with
  * its icon need on one line within the card measures, and no wider; as tall as they are within its padding; and broken
@@ -35,8 +39,6 @@ export const MARK = Object.freeze({
  */
 export function partBoxes({ model, typefaces, styles, card, style }) {
   const measure = (text, textStyle) => typefaces.measure(text, textStyle);
-  /** A centred card's margin each side of its text, that its code stands in. */
-  const side = styles.card.side * styles.name.size;
   const longest = measureWidth(typefaces, styles.name);
   /** The look of the plates' style: which of a card's regions it draws. */
   const look = style.tokens?.style?.figure ?? null;
@@ -53,6 +55,8 @@ export function partBoxes({ model, typefaces, styles, card, style }) {
     nameSizes.find((size) => measure(component.label, { ...styles.name, size }) <= inner) ??
     nameSizes.at(-1) ??
     styles.name.size;
+  /** The room a card leaves its name. */
+  const roomFor = (/** @type {number} */ width) => Math.min(width - 2 * card.pad, longest);
   /** What stands before a kind's label in a caption: the kind's icon, as large as the name's type, or nothing. */
   const before = look?.icon === false ? 0 : styles.name.size + MARK.gap;
   /** What each part shows beside its text, its strip or none, and its kind's words. */
@@ -82,12 +86,12 @@ export function partBoxes({ model, typefaces, styles, card, style }) {
   };
   const text = (component, width) => ({
     name: component.label,
-    nameSize: fitted(component, Math.min(width - 2 * card.pad, longest)),
+    nameSize: fitted(component, roomFor(width)),
     ...factsOf(component),
   });
   /** The height of a card's regions within its padding, `strip` px of them its strip's. */
   const height = (/** @type {number} */ strip) =>
-    2 * card.pad +
+    2 * card.margin +
     styles.name.line +
     (strip ? 2 * card.stripGap + strip : card.detailGap) +
     styles.detail.line;
@@ -99,7 +103,7 @@ export function partBoxes({ model, typefaces, styles, card, style }) {
         strip ? strip.length : 0,
         kindWidth(component),
       );
-      return Math.ceil(Math.max(card.minimumWidth, inner + 2 * card.pad + 2 * side) / 8) * 8;
+      return Math.ceil(Math.max(card.minimumWidth, inner + 2 * card.pad) / 8) * 8;
     },
     height: (component) => height(factsOf(component).strip?.thickness ?? 0),
     row,
@@ -112,23 +116,24 @@ export function partBoxes({ model, typefaces, styles, card, style }) {
     /**
      * The first of a part's texts wider than its card gives it: its name or its caption, each set on one line. A name
      * is measured at the least size it may take, so a name set smaller to fit its card is not a break and one that fits
-     * at no size is.
+     * at no size is. `path` is the place in the model its author writes it at.
      */
     broken: (component, width) => {
-      const inner = width - 2 * card.pad;
       const units = [
         {
           reason: "label_broken",
+          path: labelPathOf(component),
           measured: measure(component.label, {
             ...styles.name,
             size: nameSizes.at(-1) ?? styles.name.size,
           }),
-          room: Math.min(inner, longest),
+          room: roomFor(width),
         },
         {
           reason: "caption_broken",
+          path: `/kinds/${component.kind}/label`,
           measured: kindWidth(component),
-          room: inner,
+          room: width - 2 * card.pad,
         },
       ];
       const wide = units.find(({ measured, room }) => measured > room);
@@ -136,6 +141,7 @@ export function partBoxes({ model, typefaces, styles, card, style }) {
         ? {
             reason: wide.reason,
             id: component.id,
+            path: wide.path,
             width: Math.ceil(wide.measured),
             room: Math.floor(wide.room),
           }
@@ -272,7 +278,7 @@ export function drawPart(part, draw) {
   /** @type {Record<string, { x: number, y: number, width: number, height: number }>} */
   const regions = bar ? { bar } : {};
   const left = x + card.pad;
-  let top = y + card.pad;
+  let top = y + card.margin;
   // A card that centres its text centres the name and the kind as one block in the card's box, so the cards of a row,
   // all as tall as its tallest, keep their blank above and below the block alike.
   const centre = styles.card?.centre === true;
