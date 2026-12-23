@@ -1602,7 +1602,7 @@
   let hand = _look.figure.hand
   let pt(n) = n * 1pt
   let m = pt(s.margin)
-  let box = _page-look.body
+  let body = _page-look.body
   let title-fill = rgb(s.title.swash.fill).transparentize(100% - s.title.swash.opacity * 100%)
   let note-fill = rgb(s.note.fill)
   let tape-fill = rgb(s.note.tape.fill).transparentize(100% - s.note.tape.opacity * 100%)
@@ -1643,13 +1643,13 @@
     })
     context {
       let note-height = measure(note).height
-      if pt(s.note.top) + note-height + 18pt > pt(box.top) { panic("overview_notebook_refused: the summary's sticky note runs into the figure") }
+      if pt(s.note.top) + note-height + 18pt > pt(body.top) { panic("overview_notebook_refused: the summary's sticky note runs into the figure") }
     }
     place(top + left, dx: pt(s.note.left), dy: pt(s.note.top), rotate(s.note.rotate * 1deg, origin: center, note))
     place(top + left, dx: pt(s.note.tape.left), dy: pt(s.note.tape.top), rotate(s.note.tape.rotate * 1deg, origin: center, rect(width: pt(s.note.tape.width), height: pt(s.note.tape.height), fill: tape-fill, stroke: none)))
   }
   // The figure in the box the page states (`page.body`, in points from the page's edges).
-  _plate(p, body-top: pt(box.top), body-bottom: pt(box.bottom), body-left: pt(box.left))
+  _plate(p, body-top: pt(body.top), body-bottom: pt(body.bottom), body-left: pt(body.left))
   // The key in the right margin: each kind's hand-drawn sample with its name and count, then the accent's line. A
   // view of many kinds sets its rows closer; a view whose rows cannot close enough is refused.
   let kx = pt(s.key.left)
