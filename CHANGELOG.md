@@ -126,7 +126,10 @@ remain pre-release contracts and may contain incompatible changes.
   was refused, so some plates of every style take another layout.
 - The data states where a figure stands on its page for every page style. It named the register's place on the pages of
   `swiss`, and the register's scale on a drawing sheet drawn denser.
-- ETHOS 0.2.0-beta.18 replaces 0.2.0-beta.14 for linux-arm64, linux-x64 and macos-arm64, locked through
+- ETHOS 0.2.0 replaces 0.2.0-beta.18 for linux-arm64, linux-x64 and macos-arm64, locked through
+  `github:HengYangDS/ethos` with provenance. 0.2.0 is the first stable release after 0.2.0-beta.18; it changes no
+  gate verdict this repository reads and adds no screen gap. No output text changes.
+- ETHOS 0.2.0-beta.18 replaced 0.2.0-beta.14 for linux-arm64, linux-x64 and macos-arm64, locked through
   `github:HengYangDS/ethos` with provenance; `.ethos/profile.toml` declares `[screen]` modules `src/cli/report.mjs`
   and `tools/presentation.mjs`. No output text changes.
 - Repository tools and the command line write their screen output through presentation modules: the new
