@@ -1599,8 +1599,7 @@
 #let _notebook-page(p, r) = {
   let s = _notebook-look
   let nb = p.notebook
-  let w = r.words.notebook
-  let h = _look.figure.hand
+  let hand = _look.figure.hand
   let pt(n) = n * 1pt
   let m = pt(s.margin)
   let box = _page-look.body
@@ -1634,7 +1633,7 @@
     let bottom = pt(s.title.questionTop) + tall(p.question, pt(s.title.questionSize), ink.lighten(25%), pt(s.title.questionWidth), pt(s.title.questionPitch))
     if bottom > pt(s.title.lineTop) + 0.01pt { panic("overview_notebook_refused: the question takes more lines than fit above the plate's line") }
   }
-  run(m, pt(s.title.lineTop), w.plate(p.number, r.plates.len()), pt(s.title.lineSize), fill: ochre)
+  run(m, pt(s.title.lineTop), nb.plate, pt(s.title.lineSize), fill: ochre)
   // The summary on its sticky note with its tape at the right.
   if nb.summary.len() > 0 {
     let note = box(width: pt(s.note.width), fill: note-fill, inset: (x: pt(s.note.padX), top: pt(s.note.padTop), bottom: pt(s.note.padBottom)), {
@@ -1655,7 +1654,7 @@
   // view of many kinds sets its rows closer; a view whose rows cannot close enough is refused.
   let kx = pt(s.key.left)
   let right = page-width - m
-  run(kx, pt(s.key.top), w.key, pt(s.key.titleSize))
+  run(kx, pt(s.key.top), nb.key, pt(s.key.titleSize))
   let n = nb.kinds.len()
   let first = pt(s.key.top + s.key.after)
   let last = pt(s.foot.top) - 10pt
@@ -1663,7 +1662,7 @@
   if n > 0 and step < pt(s.key.size * 1.3) { panic("overview_notebook_refused: the key runs past the foot") }
   let y = first
   for (k, kind) in nb.kinds.enumerate() {
-    let top = y - 16pt
+    let box-top = y - 16pt
     let wd = pt(s.key.sampleWidth)
     let ht = pt(s.key.sampleHeight)
     let label = [#kind.label #h(pt(6)) × #h(pt(6)) #str(kind.count)]
@@ -1671,19 +1670,19 @@
       panic("overview_notebook_refused: the key's label " + kind.label + " passes the margin")
     }
     if kind.fill == "accent" {
-      place(top + left, dx: kx + 2pt, dy: top + 2pt, rect(width: wd - 4pt, height: ht - 4pt, stroke: none, fill: _nb-hatch()))
+      place(top + left, dx: kx + 2pt, dy: box-top + 2pt, rect(width: wd - 4pt, height: ht - 4pt, stroke: none, fill: _nb-hatch()))
     } else {
-      place(top + left, dx: kx + 2pt, dy: top + 2pt, rect(width: wd - 4pt, height: ht - 4pt, stroke: none, fill: paper))
+      place(top + left, dx: kx + 2pt, dy: box-top + 2pt, rect(width: wd - 4pt, height: ht - 4pt, stroke: none, fill: paper))
     }
-    let weight = if kind.fill == "ink" { pt(h.heavy) } else { pt(h.weight) }
-    _nb-rect(kx, top, wd, ht, ink, 900 + k * 7, weight)
-    if kind.fill == "paper" { _nb-rect(kx + 4pt, top + 4pt, wd - 8pt, ht - 8pt, ink, 950 + k * 7, pt(h.double)) }
+    let weight = if kind.fill == "ink" { pt(hand.heavy) } else { pt(hand.weight) }
+    _nb-rect(kx, box-top, wd, ht, ink, 900 + k * 7, weight)
+    if kind.fill == "paper" { _nb-rect(kx + 4pt, box-top + 4pt, wd - 8pt, ht - 8pt, ink, 950 + k * 7, pt(hand.double)) }
     run(kx + pt(s.key.gap), y, label, pt(s.key.size))
     y += step
   }
   let ey = if n > 0 { y } else { first }
-  _nb-stroke(((kx, ey - 4pt), (kx + pt(s.key.sampleWidth), ey - 4pt)), ochre, 990, pt(h.heavy))
-  run(kx + pt(s.key.gap), ey, w.emphasis, pt(s.key.size), fill: ochre, w: right - (kx + pt(s.key.gap)), pitch: pt(s.key.pitch))
+  _nb-stroke(((kx, ey - 4pt), (kx + pt(s.key.sampleWidth), ey - 4pt)), ochre, 990, pt(hand.heavy))
+  run(kx + pt(s.key.gap), ey, nb.emphasis, pt(s.key.size), fill: ochre, w: right - (kx + pt(s.key.gap)), pitch: pt(s.key.pitch))
   // The foot: the work, revision, date and publisher on one line in the soft ink.
   let parts = (nb.foot.work, nb.foot.revision, nb.foot.date, nb.foot.publisher)
   let line = ()

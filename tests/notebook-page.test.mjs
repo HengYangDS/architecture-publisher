@@ -129,6 +129,9 @@ test("the notebook record holds the view's summary, the kinds by fill role and t
       ["Store", 2, "paper"],
     ],
   );
+  assert.equal(notebook.plate, "Plate 01 of 1");
+  assert.equal(notebook.key, "Key");
+  assert.equal(notebook.emphasis, "relations into the view's hub");
   assert.equal(notebook.foot.work, "Work");
   assert.equal(notebook.foot.publisher, "Architecture Publisher 0.30.0");
   assert.equal(notebook.foot.license, "MIT");

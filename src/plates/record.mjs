@@ -388,8 +388,11 @@ export function platesRecord(input) {
       // The notebook page's record: the summary on its sticky note, its key and its foot.
       notebook: notebookOf({
         plate,
+        number,
+        total: plates.length,
         model,
         drawn: drawn[index],
+        words,
         release,
         short,
         date,
