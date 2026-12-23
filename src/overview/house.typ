@@ -1489,7 +1489,7 @@
   let step = (m + across - counted) / counts.len()
   for (k, (n, label)) in counts.enumerate() {
     let (figure, name) = (set-run(str(n), pt(s.counts.size), weight: "bold", tracking: track(-1)),
-      set-run(up(label), pt(s.counts.labelSize), fill: mid, tracking: track(0.8)))
+      set-run(label, pt(s.counts.labelSize), fill: mid))
     context if calc.max(measure(figure).width, measure(name).width) > step - 8pt { refused("the count of " + label + " is wider than its column") }
     at(counted + k * step, pt(s.title.baseline), figure)
     at(counted + k * step, pt(s.title.questionBaseline), name)

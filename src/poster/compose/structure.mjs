@@ -25,8 +25,8 @@ import { POSTER, figureMetrics, figureStyles } from "../tokens.mjs";
 
 /**
  * What a figure costs a reader, in one unit. Wires that cross are seen first, then a route read as another card's or
- * another wire's. A wire that runs round the outside of the region leaves its page's column, and costs more than two
- * crossings. The largest blank rectangle costs one for each fiftieth of the region it covers over the share any
+ * another wire's. A wire that runs round the outside of the region leaves its page's column for the
+ * margin, and is the last resort. The largest blank rectangle costs one for each fiftieth of the region it covers over the share any
  * figure of cards and wires leaves. Rows too few for the region's height are held apart by channels of bare wire,
  * which no rectangle finds, since the wires cut it: each time over `loose` that the channels are drawn out costs as
  * much as two crossings.
@@ -34,7 +34,7 @@ import { POSTER, figureMetrics, figureStyles } from "../tokens.mjs";
 const COST = Object.freeze({
   crossing: 3,
   route: 2,
-  lane: 8,
+  lane: 16,
   blank: 50,
   left: 0.08,
   stretch: 6,

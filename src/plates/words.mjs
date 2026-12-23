@@ -111,7 +111,7 @@ const WORDS = Object.freeze({
     swiss: Object.freeze({
       parts: "parts",
       relations: "relations",
-      paths: (revision) => (revision ? `paths at ${revision}` : "paths"),
+      paths: "paths",
     }),
     notebook: Object.freeze({
       plate: (number, total) => `Plate ${number} of ${total}`,
@@ -198,7 +198,7 @@ const WORDS = Object.freeze({
     swiss: Object.freeze({
       parts: "部件数",
       relations: "关系数",
-      paths: (revision) => (revision ? `钉在 ${revision} 的路径数` : "路径数"),
+      paths: "路径数",
     }),
     notebook: Object.freeze({
       plate: (number, total) => `第 ${number} 张，共 ${total} 张`,
@@ -284,7 +284,7 @@ const WORDS = Object.freeze({
     swiss: Object.freeze({
       parts: "部件數",
       relations: "關係數",
-      paths: (revision) => (revision ? `釘在 ${revision} 的路徑數` : "路徑數"),
+      paths: "路徑數",
     }),
     notebook: Object.freeze({
       plate: (number, total) => `第 ${number} 張，共 ${total} 張`,
@@ -372,7 +372,7 @@ const WORDS = Object.freeze({
     swiss: Object.freeze({
       parts: "partes",
       relations: "relaciones",
-      paths: (revision) => (revision ? `rutas en ${revision}` : "rutas"),
+      paths: "rutas",
     }),
     notebook: Object.freeze({
       plate: (number, total) => `Lámina ${number} de ${total}`,
@@ -460,7 +460,7 @@ const WORDS = Object.freeze({
     swiss: Object.freeze({
       parts: "부품 수",
       relations: "관계 수",
-      paths: (revision) => (revision ? `${revision}의 경로 수` : "경로 수"),
+      paths: "경로 수",
     }),
     notebook: Object.freeze({
       plate: (number, total) => `도판 ${number} / ${total}`,

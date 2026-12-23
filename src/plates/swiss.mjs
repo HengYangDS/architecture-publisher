@@ -36,7 +36,7 @@ export function swissOf({ plate, model, words, facts, drawn, release, short, dat
       labels: {
         parts: words.swiss.parts,
         relations: words.swiss.relations,
-        paths: words.swiss.paths(short),
+        paths: words.swiss.paths,
       },
     },
     foot: footOf({ model, release, short, date, publisher }),
