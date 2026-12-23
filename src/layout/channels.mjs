@@ -133,7 +133,8 @@ export function buildWires(input) {
       if (trunk) branch(made, leafWhere, bus.relations[index], input.label(bus.relations[index]));
     });
   }
-  for (const [relation, { way, down, top, bottom, first, last }] of leadsOf(input, channels)) {
+  const { ways, crossings } = leadsOf(input, channels);
+  for (const [relation, { way, down, top, bottom, first, last }] of ways) {
     const [{ channel: turning, turned }] = way.through;
     if (turned) {
       const made = wire(turning, {
@@ -189,7 +190,7 @@ export function buildWires(input) {
     if (last - first > 1) passages.push({ relation, x, rows: [first + 1, last - 1] });
     for (const side of way.sides) sidesteps.push({ relation, ...side, upper: side.row === first });
   }
-  return { channels, wires, sides, straights, passages, sidesteps };
+  return { channels, wires, sides, straights, passages, sidesteps, crossings };
 }
 
 /**

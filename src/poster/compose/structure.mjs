@@ -1,6 +1,6 @@
 import { HOUSE } from "../../house.mjs";
 import { presentation } from "../../kinds.mjs";
-import { drawnIn, laneOf, layoutView, placementOf } from "../../layout/grid.mjs";
+import { crossingsOn, drawnIn, laneOf, layoutView, placementOf } from "../../layout/grid.mjs";
 import { arrangedRows } from "../../layout/arrange.mjs";
 import { trunkable } from "../../layout/placement.mjs";
 import { lonesMoved } from "../../layout/rows.mjs";
@@ -168,10 +168,10 @@ function rowsWithin(model, view, columns) {
 }
 
 /**
- * How many sets of rows are sought for their few crossings, how many of them, in both orders, are weighed at a time, and
- * how many of all are weighed in every way.
+ * How many sets of rows are sought for their few crossings, how many of all are laid out at a time, and how many are
+ * weighed in every way.
  */
-const SETS = Object.freeze({ arranged: 24, batch: 16, weighed: 2 });
+const SETS = Object.freeze({ arranged: 120, laid: 10, weighed: 2 });
 
 /**
  * The sets of rows whose graph crosses least (src/layout/arrange.mjs), each in the order it was found and in whatever
@@ -188,7 +188,7 @@ function rowsArranged(view, sets, room) {
       starts: sets.map(({ rows }) => rows.map(({ members }) => members)),
       sets: SETS.arranged,
     },
-  ).flatMap((members) => {
+  ).flatMap((members, at) => {
     const rows = members.map((ids, at) => ({ id: `row-${at + 1}`, label: null, members: ids }));
     const set = {
       rows,
@@ -197,7 +197,8 @@ function rowsArranged(view, sets, room) {
       arranged: true,
       trunk: trunkable(members, relations),
     };
-    return [{ ...set, ordered: true }, set];
+    // The order is the search's own; placement tries every other for the first few alone, since it asks them all.
+    return at < SETS.laid ? [{ ...set, ordered: true }, set] : [{ ...set, ordered: true }];
   });
 }
 
@@ -251,16 +252,28 @@ function* candidates(scene, view, region, step) {
     most: Math.floor((field.height + channelOf(own, styles)) / (height + channelOf(own, styles))),
     outside: (/** @type {string} */ id) => outside.has(id),
   };
-  const sets = view.tiers || !held.length ? [] : rowsArranged(wordless, held, room);
-  /** Each set laid out in one way, with its best figure; a set that stands in none is left out. */
+  const sets = [
+    ...held,
+    ...(view.tiers || !held.length ? [] : rowsArranged(wordless, held, room)),
+  ].map((set, order) => ({ ...set, order }));
+  // Every set is asked first how many wires its ways cross, which takes no routing; those that cross fewest are laid out
+  // in one way, a few at a time, for as long as the best figure crosses more than the next may; and the best of these in
+  // every way.
+  const asked = sets
+    .map((set) => ({
+      set,
+      crossings: Math.min(
+        Infinity,
+        ...[...placements(set, true)].map(({ rows, metrics, placement }) =>
+          crossingsOn(wordless, { ...metrics, around: true }, { rows, placement }),
+        ),
+      ),
+    }))
+    .sort((a, b) => a.crossings - b.crossings || a.set.order - b.set.order);
   /** @type {Array<{ set: any, best: any }>} */
   const once = [];
-  // The rows that follow the relations' direction are weighed with the first of those sought for few crossings, and
-  // more of these for as long as the best figure still crosses.
-  for (let from = 0; from === 0 || (from < sets.length && crossed()); from += SETS.batch) {
-    const batch = [...(from ? [] : held), ...sets.slice(from, from + SETS.batch)];
-    for (const [at, one] of batch.entries()) {
-      const set = { ...one, order: from + at + (from ? held.length : 0) };
+  for (let from = 0; from < asked.length && crossed(asked[from].crossings); from += SETS.laid) {
+    for (const { set } of asked.slice(from, from + SETS.laid)) {
       const made = [...drawnWith(set, true)].sort(byRank);
       yield* made;
       if (made.length) once.push({ set, best: made[0] });
@@ -269,13 +282,11 @@ function* candidates(scene, view, region, step) {
   }
   for (const { set } of once.slice(0, SETS.weighed)) yield* drawnWith(set, false);
   // Where no set stands in that one way, any way will do.
-  if (!once.length)
-    for (const [order, set] of [...held, ...sets].entries())
-      yield* drawnWith({ ...set, order }, false);
+  if (!once.length) for (const set of sets) yield* drawnWith(set, false);
 
-  /** Whether the best figure so far has wires that cross. */
-  function crossed() {
-    return !once.length || once[0].best.crossings > 0;
+  /** Whether the best figure so far crosses more wires than one that is asked for so many may. */
+  function crossed(/** @type {number} */ least) {
+    return !once.length || (least < Infinity && once[0].best.crossings > least);
   }
 
   /** The structures of one set of rows: in every way its wires can be led, or in the one tried first. */

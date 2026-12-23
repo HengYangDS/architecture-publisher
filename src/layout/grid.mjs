@@ -1,4 +1,4 @@
-import { refuse } from "../refusal.mjs";
+import { Refusal, refuse } from "../refusal.mjs";
 import { MAXIMUM_LABEL_ROWS, solveChannel } from "./channel-solver/search.mjs";
 import {
   buildWires,
@@ -167,14 +167,14 @@ export function layoutView(view, metrics, options = {}) {
 }
 
 /**
- * One layout of the view's rows on one placement: every card as large as its text, on the lattice.
+ * The view's cards on one placement and the wires between them, before any channel is routed: every card as large as its
+ * text, on the lattice.
  * @param {import("../plan/views.mjs").View} view
  * @param {Metrics} metrics
  * @param {import("./rows.mjs").Row[]} rows
  * @param {ReturnType<typeof placementOf>} placement
- * @param {string | null | undefined} boundaryName
  */
-function drawLayout(view, metrics, rows, placement, boundaryName) {
+function wiredOn(view, metrics, rows, placement) {
   const { spacing } = metrics;
   const components = new Map(view.components.map((component) => [component.id, component]));
   const external = outsideOf(view, metrics);
@@ -284,6 +284,63 @@ function drawLayout(view, metrics, rows, placement, boundaryName) {
     around: metrics.around,
     enclosed: ({ from, to }) => bounded && !external(from) && !external(to),
   });
+  return {
+    spacing,
+    external,
+    contentWidth,
+    cardWidth,
+    order,
+    rowHeights,
+    box,
+    first,
+    last,
+    bounded,
+    frame,
+    classes,
+    wiring,
+  };
+}
+
+/**
+ * How many wires a layout of these rows on this placement would cross, by the ways they take (corridors.mjs): what the
+ * search for rows asks of many sets, where a whole layout is asked of few. Infinity where some wire has no way.
+ * @param {import("../plan/views.mjs").View} view
+ * @param {Metrics} metrics
+ * @param {{ rows: import("./rows.mjs").Row[], placement: ReturnType<typeof placementOf> }} on
+ */
+export function crossingsOn(view, metrics, { rows, placement }) {
+  try {
+    return wiredOn(view, metrics, rows, placement).wiring.crossings;
+  } catch (error) {
+    if (error instanceof Refusal) return Infinity;
+    throw error;
+  }
+}
+
+/**
+ * One layout of the view's rows on one placement: every card as large as its text, on the lattice.
+ * @param {import("../plan/views.mjs").View} view
+ * @param {Metrics} metrics
+ * @param {import("./rows.mjs").Row[]} rows
+ * @param {ReturnType<typeof placementOf>} placement
+ * @param {string | null | undefined} boundaryName
+ */
+function drawLayout(view, metrics, rows, placement, boundaryName) {
+  const {
+    spacing,
+    external,
+    contentWidth,
+    cardWidth,
+    order,
+    rowHeights,
+    box,
+    first,
+    last,
+    bounded,
+    frame,
+    classes,
+    wiring,
+  } = wiredOn(view, metrics, rows, placement);
   // A one-row view's U wires run in a trailing channel below the row, inside the boundary.
   const trailing = wiring.channels.length === rows.length;
   const cardsOf = (index) =>

@@ -31,7 +31,8 @@ const SIDE = 5000;
  * neighbour moving over where it asks, until none finds a better one.
  * @param {any} input
  * @param {Channel[]} channels the wires of the buses
- * @returns {Map<any, { way: Way, down: boolean, top: string, bottom: string, first: number, last: number }>}
+ * @returns {{ ways: Map<any, { way: Way, down: boolean, top: string, bottom: string, first: number, last: number }>,
+ *   crossings: number }} the way of each relation, and how many wires cross by them
  */
 export function leadsOf(input, channels) {
   const { classes, spacing, straights } = input;
@@ -136,12 +137,14 @@ export function leadsOf(input, channels) {
         `A relation from row ${first + 1} to row ${last + 1} has no free way inside the figure. ` +
           "Reorder the tiers or split the view.",
       );
-  return new Map(
+  const crossings = led.reduce((sum, { way }, index) => sum + among(way, led.slice(0, index)), 0);
+  const ways = new Map(
     led.map(({ relation, way, down, top, bottom, first, last }) => [
       relation,
       { way, down, top, bottom, first, last },
     ]),
   );
+  return { ways, crossings };
 }
 
 /** What two ways cost each other: each place they cross, and a clash where they would run in one place. */

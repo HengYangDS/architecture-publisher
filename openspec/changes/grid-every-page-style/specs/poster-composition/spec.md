@@ -68,6 +68,23 @@ view MAY fold them on two rows.
 - **WHEN** a relation between two rows is labelled `runs compare, accept, verify`, and an arrangement holds it on one row
 - **THEN** the words stand on one row, though the place the arrangement was chosen with holds seven ems
 
+### Requirement: Rows and wires with few crossings
+
+A view that declares no tiers SHALL be laid out on rows sought for the wires that cross fewest beside rows that follow its
+relations' direction, and a wire SHALL leave and enter a card by any of its four sides, run between the cards or round
+them inside the region, and be led among all the others of its view. A crossing SHALL cost more than a route misread and
+than a lane round the cards.
+
+#### Scenario: Two hubs of the same four parts
+
+- **WHEN** two parts of a view each relate to the same four
+- **THEN** no two of its wires cross
+
+#### Scenario: A way between the cards that would cross
+
+- **WHEN** every way between the cards of a row from a part above it to one below crosses a wire of that row
+- **THEN** the wire runs round the row inside the region, and crosses none
+
 ### Requirement: Parts outside beyond the boundary
 
 A card of a part outside the repository SHALL stand wholly beyond the boundary, and every wire between two parts inside

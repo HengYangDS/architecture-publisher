@@ -129,6 +129,12 @@ remain pre-release contracts and may contain incompatible changes.
 - **Breaking:** a plate's record in the manifest states the size of its names in points (`names`) in place of the
   figure's `share` of the body, and its `composition` records the `grid`, or the `kind` its author named.
 - The words on a relation's line stand on one row wherever an arrangement holds them so. They were folded past 10 ems.
+- Far fewer wires cross. A view's rows are also sought for the wires that cross fewest, not only laid along its arrows'
+  direction, so some arrows point up; a wire leaves and enters a card by any of its four sides and may run round the
+  others, for which the columns draw in; the wires of a view are led together; and relations of one label share a wire
+  only where that crosses no more. A plate's record says `arranged` where its rows were sought so.
+- Two lines that cross without joining do so on a bridge, on every plate and in its key; a gap marked them before. Joined
+  lines take a dot wherever they meet in three directions; one that met another at its turn had none.
 - On `monograph`, whose parts have no box, a line starts and ends at its part's words. Some stood on blank paper beside
   them, since a part was as wide as the widest of its column.
 - A boundary takes in the lines between its parts and the words on them. Words wider than the cards beside them broke

@@ -23,7 +23,7 @@ const COST = Object.freeze({
 });
 
 /** How many times the search starts again from its best arrangement, and by how many moves it is stirred each time. */
-const SEARCH = Object.freeze({ starts: 40, stir: 3 });
+const SEARCH = Object.freeze({ starts: 240, stir: 3 });
 
 /**
  * Sets of rows with few crossings, best first, each once whatever the order of its cards, since placement orders them.

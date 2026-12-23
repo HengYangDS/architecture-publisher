@@ -37,6 +37,24 @@ table.
 - **WHEN** a plate is built from a copy of the table in which every weight is one quarter heavier
 - **THEN** every relation's line and the boundary on the plate are one quarter heavier
 
+### Requirement: Lines told apart by type
+
+A plate SHALL tell its lines apart by type at one relation weight, weight carrying emphasis alone: the boundary in a
+dash-dot line, a planned line in long dashes and a retired line in dots. Lines of the same relations that
+meet in three directions or more SHALL take a dot there, and of two lines that cross without joining one SHALL run over
+the other on a bridge, the line below broken either side of the bridge's crown.
+
+#### Scenario: Two lines that cross
+
+- **WHEN** two relations' lines cross without joining
+- **THEN** the level line runs over the upright one on a bridge, or the upright one over the level where a turn leaves the
+  bridge no room, and the two touch nowhere
+
+#### Scenario: A line that joins another
+
+- **WHEN** a relation's line ends on a line of the same relations
+- **THEN** a dot whose radius is a share of the line's weight stands where it ends
+
 ### Requirement: Each mark is stroked at one width the house states
 
 Every width the plates strokes outside the table of lines, a card's outline, an icon's
