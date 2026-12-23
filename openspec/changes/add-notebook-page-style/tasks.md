@@ -40,6 +40,6 @@
 
 ## 5. Samples and acceptance
 
-- [ ] 5.1 Build ETHOS and architecture-publisher in both languages in `notebook` and `swiss` and show the owner the pages.
+- [x] 5.1 Build ETHOS and architecture-publisher in both languages in `notebook` and `swiss` and show the owner the pages.
       Done when the owner accepts them or names what to change.
-- [ ] 5.2 Obtain one independent review of the whole Change and resolve its findings. Done when none is open.
+- [x] 5.2 Obtain one independent review of the whole Change and resolve its findings. Done when none is open.

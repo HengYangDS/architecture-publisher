@@ -34,12 +34,7 @@ import { platesWordsOf } from "./plates/words.mjs";
 import { typesetPlates } from "./plates/typeset.mjs";
 import { checkOverview, typstVersion } from "./overview/typeset.mjs";
 import { planViews, undrawnStatements } from "./plan/views.mjs";
-import {
-  admitsView,
-  composePlates,
-  compositionWarnings,
-  lineWarnings,
-} from "./poster/compose/plates.mjs";
+import { admitsView, composePlates, figureWarnings } from "./poster/compose/plates.mjs";
 import { notesRefused } from "./poster/compose/notes.mjs";
 import { seamWarnings } from "./poster/compose/seams.mjs";
 import { readingFigures } from "./poster/specimen.mjs";
@@ -334,11 +329,7 @@ async function preparing(modelPath, options, listener, deliver, begunPage) {
     // out again with all of them shorter, and the length at which the fewest plates lose their notes is taken.
     ({ plates }) => plates.filter((plate) => notesRefused(plate.composition?.notes)).length,
   );
-  warnings.push(
-    ...lineWarnings(plates, style),
-    ...compositionWarnings(plates),
-    ...seamWarnings(plates, views, model, style),
-  );
+  warnings.push(...figureWarnings(plates, style), ...seamWarnings(plates, views, model, style));
   // The overview is the plates' map: where a step or a block names a view, the page sets that view's plate number.
   const plateNumbers = plateNumbersOf(plates);
   const overview =

@@ -16,7 +16,7 @@ import { POSTER, figureMetrics, figureStyles } from "../tokens.mjs";
  * region's columns from the first to the last and its height from the first row to the last. The best is the one whose
  * wires a reader misreads least and that leaves the smallest blank (`COST`).
  *
- * `arrangement` names the place of every card: structures that share it differ in the ways their wires take alone.
+ * `arrangement` names the place of every card, its row and its column: structures that share it differ in the ways their wires take alone.
  *
  * @typedef {{ id: string, arrangement: string, rows: import("../../layout/rows.mjs").Row[], limit: number, flat: boolean, moved?: string[],
  *   bounded?: boolean, placement: ReturnType<typeof placementOf>, clearTurns: boolean, trunked: boolean,
@@ -98,13 +98,14 @@ const byRank = (/** @type {Structure} */ a, /** @type {Structure} */ b) => compa
 /**
  * The sets of rows a region of so many columns holds: those a plate tries (`wrappingsOf`), and each with its lone cards
  * set in a neighbouring row as far as the region's columns go, since a card alone in its row leaves the rest of the
- * row blank. The rows of a view that declares tiers are its tiers'.
+ * row blank. A view that declares tiers has one set, its tiers, each cut only into as many rows as the columns ask.
  */
 function rowsWithin(model, view, columns) {
   const held = wrappingsOf(model, view).filter(({ rows }) =>
     rows.every(({ members }) => members.length <= columns),
   );
-  if (view.tiers) return held;
+  // A declared tier is a statement of the author's: its row is cut only where the region has fewer columns.
+  if (view.tiers) return held.slice(0, 1);
   const known = new Set(held.map(namesOf));
   const joined = held
     .filter(({ moved }) => !moved)
@@ -147,7 +148,7 @@ function* candidates(model, view, region, step, look) {
   const { columns } = look.grid;
   /** @type {Array<"all" | "inside" | null>} */
   const centrings = outside.size ? ["all", "inside", null] : ["all", null];
-  for (const [order, set] of rowsWithin(model, view, columns).entries()) {
+  for (const [order, set] of rowsWithin(model, wordless, columns).entries()) {
     // A tier's name takes no column of the region: every plate of the style keeps the same columns.
     const rows = set.rows.map((row) => ({ ...row, label: null }));
     for (const centring of centrings)
@@ -194,7 +195,7 @@ function* candidates(model, view, region, step, look) {
           yield {
             ...set,
             id: `${order}|${centring}|${trunked}|${clearTurns}`,
-            arrangement: JSON.stringify([...laid.placement.position]),
+            arrangement: JSON.stringify([laid.placement.order, [...laid.placement.position]]),
             rows,
             placement: laid.placement,
             clearTurns,

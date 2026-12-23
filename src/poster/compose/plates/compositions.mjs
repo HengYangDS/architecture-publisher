@@ -12,7 +12,7 @@ import { compare, platesOf } from "../../plate.mjs";
 import { HOUSE_STYLE, POSTER } from "../../tokens.mjs";
 import { columnsStepOf } from "../columns.mjs";
 import { compositionOf, readsTiers, shapesOf } from "../composition.mjs";
-import { admitsOnGrid, gridOf } from "../grid.mjs";
+import { gridOf, refusedOnGrid } from "../grid.mjs";
 import { gutterFor } from "./key.mjs";
 
 /**
@@ -184,10 +184,39 @@ function plateIn(scene, view, width, height) {
   };
 }
 
-/** Where a view its style's grid cannot hold was tried, with what it asks of the grid. */
-export const onGrid = (/** @type {import("../../../plan/views.mjs").View} */ view) =>
-  `on its page's grid, whose rows and columns do not hold its ${view.components.length} parts and ` +
-  `${view.relations.length} relations; split the view or draw fewer of them,`;
+/** What a card sets of a part, by the reason its text is refused. */
+const TEXTS = Object.freeze({
+  label_broken: "name",
+  caption_broken: "kind",
+  detail_broken: "detail",
+});
+
+/**
+ * Refuse a view its style's grid does not hold, with what its author can change: a part's text no card holds at the
+ * least size, or a view with more parts and relations than the region's rows and columns carry.
+ * @param {import("../grid.mjs").Refused} refused
+ */
+export function offGrid({ view, broken }) {
+  const fault = (
+    /** @type {string} */ message,
+    /** @type {string} */ path,
+    /** @type {string} */ why,
+  ) => refuse("plate_unfittable", message, [{ code: "plate_unfittable", path, message: why }]);
+  if (broken) {
+    const text = TEXTS[/** @type {keyof typeof TEXTS} */ (broken.reason)];
+    return fault(
+      `View ${view.id} cannot be laid out on its page's grid: the ${text} of ${broken.id} is wider than a card. Shorten it.`,
+      `/components/${broken.id}`,
+      `The ${text} takes ${broken.width} px at its least size, and a card has ${broken.room}.`,
+    );
+  }
+  return fault(
+    `View ${view.id} cannot be laid out on its page's grid: the rows and columns of the region do not hold its ` +
+      `${view.components.length} parts and ${view.relations.length} relations. Split the view or draw fewer of them.`,
+    `/views/${view.id}`,
+    "No arrangement of its rows fits the region at the least type step.",
+  );
+}
 
 /** @param {import("../../../plan/views.mjs").View} view @param {string} [where] */
 export function unfittable(view, where = "in the plates' body") {
@@ -216,9 +245,8 @@ export function unfittable(view, where = "in the plates' body") {
 export function admitsView(model, view, typefaces, icons, style = HOUSE_STYLE) {
   if (gridOf(style)) {
     const { width, height } = figureBoxOf(style);
-    return admitsOnGrid(model, view, style, { width, height })
-      ? { fits: true, scale: 1, width, height }
-      : unfittable(view, onGrid(view));
+    const refused = refusedOnGrid({ model, typefaces, icons, style }, view, { width, height });
+    return refused ? offGrid(refused) : { fits: true, scale: 1, width, height };
   }
   const scene = { model, typefaces, icons, style };
   for (const scale of plateScales(style)) {

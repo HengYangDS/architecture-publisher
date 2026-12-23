@@ -22,7 +22,16 @@ largest of the grid's `steps` at which every view stands, and one card, as wide 
 to `card` ems of a name. The first and the last column stand on the region's sides and the rows are spread over its
 height; no card is stretched. A view's declared tiers fix its rows, and their names are not printed. The composition
 records `grid`: its `columns`, its `card` in px, and which `arrangement` in order of cost its words fitted, 0 the first.
-A view the grid does not hold at its least step is refused with `plate_unfittable`.
+
+A view of one row stands in the middle of the region's height, and a part alone in its middle. A name wider than the
+card is set smaller, down to its details' size, with the row it stands in, and the build says so
+(`plate_name_reduced`). A view the grid does not hold with its words at the least step is planned by its groups where the
+model gives them, and is else refused with `plate_unfittable`: for a part's text that no card holds, which the message
+names, or for more parts and relations than the region carries. A composition the author names is not drawn on a grid
+(`plate_composition_unfitted`).
+
+A page that keys its figure samples the marks it draws: each way a card is drawn, once, with the kinds and the status
+drawn so, and each line but a plain relation's.
 
 ## Tiers and their figure
 

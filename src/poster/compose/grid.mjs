@@ -15,64 +15,89 @@ import { columnsIn, faultsOf, structuresOf } from "./structure.mjs";
 export const gridOf = (/** @type {any} */ style) => style?.tokens?.style?.figure?.grid ?? null;
 
 /**
- * Whether a view has a structure on the grid at the least of its steps, as a plan asks before it keeps a view whole.
- * @param {any} model
- * @param {import("../../plan/views.mjs").View} view
- * @param {any} style
- * @param {{ width: number, height: number }} region
+ * Why a view does not stand on the grid at a step: a part's text wider than any card (`broken`), or no arrangement of
+ * its rows, or none with its words, that the region holds.
+ * @typedef {{ view: import("../../plan/views.mjs").View,
+ *   broken?: { reason: string, id: string, width: number, room: number } }} Refused
  */
-export function admitsOnGrid(model, view, style, region) {
-  const look = style.tokens.style.figure;
-  return structuresOf(model, view, region, look.grid.steps.at(-1), look).length > 0;
+
+/**
+ * Whether a view stands on the grid with its words at one of the style's type steps, as a plan asks before it keeps the
+ * view whole rather than drawing its groups: in the widest card the grid allows, since the work's other views may ask
+ * for it.
+ * @param {{ model: any, typefaces: any, icons: any, style: any }} scene
+ * @param {import("../../plan/views.mjs").View} view
+ * @param {{ width: number, height: number }} region
+ * @returns {Refused | null} why it does not, or null
+ */
+export function refusedOnGrid(scene, view, region) {
+  const look = scene.style.tokens.style.figure;
+  /** @type {Refused | null} */
+  let refused = null;
+  for (const step of look.grid.steps) {
+    const { widest } = columnsIn(region, step, look);
+    ({ refused = null } = at(scene, [view], region, step, widest));
+    if (!refused) return null;
+  }
+  return refused;
 }
 
 /**
  * The figures of a work's views on its grid, at the largest of the style's type steps at which every view stands; or,
- * where none holds them all, the first view that does not stand at the least.
+ * where none holds them all, the first view that does not stand at the least, and why.
  * @param {{ model: any, typefaces: any, icons: any, style: any }} scene
  * @param {import("../../plan/views.mjs").View[]} views
  * @param {{ width: number, height: number }} region the box the cards fill, in px
- * @returns {{ figures: any[] } | { refused: import("../../plan/views.mjs").View }}
+ * @returns {{ figures: any[], refused?: undefined } | { figures?: undefined, refused: Refused }}
  */
 export function figuresOnGrid(scene, views, region) {
   /** @type {any} */
-  let refused = views[0];
+  let result = { figures: [] };
   for (const step of gridOf(scene.style).steps) {
-    const { figures, missing } = at(scene, views, region, step);
-    if (figures) return { figures };
-    refused = missing;
+    result = at(scene, views, region, step, cardOf(scene, views, region, step));
+    if (result.figures) break;
   }
-  return { refused };
+  return result;
 }
 
-/** Every view's figure at one type step, or the first view that has none. */
-function at(scene, views, region, step) {
+/**
+ * Every view's figure at one type step in cards of one width, or the first view that has none.
+ * @returns {{ figures: any[], refused?: undefined } | { figures?: undefined, refused: Refused }}
+ */
+function at(scene, views, region, step, width) {
   const { model, style } = scene;
   const look = style.tokens.style.figure;
-  for (const view of views)
-    if (!structuresOf(model, view, region, step, look).length) return { missing: view };
   const { hang, field } = columnsIn(region, step, look);
-  const width = cardOf(scene, views, region, step);
   const input = { ...scene, boundaryName: model.repository?.name ?? model.title };
+  const boxes = boxesAt(scene, step);
+  for (const view of views) {
+    const broken = view.components.map((part) => boxes.broken(part, width)).find(Boolean);
+    if (broken) return { refused: { view, broken } };
+    if (!structuresOf(model, view, region, step, look).length) return { refused: { view } };
+  }
   const figures = [];
   for (const view of views) {
     const figure = figureOf(input, { view, field }, region, { step, width, hang });
-    if (!figure) return { missing: view };
+    if (!figure) return { refused: { view } };
     figures.push(figure);
   }
   return { figures };
+}
+
+/** How a scene's parts size their cards at a step. */
+function boxesAt({ model, typefaces, style }, step) {
+  const styles = figureStyles(POSTER.steps[step], style.tokens.style.figure);
+  const { card } = figureMetrics(styles);
+  return partBoxes({ model, typefaces, styles, card, style, details: false });
 }
 
 /**
  * The one width of a work's cards at a step: the widest any part of its views asks for its own name and kind, no less
  * than the engine's least card and no more than the grid's columns leave.
  */
-function cardOf({ model, typefaces, style }, views, region, step) {
-  const look = style.tokens.style.figure;
-  const styles = figureStyles(POSTER.steps[step], look);
-  const { card } = figureMetrics(styles);
-  const boxes = partBoxes({ model, typefaces, styles, card, style, details: false });
-  const { widest } = columnsIn(region, step, look);
+function cardOf(scene, views, region, step) {
+  const boxes = boxesAt(scene, step);
+  const { widest } = columnsIn(region, step, scene.style.tokens.style.figure);
   const asked = views.flatMap(({ components }) => components.map(boxes.width));
   return Math.min(widest, Math.max(...asked));
 }

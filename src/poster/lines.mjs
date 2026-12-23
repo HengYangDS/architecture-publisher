@@ -241,7 +241,7 @@ const statusOf = (relations) =>
  * in its own short dash; its colour, faint for a retired mark and the hub's colour for an emphasised one; its weight; its
  * pattern, or none; and the rows of the table it draws.
  * @param {ReadonlyArray<{ to: string, status?: string | null, implied?: boolean }>} relations
- * @param {string | null} hub the view's hub, or none where the plates draw no strips
+ * @param {string | null} hub the view's hub, or none where it has none or the style withholds emphasis
  * @param {ReturnType<typeof import("./tokens.mjs").linesOf>} lines
  * @param {{ faint: string, line: string, hub: string }} colors
  * @param {boolean} [marked] whether the mark carries emphasis where it is not retired: by default, where it leads
@@ -279,12 +279,12 @@ const toward = ([x, y], [tx, ty], by) => {
 
 /**
  * Draw every relation's line and arrowhead, and with the plates' measured
- * facts each relation's count of cited files. With those facts the lines into
+ * facts each relation's count of cited files. The lines into
  * the view's hub are drawn with emphasis, so a reader finds what the view
  * draws on: at the table's heavier stroke, in the hub's colour, with a larger
  * arrowhead that the line ends inside, so no round cap shows beside it. A
  * planned line into the hub is heavy too; a retired one keeps its faint colour,
- * its weight and its dots. Without them every line is drawn alike. A figure
+ * its weight and its dots. In a view without a hub every line is drawn alike. A figure
  * that marks lines of its own (`line`, the spine's path along its stations)
  * gives those lines the emphasis in place of the lines into the hub, with
  * strips or without, so that its heavy line means one thing.

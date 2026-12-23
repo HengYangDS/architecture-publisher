@@ -418,8 +418,9 @@ stands, and only that: the age bands with the pin's date, a scale bar, the
 count, the hub, the boundary, the ground of a part outside the repository, the
 ground of a neighbour shown for context, of which it says that it lies outside
 the group, and the statuses. It lists no kind, since every card names its kind
-beside the kind's icon, and in the plates that draws no strip it holds no band,
-date, scale bar, count or hub.
+beside the kind's icon, and in plates that draw no strip it holds no band,
+date, scale bar or count. On a page style's grid the key samples the cards too
+([compositions](compositions.md#figures-on-a-grid)).
 
 The style file's `palette` (配色) names a built-in palette or gives one of your own. Each built-in is
 named for the dye or pigment its colours come from:

@@ -274,7 +274,7 @@ export function keyLine(style, row, label) {
  * the date of the commit they are counted back from; a strip of a round size on the plates' scale, when a part
  * owns files; a count, when the figure sets one; and a line into the hub, as heavy as the figure draws one and
  * with its arrowhead, when the figure draws one. A row of the table of lines is keyed by the shape the table names
- * for them. The plates that draw no strip have none of these.
+ * for them. The plates that draw no strip have the line into the hub alone.
  * @param {any} model
  * @param {{ components: any[], relations: any[] }} view
  * @param {Style} style

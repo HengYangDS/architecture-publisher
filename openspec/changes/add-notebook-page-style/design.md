@@ -90,12 +90,13 @@ The owner then asked for a complete repair at the level of the cause, breaking c
 1. **Structure first, words last** (`src/poster/compose/structure.mjs`). A view's rows and the column of each card are chosen
    from its graph, the page's region and the type step, every part standing in for one card and every relation for one
    label. The words are set on that structure afterwards and choose only which way a wire takes. Two languages of a
-   work therefore have one figure.
+   work therefore have one figure. Declared tiers are the author's statement and keep their rows.
 2. **One grid for a work** (`src/poster/compose/grid.mjs`, `figure.grid`). Its figures share one type step, the largest of
    the style's at which every view stands, and one card. The first and the last column stand on the region's sides and
    the rows are spread from its top to its foot. The room left goes to the gaps, never to a card: the owner decided on
    2026-11-30 that a card is sized by its content and never stretched, so the one card is as wide as the widest name
-   of the work asks, up to `card` ems.
+   of the work asks, up to `card` ems. A name wider than that is set smaller with its row, as the owner ruled on
+   2026-12-08, and the build warns its author (`plate_name_reduced`): in the two works below one name is, of 33 letters.
 3. **A structure is judged by what a reader sees** (`COST`): crossings, then misread routes, wires round the outside of the
    region, the largest blank rectangle of the figure as spread, and channels drawn out by rows too few.
 4. **Regions, not coordinates** (`page.regions`, `regionPage` in `src/house.mjs`). The style states a margin, where the
@@ -108,8 +109,9 @@ The owner then asked for a complete repair at the level of the cause, breaking c
 6. **A tier's name takes no column.** Of the 82 published views 4 declare tiers, so a lettered rail stood on two plates of
    one work and on no other. Declared tiers still fix a figure's rows. Their names are not printed on these pages, as the
    drawing sheet has never printed them.
-7. **Too much is refused, not shrunk.** A view the grid does not hold at the least step is refused with `plate_unfittable`,
-   which names its parts and relations, so its author splits it.
+7. **Too much is refused, not shrunk.** A view the grid does not hold with its words at the least step is planned by its
+   model's groups, or refused with `plate_unfittable`, which names the part whose text no card holds, or the view's parts
+   and relations, so its author knows what to change.
 
 `swiss` takes the same contract in this Change. Its head gave up 176 pt of height to the figure, whose views it had drawn at
 up to 1.4 times the density, and its names are no longer set in capitals, in which the longest did not fit any card.
@@ -129,6 +131,14 @@ reader's, read off the pages:
 Of the other four works openai-responses-proxy stands alike in both languages, and one view of ddwg may take another
 arrangement in one language where the first does not fit its words. Not reached: aigw-client takes a smaller step in
 English than in Chinese, and filmkit's `narration` (9 parts, 17 relations) is refused in English.
+
+### The independent review
+
+A reviewer who had not seen the change found seven defects in it on 2026-12-23. Each is repaired, six with a test: two
+ways by which labels that agree still moved cards (an arrangement named by its columns alone, and trunks grouped by
+their words); small views drawn in one column; declared tiers cut into more rows; a work of groups refused because the
+plan did not ask its words; a refusal that gave the wrong reason; a planned line in the key of a figure with none; and
+three documents that denied the hub's lines without a checkout.
 
 ### The other styles
 

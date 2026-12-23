@@ -114,7 +114,8 @@ remain pre-release contracts and may contain incompatible changes.
 - A page style may state a grid for its figures (`figure.grid`), as `notebook` and `swiss` do. A view's rows and columns
   are chosen from its parts and relations before its words, so the languages of a work share one figure; the figures of
   a work share one type step and one card and reach every side of their region; and a view the grid does not hold is
-  refused with `plate_unfittable`, naming its parts and relations. The key of such a page is drawn by the figure's own
+  planned by its groups or refused with `plate_unfittable`, which names what to change. A name wider than the card is
+  set smaller with its row, and the build warns `plate_name_reduced`. The key of such a page is drawn by the figure's own
   pen: one sample for each mark the figure draws, the kinds drawn alike under one sample.
 
 ### Changed

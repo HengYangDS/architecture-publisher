@@ -37,15 +37,15 @@ Values are in the plate's drawing space, in which one pixel is one pixel of an i
 
 Weight carries one thing: emphasis, at a heavier weight than the ordinary one. A line's type carries the rest, each at
 a relation's weight: short dashes for a relation that other relations of the view already lead to, long dashes for a
-planned one, dots for a retired one, and a dash-dot line for the boundary. In the plates that draws strips, a
+planned one, dots for a retired one, and a dash-dot line for the boundary. In every plate, with a checkout or without, a
 relation into the view's hub that is not retired is drawn at the heavier weight in the hub's colour (the style's hub
 role, the oldest dye where it names none) and ends inside
 its larger arrowhead; a planned one keeps its dashes, and a retired one keeps its faint colour, the ordinary weight
-and its dots. There, a relation that cites files carries their number near its source, in the smallest figure type
+and its dots. In plates that draw strips, a relation that cites files carries their number near its source, in the smallest figure type
 and its line's colour, at the first place along its own line where its figures touch no part, label, line or other
 number; with no such place it stands at the first and the result carries the warning `citation_count_touches`, which
-names the plate and the relation. In the plates that draws no strip, whose build reads no checkout or whose model
-claims no files, every line is drawn alike and carries no number. A plate drawn as a spine gives the heavier weight to
+names the plate and the relation. In plates that draw no strip, whose build reads no checkout or whose model claims
+no files, no line carries a number. A plate drawn as a spine gives the heavier weight to
 the path along its stations instead, in any plates: its line, its turns and their arrowheads are drawn as the
 `emphasis` row draws a relation into the hub, a relation into the hub is drawn at the ordinary weight, and the key
 names the heavy line the main path.

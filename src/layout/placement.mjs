@@ -266,9 +266,13 @@ export function placeRows(input) {
   return { ...best, relations };
 }
 
-/** Whether a placement's cards stand on its lattice's first and last column. */
+/**
+ * Whether a placement's cards stand on its lattice's first and last column. One column of several cards reaches
+ * neither side of its field; a card alone has no other place.
+ */
 function spansLattice({ position, slots }) {
   const used = [...position.values()];
+  if (slots === 1) return used.length === 1;
   return Math.min(...used) === 0 && Math.max(...used) === slots - 1;
 }
 

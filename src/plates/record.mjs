@@ -429,8 +429,6 @@ export function platesRecord(input) {
       // Above a figure that keeps the full width: the summary alone, and the lines the engine broke it into.
       standfirst: plate.reading === "above" ? plate.standfirst.lines : null,
       file: stagedPlate(plate.page),
-      // A sheet that draws its figure smaller on the plate states the step it drew at; every other page draws at the
-      // plate's own, which a page states by naming no step.
       title: plate.title,
       question: plate.question,
       back: input.overview ? backOf(model, plate.views, plate.title, words.overview) : null,

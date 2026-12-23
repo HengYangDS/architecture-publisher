@@ -762,6 +762,10 @@
     "section": "warning",
     "meaning": "In the build's `warnings`: a view names a composition that does not fit the box its plate keeps, so the plate is drawn in tiers; the path is `/views/<id>/composition`."
   },
+  "plate_name_reduced": {
+    "section": "warning",
+    "meaning": "On a page style's grid a part's name is wider than the work's one card, so its row of names is set smaller; the message names the plate, the name and both sizes."
+  },
   "plate_type_smallest": {
     "section": "warning",
     "meaning": "In the `warnings` of a build or check with the plates: a view's plate, other than a matrix, is set at the smallest type step, or prints its card's name under the size its page style states; the message names the seams to split it along, says it has none, or asks for declared views."

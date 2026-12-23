@@ -1,4 +1,5 @@
 import { presentation } from "../kinds.mjs";
+import { wordsOf } from "../locale.mjs";
 import { lineSample } from "./lines/sample.mjs";
 import { drawCard } from "./part.mjs";
 import { POSTER, colorsOf, figureMetrics, figureStyles, linesOf } from "./tokens.mjs";
@@ -26,6 +27,9 @@ const ROWS = Object.freeze({
   retired: "retired",
 });
 
+/** The statuses a part or a relation is drawn in its own pattern for. */
+const STATUSES = Object.freeze(["planned", "retired"]);
+
 /**
  * @param {{ model: any, style: import("./strip.mjs").Style }} scene
  * @param {import("../plan/views.mjs").View} view
@@ -40,6 +44,7 @@ export function keyOf({ model, style }, view, step, parts, legend) {
   );
   const colors = colorsOf(style.tokens);
   const lines = linesOf(style.lines);
+  const words = wordsOf(model.locale);
   const sample = (/** @type {string[]} */ shapes) => {
     const [width, height] = [BOX.width + 2 * BOX.x, BOX.height + 2 * BOX.y];
     return {
@@ -61,7 +66,11 @@ export function keyOf({ model, style }, view, step, parts, legend) {
     drawCard({ ...BOX, model, component, card, colors, lines }, 0, { shapes, rects: [] });
     const { svg } = sample(shapes);
     const kinds = drawn.get(svg) ?? new Map();
-    const { label } = presentation(model, component);
+    const { label: kind } = presentation(model, component);
+    const status = component.status && component.status !== "implemented" ? component.status : null;
+    const label = status
+      ? `${kind} (${words[/** @type {"planned" | "retired"} */ (status)]})`
+      : kind;
     drawn.set(svg, kinds.set(label, (kinds.get(label) ?? 0) + 1));
   }
   const cards = [...drawn].map(([svg, kinds]) => ({
@@ -71,7 +80,10 @@ export function keyOf({ model, style }, view, step, parts, legend) {
   }));
   const marks = legend.flatMap(({ shape, label }) => {
     const row = ROWS[/** @type {keyof typeof ROWS} */ (shape)];
-    return row
+    // A planned or retired part adds its status to the figure's rows too; its own card is that sample.
+    const lined =
+      !STATUSES.includes(shape) || view.relations.some(({ status }) => status === shape);
+    return row && lined
       ? [{ ...sample(lineSample(row, BOX, { colors, lines, arrow: wire.arrow })), label }]
       : [];
   });

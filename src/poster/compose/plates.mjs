@@ -17,17 +17,19 @@ import {
 import { gateFailures } from "./gates.mjs";
 import { notedParts, notesOf } from "./notes.mjs";
 import { takenPlan } from "./terms.mjs";
+import { HOUSE } from "../../house.mjs";
+import { two } from "../../names.mjs";
 import { keyOf } from "../key.mjs";
 import { figuresOnGrid, gridOf } from "./grid.mjs";
 import {
   figureBoxOf,
-  onGrid,
+  offGrid,
   plateScaleOf,
   styledView,
   unfittable,
   wholeFigure,
 } from "./plates/compositions.mjs";
-import { designCodesOf, legendOf, relationMarksOf } from "./plates/key.mjs";
+import { designCodesOf, legendOf, lineWarnings, relationMarksOf } from "./plates/key.mjs";
 import { bestWithin, extentOf, shareOf, tiersOf } from "./plates/plan.mjs";
 
 export { admitsView, figureBoxOf, plateScaleOf, styledView } from "./plates/compositions.mjs";
@@ -37,20 +39,62 @@ export { aboveRatherThanBeside } from "./plates/plan.mjs";
 /** @typedef {import("./plates/compositions.mjs").Scene} Scene */
 
 /**
+ * What a build says of the plates' figures: lines that meet, a composition its author named that is not drawn, and
+ * names set smaller than the rest.
+ * @param {any[]} plates
+ * @param {import("../strip.mjs").Style} style
+ * @returns {Array<import("../../refusal.mjs").Problem>}
+ */
+export const figureWarnings = (plates, style) => [
+  ...lineWarnings(plates, style),
+  ...compositionWarnings(plates),
+  ...nameWarnings(plates),
+];
+
+/**
+ * What a build says of names wider than a work's one card. Such a name is set smaller, with the row it stands in, so
+ * the row reads as one line; its author may shorten it and have every name at one size.
+ * @param {Array<{ page: number, step: number, runs: Array<{ component?: string, size: number, text: string }>,
+ *   composition: { grid?: object } }>} plates
+ * @returns {Array<import("../../refusal.mjs").Problem>}
+ */
+function nameWarnings(plates) {
+  const points = (/** @type {number} */ size) =>
+    Math.round((10 * size) / HOUSE.plate.pixelsPerPoint) / 10;
+  return plates.flatMap(({ page, step, runs, composition }) => {
+    const full = POSTER.steps[step].name;
+    const reduced = runs.filter(({ component, size }) => component && size < full);
+    if (!composition.grid || !reduced.length) return [];
+    const longest = reduced.reduce((a, b) => (b.text.length > a.text.length ? b : a));
+    return [
+      {
+        code: "plate_name_reduced",
+        path: `/components/${longest.component}/label`,
+        message:
+          `Plate ${two(page)} sets a row of names at ${points(longest.size)} pt and not at ${points(full)}: ` +
+          `"${longest.text}" is wider than a card. Shorten it to set every name at one size.`,
+      },
+    ];
+  });
+}
+
+/**
  * What a build says of the compositions authors name: each view whose plate could not be drawn in the composition
  * it names, and is drawn in tiers.
- * @param {Array<{ views: string[], unfitted?: string }>} plates
+ * @param {Array<{ views: string[], unfitted?: string, composition: { grid?: object } }>} plates
  * @returns {Array<import("../../refusal.mjs").Problem>}
  */
 export function compositionWarnings(plates) {
   /** @type {Array<import("../../refusal.mjs").Problem>} */
-  const unfitted = plates.flatMap(({ views: [id], unfitted: named }) =>
+  const unfitted = plates.flatMap(({ views: [id], unfitted: named, composition: { grid } }) =>
     named
       ? [
           {
             code: "plate_composition_unfitted",
             path: `/views/${id}/composition`,
-            message: `View ${id} names the composition ${named}, which does not fit the box its plate keeps; the plate is drawn in tiers.`,
+            message: grid
+              ? `View ${id} names the composition ${named}, which its page style's grid does not draw; the plate is drawn in rows.`
+              : `View ${id} names the composition ${named}, which does not fit the box its plate keeps; the plate is drawn in tiers.`,
           },
         ]
       : [],
@@ -58,31 +102,6 @@ export function compositionWarnings(plates) {
   return unfitted;
 }
 
-/**
- * Compose every view of a model as one plate each, its figure at the width the plate width rule gives it: the
- * best composition at that width, measured and recorded. A view no composition lays out is refused.
- * Every plate is drawn in the plates' one style, so strip lengths and age bands keep one scale across it.
- * Each plate carries its figure's report of what it drew, as the drawing handed it back. A plate is drawn as a
- * matrix, a radial figure or a spine where its view names one or a rule takes one, in the box its tiers would have,
- * and records that kind; one its view names that cannot be drawn there leaves the plate in tiers, and the plate says
- * so. A radial figure or a spine a rule takes is drawn at a type step no smaller than the figure in tiers its plate
- * would draw in that box, further rows and all; where it is not drawn, the plate is drawn as the matrix's rule gives it and records why, so a view drawn round its centre or
- * along its path in one language and not in another says which and why. A plate in tiers takes a ranked layout on
- * its terms (`takenPlan`) and records it. The composition is chosen on the bare plan in tiers, unranked, and a plate
- * of another composition takes its box, planned with its summary beside where its figure in tiers would leave blank
- * there (`aboveRatherThanBeside`). A plate in tiers then sets its parts' notes where a place holds them with a figure
- * of any type step its engine offers and within one wiring defect of the plate's own (`notesOf`): that figure is
- * drawn, its reading `notes` where they stand beside it, and the plate records where they stand, what the figure gave
- * up, or why it has none. A trunk draws a figure in tiers and chooses no
- * composition: where the rules read the figure in tiers (`readsTiers`), they read the plan without trunks, and a plate
- * they give another composition than tiers is composed from that plan, its fallback included; a plate in tiers is
- * planned with trunks wherever its view may take one (`mayTrunk`, placement.mjs).
- * @param {any} model
- * @param {import("../../plan/views.mjs").View[]} views
- * @param {any} typefaces
- * @param {any} icons
- * @param {import("../strip.mjs").Style} [style] the house tokens and no measured facts unless given
- */
 /**
  * What every plate records of its figure, however it was composed: its view, its box, its drawing and what the drawing
  * reports, its measures and the gates it misses. `unfitted` is the composition the view's author named, where the
@@ -148,7 +167,7 @@ function plateRecord(
 function platesOnGrid(scene, views) {
   const { model, style } = scene;
   const result = figuresOnGrid(scene, views, figureBoxOf(style));
-  if ("refused" in result) return unfittable(result.refused, onGrid(result.refused));
+  if (result.refused) return offGrid(result.refused);
   return result.figures.map((figure, index) => {
     const view = views[index];
     const { one, hang, grid } = figure;
@@ -199,6 +218,31 @@ export function recordedRun(run, typefaces) {
   };
 }
 
+/**
+ * Compose every view of a model as one plate each, its figure at the width the plate width rule gives it: the
+ * best composition at that width, measured and recorded. A view no composition lays out is refused.
+ * Every plate is drawn in the plates' one style, so strip lengths and age bands keep one scale across it.
+ * Each plate carries its figure's report of what it drew, as the drawing handed it back. A plate is drawn as a
+ * matrix, a radial figure or a spine where its view names one or a rule takes one, in the box its tiers would have,
+ * and records that kind; one its view names that cannot be drawn there leaves the plate in tiers, and the plate says
+ * so. A radial figure or a spine a rule takes is drawn at a type step no smaller than the figure in tiers its plate
+ * would draw in that box, further rows and all; where it is not drawn, the plate is drawn as the matrix's rule gives it and records why, so a view drawn round its centre or
+ * along its path in one language and not in another says which and why. A plate in tiers takes a ranked layout on
+ * its terms (`takenPlan`) and records it. The composition is chosen on the bare plan in tiers, unranked, and a plate
+ * of another composition takes its box, planned with its summary beside where its figure in tiers would leave blank
+ * there (`aboveRatherThanBeside`). A plate in tiers then sets its parts' notes where a place holds them with a figure
+ * of any type step its engine offers and within one wiring defect of the plate's own (`notesOf`): that figure is
+ * drawn, its reading `notes` where they stand beside it, and the plate records where they stand, what the figure gave
+ * up, or why it has none. A trunk draws a figure in tiers and chooses no
+ * composition: where the rules read the figure in tiers (`readsTiers`), they read the plan without trunks, and a plate
+ * they give another composition than tiers is composed from that plan, its fallback included; a plate in tiers is
+ * planned with trunks wherever its view may take one (`mayTrunk`, placement.mjs).
+ * @param {any} model
+ * @param {import("../../plan/views.mjs").View[]} views
+ * @param {any} typefaces
+ * @param {any} icons
+ * @param {import("../strip.mjs").Style} [style] the house tokens and no measured facts unless given
+ */
 export function composePlates(model, views, typefaces, icons, style = HOUSE_STYLE) {
   if (gridOf(style)) return platesOnGrid({ model, typefaces, icons, style }, views);
   const boundaryName = model.repository?.name ?? model.title;

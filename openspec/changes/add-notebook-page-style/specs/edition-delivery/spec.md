@@ -3,7 +3,8 @@
 ### Requirement: A figure's structure on a grid
 
 A page style MAY state a grid for its figures. In such a style the row and the column of every card SHALL follow from
-the view's parts and relations, the page's region and the type step, and SHALL NOT follow from any name or label.
+the view's parts and relations, the page's region and the type step, and SHALL NOT follow from any name or label. A
+declared tier SHALL keep its row, cut only where it holds more parts than the grid has columns.
 
 #### Scenario: One view in two languages
 
@@ -14,14 +15,21 @@ the view's parts and relations, the page's region and the type step, and SHALL N
 ### Requirement: A work on one grid
 
 In a page style with a grid a work's figures SHALL share one type step and one card width. The first and the last
-column SHALL stand on the region's sides, and the rows SHALL be spread over its height without stretching a card. A
-view the grid does not hold at the least type step SHALL be refused with `plate_unfittable`.
+column SHALL stand on the region's sides, and two or more rows SHALL be spread over its height without stretching a
+card; a part alone SHALL stand in the middle. A view the grid does not hold with its words at the least type step
+SHALL be planned by its model's groups, or refused with `plate_unfittable` where it has none.
 
 #### Scenario: One work, one size
 
 - **WHEN** a work of several views is built in a style with a grid
-- **THEN** every plate sets its cards' names at one type step in cards of one width, and every figure reaches both sides
-  of its region
+- **THEN** every plate is set at one type step in cards of one width, and every figure of two or more parts reaches both
+  sides of its region
+
+#### Scenario: A name wider than the card
+
+- **WHEN** a part's name is wider than the work's card at the type step
+- **THEN** its row of names is set at the largest size that holds it, and the build warns with `plate_name_reduced`; a
+  name wider than the card at the least size is refused with `plate_unfittable`, which names the part
 
 #### Scenario: A view too dense for the grid
 
@@ -30,14 +38,19 @@ view the grid does not hold at the least type step SHALL be refused with `plate_
 
 ### Requirement: A key cut from its figure
 
-On a page whose style states a grid, the key SHALL hold one sample for each mark the figure draws and none it does not
-draw. A sample SHALL be drawn by the functions that draw the figure, at the figure's scale. Parts drawn alike SHALL
+On a page whose style states a grid, the key SHALL hold one sample for each way the figure draws a card and for each
+line it draws but a plain relation's, and none it does not draw. A sample SHALL be drawn by the functions that draw the figure, at the figure's scale. Parts drawn alike SHALL
 share one sample, which names their kinds with their counts.
 
 #### Scenario: Kinds drawn alike
 
 - **WHEN** a plate draws parts of three kinds in one and the same way
 - **THEN** its key holds one sample for them and names the three kinds, each with its count
+
+#### Scenario: A planned part among built ones
+
+- **WHEN** a plate draws a planned part and no planned relation
+- **THEN** the key samples the planned card and says it is planned, and samples no planned line
 
 #### Scenario: The lines into the hub
 
