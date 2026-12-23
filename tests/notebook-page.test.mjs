@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { handArrow, handRect, handStroke, hatch } from "../src/poster/hand.mjs";
-import { wholeFigure } from "../src/poster/compose/plates/compositions.mjs";
+import { styledView, wholeFigure } from "../src/poster/compose/plates/compositions.mjs";
+import { compositionOf } from "../src/poster/compose/composition.mjs";
 import { platesRecord } from "../src/plates/record.mjs";
 import { recordFacts } from "./fixtures/record-facts.mjs";
 import { minimalModel } from "./fixtures/models.mjs";
@@ -66,6 +67,22 @@ test("the hatch fills a field with 45-degree lines at its gap, clipped to the fi
     assert.equal(width, 10.5 * 0.13);
     assert.equal(opacity, 0.7);
   }
+});
+
+test("a style that names a composition draws every view it can in it, and the rules decide only where none is named", () => {
+  const style = { tokens: { style: { figure: { composition: "tiers" } } } };
+  const shapes = { ring: () => null, path: () => null };
+  // A dense view whose figure in tiers has many route defects: the matrix's rule takes it as a matrix, and a style
+  // that names tiers draws it in tiers in both languages; a view its author names keeps its own name.
+  const dense = {
+    id: "v",
+    components: Array.from({ length: 9 }, (_, index) => ({ id: `c${index}` })),
+    relations: [],
+  };
+  assert.equal(compositionOf(dense, 5, shapes), "matrix");
+  assert.equal(styledView(dense, style).composition, "tiers");
+  assert.equal(compositionOf(styledView(dense, style), 5, shapes), "tiers");
+  assert.equal(styledView({ ...dense, composition: "matrix" }, style).composition, "matrix");
 });
 
 test("the notebook page takes the whole figure box and draws no notes or reading column beside it", () => {

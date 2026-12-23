@@ -5,7 +5,7 @@ import { platesFacts } from "../src/facts/plates.mjs";
 import { facesOf, paletteStyle, titleWeightOf } from "../src/style.mjs";
 import { inkTokens, resolvePalette } from "../src/model/palette.mjs";
 import { drawCard } from "../src/poster/part.mjs";
-import { colorsOf, linesOf } from "../src/poster/tokens.mjs";
+import { colorsOf, figureMetrics, figureStyles, linesOf, POSTER } from "../src/poster/tokens.mjs";
 import { loadTypefaces } from "../src/poster/text.mjs";
 
 const HOUSE = JSON.parse(await fs.readFile(new URL("../src/house.json", import.meta.url), "utf8"));
@@ -268,6 +268,18 @@ test("the notebook style draws dot-grid paper in ink and blue, sets LXGW WenKai,
     ["霞鶩文楷", "霞鶩文楷"],
   );
   assert.equal(titleWeightOf({ style: "notebook" }), 400);
+  // The style owns its figure's composition and its cards' proportion: every view it draws is drawn in tiers, its
+  // cards at least 190 pt wide at a name size of 18 pt, the prototype's card; the grid poster names tiers too, so no
+  // view of either style is left to the rules that read the text's width, and the drawing sheet keeps columns.
+  assert.equal(HOUSE.styles.notebook.figure.composition, "tiers");
+  assert.equal(HOUSE.styles.notebook.figure.cardType, 18);
+  assert.equal(HOUSE.styles.notebook.figure.cardLeast, 190);
+  assert.equal(HOUSE.styles.swiss.figure.composition, "tiers");
+  assert.equal(HOUSE.styles.drawing.figure.composition, "columns");
+  const least = figureMetrics(figureStyles(POSTER.steps[3], HOUSE.styles.notebook.figure)).card
+    .minimumWidth;
+  assert.equal(least, Math.round(((190 / 18) * POSTER.steps[3].name) / 8) * 8);
+  assert.equal(least, 296);
   // The hand-drawn fields: the accent's category hatched in orange at the outline's weight, the outside category
   // heavier, the database twice, and every other category the paper in one outline.
   const C = colorsOf(style.tokens);
@@ -303,8 +315,8 @@ test("the notebook style draws dot-grid paper in ink and blue, sets LXGW WenKai,
     hatch: null,
     double: false,
   });
-  // A card is drawn in wobbled passes: the hatched category with its hatch lines and two outline passes, the
-  // database with its inner second outline, and neither a flat rect of the house's fill.
+  // A card is drawn in wobbled passes: the hatched category on its paper field with its hatch lines over it and two
+  // outline passes, the database with its inner second outline, and no flat rect of the house's fill.
   const model = {
     locale: "en",
     kinds: [
@@ -336,7 +348,11 @@ test("the notebook style draws dot-grid paper in ink and blue, sets LXGW WenKai,
   const lines = hatched.filter((one) => one.includes('stroke="#e9831b"')).length;
   assert.ok(lines > 0);
   assert.equal(hatched.filter((one) => one.startsWith("<path")).length, lines + 2);
-  assert.ok(!hatched.some((one) => one.includes('fill="#fcfbf6"')));
+  // The paper lies under the hatch, so the dot grid does not show through the card's field.
+  assert.ok(hatched[0].startsWith("<rect") && hatched[0].includes('fill="#fcfbf6"'));
+  assert.ok(
+    hatched.indexOf(hatched[0]) < hatched.findIndex((one) => one.includes('stroke="#e9831b"')),
+  );
   const stored = card("store");
   assert.equal(stored.filter((one) => one.startsWith("<path")).length, 4);
   const plain = card("service");

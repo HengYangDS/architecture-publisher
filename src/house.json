@@ -595,7 +595,8 @@
         "caps": true,
         "line": "ink",
         "hub": "accent",
-        "nameWeight": 700
+        "nameWeight": 700,
+        "composition": "tiers"
       }
     },
     "notebook": {
@@ -714,7 +715,10 @@
           "hatchWidth": 0.13,
           "hatchOpacity": 0.7,
           "hatchFade": 0.3
-        }
+        },
+        "composition": "tiers",
+        "cardType": 18,
+        "cardLeast": 190
       }
     }
   }

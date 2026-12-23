@@ -1576,22 +1576,24 @@
     (ax + (bx - ax) * t + nx * o * 1pt, ay + (by - ay) * t + ny * o * 1pt)
   })
 }
-#let _nb-stroke(pts, c, seed, w) = {
+// The figure's hand measures are figure pixels; `px` is one of them in points at the plate's scale (1 / (pixels per
+// point * scale)), so a sample the key draws from the same hand look is the size of the card or wire it stands for.
+#let _nb-stroke(pts, c, seed, w, px) = {
   let h = _look.figure.hand
   for pass in (0, 1) {
     let s = seed + pass * 977
     let q = (pts.first(),)
-    for k in range(1, pts.len()) { q += _nb-wobble(pts.at(k - 1), pts.at(k), s + k * 31, h.amp, h.pitch); q.push(pts.at(k)) }
+    for k in range(1, pts.len()) { q += _nb-wobble(pts.at(k - 1), pts.at(k), s + k * 31, h.amp * px, h.pitch * px); q.push(pts.at(k)) }
     place(top + left, curve(stroke: (paint: c, thickness: if pass == 0 { w } else { w * h.second }, cap: "round", join: "round"),
       curve.move(q.first()), ..q.slice(1).map(p => curve.line(p))))
   }
 }
-#let _nb-rect(x, y, wd, ht, c, seed, w) = _nb-stroke(((x - 2pt, y), (x + wd + 1pt, y + 1pt), (x + wd, y + ht + 1pt), (x - 1pt, y + ht), (x, y - 2pt)), c, seed, w)
-#let _nb-hatch() = {
+#let _nb-rect(x, y, wd, ht, c, seed, w, px) = _nb-stroke(((x - 2 * px * 1pt, y), (x + wd + 1 * px * 1pt, y + 1 * px * 1pt), (x + wd, y + ht + 1 * px * 1pt), (x - 1 * px * 1pt, y + ht), (x, y - 2 * px * 1pt)), c, seed, w, px)
+#let _nb-hatch(px) = {
   let h = _look.figure.hand
-  let g = h.gap * 1pt
+  let g = h.gap * px * 1pt
   let tint = rgb(h.hatch).transparentize(h.hatchFade * 100%)
-  tiling(size: (g, g))[#place(line(start: (0pt, g), end: (g, 0pt), stroke: (g * h.hatchWidth) + tint))]
+  tiling(size: (g, g))[#place(line(start: (0pt, g), end: (g, 0pt), stroke: calc.max(0.8 * px * 1pt, g * h.hatchWidth) + tint))]
 }
 
 // A page drawn as the notebook style (`foot: "notebook"`): dot-grid paper. The title marked by a highlighter swash
@@ -1658,11 +1660,19 @@
   // rows cannot close above the figure's top is refused.
   let kx = pt(s.key.left)
   let right = page-width - m
+  // The plate's scale and one figure pixel in points: the key's samples use the figure's own hand at that size, and
+  // its emphasis line stands only where the figure drew one (`lines`, the rows the figure's table of lines drew).
+  let px = 1 / (_house.plate.pixelsPerPoint * if p.at("scale", default: none) == none { 1 } else { p.scale })
+  let emphatic = "emphasis" in p.at("lines", default: ())
   let n = nb.kinds.len()
   let bottom = pt(s.key.bottom)
   let step = if n > 0 { calc.min(pt(s.key.step), (bottom - pt(body.top) - pt(s.key.after)) / n) } else { pt(s.key.step) }
-  if n > 0 and step < pt(s.key.size * 1.3) { panic("overview_notebook_refused: the key does not fit its column") }
   let first = bottom - n * step
+  // A key whose rows would stand closer than a sample is tall, or whose title would rise above the figure's top, is
+  // refused: a view of too many kinds asks its author to cut the kinds down.
+  if n > 0 and (step < pt(s.key.sampleHeight) or first - pt(s.key.after) - pt(s.key.titleSize) < pt(body.top)) {
+    panic("overview_notebook_refused: the key does not fit its column")
+  }
   run(kx, first - pt(s.key.after), nb.key, pt(s.key.titleSize))
   for (k, kind) in nb.kinds.enumerate() {
     let y = first + k * step
@@ -1673,18 +1683,28 @@
     context if measure(text(size: pt(s.key.size), label)).width > right - (kx + pt(s.key.gap)) + 0.01pt {
       panic("overview_notebook_refused: the key's label " + kind.label + " passes the margin")
     }
+    place(top + left, dx: kx + 2pt, dy: box-top + 2pt, rect(width: wd - 4pt, height: ht - 4pt, stroke: none, fill: paper))
     if kind.fill == "accent" {
-      place(top + left, dx: kx + 2pt, dy: box-top + 2pt, rect(width: wd - 4pt, height: ht - 4pt, stroke: none, fill: _nb-hatch()))
-    } else {
-      place(top + left, dx: kx + 2pt, dy: box-top + 2pt, rect(width: wd - 4pt, height: ht - 4pt, stroke: none, fill: paper))
+      place(top + left, dx: kx + 2pt, dy: box-top + 2pt, rect(width: wd - 4pt, height: ht - 4pt, stroke: none, fill: _nb-hatch(px)))
     }
-    let weight = if kind.fill == "ink" { pt(hand.heavy) } else { pt(hand.weight) }
-    _nb-rect(kx, box-top, wd, ht, ink, 900 + k * 7, weight)
-    if kind.fill == "paper" { _nb-rect(kx + 4pt, box-top + 4pt, wd - 8pt, ht - 8pt, ink, 950 + k * 7, pt(hand.double)) }
+    let weight = (if kind.fill == "ink" { hand.heavy } else { hand.weight }) * px * 1pt
+    _nb-rect(kx, box-top, wd, ht, ink, 900 + k * 7, weight, px)
+    if kind.fill == "paper" {
+      let inset = 4 * px * 1pt
+      _nb-rect(kx + inset, box-top + inset, wd - 2 * inset, ht - 2 * inset, ink, 950 + k * 7, hand.double * px * 1pt, px)
+    }
     run(kx + pt(s.key.gap), y, label, pt(s.key.size))
   }
-  _nb-stroke(((kx, bottom - 4pt), (kx + pt(s.key.sampleWidth), bottom - 4pt)), ochre, 990, pt(hand.heavy))
-  run(kx + pt(s.key.gap), bottom, nb.emphasis, pt(s.key.size), fill: ochre, w: right - (kx + pt(s.key.gap)), pitch: pt(s.key.pitch))
+  if emphatic {
+    // The emphasised wire's own weight and colour (`colorsOf`: the hub's role, the palette's accent; the table's
+    // relation stroke doubled by its emphasis factor).
+    let wire = _house.lines.rows.relation.stroke * _house.lines.rows.emphasis.factor * px * 1pt
+    _nb-stroke(((kx, bottom - 4pt), (kx + pt(s.key.sampleWidth), bottom - 4pt)), ochre, 990, wire, px)
+    context if bottom + tall(nb.emphasis, pt(s.key.size), ochre, right - (kx + pt(s.key.gap)), pt(s.key.pitch)) > pt(s.foot.top) - 4pt {
+      panic("overview_notebook_refused: the key's emphasis runs into the foot")
+    }
+    run(kx + pt(s.key.gap), bottom, nb.emphasis, pt(s.key.size), fill: ochre, w: right - (kx + pt(s.key.gap)), pitch: pt(s.key.pitch))
+  }
   // The foot: the work, revision, date and publisher on one line in the soft ink.
   let parts = (nb.foot.work, nb.foot.revision, nb.foot.date, nb.foot.publisher)
   let line = ()

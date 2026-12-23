@@ -110,10 +110,17 @@ remain pre-release contracts and may contain incompatible changes.
   highlighter stroke with its question and the plate's line under it, the view's summary's first sentence on a sticky note
   with its tape at the top right, a hand-drawn figure in its box, a key of hand-drawn samples with counts at the
   foot of the right column, and a foot line. A summary whose first sentence passes the header band into the figure,
-  or a key whose rows cannot fit its column, is refused as `overview_notebook_refused`. Its figures draw every stroke by hand from a fixed seed: cards in wobbled outlines, the accent's
-  category hatched in orange, the outside category in a heavier outline, the database in a double outline, wobbled
-  wires and arrowheads in ink and the accent blue. LXGW WenKai Regular (霞鹜文楷) and its SIL Open Font License join
-  the house's supply.
+  a key whose rows would stand closer than a sample is tall or whose emphasis line would run into the foot, is
+  refused as `overview_notebook_refused`. Its figures draw every stroke by hand from a fixed seed: cards in wobbled
+  outlines, the accent's category hatched in orange on the paper, the outside category in a heavier outline, the
+  database in a double outline, wobbled wires and arrowheads in ink and the accent blue. The style names its
+  figure's composition (`tiers`) and its cards' printed type and least width (18 pt, 190 pt), so every view is
+  drawn in tiers at both languages and the figure fills its 1200 pt box; the key's samples are drawn from the same
+  hand at the plate's scale and its emphasis line stands only where the figure drew one. LXGW WenKai Regular
+  (霞鹜文楷) and its SIL Open Font License join the house's supply.
+- A page style that draws its whole page around its figure names its composition: `swiss` now names `tiers`, so a
+  view is no longer drawn as a matrix in one language and in tiers in the other. The matrix, radial and spine
+  rules still decide for the plate styles, which draw the plate's body beside a reading column.
 
 ### Changed
 

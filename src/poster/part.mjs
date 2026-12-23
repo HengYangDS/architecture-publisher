@@ -348,11 +348,11 @@ export function drawCard(part, inset, draw) {
     // The hand-drawn card: its field the paper (hatched in the accent's orange where its category takes it), its
     // outline the prototype's wobble in two passes, and the database's inner second outline.
     const seed = Math.round(Math.abs(x * 1.9 + y * 2.3 + width * 0.9 + height * 1.1)) % 9973;
-    if (!handFill.hatch)
-      draw.shapes.push(
-        `<rect x="${fixed(x)}" y="${fixed(y)}" width="${fixed(width)}" height="${fixed(height)}" fill="${handFill.fill}" stroke="none"/>`,
-      );
-    else
+    // The paper always lies under the card, hatched or not, so the dot grid does not show through its field.
+    draw.shapes.push(
+      `<rect x="${fixed(x)}" y="${fixed(y)}" width="${fixed(width)}" height="${fixed(height)}" fill="${handFill.fill}" stroke="none"/>`,
+    );
+    if (handFill.hatch)
       for (const line of hatch(x, y, width, height, L.hand))
         draw.shapes.push(
           `<path d="${line.d}" fill="none" stroke="${handFill.hatch}" stroke-width="${line.width}" stroke-opacity="${line.opacity}"/>`,

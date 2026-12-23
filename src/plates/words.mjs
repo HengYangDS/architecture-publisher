@@ -380,7 +380,7 @@ const WORDS = Object.freeze({
     notebook: Object.freeze({
       plate: (number, total) => `Lámina ${number} de ${total}`,
       key: "Leyenda",
-      emphasis: "relaciones hacia el eje de la vista",
+      emphasis: "relaciones hacia el eje",
     }),
     sheet: Object.freeze({
       generalNotes: "Notas generales",
