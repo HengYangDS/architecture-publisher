@@ -2,6 +2,8 @@
 
 ## Context
 
+Rests on: `docs/research/palettes-and-styles.md`.
+
 See the [proposal](proposal.md). The page style layer (`src/style.mjs`, `src/model/style.mjs`, the `styles` table of
 `src/house.json`, the page class `src/overview/house.typ`) draws five styles: `register` (the house's own),
 `drawing` (a drawing sheet, foot `sheet`), `monograph`, `signature` (one ink) and `swiss` (a grid poster). A style

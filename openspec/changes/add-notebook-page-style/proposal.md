@@ -41,3 +41,5 @@ None.
 - `src/house.json`, `src/model/style.schema.json` (generated), `src/poster/*`, `src/plates/*`,
   `src/overview/house.typ`, `renderers/house/supply/*`, `docs/reference/*`, `CHANGELOG.md`, tests.
 - No published work changes: no work names `notebook`, and the default style stays `register`.
+
+Queue: `palettes-and-styles`.
