@@ -156,13 +156,24 @@ function figureOf(input, plate, region, set) {
   const { relations } = plate.view;
   const ways =
     new Set(relations.map(({ label }) => label)).size < relations.length ? [true, false] : [true];
-  for (const { folds, arrangement, taken } of tried) {
-    const [best] = structures
+  /** The figures an arrangement's structures make of the words, the one whose wires cost least first. */
+  const wordedOn = (
+    /** @type {string} */ arrangement,
+    /** @type {boolean} */ folds,
+    /** @type {boolean} */ placed,
+  ) =>
+    structures
       .filter((structure) => structure.arrangement === arrangement)
       .flatMap((structure) => ways.map((shared) => ({ structure, shared })))
       .flatMap(({ structure, shared }) => {
         const worded = (/** @type {typeof structure} */ on) => {
-          const { made } = plateOn(input, plate, on, { ...set, inset: set.hang.x, folds, shared });
+          const { made } = plateOn(input, plate, on, {
+            ...set,
+            inset: set.hang.x,
+            folds,
+            shared,
+            placed,
+          });
           return (
             made && { structure: on, made, ...faultsOf(made.layout, set.hang, plate.field.width) }
           );
@@ -180,6 +191,10 @@ function figureOf(input, plate, region, set) {
         return second && !second.reach ? [second] : [];
       })
       .sort((a, b) => a.cost - b.cost);
+  for (const { folds, arrangement, taken } of tried) {
+    // Words of their own width leave the wires more ways, some of which take another row of words and more height than
+    // the region has; there all take the one place the structure was chosen with.
+    const best = wordedOn(arrangement, folds, false)[0] ?? wordedOn(arrangement, folds, true)[0];
     if (!best) continue;
     const { limit, flat, moved, bounded, arranged, clearTurns, placement } = best.structure;
     const one = {

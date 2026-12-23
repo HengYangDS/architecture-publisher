@@ -1,5 +1,10 @@
 import { permutations } from "../permutations.mjs";
 
+/** What a track and a crossing cost a channel: a crossing as much as four route defects (`ROUTE_DEFECT`, search.mjs), as it costs a
+ * figure (src/poster/compose/structure.mjs). */
+export const TRACK = 3;
+export const CROSSING = 32;
+
 /** Every order of a band's spans by their number, made once for each count of spans and only read after. */
 const ORDERS = [];
 const everyOrder = (count) =>
@@ -8,7 +13,9 @@ const everyOrder = (count) =>
 /**
  * Tracks for one band: fewest tracks, no shared vertical, fewest crossings.
  * Spans on one track keep `apart` between them, so neither seems to continue
- * the other.
+ * the other. An order is the spans' own from the top down: of two that meet, the later lies under the earlier, however
+ * free a track above it is. Taking the highest free track, two wires that leave one card to one side could not lie the
+ * nearer under the farther, and crossed twice.
  */
 export function assignTracks(spans, crossers, apart) {
   if (!spans.length) return { tracks: 0, track: [], crossings: 0 };
@@ -47,16 +54,10 @@ export function assignTracks(spans, crossers, apart) {
   placing: for (const sequence of orders) {
     const track = new Array(count).fill(-1);
     for (const i of sequence) {
-      let floor = 0;
+      let level = 0;
       for (let j = 0; j < count; j += 1)
-        if (j !== i && track[j] >= 0 && stands[j * count + i])
-          floor = Math.max(floor, track[j] + 1);
-      let level = floor;
-      for (let j = 0; j < count; j += 1)
-        if (track[j] === level && near[j * count + i]) {
-          level += 1;
-          j = -1;
-        }
+        if (j !== i && track[j] >= 0 && (stands[j * count + i] || near[j * count + i]))
+          level = Math.max(level, track[j] + 1);
       for (let j = 0; j < count; j += 1)
         if (j !== i && track[j] >= 0 && stands[i * count + j] && track[j] <= level)
           continue placing;
@@ -68,7 +69,7 @@ export function assignTracks(spans, crossers, apart) {
         if (track[i] < track[j]) crossings += above[i * count + j];
         else if (track[i] > track[j]) crossings += below[i * count + j];
     const tracks = Math.max(...track) + 1;
-    const score = tracks * 3 + crossings * 10;
+    const score = tracks * TRACK + crossings * CROSSING;
     if (!best || score < best.score) best = { score, tracks, track, crossings };
   }
   return best;

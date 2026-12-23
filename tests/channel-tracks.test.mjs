@@ -87,3 +87,26 @@ test("laying six spans on tracks reads each span's ends once, however many order
     `${reads.ends} reads of a span's ends for ${spans.length} spans`,
   );
 });
+
+test("of two wires that leave one card to one side, the nearer lies under the farther, whatever track is free above", () => {
+  // The farther from 152 to 397 and the nearer from 127 to 173; a third, over the farther's end, leaves the track above
+  // the nearer free. Taking it, the nearer crossed the farther twice.
+  const across = (
+    /** @type {number} */ top,
+    /** @type {number} */ bottom,
+    /** @type {number} */ wire,
+  ) => ({
+    low: Math.min(top, bottom),
+    high: Math.max(top, bottom),
+    tops: [top],
+    bottoms: [bottom],
+    wire,
+  });
+  const { track, crossings } = assignTracks(
+    [across(152, 397, 0), across(384, 663, 1), across(127, 173, 2)],
+    [],
+    24,
+  );
+  assert.equal(crossings, 0);
+  assert.ok(track[1] < track[0] && track[0] < track[2], JSON.stringify(track));
+});

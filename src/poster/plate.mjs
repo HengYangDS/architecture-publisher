@@ -304,13 +304,18 @@ export function wiredWidth(rows, relations, { portMargin, separation }) {
  * @param {any} input the plate's model, typefaces, icons, style and boundary's name
  * @param {{ view: any, field: { x: number, y: number, width: number, height: number } }} plate
  * @param {import("./compose/structure.mjs").Structure} structure
- * @param {{ step: number, width: number, least: number, inset: number, folds: boolean, shared: boolean }} set the type step, the cards' width, the least
+ * @param {{ step: number, width: number, least: number, inset: number, folds: boolean, shared: boolean, placed: boolean }} set the type step, the cards' width, the least
  *   a part drawn without a box is wide, the
  *   field's inset, and whether words longer than their place are folded where a line would hold them, and
- *   whether relations of one label share a wire
+ *   whether relations of one label share a wire, and whether all words take the one place of the structure's
  * @returns {{ made?: any, rejected?: { reason: string, value?: number, bound?: number, outside?: any } }}
  */
-export function plateOn(input, plate, structure, { step, width, least, inset, folds, shared }) {
+export function plateOn(
+  input,
+  plate,
+  structure,
+  { step, width, least, inset, folds, shared, placed },
+) {
   const styles = figureStyles(POSTER.steps[step], input.style?.tokens?.style?.figure);
   const own = figureMetrics(styles);
   const metrics = { ...own, spacing: { ...own.spacing, inset } };
@@ -336,7 +341,7 @@ export function plateOn(input, plate, structure, { step, width, least, inset, fo
       boxed ? width : Math.max(candidate.card.natural(part), wired(part)),
     ...(boxed ? {} : { flush: true }),
   };
-  // Every relation's words have the one place its line was routed for, and are drawn as wide as they are.
+  // A relation's words take their own width, or the one place every line of the structure was routed for.
   const place = labelPlaceOf(styles, metrics);
   const label = (/** @type {any} */ relation, /** @type {number} */ most = Infinity) => {
     const pad = 2 * metrics.wire.labelPadX;
@@ -354,7 +359,7 @@ export function plateOn(input, plate, structure, { step, width, least, inset, fo
       room += styles.edge.size;
       own = candidate.label(relation, room - pad);
     }
-    return { ...own, width: Math.max(room, own.width), set: own.width };
+    return placed ? { ...own, width: Math.max(room, own.width), set: own.width } : own;
   };
   return attempt({
     ...input,
@@ -364,7 +369,7 @@ export function plateOn(input, plate, structure, { step, width, least, inset, fo
     structure,
     field: plate.field,
     figureMetrics: metrics,
-    key: `structure|${structure.id}|${step}|${width}|${plate.field.width}|${folds}|${shared}`,
+    key: `structure|${structure.id}|${step}|${width}|${plate.field.width}|${folds}|${shared}|${placed}`,
     metrics: { ...candidate, card, label, centring: null, clearTurns, around, shared },
   });
 }

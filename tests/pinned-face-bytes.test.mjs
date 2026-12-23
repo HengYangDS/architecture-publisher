@@ -47,8 +47,8 @@ const typeset = await typesetWork(works.grouped);
  * digest of them is held here: `archpub compare` of whole plates, before and after, holds them.
  */
 const BEFORE = Object.freeze({
-  "strips/01-architecture.svg": "7c3506ccdb0e795ad38d220a2022f4c36078530bccc2f2dbe8bca62676718e75",
-  "strips/01-architecture.runs": "738e40f3a9d32e885e5094fd7ae383e2abebbe4d7b784708536c03dc8b568ebb",
+  "strips/01-architecture.svg": "24142301f558bc387d78ea63208f38840a047723d34680f5181196e7f334c211",
+  "strips/01-architecture.runs": "e5f28a5f3503a4dd6eba31e6dbac2e92412f9fa0387e8b5a3708eaf8b720512c",
   "strips/01-architecture.legend":
     "9df8d60324732c7ab12830544f0833ac27751d0f748663488d811b4a26481e09",
   "cards/01-architecture.svg": "54e14b054144be1926c1e83832ce58305668cb002464de702a7a1c60b0723643",
@@ -58,8 +58,8 @@ const BEFORE = Object.freeze({
   "grouped/01-overview.svg": "56e27c7b4567293a428226d9610e8456bf9acf272fc24a68ecf3bb6e19b9268b",
   "grouped/01-overview.runs": "a3e2c3b08d8e8d1ac29e8c6179e614ec2ed0ec8ca95e019fe573e8fc6085d3d3",
   "grouped/01-overview.legend": "4e76fb20c1d30d7d3eb42e08928cf25e5344662c958a6c8dd18c52a2e67f3ded",
-  "grouped/02-pipeline.svg": "32d3b73ac2d8eba0716ff91e51e3649c79d2178af9cd66ef7e4473922a2bd0fc",
-  "grouped/02-pipeline.runs": "738e40f3a9d32e885e5094fd7ae383e2abebbe4d7b784708536c03dc8b568ebb",
+  "grouped/02-pipeline.svg": "bf742d27bdaba946efa9972160b16a78c4afacd04e5d036e540ace1aca5cfe70",
+  "grouped/02-pipeline.runs": "e5f28a5f3503a4dd6eba31e6dbac2e92412f9fa0387e8b5a3708eaf8b720512c",
   "grouped/02-pipeline.legend": "d5b774a500553bbaa118d2e505eb86ca85eb6c6a6fa46a6e9bd22f9e0777ef47",
 });
 

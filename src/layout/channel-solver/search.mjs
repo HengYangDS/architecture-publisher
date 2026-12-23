@@ -4,7 +4,7 @@ import { compatible, crossesBand, rowCrossings } from "./conflicts.mjs";
 import { options } from "./options.mjs";
 import { remembered } from "./remember.mjs";
 import { finish } from "./solution.mjs";
-import { assignTracks } from "./tracks.mjs";
+import { CROSSING, TRACK, assignTracks } from "./tracks.mjs";
 
 /**
  * Exact routing of one channel: each wire's options name where its verticals
@@ -165,7 +165,7 @@ function search(
         const low = tracksFor("lower");
         if (!up || !low) return;
         const crossings = up.crossings + low.crossings + rowCrossings(chosen, rows);
-        const unmeasured = preference + (up.tracks + low.tracks) * 3 + crossings * 10;
+        const unmeasured = preference + (up.tracks + low.tracks) * TRACK + crossings * CROSSING;
         if (best && unmeasured >= best.score) return;
         const assignment = {
           crossings,

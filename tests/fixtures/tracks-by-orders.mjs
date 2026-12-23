@@ -3,7 +3,7 @@ import { permutations } from "../../src/layout/permutations.mjs";
 /**
  * The tracks of one band as they are defined. Every order of its spans is tried, where they are six or fewer; in
  * an order each span takes the first track that comes after the track of every placed span one of whose tops
- * stands where one of its own bottoms does, and that holds no span too near it; an order is dropped when a span
+ * stands where one of its own bottoms does, or that is too near it to share one; an order is dropped when a span
  * comes to lie at or after a placed span that has to come after it; and of the rest the one with the fewest
  * tracks and crossings is kept, the first such in the enumeration. Every fact about two spans is worked out anew
  * where an order needs it. The solver's own `assignTracks` works each fact out once a pair, and
@@ -24,18 +24,12 @@ export function assignTracksByOrders(spans, crossers, apart) {
     const track = new Array(count).fill(-1);
     let valid = true;
     for (const i of sequence) {
-      let floor = 0;
-      for (let j = 0; j < count; j += 1)
-        if (j !== i && track[j] >= 0 && conflict(j, i)) floor = Math.max(floor, track[j] + 1);
-      let level = floor;
-      while (
-        spans.some(
-          (span, j) =>
-            track[j] === level &&
-            !(span.high + apart <= spans[i].low || spans[i].high + apart <= span.low),
-        )
-      )
-        level += 1;
+      let level = 0;
+      for (const [j, span] of spans.entries()) {
+        const near = !(span.high + apart <= spans[i].low || spans[i].high + apart <= span.low);
+        if (j !== i && track[j] >= 0 && (near || conflict(j, i)))
+          level = Math.max(level, track[j] + 1);
+      }
       for (let j = 0; j < count; j += 1)
         if (j !== i && track[j] >= 0 && conflict(i, j) && track[j] <= level) valid = false;
       track[i] = level;
@@ -53,7 +47,7 @@ export function assignTracksByOrders(spans, crossers, apart) {
         if (crosser.wire !== spans[i].wire && within(crosser.x)) crossings += 1;
     }
     const tracks = Math.max(...track) + 1;
-    const score = tracks * 3 + crossings * 10;
+    const score = tracks * 3 + crossings * 32;
     if (!best || score < best.score) best = { score, tracks, track, crossings };
   }
   return best;

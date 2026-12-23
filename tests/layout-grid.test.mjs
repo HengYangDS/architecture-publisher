@@ -155,10 +155,10 @@ test("upward relations, two-hub buses and long labels lay out tidily", () => {
   assertTidy(long);
 });
 
-test("two relations into one card take a second label row rather than cross", () => {
+test("two relations into one card turn one under the other rather than cross", () => {
   // Centred rows set c3 and c4 over the middle of the five cards below, so
-  // "validates" and "loads" both travel left to c5, whose ports leave no room
-  // for both labels in one row beside them.
+  // "validates" and "loads" both travel left to c5; the nearer turns under the
+  // farther, and one row holds both labels.
   const model = validateModel(
     graphModel(10, [
       [1, 2, "runs"],
@@ -180,7 +180,7 @@ test("two relations into one card take a second label row rather than cross", ()
   );
   assertTidy(made);
   assert.equal(made.measures.crossings, 0);
-  assert.equal(made.channels[2].labelRows.length, 2);
+  assert.equal(made.channels[2].labelRows.length, 1);
 });
 
 test("a wire that turns on a label row keeps 48 px from the cards it does not connect", () => {

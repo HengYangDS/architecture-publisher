@@ -83,15 +83,18 @@ Two rulings bound the notes and the names: a part's description may not be missi
     crossed 10, and 21 in Chinese where it crossed 19. What is left stands mostly between two cards of a row, whose gap
     is 4.5 ems. A wider gap or another place for those words, and the refusal the ruling asks for, are a Change of their
     own.
-16. **Rows and wires are chosen for the fewest crossings.** The owner asked on 2026-12-24 for fewer crossings and for the
-    premises behind them. Of the 20 views that crossed, 19 have planar graphs, and only 2 of 41 views declare tiers: the
-    engine crossed the wires. Its false premises, and what replaced each: rows follow the arrows, no crossing counted
-    (`src/layout/arrange.mjs` seeks rows and orders over the graph alone); a row's order weighs neighbouring rows only
-    (the order found is kept); long wires take their gaps one by one, so the first stood in the middle of a gap that holds
-    four (`leadsOf` leads all together); a wire between rows leaves by head or foot (any side); none runs round the outside
-    (a lane costs less than a crossing, and the columns draw in for it); two cards of a row that others part are joined
-    under it (or over it); relations of one label share a wire (only where it crosses no more); any words fit between two
-    neighbours (they keep their place, or the cards part); a crossing costs 6 % of the region's blank (16 %).
+16. **Rows and wires are chosen for the fewest crossings.** The owner asked on 2026-12-24 for fewer crossings and for
+    the premises behind them. Of the 20 views that crossed, 19 have planar graphs, and only 2 of 41 views declare tiers:
+    the engine crossed the wires. Its false premises, and what replaced each: rows follow the arrows, no crossing
+    counted (`src/layout/arrange.mjs` seeks rows and orders over the graph alone); a row's order weighs neighbouring
+    rows only (the order found is kept); long wires take their gaps one by one, so the first stood in the middle of a
+    gap that holds four (`leadsOf` leads all together); a wire between rows leaves by head or foot (any side); none runs
+    round the outside (a lane costs less than a crossing, and the columns draw in for it); two cards of a row that
+    others part are joined under it (or over it); relations of one label share a wire (only where it crosses no more);
+    any words fit between two neighbours (they keep their place, or the cards part); in a channel a wire takes the
+    highest free track, so the nearer of two wires from one card could not lie under the farther and crossed it twice
+    (the order of wires is their order down the channel); words take one place whatever their width (their own, once the
+    rows are chosen); a crossing costs 6 % of the region's blank (16 %).
 17. **A crossing is a bridge, a joint a dot.** The gap was 3 px either side and hard to see. The level line runs over the
     upright one, which is broken either side of the crown. The web page's diagrams are drawn by Archify, which marks a
     crossing with a gap of its own and has no setting for it.

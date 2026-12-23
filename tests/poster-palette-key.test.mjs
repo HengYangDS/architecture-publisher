@@ -283,7 +283,7 @@ test("the house tokens draw the plates of no style given, pinned by their digest
   // wider figure box; strips draw at a larger length. Until then it was 43373481….
   // Moved on 2026-12-23 by the plates' one grid: the cards stand on its columns in the page's region, hold a name, a
   // strip and a kind, and the wires were chosen anew. Until then it was 6c01760c….
-  const drawn = "5e179e7d0e4e52761357d98ccc8b51de2897fca645d1d556341251e5b0f14851";
+  const drawn = "caaf13f0480b8c72a059d1e9faeda9f6b56e107702247ce0387f79a4eddb6620";
   const unnamed = await platesIn(model);
   assert.equal(digest(unnamed.plates), drawn);
   const named = await platesIn(model, { tokens: HOUSE_TOKENS });

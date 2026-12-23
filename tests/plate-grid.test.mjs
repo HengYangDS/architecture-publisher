@@ -415,7 +415,7 @@ test("a work whose words do not fit one view is planned by its groups, and not r
     "asks for the current state held by",
     "stores every accepted revision within",
   ];
-  const [groups, size] = [2, 5];
+  const [groups, size] = [3, 4];
   const next = numbersFrom(104729);
   const within = (/** @type {number} */ group) => group * size + 1 + Math.floor(next() * size);
   const pairs = new Map();
@@ -436,5 +436,5 @@ test("a work whose words do not fit one view is planned by its groups, and not r
     return (await platesIn("notebook", validateStyled(model))).flatMap(({ views }) => views);
   };
   assert.deepEqual(await viewsOf((at) => `r${at}`), ["architecture"]);
-  assert.deepEqual(await viewsOf((at) => `${LONG[at % 5]} ${at}`), ["overview", "g0", "g1"]);
+  assert.deepEqual(await viewsOf((at) => `${LONG[at % 5]} ${at}`), ["overview", "g0", "g1", "g2"]);
 });
