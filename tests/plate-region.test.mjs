@@ -223,7 +223,7 @@ test("a part drawn without a box is as wide as its own words, whatever stands in
   for (const width of short) assert.ok(width < long / 2, `${width} of ${long}`);
 });
 
-test("a wire leaves its region only on a page that leaves it room, or at the least type step", async () => {
+test("a wire and its words leave their region only on a page that leaves them room, or at the least type step", async () => {
   // Every part of a row of four is joined to its neighbour, so each gap holds a label, and a relation skips the row.
   const edges = [
     [1, 3, "reads"],
@@ -243,7 +243,10 @@ test("a wire leaves its region only on a page that leaves it room, or at the lea
     const { plates } = await drawn(graph(8, edges, [], tiers), name);
     for (const { hang, width, step, report } of plates) {
       if (step === HOUSE.plates.grid.steps.at(-1)) continue;
-      const across = report.paths.flatMap(({ points }) => points.map(([x]) => x));
+      const across = [
+        ...report.paths.flatMap(({ points }) => points.map(([x]) => x)),
+        ...report.labels.flatMap(({ box }) => [box.x, box.x + box.width]),
+      ];
       assert.ok(
         Math.min(...across) >= hang.x - 0.5 && Math.max(...across) <= width - hang.x + 0.5,
         name,

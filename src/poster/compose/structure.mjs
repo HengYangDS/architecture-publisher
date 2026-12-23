@@ -47,15 +47,18 @@ const COST = Object.freeze({
 });
 /**
  * What a layout's wires cost a reader: those that cross, those misread, and those run round the outside.
- * `reach` is how far the furthest runs past the region.
+ * `reach` is how far the furthest, or its words, run past the region.
  * @param {any} layout laid out in its field
  * @param {{ x: number }} hang
  * @param {number} width the field's width
  */
-export function faultsOf({ measures, paths }, hang, width) {
+export function faultsOf({ measures, paths, labels }, hang, width) {
   const { crossings, routes } = measures;
   // On how many sides a wire runs outside the region's own edges: a lane there leaves the page's column.
-  const across = paths.flatMap(({ points }) => points.map(([x]) => x));
+  const across = [
+    ...paths.flatMap(({ points }) => points.map(([x]) => x)),
+    ...labels.flatMap(({ x, width: words }) => [x, x + words]),
+  ];
   const past = [hang.x - Math.min(...across), Math.max(...across) - (width - hang.x)];
   const lanes = past.filter((reach) => reach > 0).length;
   return {

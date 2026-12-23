@@ -393,14 +393,17 @@ function drawLayout(view, metrics, rows, placement, boundaryName) {
   );
 
   /**
-   * A label as it is drawn: as wide as its words within the place its line was routed for. One on a lane beyond the
-   * cards would reach past the content's edge, and moves in along its row until it stands inside, its line still
-   * under it.
+   * A label as it is drawn: as wide as its words within the place its line was routed for. One on a line at the edge of
+   * the cards' own field would reach past it, or past the content's where its line runs outside, and moves in along its
+   * row until it stands inside, its line still under it.
    */
   const settled = (label) => {
     const width = label.set ?? label.width;
-    const x = label.x + (label.width - width) / 2;
-    return { ...label, width, x: Math.max(0, Math.min(contentWidth - width, x)) };
+    const middle = label.x + label.width / 2;
+    const { inset } = spacing;
+    const edge = metrics.lanes && middle >= inset && middle <= contentWidth - inset ? inset : 0;
+    const x = Math.max(edge, Math.min(contentWidth - edge - width, middle - width / 2));
+    return { ...label, width, x };
   };
   const paths = [];
   const labels = [];
