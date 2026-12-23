@@ -285,11 +285,12 @@ export const labelPlaceOf = (/** @type {any} */ styles, /** @type {any} */ metri
  * @param {any} input the plate's model, typefaces, icons, style and boundary's name
  * @param {{ view: any, field: { x: number, y: number, width: number, height: number } }} plate
  * @param {import("./compose/structure.mjs").Structure} structure
- * @param {{ step: number, width: number, inset: number, folds: boolean }} set the type step, the cards' width, the
- *   field's inset, and whether words longer than their place are folded where a line would hold them
+ * @param {{ step: number, width: number, inset: number, folds: boolean, shared: boolean }} set the type step, the cards' width, the
+ *   field's inset, and whether words longer than their place are folded where a line would hold them, and
+ *   whether relations of one label share a wire
  * @returns {{ made?: any, rejected?: { reason: string, value?: number, bound?: number, outside?: any } }}
  */
-export function plateOn(input, plate, structure, { step, width, inset, folds }) {
+export function plateOn(input, plate, structure, { step, width, inset, folds, shared }) {
   const styles = figureStyles(POSTER.steps[step], input.style?.tokens?.style?.figure);
   const own = figureMetrics(styles);
   const metrics = { ...own, spacing: { ...own.spacing, inset } };
@@ -303,14 +304,20 @@ export function plateOn(input, plate, structure, { step, width, inset, folds }) 
     trunked,
   });
   // A style that draws no box round a part gives it its words' own width, flush with its column's line, so a wire
-  // starts at the words and not at the edge of a card no reader sees; and no less than the ports of its wires take.
+  // starts at the words and not at the edge of a card no reader sees; and no less than the ports on its fuller side,
+  // over or under it, take side by side. In a wider box a wire starts on blank paper, and no reader knows from what.
   const boxed = input.style?.tokens?.style?.figure?.box !== false;
-  const { portMargin, portSpacing } = own.spacing;
-  const wired = (/** @type {{ id: string }} */ { id }) =>
-    2 * portMargin +
-    plate.view.relations.filter((/** @type {any} */ { from, to }) => (from === id) !== (to === id))
-      .length *
-      portSpacing;
+  const { portMargin, separation } = own.spacing;
+  const rowOf = new Map(rows.flatMap(({ members }, at) => members.map((id) => [id, at])));
+  const wired = (/** @type {{ id: string }} */ { id }) => {
+    const ways = plate.view.relations.flatMap((/** @type {any} */ { from, to }) =>
+      from === to || (from !== id && to !== id)
+        ? []
+        : [Math.sign(Number(rowOf.get(from === id ? to : from)) - Number(rowOf.get(id)))],
+    );
+    const ports = Math.max(...[-1, 1].map((way) => ways.filter((one) => one === way).length));
+    return 2 * portMargin + Math.max(0, ports - 1) * separation;
+  };
   const card = {
     ...candidate.card,
     minWidth: boxed ? width : own.card.minimumWidth,
@@ -347,8 +354,8 @@ export function plateOn(input, plate, structure, { step, width, inset, folds }) 
     structure,
     field: plate.field,
     figureMetrics: metrics,
-    key: `structure|${structure.id}|${step}|${width}|${plate.field.width}|${folds}`,
-    metrics: { ...candidate, card, label, centring: null, clearTurns, around },
+    key: `structure|${structure.id}|${step}|${width}|${plate.field.width}|${folds}|${shared}`,
+    metrics: { ...candidate, card, label, centring: null, clearTurns, around, shared },
   });
 }
 

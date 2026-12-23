@@ -1,13 +1,16 @@
 import { HOUSE } from "../../house.mjs";
 import { presentation } from "../../kinds.mjs";
-import { laneOf, layoutView, placementOf } from "../../layout/grid.mjs";
+import { drawnIn, laneOf, layoutView, placementOf } from "../../layout/grid.mjs";
+import { arrangedRows } from "../../layout/arrange.mjs";
+import { trunkable } from "../../layout/placement.mjs";
 import { lonesMoved } from "../../layout/rows.mjs";
 import { Refusal } from "../../refusal.mjs";
 import { balanceOf } from "../balance.mjs";
+import { boundaryOf } from "../boundary.mjs";
 import { justify } from "../justify.mjs";
 import { STRIP, factsFor } from "../strip.mjs";
 import { compare, labelPlaceOf, wrappingsOf } from "../plate.mjs";
-import { POSTER, figureMetrics, figureStyles, ringLabelOf } from "../tokens.mjs";
+import { POSTER, figureMetrics, figureStyles, linesOf, ringLabelOf } from "../tokens.mjs";
 
 /**
  * A figure's structure: which cards share a row and which column each stands on, chosen from the view's parts and
@@ -21,22 +24,22 @@ import { POSTER, figureMetrics, figureStyles, ringLabelOf } from "../tokens.mjs"
  * `arrangement` names the place of every card, its row and its column: structures that share it differ in the ways their wires take alone.
  *
  * @typedef {{ id: string, arrangement: string, rows: import("../../layout/rows.mjs").Row[], limit: number, flat: boolean, moved?: string[],
- *   bounded?: boolean, placement: ReturnType<typeof placementOf>, clearTurns: boolean, trunked: boolean, around: boolean,
- *   height: number, rank: number[] }} Structure
+ *   bounded?: boolean, arranged?: true, ordered?: boolean, placement: ReturnType<typeof placementOf>, clearTurns: boolean, trunked: boolean, around: boolean,
+ *   height: number, crossings: number, rank: number[] }} Structure
  */
 
 /**
  * What a figure costs a reader, in one unit. Wires that cross are seen first, then a route read as another card's or
- * another wire's. A wire that runs round the outside of the region leaves its page's column for the
- * margin, and is the last resort. The largest blank rectangle costs one for each fiftieth of the region it covers over the share any
+ * another wire's. A wire that runs round the outside of the region costs less than a crossing, and more than a way
+ * between the cards that crosses as few. The largest blank rectangle costs one for each fiftieth of the region it covers over the share any
  * figure of cards and wires leaves. Rows too few for the region's height are held apart by channels of bare wire,
  * which no rectangle finds, since the wires cut it: each time over `loose` that the channels are drawn out costs as
  * much as two crossings.
  */
 const COST = Object.freeze({
-  crossing: 3,
+  crossing: 8,
   route: 2,
-  lane: 16,
+  lane: 2,
   blank: 50,
   left: 0.08,
   stretch: 6,
@@ -44,6 +47,7 @@ const COST = Object.freeze({
 });
 /**
  * What a layout's wires cost a reader: those that cross, those misread, and those run round the outside.
+ * `reach` is how far the furthest runs past the region.
  * @param {any} layout laid out in its field
  * @param {{ x: number }} hang
  * @param {number} width the field's width
@@ -52,22 +56,30 @@ export function faultsOf({ measures, paths }, hang, width) {
   const { crossings, routes } = measures;
   // On how many sides a wire runs outside the region's own edges: a lane there leaves the page's column.
   const across = paths.flatMap(({ points }) => points.map(([x]) => x));
-  const lanes = Number(Math.min(...across) < hang.x) + Number(Math.max(...across) > width - hang.x);
+  const past = [hang.x - Math.min(...across), Math.max(...across) - (width - hang.x)];
+  const lanes = past.filter((reach) => reach > 0).length;
   return {
     lanes,
+    reach: Math.max(0, ...past),
+    margins: /** @type {[number, number]} */ (past.map((reach) => Math.max(0, Math.ceil(reach)))),
     cost: COST.crossing * crossings + COST.route * routes + COST.lane * lanes,
   };
 }
 
 /**
- * Whether a figure may run a wire outside its region at a type step: where the page leaves a lane's room beside it, and
- * elsewhere at the least step alone, where no smaller type is left to hold the wire between the cards.
+ * Whether a figure may run a wire `reach` px outside its region at a type step: where the page leaves a lane's room
+ * beside it, and elsewhere at the least step alone, where no smaller type is left to hold the wire between the cards.
  * @param {{ aside?: number }} region
  * @param {{ x: number }} hang
+ * @param {number} reach
  * @param {number} step
  */
-export const mayLeave = ({ aside = 0 }, hang, step) =>
-  aside >= hang.x || step === HOUSE.plates.grid.steps.at(-1);
+export const mayLeave = ({ aside = 0 }, hang, reach, step) =>
+  reach <= 0 || aside >= hang.x || step === HOUSE.plates.grid.steps.at(-1);
+
+/** The room between two rows that holds a relation's words in two lines. */
+const channelOf = (/** @type {any} */ metrics, /** @type {any} */ styles) =>
+  metrics.spacing.minChannel + 2 * styles.edge.line + 2 * metrics.wire.labelPadY;
 
 /** The structures already chosen, by view. */
 const chosen = new WeakMap();
@@ -121,7 +133,10 @@ export function structuresOf(scene, view, region, step) {
   const strips = factsFor(style, "strip") !== null;
   const { width, height, aside } = region;
   const key = JSON.stringify([width, height, aside, step, style.tokens.style?.name, strips]);
-  if (!known.has(key)) known.set(key, [...candidates(scene, view, region, step)].sort(byRank));
+  if (!known.has(key)) {
+    const found = new Map([...candidates(scene, view, region, step)].map((one) => [one.id, one]));
+    known.set(key, [...found.values()].sort(byRank));
+  }
   return known.get(key);
 }
 
@@ -150,6 +165,40 @@ function rowsWithin(model, view, columns) {
     )
     .filter((set) => !known.has(namesOf(set)) && known.add(namesOf(set)));
   return [...held, ...joined];
+}
+
+/**
+ * How many sets of rows are sought for their few crossings, how many of them, in both orders, are weighed at a time, and
+ * how many of all are weighed in every way.
+ */
+const SETS = Object.freeze({ arranged: 24, batch: 16, weighed: 2 });
+
+/**
+ * The sets of rows whose graph crosses least (src/layout/arrange.mjs), each in the order it was found and in whatever
+ * order placement gives it. The rows above follow the relations' direction, which settles most crossings before a card
+ * has its place.
+ */
+function rowsArranged(view, sets, room) {
+  const relations = view.relations.filter(({ from, to }) => from !== to);
+  return arrangedRows(
+    view.components.map(({ id }) => id),
+    relations,
+    {
+      ...room,
+      starts: sets.map(({ rows }) => rows.map(({ members }) => members)),
+      sets: SETS.arranged,
+    },
+  ).flatMap((members) => {
+    const rows = members.map((ids, at) => ({ id: `row-${at + 1}`, label: null, members: ids }));
+    const set = {
+      rows,
+      limit: room.columns,
+      flat: false,
+      arranged: true,
+      trunk: trunkable(members, relations),
+    };
+    return [{ ...set, ordered: true }, set];
+  });
 }
 
 /** A set of rows by the cards each holds, whatever their order, since placement orders them. */
@@ -182,64 +231,119 @@ function* candidates(scene, view, region, step) {
     styles.name.line +
     (factsFor(style, "strip") ? 2 * own.card.stripGap + STRIP.thickness : own.card.detailGap) +
     styles.detail.line;
+  // A part without a box is as wide as its words and flush with its column's line (`plateOn`): half a card stands for it.
+  const boxed = style.tokens.style?.figure?.box !== false;
+  const standing = boxed ? widest : Math.round(widest / 2);
   const place = labelPlaceOf(styles, own);
-  const label = (/** @type {any} */ relation, /** @type {number} */ most = place) =>
-    // A sheet's relation is a ring in every language, so its own ring is its place.
+  const label = (/** @type {any} */ relation) =>
+    // A sheet's relation is a ring in every language, so its own ring is its place. Words keep their place between two
+    // cards of a row too: a gap that is narrower sends them round by another way, which crosses what a straight arrow
+    // does not.
     ringLabelOf(style, relation) ?? {
-      width: Math.min(place, most),
+      width: place,
       height: 2 * styles.edge.line + 2 * own.wire.labelPadY,
       lines: [{ text: "", role: /** @type {const} */ ("label") }],
     };
-  for (const placed of placements())
-    for (const clearTurns of [true, false])
-      // The layout runs a wire round the outermost cards wherever that crosses one wire less. A figure that does so is
-      // laid out again with its wires kept between them, and the two are weighed as figures.
-      for (const around of [true, false]) {
-        const { order, set, rows, metrics, trunked, placement, arrangement } = placed;
-        const layout = refusable(() =>
-          layoutView(wordless, { ...metrics, clearTurns, around }, { rows, placement }),
-        );
-        if (!layout) continue;
-        const faults = faultsOf(layout, hang, field.width);
-        if (faults.lanes && !mayLeave(region, hang, step)) continue;
-        // A layout that split its trunk is the plain figure on a placement costed for a trunk.
-        const made = trunked && !layout.trunked ? null : weighed(layout, faults.cost);
-        if (made)
-          yield {
-            ...set,
-            id: `${order}|${arrangement}|${trunked}|${clearTurns}|${around}`,
-            arrangement,
-            rows,
-            placement,
-            clearTurns,
-            trunked,
-            around,
-            height: layout.height,
-            rank: [placement.spans ? 0 : 1, ...made, order],
-          };
-        if (around && !faults.lanes) break;
-      }
+  const held = rowsWithin(model, wordless, columns);
+  const room = {
+    columns,
+    // The rows the region holds with a relation's words between each two.
+    most: Math.floor((field.height + channelOf(own, styles)) / (height + channelOf(own, styles))),
+    outside: (/** @type {string} */ id) => outside.has(id),
+  };
+  const sets = view.tiers || !held.length ? [] : rowsArranged(wordless, held, room);
+  /** Each set laid out in one way, with its best figure; a set that stands in none is left out. */
+  /** @type {Array<{ set: any, best: any }>} */
+  const once = [];
+  // The rows that follow the relations' direction are weighed with the first of those sought for few crossings, and
+  // more of these for as long as the best figure still crosses.
+  for (let from = 0; from === 0 || (from < sets.length && crossed()); from += SETS.batch) {
+    const batch = [...(from ? [] : held), ...sets.slice(from, from + SETS.batch)];
+    for (const [at, one] of batch.entries()) {
+      const set = { ...one, order: from + at + (from ? held.length : 0) };
+      const made = [...drawnWith(set, true)].sort(byRank);
+      yield* made;
+      if (made.length) once.push({ set, best: made[0] });
+    }
+    once.sort((a, b) => byRank(a.best, b.best));
+  }
+  for (const { set } of once.slice(0, SETS.weighed)) yield* drawnWith(set, false);
+  // Where no set stands in that one way, any way will do.
+  if (!once.length)
+    for (const [order, set] of [...held, ...sets].entries())
+      yield* drawnWith({ ...set, order }, false);
 
-  /** Every placement of the view's cards the region offers, each arrangement once with and without a trunk. */
-  function* placements() {
-    /** @type {Array<"all" | "inside" | null>} */
-    const centrings = outside.size ? ["all", "inside", null] : ["all", null];
-    const seen = new Set();
-    for (const [order, set] of rowsWithin(model, wordless, columns).entries()) {
-      const { rows } = set;
-      const ways = centrings.flatMap((centring) =>
-        (set.trunk ? [false, true] : [false]).map((trunked) => ({ centring, trunked })),
-      );
-      for (const { centring, trunked } of ways) {
-        const metrics = metricsOf(centring, trunked);
-        const placed = refusable(() => placementOf(wordless, rows, metrics));
-        for (const placement of placed ? [placed, ...spreadOut(placed, outside)] : []) {
-          // Two centrings often give one placement, which is laid out once.
-          const arrangement = JSON.stringify([placement.order, [...placement.position]]);
-          if (seen.has(`${arrangement}|${trunked}`)) continue;
-          seen.add(`${arrangement}|${trunked}`);
-          yield { order, set, rows, metrics, trunked, placement, arrangement };
+  /** Whether the best figure so far has wires that cross. */
+  function crossed() {
+    return !once.length || once[0].best.crossings > 0;
+  }
+
+  /** The structures of one set of rows: in every way its wires can be led, or in the one tried first. */
+  function* drawnWith(/** @type {any} */ set, /** @type {boolean} */ quick) {
+    for (const placed of placements(set, quick))
+      for (const clearTurns of quick ? [true] : [true, false])
+        // The layout runs a wire round the outermost cards wherever that crosses one wire less. A figure that does so is
+        // laid out again with its wires kept between them, and the two are weighed as figures.
+        for (const around of [true, false]) {
+          const { order, rows, metrics, trunked, arrangement } = placed;
+          const laid = (/** @type {any} */ placement) =>
+            refusable(() =>
+              layoutView(wordless, { ...metrics, clearTurns, around }, { rows, placement }),
+            );
+          let { placement } = placed;
+          let layout = laid(placement);
+          if (!layout) continue;
+          let faults = faultsOf(layout, hang, field.width);
+          const { lanes, margins } = faults;
+          // Where the page leaves an outer wire no paper beside the region, the columns draw in and it runs within.
+          if (!mayLeave(region, hang, faults.reach, step)) {
+            placement = drawnIn(placement, margins);
+            layout = laid(placement);
+            if (!layout) continue;
+            faults = faultsOf(layout, hang, field.width);
+            if (faults.reach > 0) continue;
+            faults.cost += COST.lane * lanes;
+          }
+          // A wire the boundary takes in may bring a part outside in with it: that figure is never drawn.
+          if (boundaryOf(layout, own.spacing, linesOf().boundary().stroke / 2)?.encloses) continue;
+          // A layout that split its trunk is the plain figure on a placement costed for a trunk.
+          const made = trunked && !layout.trunked ? null : weighed(layout, faults.cost);
+          if (made)
+            yield {
+              ...set,
+              id: `${order}|${arrangement}|${trunked}|${clearTurns}|${around}|${placement === placed.placement ? "" : margins}`,
+              arrangement,
+              rows,
+              placement,
+              clearTurns,
+              trunked,
+              around,
+              height: layout.height,
+              crossings: layout.measures.crossings,
+              rank: [placement.spans ? 0 : 1, ...made, order],
+            };
+          if (around && (quick || !lanes)) break;
         }
+  }
+
+  /** Every placement of a set's cards the region offers, each arrangement once with and without a trunk. */
+  function* placements(/** @type {any} */ set, /** @type {boolean} */ quick) {
+    /** @type {Array<"all" | "inside" | null>} */
+    const centrings = quick ? ["all"] : outside.size ? ["all", "inside", null] : ["all", null];
+    const seen = new Set();
+    const { order, rows } = set;
+    const ways = centrings.flatMap((centring) =>
+      (set.trunk && !quick ? [false, true] : [false]).map((trunked) => ({ centring, trunked })),
+    );
+    for (const { centring, trunked } of ways) {
+      const metrics = { ...metricsOf(centring, trunked), ordered: set.ordered === true };
+      const placed = refusable(() => placementOf(wordless, rows, metrics));
+      for (const placement of placed ? [placed, ...spreadOut(placed, outside)] : []) {
+        // Two centrings often give one placement, which is laid out once.
+        const arrangement = JSON.stringify([placement.order, [...placement.position]]);
+        if (seen.has(`${arrangement}|${trunked}`)) continue;
+        seen.add(`${arrangement}|${trunked}`);
+        yield { order, rows, metrics, trunked, placement, arrangement };
       }
     }
   }
@@ -252,9 +356,10 @@ function* candidates(scene, view, region, step) {
     return {
       contentWidth: field.width,
       card: {
-        minWidth: widest,
+        minWidth: standing,
         maxWidth: widest,
-        natural: () => widest,
+        natural: () => standing,
+        ...(boxed ? {} : { flush: true }),
         height: () => height,
         rowHeight: () => height,
       },

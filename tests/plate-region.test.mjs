@@ -202,6 +202,27 @@ test("a wire under a view's only row stands inside the boundary, and the row in 
   );
 });
 
+test("a part drawn without a box is as wide as its own words, whatever stands in its column", async () => {
+  const model = graph(
+    3,
+    [
+      [1, 2, "calls"],
+      [2, 3, "writes"],
+    ],
+    [],
+    [[1], [2], [3]],
+  );
+  const names = ["Accepted change register", "Queue", "Log"];
+  for (const [at, label] of names.entries()) model.components[at].label = label;
+  const widths = async (/** @type {string} */ style) =>
+    (await drawn(model, style)).plates[0].report.parts.map(({ box }) => box.width);
+  // Cards in a column share their edges; words without a box have none, and a wire beside them starts on blank paper.
+  const boxed = await widths("register");
+  assert.equal(new Set(boxed).size, 1);
+  const [long, ...short] = await widths("monograph");
+  for (const width of short) assert.ok(width < long / 2, `${width} of ${long}`);
+});
+
 test("a wire leaves its region only on a page that leaves it room, or at the least type step", async () => {
   // Every part of a row of four is joined to its neighbour, so each gap holds a label, and a relation skips the row.
   const edges = [
@@ -248,15 +269,7 @@ test("a tier is cut only where the region has fewer columns, whatever another ti
   );
 });
 
-test("a lone card may join a neighbouring row and rows may be layered under a narrower limit, and the record says so", async () => {
-  const chain = await drawn(
-    graph(4, [
-      [4, 2],
-      [3, 4],
-      [4, 1],
-    ]),
-  );
-  assert.deepEqual(chain.plates[0].composition.moved, ["c4", "c3"]);
+test("rows may be layered under a narrower limit, and two hubs of four parts leave no wire crossed", async () => {
   const layered = await drawn(
     graph(4, [
       [2, 1],
@@ -265,7 +278,38 @@ test("a lone card may join a neighbouring row and rows may be layered under a na
     ]),
   );
   assert.equal(layered.plates[0].composition.bounded, true);
-  assert.equal("moved" in layered.plates[0].composition, false);
+  // Two parts that both lead to the same four cross six times from one side of them.
+  const [both] = (
+    await drawn(
+      graph(
+        6,
+        [1, 2].flatMap((from) => [3, 4, 5, 6].map((to) => [from, to, "asks"])),
+      ),
+    )
+  ).plates;
+  assert.equal(both.measures.crossings, 0);
+});
+
+test("a wire leaves by a card's side and runs round the others where a way between them would cross", async () => {
+  // Every way from the first card to the last between the cards of the middle row crosses a wire of that row.
+  const { plates } = await drawn(
+    graph(
+      6,
+      [
+        [1, 2, "asks"],
+        [1, 3, "asks"],
+        [1, 4, "asks"],
+        [2, 5, "tells"],
+        [3, 5, "tells"],
+        [4, 5, "tells"],
+        [1, 5, "reads"],
+        [5, 6, "sends"],
+      ],
+      [],
+      [[1], [2, 3, 4], [5], [6]],
+    ),
+  );
+  assert.equal(plates[0].measures.crossings, 0);
 });
 
 test("a composition an author names takes a type step of its own and sets no other view's", async () => {

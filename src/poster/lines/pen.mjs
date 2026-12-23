@@ -48,11 +48,11 @@ export const dashOf = (/** @type {string | null} */ pattern) =>
   pattern ? ` stroke-dasharray="${pattern}"` : "";
 
 /** One run of a line as the style's pen draws it: by hand in two passes, or as the path it is. */
-export function strokeShapes({ d, points }, { color, weight, dash, seed }, C) {
+export function strokeShapes({ d, through }, { color, weight, dash, seed }, C) {
   const ends = `stroke-linejoin="round" stroke-linecap="round"${dash}/>`;
   if (!C.look?.hand)
     return [`<path d="${d}" fill="none" stroke="${color}" stroke-width="${weight}" ${ends}`];
-  return handStroke(/** @type {[number, number][]} */ (points), seed, C.look.hand).map(
+  return handStroke(/** @type {[number, number][]} */ (through), seed, C.look.hand).map(
     (pass) =>
       `<path d="${pass.d}" fill="none" stroke="${color}" stroke-width="${fixed(weight * pass.share)}" ${ends}`,
   );

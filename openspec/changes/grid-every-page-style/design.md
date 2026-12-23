@@ -59,8 +59,10 @@ Two rulings bound the notes and the names: a part's description may not be missi
    refused for a kind three letters too wide. The columns take the widest words of the work, and the schedules meet on the
    frame's division or at the nearest place that holds both. The columns of numbers read `No.`; the schedule's own title
    says of what.
-10. **An unboxed part is as wide as its words**, and no narrower than its wires' ports, so that a wire starts at the words
-    (`monograph`).
+10. **An unboxed part is as wide as its words**, and no narrower than the ports on its fuller side, so that a wire starts
+    at the words (`monograph`). The cards of a column take one width so that their edges align; words without a box have
+    no edge, and widened so, their wires started on blank paper. Of 839 wire ends in three works, 71 stood more than 30 px
+    past the words and 4 do now, with 91 crossings for 99.
 11. **The page that teaches the marks shows a card as it is drawn.** Its specimen set the part's details, which no plate's
     card holds any more. It now carries the number of the part's note instead, and a group of marks the edition does not
     draw leaves the page. With it went the code that set details on a card.

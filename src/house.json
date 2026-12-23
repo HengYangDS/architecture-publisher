@@ -233,6 +233,7 @@
         "meaning": "two lines that cross without joining",
         "answers": "Does this line join that one here, or only cross it?",
         "page": "no expression",
+        "arch": 5.5,
         "gap": 1.9,
         "tested": false,
         "key": "crossing"

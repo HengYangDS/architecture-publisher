@@ -30,7 +30,7 @@ import { ROW_LIMIT, viewRows } from "./rows.mjs";
  *   lanes?: boolean, around?: boolean,
  *   clearTurns?: boolean,
  *   trunked?: boolean,
- *   spans?: boolean,
+ *   spans?: boolean, ordered?: boolean, shared?: boolean,
  *   arrow?: number,
  *   spacing: { column: number, columnSpread?: number, inset: number, stub: number, track: number, bandGap: number,
  *     arrowStub: number, labelGap: number, labelRowGap: number, portSpacing: number, portMargin: number,
@@ -96,6 +96,7 @@ export function placementOf(view, rows, metrics) {
     lattices: lattices.get(view),
     trunks: metrics.trunked === true,
     spans: metrics.spans === true,
+    ordered: metrics.ordered === true,
   });
   return { ...placement, contentWidth };
 }
@@ -106,6 +107,22 @@ export function placementOf(view, rows, metrics) {
  * @param {Metrics["spacing"]} spacing
  */
 export const laneOf = (spacing) => spacing.clear + 2 * spacing.separation + spacing.boundaryPad;
+
+/**
+ * A placement drawn in by `margins`, the room its outermost wires take beside its cards on each side: the columns stand
+ * so much nearer each other, and the wires in the field the cards had.
+ * @template {{ columns: number, pitch: number, margins?: [number, number] }} P
+ * @param {P} placement
+ * @param {[number, number]} margins beside those it has
+ */
+export const drawnIn = (placement, [left, right]) => ({
+  ...placement,
+  pitch: placement.pitch - (left + right) / Math.max(1, placement.columns - 1),
+  margins: /** @type {[number, number]} */ ([
+    left + (placement.margins?.[0] ?? 0),
+    right + (placement.margins?.[1] ?? 0),
+  ]),
+});
 
 /**
  * A placement chosen for these rows without their words (src/poster/compose/structure.mjs), set in this medium's own
@@ -119,7 +136,8 @@ export const laneOf = (spacing) => spacing.clear + 2 * spacing.separation + spac
 export function placedOn(view, rows, metrics, chosen) {
   const { contentWidth } = metrics;
   const width = metrics.card.maxWidth;
-  const room = contentWidth - 2 * metrics.spacing.inset - width;
+  const [left, right] = /** @type {any} */ (chosen).margins ?? [0, 0];
+  const room = contentWidth - 2 * metrics.spacing.inset - width - left - right;
   return {
     ...chosen,
     contentWidth,
@@ -129,6 +147,7 @@ export function placedOn(view, rows, metrics, chosen) {
       rows.map(({ members }) => members),
       view.relations.filter(({ from, to }) => from !== to),
       metrics.trunked === true,
+      metrics.shared !== false,
     ),
   };
 }
@@ -166,7 +185,8 @@ function drawLayout(view, metrics, rows, placement, boundaryName) {
   // cards one column holds take the widest of them, so every column keeps one
   // left and one right edge from row to row and its centre on the lattice. A
   // short card is not a panel of paper around one line; the gap beside it grows
-  // instead.
+  // instead. A part drawn without a box has no edges to align beyond its column's
+  // left, so it keeps its own width.
   const natural = (id) =>
     Math.min(
       cardWidth,
@@ -177,7 +197,11 @@ function drawLayout(view, metrics, rows, placement, boundaryName) {
   for (const [id, position] of placement.position)
     columnWidths.set(position, Math.max(columnWidths.get(position) ?? 0, natural(id)));
   const widthOf = (id) =>
-    /** @type {number} */ (columnWidths.get(/** @type {number} */ (placement.position.get(id))));
+    metrics.card.flush
+      ? natural(id)
+      : /** @type {number} */ (
+          columnWidths.get(/** @type {number} */ (placement.position.get(id)))
+        );
   // Every card of a row is as tall as the row's tallest text, so a row reads on
   // one line; rows differ, so a row of names is not as tall as the row with the
   // most detail. Where the cards' regions stand on shared lines across a row,
@@ -190,7 +214,8 @@ function drawLayout(view, metrics, rows, placement, boundaryName) {
   );
   const used = [...placement.position.values()];
   const usedSpan = ((Math.max(...used) - Math.min(...used)) / 2) * pitch + cardWidth;
-  const gridLeft = (contentWidth - usedSpan) / 2 - (Math.min(...used) / 2) * pitch;
+  const [left, right] = /** @type {any} */ (placement).margins ?? [0, 0];
+  const gridLeft = (contentWidth - usedSpan + left - right) / 2 - (Math.min(...used) / 2) * pitch;
   const columnX = (position) => gridLeft + (position / 2) * pitch;
   const box = new Map(
     [...placement.position].map(([id, position]) => {
@@ -359,6 +384,19 @@ function drawLayout(view, metrics, rows, placement, boundaryName) {
           [x, rowTop[row] + rowHeights[row]],
         ],
       });
+  for (const { relation, card, row, from, x, upper } of wiring.sidesteps) {
+    const y = rowTop[row] + rowHeights[row] / 2;
+    paths.push({
+      relations: [relation],
+      points: [
+        [from, y],
+        [x, y],
+        [x, upper ? rowTop[row] + rowHeights[row] : rowTop[row]],
+      ],
+    });
+    if (card === relation.to)
+      arrows.push({ relations: [relation], x: from, y, direction: x > from ? "left" : "right" });
+  }
   for (const { relation, left, right, label, fromLeft, row } of wiring.straights) {
     const y = rowTop[row] + rowHeights[row] / 2;
     paths.push({

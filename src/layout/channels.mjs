@@ -1,4 +1,4 @@
-import { corridor } from "./corridors.mjs";
+import { leadsOf } from "./corridors.mjs";
 /**
  * Wires between rows. Each channel between row g and row g + 1 holds, from top
  * to bottom: a stub, an upper band of horizontal tracks, label rows, a lower
@@ -83,6 +83,8 @@ export function buildWires(input) {
   const sides = new Map();
   const wires = [];
   const passages = [];
+  /** The stretches across a row from a card's side to a wire's column. */
+  const sidesteps = [];
   let sequence = 0;
   const wire = (channel, spec) => {
     const made = /** @type {Wire} */ ({ order: sequence++, channel, top: [], bottom: [], ...spec });
@@ -100,17 +102,6 @@ export function buildWires(input) {
       sides.set(key, [...(sides.get(key) ?? []), point]);
     }
   };
-  for (const relation of classes.singles) {
-    const down = classes.rowOf.get(relation.from) < classes.rowOf.get(relation.to);
-    const [top, bottom] = down ? [relation.from, relation.to] : [relation.to, relation.from];
-    const made = wire(classes.rowOf.get(top), {
-      type: "single",
-      relations: [relation],
-      label: input.label(relation),
-    });
-    end(made, "top", top, at(bottom).cx, !down);
-    end(made, "bottom", bottom, at(top).cx, down);
-  }
   /** A trunk's branch: the relation it carries, its label where this channel holds it, and a long relation's corridor. */
   const branch = (made, where, relation, label, corridor) =>
     Object.assign(made[where].at(-1), {
@@ -142,30 +133,21 @@ export function buildWires(input) {
       if (trunk) branch(made, leafWhere, bus.relations[index], input.label(bus.relations[index]));
     });
   }
-  const straight = new Set(straights.map(({ relation }) => relation));
-  for (const relation of classes.sameRow) {
-    if (straight.has(relation)) continue;
-    const row = classes.rowOf.get(relation.from);
-    const [a, b] = [at(relation.from), at(relation.to)];
-    const below = row < rowCount - 1 || rowCount === 1;
-    const made = wire(below ? row : row - 1, {
-      type: below ? "u-down" : "u-up",
-      relations: [relation],
-      label: input.label(relation),
-    });
-    end(made, below ? "top" : "bottom", relation.from, b.cx, false);
-    end(made, below ? "top" : "bottom", relation.to, a.cx, true);
-  }
-  const taken = [];
-  for (const relation of classes.long) {
-    const down = classes.rowOf.get(relation.from) < classes.rowOf.get(relation.to);
-    const [top, bottom] = down ? [relation.from, relation.to] : [relation.to, relation.from];
-    const [first, last] = [classes.rowOf.get(top), classes.rowOf.get(bottom)];
-    const x = corridor(input, first, last, at(top).cx, at(bottom).cx, taken, {
-      channels,
-      straights,
-      enclosed: Boolean(input.lanes && input.enclosed?.(relation)),
-    });
+  for (const [relation, { way, down, top, bottom, first, last }] of leadsOf(input, channels)) {
+    const [{ channel: turning, turned }] = way.through;
+    if (turned) {
+      const made = wire(turning, {
+        type: turned === "down" ? "u-down" : "u-up",
+        relations: [relation],
+        label: input.label(relation),
+      });
+      const where = turned === "down" ? "top" : "bottom";
+      end(made, where, relation.from, at(relation.to).cx, false);
+      end(made, where, relation.to, at(relation.from).cx, true);
+      continue;
+    }
+    // The column it runs in past the rows, or beside a card it leaves or enters by the side; none between two faces.
+    const x = way.x;
     // The label sits in the channel holding the fewest labels so far, a trunk
     // holding one on each labelled branch, the one nearest the relation's
     // source when several hold as few.
@@ -182,7 +164,8 @@ export function buildWires(input) {
     // the hub's channel: a branch of the trunk there, its label on it where that channel holds it.
     const [hub, where] = down ? [bottom, "bottom"] : [top, "top"];
     const trunk = trunks.get(`${hub}|${where}|${relation.status ?? ""}`);
-    const joined = trunk && relation.to === hub ? trunk : null;
+    const joined =
+      trunk && relation.to === hub && last - first > 1 && way[where] === "face" ? trunk : null;
     const joinAt = down ? last - 1 : first;
     // One wire in each channel the relation passes: from its source's card in the first, to its target's in the last.
     for (let channel = first; channel < last; channel += 1) {
@@ -196,14 +179,17 @@ export function buildWires(input) {
         type: "single",
         relations: [relation],
         label: labelIn(channel),
-        corridor: x,
+        ...(x === null ? {} : { corridor: x }),
       });
-      end(made, "top", channel === first ? top : null, x, channel === first && !down);
-      end(made, "bottom", channel === last - 1 ? bottom : null, x, channel === last - 1 && down);
+      const above = channel === first && way.top === "face" ? top : null;
+      const below = channel === last - 1 && way.bottom === "face" ? bottom : null;
+      end(made, "top", above, x ?? at(bottom).cx, above !== null && !down);
+      end(made, "bottom", below, x ?? at(top).cx, below !== null && down);
     }
-    passages.push({ relation, x, rows: [first + 1, last - 1] });
+    if (last - first > 1) passages.push({ relation, x, rows: [first + 1, last - 1] });
+    for (const side of way.sides) sidesteps.push({ relation, ...side, upper: side.row === first });
   }
-  return { channels, wires, sides, straights, passages };
+  return { channels, wires, sides, straights, passages, sidesteps };
 }
 
 /**

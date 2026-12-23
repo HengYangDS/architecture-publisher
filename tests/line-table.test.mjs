@@ -41,10 +41,10 @@ test("the table holds the rows the trials admitted and no other, each with what 
     [channelOf(implied), implied.dash, "stroke" in implied],
     ["pattern", [9, 6], false],
   );
-  // Where two lines meet: a dot where one ends on another, a gap where one crosses another (IEEE Std 315-1975 §3.1.5,
-  // §3.1.6), each a share of the line's weight.
+  // Where two lines meet: a dot where they join and a bridge where one crosses another (IEEE Std 315-1975 §3.1.5,
+  // §3.1.6), each a share of a line's weight.
   assert.deepEqual([channelOf(joint), joint.dot], ["dot", 1.75]);
-  assert.deepEqual([channelOf(crossing), crossing.gap], ["gap", 1.9]);
+  assert.deepEqual([channelOf(crossing), crossing.arch, crossing.gap], ["bridge", 5.5, 1.9]);
   // The boundary frames a field, as ISO 128-24's long-dashed dotted line does: a long dash, a gap, a dot and a gap.
   assert.deepEqual(
     [channelOf(boundary), boundary.stroke, boundary.dash],
@@ -118,9 +118,8 @@ test("a key holds the sample of a row exactly when its figure draws the row", as
   assertKeyed(plain);
   assert.deepEqual(
     plain.legend.map(({ shape }) => shape).filter((shape) => shape !== "band"),
-    // Two lines end on a third of the same relations, at a joint's dot; Typst stands outside the boundary, so the ground
-    // of a part outside follows the boundary's entry.
-    ["reference", "length", "count", "hub", "joint", "boundary", "outside"],
+    // Typst stands outside the boundary, so the ground of a part outside follows the boundary's entry.
+    ["reference", "length", "count", "hub", "boundary", "outside"],
   );
   // Statuses on a part and on a relation: both lifecycle rows are drawn and keyed.
   assertKeyed(await plateOf({ typst: "planned", stages: "retired" }));

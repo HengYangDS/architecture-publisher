@@ -258,11 +258,15 @@ export function linesOf(table = HOUSE.lines) {
     /** How many times as large the arrowhead of a line is when it carries emphasis. */
     arrow: (emphasis = false) => (emphasis ? row("emphasis").arrow : 1),
     boundary: () => ({ stroke: row("boundary").stroke, dash: pattern("boundary") }),
-    /** How a line reads where it meets another, as factors of the line's own weight: the radius of the dot that marks a
-     * joint, where one wire ends on another (IEEE Std 315-1975 §3.1.6), and the white either side of a wire where
-     * another crosses it (§3.1.5, a crossing not connected). A factor of the weight, not a size, so the dot and the
-     * gap keep their share of the line at every weight. */
-    meet: () => ({ dot: row("joint").dot, gap: row("crossing").gap }),
+    /** How a line reads where it meets another: the radius of the dot that marks a joint, where one wire ends on another
+     * (IEEE Std 315-1975 §3.1.6), and the gap the wire below leaves either side of a bridge's crown, as factors of the
+     * line's own weight; and the radius of the bridge on which one wire runs over another it does not join, in px, a
+     * factor of a relation's weight, so that every bridge of a figure is one size. */
+    meet: () => ({
+      dot: row("joint").dot,
+      gap: row("crossing").gap,
+      arch: row("crossing").arch * row("relation").stroke,
+    }),
     /** The pattern of a planned or a retired part or relation, or of a relation another relation already leads to. */
     status: (status) => pattern(status),
     /** The pattern of a relation another relation already leads to. */

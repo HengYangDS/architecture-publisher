@@ -52,8 +52,9 @@ const bend = (distance) => (distance === 0 ? 0 : distance === 1 ? 2.5 : 5 + 0.6 
  * @param {Array<{ id: string, from: string, to: string, label: string,
  *   details: Array<[string, string[]]>, status: string | null }>} relations
  * @param {boolean} [trunks]
+ * @param {boolean} [shared] whether relations of one label share a bus, or each keeps a wire of its own
  */
-export function classifyRelations(rows, relations, trunks = false) {
+export function classifyRelations(rows, relations, trunks = false, shared = true) {
   const rowOf = new Map();
   rows.forEach((members, index) => members.forEach((id) => rowOf.set(id, index)));
   const span = (relation) => rowOf.get(relation.to) - rowOf.get(relation.from);
@@ -93,7 +94,8 @@ export function classifyRelations(rows, relations, trunks = false) {
     ["from", "to", "out"],
     ["to", "from", "in"],
   ])
-    for (const group of groups(hubEnd, leafEnd, labelKey)) join(type, hubEnd, leafEnd, group);
+    for (const group of shared ? groups(hubEnd, leafEnd, labelKey) : [])
+      join(type, hubEnd, leafEnd, group);
   if (trunks) {
     const side = (relation) => `${relation.to}|${Math.sign(-span(relation))}`;
     const entering = new Map();
@@ -205,14 +207,14 @@ function placements(count, slots, compact) {
  *   inset: number,
  *   clearance: number, labelWidth: (relation: any, maxWidth: number) => number,
  *   centring?: "all" | "inside" | null, lattices?: Map<string, any>, trunks?: boolean,
- *   spans?: boolean }} input
+ *   spans?: boolean, ordered?: boolean }} input
  *   `centring` takes a row's centre over all its cards, or over only those inside
  *   the boundary. `lattices` keeps what placement derives from these rows and
  *   relations on each lattice: the row states and pair costs, which no other
  *   input changes, and each placement found, by everything else it depends on.
  *   `trunks` runs relations that many wires bring into one card on a trunk
  *   (`classifyRelations`). `spans` keeps only a placement whose cards stand on the lattice's first and last column,
- *   so a figure whose columns divide its field reaches both its sides.
+ *   so a figure whose columns divide its field reaches both its sides. `ordered` keeps the order each row is given in.
  */
 export function placeRows(input) {
   const { rows } = input;
@@ -302,20 +304,21 @@ function columnGap(input, columns, width) {
  * with a trunk shares those of every pair of rows the trunk does not join.
  */
 function latticeOf(input, relations, slots, optional) {
-  const key = JSON.stringify([input.rows, slots, input.trunks === true]);
+  const key = JSON.stringify([input.rows, slots, input.trunks === true, input.ordered === true]);
   const known = input.lattices?.get(key);
   if (known !== undefined) return known;
-  let states = statesFor(input.rows, slots, false);
+  let states = statesFor(input.rows, slots, false, input.ordered);
   /** @type {{ states: any[][], pairs: Float64Array[] } | null} */
   let lattice = null;
   if (withinBudget(states) || !optional) {
-    if (!withinBudget(states)) states = statesFor(input.rows, slots, true);
+    if (!withinBudget(states)) states = statesFor(input.rows, slots, true, input.ordered);
     const pairs = [];
     for (let row = 0; row + 1 < states.length; row += 1) {
       const wires = wiresBetween(relations, row);
       const named = JSON.stringify([
         "pairs",
         input.rows,
+        input.ordered === true,
         slots,
         row,
         wires.singles.map(({ id }) => id),
@@ -353,6 +356,7 @@ function placeOnLattice(input, relations, columns, optional) {
   // field of another width reuse it.
   const key = JSON.stringify([
     "placement",
+    input.ordered === true,
     input.rows,
     input.trunks === true,
     slots,
@@ -421,9 +425,9 @@ function bestPlacement(input, relations, lattice, unary, slots) {
   };
 }
 
-function statesFor(rows, slots, compact) {
+function statesFor(rows, slots, compact, ordered = false) {
   return rows.map((members) => {
-    const orders = members.length <= 6 ? permutations(members) : [members];
+    const orders = members.length <= 6 && !ordered ? permutations(members) : [members];
     const spots = placements(members.length, slots, compact);
     return orders.flatMap((order) =>
       spots.map((spot) => ({

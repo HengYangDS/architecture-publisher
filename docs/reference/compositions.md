@@ -110,7 +110,8 @@ main path too short to fold is refused with `parts`.
 A plate's `composition` in the manifest and in `check --json` records how it was composed:
 
 - `wrap` and `flat`: the row limit its rows were wrapped at and whether they were layered flat, with `bounded: true`
-  where they were layered under a narrower limit and `moved` for the cards set in a neighbouring row;
+  where they were layered under a narrower limit, `moved` for the cards set in a neighbouring row, and `arranged: true`
+  where the rows were sought for the wires that cross fewest;
 - `grid`: its `columns`, its `card` in px, and which `arrangement` in order of cost its words fitted, 0 the first; or
   `kind` with a radial figure's `centre` or a spine's `stations` and the cards in each of its `rows`;
 - `refused`: a composition its author named that is not drawn, and why;

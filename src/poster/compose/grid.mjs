@@ -6,6 +6,7 @@ import { atStep } from "../strip.mjs";
 import { POSTER, figureMetrics, figureStyles } from "../tokens.mjs";
 import { drawnRelations } from "./free.mjs";
 import { balanceOfPlate } from "./gates.mjs";
+import { drawnIn } from "../../layout/grid.mjs";
 import { columnsIn, faultsOf, mayLeave, structuresOf } from "./structure.mjs";
 
 /**
@@ -151,18 +152,36 @@ function figureOf(input, plate, region, set) {
   const tried = [false, true].flatMap((folds) =>
     arrangements.map((arrangement, taken) => ({ folds, arrangement, taken })),
   );
+  // Relations of one label may share a wire; where that crosses more than a wire each would, each has its own.
+  const { relations } = plate.view;
+  const ways =
+    new Set(relations.map(({ label }) => label)).size < relations.length ? [true, false] : [true];
   for (const { folds, arrangement, taken } of tried) {
     const [best] = structures
       .filter((structure) => structure.arrangement === arrangement)
-      .flatMap((structure) => {
-        const { made } = plateOn(input, plate, structure, { ...set, inset: set.hang.x, folds });
-        if (!made) return [];
-        const { cost, lanes } = faultsOf(made.layout, set.hang, plate.field.width);
-        return lanes && !mayLeave(region, set.hang, set.step) ? [] : [{ structure, made, cost }];
+      .flatMap((structure) => ways.map((shared) => ({ structure, shared })))
+      .flatMap(({ structure, shared }) => {
+        const worded = (/** @type {typeof structure} */ on) => {
+          const { made } = plateOn(input, plate, on, { ...set, inset: set.hang.x, folds, shared });
+          return (
+            made && { structure: on, made, ...faultsOf(made.layout, set.hang, plate.field.width) }
+          );
+        };
+        const first = worded(structure);
+        if (!first || mayLeave(region, set.hang, first.reach, set.step))
+          return first ? [first] : [];
+        // Its words send a wire round the outside, where the page leaves it no paper: the columns draw in for it.
+        const placement = drawnIn(structure.placement, first.margins);
+        const second = worded({
+          ...structure,
+          placement,
+          id: `${structure.id}|${placement.margins}`,
+        });
+        return second && !second.reach ? [second] : [];
       })
       .sort((a, b) => a.cost - b.cost);
     if (!best) continue;
-    const { limit, flat, moved, bounded, clearTurns, placement } = best.structure;
+    const { limit, flat, moved, bounded, arranged, clearTurns, placement } = best.structure;
     const one = {
       step: set.step,
       limit,
@@ -170,6 +189,7 @@ function figureOf(input, plate, region, set) {
       clearTurns,
       ...(moved ? { moved } : {}),
       ...(bounded ? { bounded } : {}),
+      ...(arranged ? { arranged } : {}),
       ...best.made,
     };
     const { width, height } = plate.field;

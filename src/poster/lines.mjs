@@ -365,7 +365,7 @@ export function drawLines(layout, scene) {
   const standsOn = partAt(layout);
   const stroked = [];
   // Where a reader must tell a crossing from a joint (IEEE Std 315-1975 §3.1.5, §3.1.6): the stretches the wires run
-  // here, so that a crossing is drawn with a gap and a wire that ends on another with a dot.
+  // here, so that a wire that crosses another runs over it on a bridge and one that ends on another takes a dot.
   /** @type {Array<{ of: number, weight: number, vertical: boolean, x1: number, x2: number, y1: number, y2: number,
    *   length: number }>} */
   const grid = [];
@@ -395,9 +395,12 @@ export function drawLines(layout, scene) {
   /** The rows of the table of lines the figure draws. */
   /** @type {Set<string>} */
   const rows = new Set();
-  /** The points of a wire where another wire crosses it, cut into a gap. */
-  /** @type {Map<number, number[][]>} */
-  const cuts = new Map();
+  /** Where each wire runs over another, on a bridge, or under one, in a gap. */
+  /** @type {Map<number, import("./lines/strokes.mjs").Meeting[]>} */
+  const meetings = new Map();
+  const { arch, gap } = lines.meet();
+  const meets = (/** @type {number} */ of, /** @type {any} */ meeting) =>
+    meetings.set(of, [...(meetings.get(of) ?? []), meeting]);
   for (let i = 0; i < grid.length; i += 1)
     for (let j = i + 1; j < grid.length; j += 1) {
       const [a, b] = [grid[i], grid[j]];
@@ -406,39 +409,45 @@ export function drawLines(layout, scene) {
       const [v, h] = a.vertical ? [a, b] : [b, a];
       if (v.x1 <= h.x1 + 0.5 || v.x1 >= h.x2 - 0.5 || h.y1 <= v.y1 + 0.5 || h.y1 >= v.y2 - 0.5)
         continue;
-      // The shorter run takes the gap, so the longer one stays the one line a reader follows.
-      const of = a.length <= b.length ? a.of : b.of;
-      cuts.set(of, [...(cuts.get(of) ?? []), [v.x1, h.y1]]);
+      // The level line runs over the upright one, on every plate alike; near its own turn, where a bridge has no
+      // room, the upright one runs over it. The line below is broken either side of the bridge's crown, so no ink of
+      // the two touches.
+      const [x, y] = [v.x1, h.y1];
+      const room = arch + metrics.wire.radius;
+      const level = x - h.x1 >= room && h.x2 - x >= room;
+      const [over, under, crown] = level ? [h, v, [x, y - arch]] : [v, h, [x + arch, y]];
+      meets(over.of, { at: [x, y], half: arch, over: true });
+      meets(under.of, { at: crown, half: gap * over.weight });
     }
-  // A wire that ends on another wire it is joined with is a joint, and a joint a reader must see: a dot on it.
+  // Where wires that are joined meet in three directions or more, a dot says that they are (IEEE Std 315-1975 §3.1.6),
+  // whether one ends on another's run, at its turn or at its end. Wires that go on, or turn, meet in two.
   /** @type {Array<{ at: number[], weight: number, color: string }>} */
   const joints = [];
-  // Two wires that end on a third at one place, one from either side, are one joint and one dot.
-  const jointAt = (at) =>
-    joints.find((one) => Math.abs(one.at[0] - at[0]) < 0.5 && Math.abs(one.at[1] - at[1]) < 0.5);
-  paths.forEach(({ moved, weight, color }, of) => {
+  paths.forEach(({ moved, color }, of) => {
     const scene = layout.paths[of].points;
-    for (const [place, point] of [
+    for (const [place, [x, y]] of [
       [0, moved[0]],
       [moved.length - 1, moved.at(-1)],
     ]) {
       if (standsOn(scene[place])) continue;
-      for (const span of grid) {
-        if (span.of === of || !kin(owners[of], owners[span.of])) continue;
-        const inside = span.vertical
-          ? Math.abs(point[0] - span.x1) < 0.5 &&
-            point[1] > span.y1 + 0.5 &&
-            point[1] < span.y2 - 0.5
-          : Math.abs(point[1] - span.y1) < 0.5 &&
-            point[0] > span.x1 + 0.5 &&
-            point[0] < span.x2 - 0.5;
-        if (!inside) continue;
-        const heavier = Math.max(weight, span.weight);
-        const drawn = jointAt(point);
-        if (drawn) drawn.weight = Math.max(drawn.weight, heavier);
-        else joints.push({ at: point, weight: heavier, color });
-        rows.add("joint");
-      }
+      if (joints.some(({ at }) => Math.abs(at[0] - x) < 0.5 && Math.abs(at[1] - y) < 0.5)) continue;
+      const met = grid.filter(
+        (span) =>
+          (span.of === of || kin(owners[of], owners[span.of])) &&
+          x > span.x1 - 0.5 &&
+          x < span.x2 + 0.5 &&
+          y > span.y1 - 0.5 &&
+          y < span.y2 + 0.5,
+      );
+      const ways = [
+        met.some(({ x1 }) => x1 < x - 0.5),
+        met.some(({ x2 }) => x2 > x + 0.5),
+        met.some(({ y1 }) => y1 < y - 0.5),
+        met.some(({ y2 }) => y2 > y + 0.5),
+      ];
+      if (ways.filter(Boolean).length < 3) continue;
+      joints.push({ at: [x, y], weight: Math.max(...met.map(({ weight }) => weight)), color });
+      rows.add("joint");
     }
   });
   for (const [index, { relations, heavy, moved, weight }] of paths.entries()) {
@@ -463,16 +472,8 @@ export function drawLines(layout, scene) {
         })
       : moved;
     const relationsNamed = strokedFor(layout.paths[index], standsOn).map(named);
-    const pieces = strokes(
-      drawn,
-      metrics.wire.radius,
-      cuts.get(index) ?? [],
-      lines.meet().gap * weight,
-    );
-    // A cut too near a stretch's end is left uncut (`spans`, lines/strokes.mjs): the figure draws a crossing's gap
-    // only where a line is stroked in more runs than its turns alone would make.
-    if (pieces.length > strokes(drawn, metrics.wire.radius, [], 0).length) rows.add("crossing");
-    for (const run of pieces) {
+    for (const run of strokes(drawn, metrics.wire.radius, meetings.get(index))) {
+      if (run.bridges) rows.add("crossing");
       shapes.push(...strokeShapes(run, { color, weight, dash, seed: 100 + index * 13 }, C));
       stroked.push({
         relations: relationsNamed,

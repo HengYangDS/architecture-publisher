@@ -207,6 +207,131 @@ test("a short stretch crossed near both ends draws nothing past its own end", ()
       assert.ok(x <= end + 1e-6, `a point at ${x} past the stretch's end ${end}`);
 });
 
+/** Draw wires given by their points alone; two of one trunk are joined. */
+function led(wires) {
+  const paths = wires.map(({ id, points, trunk, branch }) => {
+    const relation = { id, from: `${id}-from`, to: `${id}-to`, files: files(0) };
+    return {
+      relations: [relation],
+      points,
+      ...(trunk ? { trunk } : {}),
+      ...(branch ? { branch } : {}),
+    };
+  });
+  const relations = paths.map(({ relations: [one] }) => one);
+  const shapes = [];
+  const { lines } = drawLines(
+    { cards: new Map(), paths, arrows: [] },
+    {
+      facts: lineFacts({ relations }),
+      counts: null,
+      view: { relations },
+      styles,
+      metrics,
+      typefaces,
+      colors: colorsOf(INDIGO),
+      lines: linesOf(TABLE),
+      at: (x) => x,
+      down: (y) => y,
+      text: () => {},
+      shapes,
+      rects: [],
+      marks: [],
+    },
+  );
+  return { shapes: shapes.join("\n"), lines };
+}
+
+test("of two lines that cross, the level one runs over the other on a bridge and the two touch nowhere", () => {
+  const { shapes } = led([
+    {
+      id: "level",
+      points: [
+        [0, 50],
+        [200, 50],
+      ],
+    },
+    {
+      id: "upright",
+      points: [
+        [100, 0],
+        [100, 100],
+      ],
+    },
+  ]);
+  const { arch, gap } = linesOf(TABLE).meet();
+  assert.match(
+    shapes,
+    new RegExp(`d="M0,50 L${100 - arch},50 A${arch},${arch} 0 0 1 ${100 + arch},50 L200,50"`, "u"),
+  );
+  // The upright line is broken either side of the bridge's crown.
+  const half = gap * TABLE.rows.relation.stroke;
+  const [upper, lower] = [...shapes.matchAll(/d="M100,([\d.]+) L100,([\d.]+)"/gu)].map(
+    ([, a, b]) => [Number(a), Number(b)],
+  );
+  assert.ok(
+    Math.abs(upper[1] - (50 - arch - half)) < 0.1 && Math.abs(lower[0] - (50 - arch + half)) < 0.1,
+  );
+});
+
+test("near a level line's turn, where a bridge has no room, the upright line runs over it", () => {
+  const { shapes } = led([
+    {
+      id: "level",
+      points: [
+        [95, 100],
+        [95, 50],
+        [300, 50],
+      ],
+    },
+    {
+      id: "upright",
+      points: [
+        [100, 0],
+        [100, 100],
+      ],
+    },
+  ]);
+  const { arch } = linesOf(TABLE).meet();
+  assert.match(
+    shapes,
+    new RegExp(
+      `d="M100,0 L100,${50 - arch} A${arch},${arch} 0 0 1 100,${50 + arch} L100,100"`,
+      "u",
+    ),
+  );
+});
+
+test("joined lines take a dot wherever they meet in three directions, and none where they go on or turn", () => {
+  const [left, top, middle, foot] = [
+    [0, 50],
+    [100, 0],
+    [100, 50],
+    [100, 100],
+  ];
+  const dots = (/** @type {any[]} */ ...wires) =>
+    (led(wires.map((one, at) => ({ id: `w${at}`, ...one }))).shapes.match(/<circle /gu) ?? [])
+      .length;
+  const branch = "hub";
+  // A branch ends where its trunk turns, two end where it does, and one where it only goes on.
+  assert.equal(
+    dots({ trunk: branch, points: [left, middle, foot] }, { branch, points: [top, middle] }),
+    1,
+  );
+  assert.equal(
+    dots(
+      { branch, points: [left, middle] },
+      { branch, points: [top, middle] },
+      { trunk: branch, points: [middle, foot] },
+    ),
+    1,
+  );
+  assert.equal(
+    dots({ branch, points: [left, middle] }, { trunk: branch, points: [middle, foot] }),
+    0,
+  );
+});
+
 test("a count whose own line offers no clear place is reported by its relation's id, and the others are not", () => {
   assert.deepEqual(drawn(TARGETS).touching, []);
   // A mark over the whole of one relation's line, from its source to where it ends.

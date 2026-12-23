@@ -660,15 +660,22 @@
     place(left + top, dx: 8pt - dot, dy: 5pt - dot, circle(radius: dot, fill: paint))
   })
 } else if entry.shape == "crossing" {
-  // Two lines that cross without joining, as the plate draws them: the upright broken by the gap either side of the
-  // other, from the crossing's row of the table of lines.
+  // Two lines that cross without joining, as the plate draws them: the level one on a bridge over the upright one,
+  // which is broken either side of the bridge's crown, from the crossing's row of the table of lines.
   let weight = entry.weight * _k
-  let (gap, paint) = (_house.lines.rows.crossing.gap * weight, rgb(entry.color))
-  box(width: 16pt, height: 10pt, {
-    place(left + top, dy: 5pt, line(length: 16pt, stroke: (paint: paint, thickness: weight)))
-    place(left + top, dx: 8pt, line(length: 5pt - gap, angle: 90deg, stroke: (paint: paint, thickness: weight)))
-    place(left + top, dx: 8pt, dy: 5pt + gap, line(length: 5pt - gap, angle: 90deg,
-      stroke: (paint: paint, thickness: weight)))
+  let (arch, gap) = (_house.lines.rows.crossing.arch * _house.lines.rows.relation.stroke * _k,
+    _house.lines.rows.crossing.gap * weight)
+  let (mid, base, tall) = (8pt, 4pt + arch, 7pt + arch)
+  let bend = 0.5523 * arch
+  let pen = (paint: rgb(entry.color), thickness: weight)
+  box(width: 2 * mid, height: tall, {
+    place(left + top, curve(stroke: pen, curve.move((0pt, base)), curve.line((mid - arch, base)),
+      curve.cubic((mid - arch, base - bend), (mid - bend, base - arch), (mid, base - arch)),
+      curve.cubic((mid + bend, base - arch), (mid + arch, base - bend), (mid + arch, base)),
+      curve.line((2 * mid, base))))
+    place(left + top, dx: mid, line(length: base - arch - gap, angle: 90deg, stroke: pen))
+    place(left + top, dx: mid, dy: base - arch + gap, line(length: tall - base + arch - gap, angle: 90deg,
+      stroke: pen))
   })
 } else if entry.shape == "cell" {
   // A cell of a matrix as the plate draws it, at the plate's own scale: a square tinted as the line it stands for,

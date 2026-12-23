@@ -245,6 +245,7 @@ function plateOf(scene, view, index, figure, named) {
       ...(kind ? { kind, ...said } : { wrap: one.limit, flat: one.flat, grid }),
       ...(one.moved ? { moved: one.moved } : {}),
       ...(one.bounded ? { bounded: true } : {}),
+      ...(one.arranged ? { arranged: true } : {}),
       // What keeps the whole work at this type step and not at the one above: this view, or a part's text in it.
       ...(named?.fault ? { refused: { kind: named.kind, why: named.fault } } : {}),
       ...(held ? { held: held.broken ?? { reason: "rows" } } : {}),
