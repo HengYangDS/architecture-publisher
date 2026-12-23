@@ -92,7 +92,7 @@ const holds = (corners, [x, y]) =>
     return yi > y !== yj > y && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi ? !inside : inside;
   }, false);
 
-/** What a plate's boundary says that is not so: a card on the wrong side of it, or an inside wire beyond it. */
+/** What a plate's boundary says that is not so: a card on its wrong side, or an inside wire or its words beyond it. */
 function untrue({ model, plates }) {
   const outside = new Set(
     model.components.filter(({ kind }) => kind === "person").map(({ id }) => id),
@@ -101,22 +101,28 @@ function untrue({ model, plates }) {
   return plates.flatMap((plate) => {
     const corners = boundaryOf(plate);
     if (!corners) return [];
-    const cards = plate.report.parts.flatMap(({ id, box }) => {
-      const within = [
-        [box.x + 1, box.y + 1],
-        [box.x + box.width - 1, box.y + 1],
-        [box.x + 1, box.y + box.height - 1],
-        [box.x + box.width - 1, box.y + box.height - 1],
+    /** How many corners of a box the boundary holds. */
+    const held = ({ x, y, width, height }) =>
+      [
+        [x + 1, y + 1],
+        [x + width - 1, y + 1],
+        [x + 1, y + height - 1],
+        [x + width - 1, y + height - 1],
       ].filter((point) => holds(corners, point)).length;
-      return within === (outside.has(id) ? 0 : 4) ? [] : [`${id} stands with ${within} corners in`];
-    });
-    const wires = plate.report.paths.flatMap(({ relations: named, points }) => {
-      const ends = named.map(({ id }) => relations.get(id)).flatMap(({ from, to }) => [from, to]);
-      return ends.some((id) => outside.has(id)) || points.every((point) => holds(corners, point))
+    const leaves = (/** @type {string} */ id) =>
+      [relations.get(id).from, relations.get(id).to].some((end) => outside.has(end));
+    const cards = plate.report.parts.flatMap(({ id, box }) =>
+      held(box) === (outside.has(id) ? 0 : 4) ? [] : [`${id} stands with ${held(box)} corners in`],
+    );
+    const wires = plate.report.paths.flatMap(({ relations: named, points }) =>
+      named.some(({ id }) => leaves(id)) || points.every((point) => holds(corners, point))
         ? []
-        : [`${named[0].id} leaves`];
-    });
-    return [...cards, ...wires];
+        : [`${named[0].id} leaves`],
+    );
+    const words = plate.report.labels.flatMap(({ relations: named, box }) =>
+      named.some(leaves) || held(box) === 4 ? [] : [`the words of ${named[0]} leave`],
+    );
+    return [...cards, ...wires, ...words];
   });
 }
 

@@ -71,8 +71,9 @@ view MAY fold them on two rows.
 ### Requirement: Parts outside beyond the boundary
 
 A card of a part outside the repository SHALL stand wholly beyond the boundary, and every wire between two parts inside
-wholly within it. An arrangement that cannot be drawn so SHALL NOT be drawn. The boundary's name SHALL stand over the
-cards at its left edge, or further right where no wire crosses it, and SHALL keep the first place where none is clear.
+wholly within it with its words. An arrangement that cannot be drawn so SHALL NOT be drawn. The boundary's name SHALL
+stand over the cards at its left edge, or further right where no wire crosses it, and SHALL keep the first place where
+none is clear.
 
 #### Scenario: An outside tier between two inside
 
@@ -84,6 +85,11 @@ cards at its left edge, or further right where no wire crosses it, and SHALL kee
 - **WHEN** a view of one row relates its first part inside to its third
 - **THEN** the wire runs under the row, the boundary closes under the wire, and the row stands in the middle of the
   region's height
+
+#### Scenario: Words beside the boundary's step
+
+- **WHEN** the words of a relation between two parts inside are wider than their tier's cards leave to its right
+- **THEN** the boundary passes one padding beyond the words, and its edge is whole there
 
 #### Scenario: A name with no clear place
 

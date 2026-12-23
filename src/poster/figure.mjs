@@ -149,37 +149,52 @@ export function drawFigure(layout, input) {
         }));
         // The cards' own left edge, which the boundary's name keeps where a wire below moves the region's edge past it.
         const cardsLeft = Math.min(...bands.map((band) => band.left));
-        // A wire between two parts inside never leaves the region: where one runs past a band's right edge, as a
-        // lane round the cards does, that band reaches one padding past it; one past the left edge moves the whole
-        // left edge, which holds one straight line for the boundary's name. A boundary that cut such a wire would
-        // say its two parts are not both inside.
+        // A wire between two parts inside never leaves the region, nor do its words: where one runs past a band's
+        // right edge, as a lane round the cards does, that band reaches one padding past it; one past the left edge
+        // moves the whole left edge, which holds one straight line for the boundary's name. A boundary that cut such
+        // a wire would say its two parts are not both inside; one that ran through its words would be broken there.
         const half = lines.boundary().stroke / 2;
-        const within = (/** @type {any} */ one) =>
-          typeof one === "object" &&
-          (!one.from || !outside.has(one.from)) &&
-          (!one.to || !outside.has(one.to));
-        for (const { relations, points } of layout.paths) {
-          if (!relations.every(within)) continue;
-          for (let index = 1; index < points.length; index += 1) {
-            const [[x1, y1], [x2, y2]] = [points[index - 1], points[index]];
-            // Beside a lane at the field's edge the padding is what the field leaves of it.
-            const left = Math.max(half, Math.min(x1, x2) - pad);
-            if (left < bands[0].left) for (const band of bands) band.left = left;
-            for (const band of bands)
-              if (Math.max(y1, y2) >= band.top && Math.min(y1, y2) <= band.bottom)
-                band.right = Math.max(
-                  band.right,
-                  Math.min(layout.width - half, Math.max(x1, x2) + pad),
-                );
-          }
+        const within = (/** @type {{ relations: any[] }} */ { relations }) =>
+          relations.every(
+            (one) =>
+              typeof one === "object" &&
+              (!one.from || !outside.has(one.from)) &&
+              (!one.to || !outside.has(one.to)),
+          );
+        /** What stands inside with the cards, as [left, top, right, bottom]: each stretch of a wire, and its words. */
+        const inner = [
+          ...layout.paths
+            .filter(within)
+            .flatMap(({ points }) =>
+              points
+                .slice(1)
+                .map(([x, y], at) => [
+                  Math.min(x, points[at][0]),
+                  Math.min(y, points[at][1]),
+                  Math.max(x, points[at][0]),
+                  Math.max(y, points[at][1]),
+                ]),
+            ),
+          ...layout.labels
+            .filter(within)
+            .map(({ x, y, width, height }) => [x, y, x + width, y + height]),
+        ];
+        for (const [left, top, right, bottom] of inner) {
+          // Beside a lane at the field's edge the padding is what the field leaves of it.
+          const edge = Math.max(half, left - pad);
+          if (edge < bands[0].left) for (const band of bands) band.left = edge;
+          for (const band of bands)
+            if (bottom >= band.top && top <= band.bottom)
+              band.right = Math.max(band.right, Math.min(layout.width - half, right + pad));
         }
-        // A wire under the last tier's cards, or over the first's, stands inside as well.
-        const inner = layout.paths.filter(({ relations }) => relations.every(within));
-        const heights = inner.flatMap(({ points }) => points.map(([, level]) => level));
-        bands[0].top = Math.min(bands[0].top, Math.max(half, Math.min(...heights) - pad));
+        // What stands under the last tier's cards, or over the first's, stands inside as well.
+        bands[0].top = Math.min(
+          bands[0].top,
+          Math.max(half, Math.min(...inner.map(([, top]) => top)) - pad),
+        );
         bands.at(-1).bottom = Math.max(
           bands.at(-1).bottom,
-          Math.min(layout.height - half, Math.max(...heights) + pad),
+          Math.min(layout.height - half, Math.max(...inner.map(([, , , bottom]) => bottom)) + pad),
         );
         // The edge still steps only outward down the tiers, and the foot closes on the region's widest edge.
         for (let index = 1; index < bands.length; index += 1)

@@ -44,7 +44,7 @@ Two rulings bound the notes and the names: a part's description may not be missi
    offered again with its wires kept between the outermost cards, and an outside lane costs as much as five crossings. It
    is drawn only where the page leaves it room, as a sheet's frame does, or at the least type step. What had forced lanes
    was a wire sent through a gap that a label filled: a wire now passes beside the label or by another gap. A lane between
-   two parts inside runs round the cards, and the boundary takes it in.
+   two parts inside runs round the cards, and the boundary takes it in, as it does the words on every wire inside.
 5. **Words to the side, structure in the figure.** The region and the column are the page's, so neither gives way to the
    other. A note takes the text size or the least smaller one that fits, then each part's first detail alone. What still
    does not fit is left out, and the build names the view. The number of a part's files moved from its card to its note,
