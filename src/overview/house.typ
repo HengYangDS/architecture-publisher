@@ -1590,7 +1590,8 @@
 #let _nb-hatch() = {
   let h = _look.figure.hand
   let g = h.gap * 1pt
-  tiling(size: (g, g))[#place(line(start: (0pt, g), end: (g, 0pt), stroke: (g * h.hatchWidth) + rgb(h.hatch).transparentize(h.hatchFade)))]
+  let tint = rgb(h.hatch).transparentize(h.hatchFade * 100%)
+  tiling(size: (g, g))[#place(line(start: (0pt, g), end: (g, 0pt), stroke: (g * h.hatchWidth) + tint))]
 }
 
 // A page drawn as the notebook style (`foot: "notebook"`): dot-grid paper. The title marked by a highlighter swash
