@@ -40,7 +40,8 @@ Non-Goals:
 2. **LXGW WenKai ships with the product.** The owner decided on 2026-12-09 that every style's fonts ship with the
    product. LXGW WenKai Regular (霞鹜文楷) and its SIL Open Font License join `renderers/house/supply/lxgw-wenkai/`;
    the face sets Latin and Chinese alike, so the style names it for `sans`, `serif` and `display` and keeps it for
-   `han`.
+   `han`. Typst lists the face by the family name 霞鶩文楷 its name table gives, so the style and the supply manifest
+   name the family so.
 3. **Hand-drawn strokes come from one deterministic wobble.** The prototype's `rnd` and `wobble` functions are
    ported to the figure's drawing (`src/poster/hand.mjs`): a segment of length `l` takes `max(2, l / 26)` points,
    each offset across the line by `amp * rnd(seed + k)`, and a stroke is drawn twice, the second pass thinner

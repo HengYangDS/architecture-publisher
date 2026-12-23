@@ -265,7 +265,7 @@ test("the notebook style draws dot-grid paper in ink and blue, sets LXGW WenKai,
   assert.equal(record.palette, "custom");
   assert.deepEqual(
     [facesOf({ style: "notebook" }).sans, facesOf({ style: "notebook" }).han],
-    ["LXGW WenKai", "LXGW WenKai"],
+    ["霞鶩文楷", "霞鶩文楷"],
   );
   assert.equal(titleWeightOf({ style: "notebook" }), 400);
   // The hand-drawn fields: the accent's category hatched in orange at the outline's weight, the outside category

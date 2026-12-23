@@ -44,7 +44,7 @@
       "origin": "Unmodified members WorkSans-Regular.ttf, WorkSans-Bold.ttf and WorkSans-OFL.txt taken from the style prototypes' font folder (build/runtime/work/style-prototypes/fonts, the Work Sans project's release 2.012); the licence is kept as LICENSE, its bytes unchanged"
     },
     {
-      "family": "LXGW WenKai",
+      "family": "霞鶩文楷",
       "version": "1.530",
       "license": "OFL-1.1",
       "license_file": "lxgw-wenkai/LICENSE",
@@ -198,7 +198,7 @@
       "path": "lxgw-wenkai/LXGWWenKai-Regular.ttf",
       "bytes": 25928940,
       "sha256": "2d73eea94ad808999d90c0000c239a84a33b09d4bc6ab6c5b8bbf1eda8a7fc8b",
-      "family": "LXGW WenKai",
+      "family": "霞鶩文楷",
       "weight": 400,
       "style": "normal"
     },
