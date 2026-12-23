@@ -213,18 +213,23 @@ test("a build without a checkout draws every part's outline and no strip, and wa
   // Each caption names its part's kind, and none counts files.
   assert.ok(plate.runs.some(({ text }) => text === "vendored supply"));
   assert.ok(!plate.runs.some(({ text }) => /\bfiles?, /u.test(text)));
-  // Without file facts no line carries a number and none is drawn heavier for a hub, though four relations of the
-  // view end at the supplies and cite files.
+  // Without file facts no line carries a number. The hub is read from the model, so the lines into it are heavier and
+  // keyed as on any build.
   assert.deepEqual(countsOf(plate), []);
   assert.deepEqual(
     plate.lines.filter((row) => row === "citations" || row === "emphasis"),
-    [],
+    ["emphasis"],
   );
-  // The key holds no entry of a strip: the boundary and the ground of the part outside it, and no kind.
-  assert.deepEqual(plate.legend, [
-    { shape: "boundary", label: "The plates" },
-    { shape: "outside", label: "outside" },
-  ]);
+  // The key holds no entry of a strip: the line into the hub, the boundary and the ground of the part outside it, and
+  // no kind.
+  assert.deepEqual(
+    plate.legend.map(({ shape, label }) => ({ shape, label })),
+    [
+      { shape: "hub", label: "to Supplies" },
+      { shape: "boundary", label: "The plates" },
+      { shape: "outside", label: "outside" },
+    ],
+  );
 });
 
 test("a model that states its palette inside `edition` is refused, by the field's name", async () => {

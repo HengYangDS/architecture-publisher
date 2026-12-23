@@ -105,6 +105,7 @@ async function picturesOf(svg, widths) {
       page: 1,
       views: ["view-1"],
       width: BODY.width,
+      height: BODY.height,
       share: 1,
       reading: "none",
       title: "View 1",
