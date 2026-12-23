@@ -129,8 +129,9 @@ reader's, read off the pages:
 | Plates that draw their hub's lines, ETHOS       | 0 of 11           | 7 of 11     |
 
 Of the other four works openai-responses-proxy stands alike in both languages, and one view of ddwg may take another
-arrangement in one language where the first does not fit its words. Not reached: aigw-client takes a smaller step in
-English than in Chinese, and filmkit's `narration` (9 parts, 17 relations) is refused in English.
+arrangement in one language where the first does not fit its words. Not reached: aigw-client takes the smaller step in
+both languages, and filmkit's `narration` (9 parts, 17 relations) sets the work at the smaller step in Chinese and is
+refused in English.
 
 ### The independent review
 
