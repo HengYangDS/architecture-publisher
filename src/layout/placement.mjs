@@ -176,22 +176,18 @@ function labelKey(relation) {
   return [relation.label, JSON.stringify(relation.details), relation.status ?? ""];
 }
 
-/**
- * Increasing positions in [0, slots) at least two apart; contiguous when `compact`. `step` walks the lattice by
- * whole or half columns: a figure whose cards stand on one grid of whole columns (`step` 2) places every row on the
- * same columns, so a reader reads the figure down its columns as a drafting sheet is read.
- */
-function placements(count, slots, compact, step = 1) {
+/** Increasing positions in [0, slots) at least two apart; contiguous when `compact`. */
+function placements(count, slots, compact) {
   if (compact) {
     const out = [];
-    for (let start = 0; start + 2 * (count - 1) < slots; start += step)
+    for (let start = 0; start + 2 * (count - 1) < slots; start += 1)
       out.push(Array.from({ length: count }, (_, index) => start + 2 * index));
     return count ? out : [[]];
   }
   const out = [];
   const walk = (index, start, positions) => {
     if (index === count) return void out.push(positions.slice());
-    for (let position = start; position <= slots - 1 - 2 * (count - index - 1); position += step) {
+    for (let position = start; position <= slots - 1 - 2 * (count - index - 1); position += 1) {
       positions.push(position);
       walk(index + 1, position + 2, positions);
       positions.pop();
@@ -205,10 +201,10 @@ function placements(count, slots, compact, step = 1) {
  * Choose row orders and positions with the minimum cost.
  * @param {{ rows: string[][], relations: any[], order: Map<string, number>,
  *   external: (id: string) => boolean, rowLimit: number, contentWidth: number,
- *   card: { minWidth: number, maxWidth: number, least?: number }, columnGap: number, spread?: number,
+ *   card: { minWidth: number, maxWidth: number }, columnGap: number, spread?: number,
  *   inset: number,
  *   clearance: number, labelWidth: (relation: any, maxWidth: number) => number,
- *   centring?: "all" | "inside" | null, lattices?: Map<string, any>, trunks?: boolean, step?: number,
+ *   centring?: "all" | "inside" | null, lattices?: Map<string, any>, trunks?: boolean,
  *   spans?: boolean }} input
  *   `centring` takes a row's centre over all its cards, or over only those inside
  *   the boundary. `lattices` keeps what placement derives from these rows and
@@ -235,13 +231,17 @@ export function placeRows(input) {
   const cards = rows.reduce((sum, members) => sum + members.length, 0);
   for (let columns = minimum; columns <= minimum + MAXIMUM_SPARE_COLUMNS; columns += 1) {
     const result = placeOnLattice(input, relations, columns, columns > minimum);
-    if (!result || (input.spans && !spansLattice(result))) continue;
+    if (!result) continue;
+    // Asked to span its field, a placement that reaches neither side gives way to any that reaches both.
+    const spans = !input.spans || spansLattice(result);
+    if (best?.spans && !spans) continue;
     const short = Math.max(0, input.card.maxWidth - result.width) / input.card.maxWidth;
     const cost =
       result.cost + WEIGHT.spareColumn * (columns - minimum) + WEIGHT.narrowCard * cards * short;
-    if (!best || cost < best.total) best = { ...result, total: cost };
+    if (!best || (spans && !best.spans) || cost < best.total)
+      best = { ...result, total: cost, spans };
   }
-  if (!best && cardWidth(input, minimum) >= narrowest(input)) {
+  if (!best && cardWidth(input, minimum) >= input.card.minWidth) {
     // The cards fit; only keeping outside components outside one boundary does not.
     /** @type {Array<import("../refusal.mjs").Problem>} */
     const mixed = rows.flatMap((members, row) =>
@@ -276,15 +276,6 @@ function spansLattice({ position, slots }) {
   return Math.min(...used) === 0 && Math.max(...used) === slots - 1;
 }
 
-/**
- * The narrowest column a lattice may have: the minimum card, or wider where a box cannot be narrowed, as a strip
- * as long as its part's code cannot (`least`).
- * @param {{ card: { minWidth: number, least?: number } }} input
- */
-function narrowest(input) {
-  return Math.max(input.card.minWidth, input.card.least ?? 0);
-}
-
 function cardWidth(input, columns) {
   const free = input.contentWidth - 2 * input.inset - (columns - 1) * input.columnGap;
   return Math.min(input.card.maxWidth, Math.floor(free / columns));
@@ -314,11 +305,11 @@ function latticeOf(input, relations, slots, optional) {
   const key = JSON.stringify([input.rows, slots, input.trunks === true]);
   const known = input.lattices?.get(key);
   if (known !== undefined) return known;
-  let states = statesFor(input.rows, slots, false, input.step ?? 1);
+  let states = statesFor(input.rows, slots, false);
   /** @type {{ states: any[][], pairs: Float64Array[] } | null} */
   let lattice = null;
   if (withinBudget(states) || !optional) {
-    if (!withinBudget(states)) states = statesFor(input.rows, slots, true, input.step ?? 1);
+    if (!withinBudget(states)) states = statesFor(input.rows, slots, true);
     const pairs = [];
     for (let row = 0; row + 1 < states.length; row += 1) {
       const wires = wiresBetween(relations, row);
@@ -350,7 +341,7 @@ function latticeOf(input, relations, slots, optional) {
 
 function placeOnLattice(input, relations, columns, optional) {
   const width = cardWidth(input, columns);
-  if (width < narrowest(input)) return null;
+  if (width < input.card.minWidth) return null;
   const pitch = width + columnGap(input, columns, width);
   const slots = 2 * columns - 1;
   const lattice = latticeOf(input, relations, slots, optional);
@@ -430,10 +421,10 @@ function bestPlacement(input, relations, lattice, unary, slots) {
   };
 }
 
-function statesFor(rows, slots, compact, step = 1) {
+function statesFor(rows, slots, compact) {
   return rows.map((members) => {
     const orders = members.length <= 6 ? permutations(members) : [members];
-    const spots = placements(members.length, slots, compact, step);
+    const spots = placements(members.length, slots, compact);
     return orders.flatMap((order) =>
       spots.map((spot) => ({
         order,

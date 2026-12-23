@@ -14,7 +14,7 @@ export function simpleMetrics(model = null) {
     );
   };
   return {
-    contentWidth: (labelled) => (labelled ? 1440 : 1656),
+    contentWidth: 1656,
     card: { minWidth: 196, maxWidth: 280, height: () => 96 },
     label: (relation, maxWidth = 250) => ({
       width: Math.min(maxWidth, relation.label.length * 8 + 18),

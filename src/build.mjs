@@ -17,7 +17,7 @@ import { loadIcons } from "./icons.mjs";
 import { explainerPage, writeDelivery, writePage } from "./map/explainer.mjs";
 import { asAuthored } from "./map/guide-figures.mjs";
 import { guideSummary } from "./map/guide.mjs";
-import { begun, pageRunner, pageStartsAgain } from "./map/page-run.mjs";
+import { begun, pageRunner } from "./map/page-run.mjs";
 import { loadModel } from "./model/load.mjs";
 import {
   DATA,
@@ -28,17 +28,15 @@ import {
   filesOf,
   plateNumbersOf,
 } from "./names.mjs";
-import { headLinesOf } from "./plates/head.mjs";
 import { platesRecord } from "./plates/record.mjs";
 import { platesWordsOf } from "./plates/words.mjs";
 import { typesetPlates } from "./plates/typeset.mjs";
 import { checkOverview, typstVersion } from "./overview/typeset.mjs";
 import { planViews, undrawnStatements } from "./plan/views.mjs";
 import { admitsView, composePlates, figureWarnings } from "./poster/compose/plates.mjs";
-import { notesRefused } from "./poster/compose/notes.mjs";
 import { seamWarnings } from "./poster/compose/seams.mjs";
 import { readingFigures } from "./poster/specimen.mjs";
-import { longestOf, measuredOf, withStripLength } from "./poster/strip.mjs";
+import { atStep, longestOf, measuredOf } from "./poster/strip.mjs";
 import { loadTypefaces, requireGlyphs } from "./poster/text.mjs";
 import { refuse } from "./refusal.mjs";
 import { bindSources } from "./sources/bind.mjs";
@@ -182,36 +180,20 @@ const looseLines = (loose) =>
  */
 async function prepare(modelPath, options, listener, { deliver = false } = {}) {
   /** Set inside the plan, so held in an object the checker reads as it is typed. */
-  const begunPage = /** @type {BegunPage} */ ({
-    work: null,
-    stop: null,
-    replaced: [],
-    plates: null,
-  });
+  const begunPage = /** @type {BegunPage} */ ({ work: null, stop: null });
   try {
     return await preparing(modelPath, options, listener, deliver, begunPage);
   } catch (error) {
     begunPage.stop?.abort();
-    await settled(begunPage);
+    await begunPage.work?.catch(() => {});
     throw error;
   }
 }
 
 /**
- * A build's page: its work once started, the switch that stops its runs of Archify, the work of each page a plan
- * made again for shorter strips replaced, which was stopped and runs on only until it ends, and the plate numbers
- * the page it runs takes.
- * @typedef {{ work: Promise<any> | null, stop: AbortController | null, replaced: Promise<any>[],
- *   plates: Readonly<Record<string, string>> | null }} BegunPage
+ * A build's page: its work once started and the switch that stops its run of Archify.
+ * @typedef {{ work: Promise<any> | null, stop: AbortController | null }} BegunPage
  */
-
-/**
- * Once every work of a build's page has ended, delivered, refused or stopped; at once where none was started.
- * @param {BegunPage} page
- */
-async function settled({ work, replaced }) {
-  await Promise.all([...replaced, work].map((each) => each?.catch(() => {})));
-}
 
 /**
  * Stop a prepared build's page and wait until its work has ended: what a refusal does before it is told.
@@ -301,35 +283,18 @@ async function preparing(modelPath, options, listener, deliver, begunPage) {
         "name each in the step or block it enlarges.",
       unreached,
     );
-  // Each view is one plate of the plates, laid out for its body, with the plates' strips as long as every view
-  // can hold them, and its head measured as the plates' page sets it.
+  // Each view is one plate, laid out for the region its page gives every figure.
   listener("planning views");
-  const planning = { ...chosen, head: headLinesOf };
-  const { style, views, plates } = await withStripLength(
-    planning,
-    async (drawn) => {
-      const planned = await planViews(model, async (view) =>
-        admitsView(model, view, typefaces, icons, drawn),
-      );
-      // The page needs the planned views and the plates' numbers: the plates are laid out before it starts, and its
-      // run of Archify goes on beside the plates' typesetting, which holds this process. A page without plates
-      // carries no plate numbers. The page starts again only where its plate numbers change, which is where
-      // shorter strips plan other views.
-      if (!printed) {
-        if (paged && !begunPage.work) await startPage(planned, {});
-        return { style: drawn, views: planned, plates: [] };
-      }
-      listener("laying out the plates");
-      const laid = composePlates(model, planned, typefaces, icons, drawn);
-      const numbers = plateNumbersOf(laid);
-      if (paged && pageStartsAgain(begunPage, numbers)) await startPage(planned, numbers);
-      return { style: drawn, views: planned, plates: laid };
-    },
-    // The plates' strips take their width from the body; a view that loses its parts' notes at one length is laid
-    // out again with all of them shorter, and the length at which the fewest plates lose their notes is taken.
-    ({ plates }) => plates.filter((plate) => notesRefused(plate.composition?.notes)).length,
+  const views = await planViews(model, async (view) =>
+    admitsView(model, view, typefaces, icons, chosen),
   );
-  warnings.push(...figureWarnings(plates, style), ...seamWarnings(plates, views, model, style));
+  if (printed) listener("laying out the plates");
+  const plates = printed ? composePlates(model, views, typefaces, icons, chosen) : [];
+  // The page needs the planned views and the plates' numbers: the plates are laid out before it starts, and its run of
+  // Archify goes on beside the plates' typesetting, which holds this process.
+  if (paged) await startPage(views, plateNumbersOf(plates));
+  const style = plates.length ? atStep(chosen, plates[0].step) : chosen;
+  warnings.push(...figureWarnings(plates, style), ...seamWarnings(plates, views, model));
   // The overview is the plates' map: where a step or a block names a view, the page sets that view's plate number.
   const plateNumbers = plateNumbersOf(plates);
   const overview =
@@ -352,8 +317,7 @@ async function preparing(modelPath, options, listener, deliver, begunPage) {
   if (paged) listener("preparing the page");
   // A build's page is made beside its plates and its plates: the build awaits it to write the page, after the
   // plates is typeset, where a page that fails fails. A check awaits it here.
-  // The page's work ends once every page it replaced has ended too, so none outlives the build.
-  const pageWork = begunPage.work && settled(begunPage).then(() => begunPage.work);
+  const pageWork = begunPage.work;
   pageWork?.catch(() => {});
   const page = deliver ? null : await pageWork;
   const held = {

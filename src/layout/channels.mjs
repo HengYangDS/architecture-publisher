@@ -67,7 +67,10 @@ export function straightArrows(input) {
  * @param {{ order: string[][], classes: any, box: Map<string, { x: number, cx: number, width: number }>, cardWidth: number,
  *   rowHeights: number[], contentWidth: number, columns: number, pitch: number, gridLeft: number, slots: number,
  *   frame: [number, number] | null, spacing: any, label: (relation: any, maxWidth?: number) => LabelBox,
- *   straights: Straight[], lanes?: boolean }} input `lanes` when the medium draws its own wires
+ *   straights: Straight[], lanes?: boolean, enclosed?: (relation: any) => boolean,
+ *   around?: boolean }} input `lanes` when the medium draws
+ *   its own wires; `enclosed` says whether a boundary drawn round the parts inside takes a relation's wire in; `around:
+ *   false` keeps every wire between the outermost cards
  */
 export function buildWires(input) {
   const { order, classes, box, straights } = input;
@@ -161,6 +164,7 @@ export function buildWires(input) {
     const x = corridor(input, first, last, at(top).cx, at(bottom).cx, taken, {
       channels,
       straights,
+      enclosed: Boolean(input.lanes && input.enclosed?.(relation)),
     });
     // The label sits in the channel holding the fewest labels so far, a trunk
     // holding one on each labelled branch, the one nearest the relation's

@@ -36,21 +36,25 @@ guide as prose.
    it there. Give components stable lowercase ids and short labels, relations
    verb labels such as `reads` or `publishes`, and each component one leading
    detail: a card of the generated page shows the first detail it holds, and a
-   plate's card sets its details where the plate has the room. Map kinds to
+   plate sets a part's details in its note beside the figure. Map kinds to
    the categories listed at the end; every card of a plate names its
    component's kind by the kind's label.
 4. Plan the views: usually an overview with `tiers` that name groups in reading
    order, then views of the mechanisms the question needs. Give each view a
    short `title`, such as `Overview` or `Proof plane`, its own `question` and a
-   `summary`, which its plate sets beside the figure as the view's reading. A
-   plate's row holds at most the cards stated under "Categories, rows and
-   palettes".
+   `summary`, which its plate sets beside the figure as the view's reading. Keep
+   names short: a plate never breaks a name, sets one wider than its card smaller
+   and refuses one that fits at no size. What a row of a plate holds is stated
+   under "Categories, rows and palettes".
 5. Run `archpub check model.json --repo <checkout> --json` and fix every
    problem at its path. A view no plate lays out is refused with
    `plan_not_admitted` and its counts and the plate size: split it or reorder
-   its tiers. Each plate reports its figure's share of the body and the balance
-   gates it misses; a sparse plate needs more of the model to show or a merge
-   with a neighbour. Never drop meaning to pass. A claim that owns no file is
+   its tiers. Each plate reports the size of its names and the balance gates it
+   misses; a sparse plate needs more of the model to show or a merge with a
+   neighbour. A warning names what its author can change: `plate_name_reduced` a
+   name to shorten, `plate_type_reduced` the view that sets the whole work
+   smaller, `plate_notes_unset` a view whose details its column does not hold.
+   Never drop meaning to pass. A claim that owns no file is
    refused with `files_unresolved` and names its path: drop it, or narrow a
    deeper claim that takes all its files. A `repo_unused` warning means the
    model claims and cites no file yet, so nothing was verified. Declare
@@ -84,8 +88,8 @@ guide as prose.
    chroma, lightness and hue and refuses with `model_palette_rejected` at the
    colour that fails. A model chooses no way of drawing its parts: each is one
    card of its name, the strip of the files it owns, as long as they are large
-   and dyed by age, its kind and the number and size of its files, with its
-   details where its plate has the room. A build without `--repo`, or of a model
+   and dyed by age, and its kind, with a note beside the figure of its details
+   and the number and size of its files. A build without `--repo`, or of a model
    that claims no files, draws the cards without strips and raises no warning of
    it. A version 4 model states its palette and its kinds' icons in itself, and a
    version 3 model states its palette inside an `edition` object; `archpub
@@ -140,11 +144,11 @@ The categories are `person`, `external`, `frontend`, `backend`, `database`, `clo
 
 <!-- end of categories -->
 
-<!-- row-limits: written from src/layout/rows.mjs by tools/docs/references.mjs; do not edit -->
+<!-- grid-columns: written from src/house.json by tools/docs/references.mjs; do not edit -->
 
-Where a plate is drawn in rows of cards, a tier's row holds at most five cards and a row of a view of `members` at most six.
+A card of a plate is wide enough for a name of about 24 letters in the style's own face, and two cards of a row stand 4.5 ems of a name apart, where their wires run; the figure takes as many columns as its region holds of these, and a tier of more cards than it has columns is set in further rows.
 
-<!-- end of row-limits -->
+<!-- end of grid-columns -->
 
 <!-- palettes: written from src/house.json by tools/docs/references.mjs; do not edit -->
 

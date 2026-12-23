@@ -1,7 +1,7 @@
 import { drawLines } from "./lines.mjs";
 import { cardLift, drawPart } from "./part.mjs";
 import { factsFor } from "./strip.mjs";
-import { cased, colorsOf, fixed, linesOf, ringWidestOf } from "./tokens.mjs";
+import { colorsOf, fixed, linesOf, ringWidestOf } from "./tokens.mjs";
 
 /**
  * Draw one laid-out figure into SVG shapes and text runs, and report the
@@ -13,19 +13,16 @@ import { cased, colorsOf, fixed, linesOf, ringWidestOf } from "./tokens.mjs";
  * relation label with its box, in the order drawn and the numbers the SVG writes.
  */
 
-import { MASS, tierLabels } from "./tier-marks.mjs";
+/** Ink the balance measure reads: boxes that hold text are mass without darkness of their own. */
+const MASS = Object.freeze({ kind: "mass", weight: 0 });
 
 /**
  * @param {any} layout the layout's geometry, in its own coordinates
  * @param {{ model: any, view: any, styles: any, metrics: any, icons: any,
  *   typefaces: any, field: { x: number, y: number, width: number, height: number },
- *   labelColumn?: { x: number, y: number, width: number, height: number } | null,
- *   tierLabels?: "column" | "edges",
- *   offset?: number,
  *   style: import("./strip.mjs").Style,
  *   cardText: (component: any, width: number) => any,
  *   cardRow?: (cards: Array<{ component: any, width: number }>) => any }} input
- *   `offset` moves the figure across its field; its tier labels follow their rows.
  *   `style` holds the tokens the figure is drawn in and the plates' measured facts.
  */
 export function drawFigure(layout, input) {
@@ -34,10 +31,10 @@ export function drawFigure(layout, input) {
   const lines = linesOf(input.style.lines);
   const shapes = [];
   const runs = [];
-  /** @type {Array<{ x: number, y: number, width: number, height: number, tier?: boolean }>} */
+  /** @type {Array<{ x: number, y: number, width: number, height: number }>} */
   const rects = [];
   const shifts = {
-    x: field.x + (input.offset ?? 0),
+    x: field.x,
     y: field.y + (field.height - layout.height) / 2,
   };
   const at = (x) => x + shifts.x;
@@ -71,11 +68,6 @@ export function drawFigure(layout, input) {
     radius: 6,
   }));
 
-  // A tier is named by its lettered label alone. A rule under each row read as
-  // one more wire, and a full-width tint would cover the field and make every
-  // page measure as full, hiding exactly the blank bands this page forbids.
-  if (layout.labelled && input.labelColumn)
-    tierLabels(layout, input, { at, down, text, shapes, rects, colors: C });
   /** Where the lines' group opens: it is opened once every hole is known and closed after the last arrowhead. */
   const broken = shapes.length;
 
@@ -212,7 +204,7 @@ export function drawFigure(layout, input) {
       width: boundary.width,
       height: boundary.height + 14,
     };
-    const named = cased(boundary.name, styles.boundary);
+    const named = boundary.name;
     const tabWidth = typefaces.measure(named, styles.boundary) + 24;
     const crossings = layout.paths.flatMap(({ points }) =>
       points.slice(1).flatMap((point, i) => {
@@ -273,13 +265,13 @@ export function drawFigure(layout, input) {
       const band = boundary.bands[0];
       shapes.push(
         `<rect x="${fixed(at(band.left))}" y="${fixed(down(band.top))}" width="${fixed(band.right - band.left)}" ` +
-          `height="${fixed(band.bottom - band.top)}" rx="${C.look ? C.look.radius : 18}" fill="none" stroke="${C.boundary}" ` +
+          `height="${fixed(band.bottom - band.top)}" rx="${C.look?.radius ?? 18}" fill="none" stroke="${C.boundary}" ` +
           `stroke-width="${edge.stroke}" stroke-dasharray="${edge.dash}"/>`,
       );
     } else {
       shapes.push(
         `<path d="${outline(boundary)}" fill="none" stroke="${C.boundary}" stroke-width="${edge.stroke}" ` +
-          `stroke-dasharray="${edge.dash}" stroke-linejoin="${C.look?.wireJoin ?? (C.look && !C.look.radius ? "miter" : "round")}"/>`,
+          `stroke-dasharray="${edge.dash}" stroke-linejoin="${C.look?.wireJoin ?? (C.look?.radius === 0 ? "miter" : "round")}"/>`,
       );
     }
     gaps.push({

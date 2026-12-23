@@ -265,7 +265,7 @@ test("a width that holds a number, or a mark left to Typst's own width, is refus
         ' * Its outline, stroke-width="1.2" before.',
         " */",
         'const card = `<rect stroke-width="1.2"/>`;',
-        'const tier = `<path stroke-width="${HOUSE.strokes.tier * 1.5}"/>`;',
+        'const tier = `<path stroke-width="${HOUSE.strokes.card * 1.5}"/>`;',
         'const icon = `<g stroke-width="${HOUSE.strokes.icon}">`;',
         'const line = `<path stroke-width="${weight}" stroke-linejoin="round"/>`;',
         "const relation = { stroke: (emphasis) => row.stroke * (emphasis ? factor : 1) };",

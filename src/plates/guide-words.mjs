@@ -9,9 +9,9 @@ import { keyedByLanguage } from "../locale.mjs";
 /**
  * @typedef {{
  *   title: string, lead: string, specimen: (part: string) => string,
- *   labels: Readonly<Record<"bar" | "name" | "strip" | "kind" | "count" | "details", string>>,
+ *   labels: Readonly<Record<"bar" | "name" | "strip" | "kind" | "number", string>>,
  *   partHeading: string, name: string,
- *   part: Readonly<{ kind: string, count: string, details: string, bar: string }>,
+ *   part: Readonly<{ kind: string, bar: string, number: string }>,
  *   stripHeading: string, scale: (size: string) => string,
  *   band: (from: number | null, to: number | null, date: string | null) => string,
  *   linesHeading: string,
@@ -36,17 +36,15 @@ export const GUIDE = Object.freeze({
       name: "Name",
       strip: "Strip",
       kind: "Kind",
-      count: "Count",
-      details: "Details",
+      number: "Number",
     }),
     partHeading: "A part",
     name: "The part's name. In the PDF, select it to open the part's entry in the index.",
     part: Object.freeze({
       kind: "The word says which kind of part this is.",
-      count:
-        "The files the part owns and their size together, rounded to whole KB of 1000 bytes; a part that owns no file has no strip and no count.",
-      details: "Points its author wrote; before the colon, what a point is about.",
       bar: "The colour of its kind's icon: one colour for security, one for what lies outside the repository, one for all the rest.",
+      number:
+        "The note with this number beside the figure says what the part's author wrote of it and, where the build read them, how many files it owns.",
     }),
     stripHeading: "Its strip",
     scale: (size) =>
@@ -87,17 +85,14 @@ export const GUIDE = Object.freeze({
       name: "名称",
       strip: "条带",
       kind: "种类",
-      count: "数量",
-      details: "说明",
+      number: "编号",
     }),
     partHeading: "部件",
     name: "部件的名字。在 PDF 里点它，打开它在索引中的条目。",
     part: Object.freeze({
       kind: "这个词说明这是哪一种部件。",
-      count:
-        "它拥有的文件数和这些文件的总大小，取整到 KB（1 KB 是 1000 字节）；不拥有文件的部件没有条带和数量。",
-      details: "作者写下的要点；冒号前是哪一方面。",
       bar: "和种类的图标同色：security 类一色，仓库之外的一色，其余同为一色。",
+      number: "图旁同号的说明写作者为它写下的要点；构建时读了仓库的，还写它有多少文件。",
     }),
     stripHeading: "条带",
     scale: (size) => `这么长是 ${size} 的文件，全书一个比例；再小的部件也留一小段。`,
@@ -137,17 +132,14 @@ export const GUIDE = Object.freeze({
       name: "名稱",
       strip: "條帶",
       kind: "種類",
-      count: "數量",
-      details: "說明",
+      number: "編號",
     }),
     partHeading: "部件",
     name: "部件的名字。在 PDF 裡點它，開啟它在索引中的條目。",
     part: Object.freeze({
       kind: "這個詞說明這是哪一種部件。",
-      count:
-        "它擁有的檔案數和這些檔案的總大小，取整到 KB（1 KB 是 1000 位元組）；不擁有檔案的部件沒有條帶和數量。",
-      details: "作者寫下的要點；冒號前是哪一方面。",
       bar: "和種類的圖示同色：security 類一色，儲存庫之外的一色，其餘同為一色。",
+      number: "圖旁同號的說明寫作者為它寫下的要點；建置時讀了儲存庫的，還寫它有多少檔案。",
     }),
     stripHeading: "條帶",
     scale: (size) => `這麼長是 ${size} 的檔案，全書一個比例；再小的部件也留一小段。`,
@@ -187,17 +179,15 @@ export const GUIDE = Object.freeze({
       name: "Nombre",
       strip: "Banda",
       kind: "Tipo",
-      count: "Recuento",
-      details: "Detalles",
+      number: "Número",
     }),
     partHeading: "Una pieza",
     name: "El nombre de la pieza. En el PDF, selecciónalo para abrir su entrada en el índice.",
     part: Object.freeze({
       kind: "La palabra dice qué tipo de pieza es.",
-      count:
-        "Los archivos que posee la pieza y su tamaño conjunto, redondeado a KB enteros de 1000 bytes; una pieza que no posee archivos no tiene banda ni recuento.",
-      details: "Puntos escritos por su autor; antes de los dos puntos, de qué trata el punto.",
       bar: "El color de su icono de tipo: un color para seguridad, uno para lo que queda fuera del repositorio y uno para todo lo demás.",
+      number:
+        "La nota con este número, junto a la figura, dice lo que su autor escribió de la pieza y, si la edición los leyó, cuántos archivos posee.",
     }),
     stripHeading: "Su banda",
     scale: (size) =>
@@ -238,17 +228,15 @@ export const GUIDE = Object.freeze({
       name: "이름",
       strip: "띠",
       kind: "종류",
-      count: "개수",
-      details: "세부 사항",
+      number: "번호",
     }),
     partHeading: "부품",
     name: "부품의 이름입니다. PDF에서 선택하면 색인의 해당 항목이 열립니다.",
     part: Object.freeze({
       kind: "그 단어가 어떤 종류의 부품인지 말합니다.",
-      count:
-        "부품이 가진 파일 수와 그 파일들의 총 크기이며, 1000바이트 단위 KB로 반올림합니다. 파일을 가진 것이 없는 부품에는 띠와 개수가 없습니다.",
-      details: "작성자가 적은 요점이며, 콜론 앞은 그 요점이 다루는 항목입니다.",
       bar: "종류 아이콘과 같은 색입니다. 보안 종류는 한 색, 저장소 밖의 것은 한 색, 나머지는 모두 한 색입니다.",
+      number:
+        "그림 옆의 같은 번호 설명에 작성자가 적은 요점이 있고, 저장소를 읽어 만든 책이면 부품이 가진 파일 수도 있습니다.",
     }),
     stripHeading: "띠",
     scale: (size) =>

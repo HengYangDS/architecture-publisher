@@ -5,16 +5,16 @@ import { insideLength, measureLayout, measureSheet } from "../../layout/measure.
 import { wordsOf } from "../../locale.mjs";
 import { drawFigure } from "../figure.mjs";
 import { partBoxes } from "../part.mjs";
-import { POSTER, cased, figureMetrics, figureStyles, ringLabelOf } from "../tokens.mjs";
+import { POSTER, figureMetrics, figureStyles, ringLabelOf } from "../tokens.mjs";
 import { balanceOfPlate, gateFailures } from "./gates.mjs";
 
 /**
  * A figure drawn off the grid: what a composition that places its own cards and lines (the radial figure,
  * `radial.mjs`, and the spine, `spine.mjs`) needs to size, place, measure and draw them as every plate is drawn. Its
- * cards are the parts' own boxes at one type step, as wide as their text, which `partBoxes` gives a plate in tiers
+ * cards are the parts' own boxes at one type step, as wide as their text, which `partBoxes` gives a plate in rows
  * too; its relation labels are set as the grid sets them, each where `labelClearance` admits it; its lines run from
  * card to card at any slant. It is measured by the layout's measure (`src/layout/measure.mjs`), which reads a line at
- * a slant along its own line, so its crossings and route defects and those of a figure in tiers count alike; and it
+ * a slant along its own line, so its crossings and route defects and those of a figure in rows count alike; and it
  * is drawn by the grid's figure drawing (`drawFigure`) from a layout of the grid's shape, so cards, strips, lines,
  * arrowheads, counts, labels and the boundary look as on every plate.
  */
@@ -108,14 +108,12 @@ export function measureFree(layout, field = null, inside = null) {
 
 /**
  * The cards of a view's parts at one type step, each as large as its text: its width as the grid gives a card its
- * natural width, its height as its text sets at that width; with `details`, the details its part states. Null when a
- * word of a card's text is wider than its card.
+ * natural width, its height as its text sets at that width. Null when a word of a card's text is wider than its card.
  * @param {{ model: any, typefaces: any, style: any }} scene
  * @param {import("../../plan/views.mjs").View} view
  * @param {number} index the type step
- * @param {boolean} details
  */
-export function cardsAt(scene, view, index, details) {
+export function cardsAt(scene, view, index) {
   const { model, typefaces, style } = scene;
   const styles = figureStyles(POSTER.steps[index], style?.tokens?.style?.figure);
   const metrics = figureMetrics(styles);
@@ -125,15 +123,13 @@ export function cardsAt(scene, view, index, details) {
     styles,
     card: metrics.card,
     style,
-    details,
-    caption: "fit",
   });
   /** @type {Map<string, { width: number, height: number }>} */
   const sizes = new Map();
   for (const component of view.components) {
     const width = Math.min(metrics.card.maximumWidth, boxes.width(component));
     if (boxes.broken(component, width)) return null;
-    sizes.set(component.id, { width, height: boxes.height(component, width) });
+    sizes.set(component.id, { width, height: boxes.height(component) });
   }
   const words = wordsOf(model.locale);
   const { wire } = metrics;
@@ -146,8 +142,7 @@ export function cardsAt(scene, view, index, details) {
     const ringed = ringLabelOf(style, relation);
     if (ringed) return ringed;
     const width = Math.min(most, wire.maximumLabel);
-    // The label as it is set: a style that sets labels in capitals breaks them at the capitals' widths.
-    const text = cased(relation.label, styles.edge);
+    const text = relation.label;
     const lines = [
       ...typefaces.wrap(text, width, styles.edge).map((text) => ({ text, role: "label" })),
       ...relation.details.flatMap(([key, values]) =>
@@ -170,7 +165,7 @@ export function cardsAt(scene, view, index, details) {
   };
   const outside = (id) =>
     presentation(model, /** @type {any} */ (view.components.find((one) => one.id === id))).outside;
-  return { index, details, styles, metrics, boxes, sizes, label, outside };
+  return { index, styles, metrics, boxes, sizes, label, outside };
 }
 
 /**
@@ -365,7 +360,7 @@ export function drawFree(scene, view, cards, layout, field) {
   const { model, typefaces, icons, style } = scene;
   const { width, height } = field;
   const figure = drawFigure(
-    { ...layout, labelled: false, rows: [], width, height },
+    { ...layout, rows: [], width, height },
     {
       model,
       view,
@@ -374,7 +369,6 @@ export function drawFree(scene, view, cards, layout, field) {
       icons,
       typefaces,
       field: { x: 0, y: 0, width, height },
-      labelColumn: null,
       style,
       cardText: cards.boxes.text,
     },
@@ -402,7 +396,6 @@ export const rankFree = (candidate) => [
     candidate.drawn.misses.length * HOUSE.rank.miss +
     (candidate.drawn.balance.emptyShare + candidate.drawn.balance.holes) * HOUSE.rank.air,
   -candidate.cards.index,
-  candidate.cards.details ? 1 : 0,
 ];
 
 /** Two ranks compared in order, as numbers. */

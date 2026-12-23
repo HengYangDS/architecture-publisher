@@ -3,10 +3,12 @@ import assert from "node:assert/strict";
 import fs from "node:fs/promises";
 import { platesFacts } from "../../src/facts/plates.mjs";
 import { viewFacts } from "../../src/facts/view.mjs";
+import { HOUSE } from "../../src/house.mjs";
 import { loadIcons } from "../../src/icons.mjs";
 import { planViews } from "../../src/plan/views.mjs";
 import { admitsView, composePlates } from "../../src/poster/compose/plates.mjs";
 import { loadTypefaces } from "../../src/poster/text.mjs";
+import { POSTER } from "../../src/poster/tokens.mjs";
 import { minimalModel, validateStyled as validateModel } from "./models.mjs";
 export const [typefaces, icons] = await Promise.all([loadTypefaces(), loadIcons()]);
 const house = JSON.parse(
@@ -330,6 +332,15 @@ export function stripOf(plate, id) {
       strip.push(rect);
   return strip;
 }
+
+/** The length in px a plate draws the largest part at: the grid's ems of a card's name, at the plate's type step. */
+export const longestIn = ({ step }) => HOUSE.plates.grid.strip * POSTER.steps[step].name;
+
+/** What a plate's notes say of their parts' files, in the notes' order. */
+export const filesSaid = (plate) =>
+  plate.notes.columns
+    .flatMap(({ lines }) => lines)
+    .flatMap(({ fileCount }) => (fileCount ? [fileCount.said] : []));
 
 /** How long a part's strip is: from its first segment's left edge to its last one's right edge. */
 export const lengthOf = (strip) => strip.at(-1).x + strip.at(-1).width - strip[0].x;

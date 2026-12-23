@@ -181,11 +181,10 @@ test("check, build, accept, publish and import run end to end", async (t) => {
     report[4][2],
     `${components.length} components (${components.join(", ")}) and ${relations.length} relations (${relations.join(", ")})`,
   );
-  // The three parts' notes stand beside the figure in four modules, the summary at their head, and the figure takes
-  // the nine modules they leave.
+  // The three parts' notes stand beside the figure, the summary at their head.
   assert.match(
     report[6][2],
-    /^architecture · figure 75% of the body, its reading and its parts' notes beside it( · misses [a-zA-Z0-9., ()-]+)?$/u,
+    /^architecture · names at 16 pt, its reading and its parts' notes beside it( · misses [a-zA-Z0-9., ()-]+)?$/u,
   );
 
   const out = path.join(root, "delivery");
@@ -350,30 +349,27 @@ test("check, build, accept, publish and import run end to end", async (t) => {
   );
 });
 
-test("check names each plate's share of the body and a plate that left its reading out", async (t) => {
-  // The ETHOS proof plane with longer names still sets its parts' notes beside the figure: the figure keeps 74 percent
-  // of the body and the summary stands at the notes' head (the holder, 2026-12-06: the descriptions shortened carry
-  // the notes beside the figure).
+test("check names the size of each plate's names and what stands beside its figure", async (t) => {
   const ethos = JSON.parse(await fs.readFile(ETHOS_PROOF_PLANE_MODEL, "utf8"));
-  for (const component of ethos.components) component.label += " of one exact HEAD";
   for (const view of ethos.views) view.summary = `What the ${view.id} view shows.`;
   const model = await writeModel(t, ethos);
   const checked = await json(["check", model, "--media", "plates"]);
   assert.deepEqual(
-    checked.body.plates.map(({ views: [id], share, reading }) => [id, share, reading]).slice(1),
-    [["proof", 0.75, "notes"]],
+    checked.body.plates.map(({ views: [id], names, reading }) => [id, names, reading]),
+    [
+      ["overview", 16, "notes"],
+      ["proof", 16, "notes"],
+    ],
   );
   const lines = reportLines((await runCli(["check", model, "--media", "plates"])).output);
   const plate = (page) => lines.find(([, label]) => label === page)[2];
-  // The overview's parts' notes stand beside its figure in four modules, its summary at their head.
-  assert.match(
-    plate("01"),
-    /^overview · figure 75% of the body, its reading and its parts' notes beside it/u,
-  );
-  assert.match(
-    plate("02"),
-    /^proof · figure 75% of the body, its reading and its parts' notes beside it/u,
-  );
+  for (const [page, id] of [
+    ["01", "overview"],
+    ["02", "proof"],
+  ])
+    assert.ok(
+      plate(page).startsWith(`${id} · names at 16 pt, its reading and its parts' notes beside it`),
+    );
 });
 
 test("scaffold guide writes a starting guide and says where", async (t) => {

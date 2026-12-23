@@ -1,9 +1,12 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { HOUSE, plateFrame } from "../src/house.mjs";
+import { HOUSE, HOUSE_REGION, plateFrame } from "../src/house.mjs";
 import { loadModel } from "../src/model/load.mjs";
 import { planViews } from "../src/plan/views.mjs";
-import { admitsView, composePlates } from "../src/poster/compose/plates.mjs";
+import { presentation } from "../src/kinds.mjs";
+import { admitsView, composePlates, figureBoxOf } from "../src/poster/compose/plates.mjs";
+import { structuresOf } from "../src/poster/compose/structure.mjs";
+import { HOUSE_STYLE } from "../src/poster/tokens.mjs";
 import { platesFacts } from "../src/facts/plates.mjs";
 import { bindSources } from "../src/sources/bind.mjs";
 import { facesOf, paletteStyle, titleWeightOf } from "../src/style.mjs";
@@ -11,11 +14,15 @@ import { ETHOS_PROOF_PLANE_MODEL, graphModel, validateStyled } from "./fixtures/
 import { loadTypefaces } from "../src/poster/text.mjs";
 import { icons } from "./fixtures/strips.mjs";
 
-// The contract of a style whose figures stand on a grid (`styles.<name>.figure.grid`): a view's rows and columns come
-// from its graph and the page's region, never from its words; a work has one type step and one card; every figure
-// fills its region; and a page's key samples exactly the marks its figure draws.
+// The grid every style's figures stand on (`plates.grid`, src/house.json): a view's rows and columns come from its graph
+// and the page's region, never from its words; a work has one type step and one card; every figure fills its region;
+// and a page that draws its own key samples exactly the marks its figure draws.
 
-const STYLES = Object.freeze(["swiss", "notebook"]);
+const STYLES = Object.freeze(Object.keys(HOUSE.styles));
+/** The styles whose page draws its key from the figure's own pen. */
+const SAMPLED = Object.freeze(["swiss", "notebook"]);
+/** The style that draws no box round a part, whose cards are as wide as their words. */
+const UNBOXED = "monograph";
 
 /** Each style's own faces: a card is as wide as its words in the face they are set in. */
 const FACES = Object.fromEntries(
@@ -55,7 +62,7 @@ const reworded = (/** @type {any} */ model) => ({
 const placesOf = (/** @type {any} */ plate) => {
   const boxes = plate.report.parts.map((/** @type {any} */ { id, box }) => ({ id, ...box }));
   const rows = [...new Set(boxes.map(({ y }) => Math.round(y)))].sort((a, b) => a - b);
-  const room = plate.width - 2 * plate.hang.x - boxes[0].width;
+  const room = plate.width - 2 * plate.hang.x - plate.composition.grid.card;
   return Object.fromEntries(
     boxes.map(({ id, x, y }) => [
       id,
@@ -78,31 +85,124 @@ test("a view's rows and columns are the same in any words", async () => {
   }
 });
 
-test("a work has one type step and one card, and every figure reaches all four sides of its region", () => {
+test("a work has one type step and one card, and every figure reaches the sides of its region", () => {
   for (const name of STYLES) {
-    const { body } = HOUSE.styles[name].page;
+    const body = HOUSE.styles[name].page?.body ?? HOUSE_REGION;
     const plates = drawn[name];
-    assert.equal(new Set(plates.map(({ step }) => step)).size, 1);
-    assert.equal(new Set(plates.map(({ composition }) => composition.grid.card)).size, 1);
+    assert.equal(new Set(plates.map(({ step }) => step)).size, 1, name);
+    assert.equal(new Set(plates.map(({ composition }) => composition.grid.card)).size, 1, name);
     for (const plate of plates) {
       const frame = plateFrame(plate, HOUSE);
       const boxes = plate.report.parts.map((/** @type {any} */ { box }) => box);
       const at = (/** @type {number} */ px) => px / frame.pixelsPerPoint;
+      const said = `${name}, ${plate.views}`;
       const left = frame.x + at(Math.min(...boxes.map(({ x }) => x)));
-      const right = frame.x + at(Math.max(...boxes.map(({ x, width }) => x + width)));
-      assert.ok(Math.abs(left - body.left) < 1, `${plate.views} starts at ${left}`);
-      assert.ok(Math.abs(right - body.right) < 1, `${plate.views} ends at ${right}`);
-      assert.equal(new Set(boxes.map(({ width }) => width)).size, 1);
+      assert.ok(Math.abs(left - body.left) < 1, `${said} starts at ${left}`);
+      if (name !== UNBOXED) {
+        const right = frame.x + at(Math.max(...boxes.map(({ x, width }) => x + width)));
+        assert.ok(Math.abs(right - body.right) < 1, `${said} ends at ${right}`);
+        // No card is stretched: each is the one card, and that is no wider than the widest name, kind or strip asks.
+        assert.deepEqual(
+          [...new Set(boxes.map(({ width }) => width))],
+          [plate.composition.grid.card],
+        );
+      }
       // Down the page the boundary's edge, where it encloses the first or the last row, is what reaches the side.
       const top = frame.y + at(Math.min(...boxes.map(({ y }) => y)));
       const bottom = frame.y + at(Math.max(...boxes.map(({ y, height }) => y + height)));
-      assert.ok(top - body.top < 24 && body.bottom - bottom < 16, `${plate.views} down`);
+      assert.ok(top - body.top < 24 && body.bottom - bottom < 16, `${said} down`);
     }
   }
 });
 
-test("a page's key samples every mark its figure draws and no other, each once", () => {
+test("a sheet's figure keeps its lanes and its boundary inside its ruled cell", () => {
+  const { edges } = HOUSE.styles.drawing.page.sheet;
+  for (const plate of drawn.drawing) {
+    const { x, y, width, height } = plateFrame(plate, HOUSE);
+    assert.ok(x >= edges.left - 0.5 && x + width <= edges.drawing + 0.5, `${plate.views} across`);
+    assert.ok(y >= edges.head - 0.5 && y + height <= edges.top + 0.5, `${plate.views} down`);
+  }
+});
+
+test("a sheet's relation is its ring alone, centred on a run of its own wire and clear of every card", () => {
+  for (const { report, views } of drawn.drawing)
+    for (const { relations, box } of report.labels) {
+      const [x, y] = [box.x + box.width / 2, box.y + box.height / 2];
+      const own = report.paths.filter((/** @type {any} */ path) =>
+        path.relations.some((/** @type {any} */ one) => relations.includes(one.id ?? one)),
+      );
+      const runs = own.flatMap(({ points }) => points.slice(1).map((end, at) => [points[at], end]));
+      assert.ok(
+        runs.some(
+          ([[ax, ay], [bx, by]]) =>
+            x >= Math.min(ax, bx) - 1 &&
+            x <= Math.max(ax, bx) + 1 &&
+            y >= Math.min(ay, by) - 1 &&
+            y <= Math.max(ay, by) + 1,
+        ),
+        `${views}: ${relations}`,
+      );
+      for (const { box: card } of report.parts)
+        assert.ok(
+          box.x >= card.x + card.width ||
+            card.x >= box.x + box.width ||
+            box.y >= card.y + card.height ||
+            card.y >= box.y + box.height,
+          `${views}: ${relations} on a card`,
+        );
+    }
+});
+
+test("a sheet draws a relation others already lead to in short dashes and numbers it in parentheses", async () => {
+  const edges = [
+    [1, 2, "a"],
+    [2, 3, "b"],
+    [1, 3, "c"],
+  ];
+  const [sheet] = await platesIn("drawing", validateStyled(graphModel(3, edges)));
+  assert.ok(
+    sheet.lines.includes("implied") && sheet.legend.some(({ shape }) => shape === "implied"),
+  );
+  const implied = sheet.relationMarks.filter(({ mark }) => mark.startsWith("("));
+  assert.deepEqual(
+    implied.map(({ relations }) => relations),
+    [["r3"]],
+  );
+  // Every other style draws it as any relation.
+  const [plate] = await platesIn("register", validateStyled(graphModel(3, edges)));
+  assert.ok(!plate.lines.includes("implied"));
+});
+
+test("the boundary stands only where a view has parts inside and outside, and takes in every wire between two inside", () => {
+  const outside = new Set(
+    ethos.components
+      .filter((/** @type {any} */ one) => presentation(ethos, one).outside)
+      .map(({ id }) => id),
+  );
+  let seen = 0;
   for (const name of STYLES)
+    for (const { lines, report, views } of drawn[name]) {
+      const parts = report.parts.map(({ id }) => id);
+      const both = parts.some((id) => outside.has(id)) && parts.some((id) => !outside.has(id));
+      assert.equal(lines.includes("boundary"), both, `${name}, ${views}`);
+      seen += Number(both);
+    }
+  assert.ok(seen > 0);
+});
+
+test("each structure of a view is one of its own, so no two share a layout", async () => {
+  const typefaces = FACES.register;
+  const scene = { model: ethos, typefaces, icons, style: HOUSE_STYLE };
+  const views = await planViews(ethos, async () => ({ fits: true, width: 1, height: 1 }));
+  for (const view of views) {
+    const ids = structuresOf(scene, view, figureBoxOf(HOUSE_STYLE), 2).map(({ id }) => id);
+    assert.ok(ids.length > 0);
+    assert.equal(new Set(ids).size, ids.length);
+  }
+});
+
+test("a page's key samples every mark its figure draws and no other, each once", () => {
+  for (const name of SAMPLED)
     for (const { samples, lines, report, legend } of drawn[name]) {
       const cards = samples.filter(({ kinds }) => kinds);
       assert.equal(new Set(samples.map(({ svg }) => svg)).size, samples.length);
@@ -123,7 +223,8 @@ test("a page's key samples every mark its figure draws and no other, each once",
 });
 
 test("the lines into a view's hub are drawn without a checkout, and keyed", () => {
-  for (const name of STYLES) {
+  // A sheet numbers its relations and draws no line heavier than another.
+  for (const name of STYLES.filter((one) => one !== "drawing")) {
     const hubs = drawn[name].filter(({ lines }) => lines.includes("emphasis"));
     assert.ok(hubs.length > 0);
     for (const { legend } of hubs) assert.ok(legend.some(({ shape }) => shape === "hub"));
@@ -238,7 +339,7 @@ test("a small view spreads over its region, and a part alone stands in its middl
   assert.ok(Math.abs(box.x + box.width / 2 - alone.width / 2) < 1);
 });
 
-test("a declared tier keeps its row, cut only where it holds more cards than the grid has columns", async () => {
+test("a declared tier keeps its row, cut only where it holds more cards than the region has columns", async () => {
   const tiers = (/** @type {number[]} */ ...sizes) => {
     let next = 1;
     return sizes.map((size, at) => ({
@@ -262,22 +363,11 @@ test("a declared tier keeps its row, cut only where it holds more cards than the
     [3, 7],
     [4, 7],
   ];
-  assert.deepEqual(rowsOf(await drawnGraph(7, edges, (at) => `r${at}`, view(tiers(4, 3)))), [4, 3]);
-  assert.deepEqual(
-    rowsOf(
-      await drawnGraph(
-        7,
-        [
-          [1, 3],
-          [2, 4],
-          [2, 7],
-        ],
-        (at) => `r${at}`,
-        view(tiers(2, 5)),
-      ),
-    ),
-    [2, 3, 2],
-  );
+  const rows = async (/** @type {number[]} */ ...sizes) =>
+    rowsOf(await drawnGraph(7, edges, (at) => `r${at}`, view(tiers(...sizes))));
+  assert.deepEqual(await rows(4, 3), [4, 3]);
+  // Five parts are more than the four columns of the largest step: the tier is cut, and no other joins its rows.
+  assert.deepEqual(await rows(2, 5), [2, 3, 2]);
 });
 
 test("a planned part is sampled on its own card, and no line stands for it", async () => {
@@ -312,7 +402,7 @@ test("a work whose words do not fit one view is planned by its groups, and not r
     "asks for the current state held by",
     "stores every accepted revision within",
   ];
-  const [groups, size] = [3, 4];
+  const [groups, size] = [2, 5];
   const next = numbersFrom(104729);
   const within = (/** @type {number} */ group) => group * size + 1 + Math.floor(next() * size);
   const pairs = new Map();
@@ -320,7 +410,7 @@ test("a work whose words do not fit one view is planned by its groups, and not r
     if (from !== to && !pairs.has(`${to} ${from}`)) pairs.set(`${from} ${to}`, [from, to]);
   };
   for (let group = 0; group < groups; group += 1)
-    for (let tries = 0; tries < 24; tries += 1) add(within(group), within(group));
+    for (let tries = 0; tries < 20; tries += 1) add(within(group), within(group));
   for (let group = 1; group < groups; group += 1) add(within(0), within(group));
   const viewsOf = async (/** @type {(at: number) => string} */ labelOf) => {
     const edges = [...pairs.values()].map(([from, to], at) => [from, to, labelOf(at)]);
@@ -333,5 +423,5 @@ test("a work whose words do not fit one view is planned by its groups, and not r
     return (await platesIn("notebook", validateStyled(model))).flatMap(({ views }) => views);
   };
   assert.deepEqual(await viewsOf((at) => `r${at}`), ["architecture"]);
-  assert.deepEqual(await viewsOf((at) => `${LONG[at % 5]} ${at}`), ["overview", "g0", "g1", "g2"]);
+  assert.deepEqual(await viewsOf((at) => `${LONG[at % 5]} ${at}`), ["overview", "g0", "g1"]);
 });

@@ -36,7 +36,8 @@ Values are in the plate's drawing space, in which one pixel is one pixel of an i
 <!-- end of lines -->
 
 Weight carries one thing: emphasis, at a heavier weight than the ordinary one. A line's type carries the rest, each at
-a relation's weight: short dashes for a relation that other relations of the view already lead to, long dashes for a
+a relation's weight: short dashes for a relation that other relations of the view already lead to, on a drawing sheet,
+in a radial figure and in a spine, long dashes for a
 planned one, dots for a retired one, and a dash-dot line for the boundary. In every plate, with a checkout or without, a
 relation into the view's hub that is not retired is drawn at the heavier weight in the hub's colour (the style's hub
 role, the oldest dye where it names none) and ends inside
@@ -77,7 +78,7 @@ planned line's dashes are long, 24 px with gaps of 6 px, after the long dash of 
 the same long dash with a dot, as IEC 61082-1 draws a boundary frame, so neither is taken for the other. A build that draws a row marked "not yet tested by a work" carries the warning `line_row_untested`, which
 names the plates.
 
-Widths that are not a relation's line or the boundary are not in the table: a tier's ring, a card's outline, an
+Widths that are not a relation's line or the boundary are not in the table: a card's outline, an
 icon's strokes, and a matrix's cell rules and diagonal. They stand in `strokes` of `src/house.json`, in the figure's pixels.
 
 The key of a plate holds the sample of a row exactly when its figure draws the row; a plain relation's line has

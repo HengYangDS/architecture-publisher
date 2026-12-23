@@ -4,12 +4,12 @@ import { measureWordsOf, wordsOf } from "../../locale.mjs";
 import { lineLook } from "../lines.mjs";
 import { MARK } from "../part.mjs";
 import { factsFor, stripKey, stripOf } from "../strip.mjs";
-import { POSTER, cased, colorsOf, figureMetrics, figureStyles, linesOf } from "../tokens.mjs";
+import { POSTER, colorsOf, figureMetrics, figureStyles, linesOf } from "../tokens.mjs";
 import { flowOrder } from "./flow.mjs";
 import { JOINED, TINT, drawMatrix } from "./matrix-draw.mjs";
 
 /**
- * The matrix: a view drawn as a design structure matrix, for a view whose figure in tiers would tangle. Each part of
+ * The matrix: a view drawn as a design structure matrix, where its author names it. Each part of
  * the view has one row and one column, in one order on both axes, the order of its relations' flow, so a view
  * without a cycle has every mark on one side of the diagonal. A row is headed by a compact card: the part's kind
  * icon, its name and its strip on one line, the kind named once at the left of each run of rows of one kind; a
@@ -32,6 +32,8 @@ const MATRIX = Object.freeze({
   aspect: 2,
   /** A column's head sets its part's name in at most this many lines. */
   headLines: 3,
+  /** The widest a kind's words are set before the rows of its parts, in px. */
+  columnHead: 280,
   /** A row's head sets its part's name in at most this many lines. */
   nameLines: 2,
   /** A cell, or a head that says a label once, sets the label in at most this many lines. */
@@ -85,7 +87,7 @@ const phraseEnd = (/** @type {Atom} */ unit, /** @type {Atom | undefined} */ nex
 
 /**
  * A text set on lines within a width as a part's details are set in a language written without spaces
- * (`detailParagraph`): filled line by line, broken between the atoms its writing system allows a break between and
+ * (`detailsParagraph`): filled line by line, broken between the atoms its writing system allows a break between and
  * never inside one, and a last line of one character, an orphan, takes the unit before it from the line above. A
  * line that would end inside a run of words ends instead after the last space or punctuation on it, where the line
  * after it still holds what it takes, so a mixed or punctuated label breaks between words; within a run of Han
@@ -216,9 +218,9 @@ function saidOnce(pairs, order) {
  * @returns {Heads | null}
  */
 function headsOf({ typefaces, style }, parts, styles, card) {
-  const measure = POSTER.cardMeasure.name * styles.name.size;
+  const measure = POSTER.cardMeasure * styles.name.size;
   const names = parts.map((part) =>
-    setLines(typefaces, cased(part.label, styles.name), measure, styles.name, MATRIX.nameLines),
+    setLines(typefaces, part.label, measure, styles.name, MATRIX.nameLines),
   );
   if (names.some((lines) => !lines)) return null;
   const set = /** @type {string[][]} */ (names);
@@ -270,7 +272,7 @@ function marksOf({ typefaces, styles, metrics, pairs, said, counted, cell }) {
     const tail = figures
       ? typefaces.measure(JOINED, styles.edge) + typefaces.measure(figures, styles.count)
       : 0;
-    const text = said.covered.has(key) ? "" : cased(labelOf(relations), styles.edge);
+    const text = said.covered.has(key) ? "" : labelOf(relations);
     const lines = text
       ? setLines(typefaces, text, inner, styles.edge, MATRIX.labelLines, tail)
       : [];
@@ -335,7 +337,7 @@ function plan(scene, view, field, index) {
   const kinds = parts.map((part, at) =>
     at && kindOf(parts[at - 1]) === kindOf(part)
       ? []
-      : setLines(typefaces, kindOf(part), spacing.rowColumn, styles.detail, MATRIX.labelLines),
+      : setLines(typefaces, kindOf(part), MATRIX.columnHead, styles.detail, MATRIX.labelLines),
   );
   if (kinds.some((lines) => !lines)) return null;
   const order = new Map(parts.map(({ id }, at) => [id, at]));
@@ -402,7 +404,7 @@ function plan(scene, view, field, index) {
       if (!cell) continue;
       const inner = cell.width - 2 * wire.labelPadX;
       const names = parts.map((part) =>
-        setLines(typefaces, cased(part.label, styles.name), inner, styles.name, nameLines),
+        setLines(typefaces, part.label, inner, styles.name, nameLines),
       );
       const columnLabels = new Map(
         [...said.columns].map(([at, { label, keys }]) => [
@@ -470,8 +472,8 @@ function plan(scene, view, field, index) {
 }
 
 /**
- * Every matrix of a view within a field, one for each type step it fits at, densest first: the compositions a
- * plate weighs as matrices, each as the grid's `platesOf` hands one back, with no crossing, route or bend.
+ * Every matrix of a view within a field, one for each type step it fits at, densest first, with no crossing, route or
+ * bend.
  * @param {{ model: any, typefaces: any, icons: any, style: import("../strip.mjs").Style }} scene
  * @param {import("../../plan/views.mjs").View} view
  * @param {{ x: number, y: number, width: number, height: number }} field
@@ -482,9 +484,6 @@ export function* matrices(scene, view, field) {
     if (!planned) continue;
     yield {
       step: index,
-      limit: null,
-      flat: false,
-      details: false,
       layout: { measures: { crossings: 0, routes: 0, bends: 0 } },
       figure: drawMatrix(planned, scene),
     };

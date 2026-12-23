@@ -126,6 +126,7 @@ function sheetOf({
     relationNumber: labels.relationNumber,
     schedule: labels.schedule,
     partNumber: labels.partNumber,
+    number: labels.number,
     item: labels.item,
     kind: labels.kind,
     owns: labels.owns,
@@ -223,11 +224,12 @@ function readingOf(figures, plates, words, facts, locale) {
       height: specimen.height,
       card: specimen.card,
       runs: specimen.runs,
+      disc: specimen.disc,
       link,
     },
     // The specimen's regions, each with its label and its box, in the specimen's own px.
-    labels: /** @type {const} */ (["bar", "name", "strip", "kind", "count", "details"]).flatMap(
-      (id) => (regions[id] ? [{ id, label: words.labels[id], box: regions[id] }] : []),
+    labels: /** @type {const} */ (["bar", "name", "strip", "kind", "number"]).flatMap((id) =>
+      regions[id] ? [{ id, label: words.labels[id], box: regions[id] }] : [],
     ),
     groups: [
       {
@@ -235,9 +237,8 @@ function readingOf(figures, plates, words, facts, locale) {
         rows: [
           ...named("name", words.name),
           ...named("kind", words.part.kind),
-          ...named("count", words.part.count),
-          ...named("details", words.part.details),
           ...named("bar", words.part.bar),
+          ...named("number", words.part.number),
         ],
       },
       {
@@ -266,7 +267,7 @@ function readingOf(figures, plates, words, facts, locale) {
           ...sampled(keyed("retired"), words.lines.retired),
         ],
       },
-    ],
+    ].filter(({ rows }) => rows.length),
     kindsHeading: words.kindsHeading,
     kinds: kinds.map((/** @type {any} */ { count, ...kind }) => ({
       ...kind,
@@ -354,6 +355,8 @@ export function platesRecord(input) {
       views: plate.views,
       // Where its figure stands on the page, in points, and the scale it is drawn at (src/house.mjs).
       frame: plateFrame(plate, HOUSE),
+      // Whether the view's summary, or its table of files, stands beside the figure without notes.
+      beside: plate.reading === "set",
       extent: plate.extent,
       // The samples its page's key sets.
       samples: plate.samples ?? [],
@@ -422,12 +425,6 @@ export function platesRecord(input) {
           },
         ];
       }),
-      // A figure that keeps the full body and sets no summary above it: the answer stands in the plate's head.
-      answer: plate.reading === "omitted" ? (plate.summary ?? null) : null,
-      // The lines the engine broke that answer into, measuring the head as the page sets it; none where it does not fit.
-      answerLines: plate.reading === "omitted" ? (plate.head?.lines ?? null) : null,
-      // Above a figure that keeps the full width: the summary alone, and the lines the engine broke it into.
-      standfirst: plate.reading === "above" ? plate.standfirst.lines : null,
       file: stagedPlate(plate.page),
       title: plate.title,
       question: plate.question,

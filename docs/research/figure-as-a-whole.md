@@ -149,12 +149,16 @@ second census; how much of the rise is the code's was not measured apart.
 
 ## What follows for the product, and where it applies
 
+Amended 2026-12-23: the Change `grid-every-page-style` replaced the choice of a plate's box and the ranked plan: every figure takes the region its
+page gives and is weighed as a figure of that region. That no card is stretched, and that lone cards may join a
+neighbouring row, stand.
+
 - Plates drawn in tiers; a view whose author declares its tiers keeps its rows, neither a card is moved nor its rows
   layered again, and the outline never weighs it. The page's diagrams, the matrix, the radial figure and the spine are not touched, but a view
   may now fall to the matrix's rule where its band kept it in tiers.
 - The limits stand once beside the rows' wrappings (`src/poster/plate.mjs`); the rank of the plan's own choice and of
   the figure stand once (`src/poster/compose/rank.mjs`); the short statement is in the
-  [compositions reference](../reference/compositions.md#tiers-and-their-figure).
+  [compositions reference](../reference/compositions.md#the-figure-and-its-region).
 
 ## What is not established
 

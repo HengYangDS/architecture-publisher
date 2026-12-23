@@ -1,35 +1,16 @@
 /**
- * The page a build runs: the run of Archify a plan starts for the model's guide or its generated page, and the
- * page a plan made again replaces. The caller holds the page's state `{ work, stop, replaced, plates }`.
+ * The page a build runs: the run of Archify the planned views start for the model's guide or its generated page. The
+ * caller holds the page's state `{ work, stop }`.
  */
 import { telling } from "./archify.mjs";
 import { explainerPage } from "./explainer.mjs";
 import { guidePage } from "./guide.mjs";
 
 /**
- * Whether two pages carry the same plate numbers, view by view.
- * @param {Readonly<Record<string, string>> | null} left
- * @param {Readonly<Record<string, string>>} right
- */
-const sameNumbers = (left, right) =>
-  left !== null &&
-  Object.keys(left).length === Object.keys(right).length &&
-  Object.entries(left).every(([view, number]) => right[view] === number);
-
-/**
- * Whether the page starts again for the plate numbers the plates laid out: once with numbers it has not run with.
- * @param {{ work: Promise<any> | null, plates: Readonly<Record<string, string>> | null }} state
- * @param {Readonly<Record<string, string>>} numbers
- */
-export const pageStartsAgain = (state, numbers) =>
-  !state.work || !sameNumbers(state.plates, numbers);
-
-/**
  * @param {any} model @param {any} guide
  * @param {{ quality: "showcase" | "standard", repo: string | null, owned: any, deliver?: string,
  *   begun: (start: (started: () => void) => Promise<any>) => Promise<{ work: Promise<any> }>,
- *   state: { work: Promise<any> | null, stop: AbortController | null, replaced: Promise<any>[],
- *     plates: Readonly<Record<string, string>> | null } }} options
+ *   state: { work: Promise<any> | null, stop: AbortController | null } }} options
  * @returns {(planned: any[], numbers: Readonly<Record<string, string>>) => Promise<void>}
  */
 export function pageRunner(model, guide, { quality, repo, owned, deliver, begun, state }) {
@@ -40,10 +21,7 @@ export function pageRunner(model, guide, { quality, repo, owned, deliver, begun,
         : explainerPage(model, planned, { quality, owned, deliver, plates: numbers }),
     );
   return async (planned, numbers) => {
-    state.stop?.abort();
-    if (state.work) state.replaced.push(state.work);
     state.stop = new AbortController();
-    state.plates = numbers;
     state.work = (await begun(pageOf(planned, numbers, state.stop.signal))).work;
   };
 }

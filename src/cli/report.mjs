@@ -143,25 +143,22 @@ const warningGroup = (warnings) => ({
   facts: warnings.map((warning) => attention(warning.path ?? warning.code, warning.message)),
 });
 
-/** How a plate sets its reading, as the words after its figure's share. */
+/** What stands beside a plate's figure, as the words after the size of its names. */
 const READING = Object.freeze({
   set: ", beside its reading",
-  above: ", its reading above the figure",
-  omitted: ", its reading in its head",
   notes: ", its reading and its parts' notes beside it",
   none: "",
 });
 
 /**
- * A plate's line: its views and its figure's share of the body, needing attention when it misses a balance gate,
+ * A plate's line: its views and the size its figure sets names at, needing attention when it misses a balance gate,
  * each named as the result spells it, with what was measured and the limit it passed.
  */
 function plateFact(plate) {
   const page = two(plate.page);
   const misses = plate.misses ?? [];
   const drawn =
-    `${plate.views.join(", ")} · figure ${Math.round(plate.share * 100)}% of the body` +
-    READING[plate.reading];
+    `${plate.views.join(", ")} · names at ${plate.names} pt` + (READING[plate.reading] ?? "");
   return misses.length
     ? attention(
         page,

@@ -169,6 +169,8 @@ compose in two runs of the shipped code, against 145 s on dev; the host's load d
 
 ## What follows for the product, and where it applies
 
+Amended 2026-12-23: the Change `grid-every-page-style` replaced the rule: a spine is drawn where the view's author names it, and for no other view.
+
 The rule is stated once, in `SPINE_RULE` beside the path it reads (`src/poster/compose/spine-path.mjs`), and reads only
 the view and its model's kinds: of the directed paths whose inner stations lie inside the repository, the one that
 leaves no part related to no station, then meets the most of its clauses, then has the most stations and the most

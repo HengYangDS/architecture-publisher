@@ -4,6 +4,7 @@ import path from "node:path";
 import { promisify } from "node:util";
 import { platesRecord } from "../../src/plates/record.mjs";
 import { childEnvironment } from "../../src/environment.mjs";
+import { HOUSE, HOUSE_REGION } from "../../src/house.mjs";
 import { loadIcons } from "../../src/icons.mjs";
 import { CJK, STAGED, stage } from "../../src/overview/typeset.mjs";
 import { validateModel } from "../../src/model/load.mjs";
@@ -21,6 +22,15 @@ const SHAPES =
   '<svg xmlns="http://www.w3.org/2000/svg" width="2256" height="1071" viewBox="0 0 2256 1071">' +
   '<rect x="20" y="20" width="300" height="80" rx="8" fill="#fbfaf6" stroke="#d6d1c4"/></svg>';
 
+/** Where a plate's figure stands: the house's region, with the paper its edge hangs in, so its frame is the body's. */
+export const STANDS = {
+  region: HOUSE_REGION,
+  hang: {
+    x: HOUSE.plates.grid.hang.x * HOUSE.plate.pixelsPerPoint,
+    y: HOUSE.plates.grid.hang.y * HOUSE.plate.pixelsPerPoint,
+  },
+};
+
 /**
  * A plate as the engine draws one, of the components it shows: a card's shape and one run a component, each wide
  * enough for any short name, so that no typeface is loaded to measure it.
@@ -33,7 +43,7 @@ export function plateOf(page, components = ["a"]) {
     views: [`view-${page}`],
     width: 2256,
     height: 1071,
-    share: 1,
+    ...STANDS,
     reading: "none",
     title: `View ${page}`,
     question: `What does view ${page} show?`,

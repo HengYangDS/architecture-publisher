@@ -127,6 +127,9 @@ twins have none: their cards are of other widths, and a chord that would pass th
 
 ## What follows for the product, and where it applies
 
+Amended 2026-12-23: the Change `grid-every-page-style` replaced the rule: a radial figure is drawn where the view's author names it, and for no other
+view.
+
 The rule is stated once, beside the matrix rule (`src/poster/compose/composition.mjs`), and reads only the view; the figure
 (`radial.mjs`) places its cards on an ellipse in the order whose chords cross least, and draws through the grid's
 figure drawing what `free.mjs` sizes and measures. The layout's measure (`src/layout/measure.mjs`) reads a line at any

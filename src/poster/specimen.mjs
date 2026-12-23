@@ -1,5 +1,6 @@
 import { presentation } from "../kinds.mjs";
 import { recordedRun } from "./compose/plates.mjs";
+import { DISC } from "./compose/notes.mjs";
 import { cardLift, drawPart, partBoxes } from "./part.mjs";
 import { KEY_ARROW as ARROW, stripOf } from "./strip.mjs";
 import { POSTER, colorsOf, figureMetrics, figureStyles, linesOf } from "./tokens.mjs";
@@ -65,10 +66,12 @@ function chosenPart(model, style) {
 
 /**
  * The specimen: the chosen part drawn alone at the largest type step and its natural width, in an SVG of its own
- * with a little paper around it, with its runs as a plate records them, its card's box and its regions' boxes.
+ * with a little paper around it, with its runs as a plate records them, its card's box and its regions' boxes. Where
+ * the plates set a note of the part, the specimen carries its number, on a corner of the card as they do.
  * @param {{ model: any, typefaces: any, icons: any, style: import("./strip.mjs").Style }} scene
+ * @param {any[]} plates
  */
-function specimenOf({ model, typefaces, icons, style }) {
+function specimenOf({ model, typefaces, icons, style }, plates) {
   const component = chosenPart(model, style);
   const styles = figureStyles(
     /** @type {any} */ (POSTER.steps.at(-1)),
@@ -77,7 +80,7 @@ function specimenOf({ model, typefaces, icons, style }) {
   const { card } = figureMetrics(styles);
   const boxes = partBoxes({ model, typefaces, styles, card, style });
   const width = Math.min(card.maximumWidth, boxes.width(component));
-  const height = boxes.height(component, width);
+  const height = boxes.height(component);
   const colors = colorsOf(style.tokens);
   /** @type {string[]} */
   const shapes = [cardLift(colors)];
@@ -121,6 +124,21 @@ function specimenOf({ model, typefaces, icons, style }) {
     },
     { text, shapes, rects: [], typefaces },
   );
+  const noted = plates
+    .flatMap(({ discs = [] }) => discs)
+    .find((/** @type {any} */ { id }) => id === component.id);
+  const corner = { x: box.x + box.width, y: box.y };
+  if (noted)
+    // A style that sets the number after the card's name has it on the name's line; its label stands there.
+    regions.number =
+      colors.look?.mark === "number"
+        ? { ...regions.name, x: corner.x, width: 0 }
+        : {
+            x: corner.x - DISC.radius,
+            y: corner.y - DISC.radius,
+            width: 2 * DISC.radius,
+            height: 2 * DISC.radius,
+          };
   const size = { width: width + 2 * AROUND, height: height + 2 * AROUND };
   return {
     id: component.id,
@@ -128,6 +146,9 @@ function specimenOf({ model, typefaces, icons, style }) {
     ...size,
     card: box,
     regions,
+    disc: noted
+      ? { ...corner, id: component.id, number: noted.number, radius: DISC.radius, size: DISC.size }
+      : null,
     svg: [
       `<svg xmlns="http://www.w3.org/2000/svg" width="${size.width}" height="${size.height}" viewBox="0 0 ${size.width} ${size.height}">`,
       ...shapes,
@@ -189,7 +210,7 @@ export function readingFigures(scene, plates) {
   const colors = colorsOf(scene.style.tokens);
   const lines = linesOf(scene.style.lines);
   return {
-    specimen: specimenOf(scene),
+    specimen: specimenOf(scene, plates),
     relation: {
       shape: "relation",
       color: colors.line,

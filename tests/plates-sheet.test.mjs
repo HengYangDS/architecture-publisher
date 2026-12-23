@@ -96,7 +96,6 @@ test("a plate with notes records them, and no page states where a part lives", (
   const set = {
     ...plateOf(1, ["a", "b"]),
     reading: "set",
-    share: 0.8,
     summary: "A calls B.",
   };
   const notes = {

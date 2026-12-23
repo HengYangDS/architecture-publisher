@@ -45,9 +45,7 @@ const RADIAL = Object.freeze({
 /**
  * The part a radial figure is drawn round, and how the view's relations gather on it: the part related to the most
  * others, counting each other part once whichever way their relations run, then to the most relations, then the first
- * in the view. With it, the share of the view's other parts it relates to, the largest share any other part relates
- * to, and how many of its relations go out from it and come into it. Null for a view of fewer than three parts, which
- * has no ring. Read from the view's parts and relations alone, it is the same in every language.
+ * in the view; and the parts round it. Null for a view of fewer than three parts, which has no ring. Read from the view's parts and relations alone, it is the same in every language.
  * @param {import("../../plan/views.mjs").View} view
  */
 export function ringOf(view) {
@@ -66,10 +64,6 @@ export function ringOf(view) {
   return {
     centre,
     ring,
-    share: of(centre).size / ring.length,
-    second: Math.max(...ring.map((id) => of(id).size)) / ring.length,
-    out: relations.filter(({ from }) => from === centre).length,
-    into: relations.filter(({ to }) => to === centre).length,
     ties: (/** @type {string} */ a, /** @type {string} */ b) => of(a).get(b) ?? 0,
   };
 }
@@ -343,8 +337,7 @@ function layoutRadial(cards, plan, order, start, relations, field, name) {
  * The radial figures a plate may draw of a view in a field round its centre (`ringOf`), best first by `rankFree`, and,
  * where none is drawn, the furthest fault (`FAULTS`) any of its layouts came to. At each type step from the largest
  * down to the first that draws one: the best orders of its ring (`bestOrders`), each read both ways round and turned
- * so that its parts outside stand nearest the ellipse's ends, or from two starts where it has none; the best of that
- * step then with its cards' details, where they fit.
+ * so that its parts outside stand nearest the ellipse's ends, or from two starts where it has none.
  * @param {{ model: any, typefaces: any, icons: any, style: any }} scene
  * @param {import("../../plan/views.mjs").View} view
  * @param {{ width: number, height: number }} field
@@ -386,14 +379,14 @@ export function rings(scene, view, field, plan) {
       ? all.filter(({ ends }) => ends <= least + 1e-9)
       : all.slice(0, 2);
   };
-  const atStep = (/** @type {number} */ index, /** @type {boolean} */ details, only = null) => {
-    const cards = cardsAt(scene, view, index, details);
+  const atStep = (/** @type {number} */ index) => {
+    const cards = cardsAt(scene, view, index);
     if (!cards) {
       reached("cards");
       return [];
     }
     const found = [];
-    for (const turn of only ? [only] : orders.flatMap((order) => turns(order, cards.outside))) {
+    for (const turn of orders.flatMap((order) => turns(order, cards.outside))) {
       const layout = layoutRadial(cards, plan, turn.order, turn.start, relations, field, name);
       if (layout.fault !== undefined) {
         reached(layout.fault);
@@ -415,15 +408,9 @@ export function rings(scene, view, field, plan) {
     return drawn;
   };
   for (let index = POSTER.steps.length - 1; index >= 0; index -= 1) {
-    const compact = atStep(index, false);
-    if (!compact.length) continue;
-    const [best] = compact.sort((x, y) => compareRanks(rankFree(x), rankFree(y)));
-    const detailed = view.components.some((component) => component.details.length)
-      ? atStep(index, true, best.turn)
-      : [];
-    const figures = [...compact, ...detailed].sort((x, y) =>
-      compareRanks(rankFree(x), rankFree(y)),
-    );
+    const figures = atStep(index);
+    if (!figures.length) continue;
+    figures.sort((x, y) => compareRanks(rankFree(x), rankFree(y)));
     return { figures, fault: null };
   }
   return { figures: [], fault: FAULTS[furthest] };

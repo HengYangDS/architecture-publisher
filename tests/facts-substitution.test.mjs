@@ -20,6 +20,8 @@ import {
   countsOf,
   stripOf,
   lengthOf,
+  longestIn,
+  filesSaid,
 } from "./fixtures/strips.mjs";
 
 // Substitution: a plate, the plates' record and the page's draft show what the layer holds, whatever the model and
@@ -37,7 +39,7 @@ const model = validateModel(
       browse: "https://example.invalid/minimal/blob/{revision}/{path}",
     },
     components: [
-      { id: "a", label: "Alpha", files: ["src/a.mjs"] },
+      { id: "a", label: "Alpha", files: ["src/a.mjs"], details: { starts: ["the run"] } },
       { id: "b", label: "Beta", files: ["src/b.mjs"] },
       { id: "c", label: "Gamma", files: ["src/c.mjs"] },
       { id: "d", label: "Delta" },
@@ -114,12 +116,14 @@ test("a plate drawn from a false count sets it by the relation's line", () => {
   );
 });
 
-test("a plate drawn from a false size shows it in the part's strip and caption", () => {
+test("a plate drawn from a false size shows it in the part's strip and its note", () => {
   assert.equal(held.part({ id: "a" }).bytes, 100000, "the part's files hold 100000 bytes");
-  const texts = plate.runs.map(({ text }) => text);
-  assert.ok(texts.includes("1 file, 1 KB"), "the caption gives the files' bytes, not the layer's");
-  // 1000 bytes on a scale of 100000, at the longest strip's 320 px.
-  assert.ok(Math.abs(lengthOf(stripOf(plate, "a")) - 3.2) <= 0.15);
+  assert.ok(
+    filesSaid(plate).includes("1 file, 1 KB"),
+    "the note gives the files' bytes, not the layer's",
+  );
+  // 1000 bytes on a scale of 100000.
+  assert.ok(Math.abs(lengthOf(stripOf(plate, "a")) - longestIn(plate) / 100) <= 0.15);
 });
 
 test("the plates' record takes the files read, the date and the release from the layer", () => {

@@ -103,9 +103,9 @@ archpub --version | --help [--json]
   checks the overview the model states and checks each diagram and the page with Archify, and writes no delivery; Archify's work files stay
   in a temporary directory that it removes. It lists the components and
   relations that no planned view draws, the components that claim no file,
-  the relations that cite none and the counts of the [data](data.md) a build would write. For each plate it reports its figure's share
-  of the body, whether its reading is set beside it, alone or with its parts' notes, above it or in its head,
-  and the balance gates it misses. With
+  the relations that cite none and the counts of the [data](data.md) a build would write. For each plate it reports the size its
+  names are set at, whether its reading stands beside the figure, alone or with its parts' notes, and the balance
+  gates it misses. With
   `--repo`, it reports the model's [coverage](model.md#coverage) of the
   repository at its revision, and with `--against <revision>` how far the
   repository has moved since and what [re-pinning](model.md#re-pinning) to that
@@ -144,28 +144,26 @@ and its progress.
 
 ## Layout and media
 
-Each view becomes rows of cards on one column lattice. On a plate each card is
-as wide as its text and strip within its lattice slot, the cards of one column
-share the widest of those widths, and every card of a row has one height; the
-page's diagram cards share one width.
-Declared tiers are the rows, in order; a tier wider than a row wraps into
-consecutive rows. Otherwise rows follow the relations: every relation points
-down or stays within one row, and the publisher chooses the rows that skip the
-fewest rows with their relations, then have the fewest relations within a row,
-then the fewest rows. The placement of cards
-within their rows is exact: it minimizes a weighted count of crossings, bends
-and unused columns over the whole lattice. Relations run through the channels
-between rows as buses, corridors, lanes beyond the outermost cards and straight
-arrows, and on plates as trunks into a card that many relations enter
-([compositions](compositions.md#tiers-and-their-figure)). A relation that skips
+Each view becomes rows of cards on one column lattice. On a plate every card of
+a work has one width and every card of a row one height; the page's diagram
+cards share one width. Declared tiers are the rows, in order; a tier wider than
+a row wraps into consecutive rows. Otherwise rows follow the relations: every
+relation points down or stays within one row, and the publisher chooses the rows
+that skip the fewest rows with their relations, then have the fewest relations
+within a row, then the fewest rows. The placement of cards within their rows is
+exact: it minimizes a weighted count of crossings, bends and unused columns over
+the whole lattice. Relations run through the channels between rows as buses,
+corridors, lanes beyond the outermost cards and straight arrows, and on plates as
+trunks into a card that many relations enter
+([compositions](compositions.md#the-figure-and-its-region)). A relation that skips
 rows takes the free column gap, empty cell or lane that crosses the fewest
 wires, then runs shortest, and on plates then leaves the most paper beside the
 cards it passes.
 
-The layout never draws an overlap. In tiers a diagonal segment, a segment shared by
+The layout never draws an overlap. In rows a diagonal segment, a segment shared by
 different relations, a wire through a card or a label touching a card, another
 label, another wire or the system boundary rejects that layout, and a view is
-refused only when no row wrapping, width or type step lays it out. Each channel
+refused only when no arrangement of its rows and no type step lays it out. Each channel
 takes the routing with the fewest crossings, even when that needs another label
 row, and on plates then the one whose own wires make the fewest route defects;
 it keeps parallel wires 24 px apart and a label 16 px from another relation's
@@ -185,21 +183,14 @@ wire, unless both leave or enter one card, two wires closer than 40 px that
 each turn inside the other's length, and a relation label on its own run less
 than 48 px above or below another relation's turn, so seems to label that wire,
 are counted in each plate's measures.
-Each row wrapping is also laid out with channels that take more label rows so
-that no wire turns in a band beside another card than its own; a plate takes
-that taller figure when the body holds it and it has no more route defects.
+Each arrangement is also laid out with channels that take more label rows so
+that no wire turns in a band beside another card than its own, and the two are
+weighed as figures.
 
-Each view is one plate: a figure laid out for the plates' body, 2256 × 1071 px at two thirds of a point each, with
-no text below 14 px. Cards are as large as what they hold and never stretch; a sparse view is instead set at a larger
-type step, up to 32 px labels and 24 px details. A plate tries every type step and row wrapping, with its rows centred
-over all its cards, over the cards inside the boundary, and uncentred, and with its lettered tier labels in one column
-before the figure or each before the edge its tier starts at. It takes the fewest crossings, then the fewest route
-defects, then the largest step, then the widest wrapping, then the least of the body left blank, or, on its terms, a
-ranked layout. In the box that leaves, a view whose rows follow the relations draws
-[its figure from more sets of rows](compositions.md#tiers-and-their-figure): of those with no more crossings and no
-more route defects, the largest step, never smaller than the box's own, then the outline that covers most of the box.
-The manifest records its composition. A tier wrapped into several rows has its label level with its first row, beside
-a bracket that spans them all.
+Each view is one plate: a figure laid out for the region its page gives every figure, in a drawing space of two thirds
+of a point a pixel, with no text below 14 px. A work sets its names at 16, 13⅓ or 12 points, one size for all its figures in rows.
+How the region is divided, how a plate chooses its rows, their columns and its type step, and what stands beside the
+figure is in the [compositions reference](compositions.md); the manifest records it.
 
 <!-- balance-gates: written from src/poster/compose/gates.mjs and src/poster/balance.mjs by tools/docs/references.mjs; do not edit -->
 
@@ -207,57 +198,20 @@ Each plate is measured against four balance gates over the body: its largest bla
 
 <!-- end of balance-gates -->
 
-The gates a plate misses are recorded with their values and limits, not refused; a view no composition lays out is
-refused with `plate_unfittable`. Figure text is measured in Source Sans 3, its semibold for heavy text, and Noto Sans
-CJK SC for the characters the first lacks; lines break at spaces but not at no-break spaces, and between Han and Kana
-characters, keeping closing punctuation on the line before. A plate draws each part as [one
-card](model.md#parts-and-palette) in the plates' palette; a card is a box as wide as its widest region, so placement
-and every gate run on boxes. It is composed for cards without details. A plate in tiers sets its parts' notes,
-numbered on their cards, beside or under its figure where they fit at no smaller type step and no worse wiring
-([part notes](compositions.md#part-notes)); a plate that sets no notes sets every detail on its cards, giving up
-type and wiring before a part's description, and a sheet page keeps its compact cards because its parts'
-descriptions stand in the plates' index. Its composition records whether its cards set their details. A plate is
-drawn as the SVG of its shapes and a
-list of text runs, which the plates set as text.
+The gates a plate misses are recorded with their values and limits, not refused; a view the region does not hold is
+refused with `plate_unfittable`. Figure text is measured in the faces the page style sets, the house's Source Sans 3
+with its semibold for heavy text and Noto Sans CJK SC for the characters it lacks; lines break at spaces but not at
+no-break spaces, and between Han and Kana characters, keeping closing punctuation on the line before. A plate draws each
+part as [one card](model.md#parts-and-palette) in the plates' palette; a card is a box, so placement and every gate run
+on boxes. A plate is drawn as the SVG of its shapes and a list of text runs, which the plates set as text.
 
-How a plate's composition is chosen and drawn, in tiers or as a matrix, a radial figure or a spine, is in
-the [compositions reference](compositions.md).
-
-A plate's page is its figure and its view's reading. Beside a reading the figure keeps the house's one ratio, 75
-percent of the body's width, and the reading's column takes the rest, 40 points of gutter between them. A view
-with a summary sets it beside that figure; where its author and the composition rules leave the view in tiers, it
-notes no part, the figure beside the summary misses the blank gate, and the figure under the summary above passes
-that gate, misses no gate the figure beside passes, wires no worse (no more crossings, then no more route defects)
-and sets a larger type step or, at the same step, strictly better wiring, the summary stands above instead. A view
-whose parts state details keeps the summary at the head of their notes beside the figure. Where a view that notes
-no part has its figure at 75 percent wire worse than at the full width, the summary stands above the full-width
-figure when that costs no wiring: the engine breaks the summary at 17 points of Source Serif 4 into lines of at most 32 ems,
-and the figure takes the body's height less 24 points for each line and 16 points more. The plate then sets the
-summary above the figure, justified within 32 ems in the title's column, its first baseline 24 points below the
-body's top, and the figure stands on the body's bottom. When the figure would wire worse there too, it keeps the
-whole body and the summary stands in its head (the manifest's `omitted`) where it fits there: the engine wraps it,
-every width as Typst sets it, right of the title and of the question with its line back, 48 points clear of the
-wider, in at most three lines at least 8 ems wide, and the page takes no more lines than that. Where it does not
-fit, the plate takes the better of the summary above and the summary beside the figure, by crossings, route
-defects, the blank gate where the plan weighs it, and type step. One above has neither the paths nor their
-heading. The engine measures the summary as Typst sets it, with a quarter em between Han and the letters and
-digits beside it, some full-width marks at half their width and the faces' own pair kerning; should Typst need
-more lines than the engine reserved, the plate sets the engine's lines flush left. A view without a summary whose parts state no details keeps
-the full body's width for its figure; where their details stand beside it as notes, the figure keeps the same 75
-percent. A style that counts what the pin cannot verify (`unverified`) keeps its reading column beside every
-figure that draws parts, at the same 75 percent. A page drawn as a sheet gives its figure the sheet's own figure
-box and sets the view's summary as the sheet's general notes; its parts' descriptions stand in the plates' index. Where the parts' notes
-stand beside the figure, the
-summary heads them across their columns, justified where that takes no more
-lines than the engine's, and the reading is `notes`. Otherwise, beside the figure, 40 points from it, the plate sets
-the view's summary, justified like the plates' prose at any width of its
-column, and then where each component it shows lives: its label and the paths it
-claims, unless the plate's notes carry them. When the summary and the paths together are taller than the body, the
-plate sets the summary alone, without the heading or the paths. A summary taller
-than the body on its own, or paths taller than it beside no summary, is refused
-with `plates_reading_too_long`, since text is never shrunk. `check` and the
-manifest, which plan plates without typesetting them, record such a reading as
-set. Blank inside a figure, which the view's structure leaves, stays: `check`
+The view's summary, justified like the plates' prose, and its parts' notes stand in the column beside the figure. The
+engine measures them as Typst sets them, with a quarter em between Han and the letters and digits beside it, some
+full-width marks at half their width and the faces' own pair kerning; should Typst need more lines for a summary than
+the engine reserved, the plate sets the engine's lines flush left. A page drawn as a sheet sets the summary as its
+general notes, and its parts' descriptions stand in the plates' index. A summary taller than the body is refused with
+`plates_reading_too_long`, since text is never shrunk to fit; `check` and the manifest, which plan plates without
+typesetting them, record such a reading as set. Blank inside a figure, which the view's structure leaves, stays: `check`
 reports it, and reshaping the view is its author's choice.
 
 The plates are typeset by Typst, at the version [the table](#what-it-needs)
@@ -269,8 +223,7 @@ gives, with the house class into
 - the reading page: how to read the figures, its marks and kinds named once;
 - the overview, drawn from what the model states when it states one;
 - one plate per view, headed by its number, title and question and a link back to the overview, its figure
-  beside the view's reading when it leaves part of the body or below it, or the answer in its head, when it
-  keeps the full width and the answer fits there, with a key of what its figure shows and its cards do
+  in the region the page gives every figure and the view's reading in the column beside it, with a key of what its figure shows and its cards do
   not say: the commit the age bands count from, whose date the title block states, the bands, a scale bar, a count of cited
   files, a line into the hub, the boundary, the ground of a part outside it or, in a group's view, outside the group, and the statuses, and no kind;
 - the repository's structure page, when the delivery was built with a checkout whose parts own files: where each part's files stand in the repository at the pin, as rows of directories and columns of parts, continuing on further pages when they do not fit one;
@@ -489,7 +442,7 @@ ground, ink, dye
 steps and accent, and where it draws strips the age bands' spans in seconds, the pin's date and the length in px its
 largest part is drawn at, in `sources` the binding's state and the count of the files it recorded, the digest of each
 bundled supply, each view with its tiers, members and plate number, the plates' file, page count, Typst version,
-house class digest, release, date and what dated it, each plate with its number, views, share of the body, reading,
+house class digest, release, date and what dated it, each plate with its number, views, reading, the size of its names in points,
 images, figure files, composition, measures and the gates it misses, the page's file, quality profile and gates, a guide's draft
 path and digest, each file it names, its writing level and whether its sources were verified, each view diagram's
 width, height, rows, sides, re-sided connections, pinned labels, whether its preview stands beside its steps,

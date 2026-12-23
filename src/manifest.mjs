@@ -111,8 +111,8 @@ export function plateSummary(plate, widths) {
   return {
     page: plate.page,
     views: plate.views,
-    share: plate.share,
     reading: plate.reading,
+    names: plate.names,
     images: widths.map((width) => ({ width, file: imageFile(width, name) })),
     figures: figureFiles(name),
     composition: plate.composition,

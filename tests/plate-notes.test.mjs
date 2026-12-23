@@ -9,8 +9,7 @@ import {
   DISC,
   cardNumbers,
   notedParts,
-  notesOf,
-  notesRefused,
+  notesBeside,
   setBeside,
 } from "../src/poster/compose/notes.mjs";
 import { compare } from "../src/poster/plate.mjs";
@@ -19,10 +18,11 @@ import { icons, typefaces } from "./fixtures/strips.mjs";
 
 // Each part's notes on its plate (src/poster/compose/notes.mjs): every part that states details has a note, its name
 // and its details, in one column at the body's right with the view's summary at their head, and a numbered disc on its
-// card that the note repeats, numbered in reading order. The figure keeps the body's width less that column. A note
+// card that the note repeats, numbered in reading order. The figure's region and the column are the page's, so neither gives way
+// to the other. A note
 // holds every detail its part states, then the part's first detail alone; it never states a source path (the holder,
-// 2026-12-05: no page of the plates state one). A plate whose notes or figure do not fit the column takes none, and
-// its record says why each content failed.
+// 2026-12-05: no page of the plates state one). Notes the column does not hold at the least size are left out,
+// and the record says so.
 
 const AUTHORITY = fileURLToPath(
   new URL("./fixtures/models/aigw-client-authority.json", import.meta.url),
@@ -52,47 +52,6 @@ const LONG = Object.freeze([
 ]);
 
 const MODEL = validateModel(minimalModel());
-
-/** The plate without notes that the stubs below are weighed against: type step 2, no crossing, no route defect. */
-const PLANNED = Object.freeze({
-  width: 1800,
-  height: 1071,
-  step: 2,
-  crossings: 0,
-  routes: 0,
-  reading: "set",
-});
-
-/**
- * A figure as `figureIn` hands one back, with its cards at the places given (each `[id, x, y]`, 200 by 80 px), its
- * type step, its wiring and its other marks.
- * @param {Array<[string, number, number]>} cards
- * @param {{ step?: number, crossings?: number, routes?: number, rects?: any[] }} [as]
- */
-const figureOf = (cards, { step = 2, crossings = 0, routes = 0, rects = [] } = {}) => ({
-  rank: [crossings, routes],
-  one: {
-    step,
-    layout: { measures: { crossings, routes } },
-    figure: {
-      report: {
-        parts: cards.map(([id, x, y]) => ({
-          id,
-          box: { x, y, width: 200, height: 80 },
-        })),
-      },
-      rects,
-      frame: null,
-    },
-  },
-});
-
-/** Each content a plate tried and why it was not taken, as `<place><columns> <content> <reason>`. */
-const triedOf = (/** @type {any} */ record) =>
-  record.tried.map(
-    (/** @type {any} */ { place, columns, shown, why }) =>
-      `${place}${columns ?? ""} ${shown} ${why}`,
-  );
 
 test("a view's notes stand in the reading's one column beside its figure, numbered in reading order", async () => {
   const { model } = await loadModel(AUTHORITY, { icon: icons.has });
@@ -131,14 +90,6 @@ test("a view's notes stand in the reading's one column beside its figure, number
     ),
     record.numbers.map((id, index) => [index + 1, id]),
   );
-  // The figure gives up what the record says and no more: any type step its engine offers, and at most one crossing
-  // or route defect; no card's details are drawn twice.
-  const gave = record.gave ?? {};
-  assert.equal(plate.step, record.before.step - (gave.step ?? 0));
-  assert.equal(plate.measures.crossings, record.before.crossings + (gave.crossings ?? 0));
-  assert.equal(plate.measures.routes, record.before.routes + (gave.routes ?? 0));
-  assert.ok((gave.crossings ?? 0) + (gave.routes ?? 0) <= 1);
-  assert.equal(plate.composition.details, false);
 });
 
 test("a note is its part's name and its details, and a lead note its first detail alone", () => {
@@ -177,105 +128,45 @@ test("a note is its part's name and its details, and a lead note its first detai
   assert.equal(notedParts(filed).length, 0);
 });
 
-test("the notes' one place is beside the figure; a view they do not hold at any width takes none, and the record says why", () => {
-  const tried = (/** @type {any} */ view) =>
-    triedOf(
-      notesOf({
-        typefaces,
-        model: MODEL,
-        view,
-        planned: PLANNED,
-        figureIn: () => null,
-      }).record,
-    );
-  // More notes than the body's height holds at any width, at any content.
-  assert.deepEqual(tried(viewOf(60, LONG)), ["beside1 details length", "beside1 lead length"]);
-  // Three hold, but the figure keeps no type step: each content is refused for the figure, not the notes.
-  assert.deepEqual(tried(viewOf(3, LONG)), ["beside1 details type", "beside1 lead type"]);
-});
-
-test("the notes' figure may give up type and one wiring defect, and one that would give up more takes none", () => {
-  const view = viewOf(2, LONG.slice(0, 1));
-  const cards = /** @type {Array<[string, number, number]>} */ ([
-    ["p0", 100, 100],
-    ["p1", 400, 100],
-  ]);
-  const recordOf = (/** @type {any} */ chosen) =>
-    notesOf({
-      typefaces,
-      model: MODEL,
-      view,
-      planned: PLANNED,
-      figureIn: () => chosen,
-    }).record;
-  // The plate's own figure, drawn without details: taken, with nothing lost.
-  const exact = recordOf(figureOf(cards));
-  assert.equal(exact.place, "beside");
-  assert.equal(exact.tried, undefined);
-  assert.equal(exact.gave, undefined);
-  // One type step smaller, a crossing, a route defect: each is taken, and the record says what the figure gave.
-  assert.deepEqual(recordOf(figureOf(cards, { step: 1 })).gave, { step: 1 });
-  assert.deepEqual(recordOf(figureOf(cards, { crossings: 1 })).gave, {
-    crossings: 1,
-  });
-  assert.deepEqual(recordOf(figureOf(cards, { routes: 1 })).gave, {
-    routes: 1,
-  });
-  // Two more defects, or one more in each, refuse the notes for the figure, not for the notes.
-  const first = (/** @type {any} */ chosen) => triedOf(recordOf(chosen))[0];
-  assert.equal(first(figureOf(cards, { crossings: 2 })), "beside1 details wiring");
-  assert.equal(first(figureOf(cards, { crossings: 1, routes: 1 })), "beside1 details wiring");
-  // A figure that draws fewer of the noted cards does not carry the notes either.
-  assert.equal(first(figureOf(cards.slice(0, 1))), "beside1 details unmatched");
-});
-
-test("a content that would set the same notes as the one before it is not tried again", () => {
-  const tried = (/** @type {any} */ view) =>
-    triedOf(
-      notesOf({
-        typefaces,
-        model: MODEL,
-        view,
-        planned: PLANNED,
-        figureIn: () => null,
-      }).record,
-    );
-  // Each part states one detail: its first detail is every detail, so the lead content repeats the full one.
-  assert.deepEqual(tried(viewOf(3, LONG.slice(0, 1))), ["beside1 details type"]);
-});
-
-test("where the plate without notes sets every detail, the notes' figure is drawn without details and the first detail alone is tried", () => {
-  const planned = {
-    width: 1800,
-    height: 1071,
-    step: 2,
-    crossings: 0,
-    routes: 0,
-    reading: "set",
-    details: true,
+test("notes take the text size or the least smaller one the column holds, then each part's first detail alone, then none", () => {
+  const beside = (/** @type {number} */ count, /** @type {any} */ details) => {
+    const view = viewOf(count, details);
+    const parts = view.components.map(({ id }, index) => ({
+      id,
+      box: { x: 0, y: 100 * index, width: 200, height: 80 },
+    }));
+    const one = { figure: { report: { parts }, rects: [], frame: null } };
+    return notesBeside({ typefaces, model: MODEL, view, one, box: { width: 1800, height: 9000 } });
   };
-  const asked = /** @type {any[]} */ ([]);
-  const { record } = notesOf({
-    typefaces,
-    model: MODEL,
-    view: viewOf(3, LONG),
-    planned,
-    figureIn: (
-      /** @type {number} */ _width,
-      /** @type {number} */ _height,
-      /** @type {any} */ cards,
-    ) => {
-      asked.push(cards);
-      return null;
-    },
-  });
-  // Every detail is tried first, the first detail alone after it; each asks the figure for cards without details,
-  // which the notes carry (the holder, 2026-12-05: the descriptions at the upper right).
+  const few = beside(3, LONG);
+  assert.deepEqual([few.record.shown, few.record.size], ["details", undefined]);
   assert.deepEqual(
-    record.tried.map((/** @type {any} */ { place, shown }) => `${place} ${shown}`),
-    ["beside details", "beside lead"],
+    few.discs.map(({ number, id }) => [number, id]),
+    [
+      [1, "p0"],
+      [2, "p1"],
+      [3, "p2"],
+    ],
   );
-  assert.ok(asked.length > 0 && asked.every((cards) => cards.details === false));
+  // The record of each count of parts, from a few to more than any size holds: the size falls, then the content.
+  const records = Array.from({ length: 40 }, (_, index) => beside(index + 1, LONG).record);
+  const told = records.map(({ shown, size, why }) => why ?? `${shown} ${size ?? HOUSE.sizes.text}`);
+  const order = [...new Set(told)];
+  const { least, step } = HOUSE.plates.notes;
+  const sizes = Array.from(
+    { length: (HOUSE.sizes.text - least) / step + 1 },
+    (_, index) => HOUSE.sizes.text - index * step,
+  );
+  const allowed = [
+    ...["details", "lead"].flatMap((one) => sizes.map((size) => `${one} ${size}`)),
+    "length",
+  ];
+  assert.deepEqual(
+    order,
+    allowed.filter((one) => order.includes(one)),
+  );
+  assert.equal(order[0], `details ${HOUSE.sizes.text}`);
+  assert.ok(order.some((one) => one.startsWith("lead")) && order.at(-1) === "length", order.join());
 });
 
 test("a disc stands on its card's top left corner, or on the next corner clockwise that is clear", () => {
@@ -340,25 +231,12 @@ test("a disc whose card has no clear corner stands on its top left corner, and t
   assert.deepEqual(touching, ["a"]);
 });
 
-test("a plate whose composition keeps no notes was never refused, so it does not shorten every plate", () => {
-  // `composePlates` records `{ why: "kind" }` for a matrix, a radial figure or a spine: notes were not attempted, by
-  // design. `notesRefused` read every reason but "none" as a refusal, so a document drawing one such plate was laid out
-  // again at the shortest strip length even though nothing was refused.
-  assert.equal(notesRefused({ why: "kind" }), false);
-  assert.equal(notesRefused({ why: "none" }), false);
-  assert.equal(notesRefused(undefined), false);
-  // A reason the notes gave a note up for still shortens the strips.
-  for (const why of ["length", "type", "wiring", "unmatched", "order"]) {
-    assert.equal(notesRefused({ why }), true, why);
-  }
-});
-
 test("a note whose part's files are counted carries the count on its name line and closes at a rule", () => {
   const view = viewOf(2, LONG);
   const parts = notedParts(view);
   const counts = new Map([
-    ["p0", { files: 0, noFile: "claims no file" }],
-    ["p1", { files: 3, noFile: "claims no file" }],
+    ["p0", { said: "claims no file", none: true }],
+    ["p1", { said: "3", none: false }],
   ]);
   const [note] = setBeside(typefaces, MODEL, view, parts, { shown: "details" }, counts).columns;
   // The count stands on the name line alone, at the head of each note.
@@ -370,8 +248,8 @@ test("a note whose part's files are counted carries the count on its name line a
   assert.deepEqual(
     counted.map((/** @type {any} */ line) => line.fileCount),
     [
-      { files: 0, noFile: "claims no file" },
-      { files: 3, noFile: "claims no file" },
+      { said: "claims no file", none: true },
+      { said: "3", none: false },
     ],
   );
   // Each note's last line carries end:true so the renderer rules under it.

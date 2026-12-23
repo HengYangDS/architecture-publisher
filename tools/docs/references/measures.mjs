@@ -1,18 +1,17 @@
-// The blocks references.mjs writes from measures the code states as constants of its own modules, which no table
-// holds: the lengths the plates may draw its largest part at (src/poster/strip.mjs), the spans of the age bands every
-// the plates sort their files into (src/facts/ages.mjs), the image widths the trials of the line values measured at
-// (tests/fixtures/line-tables.mjs), the balance gates a plate is measured against (src/poster/compose/gates.mjs) with
-// the side of the square a hole is counted in (src/poster/balance.mjs), and the most cards a row holds
-// (src/layout/rows.mjs). The writer reads declared files; it imports these modules of the tree as they stand, each for
-// the reason given where it is read, and writes the sentence of the reference that names each.
-import { code, counted, either, exported, listed, numbers } from "./text.mjs";
+// The blocks references.mjs writes from the plates' measures: the grid every figure stands on, which the house's tokens
+// state (src/house.json), and those the code states as constants of its own modules, which no table holds: the spans of
+// the age bands the plates sort their files into (src/facts/ages.mjs), the image widths the trials of the line values
+// measured at (tests/fixtures/line-tables.mjs), and the balance gates a plate is measured against
+// (src/poster/compose/gates.mjs) with the side of the square a hole is counted in (src/poster/balance.mjs). The writer
+// reads declared files; it imports these modules of the tree as they stand, each for the reason given where it is read,
+// and writes the sentence of the reference that names each.
+import { counted, exported, listed, numbers, readJson } from "./text.mjs";
 
-const STRIP = "src/poster/strip.mjs";
+const HOUSE = "src/house.json";
 const AGES = "src/facts/ages.mjs";
 const TRIALS = "tests/fixtures/line-tables.mjs";
 const GATES = "src/poster/compose/gates.mjs";
 const BALANCE = "src/poster/balance.mjs";
-const ROWS = "src/layout/rows.mjs";
 const DAY = 24 * 60 * 60;
 
 /** One number a source states, refused by name when it states none. */
@@ -43,21 +42,19 @@ const spoken = (/** @type {number} */ days) => {
 };
 
 /**
- * The blocks of the measures the code states as constants, read from the tree at `root`.
+ * The blocks of the plates' measures, read from the tree at `root`.
  * @param {string} root
  */
 export async function measuresBlocks(root) {
-  // The lengths, longest first, stand beside the code that tries them in turn; the drawing's modules change only under
-  // an item of the evolution queue (tests/fixtures/evolution-queue.mjs), so the writer imports the drawing's constant
-  // rather than move it into a table. The sentence names the lengths the plates choose among, so it needs a shorter
-  // one.
-  const lengths = numbers(
-    STRIP,
-    await exported(root, STRIP, "STRIP_LENGTHS"),
-    "lengths in STRIP_LENGTHS",
-  );
-  if (lengths.length < 2)
-    throw new Error(`references_set_missing: ${STRIP} states no shorter length in STRIP_LENGTHS`);
+  // The grid is the house's, one for every style. A card and a way are said by what they hold, since their width in
+  // points follows from the style's face and the work's type step.
+  const { grid } = (await readJson(root, HOUSE)).plates;
+  const measure = (/** @type {string} */ name) =>
+    number(HOUSE, grid[name], `${name} in plates.grid`);
+  const strip = measure("strip");
+  const columns =
+    `A card of a plate is wide enough for a name of about ${measure("letters")} letters in the style's own face, and two cards of a row stand ` +
+    `${measure("way")} ems of a name apart, where their wires run; the figure takes as many columns as its region holds of these, and a tier of more cards than it has columns is set in further rows.`;
 
   // The sentence names a middle band, as a plate's key does, so it is written for three bands, of two spans. Each
   // bound is said in the words its whole days give; a month has no fixed number of days.
@@ -80,10 +77,10 @@ export async function measuresBlocks(root) {
   );
 
   // The gates stand beside the code that measures a plate against them, with the pages they were calibrated on, and the
-  // hole's side beside the measure that counts holes; both are the drawing's, so the writer imports them as it does the
-  // strip's lengths. In the house's tokens they would serve the writer alone, and the plates' manifest records the
-  // tokens' digest, so the plates' bytes would change. The sentence says each gate, in the order the gates state
-  // them, by a clause of its own; a gate it has no clause for stops it.
+  // hole's side beside the measure that counts holes; both are the drawing's, so the writer imports them. In the house's
+  // tokens they would serve the writer alone, and the plates' manifest records the tokens' digest, so the plates' bytes
+  // would change. The sentence says each gate, in the order the gates state them, by a clause of its own; a gate it has
+  // no clause for stops it.
   const gates = await exported(root, GATES, "GATES");
   const hole = number(BALANCE, await exported(root, BALANCE, "HOLE"), "HOLE");
   const limit = (/** @type {string} */ name) => number(GATES, gates[name], `${name} in GATES`);
@@ -116,25 +113,13 @@ export async function measuresBlocks(root) {
   const gatesSentence = () =>
     `Each plate is measured against ${counted(said.length)} balance gates over the body: ${new Intl.ListFormat("en-US").format(said)}.`;
 
-  // The most cards a row holds stand beside the row engine that wraps rows at them, a drawing module too. A view's
-  // tiers are drawn as labelled rows, and a view of members as rows without labels. The model reference and the agent
-  // Skill, which an agent reads with nothing else, say it alike.
-  const tierRow = number(
-    ROWS,
-    await exported(root, ROWS, "LABELLED_ROW_LIMIT"),
-    "LABELLED_ROW_LIMIT",
-  );
-  const memberRow = number(ROWS, await exported(root, ROWS, "ROW_LIMIT"), "ROW_LIMIT");
-  const rowLimits = () =>
-    `Where a plate is drawn in rows of cards, a tier's row holds at most ${counted(tierRow)} cards and a row of a view of ${code("members")} at most ${counted(memberRow)}.`;
-
   return [
     {
       file: "docs/reference/model.md",
-      name: "strip-lengths",
-      source: STRIP,
+      name: "strip-length",
+      source: HOUSE,
       text: () =>
-        `A strip is never shortened to fit its column: the plates draw their largest part at whichever of ${either(lengths.map(String))} px lets every view hold its strips and the fewest plates lose their notes, the longest of those that tie.`,
+        `The plates draw their largest part ${strip} ems of a card's name long, at the work's own type step, so every strip stands within its card and all are read on one scale.`,
     },
     {
       file: "docs/reference/model.md",
@@ -158,9 +143,9 @@ export async function measuresBlocks(root) {
     },
     ...["docs/reference/model.md", "skills/architecture-publisher/SKILL.md"].map((file) => ({
       file,
-      name: "row-limits",
-      source: ROWS,
-      text: rowLimits,
+      name: "grid-columns",
+      source: HOUSE,
+      text: () => columns,
     })),
   ];
 }

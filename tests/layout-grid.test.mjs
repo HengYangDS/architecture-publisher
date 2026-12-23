@@ -47,7 +47,6 @@ test("Big Bank lays out tidily with tiers, an inside boundary and deterministic 
   const second = layoutView(view, simpleMetrics(model), { boundaryName: "Internet Banking" });
   assert.deepEqual(first, second);
   assertTidy(first);
-  assert.equal(first.labelled, true);
   assert.deepEqual(
     first.rows.map(({ id }) => id),
     ["people", "front", "back", "data"],
@@ -75,7 +74,6 @@ test("Big Bank lays out without tiers from its relations", async () => {
   const { model } = await loadModel(BIG_BANK_MODEL);
   const result = layoutView(wholeView(model), simpleMetrics(model));
   assertTidy(result);
-  assert.equal(result.labelled, false);
   assert.ok(result.rows.length >= 3);
   assert.equal(result.boundary.name, null);
 });
@@ -177,7 +175,7 @@ test("two relations into one card take a second label row rather than cross", ()
   );
   const made = layoutView(
     wholeView(model, [["c1"], ["c2"], ["c3", "c4"], ["c5", "c6", "c7", "c8", "c9"], ["c10"]]),
-    { ...simpleMetrics(model), centring: "all" },
+    { ...simpleMetrics(model), contentWidth: 1440, centring: "all" },
     { boundaryName: "System" },
   );
   assertTidy(made);
@@ -288,10 +286,6 @@ test("a tier of seven cards is refused with the row and its members", () => {
       error.code === "layout_row_too_wide" &&
       error.problems[0].path === "/rows/1" &&
       error.problems[0].message === ids(7, 2).join(", "),
-  );
-  assert.throws(
-    () => layoutView(wholeView(validateModel(graphModel(6, [[1, 2]])), [ids(6)]), simpleMetrics()),
-    { code: "layout_row_too_wide" },
   );
 });
 

@@ -3,6 +3,7 @@ import test from "node:test";
 import { platesRecord } from "../src/plates/record.mjs";
 import { recordFacts } from "./fixtures/record-facts.mjs";
 import { minimalModel } from "./fixtures/models.mjs";
+import { STANDS } from "./fixtures/plates-typeset.mjs";
 
 test("the swiss record counts a cut wire's relation once and a path two parts claim once", () => {
   const model = minimalModel({
@@ -20,6 +21,7 @@ test("the swiss record counts a cut wire's relation once and a path two parts cl
     views: ["view-1"],
     width: 100,
     height: 100,
+    ...STANDS,
     extent: { x: 0, y: 0, width: 100, height: 100 },
     title: "View 1",
     question: "What does view 1 show?",

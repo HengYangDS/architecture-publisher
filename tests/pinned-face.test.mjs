@@ -74,6 +74,15 @@ test("relations that share a trunk each list it, then the branch of their own", 
         { id: "a-b", from: "a", to: "b", label: "calls" },
         { id: "a-c", from: "a", to: "c", label: "calls" },
       ],
+      views: [
+        {
+          id: "view",
+          tiers: [
+            { id: "top", label: "Top", members: ["a"] },
+            { id: "foot", label: "Foot", members: ["b", "c"] },
+          ],
+        },
+      ],
     }),
   );
   const { plates } = await platesIn(model, undefined);
@@ -310,39 +319,18 @@ test("a plate's scales are the strips' one scale, and a plate of cards has none"
   assert.deepEqual(plateScales({ longest: 360, scale: null }), []);
 });
 
-test("a plate's frame is where the house class sets its figure, under a summary too", async () => {
-  assert.deepEqual(plateFrame({ width: 2256, height: 1071, reading: "none" }, house), {
-    x: 48,
-    y: 112,
-    width: 1504,
-    height: 714,
-    pixelsPerPoint: 1.5,
-  });
-  // A figure that gives up width to its reading keeps the body's height.
-  assert.deepEqual(plateFrame({ width: 1805, height: 1071, reading: "set" }, house), {
-    x: 48,
-    y: 112,
-    width: 1805 / 1.5,
-    height: 714,
-    pixelsPerPoint: 1.5,
-  });
-  // Under a summary set above it, the figure keeps the height it was composed in and stands on the body's bottom.
-  assert.deepEqual(plateFrame({ width: 2256, height: 951, reading: "above" }, house), {
-    x: 48,
-    y: 826 - 634,
-    width: 1504,
-    height: 634,
-    pixelsPerPoint: 1.5,
-  });
-  // A page that states its figure's box sets it there; a figure on a grid reaches past the box by its hang, and one
-  // drawn denser stands at its scale.
-  const region = { left: 60, top: 148, bottom: 848 };
+test("a plate's frame is where the house class sets its figure", async () => {
+  // The figure stands at its region's left and top, and reaches past them by its hang, in px of the drawing space.
+  const region = { left: 60, top: 148 };
   assert.deepEqual(
-    plateFrame(
-      { width: 1800, height: 1080, reading: "none", region, hang: { x: 75, y: 15 }, scale: 2 },
-      house,
-    ),
-    { x: 60 - 25, y: 148 - 5, width: 600, height: 360, pixelsPerPoint: 3 },
+    plateFrame({ width: 1800, height: 1080, region, hang: { x: 75, y: 15 } }, house),
+    {
+      x: 60 - 50,
+      y: 148 - 10,
+      width: 1200,
+      height: 720,
+      pixelsPerPoint: 1.5,
+    },
   );
   // The house class sets the figure in the frame the record carries, and works none out.
   const typ = await fs.readFile(new URL("../src/overview/house.typ", import.meta.url), "utf8");
@@ -352,11 +340,6 @@ test("a plate's frame is where the house class sets its figure, under a summary 
     "  let (width, height) = (p.frame.width * 1pt, p.frame.height * 1pt)",
   ])
     assert.equal(typ.includes(`\n${line}\n`), true, line);
-  const record = await fs.readFile(new URL("../src/plates/record.mjs", import.meta.url), "utf8");
-  assert.match(
-    record,
-    /standfirst: plate\.reading === "above" \? plate\.standfirst\.lines : null/u,
-  );
 });
 
 test("a plate's entry holds what the build knows of it, and no key for what it does not", () => {

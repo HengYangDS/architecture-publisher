@@ -10,6 +10,7 @@ import { paletteStyle } from "../src/style.mjs";
 import { loadTypefaces } from "../src/poster/text.mjs";
 import { readingFigures } from "../src/poster/specimen.mjs";
 import { minimalModel } from "./fixtures/models.mjs";
+import { STANDS } from "./fixtures/plates-typeset.mjs";
 import { readPng } from "./fixtures/png.mjs";
 import { recordFacts } from "./fixtures/record-facts.mjs";
 import { HOUSE_TOKENS, typefaces } from "./fixtures/strips.mjs";
@@ -95,7 +96,7 @@ async function platesOf(
       height: 1071,
       // The blank figure draws on its whole canvas.
       extent: { x: 0, y: 0, width: 2256, height: 1071 },
-      share: 1,
+      ...STANDS,
       reading: "none",
       title: "View 1",
       question: "What does view 1 show?",

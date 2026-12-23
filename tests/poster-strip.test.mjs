@@ -26,6 +26,8 @@ import {
   outlineOf,
   stripOf,
   lengthOf,
+  longestIn,
+  filesSaid,
 } from "./fixtures/strips.mjs";
 
 // The strip of a part: strips on one scale, their files, the hub and the box a part keeps; the part as a whole is
@@ -37,8 +39,6 @@ const DASH = Object.freeze({
   retired: TABLE.rows.retired.dash.join(" "),
 });
 
-/** The largest part's strip, in px: every other part's strip is as long for its share of the largest's bytes. */
-const LONGEST = 320;
 /** The bytes of the largest part of the strip work, the supplies. */
 const MOST = 56000;
 
@@ -48,7 +48,7 @@ test("a strip is as long as its part's bytes on one scale, the largest part long
   } = await platesIn(stripModel(), stripStyle());
   for (const [id, { bytes }] of PARTS) {
     const length = lengthOf(stripOf(plate, id));
-    const expected = Math.max(2, (LONGEST * bytes) / MOST);
+    const expected = Math.max(2, (longestIn(plate) * bytes) / MOST);
     assert.ok(Math.abs(length - expected) <= 0.15, `${id}: ${length} for ${expected}`);
   }
   // Lengths stand as the bytes do: the supplies own 56 KB and the builder 21 KB.
@@ -59,26 +59,20 @@ test("a strip is as long as its part's bytes on one scale, the largest part long
     [...PARTS.keys()].flatMap((id) => stripOf(plate, id).map((s) => s.height)),
   );
   assert.deepEqual([...heights], [12]);
-  // A part's card is as wide as the widest of its regions within its padding: the supplies' strip, the plates'
-  // longest, stands within the card's padding, and their counts end at the card's right padding.
+  // The supplies' strip, the plates' longest, stands within its card's padding.
   const supplies = stripOf(plate, "supplies");
   const card = outlineOf(plate, "supplies");
   const pad = supplies[0].x - card.x;
-  const inner = card.x + card.width - pad;
-  const counts = plate.runs.find(({ text }) => text === "3 files, 56 KB");
-  assert.ok(supplies[0].x + lengthOf(supplies) <= inner + 0.2, String(lengthOf(supplies)));
-  assert.ok(Math.abs(counts.x + counts.width - inner) < 0.2, String(counts.x + counts.width));
-  // The composer's text is wider than its strip, so its counts stand beyond it.
+  assert.ok(supplies[0].x + lengthOf(supplies) <= card.x + card.width - pad + 0.2);
   const composer = stripOf(plate, "composer");
-  const composed = plate.runs.find(({ text }) => text === "2 files, 4 KB");
-  assert.ok(composed.x + composed.width > composer[0].x + lengthOf(composer) + 100);
   // The kind's label follows the kind's icon, which sets the caption's left, in the muted colour of a detail.
   const kind = plate.runs.find(
     ({ text, x }) => text === "stage" && x > composer[0].x && x < composer[0].x + 40,
   );
   assert.equal(kind?.color, INDIGO.palette.soft);
-  assert.ok(plate.runs.some(({ text }) => text === "1 file, < 1 KB"));
-  // The part's detail stands in its note beside the figure, not on its card.
+  // What a part's files number and weigh stands on its note's name line, and its detail under it, not on its card.
+  assert.deepEqual(filesSaid(plate), ["1 file, 21 KB"]);
+  assert.ok(!plate.runs.some(({ text }) => / files?, /u.test(text)));
   assert.ok(
     plate.notes.columns
       .flatMap((/** @type {any} */ column) => column.lines)
@@ -86,9 +80,8 @@ test("a strip is as long as its part's bytes on one scale, the largest part long
   );
 });
 
-test("every plate of the plates measure its strips on the same scale, whatever its type step", async () => {
-  // Four more parts that use the supplies set the plate of all ten in a smaller type than the plate of two. What a
-  // part states no longer does: a plate is composed for cards without their details.
+test("every plate of a work measures its strips on one scale, at the one type step of the work", async () => {
+  // Four more parts that use the supplies crowd the plate of all ten; the plate of two takes its type step with it.
   const base = stripModel();
   const extra = [1, 2, 3, 4].map((index) => ({
     id: `stage${index}`,
@@ -120,10 +113,11 @@ test("every plate of the plates measure its strips on the same scale, whatever i
   });
   const { plates } = await platesIn(model, stripStyle());
   const [all, pair] = plates;
-  assert.ok(all.step < pair.step, `${all.step} and ${pair.step}`);
+  assert.equal(all.step, pair.step);
+  const longest = longestIn(all);
   for (const plate of plates) {
-    assert.ok(Math.abs(lengthOf(stripOf(plate, "supplies")) - LONGEST) <= 0.15);
-    assert.ok(Math.abs(lengthOf(stripOf(plate, "builder")) - (LONGEST * 21000) / MOST) <= 0.15);
+    assert.ok(Math.abs(lengthOf(stripOf(plate, "supplies")) - longest) <= 0.15);
+    assert.ok(Math.abs(lengthOf(stripOf(plate, "builder")) - (longest * 21000) / MOST) <= 0.15);
   }
 });
 
@@ -258,7 +252,7 @@ test("a planned or retired part's card is outlined in its status's dashes, and k
   assert.equal(outlineOf(plate, "builder").dash, null);
   // A retired part's label is muted, and the strip of the files it still owns is as long as its bytes.
   assert.equal(labelOf(plate, "record").color, INDIGO.palette.soft);
-  const expected = (LONGEST * PARTS.get("record").bytes) / MOST;
+  const expected = (longestIn(plate) * PARTS.get("record").bytes) / MOST;
   assert.ok(Math.abs(lengthOf(stripOf(plate, "record")) - expected) <= 0.15);
   // No strip is outlined: a status is its card's pattern.
   assert.deepEqual(
@@ -286,7 +280,6 @@ test("a part of empty files is the shortest strip, its files sharing it evenly",
   } = await platesIn(stripModel(), stripStyle(INDIGO, parts));
   const [first, second] = stripOf(plate, "words");
   assert.deepEqual([first.width, second.width], [1, 1]);
-  assert.ok(plate.runs.some(({ text }) => text === "2 files, 0 KB"));
 });
 
 test("a part whose label cannot break within any box is refused", () => {
@@ -320,8 +313,7 @@ test("the parts of a row share one height, and a wire leaves a short part at the
     minimalModel({
       id: "feet",
       components: [
-        // A part's details stand in its note beside the figure, not on its card; the tall part is tall by its strip
-        // and its counts, which the short one, owning no file, does not draw.
+        // The tall part is tall by its strip, which the short one, owning no file, does not draw.
         { id: "tall", label: "Tall part" },
         { id: "short", label: "Short part" },
         { id: "sink", label: "Sink" },
@@ -350,11 +342,7 @@ test("the parts of a row share one height, and a wire leaves a short part at the
     plates: [plate],
   } = await platesIn(model, stripStyle(INDIGO, parts));
   const [tall, short] = [outlineOf(plate, "tall"), outlineOf(plate, "short")];
-  const name = plate.runs.find(({ text }) => text === "Short part");
-  const caption = plate.runs.find(({ text }) => text === "1 file, 4 KB");
-  // The two parts share a row: the tall one's counts run well below the short one's name, and their cards are as
-  // tall as each other, the short one's spare height at its foot.
-  assert.ok(caption.baseline > name.baseline + 20);
+  // The two parts share a row: their cards are as tall as each other.
   assert.deepEqual([short.y, short.height], [tall.y, tall.height]);
   const starts = [...plate.svg.matchAll(/<path d="M([\d.]+),([\d.]+)[^"]*" fill="none"/gu)].map(
     ([, x, y]) => [Number(x), Number(y)],
@@ -382,7 +370,6 @@ test("a plate whose notes carry its parts' details sets its cards without them",
   } = await platesIn(model);
   assert.ok(plate.notes, "the plate carries no notes record");
   assert.equal(plate.notes.place, "beside");
-  assert.equal(plate.composition.details, false);
   assert.equal(plate.composition.notes.why, undefined);
   /** @type {Map<number, any[]>} */
   const rows = new Map();

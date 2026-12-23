@@ -15,8 +15,8 @@ const PLATE = plateSummary(
   {
     page: 1,
     views: ["a"],
-    share: 0.6,
-    reading: "beside",
+    names: 16,
+    reading: "set",
     composition: {},
     measures: {},
     misses: [],

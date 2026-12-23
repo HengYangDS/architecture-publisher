@@ -123,9 +123,8 @@ archpub check model.json --repo shop
 ◆  Files  3 files verified
 │
 │  Plates
-▲  01  order-path · figure 75% of the body, beside its reading · misses
-│      emptyShare 0.403 (limit 0.12), blankBand 432 (limit 96) and holes 0.822
-│      (limit 0.4)
+▲  01  order-path · names at 16 pt, beside its reading · misses emptyShare 0.444
+│      (limit 0.12), blankBand 480 (limit 96) and holes 0.919 (limit 0.4)
 │
 │  Data
 ●  Statements  3 components, 2 relations and 0 groups: 5 cited, 0 unchecked and

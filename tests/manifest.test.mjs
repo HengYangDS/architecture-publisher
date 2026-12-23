@@ -6,8 +6,8 @@ test("a plate's record names its images and its figure's two files, lists the ba
   const plate = {
     page: 3,
     views: ["request-path", "failures"],
-    share: 0.62,
-    reading: "beside",
+    reading: "set",
+    names: 16,
     composition: { columns: 3, rows: 2 },
     measures: { ink: 0.41 },
     misses: [],
@@ -17,8 +17,8 @@ test("a plate's record names its images and its figure's two files, lists the ba
   assert.deepEqual(Object.keys(balanced), [
     "page",
     "views",
-    "share",
     "reading",
+    "names",
     "images",
     "figures",
     "composition",

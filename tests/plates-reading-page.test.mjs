@@ -66,14 +66,14 @@ test("the reading page's rows are the marks the edition draws, each with its sam
   // The specimen is a part of the work drawn at the largest type step, with its regions' boxes inside its card; the
   // bar straddles the card's left edge, as the plate draws it, and runs down its side.
   assert.equal(reading.specimen.runs[0].size, figureStyles(POSTER.steps.at(-1)).name.size);
-  for (const label of reading.labels) {
+  for (const label of reading.labels.filter(({ id }) => id !== "number")) {
     assert.ok(label.box.y >= reading.specimen.card.y, label.id);
     assert.ok(
       label.box.y + label.box.height <=
         reading.specimen.card.y + reading.specimen.card.height + 0.1,
       label.id,
     );
-    if (label.id !== "bar") {
+    if (label.id !== "bar" && label.id !== "number") {
       assert.ok(label.box.x >= reading.specimen.card.x, label.id);
       assert.ok(
         label.box.x + label.box.width <=
@@ -84,7 +84,7 @@ test("the reading page's rows are the marks the edition draws, each with its sam
   }
   assert.deepEqual(
     reading.labels.map(({ id }) => id),
-    ["bar", "name", "strip", "kind", "count", "details"],
+    ["bar", "name", "strip", "kind", "number"],
   );
   assert.deepEqual(
     reading.groups.map(({ heading }) => heading),
@@ -93,7 +93,7 @@ test("the reading page's rows are the marks the edition draws, each with its sam
   const [part, strip, lines] = reading.groups;
   assert.deepEqual(
     part.rows.map(({ label }) => label),
-    ["Name", "Kind", "Count", "Details", "Bar"],
+    ["Name", "Kind", "Bar", "Number"],
   );
   assert.ok(part.rows.every((row) => row.text.length > 0 && !("shape" in row)));
   // The strip's rows are the scale the plates draw and the age bands the plates show, dated by the pin's commit.
@@ -142,12 +142,16 @@ test("a model without a checkout draws its first part and no strip rows, and a m
     reading.labels.map(({ id }) => id),
     ["bar", "name", "kind"],
   );
-  const [part, strip, lines] = reading.groups;
+  // A model without a checkout draws no strip, so the page has no group of it.
+  assert.deepEqual(
+    reading.groups.map(({ heading }) => heading),
+    ["A part", "Lines and grounds"],
+  );
+  const [part, lines] = reading.groups;
   assert.deepEqual(
     part.rows.map(({ label }) => label),
     ["Name", "Kind", "Bar"],
   );
-  assert.deepEqual(strip.rows, [], "a model without a checkout draws no strip");
   assert.deepEqual(
     lines.rows.map(({ shape }) => shape),
     ["relation", "boundary"],
@@ -159,7 +163,21 @@ test("the specimen is the part whose strip teaches the most, and the first part 
   const model = stripModel();
   const figures = readingFigures({ model, typefaces, icons, style: stripStyle() }, []);
   assert.equal(figures.specimen.id, "builder");
-  assert.ok("strip" in figures.specimen.regions && "details" in figures.specimen.regions);
+  assert.ok("strip" in figures.specimen.regions);
+  // The specimen is a card as a plate draws it: its details stand in its note, whose number it carries where the
+  // plates set one.
+  assert.equal(figures.specimen.disc, null);
+  const [first] = figures.specimen.runs;
+  assert.deepEqual(
+    figures.specimen.runs.map(({ text }) => text),
+    [figures.specimen.label, "stage"],
+  );
+  const noted = readingFigures({ model, typefaces, icons, style: stripStyle() }, [
+    { discs: [{ id: "builder", number: 4, x: 0, y: 0 }] },
+  ]).specimen;
+  assert.equal(noted.disc.number, 4);
+  assert.deepEqual([noted.disc.x, noted.disc.y], [noted.card.x + noted.card.width, noted.card.y]);
+  assert.ok(first.x < noted.regions.number.x);
   const bare = readingFigures({ model, typefaces, icons, style: { tokens: HOUSE_TOKENS } }, []);
   assert.equal(bare.specimen.id, model.components[0].id);
   assert.equal("strip" in bare.specimen.regions, false);
@@ -186,7 +204,9 @@ test("a matrix plate's count, hub and statuses stand as its cells, and a legend 
       { shape: "bracket", label: "inside the repository" },
     ],
   };
-  const rows = recordOf({ model, plates: [matrix], facts: recordFacts() }).reading.groups[2].rows;
+  const rows = recordOf({ model, plates: [matrix], facts: recordFacts() }).reading.groups.at(
+    -1,
+  ).rows;
   assert.deepEqual(
     rows.map(({ shape }) => shape),
     ["relation", "cell", "cell", "bracket", "cell", "cell"],
@@ -201,7 +221,7 @@ test("a matrix plate's count, hub and statuses stand as its cells, and a legend 
     facts: recordFacts(),
   }).reading;
   assert.deepEqual(
-    bare.groups[2].rows.map(({ shape }) => shape),
+    bare.groups.at(-1).rows.map(({ shape }) => shape),
     ["relation"],
     "a plate whose legend and lines hold nothing teaches only the relation's line",
   );
@@ -266,7 +286,6 @@ test("the reading page stands between the contents and the overview, bookmarked 
     "Name",
     "Kind",
     "A PART",
-    "ITS STRIP",
     "LINES AND GROUNDS",
     "KINDS IN THE PLATES",
   ])
@@ -281,12 +300,20 @@ test("every language sets its reading page, and a sentence longer than two lines
   for (const locale of ["en", "zh-CN", "zh-TW", "es", "ko"]) {
     const model = work(locale);
     const words = platesWordsOf(locale).guide;
-    const set = await evalPlates(t, { model, plates: [plateOf(1, ["a", "b"])] }, READING);
+    // The specimen's part has a note on the plate, so the page teaches its number too.
+    const noted = {
+      ...plateOf(1, ["a", "b"]),
+      reading: "notes",
+      discs: [{ id: "a", number: 1, x: 20, y: 20 }],
+      notes: { columns: [], summary: { lines: [] }, disc: { radius: 8, size: 10 } },
+    };
+    const set = await evalPlates(t, { model, plates: [noted] }, READING);
     // Title page, contents, the reading page, the plate, the index.
     assert.equal(set.pages, 5, locale);
     const texts = set.boxes.filter(({ page }) => page === 3).map(({ text }) => text);
     assert.ok(texts.includes(words.title), `${locale}: ${texts.join(" | ")}`);
     assert.ok(texts.includes(words.partHeading.toUpperCase()), locale);
+    assert.ok(texts.includes(words.labels.number), `${locale}: ${texts.join(" | ")}`);
   }
   const model = work("en");
   const input = { model, plates: [plateOf(1, ["a", "b"])] };

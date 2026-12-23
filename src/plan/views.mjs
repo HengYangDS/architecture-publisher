@@ -230,11 +230,13 @@ async function admitAll(views, admit) {
  */
 function viewProblems(view, measured) {
   if (measured.refusal) {
-    // A problem already placed under its view keeps its path.
+    // A problem already placed under its view, or at a part of the model, keeps its path.
     const under = `/views/${view.id}`;
     return measured.refusal.problems.map((problem) => ({
       ...problem,
-      path: problem.path?.startsWith(under) ? problem.path : `${under}${problem.path ?? ""}`,
+      path: [under, "/components/"].some((own) => problem.path?.startsWith(own))
+        ? problem.path
+        : `${under}${problem.path ?? ""}`,
     }));
   }
   return [

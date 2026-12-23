@@ -37,7 +37,7 @@ heading.
 The type ladder the portrait booklet set its roles on (anchor 16, ratio 1.2) left the product with the booklet;
 0.27.0 is the last release that holds it, should the plates' type be revised onto a ladder.
 
-**Strokes.** A card's border, a tier's ring, an icon's stroke and a matrix's cell rules and diagonal are named
+**Strokes.** A card's border, an icon's stroke and a matrix's cell rules and diagonal are named
 strokes; the rules, hairlines, rings and the cover's bar are named weights. A dash is stated with its line row, in
 the plate's drawing space.
 
@@ -66,7 +66,7 @@ it, and that is a decision, not an omission.
 | panel       | a passage set as one                                                  | a padded figure                          | a callout              |
 | rule        | a division                                                            | a hairline or a rule                     | a hairline or a rule   |
 | key         | how to read the page                                                  | a key line                               | a legend               |
-| figure band | the drawing's box                                                     | one band, 75% of the body                | full width             |
+| figure band | the drawing's box                                                     | the page's region, one for every figure  | full width             |
 | course      | an ordered run of steps with parallel stations, a return and a record | —                                        | the summary page       |
 
 `lines.md` writes out the rows of `state`, `relation`, `emphasis`, `boundary` and `citations` from the `lines`
@@ -74,11 +74,12 @@ section of `src/house.json`.
 
 ## Composition
 
-- **Landscape plate.** One view a page, 1600 × 900; the figure takes 75% of the body and the words 25%; the band
-  is computed once and the page scales the figure into it.
+- **Landscape plate.** One view a page, 1600 × 900; every figure takes the region its page gives, 75% of the body
+  where the page style states none of its own, and the words stand beside it. The
+  [grid](compositions.md#the-figure-and-its-region) that divides the region is one for every style.
 - **The reading page.** One page after the contents and before the overview teaches the plates' marks once: one
   part of the work drawn as a plate draws a part, at the largest type step and enlarged, with each of its regions
-  named in the paper beside it; the kinds the plates show, each with its icon, label and count; and three groups of
+  named in the paper beside it, and the number that leads to its note; the kinds the plates show, each with its icon, label and count; and three groups of
   rows side by side — a part, its strip, lines and grounds — whose samples are the edition's own legend entries and
   whose sentences are the plates' words in the model's language. A row stands only where a plate of the edition
   draws its mark; a sentence longer than two lines is refused with `plates_reading_page_too_long`.

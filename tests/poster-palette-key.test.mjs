@@ -22,6 +22,8 @@ import {
   wiresOf,
   stripOf,
   lengthOf,
+  longestIn,
+  filesSaid,
   REFERENCE,
 } from "./fixtures/strips.mjs";
 
@@ -57,11 +59,11 @@ test("a plate's key lists exactly the marks it shows, each with a real sample", 
     },
     { shape: "band", band: 0, color: INDIGO.dye.newest, label: "≤ 7 d" },
     { shape: "band", band: 2, color: INDIGO.dye.older, label: "30–90 d" },
-    // 20 KB on the scale where the largest part, 56 KB, is 320 px long.
+    // 20 KB on the scale where the largest part, 56 KB, is as long as the plates draw one.
     {
       shape: "length",
       bytes: 20000,
-      length: 114.3,
+      length: Number(((longestIn(plate) * 20) / 56).toFixed(1)),
       thickness: 12,
       // A sample strip, dyed as the lightest strips are, so it reads as one of them and no louder.
       color: INDIGO.dye.newest,
@@ -99,10 +101,8 @@ test("a plate in Chinese sets its captions and key in Chinese", async () => {
     plates: [plate],
   } = await platesIn(stripModel("zh-CN"), stripStyle(INDIGO, parts));
   const texts = plate.runs.map(({ text }) => text);
-  for (const text of ["2 个文件，4 KB", "1 个文件，6 KB", "阶段", "外部工具"])
-    assert.ok(texts.includes(text), text);
-  // A part that owns no file has no count and no words in its place.
-  assert.ok(!texts.includes("没有所属文件"));
+  for (const text of ["阶段", "外部工具"]) assert.ok(texts.includes(text), text);
+  assert.deepEqual(filesSaid(plate), ["1 个文件，21 KB"]);
   assert.deepEqual(
     plate.legend.slice(0, 8).map(({ label }) => label),
     [
@@ -192,7 +192,6 @@ test("an overview's group is made of its members' files in path order", async ()
     stripOf(overview, "plates").map(({ fill }) => fill),
     [INDIGO.dye.older, INDIGO.dye.newest, INDIGO.dye.older],
   );
-  assert.ok(overview.runs.some(({ text }) => text === "4 files, 13 KB"));
   assert.ok(overview.runs.some(({ text }) => text === "group"));
   // Two relations into the supplies are not a hub.
   assert.ok(wiresOf(overview.svg).every(({ stroke }) => stroke !== INDIGO.dye.oldest));
@@ -214,9 +213,9 @@ test("a group larger than every part sets the plates' scale, on its own plate an
     plates[views.findIndex((view) => view.origin === origin && view.id === id)];
   // 77 KB of the builder and the supplies is the longest strip; the supplies' 56 KB is 56/77 of it.
   const overview = plates[views.findIndex(({ origin }) => origin === "overview")];
-  assert.ok(Math.abs(lengthOf(stripOf(overview, "plates")) - 320) <= 0.15);
+  assert.ok(Math.abs(lengthOf(stripOf(overview, "plates")) - longestIn(overview)) <= 0.15);
   const members = at("group", "plates");
-  const expected = (320 * 56000) / 77000;
+  const expected = (longestIn(members) * 56000) / 77000;
   assert.ok(Math.abs(lengthOf(stripOf(members, "supplies")) - expected) <= 0.15);
 });
 
@@ -284,7 +283,9 @@ test("the house tokens draw the plates of no style given, pinned by their digest
   // plates; no card, wire, label or arrow moved. Until then it was ca479a87….
   // Moved on 2026-12-18 by the figure share change from 70% to 75%: the automatic view lays out differently at the
   // wider figure box; strips draw at a larger length. Until then it was 43373481….
-  const drawn = "6c01760c043df31db5ea19e5b76c819389cdadfeba7ed9c53b4fc1b12fcb0bf8";
+  // Moved on 2026-12-23 by the plates' one grid: the cards stand on its columns in the page's region, hold a name, a
+  // strip and a kind, and the wires were chosen anew. Until then it was 6c01760c….
+  const drawn = "3bc837d87cc5b8a1f973f81da0275ed40d26dd397753f13706e626bbfaa4b919";
   const unnamed = await platesIn(model);
   assert.equal(digest(unnamed.plates), drawn);
   const named = await platesIn(model, { tokens: HOUSE_TOKENS });

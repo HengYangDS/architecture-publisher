@@ -2,41 +2,15 @@ import { presentation } from "../../kinds.mjs";
 import { compareRanks, drawnRelations, tiesOf } from "./free.mjs";
 
 /**
- * A view's main path, the line a spine (`spine.mjs`) is drawn along, and the spine's rule, which reads the path from
- * the view's parts and relations and its model's kinds alone, so that the choice is the view's and the same in every
- * language.
+ * A view's main path, the line a spine (`spine.mjs`) is drawn along, read from the view's parts and relations and its
+ * model's kinds alone, so that it is the same in every language.
  */
-
-/**
- * The spine's rule: a view is a sequence, and drawn as a spine where its author names no composition and declares no
- * tiers, when a directed path through its relations has at least `stations` stations; its stations alone are at least
- * `coverage` of the view's parts; at least `neighbours` of the view's relations join two stations that are neighbours
- * on it; no station sends relations to more than `sends` parts; and every part off the path relates to a station, so
- * that each stands beside one as a branch. The owner's delegate set the numbers on 2026-11-28
- * (docs/research/spine.md), after five rounds of a prototype and three committees of three seats, agents and not
- * people, read the views in tiers of six works. Five stations are the second committee's, all three seats agreeing;
- * 60% of the parts is the second decision's, from the seats' 60% and 70%. Half of the relations: that decision asked
- * for 60%, which the third round measured to admit no view of the census, the highest share being 6 of 11; at half the
- * rule admits the views the seats read as sequences and refuses those they rejected. Three parts sent to: a station
- * that drives four parts or more is a fan, the reading the seats gave the relay of a request path; counted by the
- * relations a station sends, three keeps the view the third committee chose as a spine and refuses that relay, which
- * no bound on the parts a station relates to either way does, and a seat had proposed the same bound before it was
- * measured. A branch for every part off the path is the first committee's ask, branches one level deep, which the
- * second round's prototype read so; the Change's holder restored it at review, so that a view whose spine would have
- * no place for a part is refused by the rule, from its model, and not by its plate.
- */
-const SPINE_RULE = Object.freeze({ stations: 5, coverage: 0.6, neighbours: 0.5, sends: 3 });
-
-/** The clauses of the spine's rule, in the order a refusal names the first a view's path misses. */
-const CLAUSES = Object.freeze(
-  /** @type {const} */ (["stations", "coverage", "neighbours", "sends", "attached"]),
-);
 
 /**
  * The most partial paths the walk for the main path reads, so that a dense view is read in bounded time. On the six
  * works and the tests' fixture models no view needs more than 89. A view with more, which only a dense graph has (nine
  * parts each sending to all the others have about a million), is read only so far, in the order of its parts' ids: it
- * may then be refused, or given a shorter path, where a path left unread would be taken.
+ * may then be given a shorter path than one left unread.
  */
 const VISITS = 200_000;
 
@@ -75,15 +49,13 @@ export function branchesOn(path, ids, ties) {
 }
 
 /**
- * A view's main path and what the spine's rule reads of it: of the directed paths through the view's relations whose
- * inner stations lie inside the repository (a part outside may start or end it), the one that leaves no part related
- * to no station, which a spine has a place for only in a row of its own, then meets the most of the rule's clauses,
- * then has the most stations, the most relations joining neighbouring stations, the fewest parts that relate to no
- * station, and its parts' ids in order. The walk takes its starts and each station's next in the order of their ids,
- * so that a work's languages, which share ids but not always the order of their parts, read one path. The view is
- * admitted when that path meets every clause, which it does where any path the walk reads (`VISITS`) does; else `why`
- * names the first clause it misses. Each other part related to a station is a branch (`branchesOn`). Null for a view
- * whose relations make no path of two parts.
+ * A view's main path: of the directed paths through the view's relations whose inner stations lie inside the repository
+ * (a part outside may start or end it), the one that leaves no part related to no station, which a spine has a place
+ * for only in a row of its own, then has the most stations, the most relations joining neighbouring stations, the
+ * fewest parts that relate to no station, and its parts' ids in order. The walk takes its starts and each station's
+ * next in the order of their ids, so that a work's languages, which share ids but not always the order of their parts,
+ * read one path. Each other part related to a station is a branch (`branchesOn`). Null for a view whose relations make
+ * no path of two parts.
  * @param {any} model
  * @param {import("../../plan/views.mjs").View} view
  */
@@ -109,23 +81,14 @@ export function pathOf(model, view) {
       ({ from, to }) =>
         at.has(from) && at.has(to) && Math.abs(Number(at.get(to)) - Number(at.get(from))) === 1,
     ).length;
-    const meets = {
-      stations: path.length >= SPINE_RULE.stations,
-      coverage: path.length / ids.length >= SPINE_RULE.coverage - 1e-9,
-      neighbours: joined / Math.max(1, relations.length) >= SPINE_RULE.neighbours - 1e-9,
-      sends: path.every((id) => /** @type {string[]} */ (sent.get(id)).length <= SPINE_RULE.sends),
-      attached: !orphans.length,
-    };
-    const passed = CLAUSES.filter((clause) => meets[clause]).length;
     const rank = [
       orphans.length ? 1 : 0,
-      -passed,
       -path.length,
       -joined,
       orphans.length,
       ...path.map((id) => Number(order.get(id))),
     ];
-    return { stations: path, branches, orphans, meets, rank };
+    return { stations: path, branches, orphans, rank };
   };
   /** The best path read so far, held where the walk's calls reach it. */
   /** @type {{ path: ReturnType<typeof read> | null }} */
@@ -151,7 +114,6 @@ export function pathOf(model, view) {
   };
   for (const id of [...ids].sort()) walk([id], new Set([id]));
   if (!best.path) return null;
-  const { stations, branches, orphans, meets } = best.path;
-  const why = CLAUSES.find((clause) => !meets[clause]) ?? null;
-  return { stations, branches, orphans, admitted: !why, why };
+  const { stations, branches, orphans } = best.path;
+  return { stations, branches, orphans };
 }

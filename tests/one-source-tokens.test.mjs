@@ -51,7 +51,6 @@ const MEASURES = Object.freeze({
   "weights.furtherCourse": ["weight"],
   "weights.aside": ["length", "weight"],
   "strokes.card": [],
-  "strokes.tier": [],
   "strokes.icon": [],
   "strokes.cellRule": [],
   "strokes.diagonal": [],
@@ -156,11 +155,11 @@ const REACHED = Object.freeze({
   "plates.fromBottom": {
     by: ["(?:HOUSE|house|_house)\\.plates\\.fromBottom", "_e\\.fromBottom"],
   },
-  // The notes' least size and step, and the body's twelve-module grid with the figure's share of it, are the
-  // engine's: the plates' composition reads them, and no page sets them.
+  // The notes' least size and step, and the grid every figure stands on, are the engine's: the plates' composition
+  // reads them, and the class only the figure's share and the gutter.
   "plates.notes": { by: ["(?:HOUSE|house|_house)\\.plates\\.notes"] },
   "plates.grid": { by: ["(?:HOUSE|house|_house)\\.plates\\.grid"] },
-  "plates.grid.figure": { by: ["(?:HOUSE|house|_house)\\.plates\\.grid\\.figure"] },
+  "plates.grid.hang": { by: ["hang"] },
   "plates.answer": { by: ["(?:HOUSE|house|_house)\\.plates\\.answer", "_e\\.answer"] },
   "plates.panel": { by: ["(?:HOUSE|house|_house)\\.plates\\.panel"] },
 });
@@ -385,7 +384,6 @@ test("the values the class sets its pages by are those it has always set them by
     "weights.furtherCourse": 2,
     "weights.aside": 1.5,
     "strokes.card": 1.2,
-    "strokes.tier": 1.4,
     "strokes.icon": 2,
     "strokes.cellRule": 0.6,
     "strokes.diagonal": 0.6,

@@ -39,16 +39,26 @@ const sheetPage = (page, size) => {
   const down = (size.height - outer - inner) / rows;
   const column = (/** @type {number} */ n) => inner + n * across;
   const top = inner + cut.band * down;
+  const drawing = column(cut.drawing);
+  const { inset } = page.sheet;
   return {
     ...page,
-    body: { top: inner, bottom: top, left: inner, right: size.width - inner },
+    body: {
+      top: inner + inset.y,
+      bottom: top - inset.y,
+      left: inner + inset.x,
+      right: drawing - inset.x,
+    },
     sheet: {
       ...page.sheet,
       edges: {
+        left: inner,
+        right: size.width - inner,
+        head: inner,
         top,
         bottom: size.height - inner,
         relations: column(cut.relations),
-        drawing: column(cut.drawing),
+        drawing,
       },
     },
   };
@@ -167,33 +177,22 @@ export const bodyOf = (house) => frameOf(house).body;
 /**
  * Where a plate's figure stands on its page, in points from the page's top left corner, and the scale of its
  * drawing space: an element at `x` in the drawing space stands at `x / pixelsPerPoint` points right of the
- * frame's left edge. A figure stands at the left and the top of the box its page states (`region`), or of the house's
- * body where it states none; under a summary set above it, it stands on the body's bottom. A figure on a grid reaches
- * past its region by its `hang` on every side, and one drawn denser stands at its `scale`. This is the one place the
- * frame is worked out: the plates' record carries it to the house class, which sets the figure there.
- * @param {{ width: number, height: number, reading: string, scale?: number, hang?: { x: number, y: number } | null,
- *   region?: { left?: number, top: number, bottom: number } }} plate a composed plate: its figure's width and height
- *   in the drawing space, where it stands, and whether its summary is set above it
+ * frame's left edge. A figure stands at the left and the top of the region its page gives it and reaches past it by
+ * its `hang` on every side. This is the one place the frame is worked out: the plates' record carries it to the house
+ * class, which sets the figure there.
+ * @param {{ width: number, height: number, hang: { x: number, y: number }, region: { left: number, top: number } }} plate
+ *   a composed plate: its figure's width, height and hang in the drawing space, and its region in points
  * @param {Parameters<typeof bodyOf>[0] & { plate: { pixelsPerPoint: number } }} house the house's tokens
  */
 export function plateFrame(plate, house) {
-  const pixelsPerPoint = house.plate.pixelsPerPoint * (plate.scale ?? 1);
-  const body = bodyOf(house);
-  const {
-    left = body.x,
-    top,
-    bottom,
-  } = plate.region ?? {
-    top: body.y,
-    bottom: body.y + body.height,
-  };
-  const { x, y } = plate.hang ?? { x: 0, y: 0 };
-  const height = plate.height / pixelsPerPoint;
+  const { pixelsPerPoint } = house.plate;
+  const { left, top } = plate.region;
+  const { x, y } = plate.hang;
   return {
     x: left - x / pixelsPerPoint,
-    y: plate.reading === "above" ? bottom - height : top - y / pixelsPerPoint,
+    y: top - y / pixelsPerPoint,
     width: plate.width / pixelsPerPoint,
-    height,
+    height: plate.height / pixelsPerPoint,
     pixelsPerPoint,
   };
 }
@@ -203,3 +202,19 @@ export const HOUSE_FRAME = frameOf(HOUSE);
 
 /** The body's box of the house's page. */
 export const HOUSE_BODY = HOUSE_FRAME.body;
+
+/**
+ * The region a figure takes beside the house's reading column, on every plate of a style whose page states none of its
+ * own: the figure's share of the body, less the paper (`plates.grid.hang`) its boundary's edge hangs in. In points
+ * from the page's edges, as a page states its own.
+ */
+export const HOUSE_REGION = (() => {
+  const { figure, hang } = HOUSE.plates.grid;
+  const { x, y, width, height } = HOUSE_BODY;
+  return Object.freeze({
+    left: x + hang.x,
+    right: x + width * figure - hang.x,
+    top: y + hang.y,
+    bottom: y + height - hang.y,
+  });
+})();

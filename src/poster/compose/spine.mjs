@@ -16,8 +16,8 @@ import { branchesOn } from "./spine-path.mjs";
 import { wireSpine } from "./spine-wires.mjs";
 
 /**
- * The spine: a view whose relations run along one main path (`pathOf`), where the spine's rule (`composition.mjs`) takes the
- * view or its author names the composition, drawn as that path folded into two or three rows so that the figure fills
+ * The spine: a view whose author names the composition, its relations running along one main path (`pathOf`), drawn as
+ * that path folded into two or three rows so that the figure fills
  * its frame. The path's parts are stations, each row read left to right and back (the serpentine), the line turning at
  * the frame's side with an arrowhead under the turn; each relation from a station to the next is drawn as the view's
  * heavy line. Every other part is a branch beside its station, and a part an author's spine leaves related to no
@@ -163,9 +163,8 @@ function balanceBefore(layout, tab, field) {
 
 /**
  * The order of a spine's candidates: the fewest crossings, then the fewest route defects, then the fewest gates
- * missed, then the largest type step, the least blank, and compact cards before detailed ones. The radial figure and
- * the grid weigh the type step before the gates (`rankFree`); a spine, folded to fill its frame, weighs the gates
- * first, among the steps `spines` weighs in full.
+ * missed, then the largest type step and the least blank. The radial figure weighs the type step before the gates
+ * (`rankFree`); a spine, folded to fill its frame, weighs the gates first.
  */
 const rankSpine = (candidate) => [
   candidate.measured.crossings,
@@ -173,28 +172,22 @@ const rankSpine = (candidate) => [
   candidate.drawn.misses.length,
   -candidate.cards.index,
   candidate.drawn.balance.emptyShare + candidate.drawn.balance.holes,
-  candidate.cards.details ? 1 : 0,
 ];
 
 /**
  * The spine figures a plate may draw of a view in a field along its main path, best first by `rankSpine`, and, where
- * none is drawn, the furthest fault (`FAULTS`) any of its layouts came to. Every type step from the largest down to
- * `floor` is weighed, and below it only the first that draws one: for a spine a rule takes, the step of the view's
- * figure in tiers, so that a plate can say its spine would set smaller type; for one its author names, the smallest
- * step, so that every step the plate allows is weighed. At each step: every way of setting the path's ends
- * (`settingsOf`), of folding it into rows (`splitsOf`) and of setting its branches above or below (up to
+ * none is drawn, the furthest fault (`FAULTS`) any of its layouts came to. At each type step: every way of setting the
+ * path's ends (`settingsOf`), of folding it into rows (`splitsOf`) and of setting its branches above or below (up to
  * `SPINE.sides`), each band's cards near their stations or spread across it, the room left over shared evenly or first
  * by the gaps that hold a label, and an arch over or under its row; of these, those with the fewest crossings, route
- * defects and gates missed before drawing are drawn and weighed, the best of the step then with its cards' details,
- * where they fit. A path too short to fold into two rows of two has no spine and is refused as `parts`; the rule
- * admits none, so only a spine its author names comes to it.
+ * defects and gates missed before drawing are drawn and weighed. A path too short to fold into two rows of two has no
+ * spine and is refused as `parts`.
  * @param {{ model: any, typefaces: any, icons: any, style: any }} scene
  * @param {import("../../plan/views.mjs").View} view
  * @param {{ width: number, height: number }} field
  * @param {NonNullable<ReturnType<typeof import("./spine-path.mjs").pathOf>>} plan
- * @param {number} floor the smallest type step weighed in full
  */
-export function spines(scene, view, field, plan, floor) {
+export function spines(scene, view, field, plan) {
   if (!splitsOf(plan.stations.length).length) return { figures: [], fault: "parts" };
   const relations = drawnRelations(view);
   const ids = view.components.map(({ id }) => id);
@@ -227,14 +220,14 @@ export function spines(scene, view, field, plan, floor) {
   const reached = (/** @type {string} */ fault) => {
     furthest = Math.max(furthest, FAULTS.indexOf(fault));
   };
-  const atStep = (/** @type {number} */ index, /** @type {boolean} */ details, only = null) => {
-    const cards = cardsAt(scene, view, index, details);
+  const atStep = (/** @type {number} */ index) => {
+    const cards = cardsAt(scene, view, index);
     if (!cards) {
       reached("cards");
       return [];
     }
     const found = [];
-    for (const arrangement of only ? [only] : arrangements) {
+    for (const arrangement of arrangements) {
       const fold = foldSpine(cards, arrangement, figure);
       if ("fault" in fold) {
         reached(fold.fault);
@@ -273,18 +266,7 @@ export function spines(scene, view, field, plan, floor) {
     }
     return drawn;
   };
-  /** @type {any[]} */
-  const figures = [];
-  for (let index = POSTER.steps.length - 1; index >= 0; index -= 1) {
-    if (index < floor && figures.length) break;
-    const compact = atStep(index, false).sort((x, y) => compareRanks(rankSpine(x), rankSpine(y)));
-    if (!compact.length) continue;
-    const detailed = view.components.some((component) => component.details.length)
-      ? atStep(index, true, compact[0].arrangement)
-      : [];
-    figures.push(...compact, ...detailed);
-    if (index < floor) break;
-  }
+  const figures = [...POSTER.steps.keys()].flatMap(atStep);
   return figures.length
     ? { figures: figures.sort((x, y) => compareRanks(rankSpine(x), rankSpine(y))), fault: null }
     : { figures: [], fault: FAULTS[furthest] };

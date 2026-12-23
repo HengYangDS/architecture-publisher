@@ -1,4 +1,4 @@
-import { Refusal, refuse } from "../refusal.mjs";
+import { refuse } from "../refusal.mjs";
 import { MAXIMUM_LABEL_ROWS, solveChannel } from "./channel-solver/search.mjs";
 import {
   buildWires,
@@ -9,7 +9,7 @@ import {
 } from "./channels.mjs";
 import { measureLayout } from "./measure.mjs";
 import { classifyRelations, placeRows, splitCrossedBuses } from "./placement.mjs";
-import { LABELLED_ROW_LIMIT, ROW_LIMIT, viewRows } from "./rows.mjs";
+import { ROW_LIMIT, viewRows } from "./rows.mjs";
 
 /**
  * Lay out one view on the grid with one medium's metrics. Coordinates are local:
@@ -19,20 +19,20 @@ import { LABELLED_ROW_LIMIT, ROW_LIMIT, viewRows } from "./rows.mjs";
  *   lines: Array<{ text: string, role: "label" | "detail" }> }} LabelBox
  *   `set`, where a medium gives every label one place whatever its words, is the width its own words take of it
  * @typedef {{
- *   contentWidth: (labelled: boolean) => number,
+ *   contentWidth: number,
  *   card: { minWidth: number, maxWidth: number,
- *     natural?: (component: any) => number,
+ *     natural?: (component: any) => number, flush?: boolean,
  *     height: (component: any, width: number) => number,
  *     rowHeight?: (cards: Array<{ component: any, width: number }>) => number },
  *   label: (relation: any, maxWidth?: number) => LabelBox,
  *   external: (component: any) => boolean,
  *   centring?: "all" | "inside" | null,
- *   lanes?: boolean,
+ *   lanes?: boolean, around?: boolean,
  *   clearTurns?: boolean,
  *   trunked?: boolean,
  *   spans?: boolean,
  *   arrow?: number,
- *   spacing: { column: number, columnSpread?: number, columnStep?: number, inset: number, stub: number, track: number, bandGap: number,
+ *   spacing: { column: number, columnSpread?: number, inset: number, stub: number, track: number, bandGap: number,
  *     arrowStub: number, labelGap: number, labelRowGap: number, portSpacing: number, portMargin: number,
  *     separation: number, labelClear: number, minJog: number, clear: number, minChannel: number,
  *     rowPad: number, boundaryPad: number, boundaryBottom: number, boundaryHead: number, join?: number,
@@ -77,20 +77,18 @@ function outsideOf(view, metrics) {
 export function placementOf(view, rows, metrics) {
   const { spacing } = metrics;
   const external = outsideOf(view, metrics);
-  const labelled = rows.some(({ label }) => label);
-  const contentWidth = metrics.contentWidth(labelled);
+  const { contentWidth } = metrics;
   if (!lattices.has(view)) lattices.set(view, new Map());
   const placement = placeRows({
     rows: rows.map(({ members }) => members),
     relations: view.relations.filter(({ from, to }) => from !== to),
     order: new Map(view.components.map(({ id }, index) => [id, index])),
     external,
-    rowLimit: labelled ? LABELLED_ROW_LIMIT : ROW_LIMIT,
+    rowLimit: ROW_LIMIT,
     contentWidth,
     card: metrics.card,
     columnGap: spacing.column,
     spread: spacing.columnSpread ?? 1,
-    step: spacing.columnStep ?? 1,
     inset: spacing.inset,
     clearance: spacing.clear,
     labelWidth: (relation, maxWidth) => metrics.label(relation, maxWidth).width,
@@ -99,7 +97,7 @@ export function placementOf(view, rows, metrics) {
     trunks: metrics.trunked === true,
     spans: metrics.spans === true,
   });
-  return { ...placement, labelled, contentWidth };
+  return { ...placement, contentWidth };
 }
 
 /**
@@ -119,12 +117,11 @@ export const laneOf = (spacing) => spacing.clear + 2 * spacing.separation + spac
  * @param {ReturnType<typeof placementOf>} chosen
  */
 export function placedOn(view, rows, metrics, chosen) {
-  const contentWidth = metrics.contentWidth(false);
+  const { contentWidth } = metrics;
   const width = metrics.card.maxWidth;
   const room = contentWidth - 2 * metrics.spacing.inset - width;
   return {
     ...chosen,
-    labelled: false,
     contentWidth,
     width,
     pitch: chosen.columns > 1 ? room / (chosen.columns - 1) : width,
@@ -138,45 +135,16 @@ export function placedOn(view, rows, metrics, chosen) {
 
 /**
  * @param {import("../plan/views.mjs").View} view
- * @param {Metrics} metrics `lanes` lets a medium that draws its own wires give
- *   up lattice width for a lane beyond the cards on each side, where a long
- *   relation runs when every corridor between them crosses a wire; `trunked`
- *   runs relations that many wires bring into one card on a trunk
+ * @param {Metrics} metrics `lanes` lets a medium that draws its own wires run a long relation in a lane beyond the
+ *   cards, where every corridor between them crosses a wire; `trunked` runs relations that many wires bring into one card on a trunk
  *   (placement.mjs), and the layout says `trunked` where it draws one
  * @param {{ boundaryName?: string | null, rows?: import("./rows.mjs").Row[],
- *   placement?: ReturnType<typeof placementOf>, settled?: boolean }} [options] `settled` lays the view out on the
- *   placement given and no other
+ *   placement?: ReturnType<typeof placementOf> }} [options]
  */
 export function layoutView(view, metrics, options = {}) {
-  const external = outsideOf(view, metrics);
-  const rows = options.rows ?? viewRows(view, ROW_LIMIT, external);
+  const rows = options.rows ?? viewRows(view, ROW_LIMIT, outsideOf(view, metrics));
   const placement = options.placement ?? placementOf(view, rows, metrics);
-  const drawn = drawLayout(view, metrics, rows, placement, options.boundaryName);
-  if (
-    options.settled ||
-    !metrics.lanes ||
-    !drawn.measures.crossings ||
-    !placement.relations.long.length
-  )
-    return drawn;
-  const { spacing } = metrics;
-  const laned = {
-    ...metrics,
-    spacing: { ...spacing, inset: Math.max(spacing.inset, laneOf(spacing)) },
-  };
-  try {
-    const around = drawLayout(
-      view,
-      laned,
-      rows,
-      placementOf(view, rows, laned),
-      options.boundaryName,
-    );
-    return around.measures.crossings < drawn.measures.crossings ? around : drawn;
-  } catch (error) {
-    if (error instanceof Refusal) return drawn;
-    throw error;
-  }
+  return drawLayout(view, metrics, rows, placement, options.boundaryName);
 }
 
 /**
@@ -191,7 +159,7 @@ function drawLayout(view, metrics, rows, placement, boundaryName) {
   const { spacing } = metrics;
   const components = new Map(view.components.map((component) => [component.id, component]));
   const external = outsideOf(view, metrics);
-  const { labelled, contentWidth } = placement;
+  const { contentWidth } = placement;
   const { width: cardWidth, pitch, interval } = placement;
   const order = placement.order;
   // A card is as wide as its own text needs, within its lattice slot, and the
@@ -230,8 +198,8 @@ function drawLayout(view, metrics, rows, placement, boundaryName) {
       return [
         id,
         {
-          x: columnX(position) + (cardWidth - width) / 2,
-          cx: columnX(position) + cardWidth / 2,
+          x: columnX(position) + (metrics.card.flush ? 0 : (cardWidth - width) / 2),
+          cx: columnX(position) + (metrics.card.flush ? width : cardWidth) / 2,
           width,
         },
       ];
@@ -288,6 +256,8 @@ function drawLayout(view, metrics, rows, placement, boundaryName) {
     label: metrics.label,
     straights,
     lanes: metrics.lanes,
+    around: metrics.around,
+    enclosed: ({ from, to }) => bounded && !external(from) && !external(to),
   });
   // A one-row view's U wires run in a trailing channel below the row, inside the boundary.
   const trailing = wiring.channels.length === rows.length;
@@ -447,7 +417,6 @@ function drawLayout(view, metrics, rows, placement, boundaryName) {
   const geometry = {
     width: contentWidth,
     height,
-    labelled,
     card: { width: cardWidth, height: Math.max(...rowHeights) },
     rows: rows.map((row, index) => ({
       ...row,

@@ -13,7 +13,6 @@ import {
 } from "../src/map/page-spine.mjs";
 import { validateModel } from "../src/model/load.mjs";
 import { planViews } from "../src/plan/views.mjs";
-import { pageStartsAgain } from "../src/map/page-run.mjs";
 import { minimalModel } from "./fixtures/models.mjs";
 
 const fits = async () => ({ fits: true, width: 2400, height: 1350 });
@@ -378,14 +377,4 @@ test("a view heading holding a bracket is set as text where Archify would end a 
   const draft = explainerDraft(model, views, diagrams).draft;
   assert.match(draft, /^- What does \\\[web\\\] do\?$/mu);
   assert.match(draft, /^- \[Where do orders go\?\]\(block:view-s\)$/mu);
-});
-
-test("the page starts again only where its plate numbers change", () => {
-  const work = Promise.resolve();
-  const numbers = { web: "02", store: "01" };
-  assert.equal(pageStartsAgain({ work: null, plates: null }, numbers), true);
-  assert.equal(pageStartsAgain({ work, plates: numbers }, { ...numbers }), false);
-  assert.equal(pageStartsAgain({ work, plates: { web: "02" } }, numbers), true);
-  assert.equal(pageStartsAgain({ work, plates: numbers }, { web: "02", store: "02" }), true);
-  assert.equal(pageStartsAgain({ work, plates: {} }, numbers), true);
 });

@@ -1,12 +1,12 @@
 /**
- * A plate's key and what a build says of its lines (plates.mjs): the codes and marks the figure uses, the legend that
- * names them, and the gutter its labels take.
+ * A plate's key and what a build says of its lines (plates.mjs): the codes and marks the figure uses and the legend that
+ * names them.
  */
 import { presentation } from "../../../kinds.mjs";
 import { wordsOf } from "../../../locale.mjs";
 import { two } from "../../../names.mjs";
 import { keyLine, stripKey } from "../../strip.mjs";
-import { POSTER, colorsOf, figureStyles, linesOf } from "../../tokens.mjs";
+import { colorsOf, linesOf } from "../../tokens.mjs";
 import { matrixKey, matrixSample } from "../matrix.mjs";
 
 /**
@@ -49,21 +49,6 @@ export function relationMarksOf(labels) {
     mark: label.implied ? `(R${at + 1})` : `R${at + 1}`,
     box: label.box,
   }));
-}
-
-/**
- * The width of the column that holds a figure's tier labels: the widest label at
- * the largest tier size plus the lettered ring before it, and never more than the
- * token's column. A column wide enough for the longest label any model might
- * have leaves a blank strip down the plate beside short labels.
- * @param {any} typefaces
- * @param {string[]} labels
- */
-export function gutterFor(typefaces, labels) {
-  if (!labels.length) return 0;
-  const tier = figureStyles(/** @type {any} */ (POSTER.steps.at(-1))).tier;
-  const widest = Math.max(...labels.map((label) => typefaces.measure(label, tier)));
-  return Math.min(POSTER.spacing.rowColumn, Math.ceil((widest + 64) / 8) * 8);
 }
 
 /**

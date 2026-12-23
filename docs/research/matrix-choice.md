@@ -76,6 +76,11 @@ Route defects are the layout's own count of what a reader misreads: two wires ta
 continue another or to leave a card it does not touch, arrowheads run together, a label set against another
 relation's wire. Bends, which a tidy tiers figure has one or two of a relation, lowered agreement when added.
 
+## What stands since 2026-12-23
+
+Amended 2026-12-23: the Change `grid-every-page-style` took the rule out of the product. A matrix is drawn where the
+view's author names it, and for no other view.
+
 ## Limits
 
 - No person picked; the readers and the seats were agents reading pictures.

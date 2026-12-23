@@ -1,22 +1,16 @@
 import { HOUSE, HOUSE_BODY } from "../../house.mjs";
 import { detailsText, wordsOf, writtenUnspaced } from "../../locale.mjs";
 import { compare } from "../plate.mjs";
-import { wiresWithin } from "./rank.mjs";
 import { spreadOf } from "../spread.mjs";
 import { POSTER } from "../tokens.mjs";
 
 /**
  * A plate's part notes (docs/research/part-notes.md): each part of the view that states details has a note on the
- * plate, its name and its details run on, in one column at the body's right with the view's summary above it, and a numbered
- * disc on its card's corner that the note repeats. The figure keeps the body's width less that column, as the holder's
- * paradigm of 2026-12-05 sets the two (r-05: the figure left, the words at the upper right). The column is the
- * share of the body the house leaves it, one quarter; where it holds the summary and the notes at the body's height
- * beside a figure that keeps the plate's type step and its wiring, the notes are taken, and where the descriptions
- * need more, the figure gives up type — any step its engine offers — and at most one crossing or route defect (the
- * holder, 2026-12-06: the second of the three ways); where even that does not hold them, the record says why each
- * try failed. The record also says what the figure gave up where it gave anything. No note states a source path: a
- * page of the plates state none (the holder, 2026-12-05). A plate drawn as a matrix, a radial figure or a spine
- * keeps its figure without notes.
+ * plate, its name and its details run on, in one column at the body's right with the view's summary above it, and a
+ * numbered disc on its card's corner that the note repeats (the holder's paradigm of 2026-12-05: the figure left, the
+ * words at the upper right). The figure's region and the column are the page's, so neither gives way to the other: a
+ * column that cannot hold a view's notes at any size the house allows takes none, the record says so and the build
+ * warns. No note states a source path: a page of the plates states none (the holder, 2026-12-05).
  */
 
 /**
@@ -28,14 +22,6 @@ const { gutter: splitGutter, figure: figureShare } = HOUSE.plates.grid;
 /** The width in points of the figure's box and of the reading's column, the gutter standing between them. */
 const FIGURE = HOUSE_BODY.width * figureShare;
 const COLUMN = HOUSE_BODY.width - FIGURE - splitGutter;
-
-/**
- * Where a plate's notes stand: one column at the body's right, the figure keeping its share of the body's width
- * (the holder's paradigm of 2026-12-05: the figure left, the words at the upper right). A column that cannot hold a
- * view's notes at any size the house allows takes none, and the record says so.
- * @type {ReadonlyArray<{ place: "beside", columns: number }>}
- */
-const PLACES = Object.freeze([Object.freeze({ place: "beside", columns: 1 })]);
 
 /**
  * What a note holds, fullest first: every detail its part states, run on; then the part's first detail alone, whole.
@@ -108,30 +94,10 @@ const SPACE = Object.freeze({
 export const DISC = Object.freeze({ radius: 12, size: POSTER.floor, clear: 3 });
 
 /**
- * How much wiring the notes may cost the figure: one crossing or route defect more than the plate's own, and one more
- * in the two together (`wiresWithin`).
- */
-const WIRING_SLACK = 1;
-
-/**
  * The parts of a view that have a note, in the view's order: each that states a detail.
  * @param {import("../../plan/views.mjs").View} view
  */
 export const notedParts = (view) => view.components.filter((component) => component.details.length);
-
-/**
- * Whether a view's notes were tried and given up, which a shorter strip can mend: a note whose lines overflow the
- * reading column, or a figure that leaves no room for them, may fit once the strips take less of the body. A view
- * whose parts carry no notes, and one whose notes stand, is not refused. Neither is a plate drawn in another
- * composition: `composePlates` records `kind` for a matrix, a radial figure or a spine, where notes were never
- * attempted, so that reason is not a refusal a shorter strip could mend; nor is a page that draws the whole plate
- * around its figure (a sheet or the Swiss poster), which `composePlates` records as `page`: it sets no notes beside
- * its figure, and its parts' details stand on their cards.
- * @param {{ why?: string } | undefined} record
- */
-const NOT_REFUSED = Object.freeze(["none", "kind", "page"]);
-export const notesRefused = (record) =>
-  record !== undefined && record.why !== undefined && !NOT_REFUSED.includes(record.why);
 
 /**
  * The lines of one note in a column `width` points wide, each its runs: the name in ink, the details in the soft ink.
@@ -152,7 +118,7 @@ export const notesRefused = (record) =>
  * @param {number} width
  * @param {string} shown
  * @param {any} type
- * @param {{ files?: number, noFile?: string } | null} [fileCount] when set, the name line reserves room for the count
+ * @param {{ said: string, none: boolean } | null} [fileCount] when set, the name line reserves room for the count
  */
 function noteLines(typefaces, model, component, width, shown, type, fileCount = null) {
   const words = wordsOf(model.locale);
@@ -160,12 +126,7 @@ function noteLines(typefaces, model, component, width, shown, type, fileCount = 
   // run a note's words the whole of it (the holder, 2026-12-05: 右面组件文字占的宽度过宽).
   // When a file count stands at the name line's right end, the name reserves room for it.
   const countWidth =
-    fileCount !== null
-      ? typefaces.measure(
-          fileCount.files === 0 ? (fileCount.noFile ?? "") : String(fileCount.files),
-          type.head,
-        ) + SPACE.countGap
-      : 0;
+    fileCount !== null ? typefaces.measure(fileCount.said, type.head) + SPACE.countGap : 0;
   const inner =
     Math.min(width, HOUSE.plates.measure * type.body.size + SPACE.indent) - SPACE.indent - 1;
   const line = (
@@ -229,7 +190,7 @@ function noteLines(typefaces, model, component, width, shown, type, fileCount = 
  * @param {number} width
  * @param {string} shown
  * @param {any} type
- * @param {ReadonlyMap<string, { files: number, noFile: string }> | null} [fileCounts]
+ * @param {ReadonlyMap<string, { said: string, none: boolean }> | null} [fileCounts]
  */
 function notesIn(typefaces, model, parts, width, shown, type, fileCounts = null) {
   const notes = parts.map((component) => ({
@@ -297,7 +258,7 @@ function flowed(notes, column, type) {
  * @param {import("../../plan/views.mjs").View} view
  * @param {any[]} parts the noted parts in their order
  * @param {{ shown: string, size?: number }}  at
- * @param {ReadonlyMap<string, { files: number, noFile: string }> | null} [fileCounts]
+ * @param {ReadonlyMap<string, { said: string, none: boolean }> | null} [fileCounts]
  */
 export function setBeside(
   typefaces,
@@ -421,114 +382,40 @@ export function cardNumbers(one, parts, box) {
 }
 
 /**
- * A view's notes on its plate: one column beside the figure (`PLACES`), tried with each content in turn (`SHOWN`):the
- * notes are set first, in the view's order, and only where they fit is the figure laid out in the box they leave
- * (`figureIn`), at any of its type steps and within one wiring defect of the plate's own; the figure is taken where it
- * holds them, its cards numbered in reading order and the notes set again in that order, and the record says what the
- * figure gave up. A content that would set the same notes
- * as the one before it is not tried again. Hands back the figure, the notes and the discs taken, or none, with the
- * record of what was tried.
- * @param {{ typefaces: any, model: any, view: import("../../plan/views.mjs").View,
- *   planned: { width: number, height: number, step: number, crossings: number, routes: number, reading: string,
- *     details?: boolean },
- *   figureIn: (width: number, height: number, cards?: { details?: boolean }) => any,
- *   fileCounts?: ReadonlyMap<string, { files: number, noFile: string }> | null }} plate the plate without
- *   notes, and its figure in another box
+ * A view's notes beside a figure on a grid. The figure's region and the column are the page's, so neither gives way to
+ * the other: the notes take the house's text size or the least smaller one at which the column holds them, every
+ * detail first and then each part's first alone, in the order the cards are numbered in. Hands back the notes and the
+ * discs, or none, with the record.
+ * @param {{ typefaces: any, model: any, view: import("../../plan/views.mjs").View, one: any,
+ *   box: { width: number, height: number },
+ *   fileCounts?: ReadonlyMap<string, { said: string, none: boolean }> | null }} plate
  */
-export function notesOf({ typefaces, model, view, planned, figureIn, fileCounts = null }) {
-  const before = {
-    step: planned.step,
-    crossings: planned.crossings,
-    routes: planned.routes,
-    details: Boolean(planned.details),
-  };
-  const tried = [];
+export function notesBeside({ typefaces, model, view, one, box, fileCounts = null }) {
+  const parts = notedParts(view);
+  if (!parts.length) return { record: { why: "none" } };
+  const numbers = cardNumbers(one, parts, box);
+  const ordered = numbers.order.map((id) => parts.find((part) => part.id === id));
   const px = HOUSE.plate.pixelsPerPoint;
-  let previous = "";
-  for (const shown of SHOWN) {
-    // A plate that carries notes draws its cards without their details, each part's description standing in its
-    // note (the holder's paradigm of 2026-12-05: the figure left, the descriptions at the upper right); so a first
-    // detail alone says no less than cards that say none, and is tried where every detail is too tall for the column.
-    const parts = notedParts(view);
-    if (!parts.length) continue;
-    // What each note holds: every detail its part states, or its first detail alone.
-    const content = JSON.stringify(
-      parts.map((part) => [part.id, shown === "lead" ? part.details.slice(0, 1) : part.details]),
-    );
-    if (content === previous) continue;
-    previous = content;
-    const at = PLACES[0];
-    const attempt = { place: at.place, columns: at.columns, shown };
-    // The notes take the house's text size first, then each smaller size the type allows, a step at a time: a
-    // description too long for the column at one size is set a step smaller rather than left off the plate (the
-    // holder, 2026-12-08: 字体允许一定的弹性空间). The widest module count that holds the notes at a size wins, and
-    // the step is recorded with what was taken.
-    const fits = NOTE_SIZES.map((size) => ({
-      size,
-      set: setBeside(typefaces, model, view, parts, { shown, size }, fileCounts),
-    })).find(({ set }) => set);
-    const set = fits?.set;
-    const box = set && {
-      width: Math.round(set.figure * px),
-      height: Math.round(HOUSE_BODY.height * px),
-    };
-    if (!set || !box) {
-      tried.push({ ...attempt, why: "length" });
-      continue;
+  for (const shown of SHOWN)
+    for (const size of NOTE_SIZES) {
+      const set = setBeside(typefaces, model, view, ordered, { shown, size }, fileCounts);
+      if (!set) continue;
+      return {
+        // Every disc of the plate is one size, in points.
+        block: { ...set, disc: { radius: DISC.radius / px, size: DISC.size / px } },
+        discs: numbers.discs,
+        record: {
+          place: "beside",
+          columns: 1,
+          shown,
+          share: figureShare,
+          ...(size < HOUSE.sizes.text ? { size } : {}),
+          count: parts.length,
+          numbers: numbers.order,
+          ...(numbers.moved.length ? { moved: numbers.moved } : {}),
+          ...(numbers.touching.length ? { touching: numbers.touching } : {}),
+        },
+      };
     }
-    // The figure is laid out with its cards without details, at any type step its engine offers. The notes are taken
-    // where it wires within one defect of the plate's own: a dense view gives up type for its descriptions, and at
-    // most one crossing or route defect (the holder, 2026-12-06: the second of the three ways).
-    const chosen = figureIn(box.width, box.height, { details: false });
-    if (!chosen) {
-      tried.push({ ...attempt, why: "type" });
-      continue;
-    }
-    if (!wiresWithin(chosen, { rank: [before.crossings, before.routes] }, WIRING_SLACK)) {
-      tried.push({ ...attempt, why: "wiring" });
-      continue;
-    }
-    const { crossings, routes } = chosen.one.layout.measures;
-    const gave = {
-      ...(chosen.one.step < before.step ? { step: before.step - chosen.one.step } : {}),
-      ...(crossings > before.crossings ? { crossings: crossings - before.crossings } : {}),
-      ...(routes > before.routes ? { routes: routes - before.routes } : {}),
-    };
-    const numbers = cardNumbers(chosen.one, parts, box);
-    if (numbers.order.length !== parts.length) {
-      tried.push({ ...attempt, why: "unmatched" });
-      continue;
-    }
-    const ordered = numbers.order.map((id) => parts.find((part) => part.id === id));
-    // Set again in the order of the cards' numbers, the notes keep the column their figure was laid out beside.
-    const block = setBeside(typefaces, model, view, ordered, { shown, size: set.size }, fileCounts);
-    if (!block) {
-      tried.push({ ...attempt, why: "order" });
-      continue;
-    }
-    return {
-      chosen,
-      // Every disc of the plate is one size, in points.
-      block: {
-        ...block,
-        disc: { radius: DISC.radius / px, size: DISC.size / px },
-      },
-      discs: numbers.discs,
-      record: {
-        ...attempt,
-        share: figureShare,
-        ...(set.size < HOUSE.sizes.text ? { size: set.size } : {}),
-        count: parts.length,
-        numbers: numbers.order,
-        before,
-        ...(Object.keys(gave).length ? { gave } : {}),
-        ...(tried.length ? { tried } : {}),
-        ...(numbers.moved.length ? { moved: numbers.moved } : {}),
-        ...(numbers.touching.length ? { touching: numbers.touching } : {}),
-      },
-    };
-  }
-  return {
-    record: tried.length ? { why: tried.at(-1)?.why, before, tried } : { why: "none" },
-  };
+  return { record: { why: "length" } };
 }

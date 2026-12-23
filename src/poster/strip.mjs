@@ -1,3 +1,4 @@
+import { HOUSE } from "../house.mjs";
 import { bandWords, measureWordsOf } from "../locale.mjs";
 import { darkness } from "./balance.mjs";
 import { POSTER, colorsOf, figureMetrics, figureStyles, fixed, linesOf } from "./tokens.mjs";
@@ -30,13 +31,12 @@ import { POSTER, colorsOf, figureMetrics, figureStyles, fixed, linesOf } from ".
  *   scale: number | null, date: string | null, spans: readonly number[], view: (view: any) => ViewFacts }} Facts
  *   The plates' measured facts as a plate reads them: each part, the bytes of the largest part, which is the
  *   scale of every strip, the pin's date, the two spans of the age bands, and each view's facts.
- * @typedef {{ tokens: Tokens, facts?: Facts, longest?: number, lines?: { rows: Record<string, any> },
- *   omits?: readonly Mark[], head?: (typefaces: any, model: any, view: any) => string[] | null }} Style
+ * @typedef {{ tokens: Tokens, facts?: Facts, step?: number, lines?: { rows: Record<string, any> },
+ *   omits?: readonly Mark[] }} Style
  *   The style every plate of the plates are drawn in: its tokens and the plates' measured facts. `omits` names the
  *   marks the style's form leaves undrawn for its composition, though its facts hold them. `lines` is a
- *   table of lines to draw with in place of the house's own. `head` gives the lines a view's summary takes in its
- *   plate's head where the page has one (`src/plates/head.mjs`), or null where the head cannot hold it; a style
- *   without it plans a plate with no head to hold a summary.
+ *   table of lines to draw with in place of the house's own. `step` is the type step the
+ *   work's figures take.
  * @typedef {{ part: Part, length: number, thickness: number }} Strip
  *   A part's strip as its card draws it: the part, and the strip's length and thickness in px.
  */
@@ -47,22 +47,7 @@ import { POSTER, colorsOf, figureMetrics, figureStyles, fixed, linesOf } from ".
  * owns any bytes is at least 2 px, so it never vanishes. Every strip is 12 px
  * thick, whatever its size or type step.
  */
-const STRIP = Object.freeze({ shortest: 2, thickness: 12 });
-
-/**
- * The lengths, in px, the plates may draw their largest part at, longest first: a strip is never shortened to fit
- * its column, so the plates whose views cannot hold their strips, or lose their notes to them, draw them all shorter,
- * on one scale still (`withStripLength`).
- *
- * A strip stands within its card's padding, so a card is wider than its strip by twice the padding, 32 px at the
- * two densest type steps. Bare strips ran 360 px, and a row of six columns, 328 and 321 px at those steps, held
- * any strip as long as a column. 320 px is the longest length on the 8 px grid at which the same strip, on the
- * shorter scale and inside its card, still stands in that column; 208 px keeps the ratio for the shorter scale,
- * which was 240 px. 264 px, midway between the two on the 8 px grid, holds what the two skip: the Chinese overview
- * of the Architecture Publisher work loses its notes at 320 px and down to 272 px, keeps them at 264 px and below,
- * and cannot be laid out at 208 px.
- */
-export const STRIP_LENGTHS = Object.freeze([320, 264, 208]);
+export const STRIP = Object.freeze({ shortest: 2, thickness: 12 });
 
 /**
  * The paper between two files of a strip, in px. A file narrower than it would
@@ -115,48 +100,27 @@ export function factsFor(style, mark) {
 }
 
 /**
- * How long the plates draw its largest part, in px: the length the build chose, or the longest it may.
+ * How long the plates draw their largest part, in px: `plates.grid.strip` ems of a card's name at the plates' type step,
+ * so it stands within a card at every step and every strip of a work is on one scale.
  * @param {Style} style
  */
-export const longestOf = (style) => style.longest ?? STRIP_LENGTHS[0];
+export const longestOf = ({ step = HOUSE.plates.grid.steps[0] }) =>
+  Math.round(HOUSE.plates.grid.strip * POSTER.steps[step].name);
+
+/** The styles already taken at a type step, by style: one object for each, since the layouts are kept by style. */
+const stepped = new WeakMap();
 
 /**
- * Plan and compose the plates at the strip length that lays out every view and leaves the fewest plates without their
- * notes, the longest of those that tie: `lost` counts the plates whose notes a view lost to the strips' width, which
- * a shorter strip may mend. The lengths are tried longest first, so one at which no plate loses its notes ends the
- * search. Only where no length lays out every view is the last refusal passed on: a layout of every view is never
- * given up for a shorter length that lays out none, since a view laid out at one length need not lay out at a shorter
- * one. A plan starts the build's page for its views, so the result taken is always the last plan's; where the length
- * taken was not the last planned, it is planned again. The plates that draw no strip are planned once.
- * @template T
+ * The plates' style at the type step their figures take.
  * @param {Style} style
- * @param {(style: Style) => Promise<T>} plan
- * @param {(result: T) => number} [lost] how many plates of a result lost their notes
- * @returns {Promise<T>}
+ * @param {number} step
+ * @returns {Style}
  */
-export async function withStripLength(style, plan, lost = () => 0) {
-  if (!factsFor(style, "strip")) return plan(style);
-  /** @type {{ longest: number, result: T, lost: number, call: number } | null} */
-  let best = null;
-  let calls = 0;
-  /** @type {unknown} */
-  let refusal;
-  for (const longest of STRIP_LENGTHS) {
-    calls += 1;
-    let result;
-    try {
-      result = await plan({ ...style, longest });
-    } catch (error) {
-      if (/** @type {any} */ (error)?.code !== "plate_unfittable") throw error;
-      refusal = error;
-      continue;
-    }
-    const count = lost(result);
-    if (count === 0) return result;
-    if (!best || count < best.lost) best = { longest, result, lost: count, call: calls };
-  }
-  if (!best) throw refusal;
-  return best.call === calls ? best.result : plan({ ...style, longest: best.longest });
+export function atStep(style, step) {
+  if (!stepped.has(style)) stepped.set(style, new Map());
+  const known = stepped.get(style);
+  if (!known.has(step)) known.set(step, Object.freeze({ ...style, step }));
+  return known.get(step);
 }
 
 /**

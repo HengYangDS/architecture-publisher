@@ -111,15 +111,28 @@ remain pre-release contracts and may contain incompatible changes.
   cards in wobbled outlines, the accent's category hatched in orange, the outside category in a heavier outline, the
   database in a double one, and the relations into the view's hub in a heavier blue. What does not fit is refused as
   `overview_notebook_refused`. LXGW WenKai Regular (霞鹜文楷) and its SIL Open Font License join the house's supply.
-- A page style may state a grid for its figures (`figure.grid`), as `notebook` and `swiss` do. A view's rows and columns
-  are chosen from its parts and relations before its words, so the languages of a work share one figure; the figures of
-  a work share one type step and one card and reach every side of their region; and a view the grid does not hold is
-  planned by its groups or refused with `plate_unfittable`, which names what to change. A name wider than the card is
-  set smaller with its row, and the build warns `plate_name_reduced`. The key of such a page is drawn by the figure's own
-  pen: one sample for each mark the figure draws, the kinds drawn alike under one sample.
+- A build warns where the author can act: `plate_name_reduced` names a part whose name is wider than its card, so the
+  row it stands in is set smaller; `plate_type_reduced` the view that sets the whole work at a smaller type step, with
+  what does not fit at the step above; and `plate_notes_unset` a view whose notes the column beside its figure does not
+  hold.
 
 ### Changed
 
+- **Breaking:** every page style draws its figures on one grid, which the house states once (`plates.grid`). A figure takes
+  the region its page gives every figure, whatever stands beside it; its columns follow from the letters a card holds and
+  the way its wires need; its rows and columns are chosen from the view's parts and relations before its words, so the
+  languages of a work share one figure; and the figures of a work share one type step and one card. A name wider than its
+  card is set smaller with its row, and one that no card holds is refused. A view the grid does not hold is planned by its
+  groups or refused with `plate_unfittable`, which names what to change. Every plate of `register`, `drawing`,
+  `monograph` and `signature` changes, so a published work changes at its next build.
+- **Breaking:** a card holds its part's name, strip and kind. The part's details, and the number and the size of its
+  files, stand in its note in the column beside the figure, under the view's summary, at the largest size from 12.5 points
+  to 10 at which the column holds them. The reading page's specimen is drawn so too, with the number that leads to its
+  note.
+- **Breaking:** a plate's record in the manifest states the size of its names in points (`names`) in place of the
+  figure's `share` of the body, and its `composition` records the `grid`, or the `kind` its author named.
+- The key of a page that keys its figure is drawn by the figure's own pen: one sample for each mark the figure draws, the
+  kinds drawn alike under one sample.
 - The relations into a view's hub are drawn heavier, and keyed, on every build. The hub is read from the model, and a
   build without a checkout drew its lines like any other.
 - A relation's label on a line at the figure's edge stands inside the figure. A layout whose label reached past the edge
@@ -143,11 +156,10 @@ remain pre-release contracts and may contain incompatible changes.
   `data/<model id>.md`. The manifest records delivery version 11. A model whose id is `model` or `colophon` is still
   refused with `delivery_name_taken`; `manifest` and `acceptance` are now accepted. The plates' PDF still attaches
   the model as `model.json`.
-- A plate's figure takes 75% of the body's width, and its reading or part notes the remaining 25% (was 70% and 30%);
-  the figure band, its type step and the notes' places are laid out in the wider box, so a delivery's plates change.
-- A plate tells its lines apart by type at one relation weight, weight carrying emphasis alone. A relation other
-  relations of the view already lead to is drawn at a relation's weight in short dashes (9 px dashes, 6 px gaps), and
-  on a sheet its count stands in a bracketed stadium `(R3)`; the boundary is a dash-dot line (24 px dashes, 2.5 px
+- A plate's figure takes 75% of the body's width, and its reading and part notes the remaining 25% (was 70% and 30%).
+- A plate tells its lines apart by type at one relation weight, weight carrying emphasis alone. On a drawing
+  sheet a relation that other relations of the view already lead to is drawn at a relation's weight in short dashes
+  (9 px dashes, 6 px gaps), its number in a bracketed stadium `(R3)`; the boundary is a dash-dot line (24 px dashes, 2.5 px
   dots); a planned line takes 24 px dashes and a retired line 1.5 px dots; a line ending on another of the same
   relations takes a dot and a crossing breaks the shorter line with a gap, both shares of the line's weight (IEEE
   Std 315-1975 3.1.5, 3.1.6; IEC 61082-1). The widths are 0.53 pt, 1.07 pt and 2.13 pt. The key gains the implied,
@@ -163,11 +175,20 @@ remain pre-release contracts and may contain incompatible changes.
 - A declared coverage include that holds a file is no longer reported as matching no file when another declared
   include holds it too.
 - The how-to and reference documents state the commands and rules the product holds: `--media plates`, the fixed
-  75:25 figure-to-reading ratio, the details a plate sets on its cards, and the two files the version tool writes.
+  75:25 figure-to-reading ratio, and the two files the version tool writes.
 - The queue's item `palettes-and-styles` is finished: the house holds eight palettes and four page styles, the
   owner's `signature` among them; style sits beside the model in a `style.json` (model version 5); and all twelve
   published works build, each manifest recording the style and palette it is set in and the gates its plates miss
   (82 plates, 55 with a miss, recorded and not refused).
+
+### Removed
+
+- **Breaking:** the rules that chose a matrix, a radial figure or a spine for a view that names none. An author names
+  one in the view's `composition`; every other view is drawn in rows.
+- **Breaking:** a summary above its figure or in the plate's head, notes under a figure or in two columns, and details on
+  the cards. They changed a figure's region from plate to plate.
+- The letters and the names of a view's tiers on its plate. The tiers still fix its rows.
+- `plate_type_smallest`, which `plate_type_reduced` replaces.
 
 ## [0.30.0] - 2026-12-17
 

@@ -4,11 +4,12 @@ import { platesRecord } from "../src/plates/record.mjs";
 import { typesetPlates } from "../src/plates/typeset.mjs";
 import { loadIcons } from "../src/icons.mjs";
 import { validateModel } from "../src/model/load.mjs";
+import { HOUSE, HOUSE_BODY } from "../src/house.mjs";
 import { readingFigures } from "../src/poster/specimen.mjs";
 import { loadTypefaces } from "../src/poster/text.mjs";
-import { HOUSE, plateFrame } from "../src/house.mjs";
 import { POSTER, figureStyles } from "../src/poster/tokens.mjs";
 import { minimalModel } from "./fixtures/models.mjs";
+import { STANDS } from "./fixtures/plates-typeset.mjs";
 import { countIn, readPdf } from "./fixtures/pdf.mjs";
 import { inkLines, readPng } from "./fixtures/png.mjs";
 import { recordFacts } from "./fixtures/record-facts.mjs";
@@ -31,7 +32,7 @@ function plate(page, overrides = {}) {
     views: [`view-${page}`],
     width: 2256,
     height: 1071,
-    share: 1,
+    ...STANDS,
     reading: "none",
     title: `View ${page}`,
     question: `What does view ${page} show?`,
@@ -190,7 +191,7 @@ test("without a checkout the foot names the title and revision and no date, and 
 
 test("a narrowed plate sets its view's summary beside its figure, and a summary taller than the body is refused", async () => {
   const summary = "Alpha calls Beta, and Beta answers it.";
-  const narrowed = (text) => plate(1, { share: 0.65, width: 1466, reading: "set", summary: text });
+  const narrowed = (text) => plate(1, { width: 1466, reading: "set", summary: text });
   const record = platesRecord({
     model,
     plates: [narrowed(summary)],
@@ -217,7 +218,6 @@ test("a narrowed plate sets its view's summary beside its figure, and a summary 
 
 test("a reading is its view's summary alone: a part's files never stand beside the figure", async () => {
   const narrowed = plate(1, {
-    share: 0.65,
     width: 1466,
     reading: "set",
     summary: "Alpha calls Beta, and Beta answers it.",
@@ -228,62 +228,6 @@ test("a reading is its view's summary alone: a part's files never stand beside t
   const [alone] = (await plates([narrowed], {}, many)).png;
   const [bare] = (await plates([narrowed], {}, modelWith({}))).png;
   assert.ok(alone.bytes.equals(bare.bytes), "the plate set a part's files beside its summary");
-});
-
-test("a summary above its figure is set in its lines at the claim column, and the figure below it", async () => {
-  const lines = ["Alpha calls Beta, and Beta answers it with", "the result it has stored."];
-  const above = plate(1, {
-    reading: "above",
-    summary: lines.join(" "),
-    standfirst: { lines },
-    height: 1071 - (2 * 24 + 16) * 1.5,
-  });
-  const record = platesRecord({
-    model,
-    plates: [above],
-    icons,
-    facts: recordFacts({ owned: new Map([["a", ["src/a.mjs"]]]), read: 1 }),
-    reading: readingOf(model, [above]),
-    publisher: "0.11.0",
-    typst: "0.15.1",
-    overview: false,
-    page: "minimal.html",
-    time: null,
-  });
-  const [set] = record.plates;
-  assert.deepEqual(
-    [set.standfirst, set.summary, set.frame.height],
-    [lines, lines.join(" "), (1071 - 96) / 1.5],
-  );
-  const typeset = await plates([above]);
-  assert.equal(typeset.pages, 5);
-  // The frame the data gives this plate is where the class set its figure, below the summary: inside the card's
-  // rectangle the plate's image holds the card's fill, and a little under the rectangle the paper.
-  const frame = plateFrame(above, HOUSE);
-  assert.deepEqual([frame.y, frame.height], [826 - 650, 650]);
-  const image = readPng(typeset.png[0].bytes);
-  const pixel = (x, y) => {
-    const scale = image.width / HOUSE.page.width;
-    const row = Math.round((frame.y + y / frame.pixelsPerPoint) * scale);
-    const column = Math.round((frame.x + x / frame.pixelsPerPoint) * scale);
-    const at = (row * image.width + column) * image.channels;
-    return [...image.pixels.subarray(at, at + 3)];
-  };
-  const near = (a, b) => a.every((value, index) => Math.abs(value - b[index]) <= 2);
-  assert.equal(
-    near(pixel(250, 85), [0xfb, 0xfa, 0xf6]),
-    true,
-    `the card's fill, not ${pixel(250, 85)}`,
-  );
-  assert.equal(near(pixel(250, 112), [0xf5, 0xf3, 0xed]), true, `paper, not ${pixel(250, 112)}`);
-  // The same plate without its summary differs: the summary is set, and the figure moves down.
-  const [bare] = (await plates([plate(1)])).png;
-  assert.ok(!typeset.png[0].bytes.equals(bare.bytes));
-  // A line Typst sets wider than the engine measured is refused, as for figure text.
-  await assert.rejects(
-    plates([{ ...above, standfirst: { lines: ["W".repeat(80)] } }]),
-    (error) => error.code === "plates_text_wider",
-  );
 });
 
 test("a run set wider than the engine measured it, and a title wider than its line, are refused", async () => {
@@ -300,6 +244,8 @@ test("a run set wider than the engine measured it, and a title wider than its li
 /** A 2400 px page image's pixels per point, and the plates' body in points. */
 const PX = 2400 / 1600;
 const BODY = { top: 112, bottom: 826, right: 1600 - 48 };
+/** The reading column's left edge, in points: past the figure's share of the body and the gutter. */
+const COLUMN = 48 + HOUSE_BODY.width * HOUSE.plates.grid.figure + HOUSE.plates.grid.gutter;
 
 /** How far apart the right ends of every line but the last lie, and how short the last falls. */
 function edges(lines) {
@@ -312,14 +258,14 @@ function edges(lines) {
 
 test("a summary beside its figure is justified at any column width, its last line short", async () => {
   const summary =
-    "Alpha calls Beta, and Beta answers it with the result it has stored. The reviewer reads the answer beside the figure and accepts the delivery by name. The root records the version the reviewer gives.";
-  // At 80 percent of the body the reading column holds about 15 em, where the summary used to be set flush left.
-  const narrowed = plate(1, { share: 0.8, width: 1805, reading: "set", summary });
+    "Alpha calls Beta, and Beta answers it with the result it has stored. The reviewer reads the answer beside the figure and accepts the delivery by name. The root records the version the reviewer gives, and no page is set by hand.";
+  // The reading column holds a quarter of the body, about 20 ems, where a summary could be set flush left.
+  const narrowed = plate(1, { reading: "set", summary });
   const [page] = (await plates([narrowed], {}, modelWith({}))).png;
   // The reading column's left edge carries the page's rule, which inks every row it spans; the scan starts past it so
   // that the rule does not join the column's lines into one.
   const lines = inkLines(readPng(page.bytes), {
-    left: Math.round((48 + 1805 / PX + 40) * PX) + 8,
+    left: Math.round(COLUMN * PX) + 8,
     right: 2400,
     top: BODY.top * PX,
     bottom: BODY.bottom * PX,
@@ -328,46 +274,6 @@ test("a summary beside its figure is justified at any column width, its last lin
   const { spread, short } = edges(lines);
   assert.ok(spread <= 6, `the lines end ${spread} px apart`);
   assert.ok(short > 30, "the last line is set short, not stretched");
-});
-
-test("a summary above its figure is justified within the house measure in no more lines than were reserved", async () => {
-  const lines = [
-    "Alpha calls Beta, and Beta answers it with the result it has stored,",
-    "which the reviewer reads above the full-width figure before accepting",
-    "the delivery by name and publishing it under its version to the root",
-    "that the reviewer names.",
-  ];
-  const above = plate(1, {
-    reading: "above",
-    summary: lines.join(" "),
-    standfirst: { lines },
-    height: 1071 - (lines.length * 24 + 16) * PX,
-  });
-  const [page] = (await plates([above])).png;
-  const set = inkLines(readPng(page.bytes), {
-    left: 0,
-    right: 2400,
-    top: BODY.top * PX,
-    bottom: (BODY.top + 24 + lines.length * 24 - 12) * PX,
-  });
-  assert.ok(
-    set.length >= 3 && set.length <= lines.length,
-    `the summary set ${set.length} lines: ${JSON.stringify(set)}`,
-  );
-  const { spread, short } = edges(set);
-  assert.ok(spread <= 6, `the lines end ${spread} px apart`);
-  assert.ok(short > 30, "the last line is set short, not stretched");
-  // A summary that would need more lines than were reserved keeps the publisher's own lines, flush left.
-  const kept = ["Alpha calls Beta."];
-  const [fallback] = (
-    await plates([{ ...above, standfirst: { lines: kept }, height: 1071 - (24 + 16) * PX }])
-  ).png;
-  const [plain] = (
-    await plates([
-      { ...above, summary: kept[0], standfirst: { lines: kept }, height: 1071 - (24 + 16) * PX },
-    ])
-  ).png;
-  assert.ok(fallback.bytes.equals(plain.bytes));
 });
 
 test("a run that holds pairs Typst kerns apart is set within the width the engine measured", async () => {

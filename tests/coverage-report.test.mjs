@@ -271,7 +271,7 @@ test("check prints coverage and currency with --repo and --against", async (t) =
   };
   assert.deepEqual(
     body.plates[0].misses.map(({ measure }) => measure),
-    ["emptyShare", "blankBand", "holes"],
+    ["emptyShare", "blankBand", "holes", "centroidY"],
   );
   // The command to run next names the checkout the check read.
   assert.deepEqual(lines.at(-1), [
@@ -281,13 +281,8 @@ test("check prints coverage and currency with --repo and --against", async (t) =
   assert.deepEqual(lines.slice(4, -1), [
     ["attention", "Uncited", "1 relation (b-a)"],
     ["heading", "Plates"],
-    // The two components claim files but state no details, so neither has a note (a note never states a path), and
-    // the figure keeps the body's whole width.
-    [
-      "attention",
-      "01",
-      `architecture · figure 100% of the body · misses ${missed(body.plates[0])}`,
-    ],
+    // The two components claim files but state no details, so neither has a note, and nothing is said of notes.
+    ["attention", "01", `architecture · names at 16 pt · misses ${missed(body.plates[0])}`],
     // The data a build would write, counted: the files the statements name were read at the pin.
     ["heading", "Data"],
     [

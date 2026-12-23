@@ -137,8 +137,8 @@ may not connect a component to itself.
 
 - `details` maps a short name to text or a list of texts, such as
   `{ "technology": "Go", "owns": ["accounts", "tokens"] }`. A name keeps to its
-  [rule](#values). A plate sets a component's details on its card where it has
-  [the room](#parts-and-palette); on the page, its diagram card shows the first
+  [rule](#values). A plate sets a component's details in its
+  [note](compositions.md#the-words-beside-the-figure) beside the figure; on the page, its diagram card shows the first
   detail it holds whole, or none, and its step lists every detail. A relation's
   details are printed under its label. The delivery's data lists every detail.
 - `status` is one of the statuses the [table of values](#values) names. On
@@ -363,32 +363,30 @@ bands, and the migration states the fourth band's colour and names it in its
 report; a `palette` at a model's top level is refused at `/palette`.
 
 A card is made of regions, from its top: its part's name; the strip of the
-files the part owns; a caption, the kind's icon before the kind's label and
-then the number of files and their size; and the part's details. A region is
-drawn where the part has the fact: a part that owns no file has no strip and
-no count, and a build that reads no checkout, or a model that claims no files,
-draws every card without a strip and raises no warning of it. The captions of
-one plate have one form: each count stands beside its kind, at the card's
-right, where every card of the plate has the room for that line, and under its
-kind on every card otherwise. The card's outline tells its part's status and
-its ground whether the part lies inside the repository; a neighbour that a
-group's view shows for context stands on the ground of a part outside.
+files the part owns; and a caption, the kind's icon before the kind's label. A
+region is drawn where the part has the fact: a part that owns no file has no
+strip, and a build that reads no checkout, or a model that claims no files,
+draws every card without a strip and raises no warning of it. The card's
+outline tells its part's status and its ground whether the part lies inside the
+repository; a neighbour that a group's view shows for context stands on the
+ground of a part outside.
 
-A plate is first composed for cards without their details. A plate that sets
-no notes sets every detail on its cards at whatever type step the view needs,
-giving up type and wiring before a description; where no composition holds them, or the plate sets notes,
-or the page is drawn as a sheet, its cards set none. The data and the reader
-file hold every detail of every part.
+A name stands on one line and is never broken: one wider than its card is set
+smaller, with the row it stands in, down to the size of the card's kind. A name
+that no card holds even so, in most styles one of more than about 32 letters, is
+refused. No card sets its part's details, nor the number and the size of its
+files: they stand in the part's [note](compositions.md#the-words-beside-the-figure)
+beside the figure. The data and the reader file hold every detail of every part.
 
 A strip is as long as the files its part owns are large, on one scale for the whole plates, so a part of 200 KB
 is ten times as long as one of 20 KB on every plate; a part with any bytes is at least 2 px long, and every
 strip has the same thickness.
 
-<!-- strip-lengths: written from src/poster/strip.mjs by tools/docs/references.mjs; do not edit -->
+<!-- strip-length: written from src/house.json by tools/docs/references.mjs; do not edit -->
 
-A strip is never shortened to fit its column: the plates draw their largest part at whichever of 320, 264 or 208 px lets every view hold its strips and the fewest plates lose their notes, the longest of those that tie.
+The plates draw their largest part 11 ems of a card's name long, at the work's own type step, so every strip stands within its card and all are read on one scale.
 
-<!-- end of strip-lengths -->
+<!-- end of strip-length -->
 
 Each file the part owns is one segment, in path order, as wide as its share of
 the part's bytes and in the dye of its age band, and a file too narrow to draw
@@ -419,8 +417,8 @@ count, the hub, the boundary, the ground of a part outside the repository, the
 ground of a neighbour shown for context, of which it says that it lies outside
 the group, and the statuses. It lists no kind, since every card names its kind
 beside the kind's icon, and in plates that draw no strip it holds no band,
-date, scale bar or count. On a page style's grid the key samples the cards too
-([compositions](compositions.md#figures-on-a-grid)).
+date, scale bar or count. A page that sets its key in a column of its own samples the cards too
+([compositions](compositions.md#the-words-beside-the-figure)).
 
 The style file's `palette` (配色) names a built-in palette or gives one of your own. Each built-in is
 named for the dye or pigment its colours come from:
@@ -499,68 +497,47 @@ component id. Groups shape the media in two places:
 A view is drawn as one plate of the plates, a page of its own, and as
 one panel of the page, with its own diagram. It has an `id`, an optional `title`,
 `question` and `summary`, and exactly one of the two forms below. A view's
-`summary` is its reading: the plate sets it beside the figure, which keeps the
-house's fixed share of the body, three quarters, beside the reading's column (unless the summary stands above the
-figure or in the plate's head, as the [operations reference](operations.md) states), with where each of the view's
-components lives. A
+`summary` is its reading: the plate sets it in the column beside the figure, at
+the head of its parts' [notes](compositions.md#the-words-beside-the-figure). A
 view without one carries no summary of its own; the model's summary is the
 title page's.
 
 - `tiers`: an ordered list of group ids or inline `{ id, label, members }`
-  bands, drawn as labelled rows in that order. A component appears in at most
-  one tier of a view.
+  bands, drawn as rows in that order. A component appears in at most one tier of
+  a view. Two tiers never share a row, and a plate prints no tier's name: its
+  view's summary says what the rows are.
 - `members`: component ids whose rows follow their relations.
 
-<!-- row-limits: written from src/layout/rows.mjs by tools/docs/references.mjs; do not edit -->
+<!-- grid-columns: written from src/house.json by tools/docs/references.mjs; do not edit -->
 
-Where a plate is drawn in rows of cards, a tier's row holds at most five cards and a row of a view of `members` at most six.
+A card of a plate is wide enough for a name of about 24 letters in the style's own face, and two cards of a row stand 4.5 ems of a name apart, where their wires run; the figure takes as many columns as its region holds of these, and a tier of more cards than it has columns is set in further rows.
 
-<!-- end of row-limits -->
+<!-- end of grid-columns -->
 
-A view may name its `composition`: `tiers`, rows of cards joined by lines;
-`matrix`, a row and a column for each part it draws and a cell for the
-relations from one to another, holding their label; `radial`, the part
-related to the most others at the centre and the others round it; or `spine`,
-the view's main path folded into rows across the plate, the other parts beside
-their stations. It names the composition of the view's plate; the page's
-diagram of the view is not changed by it. Without it, a view that declares no
-tiers is drawn radial when, among the parts it draws (components, groups' cards
-and the neighbours it shows), the part with the most distinct neighbours has at
-least three parts round it and relates to at least three quarters of them, no
-other part relates to more than half of them, and at least twice as many of
-that part's relations go out from it as come into it. A view that declares no
-tiers and that the radial rule does not take is drawn as a spine when it is a
-sequence: a path that follows its relations' direction, through parts inside
-the repository but for its two ends, has at least five stations, which are at
-least 60 percent of the parts it draws; at least half of its relations join two
-stations next to each other on that path; no station sends relations to more
-than three parts; and every other part it draws relates to a station. The path
-is sought among at most 200,000 partial paths, its parts taken in the order of
-their ids, so a denser view is read only so far; no view of the published works
-needs a hundred of them. The rules choose once per view, from its model; a plate
-may still give up the radial figure or the spine a rule took in one language,
-where it cannot be drawn or would set smaller type, and its record says why. A
-view of at least eight parts that declares no tiers, and that neither rule
-takes or whose plate gives up the figure a rule took, is drawn as a matrix when
-its figure in tiers would tangle: the figure its plate's composition order
-takes at the full width from the rows the engine draws has at least two route
-defects, and a matrix fits; every other view is drawn in tiers, with no more
-route defects than the rule read. A matrix, a radial figure or a spine that a
-view names and that cannot be drawn in its plate is drawn in tiers, and the
-build reports `plate_composition_unfitted`.
+A view may name its `composition`: `tiers`, rows of cards joined by lines, as
+every view is drawn that names none; `matrix`, a row and a column for each part
+it draws and a cell for the relations from one to another, holding their label;
+`radial`, the part related to the most others at the centre and the others
+round it; or `spine`, the view's main path folded into rows across the plate,
+the other parts beside their stations. It names the composition of the view's
+plate; the page's diagram of the view is not changed by it. No rule chooses one
+for the author. A radial figure needs a part at its centre with at least three
+others. A spine needs a main path that follows its relations' direction through
+parts inside the repository but for its two ends; the path is sought among at
+most 200,000 partial paths, its parts taken in the order of their ids, so a
+denser view is read only so far. A matrix, a radial figure or a spine that
+cannot be drawn in its plate is drawn in rows, and the build reports
+`plate_composition_unfitted`.
 
-Where a view's plate, in tiers, as a
-radial figure or as a spine, has its figure at the smallest type step, the build
-reports `plate_type_smallest` with the seams its author could split the view
-along: the tiers it declares, where it declares more than one, or else the
-groups that hold some of its own parts and not all, each with how many it holds,
-or else that it has none. A view the publisher generated, where the model
-declares no views, is reported with the advice to declare views. The publisher
-splits no view. A radial figure or a spine that a rule takes is drawn only at a
-type step no smaller than the view's figure in tiers would take, so one at the
-smallest step belongs to a view as large. A matrix at its smallest step is not
-reported: its step is its cells' size. A build or a check without the plates
-plans no plates, and so reports none of these.
+The figures of a work share one type step. Where a view does not stand at the
+largest, the build and the check report `plate_type_reduced` for that view with
+what holds it back: a part's text that no card holds at the step above, or its
+parts and relations, with the seams its author could split the view along: the
+tiers it declares, where it declares more than one, or else the groups that hold
+some of its own parts and not all, each with how many it holds, or else that it
+has none. A view the publisher generated, where the model declares no views, is
+reported with the advice to declare views. The publisher splits no view. A build
+or a check without the plates plans no plates, and so reports none of these.
 
 The page names a view's diagram by its title, or by its question when it has
 no title of its own; its plate is headed by its title, or the model's, and

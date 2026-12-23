@@ -151,7 +151,7 @@ function diagramMetrics(model, view, bounded, width) {
   const widest = Math.max(...view.components.map(({ label }) => labelWidth(label)));
   const maxWidth = Math.max(CARD.maxWidth, widest);
   return {
-    contentWidth: () => width - 2 * MARGIN,
+    contentWidth: width - 2 * MARGIN,
     card: {
       minWidth: Math.min(maxWidth, Math.max(CARD.minWidth, widest)),
       maxWidth,

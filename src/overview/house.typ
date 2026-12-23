@@ -33,7 +33,6 @@
 // edge and left edge: the figure fills the body, the view's caption and question stand under it, and the sheet's three
 // cells, its notes, its schedule of parts and its drawing block, close the page.
 #let _sheet-look = if _foot-look == "sheet" { _page-look.sheet } else { none }
-#let _sheet-body = if _foot-look == "sheet" { _page-look.body } else { none }
 // A page drawn as the Swiss style (`foot: "swiss"`) is a grid poster whose measures its page states (`page.swiss`).
 #let _swiss-look = if _foot-look == "swiss" { _page-look.swiss } else { none }
 // A page drawn as the notebook style (`foot: "notebook"`) is dot-grid paper whose measures its page states (`page.notebook`).
@@ -786,24 +785,6 @@
   }
 }
 
-/// A summary above a figure that keeps the full width, at a view summary's size in the title's column, its first
-/// baseline a pitch below the body's top: justified as prose within the house's measure when that takes no more lines than the
-/// engine broke it into, since the engine reserved the figure's height for those lines, and otherwise on the engine's
-/// own lines, flush left. An engine line wider than the measure is refused either way.
-#let _standfirst(lines, summary) = {
-  let (size, pitch) = (_view-summary.size, _view-summary.pitch)
-  let (x, y) = (_e.claim * 1pt, _e.bodyTop * 1pt + pitch)
-  let justified = prose(_e.measure * size, summary, size: size, font: serif, pitch: pitch)
-  let set-line = text.with(size: size, font: serif, fill: ink, hyphenate: false, top-edge: "baseline",
-    bottom-edge: "baseline")
-  context {
-    for line in lines { if measure(set-line(line)).width > _e.measure * size + 0.5pt { panic("plates_text_wider: " + line) } }
-    if measure(justified).height <= (lines.len() - 1) * pitch + 0.5pt { place(top + left, dx: x, dy: y, justified) } else {
-      for (i, line) in lines.enumerate() { place(top + left, dx: x, dy: y + i * pitch, set-line(line)) }
-    }
-  }
-}
-
 /// A line spread to a measure as a justified paragraph's line is: between the characters of a script written without
 /// word spaces, and at its spaces. A line already as wide as its measure is set as it is, since a paragraph would
 /// break it in two; one wider than its measure by more than half a point is refused.
@@ -833,6 +814,20 @@
   place(top + left, dx: x - r, dy: y - r, box(width: 2 * r, height: 2 * r, align(center + horizon,
     text(font: sans, size: d.size * 1pt, weight: if _mark-look == "number" { "regular" } else { "semibold" },
       fill: if _mark-look == "disc" { paper } else { ink }, str(number)))))
+}
+
+/// A card's number, as its note's: on the corner the engine names, or, in a monograph, a superior figure after the
+/// card's name. `k` is the scale of the drawing the card stands in, whose left and top are at x and y.
+#let _numbered(d, runs, disc, k, x, y) = if _mark-look != "number" {
+  _disc(x + d.x * k, y + d.y * k, d.number, disc)
+} else {
+  let name = runs.find(r => r.at("component", default: none) == d.id)
+  if name != none {
+    let set-run = text.with(font: sans, size: name.size * k, weight: if name.weight >= 600 { "semibold" } else { "regular" })
+    context place(top + left, dx: x + name.x * k + measure(set-run(name.text)).width + _line.smallRing,
+      dy: y + (name.baseline - name.size * 0.42) * k,
+      text(font: sans, size: name.size * 0.6 * k, fill: ink, top-edge: "baseline", bottom-edge: "baseline", str(d.number)))
+  }
 }
 
 /// A plate's part notes as the engine set them (src/poster/compose/notes.mjs), in one column at its place in the body.
@@ -899,10 +894,9 @@
         // A style that counts what it cannot verify tables its notes: the files the note's part claims at the pin
         // stand at its name line's right end, the accent where it claims none, and a hair rule closes each note
         // across the column.
-        if _counts-unverified and entry.at("fileCount", default: none) != none {
+        if entry.at("fileCount", default: none) != none {
           let count = entry.fileCount
-          let said = if count.files == 0 { count.noFile } else { str(count.files) }
-          let side = text(font: sans, size: entry.runs.first().size * 1pt, fill: if count.files == 0 { unverified } else { soft }, top-edge: "baseline", bottom-edge: "baseline", said)
+          let side = text(font: sans, size: entry.runs.first().size * 1pt, fill: if count.none and _counts-unverified { unverified } else { soft }, top-edge: "baseline", bottom-edge: "baseline", count.said)
           place(left + top, dx: x + column.width * 1pt - measure(side).width, dy: body-top + entry.y * 1pt, side)
         }
         if _counts-unverified and entry.at("end", default: false) {
@@ -1037,8 +1031,6 @@
 
 /// One plate: its shapes as an artifact, its runs as text at the engine's positions, its card titles linked to the
 /// files they cite, a run that names a measure spread to it, the whole one figure named by its title and question.
-/// Below a standfirst the figure keeps the
-/// height the engine composed it in and stands on the body's bottom.
 ///
 /// The shapes reach the page nested, unchanged, in a square canvas as wide as the page less a hair, set at the
 /// page's origin. Typst's PNG export draws an SVG image into a texture as many texels wide and high as the image
@@ -1058,10 +1050,10 @@
   let (width, height) = (p.frame.width * 1pt, p.frame.height * 1pt)
   if p.notes != none { _notes(p.notes) }
   // The register's figure gives up width to its reading; a page that states its figure's box has its own columns.
-  if _sheet-look == none and _swiss-look == none and _notebook-look == none and width < body - 1pt and p.notes == none {
-    _reading(p, margin + width + 40pt, body - width - 40pt, height)
+  if p.beside {
+    let (share, gutter) = (_house.plates.grid.figure, _house.plates.grid.gutter * 1pt)
+    _reading(p, margin + body * share + gutter, body * (1 - share) - gutter, _frame.body-bottom - _e.bodyTop * 1pt)
   }
-  if p.standfirst != none { _standfirst(p.standfirst, p.summary) }
   place(top + left, dx: figure-left, dy: figure-top, figure(alt: p.alt, box(width: width, height: height, {
     let canvas = (width: page-width - _hair, height: page-width - _hair)
     let shown = (canvas.width / k, canvas.height / k).map(str)
@@ -1084,21 +1076,8 @@
       }
     }
   })))
-  // Each noted card's number, on the corner the engine found clear, as its note's; a monograph sets it as a
-  // superior figure after the first line of the card's name instead.
-  if _mark-look == "number" {
-    for d in p.discs {
-      let first = p.runs.find(r => r.at("component", default: none) == d.id)
-      if first != none {
-        let set-run = text.with(font: sans, size: first.size * k, weight: if first.weight >= 600 { "semibold" } else { "regular" })
-        context place(top + left, dx: figure-left + first.x * k + measure(set-run(first.text)).width + _line.smallRing,
-          dy: figure-top + (first.baseline - first.size * 0.42) * k,
-          text(font: sans, size: first.size * 0.6 * k, fill: ink, top-edge: "baseline", bottom-edge: "baseline", str(d.number)))
-      }
-    }
-  } else {
-    for d in p.discs { _disc(figure-left + d.x * k, figure-top + d.y * k, d.number, p.notes.disc) }
-  }
+  // Each noted card's number, on the corner the engine found clear, as its note's.
+  for d in p.discs { _numbered(d, p.runs, p.notes.disc, k, figure-left, figure-top) }
 }
 
 /// A sheet's marks on its figure: a part's number in a ruled square at the corner of its card, as a drawing set
@@ -1106,7 +1085,7 @@
 /// a code found on a card is found in the schedule by the same letters and number.
 #let _sheet-marks(p) = {
   let sh = _sheet-look
-  let (x0, y0) = (_sheet-body.left * 1pt, _sheet-body.top * 1pt)
+  let (x0, y0) = (p.frame.x * 1pt, p.frame.y * 1pt)
   let pt(n) = n * 1pt
   let k = 1pt / p.frame.pixelsPerPoint
   let size = sh.markSize * 1pt
@@ -1164,8 +1143,8 @@
   let s = p.sheet
   let pt(n) = n * 1pt
   let m = _sheet-module
-  let (x0, x1) = (sh.edges.drawing * 1pt, _sheet-body.right * 1pt)
-  let (head, floor) = (_sheet-body.top * 1pt, sh.edges.top * 1pt)
+  let (x0, x1) = (sh.edges.drawing * 1pt, _sheet-look.edges.right * 1pt)
+  let (head, floor) = (_sheet-look.edges.head * 1pt, sh.edges.top * 1pt)
   let pad = pt(g.pad)
   let (x, w) = (x0 + pad, x1 - x0 - 2 * pad)
   let across(y, weight, c: ink) = seg((x0, y), (x1, y), w: pt(weight), c: c)
@@ -1281,14 +1260,14 @@
 /// the caption's and the names' rows, then the sheet's fields two to a row, each over two of the body's rows: its
 /// name in the first and its value in the second. Its last field is the acceptance: blank until a record accepts the
 /// delivery, whose colophon states who accepted which bytes and when.
-#let _sheet-block(p) = {
+#let _sheet-block(p, plates) = {
   let sh = _sheet-look
   let g = sh.block
   let s = p.sheet
   let pt(n) = n * 1pt
   let (band-top, band-bottom) = (sh.edges.top * 1pt, sh.edges.bottom * 1pt)
-  let (band-left, band-right) = (_sheet-body.left * 1pt, _sheet-body.right * 1pt)
-  let (relations, drawing) = (sh.edges.relations * 1pt, sh.edges.drawing * 1pt)
+  let (band-left, band-right) = (_sheet-look.edges.left * 1pt, _sheet-look.edges.right * 1pt)
+  let drawing = sh.edges.drawing * 1pt
   let pad = pt(g.pad)
   // The band's module, and the rules that close the caption's and the names' rows.
   let module = _sheet-module
@@ -1304,25 +1283,42 @@
   let label(name) = run(upper(name), font: mono, size: g.label, fill: soft, tracking: g.labelTracking)
   let across(x0, x1, y, w, c: ink) = seg((x0, y), (x1, y), w: pt(w), c: c)
   let down(x, y0, w) = seg((x, y0), (x, band-bottom), w: pt(w), c: ink)
-  // The three cells: the schedules ruled at the cell's weight, the drawing block at the frame's.
-  for (x0, x1, w) in ((band-left, relations, g.cell), (relations, drawing, g.cell), (drawing, band-right, g.frame)) {
-    across(x0, x1, band-top, w)
-    across(x0, x1, band-bottom, w)
-    down(x0, band-top, w)
-    down(x1, band-top, w)
-  }
   context {
-    // The column of numbers is as wide as the wider of its two names, the part's and the relation's, and never
-    // narrower than the tokens' (`block.code`), so a heading stands inside its column in every language; the parts'
-    // names keep their column, and the kinds take what is left.
-    let code = calc.max(pt(g.code), ..(s.partNumber, s.relationNumber).map(name => measure(label(name)).width + 2 * pad))
+    // The schedules' columns are as wide as the longest words the whole work sets in them, so every sheet of a set is
+    // ruled alike. The parts' schedule ends on the frame's division, or at the nearest place that leaves each its words.
+    let width(..words) = calc.max(..words.pos().map(it => measure(it).width)) + 2 * pad
+    let mark(it) = run(it, font: mono, size: g.label, weight: "bold")
+    let parts = plates.map(plate => plate.schedule).flatten()
+    let ringed = plates.map(plate => plate.at("relations", default: ())).flatten()
+    let named(kind) = if kind == none { "—" } else { kind }
+    let code = width(label(s.number), ..parts.map(row => mark(row.code)), ..ringed.map(entry => mark(entry.mark)))
+    let item = width(label(s.item), ..parts.map(row => run(row.item)))
+    let kinds = width(label(s.kind), ..parts.map(row => run(named(row.kind))))
+    let words = width(label(s.relation), ..ringed.map(entry => run(entry.label)))
+    let (span, own) = ((drawing - band-left) / 2, (sh.edges.relations * 1pt - band-left) / 2)
+    if code + item + kinds + code + words > span {
+      if code + words > span - own {
+        let longest = ringed.sorted(key: entry => measure(run(entry.label)).width).last()
+        panic("plates_relations_wider: " + longest.mark + " " + longest.label)
+      }
+      let longest = parts.sorted(key: row => measure(run(row.item)).width + measure(run(named(row.kind))).width).last()
+      panic("plates_text_wider: " + longest.code + " " + longest.item)
+    }
+    let relations = band-left + 2 * calc.min(calc.max(own, code + item + kinds), span - code - words)
+    // The three cells: the schedules ruled at the cell's weight, the drawing block at the frame's.
+    for (x0, x1, w) in ((band-left, relations, g.cell), (relations, drawing, g.cell), (drawing, band-right, g.frame)) {
+      across(x0, x1, band-top, w)
+      across(x0, x1, band-bottom, w)
+      down(x0, band-top, w)
+      down(x1, band-top, w)
+    }
     // The two schedules: a caption over a rule, the column names over a rule, then the body's rows, each ruled from
     // the next in the rule's colour; a half's columns ruled apart from the caption's rule down, and the halves at the
     // middle.
     let schedules = (
-      (x0: band-left, x1: relations, caption: s.schedule, names: (s.partNumber, s.item, s.kind),
-        columns: (0pt, code, code + pt(g.item))),
-      (x0: relations, x1: drawing, caption: s.relations, names: (s.relationNumber, s.relation), columns: (0pt, code)),
+      (x0: band-left, x1: relations, caption: s.schedule, names: (s.number, s.item, s.kind),
+        columns: (0pt, code, code + item)),
+      (x0: relations, x1: drawing, caption: s.relations, names: (s.number, s.relation), columns: (0pt, code)),
     )
     for t in schedules {
       let half = (t.x1 - t.x0) / 2
@@ -1355,36 +1351,23 @@
       let t = schedules.at(0)
       let c = at(t, i)
       let cols = t.columns
-      let item = run(row.item)
-      let kind = run(if row.kind == none { "—" } else { row.kind })
-      if measure(item).width > pt(g.item) - 2 * pad {
-        panic("plates_text_wider: " + row.code + " " + row.item)
-      }
-      if measure(kind).width > (t.x1 - t.x0) / 2 - code - pt(g.item) - 2 * pad {
-        panic("plates_text_wider: " + row.code + " " + row.item)
-      }
-      mid(c.x + cols.at(0) + pad, c.y0, c.y1, run(row.code, font: mono, size: g.label, weight: "bold"))
-      mid(c.x + cols.at(1) + pad, c.y0, c.y1, item)
-      mid(c.x + cols.at(2) + pad, c.y0, c.y1, kind)
+      mid(c.x + cols.at(0) + pad, c.y0, c.y1, mark(row.code))
+      mid(c.x + cols.at(1) + pad, c.y0, c.y1, run(row.item))
+      mid(c.x + cols.at(2) + pad, c.y0, c.y1, run(named(row.kind)))
     }
     for (i, entry) in entries.enumerate() {
       let t = schedules.at(1)
       let c = at(t, i)
-      mid(c.x + pad, c.y0, c.y1, run(entry.mark, font: mono, size: g.label, weight: "bold"))
-      let words = run(entry.label)
-      // A relation's words are never shrunk: a half too narrow for them is refused.
-      if measure(words).width > (t.x1 - t.x0) / 2 - code - 2 * pad {
-        panic("plates_relations_wider: " + entry.mark + " " + entry.label)
-      }
-      mid(c.x + code + pad, c.y0, c.y1, words)
+      mid(c.x + pad, c.y0, c.y1, mark(entry.mark))
+      mid(c.x + code + pad, c.y0, c.y1, run(entry.label))
     }
   }
   // The drawing block: the work over the view, the two as one group in the middle of the caption's and the names'
   // rows, the title's gap apart, then its fields.
   let tt = g.title
   let block-width = band-right - drawing - 2 * pad
-  let work = run(upper(s.work), size: tt.workSize, weight: "bold", tracking: tt.workTracking)
-  let view-title = run(upper(p.title), fill: soft, tracking: tt.viewTracking)
+  let work = run(s.work, size: tt.workSize, weight: "bold", tracking: tt.workTracking)
+  let view-title = run(p.title, fill: soft, tracking: tt.viewTracking)
   context {
     for (name, it) in ((s.work, work), (p.title, view-title)) {
       if measure(it).width > block-width { panic("plates_text_wider: " + name) }
@@ -1419,12 +1402,11 @@
 
 /// One page of the edition drawn as a sheet: the figure with its marks, the reading column beside it, and the band of
 /// schedules and the drawing block closing the page.
-#let _sheet-page(p) = {
-  let body = _sheet-body
+#let _sheet-page(p, plates) = {
   _plate(p)
   _sheet-marks(p)
   _sheet-reading(p)
-  _sheet-block(p)
+  _sheet-block(p, plates)
 }
 
 /// A page's key beside its figure: its title over one row for each sample the engine drew with the figure's own pen, at
@@ -2015,6 +1997,8 @@
           link(label(g.specimen.link), box(width: r.width * s, height: r.size * 1.3 * s)))
       }
     }
+    let d = g.specimen.disc
+    if d != none { _numbered(d, g.specimen.runs, (radius: d.radius * s / 1pt, size: d.size * s / 1pt), s, 0pt, 0pt) }
   })))
   // A region's label stands in the paper beside the card, level with the region's middle: at the left of a region
   // that begins in the card's left half, ending one gloss from the card, and at the right of any other. The bar,
@@ -2512,11 +2496,11 @@
     }
     // A page drawn as a sheet rules no head and sets no key or title block: its caption, its schedule and its
     // drawing block stand in their place.
-    if _foot-look == "sheet" { _sheet-page(p) } else if _foot-look == "swiss" { _swiss-page(p, r) } else if _foot-look == "notebook" { _notebook-page(p, r) } else {
+    if _foot-look == "sheet" { _sheet-page(p, r.plates) } else if _foot-look == "swiss" { _swiss-page(p, r) } else if _foot-look == "notebook" { _notebook-page(p, r) } else {
     _head(p.number, p.title, lead: p.question, label-style: (size: "title", font: display, fill: green, weight: _title-weight))
     // The line back: after the question, on its line, the overview's element that names this plate's view. Where it
     // passes the margin it gives way to the overview's word, and where that passes too there is none: a long question
-    // keeps its plate. The answer below stands clear of the line back as shown.
+    // keeps its plate.
     let lead = text.with(size: _size("text"), font: sans)
     let back-x() = _e.claim * 1pt + measure(lead(p.question)).width + _e.back * 1pt
     let shown-back() = if p.back == none { none } else {
@@ -2526,40 +2510,6 @@
     context {
       let back = shown-back()
       if back != none { tx(back-x(), _baseline.lead, link(label(r.front.key), "↖ " + back), fill: green) }
-    }
-    // The answer of a plate whose figure keeps the full body: right of the title and of the question's line with its
-    // line back, from the title's baseline, at most the house's lines above the body. The engine measured this head
-    // and broke the summary into lines that fit it (`src/plates/head.mjs`); the answer is justified where that
-    // takes no more lines than the engine's, and otherwise set on the engine's lines, flush left.
-    if p.answer != none {
-      let (size, pitch) = (_view-summary.size, _view-summary.pitch)
-      context {
-        let question = measure(lead(p.question)).width
-        let shown = shown-back()
-        let back = if shown == none { 0pt } else { _e.back * 1pt + measure(lead("↖ " + shown)).width }
-        let title = measure(text(font: display, weight: _title-weight, size: sizes.title, p.title)).width
-        let x = _e.claim * 1pt + calc.max(title, question + back) + _e.answer.after * 1pt
-        let w = page-width - margin - x
-        // A record whose plate carries no engine lines (one composed by hand) is held to the house's lines alone.
-        let lines = p.at("answerLines", default: none)
-        let set-line = text.with(size: size, font: serif, fill: ink, hyphenate: false, top-edge: "baseline",
-          bottom-edge: "baseline")
-        let justified = prose(w, p.answer, size: size, font: serif, pitch: pitch, bound: false)
-        let allowed = if lines == none { _e.answer.lines } else { lines.len() }
-        let fits = measure(justified).height <= (allowed - 1) * pitch + 0.5pt
-        if w < _e.answer.least * size or allowed > _e.answer.lines or (lines == none and not fits) {
-          panic("plates_reading_too_long: " + p.title)
-        }
-        if lines != none {
-          for line in lines { if measure(set-line(line)).width > w + 0.5pt { panic("plates_text_wider: " + line) } }
-        }
-        if fits { place(top + left, dx: x, dy: _baseline.title, justified) } else {
-          for (i, line) in lines.enumerate() { place(top + left, dx: x, dy: _baseline.title + i * pitch, set-line(line)) }
-        }
-        let height = if fits { measure(justified).height } else { (lines.len() - 1) * pitch }
-        let (ascent, descent) = _extent(_style(size, serif, "regular", ink, "normal"), p.answer)
-        _record(x, _baseline.title - ascent, w, height + ascent + descent, p.answer, size, _baseline.title)
-      }
     }
     _plate(p)
     _key(p.marks, p.title)

@@ -1,0 +1,104 @@
+# Design
+
+Rests on: `docs/research/palettes-and-styles.md`.
+
+## Context
+
+The archived design of `add-notebook-page-style` (2026-12-23) names the causes the grid repairs and the owner's
+principles it serves: one paradigm, no coordinate set by hand, a composition of the whole page, the paper filled, regions
+divided by a clear logic, a clean and even look. It left four styles on the per-plate engine until the owner had seen
+the grid. The owner accepted it that evening and asked for the rest.
+
+Two rulings bound the notes and the names: a part's description may not be missing from both the figure and the side
+(「组件说明不能在图上和右侧都没有」, 2026-12-08), and a name never wraps but is set smaller (2026-12-08).
+
+## Goals / Non-Goals
+
+**Goals:**
+
+- One engine and one statement of the grid for the six styles.
+- Everything the older default style could set still stands, and what does not is named so its author can act.
+- The older engine, its rules, its tokens, its documents and its tests removed, not left beside the new.
+
+**Non-Goals:**
+
+- The model's format: `views[].composition` keeps its four values.
+- Archify's page, which lays out its own diagrams.
+- A drawing sheet of more than 16 parts or 16 relations: its schedule refuses them, as before.
+
+## Decisions
+
+1. **The grid is the house's, not a style's.** `plates.grid` states the way between columns, the letters a card holds, the
+   strip's length, the padding and the type steps. Change 1 had set a card's width by hand for each style, 13.5, 14.5 and
+   15 ems. Measured, those numbers were the faces' widths: a letter runs 0.488 em in Source Sans 3 semibold and 0.564 in
+   Work Sans Bold. So the house states 24 letters, and each style's card follows from its face: 13.0, 13.7 and 14.9 ems.
+2. **The wires' way comes before the card.** With cards at 15 ems the register's columns stood 70 px apart, and the view
+   `edition` of architecture-publisher crossed 11 wires; with 108 px between them it crosses 1. Columns are counted, not
+   stated: the region's width over a card and a way, rounded. The region holds 4 at the largest step and 5 or 6 at the
+   smaller ones, so a tier of five or six parts stands whole there; at the largest step it is cut inside the tier, as the
+   owner agreed for `notebook` and `swiss`.
+3. **A row may be spread.** Placement keeps cards near those they relate to, which left a row of two in the middle. Each
+   placement is offered again with its rows of several cards at the region's sides, and the cost chooses. The blank of
+   architecture-publisher's five-tier overview fell from 0.30 of the region to 0.09 without strips.
+4. **A wire leaves the region only when the figure is much the better for it.** The layout took a lane outside the cards
+   to save one crossing. Each such layout is offered again with its wires kept between the outermost cards, and an outside
+   lane costs as much as five crossings. Over 82 plates of the register none leaves the region, for 0.2 crossings more a
+   plate. A lane between two parts inside the boundary runs round the cards, and the boundary takes it in.
+5. **Words to the side, structure in the figure.** The region and the column are the page's, so neither gives way to the
+   other. A note takes the text size or the least smaller one that fits, then each part's first detail alone. What still
+   does not fit is left out, and the build names the view. The number of a part's files moved from its card to its note,
+   which freed the card's second line.
+6. **An author's composition, never a rule's.** The rules drew one view as a matrix beside another in rows, so a work
+   mixed four kinds of figure. No published view names a composition. The three kinds stay for an author who does, in the
+   same region, on every style.
+7. **One type step, and its cause named.** `held` records for each view why it does not stand at the step above.
+8. **Strips follow the type step.** Three lengths were tried in turn and the whole work planned again for each. The length
+   is now 11 ems of the name, which every card holds.
+9. **A sheet's schedules are divided by their words.** The item's column was 138 pt whatever its words, and a sheet was
+   refused for a kind three letters too wide. The columns take the widest words of the work, and the schedules meet on the
+   frame's division or at the nearest place that holds both. The columns of numbers read `No.`; the schedule's own title
+   says of what.
+10. **An unboxed part is as wide as its words**, and no narrower than its wires' ports, so that a wire starts at the words
+    (`monograph`).
+11. **The page that teaches the marks shows a card as it is drawn.** Its specimen set the part's details, which no plate's
+    card holds any more. It now carries the number of the part's note instead, and a group of marks the edition does not
+    draw leaves the page. With it went the code that set details on a card.
+
+Alternatives set aside: the style-by-style numbers of Change 1, which a new face would have to tune again; laying a
+structure out for the work's own card width, which gives two languages two figures; four columns at every step, which
+refused tiers of five.
+
+## Survey
+
+`tool-survey` on 2026-12-23 found no installed Skill, library package or command that lays a graph out in rows and columns
+within a region; the owner of the task is this repository's `src/layout/`, which the grid already uses.
+
+## Measured
+
+Six published works in both languages, 82 plates a style, built on 2026-12-23. Crossings are per plate; blank is the mean
+share of the region its largest empty rectangle covers; steps count the works at names of 16, 13.3 and 12 points.
+
+| Style     | Crossings | Blank | Works at 16 / 13.3 / 12 pt |
+| --------- | --------- | ----- | -------------------------- |
+| register  | 1.7       | 0.125 | 10 / 1 / 1                 |
+| signature | 1.7       | 0.125 | 10 / 1 / 1                 |
+| monograph | 2.3       | 0.141 | 10 / 1 / 1                 |
+| swiss     | 1.9       | 0.135 | 10 / 1 / 1                 |
+| notebook  | 1.7       | 0.135 | 9 / 2 / 1                  |
+| drawing   | 1.5       | 0.129 | 7 / 2 / 1                  |
+
+- filmkit is refused on the drawing sheet: its views `narration` and `picture` draw 17 and 19 relations.
+- In the register, without strips, 40 of 41 views stand alike in Chinese and English.
+- Tiers the default style sets, tried from 5 by 1 to 5 by 6 parts with short and with long words: all that stood before
+  stand, and three, four or five tiers of six parts besides. Seven single parts stand with short words, as they did not.
+- Fifteen random graphs of 8, 11 and 14 parts: 0.1 to 4.2 s each, most under half a second, where the older plan took 0.3
+  to 11.5 s.
+
+## Risks / Trade-offs
+
+- [Every published edition changes its look at its next build] → the owner saw the grid on two styles first, and sees the
+  four before this Change is archived.
+- [A name longer than about 32 letters is refused] → the refusal names the part; the longest published name has 33 letters
+  and stands in every style.
+- [A tier's name is printed on no style] → tiers still fix the rows; the owner accepted this on `notebook` and `swiss`.
+- [A dense view sets a whole work smaller] → the build names the view, and the step is never under 12 points.

@@ -5,12 +5,12 @@ import { validateModel } from "../src/model/load.mjs";
 import { wordsOf } from "../src/locale.mjs";
 import { setWidth, spreadOf } from "../src/poster/spread.mjs";
 import { loadTypefaces } from "../src/poster/text.mjs";
-import { HOUSE_STYLE, POSTER, figureMetrics, figureStyles } from "../src/poster/tokens.mjs";
+import { HOUSE_STYLE } from "../src/poster/tokens.mjs";
 import { minimalModel } from "./fixtures/models.mjs";
 import { INDIGO, part, platesIn, stripStyle } from "./fixtures/strips.mjs";
 
-// In a language written without spaces between words, a part's details are set as a justified paragraph is, on its
-// card and in its note alike (spread.mjs): lines filled by the width Typst sets them in, no last line of one character
+// In a language written without spaces between words, a part's details are set in its note as a justified
+// paragraph is (spread.mjs): lines filled by the width Typst sets them in, no last line of one character
 // alone, and every line but a detail's last spread to one measure unless its slack is more than a tenth of an em for
 // each place it opens. Other languages keep their details flush left. The plates here set their parts' notes beside
 // the figure, so their details stand in the notes and their cards set none.
@@ -122,54 +122,9 @@ test("a Chinese plate spreads a part's detail lines to one measure and leaves th
   const [column] = plate.notes.columns;
   for (const run of spread)
     assert.ok(Math.abs(run.x + run.measure - (column.x + column.width - 1)) < 0.01);
-  // The card's counts are placed by the width Typst sets them in, so they end at the card's padding; the CJK face
-  // alone measures them wider, and would leave them short of it. They report that width, which the plates hold
-  // Typst to.
-  const counts = plate.runs.find(({ text }) => text === "1 个文件，3 KB");
-  const box = plate.report.parts.find(({ id }) => id === "a").box;
-  const { card } = figureMetrics(figureStyles(POSTER.steps[plate.step]));
-  assert.ok(Math.abs(counts.x + typeset(counts) - (box.x + box.width - card.pad)) < 0.01);
-  assert.ok(Math.abs(counts.width - typeset(counts)) < 0.01, `the counts report ${counts.width}`);
-  assert.ok(typefaces.measure(counts.text, counts) > counts.width + 1);
   // Names, captions and relation labels are never spread, nor a note's name.
   for (const run of plate.runs) assert.equal(run.measure, undefined);
   assert.equal(noteRuns(plate)[0].measure, undefined);
-});
-
-test("a Chinese plate that sets no notes spreads its cards' details as its notes would be", async () => {
-  // A ring round one centre, drawn as the radial figure its author names, sets no notes; each card sets its part's
-  // detail on two lines, the first spread to the card's measure.
-  const ring = ["构建图", "脚本", "旁白", "配乐", "画面", "字幕"];
-  const model = validateModel(
-    minimalModel({
-      locale: "zh-CN",
-      components: ring.map((label, index) => ({
-        id: `p${index}`,
-        label,
-        details: { 负责: [LONG.slice(0, 24)] },
-      })),
-      relations: ring
-        .slice(1)
-        .map((_, index) => ({ id: `r${index}`, from: "p0", to: `p${index + 1}`, label: "生成" })),
-      views: [{ id: "ring", members: ring.map((_, index) => `p${index}`), composition: "radial" }],
-    }),
-  );
-  const {
-    plates: [plate],
-  } = await platesIn(model);
-  assert.deepEqual(
-    [plate.composition.kind, plate.composition.notes, plate.composition.details],
-    ["radial", { why: "kind" }, true],
-  );
-  const spread = plate.runs.filter(({ measure }) => measure > 0);
-  assert.deepEqual(
-    spread.map(({ text }) => text.startsWith("负责：")),
-    ring.map(() => true),
-  );
-  for (const run of spread) {
-    const opening = openingOf(run);
-    assert.ok(opening >= 0 && opening <= SPREAD_OPENING, `"${run.text}" opens ${opening} em`);
-  }
 });
 
 test("a Chinese plate drawn without file facts runs a note's details on, spreading every line but the last", async () => {
@@ -244,7 +199,7 @@ test("a list's items break as a paragraph's words do, so a line holds what its m
 
 /** A detail named 编排 wrapped as a paragraph at 20 px, where a Han character is 20 px wide. */
 const paragraph = (values, width = 201, name = "编排") =>
-  typefaces.detailParagraph(wordsOf("zh-CN"), name, values, width, {
+  typefaces.detailsParagraph(wordsOf("zh-CN"), [[name, values]], width, {
     size: 20,
     weight: 400,
     line: 28,

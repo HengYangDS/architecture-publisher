@@ -3,10 +3,8 @@ import test from "node:test";
 import { platesFacts } from "../src/facts/plates.mjs";
 import { validateModel as validateSchema } from "../src/model/load.mjs";
 import { planViews } from "../src/plan/views.mjs";
-import { compositionOf, shapesOf } from "../src/poster/compose/composition.mjs";
 import { admitsView, composePlates, compositionWarnings } from "../src/poster/compose/plates.mjs";
 import { paletteStyle } from "../src/style.mjs";
-import { spineOf } from "../src/poster/compose/boxed.mjs";
 import { pathOf } from "../src/poster/compose/spine-path.mjs";
 import {
   HOUSE_STYLE,
@@ -28,24 +26,20 @@ import {
   wiresOf,
 } from "./fixtures/strips.mjs";
 
-// Which views are drawn as a spine (src/poster/compose/spine-path.mjs, plates.mjs) and how
-// (spine.mjs, spine-fold.mjs, spine-wires.mjs): the spine's rule reads the view alone, so the choice is the same in
-// every language; a plate the rule takes is drawn as a spine where its figure can be drawn at a type step no smaller
-// than its tiers, and records why where it is not; an author may name the spine, which is then drawn wherever it can
-// be, or the plate warns.
+// A view whose author names the spine is drawn along its main path (src/poster/compose/spine-path.mjs, spine.mjs,
+// spine-fold.mjs, spine-wires.mjs), folded into rows in the region its page gives every figure; where none can be drawn
+// there the plate keeps its rows and the build is warned.
 
 /**
- * A model of stations `s1` to `sN` and one view of them all, its relations each `[from, to]` by station number; `view`
- * adds the view's fields, its tiers in place of its members, and `views` gives the views in its place; `names` sets the
- * stations' names; `outside` names the stations that are tools outside the repository; `reversed` lists the stations
- * from the last.
+ * A model of stations `s1` to `sN` and one view of them all, which names the spine, its relations each `[from, to]` by
+ * station number; `views` gives other views in its place; `outside` names the stations that are tools outside the
+ * repository; `reversed` lists the stations from the last.
  * @param {number} count
  * @param {Array<[number, number]>} pairs
- * @param {{ view?: object, views?: object[], names?: (index: number) => string, outside?: string[],
- *   reversed?: boolean }} [options]
+ * @param {{ views?: object[], outside?: string[], reversed?: boolean }} [options]
  */
 function stationsModel(count, pairs, options = {}) {
-  const { view = {}, views, names = (index) => `Station ${index}`, outside = [] } = options;
+  const { views, outside = [] } = options;
   const numbered = Array.from({ length: count }, (_, index) => `s${index + 1}`);
   const ids = options.reversed ? numbered.toReversed() : numbered;
   const tool = { label: "external tool", category: "external", icon: "wrench" };
@@ -54,7 +48,7 @@ function stationsModel(count, pairs, options = {}) {
       ...(outside.length ? { kinds: { tool } } : {}),
       components: ids.map((id) => ({
         id,
-        label: names(Number(id.slice(1))),
+        label: `Station ${id.slice(1)}`,
         ...(outside.includes(id) ? { kind: "tool" } : {}),
       })),
       relations: pairs.map(([from, to], index) => ({
@@ -63,9 +57,7 @@ function stationsModel(count, pairs, options = {}) {
         to: `s${to}`,
         label: "feeds",
       })),
-      views: views ?? [
-        { id: "line", .../** @type {any} */ (view.tiers ? {} : { members: ids }), ...view },
-      ],
+      views: views ?? [{ id: "line", members: ids, composition: "spine" }],
     }),
   );
 }
@@ -87,68 +79,15 @@ async function platesOf(model) {
   return composePlates(model, await viewsOf(model), typefaces, icons);
 }
 
-/** The composition the rules give a model's one view, its figure in tiers having `routes` route defects. */
-async function ruled(model, routes = 0) {
-  const [view] = await viewsOf(model);
-  return compositionOf(view, routes, shapesOf(model, view));
-}
-
-/** The first clause of the spine's rule that a model's one view misses, or null. */
-async function missed(model) {
-  const [view] = await viewsOf(model);
-  return pathOf(model, view)?.why ?? null;
-}
-
 /**
  * Six stations in a chain, a branch off the third (`s7`) and a relation from the second to the fifth, which skips
- * stations: a sequence the rule takes, with each kind of wire a spine draws.
+ * stations: a sequence with each kind of wire a spine draws.
  */
 const SEQUENCE = () => stationsModel(7, [...chain(6), [3, 7], [2, 5]]);
 
-/** Eight stations of long names in a chain: the rule takes it, and its spine fits only at a smaller type. */
-const LONG = () =>
-  stationsModel(8, chain(8), {
-    names: (index) => `Station ${index} that renders the frames of its scene`,
-  });
-
-test("the spine's rule takes a sequence of five stations or more along which most parts and relations lie", async () => {
-  assert.equal(await ruled(stationsModel(5, chain(5))), "spine");
-  assert.equal(await missed(stationsModel(5, chain(5))), null);
-  // A branch off a station and a relation that skips stations: six of seven parts stand on the path, five of seven
-  // relations join neighbours on it.
-  assert.equal(await ruled(SEQUENCE()), "spine");
-  // It reads the view before the matrix's rule, which reads the figure in tiers of one language: eight parts whose
-  // figure in tiers had five route defects would be a matrix.
-  assert.equal(await ruled(stationsModel(8, chain(8)), 5), "spine");
-});
-
-test("the spine's rule refuses a station that sends to four parts, four stations, relations that skip, a part off the path, and an author's tiers", async () => {
-  // The third station feeds the fourth and three branches: a fan, not a station.
-  const fan = stationsModel(8, [...chain(5), [3, 6], [3, 7], [3, 8]]);
-  assert.equal(await missed(fan), "sends");
-  assert.equal(await ruled(fan), "tiers");
-  // Four stations are too few.
-  assert.equal(await missed(stationsModel(4, chain(4))), "stations");
-  assert.equal(await ruled(stationsModel(4, chain(4))), "tiers");
-  // Five relations skip stations, four join neighbours: fewer than half of the relations lie along the path.
-  const skips = stationsModel(5, [...chain(5), [1, 3], [1, 4], [2, 4], [2, 5], [3, 5]]);
-  assert.equal(await missed(skips), "neighbours");
-  assert.equal(await ruled(skips), "tiers");
-  // A part that relates to no station has no place beside the path.
-  const apart = stationsModel(7, [...chain(5), [6, 7]]);
-  assert.equal(await missed(apart), "attached");
-  assert.equal(await ruled(apart), "tiers");
-  // An author's tiers are kept.
-  const tiers = [
-    { id: "first", label: "First", members: ["s1", "s2", "s3"] },
-    { id: "then", label: "Then", members: ["s4", "s5"] },
-  ];
-  assert.equal(await ruled(stationsModel(5, chain(5), { view: { tiers } })), "tiers");
-});
-
-test("a spine plate records its kind, its stations, its rows and the type step of its figure in tiers", async () => {
+test("a spine plate records its kind, its stations and its rows", async () => {
   const [plate] = await platesOf(SEQUENCE());
-  const { kind, stations, rows, tiers, step, refused } = plate.composition;
+  const { kind, stations, rows, refused } = plate.composition;
   assert.deepEqual({ kind, refused }, { kind: "spine", refused: undefined });
   assert.deepEqual(stations, ["s1", "s2", "s3", "s4", "s5", "s6"]);
   assert.equal(
@@ -156,7 +95,6 @@ test("a spine plate records its kind, its stations, its rows and the type step o
     stations.length,
   );
   assert.ok(rows.length >= 2, `${rows.length} rows`);
-  assert.ok(step >= tiers.step, `spine step ${step} under the tiers' ${tiers.step}`);
   assert.equal(plate.unfitted, undefined);
   assert.deepEqual(compositionWarnings([plate]), []);
 });
@@ -258,7 +196,6 @@ test("a line that crosses another is broken by a gap there, and only then does t
 test("only a relation from a station to the next is the heavy line: a branch beside its station and a reply are not", async () => {
   // Six stations, a tool outside the repository that the first calls, and a reply from the fourth to the third.
   const model = stationsModel(7, [...chain(6), [1, 7], [4, 3]], { outside: ["s7"] });
-  assert.equal(await ruled(model), "spine");
   const [plate] = await platesOf(model);
   assert.equal(plate.composition.kind, "spine");
   const lines = linesOf(HOUSE_STYLE.lines);
@@ -306,25 +243,6 @@ test("on the plates with strips the key names the main path on a spine plate onl
   assert.ok(heavyWires(fan) > 0);
 });
 
-test("a view the radial rule takes stays radial where the spine's rule would take it too", async () => {
-  // The second part drives the first, the third and the fifth; a chain runs from the first to the fifth.
-  const model = validateModel(
-    minimalModel({
-      components: ["a", "b", "c", "d", "e"].map((id) => ({ id, label: `Part ${id}` })),
-      relations: [
-        ["a", "b"],
-        ["b", "c"],
-        ["c", "d"],
-        ["d", "e"],
-        ["b", "a"],
-        ["b", "e"],
-      ].map(([from, to], index) => ({ id: `r${index}`, from, to, label: "feeds" })),
-    }),
-  );
-  assert.equal(await missed(model), null);
-  assert.equal(await ruled(model), "radial");
-});
-
 test("a work's languages read one path from the same ids, whatever the order of their parts", async () => {
   // Two paths of five stations through the second and the fifth: by s3 and by s4, alike in every measure.
   const pairs = /** @type {Array<[number, number]>} */ ([
@@ -346,44 +264,21 @@ test("a work's languages read one path from the same ids, whatever the order of 
   assert.deepEqual(pathOf(backward, other)?.stations, ["s1", "s2", "s3", "s5", "s6"]);
 });
 
-test("a view the rule takes whose spine would set smaller type keeps its tiers and records why; its author's spine is drawn so", async () => {
-  assert.equal(await ruled(LONG()), "spine");
-  const [plate] = await platesOf(LONG());
-  assert.equal(plate.composition.kind, undefined);
-  assert.deepEqual(plate.composition.refused, { kind: "spine", why: "type" });
-  // The rule chose it, so the build is not warned.
-  assert.equal(plate.unfitted, undefined);
-  assert.deepEqual(compositionWarnings([plate]), []);
-  // Named by its author, the spine is drawn at the step it takes, as a named radial figure is.
-  const [named] = await platesOf(
-    stationsModel(8, chain(8), {
-      view: { composition: "spine" },
-      names: (index) => `Station ${index} that renders the frames of its scene`,
-    }),
-  );
-  assert.equal(named.composition.kind, "spine");
-  assert.ok(named.step < plate.step, `spine step ${named.step}, tiers ${plate.step}`);
-  assert.equal(named.unfitted, undefined);
-});
-
-test("an author's spine is drawn where the rule would not take it, and warns where none can be", async () => {
-  // Four stations: the rule leaves them in tiers, their author's word folds them into two rows of two.
-  assert.equal(await ruled(stationsModel(4, chain(4))), "tiers");
-  const [named] = await platesOf(stationsModel(4, chain(4), { view: { composition: "spine" } }));
+test("a spine folds four stations or more, sets parts related to none in a row of their own, and warns where none can be", async () => {
+  // Four stations fold into two rows of two.
+  const [named] = await platesOf(stationsModel(4, chain(4)));
   assert.equal(named.composition.kind, "spine");
   assert.deepEqual(named.composition.rows, [2, 2]);
   assert.equal(named.unfitted, undefined);
-  // Two parts related to no station, which the rule refuses, stand in a row of their own off the path's rows.
-  const [apart] = await platesOf(
-    stationsModel(7, [...chain(5), [6, 7]], { view: { composition: "spine" } }),
-  );
+  // Two parts related to no station stand in a row of their own off the path's rows.
+  const [apart] = await platesOf(stationsModel(7, [...chain(5), [6, 7]]));
   assert.equal(apart.composition.kind, "spine");
   const box = (/** @type {string} */ id) =>
     /** @type {any} */ (apart.report.parts.find((part) => part.id === id)).box;
   const stationRows = new Set(["s1", "s2", "s3", "s4", "s5"].map((id) => box(id).y));
   assert.ok(["s6", "s7"].every((id) => !stationRows.has(box(id).y)));
   // Three stations are too few to fold.
-  const [short] = await platesOf(stationsModel(3, chain(3), { view: { composition: "spine" } }));
+  const [short] = await platesOf(stationsModel(3, chain(3)));
   assert.equal(short.composition.kind, undefined);
   assert.deepEqual(short.composition.refused, { kind: "spine", why: "parts" });
   assert.equal(short.unfitted, "spine");
@@ -391,13 +286,6 @@ test("an author's spine is drawn where the rule would not take it, and warns whe
     compositionWarnings([short]).map(({ code, path }) => `${code} ${path}`),
     ["plate_composition_unfitted /views/line/composition"],
   );
-});
-
-test("a view whose relations make no path is refused as parts", () => {
-  // The guard reads nothing of the scene: a view with no path is refused before any geometry is composed.
-  const scene = /** @type {any} */ ({});
-  const view = /** @type {any} */ ({ id: "line" });
-  assert.deepEqual(spineOf(scene, view, { width: 100, height: 100 }, null), { fault: "parts" });
 });
 
 test("a drawing sheet draws a view-declared spine at one weight and sheets no emphasis row", async () => {

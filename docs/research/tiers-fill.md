@@ -274,6 +274,9 @@ either lever.
 
 ## What follows for the product, and where it applies
 
+Amended 2026-12-23: the Change `grid-every-page-style` replaced the box a figure in tiers was laid out in: its region is its page's, and its rows are
+spread over the region's height.
+
 - Plates drawn in tiers only; the page's diagrams and the matrix are not filled. Which categories may span stands once,
   as `spans` in the table of categories (`src/categories.json`), from which the model reference's table is written;
   the share of the neighbouring row stands once, beside the rule (`src/layout/fill.mjs`). The rule's short statement

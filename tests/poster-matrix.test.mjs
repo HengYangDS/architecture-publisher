@@ -57,7 +57,6 @@ test("a matrix has no crossing, route or bend, and its acyclic flow sets every m
   assert.ok(drawn.length > 0, "the dense view fits the body as a matrix");
   for (const one of drawn) {
     assert.deepEqual(one.layout.measures, { crossings: 0, routes: 0, bends: 0 });
-    assert.deepEqual([one.limit, one.flat, one.details], [null, false, false]);
     const { figure } = one;
     const rows = figure.report.parts.map(({ id }) => id);
     assert.deepEqual(rows.toSorted(), view.components.map(({ id }) => id).toSorted());

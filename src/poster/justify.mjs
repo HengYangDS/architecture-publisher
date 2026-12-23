@@ -1,26 +1,21 @@
-import { POSTER } from "./tokens.mjs";
-
 /**
  * Set one laid-out figure to a field's height: the rows and cards keep their
  * size, and the channels between them deepen by one shared factor until the
  * figure reaches the field, which widens the band the wires and their labels
- * sit in; nothing is scaled, so every card, stroke and glyph keeps its size. Whatever the stretch cannot
- * reach becomes symmetric padding, so the figure sits centred in its field.
+ * sit in; nothing is scaled, so every card, stroke and glyph keeps its size. A figure of one row has no channel, and
+ * is centred in its field.
  */
 
 /**
  * @param {any} layout
  * @param {number} target the height the figure should occupy
- * @param {{ bound?: number }} [options] the most a channel may grow, as a multiple
  */
-export function justify(layout, target, options = {}) {
-  const bound = options.bound ?? POSTER.channelBound;
+export function justify(layout, target) {
   const channels = [...layout.channels].sort((a, b) => a.top - b.top);
   const natural = layout.height;
   const gaps = channels.reduce((sum, channel) => sum + (channel.bottom - channel.top), 0);
   const fixed = natural - gaps;
-  const stretch =
-    channels.length && gaps > 0 && target > natural ? Math.min(bound, (target - fixed) / gaps) : 1;
+  const stretch = channels.length && gaps > 0 && target > natural ? (target - fixed) / gaps : 1;
   const reached = fixed + gaps * stretch;
   const padding = Math.max(0, target - reached);
 

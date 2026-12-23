@@ -85,6 +85,9 @@ seat read the holder's checks of the points it raised.
 
 ## What follows
 
+Amended 2026-12-23: the Change `grid-every-page-style` replaced the summary above a figure and in the plate's head: a summary stands in the column
+beside the figure on every plate, so that no words change a figure's region.
+
 The planner sets a view's summary above its figure, at the full width, where its author and the composition rules
 leave the view in tiers, the figure beside the summary misses the blank gate, and below it passes the gate, misses no
 gate the figure beside passes, wires no worse, and sets a larger type step or, at the same step, strictly better

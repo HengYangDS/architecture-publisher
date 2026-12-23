@@ -3,43 +3,42 @@ import test from "node:test";
 import { checkModel } from "../src/build.mjs";
 import { minimalModel, writeModel } from "./fixtures/models.mjs";
 
-// A check gathers the warning of a view whose plate in tiers is set at the smallest type step: five tiers of five
-// parts, whose long relation labels leave its figure no larger step, composed in about a second.
+// A check gathers the warning of a view that sets the work's names smaller: tiers of six parts, whose rows cross too
+// deep for the region at the largest type step.
 
-/** Six tiers of five parts each, every part feeding the part below it with a long label. */
+/** Three tiers of six parts each, every part feeding the part below it. */
 function wideModel() {
-  const words = "reads every manifest record before the";
-  const ids = Array.from({ length: 30 }, (_, index) => `p${index}`);
+  const ids = Array.from({ length: 18 }, (_, index) => `p${index}`);
   return minimalModel({
-    components: ids.map((id, index) => ({ id, label: `Part ${index} ${words}` })),
-    relations: ids.slice(5).map((id, index) => ({
+    components: ids.map((id, index) => ({ id, label: `Part ${index}` })),
+    relations: ids.slice(6).map((id, index) => ({
       id: `r${index}`,
       from: ids[index],
       to: id,
-      label: "feeds every record it reads to the next tier",
+      label: "feeds",
     })),
     views: [
       {
         id: "wide",
-        tiers: Array.from({ length: 6 }, (_, tier) => ({
+        tiers: Array.from({ length: 3 }, (_, tier) => ({
           id: `t${tier}`,
           label: `Tier ${tier}`,
-          members: ids.slice(tier * 5, tier * 5 + 5),
+          members: ids.slice(tier * 6, tier * 6 + 6),
         })),
       },
     ],
   });
 }
 
-test("a check carries the warning of a view in tiers set at the smallest type step", async (t) => {
+test("a check carries the warning of a view that sets the work's names smaller", async (t) => {
   const { warnings } = await checkModel(await writeModel(t, wideModel()), { media: ["plates"] });
   assert.deepEqual(
     warnings.map(({ code, path, message }) => [code, path, message]),
     [
       [
-        "plate_type_smallest",
+        "plate_type_reduced",
         "/views/wide",
-        'View wide is set at the smallest type step; its author could split it along its tiers: "Tier 0", "Tier 1", "Tier 2", "Tier 3", "Tier 4", "Tier 5".',
+        'View wide sets the work\'s names at 12 pt and not at 13.3, since its rows do not stand there. Its author could split it along its tiers: "Tier 0", "Tier 1", "Tier 2".',
       ],
     ],
   );

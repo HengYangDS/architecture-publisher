@@ -90,21 +90,14 @@ test("a relation that cites one, two or seven files carries 1, 2 or 7, and one t
 });
 
 test("a count on a dashed line is set in a line's own colour, as every relation's count is", async () => {
-  // Seven stations in a chain, each relation citing one file more than the last, and a skip from the third to the
-  // seventh that the chain already leads along: the skip is drawn in a short dash, and its count, 7, in a line's colour.
-  const ids = Array.from({ length: 7 }, (_, index) => `s${index + 1}`);
-  const pairs = [...ids.slice(1).map((id, index) => [ids[index], id]), ["s3", "s7"]];
+  // A planned relation is drawn in its status's dash, and its count, 7, in a line's colour.
   const model = validateModel(
     minimalModel({
-      components: ids.map((id) => ({ id, label: `Station ${id.slice(1)}` })),
-      relations: pairs.map(([from, to], index) => ({
-        id: `r${index}`,
-        from,
-        to,
-        label: "feeds",
-        files: files(index + 1),
-      })),
-      views: [{ id: "line", members: ids }],
+      components: ["a", "b", "c"].map((id) => ({ id, label: `Station ${id}` })),
+      relations: [
+        { id: "ab", from: "a", to: "b", label: "feeds", files: files(1) },
+        { id: "bc", from: "b", to: "c", label: "feeds", status: "planned", files: files(7) },
+      ],
     }),
   );
   const {
@@ -159,6 +152,15 @@ test("a relation's count stands near its source, on its own run from where it br
       relations: [
         { id: "ab", from: "a", to: "b", label: "uses", files: files(2) },
         { id: "ac", from: "a", to: "c", label: "uses", files: files(1) },
+      ],
+      views: [
+        {
+          id: "fan",
+          tiers: [
+            { id: "top", label: "Top", members: ["a"] },
+            { id: "foot", label: "Foot", members: ["b", "c"] },
+          ],
+        },
       ],
     }),
   );

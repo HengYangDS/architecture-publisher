@@ -5,7 +5,7 @@ import { platesFacts } from "../src/facts/plates.mjs";
 import { facesOf, paletteStyle, titleWeightOf } from "../src/style.mjs";
 import { inkTokens, resolvePalette } from "../src/model/palette.mjs";
 import { drawCard } from "../src/poster/part.mjs";
-import { colorsOf, figureMetrics, figureStyles, linesOf, POSTER } from "../src/poster/tokens.mjs";
+import { colorsOf, linesOf } from "../src/poster/tokens.mjs";
 import { loadTypefaces } from "../src/poster/text.mjs";
 
 const HOUSE = JSON.parse(await fs.readFile(new URL("../src/house.json", import.meta.url), "utf8"));
@@ -268,17 +268,9 @@ test("the notebook style draws dot-grid paper in ink and blue, sets LXGW WenKai,
     ["霞鶩文楷", "霞鶩文楷"],
   );
   assert.equal(titleWeightOf({ style: "notebook" }), 400);
-  // The styles that draw their whole page state one grid for their figures and leave no composition to a rule; the
-  // drawing sheet composes its own in columns.
-  for (const name of ["notebook", "swiss"]) {
-    const { grid, composition } = HOUSE.styles[name].figure;
-    assert.equal(composition, undefined);
-    assert.deepEqual([grid.columns, grid.steps], [4, [2, 1]]);
-    // A card's padding is the grid's share of its name's type, on the spacing's 8 px.
-    const { card } = figureMetrics(figureStyles(POSTER.steps[2], HOUSE.styles[name].figure));
-    assert.equal(card.pad, 16);
-  }
-  assert.equal(HOUSE.styles.drawing.figure.composition, "columns");
+  // No style states a grid or a composition of its own: the plates' one grid serves them all.
+  for (const { figure } of Object.values(HOUSE.styles))
+    assert.deepEqual([figure?.grid, figure?.composition], [undefined, undefined]);
   // The hand-drawn fields: the accent's category hatched in orange at the outline's weight, the outside category
   // heavier, the database twice, and every other category the paper in one outline.
   const C = colorsOf(style.tokens);

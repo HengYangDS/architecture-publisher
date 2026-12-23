@@ -34,14 +34,14 @@ test("a check's report marks what passed, what needs attention and what a build 
     ["passed", "Files", "6 files verified"],
     ["attention", "Undrawn", "1 component (x)"],
     ["heading", "Plates"],
-    ["passed", "01", "index · figure 100% of the body, its reading above the figure"],
+    ["passed", "01", "index · names at 16 pt, its reading and its parts' notes beside it"],
     [
       "attention",
       "02",
-      "internals, more · figure 80% of the body, beside its reading · misses emptyShare 0.19 (limit 0.12) and blankBand 112 (limit 96)",
+      "internals, more · names at 16 pt, beside its reading · misses emptyShare 0.19 (limit 0.12) and blankBand 112 (limit 96)",
     ],
-    ["passed", "03", "last · figure 65% of the body, its reading in its head"],
-    ["passed", "04", "bare · figure 50% of the body"],
+    ["passed", "03", "last · names at 13.3 pt"],
+    ["passed", "04", "bare · names at 16 pt"],
     ["heading", "Data"],
     [
       "noted",
@@ -175,12 +175,12 @@ test("a check with nothing to attend to marks every fact as passed", () => {
   ]);
 });
 
-test("a view set at the smallest type step is listed under a check's and a build's warnings", () => {
+test("a view that sets the work's type smaller is listed under a check's and a build's warnings", () => {
   const seams = {
-    code: "plate_type_smallest",
+    code: "plate_type_reduced",
     path: "/views/overview",
     message:
-      'View overview is set at the smallest type step; its author could split it along its tiers: "Roles", "Stages".',
+      'View overview sets the work\'s names at 12 pt and not at 13.3, since its rows do not stand there. Its author could split it along its tiers: "Roles", "Stages".',
   };
   const listed = ["attention", "/views/overview", seams.message];
   const checked = reportLines(reportResult("check", { ...TIDY, warnings: [seams] }, "tidy.json"));

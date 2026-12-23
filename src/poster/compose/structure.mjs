@@ -1,11 +1,13 @@
+import { HOUSE } from "../../house.mjs";
 import { presentation } from "../../kinds.mjs";
 import { laneOf, layoutView, placementOf } from "../../layout/grid.mjs";
 import { lonesMoved } from "../../layout/rows.mjs";
 import { Refusal } from "../../refusal.mjs";
 import { balanceOf } from "../balance.mjs";
 import { justify } from "../justify.mjs";
+import { STRIP, factsFor } from "../strip.mjs";
 import { compare, labelPlaceOf, wrappingsOf } from "../plate.mjs";
-import { POSTER, figureMetrics, figureStyles } from "../tokens.mjs";
+import { POSTER, figureMetrics, figureStyles, ringLabelOf } from "../tokens.mjs";
 
 /**
  * A figure's structure: which cards share a row and which column each stands on, chosen from the view's parts and
@@ -19,7 +21,7 @@ import { POSTER, figureMetrics, figureStyles } from "../tokens.mjs";
  * `arrangement` names the place of every card, its row and its column: structures that share it differ in the ways their wires take alone.
  *
  * @typedef {{ id: string, arrangement: string, rows: import("../../layout/rows.mjs").Row[], limit: number, flat: boolean, moved?: string[],
- *   bounded?: boolean, placement: ReturnType<typeof placementOf>, clearTurns: boolean, trunked: boolean,
+ *   bounded?: boolean, placement: ReturnType<typeof placementOf>, clearTurns: boolean, trunked: boolean, around: boolean,
  *   height: number, rank: number[] }} Structure
  */
 
@@ -40,56 +42,75 @@ const COST = Object.freeze({
   stretch: 6,
   loose: 1.6,
 });
-export const faultsOf = (
-  /** @type {{ crossings: number, routes: number }} */ { crossings, routes },
-) => COST.crossing * crossings + COST.route * routes;
+/**
+ * What a layout's wires cost a reader: those that cross, those misread, and those run round the outside.
+ * @param {any} layout laid out in its field
+ * @param {{ x: number }} hang
+ * @param {number} width the field's width
+ */
+export function faultsOf({ measures, paths }, hang, width) {
+  const { crossings, routes } = measures;
+  // On how many sides a wire runs outside the region's own edges: a lane there leaves the page's column.
+  const across = paths.flatMap(({ points }) => points.map(([x]) => x));
+  const lanes = Number(Math.min(...across) < hang.x) + Number(Math.max(...across) > width - hang.x);
+  return {
+    lanes,
+    cost: COST.crossing * crossings + COST.route * routes + COST.lane * lanes,
+  };
+}
 
 /** The structures already chosen, by view. */
 const chosen = new WeakMap();
 
+/** The letters a name's width is counted in: each once, as a face's own average. */
+const LETTERS = "abcdefghijklmnopqrstuvwxyz";
+
 /**
  * The region's columns at one type step: the field a figure is laid out in, which reaches `hang` px past the region on
  * each side so a lane or the boundary's edge runs outside the cards while they stand on the region's own edges, and the
- * widest a card may be: `card` ems of its name, so that wires keep a way between the columns, and never more than
- * `columns` of them side by side leave.
+ * widest a card may be. A card holds a name of `letters` letters in the style's own face, and `way` ems of a name lie
+ * between each two for the wires (`plates.grid`, src/house.json); the region takes the number of columns whose cards
+ * come nearest to that, and the ways keep their width.
+ * @param {{ typefaces: any, style: any }} scene
  * @param {{ width: number, height: number }} region the box the cards fill, in px
  * @param {number} step
- * @param {any} look the style's figure look
  */
-export function columnsIn(region, step, look) {
-  const { spacing } = figureMetrics(figureStyles(POSTER.steps[step], look));
+export function columnsIn({ typefaces, style }, region, step) {
+  const styles = figureStyles(POSTER.steps[step], style.tokens.style?.figure);
+  const { spacing, card } = figureMetrics(styles);
   const hang = { x: laneOf(spacing), y: spacing.rowPad };
-  const { columns, card } = look.grid;
+  const { letters } = HOUSE.plates.grid;
+  const way = HOUSE.plates.grid.way * styles.name.size;
+  const asked = (letters / LETTERS.length) * typefaces.measure(LETTERS, styles.name) + 2 * card.pad;
+  const columns = Math.max(1, Math.round((region.width + way) / (asked + way)));
   return {
     hang,
+    columns,
     field: {
       x: 0,
       y: 0,
       width: region.width + 2 * hang.x,
       height: region.height + 2 * hang.y,
     },
-    widest: Math.min(
-      Math.round(card * POSTER.steps[step].name),
-      Math.floor((region.width - (columns - 1) * spacing.column) / columns),
-    ),
+    widest: Math.floor(Math.min(asked, (region.width - (columns - 1) * way) / columns)),
   };
 }
 
 /**
  * The structures a view can take in a region at one type step, best first; none where no arrangement of its rows fits.
- * @param {any} model
+ * @param {{ model: any, typefaces: any, style: any }} scene
  * @param {import("../../plan/views.mjs").View} view
  * @param {{ width: number, height: number }} region
  * @param {number} step
- * @param {any} look the style's figure look, whose `grid.columns` is the most cards a row holds
  * @returns {Structure[]}
  */
-export function structuresOf(model, view, region, step, look) {
+export function structuresOf(scene, view, region, step) {
   if (!chosen.has(view)) chosen.set(view, new Map());
   const known = chosen.get(view);
-  const key = JSON.stringify([region.width, region.height, step, look.grid]);
-  if (!known.has(key))
-    known.set(key, [...candidates(model, view, region, step, look)].sort(byRank));
+  const { style } = scene;
+  const strips = factsFor(style, "strip") !== null;
+  const key = JSON.stringify([region.width, region.height, step, style.tokens.style?.name, strips]);
+  if (!known.has(key)) known.set(key, [...candidates(scene, view, region, step)].sort(byRank));
   return known.get(key);
 }
 
@@ -123,88 +144,160 @@ function rowsWithin(model, view, columns) {
 /** A set of rows by the cards each holds, whatever their order, since placement orders them. */
 const namesOf = ({ rows }) => JSON.stringify(rows.map(({ members }) => members.toSorted()));
 
-function* candidates(model, view, region, step, look) {
-  const styles = figureStyles(POSTER.steps[step], look);
+/** The views stood in for, by view: placement keeps what it derives from a view's rows, so each step asks one object. */
+const stoodIn = new WeakMap();
+
+/** A view without its words. A relation's words decide which relations share a bus, so here each keeps its own. */
+function wordlessOf(view) {
+  if (!stoodIn.has(view))
+    stoodIn.set(view, {
+      ...view,
+      relations: view.relations.map((one) => ({ ...one, label: one.id, details: [] })),
+    });
+  return stoodIn.get(view);
+}
+
+function* candidates(scene, view, region, step) {
+  const { model, style } = scene;
+  const styles = figureStyles(POSTER.steps[step], style.tokens.style?.figure);
   const own = figureMetrics(styles);
-  const { hang, field, widest } = columnsIn(region, step, look);
-  // A relation's words decide which relations share a bus, so here each keeps its own.
-  const wordless = {
-    ...view,
-    relations: view.relations.map((relation) => ({ ...relation, label: relation.id, details: [] })),
-  };
+  const { hang, columns, field, widest } = columnsIn(scene, region, step);
+  const wordless = wordlessOf(view);
   const outside = new Set(
     view.components.filter((part) => presentation(model, part).outside).map(({ id }) => id),
   );
-  const height = Math.max(
-    own.card.minimumHeight,
-    2 * own.card.pad + styles.name.line + own.card.detailGap + styles.detail.line,
-  );
+  const height =
+    2 * own.card.pad +
+    styles.name.line +
+    (factsFor(style, "strip") ? 2 * own.card.stripGap + STRIP.thickness : own.card.detailGap) +
+    styles.detail.line;
   const place = labelPlaceOf(styles, own);
-  const label = (/** @type {any} */ _relation, /** @type {number} */ most = place) => ({
-    width: Math.min(place, most),
-    height: 2 * styles.edge.line + 2 * own.wire.labelPadY,
-    lines: [{ text: "", role: /** @type {const} */ ("label") }],
-  });
-  const { columns } = look.grid;
-  /** @type {Array<"all" | "inside" | null>} */
-  const centrings = outside.size ? ["all", "inside", null] : ["all", null];
-  for (const [order, set] of rowsWithin(model, wordless, columns).entries()) {
-    // A tier's name takes no column of the region: every plate of the style keeps the same columns.
-    const rows = set.rows.map((row) => ({ ...row, label: null }));
-    for (const centring of centrings)
-      for (const trunked of set.trunk ? [false, true] : [false])
-        for (const clearTurns of [true, false]) {
-          const metrics = {
-            contentWidth: () => field.width,
-            card: {
-              minWidth: widest,
-              maxWidth: widest,
-              natural: () => widest,
-              height: () => height,
-              rowHeight: () => height,
-            },
-            label,
-            external: (/** @type {{ id: string }} */ { id }) => outside.has(id),
-            centring,
-            lanes: true,
-            clearTurns,
-            trunked,
-            spans: true,
-            arrow: own.wire.arrow,
-            spacing: { ...own.spacing, columnSpread: Infinity, inset: hang.x },
-          };
-          const laid = laidOut(wordless, rows, metrics);
-          if (!laid) continue;
-          // Every label is given two lines. A structure that stands only where each row of labels takes one is kept
-          // behind every other, since the words of one language may take one line where another's take two.
-          const lines = laid.layout.channels.reduce(
-            (sum, { labelRows }) => sum + labelRows.length,
-            0,
-          );
-          if (laid.layout.height - lines * styles.edge.line > field.height + 1) continue;
-          const tight = laid.layout.height > field.height + 1 ? 1 : 0;
-          if (trunked && !laid.layout.trunked) continue;
-          const { crossings, routes, bends } = laid.layout.measures;
-          const spread = justify(laid.layout, field.height, { bound: Infinity });
-          const blank = blankOf(spread, field, hang);
-          const cost =
-            faultsOf({ crossings, routes }) +
-            COST.lane * lanesUsed(laid.layout, hang.x, field.width) +
-            Math.round(COST.blank * Math.max(0, blank - COST.left)) +
-            Math.round(COST.stretch * Math.max(0, spread.stretch - COST.loose));
+  const label = (/** @type {any} */ relation, /** @type {number} */ most = place) =>
+    // A sheet's relation is a ring in every language, so its own ring is its place.
+    ringLabelOf(style, relation) ?? {
+      width: Math.min(place, most),
+      height: 2 * styles.edge.line + 2 * own.wire.labelPadY,
+      lines: [{ text: "", role: /** @type {const} */ ("label") }],
+    };
+  for (const placed of placements())
+    for (const clearTurns of [true, false])
+      // The layout runs a wire round the outermost cards wherever that crosses one wire less. A figure that does so is
+      // laid out again with its wires kept between them, and the two are weighed as figures.
+      for (const around of [true, false]) {
+        const { order, set, rows, metrics, trunked, placement, arrangement } = placed;
+        const layout = refusable(() =>
+          layoutView(wordless, { ...metrics, clearTurns, around }, { rows, placement }),
+        );
+        if (!layout) continue;
+        const faults = faultsOf(layout, hang, field.width);
+        // A layout that split its trunk is the plain figure on a placement costed for a trunk.
+        const made = trunked && !layout.trunked ? null : weighed(layout, faults.cost);
+        if (made)
           yield {
             ...set,
-            id: `${order}|${centring}|${trunked}|${clearTurns}`,
-            arrangement: JSON.stringify([laid.placement.order, [...laid.placement.position]]),
+            id: `${order}|${arrangement}|${trunked}|${clearTurns}|${around}`,
+            arrangement,
             rows,
-            placement: laid.placement,
+            placement,
             clearTurns,
             trunked,
-            height: laid.layout.height,
-            rank: [tight, cost, crossings, routes, bends, laid.layout.height, order],
+            around,
+            height: layout.height,
+            rank: [placement.spans ? 0 : 1, ...made, order],
           };
+        if (around && !faults.lanes) break;
+      }
+
+  /** Every placement of the view's cards the region offers, each arrangement once with and without a trunk. */
+  function* placements() {
+    /** @type {Array<"all" | "inside" | null>} */
+    const centrings = outside.size ? ["all", "inside", null] : ["all", null];
+    const seen = new Set();
+    for (const [order, set] of rowsWithin(model, wordless, columns).entries()) {
+      const { rows } = set;
+      const ways = centrings.flatMap((centring) =>
+        (set.trunk ? [false, true] : [false]).map((trunked) => ({ centring, trunked })),
+      );
+      for (const { centring, trunked } of ways) {
+        const metrics = metricsOf(centring, trunked);
+        const placed = refusable(() => placementOf(wordless, rows, metrics));
+        for (const placement of placed ? [placed, ...spreadOut(placed, outside)] : []) {
+          // Two centrings often give one placement, which is laid out once.
+          const arrangement = JSON.stringify([placement.order, [...placement.position]]);
+          if (seen.has(`${arrangement}|${trunked}`)) continue;
+          seen.add(`${arrangement}|${trunked}`);
+          yield { order, set, rows, metrics, trunked, placement, arrangement };
         }
+      }
+    }
   }
+
+  /** The metrics of cards alike and labels alike on the region's columns. */
+  function metricsOf(
+    /** @type {"all" | "inside" | null} */ centring,
+    /** @type {boolean} */ trunked,
+  ) {
+    return {
+      contentWidth: field.width,
+      card: {
+        minWidth: widest,
+        maxWidth: widest,
+        natural: () => widest,
+        height: () => height,
+        rowHeight: () => height,
+      },
+      label,
+      external: (/** @type {{ id: string }} */ { id }) => outside.has(id),
+      centring,
+      lanes: true,
+      trunked,
+      spans: true,
+      arrow: own.wire.arrow,
+      spacing: { ...own.spacing, inset: hang.x },
+    };
+  }
+
+  /** A layout's rank as a figure of the region, or null where it does not stand there. */
+  function weighed(layout, faults) {
+    // Every label is given two lines. A structure that stands only where each row of labels takes one is kept behind
+    // every other, since the words of one language may take one line where another's take two.
+    const lines = layout.channels.reduce((sum, { labelRows }) => sum + labelRows.length, 0);
+    if (layout.height - lines * styles.edge.line > field.height + 1) return null;
+    const { crossings, routes, bends } = layout.measures;
+    const spread = justify(layout, field.height);
+    const cost =
+      faults +
+      Math.round(COST.blank * Math.max(0, blankOf(spread, field, hang) - COST.left)) +
+      Math.round(COST.stretch * Math.max(0, spread.stretch - COST.loose));
+    return [
+      layout.height > field.height + 1 ? 1 : 0,
+      cost,
+      crossings,
+      routes,
+      bends,
+      layout.height,
+    ];
+  }
+}
+
+/**
+ * A placement with each row of several cards spread evenly over the region's columns, in the row's own order. Placement
+ * keeps a row's cards near the cards they relate to, which leaves a row of two in the middle of a region of four; spread,
+ * the row takes its sides. None where it is so already, or where a row holds parts inside the repository and outside,
+ * which one boundary keeps apart.
+ * @param {ReturnType<typeof placementOf>} placed
+ * @param {Set<string>} outside
+ */
+function spreadOut(placed, outside) {
+  const { order, position, slots } = placed;
+  const mixed = order.some((row) => new Set(row.map((id) => outside.has(id))).size > 1);
+  const wide = order.filter((row) => row.length > 1);
+  if (mixed || !wide.length) return [];
+  const spread = new Map(position);
+  for (const row of wide)
+    for (const [at, id] of row.entries())
+      spread.set(id, Math.round((at * (slots - 1)) / (row.length - 1)));
+  return [{ ...placed, position: spread, spans: true }];
 }
 
 /**
@@ -241,17 +334,10 @@ function blankOf({ cards, labels, paths }, field, hang) {
     .emptyShare;
 }
 
-/** On how many sides a wire runs outside the region's own edges: a lane there leaves the page's column. */
-function lanesUsed({ paths }, hang, width) {
-  const across = paths.flatMap(({ points }) => points.map(([x]) => x));
-  return Number(Math.min(...across) < hang) + Number(Math.max(...across) > width - hang);
-}
-
-/** The layout of one set of rows, or null where the engine cannot place or wire them. */
-function laidOut(view, rows, metrics) {
+/** What the engine makes of a set of rows, or null where it cannot place or wire them. */
+function refusable(make) {
   try {
-    const placement = placementOf(view, rows, metrics);
-    return { placement, layout: layoutView(view, metrics, { rows, placement, settled: true }) };
+    return make();
   } catch (error) {
     if (error instanceof Refusal && error.code.startsWith("layout_")) return null;
     throw error;

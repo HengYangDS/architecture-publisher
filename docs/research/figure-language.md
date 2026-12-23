@@ -317,7 +317,7 @@ The item's plan, in its working record, put last the split of a view too large f
 when the item ended, as the design of `fill-the-tiers-figure` says among its non-goals. The holder decided on
 2026-12-01, under the owner's delegation of 2026-11-15, that the build splits nothing and warns instead: a build and
 a check name each view whose plate, a matrix aside, has its figure at the smallest type step, with
-`plate_type_smallest` and the seams its model gives it
+`plate_type_smallest` (since 2026-12-23 `plate_type_reduced`, for the view that sets a work smaller) and the seams its model gives it
 (`src/poster/compose/seams.mjs`; the requirement "A view set at the smallest type step named with its seams";
 `tests/plate-seams.test.mjs` and `tests/check-seams.test.mjs`). What is left, and why:
 

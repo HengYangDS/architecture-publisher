@@ -13,7 +13,7 @@ import { tree, writer } from "./fixtures/references-writer.mjs";
 
 const root = path.resolve(import.meta.dirname, "..");
 
-test("the writer writes a palette's colours, the strip's lengths, the age bands, the trials' widths, the balance gates and the cards a row holds from their sources", async () => {
+test("the writer writes a palette's colours, the strip's length, the age bands, the trials' widths, the balance gates and the grid's columns from their sources", async () => {
   const dir = await tree();
   /** Rewrite a file of the tree. @param {string} file @param {(text: string) => string} change */
   const edit = async (file, change) => {
@@ -29,8 +29,8 @@ test("the writer writes a palette's colours, the strip's lengths, the age bands,
       schema.properties.palette.oneOf[1].required.push("accent");
       return `${JSON.stringify(schema, null, 2)}\n`;
     });
-    await edit("src/poster/strip.mjs", (text) =>
-      text.replace("Object.freeze([320, 264, 208])", "Object.freeze([320, 288, 208])"),
+    await edit("src/house.json", (text) =>
+      text.replace('"letters": 24,', '"letters": 28,').replace('"strip": 11,', '"strip": 12,'),
     );
     await edit("src/facts/ages.mjs", (text) =>
       text.replace("[7 * DAY, 30 * DAY, 90 * DAY]", "[7 * DAY, 14 * DAY, 30 * DAY]"),
@@ -44,7 +44,6 @@ test("the writer writes a palette's colours, the strip's lengths, the age bands,
         .replace("Object.freeze([0.12, 0.12])", "Object.freeze([0.12, 0.1])"),
     );
     await edit("src/poster/balance.mjs", (text) => text.replace("HOLE = 240;", "HOLE = 256;"));
-    await edit("src/layout/rows.mjs", (text) => text.replace("ROW_LIMIT = 6;", "ROW_LIMIT = 7;"));
     const refused = await writer("--check", dir);
     assert.equal(refused.code, 1);
     for (const file of [
@@ -59,14 +58,14 @@ test("the writer writes a palette's colours, the strip's lengths, the age bands,
     const model = await read("docs/reference/model.md");
     for (const sentence of [
       "A palette of your own names a ground, an ink, four dye steps, one per age band, from new to old and an accent:",
-      "A strip is never shortened to fit its column: the plates draw their largest part at whichever of 320, 288 or 208 px lets every view hold its strips and the fewest plates lose their notes, the longest of those that tie.",
+      "The plates draw their largest part 12 ems of a card's name long, at the work's own type step, so every strip stands within its card and all are read on one scale.",
       "The plates sort their files into the same four age bands, counted back from the pin's commit: changed within a week, over a week and within two weeks, over two weeks and within 30 days, and earlier; the key names each middle band by both bounds.",
     ])
       assert.ok(model.includes(`\n\n${sentence}\n\n`), sentence);
-    const rows =
-      "\n\nWhere a plate is drawn in rows of cards, a tier's row holds at most six cards and a row of a view of `members` at most seven.\n\n";
-    assert.ok(model.includes(rows));
-    assert.ok((await read("skills/architecture-publisher/SKILL.md")).includes(rows));
+    const columns =
+      "\n\nA card of a plate is wide enough for a name of about 28 letters in the style's own face, and two cards of a row stand 4.5 ems of a name apart, where their wires run; the figure takes as many columns as its region holds of these, and a tier of more cards than it has columns is set in further rows.\n\n";
+    assert.ok(model.includes(columns));
+    assert.ok((await read("skills/architecture-publisher/SKILL.md")).includes(columns));
     assert.ok(
       (await read("docs/reference/operations.md")).includes(
         "\n\nEach plate is measured against four balance gates over the body: its largest blank rectangle covers at most 15 percent of it, no blank band 96 px or taller runs across it, at most 40 percent of it lies in empty squares of 256 px or more, and its centre of mass lies within 12 percent of the centre across and 10 percent down.\n\n",
@@ -85,16 +84,10 @@ test("the writer writes a palette's colours, the strip's lengths, the age bands,
 test("the writer stops on a module that lacks a constant it prints, or states a gate it cannot say, naming it", async () => {
   for (const [file, from, to, refusal] of [
     [
-      "src/poster/strip.mjs",
-      "STRIP_LENGTHS",
-      "LENGTHS",
-      /references_set_missing: src\/poster\/strip\.mjs exports no STRIP_LENGTHS/u,
-    ],
-    [
-      "src/poster/strip.mjs",
-      "Object.freeze([320, 264, 208])",
-      "Object.freeze([320])",
-      /references_set_missing: src\/poster\/strip\.mjs states no shorter length in STRIP_LENGTHS/u,
+      "src/house.json",
+      '"strip": 11,',
+      "",
+      /references_set_missing: src\/house\.json states no strip in plates\.grid/u,
     ],
     [
       "src/facts/ages.mjs",
@@ -137,12 +130,6 @@ test("the writer stops on a module that lacks a constant it prints, or states a 
       "export const HOLE",
       "const HOLE",
       /references_set_missing: src\/poster\/balance\.mjs exports no HOLE/u,
-    ],
-    [
-      "src/layout/rows.mjs",
-      "export const LABELLED_ROW_LIMIT",
-      "const LABELLED_ROW_LIMIT",
-      /references_set_missing: src\/layout\/rows\.mjs exports no LABELLED_ROW_LIMIT/u,
     ],
   ]) {
     const dir = await tree();
@@ -207,7 +194,7 @@ test("the reports of a check the documents show name each balance gate's limit a
   );
   // How many limits each document's reports print: a report reworded out of the pattern below is then missed loudly.
   for (const [file, count] of [
-    ["docs/reference/command-line.md", 3],
+    ["docs/reference/command-line.md", 2],
     ["docs/tutorial.md", 3],
   ]) {
     const text = await fs.readFile(path.join(root, file), "utf8");

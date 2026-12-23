@@ -106,9 +106,9 @@ checking, writing the guide and building, and leaves acceptance to the reviewer.
   Model.
 - [Operations reference](docs/reference/operations.md): commands, layout, the
   delivery and every refusal.
-- [Compositions reference](docs/reference/compositions.md): how a plate's
-  composition is chosen and drawn, in tiers or as a matrix, a radial figure or a
-  spine.
+- [Compositions reference](docs/reference/compositions.md): how a plate
+  is composed on the page's one grid, or as the matrix, the radial figure or the
+  spine its author names.
 - [Data and reader file reference](docs/reference/data.md): the model, the data
   and the reader file every delivery holds.
 - [Command line reference](docs/reference/command-line.md): help, exit

@@ -2,12 +2,9 @@ import assert from "node:assert/strict";
 import fs from "node:fs/promises";
 import test from "node:test";
 import { platesFacts } from "../src/facts/plates.mjs";
-import { HOUSE } from "../src/house.mjs";
 import { validateModel } from "../src/model/load.mjs";
 import { planViews } from "../src/plan/views.mjs";
 import { admitsView, composePlates } from "../src/poster/compose/plates.mjs";
-import { drawPart, partBoxes } from "../src/poster/part.mjs";
-import { POSTER, colorsOf, figureMetrics, figureStyles, linesOf } from "../src/poster/tokens.mjs";
 import { paletteStyle } from "../src/style.mjs";
 import { minimalModel } from "./fixtures/models.mjs";
 import {
@@ -18,6 +15,7 @@ import {
   iconsOf,
   labelOf,
   lengthOf,
+  longestIn,
   outlineOf,
   platesIn,
   rectsOf,
@@ -29,7 +27,7 @@ import {
 } from "./fixtures/strips.mjs";
 
 // One part: a card whose regions compose. Its outline and ground, its name, the strip of the files it owns, its
-// caption, which is its kind's icon before the kind's label, and its details, each drawn where the part has the
+// caption, which is its kind's icon before the kind's label, each drawn where the part has the
 // fact. A kind is named where its icon stands, so the key lists no kind and holds what a card cannot say there.
 
 /** Every part of the strip work, and those that own files at the pin. */
@@ -103,29 +101,29 @@ test("a part that owns no file has its kind's icon in its caption likewise, and 
   });
 });
 
-test("a part that owns files is one card: its outline, its name, its strip, its caption and its details", async () => {
+test("a part that owns files is one card: its outline, its name, its strip and its caption", async () => {
   const {
     plates: [plate],
   } = await platesIn(stripModel(), stripStyle());
   const box = outlineOf(plate, "builder");
   assert.ok(box, "no outline around the builder");
   assert.equal(box.fill, INDIGO.figure.card);
-  // Its strip lies within the outline, on the plates' one scale: 21 KB where the largest part's 56 KB is 320 px.
+  // Its strip lies within the outline, on the plates' one scale: 21 KB of the largest part's 56 KB.
   const strip = stripOf(plate, "builder");
-  assert.ok(Math.abs(lengthOf(strip) - (320 * 21000) / 56000) <= 0.15, String(lengthOf(strip)));
+  assert.ok(
+    Math.abs(lengthOf(strip) - (longestIn(plate) * 21000) / 56000) <= 0.15,
+    String(lengthOf(strip)),
+  );
   assert.equal(strip[0].fill, INDIGO.dye.newest);
   const pad = strip[0].x - box.x;
   assert.ok(pad >= 8, String(pad));
-  // The caption stands under the strip: the kind's icon from the strip's left and the kind's label after it, the
-  // count and size ending one padding short of the outline's right edge.
+  // The caption stands under the strip: the kind's icon from the strip's left and the kind's label after it.
   const kind = plate.runs.find((run) => run.text === "stage" && within(box, run));
-  const count = plate.runs.find(({ text }) => text === "1 file, 21 KB");
-  assert.ok(kind && count && within(box, count));
+  assert.ok(kind);
   assert.ok(Math.abs(iconIn(plate, box, "builder").x - strip[0].x) < 0.11);
-  assert.ok(kind.x > strip[0].x && kind.x + kind.width < count.x);
-  assert.ok(Math.abs(box.x + box.width - pad - (count.x + count.width)) < 0.2);
+  assert.ok(kind.x > strip[0].x && kind.x + kind.width <= box.x + box.width - pad);
   assert.ok(kind.baseline > strip[0].y + strip[0].height);
-  // On this plate in tiers its details stand in its note beside the figure, the first, and the card sets none: it
+  // Its details stand in its note beside the figure, the first, and the card sets none: it
   // carries the note's number in a disc on its top left corner.
   const [column] = plate.notes.columns;
   assert.deepEqual(
@@ -138,22 +136,6 @@ test("a part that owns files is one card: its outline, its name, its strip, its 
   );
   assert.ok(Math.abs(plate.discs[0].x - box.x) < 0.11 && Math.abs(plate.discs[0].y - box.y) < 0.11);
   assert.ok(!plate.runs.some(({ text }) => text === "builds: the plates"));
-  // Drawn as a spine its author names, the view sets no notes, and the card's details follow its caption, within its
-  // outline.
-  const {
-    plates: [spine],
-  } = await platesIn(
-    stripModel("en", { views: [{ id: "spine", members: [...EVERY], composition: "spine" }] }),
-    stripStyle(),
-  );
-  assert.deepEqual(
-    [spine.composition.kind, spine.composition.notes, spine.composition.details],
-    ["spine", { why: "kind" }, true],
-  );
-  const card = outlineOf(spine, "builder");
-  const caption = spine.runs.find((run) => run.text === "stage" && within(card, run));
-  const detail = spine.runs.find(({ text }) => text === "builds: the plates");
-  assert.ok(caption && detail && within(card, detail) && detail.baseline > caption.baseline);
   // Every part has an outline and its kind's icon, and every part that owns files a strip within it.
   for (const id of EVERY) assert.ok(outlineOf(plate, id), `no outline around ${id}`);
   assert.equal([...plate.svg.matchAll(/<g transform=/gu)].length, EVERY.length);
@@ -186,8 +168,8 @@ test("a part that owns no file has an outline and no strip, and its caption name
     caption.map(({ text }) => text),
     ["external tool"],
   );
-  // A count of files stands in the caption of each part that owns some, and of no other.
-  assert.equal(plate.runs.filter(({ text }) => /^\d+ files?, /u.test(text)).length, OWNING.length);
+  // A count of files stands on no card: a part's note says it.
+  assert.ok(!plate.runs.some(({ text }) => /^\d+ files?, /u.test(text)));
 });
 
 test("a build without a checkout draws every part's outline and no strip, and warns of no fallback", async () => {
@@ -220,12 +202,13 @@ test("a build without a checkout draws every part's outline and no strip, and wa
     plate.lines.filter((row) => row === "citations" || row === "emphasis"),
     ["emphasis"],
   );
-  // The key holds no entry of a strip: the line into the hub, the boundary and the ground of the part outside it, and
+  // The key holds no entry of a strip: the line into the hub, the dot where lines join, the boundary and the ground of the part outside it, and
   // no kind.
   assert.deepEqual(
     plate.legend.map(({ shape, label }) => ({ shape, label })),
     [
       { shape: "hub", label: "to Supplies" },
+      { shape: "joint", label: "lines joined" },
       { shape: "boundary", label: "The plates" },
       { shape: "outside", label: "outside" },
     ],
@@ -254,71 +237,6 @@ test("a model that states its palette inside `edition` is refused, by the field'
   assert.equal(schema.properties.palette, undefined);
   assert.equal(schema.properties.kinds.additionalProperties.properties.icon, undefined);
   assert.equal(schema.properties.style.type, "string");
-});
-
-test("a card narrower than its kind and its count on one line sets the count under the kind", () => {
-  const model = stripModel();
-  const supplies = model.components.find(({ id }) => id === "supplies");
-  const styles = figureStyles(POSTER.steps[0]);
-  const { card } = figureMetrics(styles);
-  const boxes = partBoxes({ model, typefaces, styles, card, style: stripStyle() });
-  // The caption's two ends: the kind's label after its icon, 5 points on, and the count.
-  const kind = styles.name.size + 7.5 + typefaces.measure("vendored supply", styles.detail);
-  const count = typefaces.measure("3 files, 56 KB", styles.detail);
-  const line = kind + 2 * styles.detail.size + count;
-  const wide = Math.ceil(line) + 2 * card.pad;
-  const narrow = Math.ceil(Math.max(kind, count)) + 2 * card.pad;
-  assert.ok(narrow < wide, `${narrow} of ${wide}`);
-  // A card that holds the line sets the caption on one line; a narrower one that holds either end sets two, is a
-  // candidate still, and is one line of the caption's type taller.
-  assert.equal(boxes.text(supplies, wide).captionLines, 1);
-  assert.equal(boxes.text(supplies, narrow).captionLines, 2);
-  assert.equal(boxes.broken(supplies, wide), null);
-  assert.equal(boxes.broken(supplies, narrow), null);
-  assert.equal(boxes.height(supplies, narrow) - boxes.height(supplies, wide), styles.detail.line);
-  // A card narrower than the kind with its icon, or than the count, is no candidate.
-  const least = Math.floor(Math.max(kind, count)) + 2 * card.pad - 1;
-  assert.equal(boxes.broken(supplies, least)?.reason, "caption_broken");
-  // Drawn, the count stands one line under the kind, from the card's left padding.
-  const runs = [];
-  const draw = {
-    text: (_layer, value, x, top, style) => {
-      runs.push({ value, x, top });
-      return top + style.line;
-    },
-    shapes: [],
-    rects: [],
-    typefaces,
-  };
-  const drawn = (width) => {
-    runs.length = 0;
-    drawPart(
-      {
-        x: 0,
-        y: 0,
-        width,
-        height: boxes.height(supplies, width),
-        model,
-        component: supplies,
-        text: boxes.text(supplies, width),
-        styles,
-        card,
-        icons,
-        colors: colorsOf(INDIGO),
-        lines: linesOf(),
-      },
-      draw,
-    );
-    const at = (said) => runs.find(({ value }) => value === said);
-    return { kind: at("vendored supply"), count: at("3 files, 56 KB") };
-  };
-  const broken = drawn(narrow);
-  assert.equal(broken.count.top, broken.kind.top + styles.detail.line);
-  assert.equal(broken.count.x, card.pad);
-  // On one line the count stands on the kind's line and ends at the card's right padding.
-  const whole = drawn(wide);
-  assert.equal(whole.count.top, whole.kind.top);
-  assert.ok(Math.abs(whole.count.x + count - (wide - card.pad)) < 0.01, String(whole.count.x));
 });
 
 test("the key lists no kind, and holds the strip's entries, the count, the hub, the boundary, the ground of a part outside and the statuses", async () => {
@@ -374,7 +292,7 @@ test("the key lists no kind, and holds the strip's entries, the count, the hub, 
   } = await platesIn(alone, stripStyle());
   assert.deepEqual(
     whole.legend.map(({ shape }) => shape),
-    ["reference", "band", "band", "length", "count", "hub", "joint"],
+    ["reference", "band", "band", "length", "count", "hub"],
   );
   // A group's own view shows its neighbours as context, on the outside ground though they lie inside the
   // repository: its key holds that ground, after the boundary where the figure draws one.
@@ -399,55 +317,4 @@ test("the key lists no kind, and holds the strip's entries, the count, the hub, 
     entries.some(([shape]) => shape === "boundary"),
     plates[own].lines.includes("boundary"),
   );
-});
-
-test("a centred card's text stays inside its outline when the part states details", () => {
-  const model = stripModel();
-  const base = model.components.find(({ id }) => id === "builder");
-  const component = {
-    ...base,
-    details: [["builds", ["the plates", "the pages", "the index", "the map"]]],
-  };
-  const look = HOUSE.styles.drawing.figure;
-  const style = { ...stripStyle(), tokens: { ...INDIGO, style: { figure: look } } };
-  const styles = figureStyles(POSTER.steps[0], look);
-  const { card } = figureMetrics(styles);
-  const boxes = partBoxes({ model, typefaces, styles, card, style });
-  const width = 240;
-  const height = boxes.height(component, width);
-  const text = boxes.text(component, width);
-  const runs = [];
-  drawPart(
-    {
-      x: 0,
-      y: 0,
-      width,
-      height,
-      model,
-      component,
-      text,
-      styles,
-      card,
-      icons,
-      colors: colorsOf(INDIGO),
-      lines: linesOf(),
-    },
-    {
-      text: (_layer, value, x, top, lineStyle) => {
-        runs.push({ value, top, bottom: top + lineStyle.line });
-        return top + lineStyle.line;
-      },
-      shapes: [],
-      rects: [],
-      typefaces,
-    },
-  );
-  // The detail wraps to two lines; the centred block must count both, so that the last stays inside the card.
-  assert.equal(text.details.length, 2);
-  assert.equal(runs.filter(({ value }) => text.details.includes(value)).length, 2);
-  for (const run of runs)
-    assert.ok(
-      run.top >= 0 && run.bottom <= height + 0.01,
-      `${run.value}: ${run.bottom} of ${height}`,
-    );
 });

@@ -21,7 +21,7 @@ import {
 } from "./measure/stretches.mjs";
 
 export { ROUTE } from "./measure/defects.mjs";
-export { insideLength, kin, slanted, straddlesFrame, turnsBack } from "./measure/stretches.mjs";
+export { insideLength, kin, slanted } from "./measure/stretches.mjs";
 
 /**
  * A layout's crossings, bends, defects and route defects. A wire at a slant is a defect of the grid's layout, whose

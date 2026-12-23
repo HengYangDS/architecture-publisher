@@ -1,5 +1,4 @@
 import { refuse } from "../refusal.mjs";
-import { ROUTE } from "./measure.mjs";
 
 /**
  * Corridors: where a relation that passes rows runs past them (channels.mjs builds the wires that use them).
@@ -20,18 +19,27 @@ import { ROUTE } from "./measure.mjs";
  * @param {number} x2
  * @param {Array<{ x: number, first: number, last: number }>} taken
  * @param {{ channels: Channel[], straights: Array<{ row: number, left: { x: number, width: number },
- *   right: { x: number } }> }} wired the channels' wires and the straight arrows so far
+ *   right: { x: number } }>, enclosed: boolean }} wired the channels' wires and the straight arrows so far, and whether
+ *   both ends of this one lie inside the boundary
  */
 export function corridor(input, first, last, x1, x2, taken, wired) {
   const { box, order, frame, spacing } = input;
-  const candidates = corridors(input);
-  const inside = (x) => x >= spacing.clear && x <= input.contentWidth - spacing.clear;
+  const candidates = corridors(input, wired.enclosed);
+  const cards = [...box.values()];
+  const [least, most] =
+    input.around === false
+      ? [Math.min(...cards.map(({ x }) => x)), Math.max(...cards.map(({ x, width }) => x + width))]
+      : [spacing.clear, input.contentWidth - spacing.clear];
+  const inside = (x) => x >= least && x <= most;
   // Within the boundary a corridor keeps one separation from its edge. Beyond
   // it, a wire the medium draws keeps the lane's two, or it reads as a second
-  // edge; where Archify draws the routes, the corridor only reserves a gap.
+  // edge; where Archify draws the routes, the corridor only reserves a gap. A
+  // wire between two parts inside never stands beyond it: the boundary is drawn
+  // round the wire, so there the wire keeps its distance from the cards alone.
   const beyond = input.lanes ? 2 : 1;
   const fromFrame = (x) =>
     !frame ||
+    (wired.enclosed && (x < frame[0] || x > frame[1])) ||
     frame.every(
       (edge) =>
         Math.abs(edge - x) >= (x < frame[0] || x > frame[1] ? beyond : 1) * spacing.separation,
@@ -102,20 +110,14 @@ export function corridor(input, first, last, x1, x2, taken, wired) {
 }
 
 /**
- * How far apart two lanes run: no nearer than two wires that run alongside for a lane's length read as one
- * (`ROUTE.alongside`), nor than two parallel wires.
- * @param {{ separation: number }} spacing
- */
-export const lanePitch = (spacing) => Math.max(spacing.separation, ROUTE.alongside);
-
-/**
  * The corridors a long relation may take: each column gap and its sides, each slot's
  * middle, and a lane beyond the outermost cards and the boundary on each side, twice as far from them as two
  * parallel wires: where every gap a corridor could pass is crossed, it runs around the figure instead. At one
- * separation from the boundary it read as a second, solid edge.
+ * separation from the boundary it read as a second, solid edge. A wire the boundary takes in runs round the cards.
  * @param {any} input
+ * @param {boolean} enclosed
  */
-function corridors(input) {
+function corridors(input, enclosed) {
   const { gridLeft, pitch, columns, slots, cardWidth, box, frame, spacing } = input;
   const gap = pitch - cardWidth;
   const candidates = [];
@@ -125,7 +127,7 @@ function corridors(input) {
   for (let position = 0; position < slots; position += 1)
     candidates.push(gridLeft + (position / 2) * pitch + cardWidth / 2);
   const cards = [...box.values()];
-  const [left, right] = frame ?? [
+  const [left, right] = (enclosed ? null : frame) ?? [
     Math.min(...cards.map((card) => card.x)),
     Math.max(...cards.map((card) => card.x + card.width)),
   ];

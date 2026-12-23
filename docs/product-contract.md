@@ -75,9 +75,9 @@ A model may live anywhere, including in a separate publications repository.
 2. **Bind files** at the pinned revision when a checkout is given.
 3. **Plan views**: the declared views, however many, or one view of every
    component when it fits, or an overview of the groups and one view per group.
-4. **Lay out** each view as rows of cards on one column lattice, as wide as
-   their text and strips on plates, with an exact placement and routing that
-   never draws an overlap.
+4. **Lay out** each view as rows of cards on one column lattice, on plates the
+   one grid of the page's region, with an exact placement and routing that never
+   draws an overlap.
 5. **Compose** each view as one plate and **typeset** the print edition and its
    images with Typst; **explain** the model on one page of the vendored Archify:
    the guide the model names, or one native diagram per view.
@@ -120,16 +120,14 @@ ends with an index of the parts by name, each a short paragraph of what it is,
 what it relates to, the files it claims and the plates that draw it, which a
 part's name on a plate links to; over the repository, the files read, the page
 and the data. A plate shows the
-view's title and question and its figure: each component as one card of its
-name, the strip of the files it owns, its kind beside the kind's icon with the
-number and size of its files, and its details where the plate has the room,
-and each relation's label and details. A plate in tiers also gives each part
-that states details or claims files a note, numbered on its card, beside or under
-the figure where the notes fit with no smaller type and no worse wiring: the
-part's name, its details and its paths; its cards then set no details. Its key holds what the figure shows and
+view's title and question and its figure, in the region the page gives every
+figure: each component as one card of its name, the strip of the files it owns
+and its kind beside the kind's icon, and each relation's label and details.
+Beside it stand the view's summary and a note for each part that states
+details, numbered on its card: the part's name, the number and size of its
+files, and its details. Its key holds what the figure shows and
 no card says, such as the strips' age bands and scale, the boundary and the
-statuses, and lists no kind. A figure that leaves part of the page gives it to the view's
-reading: its summary and where each of its components lives, unless the plate sets notes. Its foot is a drawing
+statuses, and lists no kind. Its foot is a drawing
 sheet's title block: the work, the plate among how many, the commit's date, the commit, the editors, the language
 and the licence, and a locator of every part that a plate draws under the plate that first draws it, this plate's
 parts inked.
@@ -173,16 +171,11 @@ reader file with their digests and counts, and no longer repeats them.
 - Text is set in the bundled faces, and lines break where the text's writing
   system allows. Text in a right-to-left or shaped script, or with a character
   no bundled face draws, is refused rather than drawn wrong.
-- On plates each card is as wide as its text and its strip, the cards of one
-  lattice column share one width and the cards of a row one height, and all sit
-  on shared row lines; the page's diagram cards share one width. No card is
-  stretched to fill a plate: a card is as large as its content and its type
-  step make it. A plate whose rows follow its relations fills its box by the
-  rows it draws: a lone card set in a neighbouring row, or rows layered under a
-  narrower limit, where that wires better, sets larger type or covers more of
-  the box, never wiring worse or setting type smaller than its box's own
-  figure; how much of the box a figure covers is never weighed for declared
-  tiers. Wires are horizontal and
+- On plates the cards of a work share one width and the cards of a row one
+  height, and all sit on the columns of the page's region and on shared row
+  lines; the page's diagram cards share one width. No card is stretched to fill
+  a plate: the room a figure leaves goes between its columns and its rows, the
+  first and the last standing on the region's sides. Wires are horizontal and
   vertical only; no segment is shared by two relations, no wire crosses a card
   and no label touches a card, a label, another wire or the system boundary. A layout that cannot meet this is never drawn, and a view no
   layout draws is refused. Crossings the relations force are allowed and
@@ -247,7 +240,7 @@ edition comes out, and no page of it is placed by hand.
 - Every word the edition sets of a measure is made from the fact it measures.
 - A mark's meaning stands by the mark. A plate keeps a short key, and one page at the front teaches how the figures
   are read.
-- A view's composition is chosen by the view's shape, for a plate that is full and balanced.
+- A view is drawn in rows on one grid, or in the composition its author names, for a plate that is full and balanced.
 - Each page of an edition answers one question with one figure and a few sentences: the title, the contents, how
   to read the figures, the overview, the structure, the repository's structure, the mechanisms, the history, the
   change between two pins, the plans, an important part opened, and an index of the parts with what the edition

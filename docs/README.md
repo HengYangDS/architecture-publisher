@@ -23,7 +23,7 @@ the how-to guides; for every detail, the references.
 - [Line values](reference/lines.md): the weights and patterns of a plate's lines, and what each means.
 - [Data and reader file reference](reference/data.md): the model, the data and the reader file of a delivery, the evidence table and a plate's face.
 - [Operations reference](reference/operations.md): commands, layout and the delivery.
-- [Compositions reference](reference/compositions.md): how a plate's composition is chosen and drawn, in tiers or as a matrix, a radial figure or a spine.
+- [Compositions reference](reference/compositions.md): how a plate is composed on the page's one grid, or as the matrix, the radial figure or the spine its author names.
 - [Refusals reference](reference/refusals.md): every code a check or a build refuses with.
 - [Command line reference](reference/command-line.md): help, exit statuses, JSON results, reports and progress.
 - [Development and reference](reference/README.md): toolchain, configuration and verification.

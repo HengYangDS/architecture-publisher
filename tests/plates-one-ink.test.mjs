@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { HOUSE, HOUSE_BODY } from "../src/house.mjs";
+import { HOUSE, HOUSE_BODY, HOUSE_REGION } from "../src/house.mjs";
 import { platesFacts } from "../src/facts/plates.mjs";
 import { paletteStyle } from "../src/style.mjs";
 import { validateModel } from "../src/model/load.mjs";
@@ -106,7 +106,10 @@ test("a one-ink style counts what it cannot verify at its foot, clear of the fol
 
 /** The inner edges of the reading column's table, in the plate's own pixels (1 px to the pt at the page's width). */
 const TABLE_INNER = [
-  HOUSE.page.margin + 1200 / HOUSE.plate.pixelsPerPoint + 40 + HOUSE.plates.panel.inset,
+  HOUSE.page.margin +
+    HOUSE_BODY.width * HOUSE.plates.grid.figure +
+    HOUSE.plates.grid.gutter +
+    HOUSE.plates.panel.inset,
   HOUSE.page.width - HOUSE.page.margin - HOUSE.plates.panel.inset,
 ];
 
@@ -154,7 +157,7 @@ test("a one-ink style tables a plate's parts in the reading column, ruled across
   // A figure narrow enough to leave a reading column beside it, and two parts: a claims two files, b one or none.
   const plate = {
     ...plateOf(1, ["a", "b"]),
-    width: 1200,
+    reading: "set",
     summary: "A calls B.",
     codes: [
       { id: "a", code: "A1", x: 10, y: 20 },
@@ -402,17 +405,13 @@ test("a one-ink style keeps the reading column beside every figure that draws pa
   const [plate] = drawn;
   assert.equal(plate.summary, null, "a view without a summary still keeps its reading column");
   assert.equal(plate.reading, "set");
-  assert.equal(plate.share, HOUSE.plates.grid.figure);
-  assert.equal(
-    plate.width,
-    Math.round(HOUSE_BODY.width * HOUSE.plate.pixelsPerPoint * HOUSE.plates.grid.figure),
-  );
+  assert.equal(plate.region, HOUSE_REGION);
 });
 
 test("a one-ink reading column with no summary still tables its parts", async () => {
   const plate = {
     ...plateOf(1, ["a", "b"]),
-    width: 1200,
+    reading: "set",
     summary: null,
     codes: [
       { id: "a", code: "A1", x: 10, y: 20 },

@@ -369,13 +369,6 @@ function createTypefaces(chains, kerning) {
     return lines.map(joined);
   }
 
-  /**
-   * Wrap one named detail of a language written without spaces between words as a paragraph (`detailsParagraph`).
-   * @param {import("../locale.mjs").Words} words
-   */
-  const detailParagraph = (words, name, values, width, style) =>
-    detailsParagraph(words, [[name, values]], width, style);
-
   /** Top of a line box to its alphabetic baseline. */
   const baseline = (top, style) => top + (style.line - style.size) / 2 + style.size * 0.88;
 
@@ -385,7 +378,6 @@ function createTypefaces(chains, kerning) {
     missing,
     wrap,
     detailLines,
-    detailParagraph,
     detailsParagraph,
     baseline,
   });

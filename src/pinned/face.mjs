@@ -74,7 +74,7 @@ export function plateScales({ longest, scale }) {
  * face are always held; a run that renders no image of the plate lists none. What else only a typeset plates gives
  * is written when the build holds it and has no key otherwise: the plate's page in the PDF, the files of its figure
  * set alone, the frame of its figure on that page, for which the house's tokens are given, and its scales.
- * @param {{ page: number, views: string[], width: number, height: number, reading: string, report: Report }} plate
+ * @param {{ page: number, views: string[], report: Report } & Parameters<typeof plateFrame>[0]} plate
  *   a composed plate; its `page` is its number in the plates
  * @param {{ page?: number, images?: Array<{ width: number, file: string }>,
  *   figures?: Array<{ format: string, file: string }>,

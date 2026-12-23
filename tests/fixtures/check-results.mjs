@@ -4,19 +4,19 @@ export const ATTENDED = {
   sources: { state: "verified", count: 6 },
   views: [{ id: "index" }, { id: "internals" }],
   plates: [
-    { page: 1, views: ["index"], share: 1, reading: "above", misses: [] },
+    { page: 1, views: ["index"], names: 16, reading: "notes", misses: [] },
     {
       page: 2,
       views: ["internals", "more"],
-      share: 0.8,
+      names: 16,
       reading: "set",
       misses: [
         { measure: "emptyShare", value: 0.19, limit: 0.12 },
         { measure: "blankBand", value: 112, limit: 96 },
       ],
     },
-    { page: 3, views: ["last"], share: 0.65, reading: "omitted" },
-    { page: 4, views: ["bare"], share: 0.5, reading: "none" },
+    { page: 3, views: ["last"], names: 13.3, reading: "none" },
+    { page: 4, views: ["bare"], names: 16, reading: "none" },
   ],
   statements: {
     undrawn: { components: ["x"], relations: [] },

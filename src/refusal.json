@@ -73,7 +73,7 @@
   },
   "plate_unfittable": {
     "section": "refusal",
-    "meaning": "A view cannot be laid out in the plates' body at any type step or row wrapping, or, on a one-ink page, beside its reading column."
+    "meaning": "A view does not stand in the region its page gives its figure at any type step: a part's text no card holds, or more parts and relations than the region's rows and columns carry."
   },
   "layout_row_too_wide": {
     "section": "refusal",
@@ -100,7 +100,7 @@
   },
   "plates_text_wider": {
     "section": "refusal",
-    "meaning": "Typst sets a plate's text wider than the engine measured it, a line of a summary above its figure wider than 32 ems, a plate's title longer than its line, or a word of a sheet's schedule wider than its column."
+    "meaning": "Typst sets a plate's text wider than the engine measured it, a plate's title longer than its line, or a word of a sheet's schedule wider than its column."
   },
   "plates_title_too_long": {
     "with": "plates_text_wider"
@@ -114,7 +114,7 @@
   },
   "plates_reading_too_long": {
     "section": "refusal",
-    "meaning": "A view's summary alone, or its paths beside no summary, need more than the body's height beside its figure. A plate's key does not fit two lines of the body, or its title block is wider than the body. The contents' left half is taller than the body. A part's paragraph in the index is taller than a page's body, or a part of one of its paths between two slashes is wider than the column. The facts under the index pass the page's margin. A sentence of the reading page passes two lines at the page's pitch, or its kinds and rows leave no room for the specimen. The repository's structure page's body leaves no room for one row at its least pitch or one column at the least width, a part's name takes more than two lines or a piece of it the class does not break is wider than the room the rows leave, a part's totals, number of directories or the numbers beside its bars are wider than that room, or its legend passes the body's width. The opened part page's title passes the body, its files do not fit the body at their least pitch, its file column and age bands leave less than the least width for a relation column, a relation's other part name takes more than two lines, its relation line or a piece of a name or a path the class does not break is wider than its column, its paths, numbers or band words do not fit their columns, or its legend passes the body's width. The history in time page's title or lead passes the body, or a row's release name, date, commits words or files words do not fit its half's columns. The change between two pins page's title or lead passes the body, or a row's part name, bytes words or counts words do not fit its half's columns. On the grid poster, a wrapped question in the contents runs past its row."
+    "meaning": "A view's summary needs more than the body's height beside its figure. A plate's key does not fit two lines of the body, or its title block is wider than the body. The contents' left half is taller than the body. A part's paragraph in the index is taller than a page's body, or a part of one of its paths between two slashes is wider than the column. The facts under the index pass the page's margin. A sentence of the reading page passes two lines at the page's pitch, or its kinds and rows leave no room for the specimen. The repository's structure page's body leaves no room for one row at its least pitch or one column at the least width, a part's name takes more than two lines or a piece of it the class does not break is wider than the room the rows leave, a part's totals, number of directories or the numbers beside its bars are wider than that room, or its legend passes the body's width. The opened part page's title passes the body, its files do not fit the body at their least pitch, its file column and age bands leave less than the least width for a relation column, a relation's other part name takes more than two lines, its relation line or a piece of a name or a path the class does not break is wider than its column, its paths, numbers or band words do not fit their columns, or its legend passes the body's width. The history in time page's title or lead passes the body, or a row's release name, date, commits words or files words do not fit its half's columns. The change between two pins page's title or lead passes the body, or a row's part name, bytes words or counts words do not fit its half's columns. On the grid poster, a wrapped question in the contents runs past its row."
   },
   "plates_key_too_long": {
     "with": "plates_reading_too_long"
@@ -760,15 +760,19 @@
   },
   "plate_composition_unfitted": {
     "section": "warning",
-    "meaning": "In the build's `warnings`: a view names a composition that does not fit the box its plate keeps, so the plate is drawn in tiers; the path is `/views/<id>/composition`."
+    "meaning": "In the build's `warnings`: a view names a composition that does not fit the region its page gives its figure, so the plate is drawn in rows; the path is `/views/<id>/composition`."
   },
   "plate_name_reduced": {
     "section": "warning",
-    "meaning": "On a page style's grid a part's name is wider than the work's one card, so its row of names is set smaller; the message names the plate, the name and both sizes."
+    "meaning": "A part's name is wider than the work's one card, so its row of names is set smaller; the message names the plate, the name and both sizes."
   },
-  "plate_type_smallest": {
+  "plate_notes_unset": {
     "section": "warning",
-    "meaning": "In the `warnings` of a build or check with the plates: a view's plate, other than a matrix, is set at the smallest type step, or prints its card's name under the size its page style states; the message names the seams to split it along, says it has none, or asks for declared views."
+    "meaning": "In the build's `warnings`: the column beside a view's figure does not hold the notes of its parts at the least size, so the plate sets the summary alone; the path is `/views/<id>`."
+  },
+  "plate_type_reduced": {
+    "section": "warning",
+    "meaning": "In the `warnings` of a build or check with the plates: a view, or a part's text in it, does not stand at a larger type step and sets the names of the whole work smaller; the message names both sizes and the part to shorten, or the seams to split the view along, or asks for declared views."
   },
   "repo_unused": {
     "section": "warning",
