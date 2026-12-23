@@ -74,6 +74,17 @@ drawing; Inkscape, the one vector CLI listed, edits SVGs outside the engine and 
 shortfall: the engine's strokes must come from its own geometry, seeded by the element's order, so
 `src/poster/hand.mjs` ports the prototype's `rnd` and `wobble` (about a hundred lines) and nothing else is built.
 
+## Composition
+
+The owner's principles of 2026-12-23 govern the page: one paradigm, no hand-set coordinates, a whole-page
+composition, the page filled, zones in a strong logical order, clean and tidy, friendly to the reader, and taste.
+The page follows them as the Swiss page does: every measure stands in `styles.notebook.page` of `src/house.json`
+and the page class reads it, deriving positions from the page's edges and the body's box rather than writing
+coordinates in the Typst source. Its zones: the header at the top left (the title on its highlighter swash, the
+question, the plate's line); the view's summary on the sticky note at the top right; the figure in the body's box
+from 60 to 1260 across and from 320 to 846 down, filling the page between the header and the foot; the key in the
+right margin from the figure's top, its rows closing above the foot; and the foot line under the figure.
+
 ## Risks / Trade-offs
 
 - [A new style's page could break the shared page class] → the page is a separate branch, and the published works
