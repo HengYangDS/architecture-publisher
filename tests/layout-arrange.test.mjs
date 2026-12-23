@@ -78,3 +78,7 @@ test("every set holds each part once, within the region's columns and rows, and 
   }
   assert.deepEqual(ask(), sets);
 });
+
+test("a part alone keeps its row, having no other", () => {
+  assert.deepEqual(arrangedRows(["a"], [], { ...room, starts: [[["a"]]] }), [[["a"]]]);
+});

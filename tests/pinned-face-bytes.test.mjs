@@ -47,20 +47,20 @@ const typeset = await typesetWork(works.grouped);
  * digest of them is held here: `archpub compare` of whole plates, before and after, holds them.
  */
 const BEFORE = Object.freeze({
-  "strips/01-architecture.svg": "af8bd00654565a068c821f662c732ec4576de52f6da98ba10805702bc575ce78",
-  "strips/01-architecture.runs": "d5385e025a3d77dd9551be6222e8099538106781b66f3eefd9dd6c91dc3d1472",
+  "strips/01-architecture.svg": "7c3506ccdb0e795ad38d220a2022f4c36078530bccc2f2dbe8bca62676718e75",
+  "strips/01-architecture.runs": "738e40f3a9d32e885e5094fd7ae383e2abebbe4d7b784708536c03dc8b568ebb",
   "strips/01-architecture.legend":
-    "d69177803973d3d3414dda60bd5f41efa6490e070c1c590c6ac7f55d50f8f705",
-  "cards/01-architecture.svg": "809ceaafe5ec1e17169d43a845c5e994e1a2c71f5d50bd0ed17d9738afec6107",
-  "cards/01-architecture.runs": "e531aea242f4c6d5e01eac63d927e1546707120a11a46f80f714aabed16a64aa",
+    "9df8d60324732c7ab12830544f0833ac27751d0f748663488d811b4a26481e09",
+  "cards/01-architecture.svg": "54e14b054144be1926c1e83832ce58305668cb002464de702a7a1c60b0723643",
+  "cards/01-architecture.runs": "afc0dc9779fa53e56b8225bcf03668270b58f743985396338276294906af1fb7",
   "cards/01-architecture.legend":
-    "d6926d27e330a6577e9bbafe802436448c0a9d839907b98313bf46559a904002",
+    "f0a8349549dad455f7d611466eaa3b30d8d8088cc0e40619b87df8c97a69053a",
   "grouped/01-overview.svg": "56e27c7b4567293a428226d9610e8456bf9acf272fc24a68ecf3bb6e19b9268b",
   "grouped/01-overview.runs": "a3e2c3b08d8e8d1ac29e8c6179e614ec2ed0ec8ca95e019fe573e8fc6085d3d3",
   "grouped/01-overview.legend": "4e76fb20c1d30d7d3eb42e08928cf25e5344662c958a6c8dd18c52a2e67f3ded",
-  "grouped/02-pipeline.svg": "68affec75bc545c95969e1a83e894ddba82c384834d397a96abb80e2877c08be",
-  "grouped/02-pipeline.runs": "d5385e025a3d77dd9551be6222e8099538106781b66f3eefd9dd6c91dc3d1472",
-  "grouped/02-pipeline.legend": "c598c4a5fb3fa4ba50ec69b6d4cbb8e08f14f4f30058beb2a7409f17e6a34320",
+  "grouped/02-pipeline.svg": "32d3b73ac2d8eba0716ff91e51e3649c79d2178af9cd66ef7e4473922a2bd0fc",
+  "grouped/02-pipeline.runs": "738e40f3a9d32e885e5094fd7ae383e2abebbe4d7b784708536c03dc8b568ebb",
+  "grouped/02-pipeline.legend": "d5b774a500553bbaa118d2e505eb86ca85eb6c6a6fa46a6e9bd22f9e0777ef47",
 });
 
 test("a drawing that reports what it drew draws the same bytes: shapes, runs and keys", () => {

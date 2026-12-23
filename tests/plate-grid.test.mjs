@@ -58,16 +58,19 @@ const reworded = (/** @type {any} */ model) => ({
   })),
 });
 
-/** The row and the column, in tenths of the region's width, each part of a plate stands on. */
+/** The row and the column each part of a plate stands on, counted among those its parts take. */
 const placesOf = (/** @type {any} */ plate) => {
   const boxes = plate.report.parts.map((/** @type {any} */ { id, box }) => ({ id, ...box }));
-  const rows = [...new Set(boxes.map(({ y }) => Math.round(y)))].sort((a, b) => a - b);
-  const room = plate.width - 2 * plate.hang.x - plate.composition.grid.card;
+  // Columns are told apart by the least step of the lattice, half a column: how far they draw in for an outer wire and
+  // its words is the words' own.
+  const lines = (/** @type {number[]} */ values) =>
+    values.toSorted((a, b) => a - b).filter((value, at, all) => !at || value - all[at - 1] > 40);
+  const rows = lines(boxes.map(({ y }) => y));
+  const columns = lines(boxes.map(({ x }) => x));
+  const nearest = (/** @type {number[]} */ all, /** @type {number} */ value) =>
+    all.findLastIndex((one) => one <= value + 0.5);
   return Object.fromEntries(
-    boxes.map(({ id, x, y }) => [
-      id,
-      [rows.indexOf(Math.round(y)), Math.round((10 * (x - plate.hang.x)) / room)],
-    ]),
+    boxes.map(({ id, x, y }) => [id, [nearest(rows, y), nearest(columns, x)]]),
   );
 };
 
@@ -96,11 +99,16 @@ test("a work has one type step and one card, and every figure reaches the sides 
       const boxes = plate.report.parts.map((/** @type {any} */ { box }) => box);
       const at = (/** @type {number} */ px) => px / frame.pixelsPerPoint;
       const said = `${name}, ${plate.views}`;
-      const left = frame.x + at(Math.min(...boxes.map(({ x }) => x)));
-      assert.ok(Math.abs(left - body.left) < 1, `${said} starts at ${left}`);
+      // Its cards reach the sides, or a wire that runs round them or its words, for which the columns draw in, do.
+      const wires = [
+        ...plate.report.paths.flatMap(({ points }) => points.map(([x]) => x)),
+        ...plate.report.labels.flatMap(({ box }) => [box.x, box.x + box.width]),
+      ];
+      const left = frame.x + at(Math.min(...wires, ...boxes.map(({ x }) => x)));
+      const right = frame.x + at(Math.max(...wires, ...boxes.map(({ x, width }) => x + width)));
+      assert.ok(left < body.left + 1, `${said} starts at ${left}`);
       if (name !== UNBOXED) {
-        const right = frame.x + at(Math.max(...boxes.map(({ x, width }) => x + width)));
-        assert.ok(Math.abs(right - body.right) < 1, `${said} ends at ${right}`);
+        assert.ok(right > body.right - 1, `${said} ends at ${right}`);
         // No card is stretched: each is the one card, and that is no wider than the widest name, kind or strip asks.
         assert.deepEqual(
           [...new Set(boxes.map(({ width }) => width))],
@@ -231,20 +239,25 @@ test("the lines into a view's hub are drawn without a checkout, and keyed", () =
   }
 });
 
-test("a view the grid does not hold is refused, and the refusal says what it asks of the grid", async () => {
-  const count = 8;
-  const edges = Array.from({ length: count }, (_, from) =>
-    Array.from({ length: count }, (__, to) => [from + 1, to + 1, `r${from}-${to}`]),
-  )
-    .flat()
-    .filter(([from, to]) => from !== to);
-  const dense = validateStyled(graphModel(count, edges));
-  await assert.rejects(platesIn("notebook", dense), (error) =>
-    /8 parts and 56 relations\. Split the view/u.test(
-      JSON.stringify([error.message, error.problems]),
-    ),
-  );
-});
+// Its search weighs every wire against every other; without a bound on it the refusal took a quarter of an hour.
+test(
+  "a view the grid does not hold is refused in time, and told what it asks of the grid",
+  { timeout: 60_000 },
+  async () => {
+    const count = 8;
+    const edges = Array.from({ length: count }, (_, from) =>
+      Array.from({ length: count }, (__, to) => [from + 1, to + 1, `r${from}-${to}`]),
+    )
+      .flat()
+      .filter(([from, to]) => from !== to);
+    const dense = validateStyled(graphModel(count, edges));
+    await assert.rejects(platesIn("notebook", dense), (error) =>
+      /8 parts and 56 relations\. Split the view/u.test(
+        JSON.stringify([error.message, error.problems]),
+      ),
+    );
+  },
+);
 
 /** Numbers in [0, 1) from a seed, the same on every run. */
 const numbersFrom = (/** @type {number} */ seed) => () => {

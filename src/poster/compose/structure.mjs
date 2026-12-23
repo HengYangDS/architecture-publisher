@@ -1,7 +1,7 @@
 import { HOUSE } from "../../house.mjs";
 import { presentation } from "../../kinds.mjs";
 import { crossingsOn, drawnIn, laneOf, layoutView, placementOf } from "../../layout/grid.mjs";
-import { arrangedRows } from "../../layout/arrange.mjs";
+import { arrangedRows, effortFor } from "../../layout/arrange.mjs";
 import { trunkable } from "../../layout/placement.mjs";
 import { lonesMoved } from "../../layout/rows.mjs";
 import { Refusal } from "../../refusal.mjs";
@@ -9,7 +9,7 @@ import { balanceOf } from "../balance.mjs";
 import { boundaryOf } from "../boundary.mjs";
 import { justify } from "../justify.mjs";
 import { STRIP, factsFor } from "../strip.mjs";
-import { compare, labelPlaceOf, wrappingsOf } from "../plate.mjs";
+import { compare, labelPlaceOf, wiredWidth, wrappingsOf } from "../plate.mjs";
 import { POSTER, figureMetrics, figureStyles, linesOf, ringLabelOf } from "../tokens.mjs";
 
 /**
@@ -108,6 +108,7 @@ export function columnsIn({ typefaces, style }, region, step) {
   const way = HOUSE.plates.grid.way * styles.name.size;
   const asked = (letters / LETTERS.length) * typefaces.measure(LETTERS, styles.name) + 2 * card.pad;
   const columns = Math.max(1, Math.round((region.width + way) / (asked + way)));
+  const widest = Math.floor(Math.min(asked, (region.width - (columns - 1) * way) / columns));
   return {
     hang,
     columns,
@@ -117,7 +118,9 @@ export function columnsIn({ typefaces, style }, region, step) {
       width: region.width + 2 * hang.x,
       height: region.height + 2 * hang.y,
     },
-    widest: Math.floor(Math.min(asked, (region.width - (columns - 1) * way) / columns)),
+    widest,
+    // A part drawn without a box is no narrower than half a card, in any words, so that its wires have the same room.
+    least: Math.round(widest / 2),
   };
 }
 
@@ -171,10 +174,10 @@ function rowsWithin(model, view, columns) {
 }
 
 /**
- * How many sets of rows are sought for their few crossings, how many of all are laid out at a time, and how many are
- * weighed in every way.
+ * How many sets of rows are sought for their few crossings, how many of all are laid out at a time, how many are
+ * tried before a view is held too dense, and how many are weighed in every way.
  */
-const SETS = Object.freeze({ arranged: 120, laid: 10, weighed: 2 });
+const SETS = Object.freeze({ arranged: 120, laid: 10, tried: 30, weighed: 2 });
 
 /**
  * The sets of rows whose graph crosses least (src/layout/arrange.mjs), each in the order it was found and in whatever
@@ -189,7 +192,7 @@ function rowsArranged(view, sets, room) {
     {
       ...room,
       starts: sets.map(({ rows }) => rows.map(({ members }) => members)),
-      sets: SETS.arranged,
+      sets: Math.ceil(SETS.arranged * effortFor(relations.length)),
     },
   ).flatMap((members, at) => {
     const rows = members.map((ids, at) => ({ id: `row-${at + 1}`, label: null, members: ids }));
@@ -225,7 +228,7 @@ function* candidates(scene, view, region, step) {
   const { model, style } = scene;
   const styles = figureStyles(POSTER.steps[step], style.tokens.style?.figure);
   const own = figureMetrics(styles);
-  const { hang, columns, field, widest } = columnsIn(scene, region, step);
+  const { hang, columns, field, widest, least } = columnsIn(scene, region, step);
   const wordless = wordlessOf(view);
   const outside = new Set(
     view.components.filter((part) => presentation(model, part).outside).map(({ id }) => id),
@@ -235,9 +238,7 @@ function* candidates(scene, view, region, step) {
     styles.name.line +
     (factsFor(style, "strip") ? 2 * own.card.stripGap + STRIP.thickness : own.card.detailGap) +
     styles.detail.line;
-  // A part without a box is as wide as its words and flush with its column's line (`plateOn`): half a card stands for it.
   const boxed = style.tokens.style?.figure?.box !== false;
-  const standing = boxed ? widest : Math.round(widest / 2);
   const place = labelPlaceOf(styles, own);
   const label = (/** @type {any} */ relation) =>
     // A sheet's relation is a ring in every language, so its own ring is its place. Words keep their place between two
@@ -276,6 +277,8 @@ function* candidates(scene, view, region, step) {
   /** @type {Array<{ set: any, best: any }>} */
   const once = [];
   for (let from = 0; from < asked.length && crossed(asked[from].crossings); from += SETS.laid) {
+    // A view none of whose first sets stands is too dense for the region at this type step.
+    if (from >= SETS.tried && !once.length) break;
     for (const { set } of asked.slice(from, from + SETS.laid)) {
       const made = [...drawnWith(set, true)].sort(byRank);
       yield* made;
@@ -284,12 +287,13 @@ function* candidates(scene, view, region, step) {
     once.sort((a, b) => byRank(a.best, b.best));
   }
   for (const { set } of once.slice(0, SETS.weighed)) yield* drawnWith(set, false);
-  // Where no set stands in that one way, any way will do.
-  if (!once.length) for (const set of sets) yield* drawnWith(set, false);
+  // Where none stands in that one way, any way of the first will do.
+  if (!once.length)
+    for (const { set } of asked.slice(0, SETS.weighed)) yield* drawnWith(set, false);
 
   /** Whether the best figure so far crosses more wires than one that is asked for so many may. */
   function crossed(/** @type {number} */ least) {
-    return !once.length || (least < Infinity && once[0].best.crossings > least);
+    return least < Infinity && (!once.length || once[0].best.crossings > least);
   }
 
   /** The structures of one set of rows: in every way its wires can be led, or in the one tried first. */
@@ -350,7 +354,7 @@ function* candidates(scene, view, region, step) {
       (set.trunk && !quick ? [false, true] : [false]).map((trunked) => ({ centring, trunked })),
     );
     for (const { centring, trunked } of ways) {
-      const metrics = { ...metricsOf(centring, trunked), ordered: set.ordered === true };
+      const metrics = { ...metricsOf(rows, centring, trunked), ordered: set.ordered === true };
       const placed = refusable(() => placementOf(wordless, rows, metrics));
       for (const placement of placed ? [placed, ...spreadOut(placed, outside)] : []) {
         // Two centrings often give one placement, which is laid out once.
@@ -364,15 +368,18 @@ function* candidates(scene, view, region, step) {
 
   /** The metrics of cards alike and labels alike on the region's columns. */
   function metricsOf(
+    /** @type {import("../../layout/rows.mjs").Row[]} */ rows,
     /** @type {"all" | "inside" | null} */ centring,
     /** @type {boolean} */ trunked,
   ) {
     return {
       contentWidth: field.width,
       card: {
-        minWidth: standing,
+        minWidth: boxed ? widest : least,
         maxWidth: widest,
-        natural: () => standing,
+        // A part without a box is as wide as its words (`plateOn`): here as its wires alone ask, since a figure that
+        // stands on the narrowest parts stands in any words.
+        natural: boxed ? () => widest : wiredWidth(rows, wordless.relations, own.spacing),
         ...(boxed ? {} : { flush: true }),
         height: () => height,
         rowHeight: () => height,

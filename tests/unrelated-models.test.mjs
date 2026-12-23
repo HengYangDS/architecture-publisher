@@ -16,7 +16,7 @@ const [typefaces, icons] = await Promise.all([loadTypefaces(), loadIcons()]);
 // sandbox's two outside parts share a row with a part inside, so its boundary holds half the
 // region, and the arrangement without a crossing leaves the paper over them blank.
 for (const [file, views] of [
-  [CONTEXT_MODE_MODEL, { overview: [0, 0], sandbox: [2, 1], retrieval: [1, 2] }],
+  [CONTEXT_MODE_MODEL, { overview: [0, 0], sandbox: [2, 1], retrieval: [0, 1] }],
   [BROWSER_USE_MODEL, { overview: [0, 0], perception: [0, 0], action: [0, 0] }],
 ]) {
   test(`the ${path.basename(file, ".json")} model is admitted in every view`, async () => {

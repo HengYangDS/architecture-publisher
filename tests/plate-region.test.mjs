@@ -202,7 +202,7 @@ test("a wire under a view's only row stands inside the boundary, and the row in 
   );
 });
 
-test("a part drawn without a box is as wide as its own words, whatever stands in its column", async () => {
+test("a part drawn without a box takes no width from the others of its column", async () => {
   const model = graph(
     3,
     [
@@ -220,7 +220,9 @@ test("a part drawn without a box is as wide as its own words, whatever stands in
   const boxed = await widths("register");
   assert.equal(new Set(boxed).size, 1);
   const [long, ...short] = await widths("monograph");
-  for (const width of short) assert.ok(width < long / 2, `${width} of ${long}`);
+  // Short words keep the least width a part's wires are given, half the widest card a column allows.
+  assert.equal(new Set(short).size, 1);
+  assert.ok(short[0] < long, `${short[0]} of ${long}`);
 });
 
 test("a wire and its words leave their region only on a page that leaves them room, or at the least type step", async () => {

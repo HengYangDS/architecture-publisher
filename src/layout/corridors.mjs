@@ -1,4 +1,5 @@
 import { refuse } from "../refusal.mjs";
+import { effortFor } from "./arrange.mjs";
 
 /**
  * The way every relation takes that no bus and no straight arrow draws: which side of each card it leaves and enters
@@ -17,6 +18,8 @@ import { refuse } from "../refusal.mjs";
 const BESIDE = 12;
 /** The most times every relation is led again among the others. */
 const LEADS = 4;
+/** The fewest ways a wire is offered, however many wires a view has. */
+const LEAST = 16;
 /** What two ways cost that would run in one place, over any crossing. */
 const CLASH = 1000;
 /** What a way's length counts it for leaving or entering a card by its side: less than a crossing, over any length. */
@@ -61,7 +64,9 @@ export function leadsOf(input, channels) {
         `A relation from row ${wire.first + 1} to row ${wire.last + 1} has no free way inside the figure. ` +
           "Reorder the tiers or split the view.",
       );
-    return { ...wire, ways, way: ways[0] };
+    // Of many wires each is offered its plainest ways alone: every way of each is weighed against all of every other.
+    const offered = Math.max(LEAST, Math.ceil(ways.length * effortFor(relations.length)));
+    return { ...wire, ways: ways.slice(0, offered), way: ways[0] };
   });
   /** What two ways cost each other, asked once. */
   /** @type {Map<Way, Map<Way, number>>} */
@@ -101,14 +106,22 @@ export function leadsOf(input, channels) {
           const one = against(way, other.way);
           value += one;
           if (one >= CLASH) near.push(other);
+          // Two neighbours do not both move over.
+          if (near.length > 1) break;
+        }
+        if (near.length > 1) {
+          if (!best) offer([value, way.cost], way, null);
+          continue;
         }
         offer([value, way.cost], way, null);
         // A neighbour in the way's place moves over to another beside it.
-        if (near.length !== 1) continue;
+        if (!near.length) continue;
         const [other] = near;
+        const alone = value - against(way, other.way);
         const rest = others.filter((one) => one !== other);
         const was = among(other.way, rest);
-        const alone = among(way, rest);
+        // However the neighbour moves, the two cross no fewer than this.
+        if (best && alone - was > best.value[0]) continue;
         for (const over of other.ways) {
           if (over.x === null || over.top !== other.way.top || over.bottom !== other.way.bottom)
             continue;

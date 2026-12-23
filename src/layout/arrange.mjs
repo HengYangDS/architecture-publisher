@@ -22,8 +22,16 @@ const COST = Object.freeze({
   over: 60,
 });
 
-/** How many times the search starts again from its best arrangement, and by how many moves it is stirred each time. */
-const SEARCH = Object.freeze({ starts: 240, stir: 3 });
+/**
+ * How many times the search starts again from its best arrangement, by how many moves it is stirred each time, and the
+ * wires it does so for. Weighing an arrangement takes the square of its wires, so a view of more wires starts again so
+ * much less often: a view too dense for its page is refused in the time a view that fits is drawn.
+ */
+const SEARCH = Object.freeze({ starts: 240, stir: 3, wires: 20 });
+
+/** The share of a search a view of so many wires is given. */
+export const effortFor = (/** @type {number} */ wires) =>
+  Math.min(1, (SEARCH.wires / Math.max(1, wires)) ** 2);
 
 /**
  * Sets of rows with few crossings, best first, each once whatever the order of its cards, since placement orders them.
@@ -60,10 +68,12 @@ export function arrangedRows(ids, relations, { starts, columns, most, outside, s
       ),
     )
     .sort((a, b) => a.value - b.value);
-  for (let turn = 0; turn < SEARCH.starts; turn += 1) {
+  for (let turn = 0; turn < SEARCH.starts * effortFor(wires.length); turn += 1) {
     let rows = best.rows;
     for (let move = 0; move < SEARCH.stir; move += 1) {
       const ways = [...moves(rows, columns)];
+      // A part alone has no other place.
+      if (!ways.length) break;
       rows = ways[next(ways.length)];
     }
     const local = settled(rows, cost, columns);

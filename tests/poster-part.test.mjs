@@ -208,7 +208,6 @@ test("a build without a checkout draws every part's outline and no strip, and wa
     plate.legend.map(({ shape, label }) => ({ shape, label })),
     [
       { shape: "hub", label: "to Supplies" },
-      { shape: "joint", label: "lines joined" },
       { shape: "boundary", label: "The plates" },
       { shape: "outside", label: "outside" },
     ],
@@ -257,7 +256,7 @@ test("the key lists no kind, and holds the strip's entries, the count, the hub, 
   // group.
   assert.deepEqual(
     plate.legend.map(({ shape }) => shape),
-    ["reference", "band", "band", "length", "count", "hub", "joint", "boundary", "outside"],
+    ["reference", "band", "band", "length", "count", "hub", "boundary", "outside"],
   );
   assert.deepEqual(plate.legend.slice(-2), [
     { shape: "boundary", label: "The plates" },

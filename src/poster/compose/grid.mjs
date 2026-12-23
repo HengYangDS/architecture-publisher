@@ -85,7 +85,7 @@ function at(given, planned, region, step, width) {
   const scene = { ...given, style: atStep(given.style, step) };
   const { model, style } = scene;
   const views = style.tokens.style?.figure?.implied ? planned.map(withImplied) : planned;
-  const { hang, field } = columnsIn(scene, region, step);
+  const { hang, field, least } = columnsIn(scene, region, step);
   const input = { ...scene, boundaryName: boundaryNameOf(model, style) };
   const boxes = boxesAt(scene, step);
   for (const view of views) {
@@ -95,7 +95,7 @@ function at(given, planned, region, step, width) {
   }
   const figures = [];
   for (const view of views) {
-    const figure = figureOf(input, { view, field }, region, { step, width, hang });
+    const figure = figureOf(input, { view, field }, region, { step, width, least, hang });
     if (!figure) return { refused: { view } };
     figures.push(figure);
   }

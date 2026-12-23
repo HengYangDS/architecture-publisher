@@ -86,7 +86,6 @@ test("a plate's key lists exactly the marks it shows, each with a real sample", 
       label: "to Supplies",
     },
     // Two lines end on a third of the same relations, at the dot a plate draws there: a relation's line, at its weight.
-    { shape: "joint", color: INDIGO.palette.mid, weight: 1.6, label: "lines joined" },
     { shape: "boundary", label: "The plates" },
     // Typst stands outside the boundary, on the ground of a part outside it.
     { shape: "outside", label: "outside" },
@@ -104,7 +103,7 @@ test("a plate in Chinese sets its captions and key in Chinese", async () => {
   for (const text of ["阶段", "外部工具"]) assert.ok(texts.includes(text), text);
   assert.deepEqual(filesSaid(plate), ["1 个文件，21 KB"]);
   assert.deepEqual(
-    plate.legend.slice(0, 8).map(({ label }) => label),
+    plate.legend.slice(0, 7).map(({ label }) => label),
     [
       "改动距提交 @ 2026-11-10：",
       "≤ 7 天",
@@ -113,7 +112,6 @@ test("a plate in Chinese sets its captions and key in Chinese", async () => {
       "文件大小 20 KB",
       "个引用文件",
       "通向供给",
-      "线相接",
     ],
   );
   assert.equal(plate.legend[0].undated, "改动距提交：");
@@ -147,7 +145,7 @@ test("a band is named by its bounds in days after the entry that dates it, and t
   } = await platesIn(stripModel(), undated);
   assert.deepEqual(
     plain.legend.map(({ shape }) => shape),
-    ["band", "length", "count", "hub", "joint", "boundary", "outside"],
+    ["band", "length", "count", "hub", "boundary", "outside"],
   );
   // A plate whose parts own no files and whose relations cite none draws no strips or counts to key.
   const bare = validateModel(
@@ -285,7 +283,7 @@ test("the house tokens draw the plates of no style given, pinned by their digest
   // wider figure box; strips draw at a larger length. Until then it was 43373481….
   // Moved on 2026-12-23 by the plates' one grid: the cards stand on its columns in the page's region, hold a name, a
   // strip and a kind, and the wires were chosen anew. Until then it was 6c01760c….
-  const drawn = "3bc837d87cc5b8a1f973f81da0275ed40d26dd397753f13706e626bbfaa4b919";
+  const drawn = "5e179e7d0e4e52761357d98ccc8b51de2897fca645d1d556341251e5b0f14851";
   const unnamed = await platesIn(model);
   assert.equal(digest(unnamed.plates), drawn);
   const named = await platesIn(model, { tokens: HOUSE_TOKENS });
