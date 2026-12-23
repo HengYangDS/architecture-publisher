@@ -126,9 +126,9 @@ reader's, read off the pages:
 | Cards' span of the region's width               | 57 to 100%        | 100%        |
 | Plates that draw their hub's lines, ETHOS       | 0 of 11           | 7 of 11     |
 
-Not reached: of the other four works, aigw-client takes a smaller step in English than in Chinese, one view each of ddwg
-and openai-responses-proxy may take another arrangement in one language where the first does not fit its words, and
-filmkit's `narration` (9 parts, 17 relations) is refused in English.
+Of the other four works openai-responses-proxy stands alike in both languages, and one view of ddwg may take another
+arrangement in one language where the first does not fit its words. Not reached: aigw-client takes a smaller step in
+English than in Chinese, and filmkit's `narration` (9 parts, 17 relations) is refused in English.
 
 ### The other styles
 

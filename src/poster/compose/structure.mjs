@@ -1,5 +1,6 @@
 import { presentation } from "../../kinds.mjs";
 import { laneOf, layoutView, placementOf } from "../../layout/grid.mjs";
+import { lonesMoved } from "../../layout/rows.mjs";
 import { Refusal } from "../../refusal.mjs";
 import { balanceOf } from "../balance.mjs";
 import { justify } from "../justify.mjs";
@@ -94,6 +95,33 @@ export function structuresOf(model, view, region, step, look) {
 
 const byRank = (/** @type {Structure} */ a, /** @type {Structure} */ b) => compare(a.rank, b.rank);
 
+/**
+ * The sets of rows a region of so many columns holds: those a plate tries (`wrappingsOf`), and each with its lone cards
+ * set in a neighbouring row as far as the region's columns go, since a card alone in its row leaves the rest of the
+ * row blank. The rows of a view that declares tiers are its tiers'.
+ */
+function rowsWithin(model, view, columns) {
+  const held = wrappingsOf(model, view).filter(({ rows }) =>
+    rows.every(({ members }) => members.length <= columns),
+  );
+  if (view.tiers) return held;
+  const known = new Set(held.map(namesOf));
+  const joined = held
+    .filter(({ moved }) => !moved)
+    .flatMap((set) =>
+      lonesMoved(set.rows, view.relations, columns).map(({ rows, moved }) => ({
+        ...set,
+        rows,
+        moved,
+      })),
+    )
+    .filter((set) => !known.has(namesOf(set)) && known.add(namesOf(set)));
+  return [...held, ...joined];
+}
+
+/** A set of rows by the cards each holds, whatever their order, since placement orders them. */
+const namesOf = ({ rows }) => JSON.stringify(rows.map(({ members }) => members.toSorted()));
+
 function* candidates(model, view, region, step, look) {
   const styles = figureStyles(POSTER.steps[step], look);
   const own = figureMetrics(styles);
@@ -119,8 +147,7 @@ function* candidates(model, view, region, step, look) {
   const { columns } = look.grid;
   /** @type {Array<"all" | "inside" | null>} */
   const centrings = outside.size ? ["all", "inside", null] : ["all", null];
-  for (const [order, set] of wrappingsOf(model, view).entries()) {
-    if (Math.max(...set.rows.map(({ members }) => members.length)) > columns) continue;
+  for (const [order, set] of rowsWithin(model, view, columns).entries()) {
     // A tier's name takes no column of the region: every plate of the style keeps the same columns.
     const rows = set.rows.map((row) => ({ ...row, label: null }));
     for (const centring of centrings)
