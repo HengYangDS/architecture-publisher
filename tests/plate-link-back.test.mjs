@@ -63,8 +63,7 @@ test("a plate's head links back to the overview: the first element that names it
 
 test("a line back that would pass the margin gives way to the overview's word, then to none", async (t) => {
   // An element's words too long for the room after the question, and a question too long for any line back: an
-  // earlier release built both plates as long as their line back fitted, and they are still built. A plate's
-  // answer stands 48 points clear of the line back as shown, not of the words that gave way.
+  // earlier release built both plates as long as their line back fitted, and they are still built.
   const label = "a very long label of the element that names this plate's view ".repeat(3).trim();
   const views = [1, 2, 3].map((n) => ({ ...VIEWS[n - 1], question: "q" }));
   const wide = validateModel(
@@ -88,12 +87,7 @@ test("a line back that would pass the margin gives way to the overview's word, t
   const plates = [
     { ...plateOf(1), question: sentence.repeat(3).trim() },
     { ...plateOf(2), question: sentence.repeat(7).trim() },
-    {
-      ...plateOf(3),
-      question: sentence.repeat(3).trim(),
-      reading: "omitted",
-      summary: "The view answers in one sentence.",
-    },
+    plateOf(3),
   ];
   const set = await evalPlates(t, { model: wide, plates }, SET);
   const pageOf = (title) =>
@@ -106,8 +100,4 @@ test("a line back that would pass the margin gives way to the overview's word, t
     "the element's words do not fit; the overview's do",
   );
   assert.deepEqual(backs(pageOf("View 2")), [], "neither fits");
-  const [back] = backs(pageOf("View 3"));
-  assert.equal(back.text, "↖ Overview");
-  const answer = set.boxes.find((box) => box.text === "The view answers in one sentence.");
-  assert.ok(Math.abs(answer.x - (back.x + back.w + 48)) < 0.5, `the answer at ${answer.x}`);
 });

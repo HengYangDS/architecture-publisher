@@ -73,6 +73,14 @@ Two rulings bound the notes and the names: a part's description may not be missi
     for its cells; no published work names one.
 14. **A sheet's number stands over the name.** The name kept clear of the number at its sides, which set it as small as 9
     points. The card now leaves the number its height, 9 px more at the least step and none at the others.
+15. **Words on a line stand on one row where they can.** The owner ruled on 2026-12-24 that they are never folded: the
+    author shortens them or they stand elsewhere, on every plate. An arrangement is still chosen with one place for
+    every relation's words; the words are then set on one row and are folded only where no arrangement holds them so. In
+    the register the words folded fell from 91 of 722 to 34 over five works, at the same type steps or larger, for 4
+    crossings more. filmkit, which draws the most relations, folds 4 of 155 and crosses 18 times in English where it
+    crossed 10, and 21 in Chinese where it crossed 19. What is left stands mostly between two cards of a row, whose gap
+    is 4.5 ems. A wider gap or another place for those words, and the refusal the ruling asks for, are a Change of their
+    own.
 
 Alternatives set aside: the style-by-style numbers of Change 1, which a new face would have to tune again; laying a
 structure out for the work's own card width, which gives two languages two figures; four columns at every step, which

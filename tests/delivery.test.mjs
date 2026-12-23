@@ -40,13 +40,30 @@ test("a delivery holds the plates, its images, its figures alone, the page and a
   const { palette, names, bands } = manifest.style;
   assert.deepEqual([palette, names, bands], ["indigo", INDIGO, null]);
   assert.ok(!("marks" in manifest.style) && !("longest" in manifest.style));
-  // The first plate draws a wire that ends on its trunk at a joint's dot, a row no reading has tried yet: the build says
-  // so, and refuses nothing for it.
+  // The plates draw a wire that ends on its trunk at a joint's dot, a row no reading has tried yet; two names are wider
+  // than a card; and the declared tiers do not stand at the largest type step. The build says so, and refuses nothing.
   assert.deepEqual(built.warnings, [
     {
       code: "line_row_untested",
       message:
         "Plates 01, 02 draw the pattern of a relation's line that ends on a line of the same relations, which no work has tested.",
+    },
+    ...[
+      ["customer", "Personal Banking Customer"],
+      ["mainframe", "Mainframe Banking System"],
+    ].map(([id, name]) => ({
+      code: "plate_name_reduced",
+      path: `/components/${id}/label`,
+      message:
+        `Plates 01, 02 set a row of names at 12 pt and not at 13.3: "${name}" is wider than a card. ` +
+        "Shorten it to set every name at one size.",
+    })),
+    {
+      code: "plate_type_reduced",
+      path: "/views/containers-tiers",
+      message:
+        "View containers-tiers sets the work's names at 13.3 pt and not at 16, since its rows do not stand there. " +
+        'Its author could split it along its tiers: "People", "Front ends", "Back end", "Data and external systems".',
     },
   ]);
   assert.deepEqual([manifest.quality, manifest.media], ["showcase", ["plates", "page"]]);
@@ -82,14 +99,10 @@ test("a delivery holds the plates, its images, its figures alone, the page and a
   // A title page, the contents, the reading page, the two plates and the index.
   assert.deepEqual([manifest.plates.file, manifest.plates.pageCount], ["big-bank.pdf", 6]);
   assert.equal(manifest.page.file, "big-bank.html");
-  // Neither of Big Bank's views has a summary. The tiered view's figure spans the body; the other view's parts' notes
-  // stand beside its figure in four modules, and the figure takes the eight they leave.
+  // Neither of Big Bank's views has a summary: the parts' notes alone stand in the column beside each figure.
   assert.deepEqual(
-    manifest.plates.pages.map(({ share, reading }) => [share, reading]),
-    [
-      [1, "none"],
-      [0.75, "notes"],
-    ],
+    manifest.plates.pages.map(({ reading }) => reading),
+    ["notes", "notes"],
   );
   assert.deepEqual(
     manifest.plates.pages.map(({ page, views, images }) => [page, views, images]),
@@ -267,7 +280,7 @@ test("files verified against the checkout are recorded and cited on the page at 
       reference: git("show", "-s", "--format=%cs", revision),
     },
     // Its largest part is drawn at the longest length, since every view holds its strips at that length.
-    longest: 320,
+    longest: 264,
   });
   assert.equal(manifest.page.quality, "showcase");
   assert.deepEqual(data.statements.components[0].files, ["src/"]);

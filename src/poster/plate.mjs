@@ -271,7 +271,7 @@ function textWidth(layout, id) {
  * works, 2026-12-23: at 8 ems one of them no longer stands at the notebook's step, at 11 two).
  */
 const LABEL_PLACE = 7;
-/** The longest words set on one line rather than two, in ems of their type. */
+/** The longest words set on one line rather than two where a figure folds its words, in ems of their type. */
 const LABEL_LINE = 10;
 
 /** The width of a relation's place at a type step, in px. */
@@ -285,10 +285,11 @@ export const labelPlaceOf = (/** @type {any} */ styles, /** @type {any} */ metri
  * @param {any} input the plate's model, typefaces, icons, style and boundary's name
  * @param {{ view: any, field: { x: number, y: number, width: number, height: number } }} plate
  * @param {import("./compose/structure.mjs").Structure} structure
- * @param {{ step: number, width: number, inset: number }} set the type step, the cards' width and the field's inset
+ * @param {{ step: number, width: number, inset: number, folds: boolean }} set the type step, the cards' width, the
+ *   field's inset, and whether words longer than their place are folded where a line would hold them
  * @returns {{ made?: any, rejected?: { reason: string, value?: number, bound?: number, outside?: any } }}
  */
-export function plateOn(input, plate, structure, { step, width, inset }) {
+export function plateOn(input, plate, structure, { step, width, inset, folds }) {
   const styles = figureStyles(POSTER.steps[step], input.style?.tokens?.style?.figure);
   const own = figureMetrics(styles);
   const metrics = { ...own, spacing: { ...own.spacing, inset } };
@@ -322,8 +323,12 @@ export function plateOn(input, plate, structure, { step, width, inset }) {
   const place = labelPlaceOf(styles, metrics);
   const label = (/** @type {any} */ relation, /** @type {number} */ most = Infinity) => {
     const pad = 2 * metrics.wire.labelPadX;
-    // One line where the words nearly fill the place, else two, in a place widened only as far as two lines ask.
-    const line = candidate.label(relation, Math.min(most, LABEL_LINE * styles.edge.size));
+    // One line as wide as the words ask. Where the figure folds its words, one where they nearly fill the place, else
+    // two, in a place widened only as far as two lines ask.
+    const line = candidate.label(
+      relation,
+      folds ? Math.min(most, LABEL_LINE * styles.edge.size) : most,
+    );
     // A sheet's relation is a ring, drawn at the ring's own size.
     if ("ring" in line) return line;
     let room = Math.min(place, most);
@@ -342,7 +347,7 @@ export function plateOn(input, plate, structure, { step, width, inset }) {
     structure,
     field: plate.field,
     figureMetrics: metrics,
-    key: `structure|${structure.id}|${step}|${width}|${plate.field.width}`,
+    key: `structure|${structure.id}|${step}|${width}|${plate.field.width}|${folds}`,
     metrics: { ...candidate, card, label, centring: null, clearTurns, around },
   });
 }

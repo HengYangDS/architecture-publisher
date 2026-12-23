@@ -3,7 +3,7 @@ import { recordedRun } from "./compose/plates.mjs";
 import { DISC } from "./compose/notes.mjs";
 import { cardLift, drawPart, partBoxes } from "./part.mjs";
 import { KEY_ARROW as ARROW, stripOf } from "./strip.mjs";
-import { POSTER, colorsOf, figureMetrics, figureStyles, linesOf } from "./tokens.mjs";
+import { POSTER, colorsOf, figureMetrics, figureStyles, linesOf, ringLabelOf } from "./tokens.mjs";
 
 /**
  * What the reading page takes from the engine. The page teaches the plates' marks once, on one real part of the
@@ -167,7 +167,8 @@ function specimenOf({ model, typefaces, icons, style }, plates) {
 
 /**
  * The kinds of the parts the plates show, each once, in the model's order of kinds and then as first shown: its
- * label, its icon's artwork in its category's colour, and the number of the model's components of that kind (of
+ * label, its icon's artwork in its category's colour where the style's cards draw one, and the number of the model's
+ * components of that kind (of
  * its groups, for the kind a group is shown as).
  * @param {any} model
  * @param {Array<{ report: { parts: Array<{ id: string, group?: boolean }> } }>} plates
@@ -198,7 +199,8 @@ function kindsShown(model, plates, icons, colors) {
     return [
       {
         label: look.label,
-        artwork: icons.artwork(look.icon),
+        // A style whose cards draw no icon names its kinds by their labels alone.
+        ...(colors.look?.icon === false ? {} : { artwork: icons.artwork(look.icon) }),
         color: colors.hue[/** @type {keyof typeof colors.hue} */ (look.category)],
         count,
       },
@@ -224,5 +226,9 @@ export function readingFigures(scene, plates) {
       arrow: ARROW * lines.arrow(),
     },
     kinds: kindsShown(scene.model, plates, scene.icons, colors),
+    // What the page's sentences say of the style: whether a security part has a colour of its own, and whether a line
+    // carries the number of its relation, which a sheet's schedule words.
+    accented: colors.hue.security !== colors.hue.backend,
+    numbered: ringLabelOf(scene.style, {}) !== null,
   };
 }

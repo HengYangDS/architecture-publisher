@@ -9,6 +9,7 @@ import { readingFigures } from "../src/poster/specimen.mjs";
 import { POSTER, colorsOf, figureMetrics, figureStyles, linesOf } from "../src/poster/tokens.mjs";
 import { TABLE, WIDTHS } from "./fixtures/line-tables.mjs";
 import { minimalModel } from "./fixtures/models.mjs";
+import { STANDS } from "./fixtures/plates-typeset.mjs";
 import { readPng } from "./fixtures/png.mjs";
 import { recordFacts } from "./fixtures/record-facts.mjs";
 import { HOUSE_TOKENS, icons, lineFacts, typefaces, wiresOf } from "./fixtures/strips.mjs";
@@ -106,7 +107,7 @@ async function picturesOf(svg, widths) {
       views: ["view-1"],
       width: BODY.width,
       height: BODY.height,
-      share: 1,
+      ...STANDS,
       reading: "none",
       title: "View 1",
       question: "What does view 1 show?",

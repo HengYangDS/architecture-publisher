@@ -128,6 +128,9 @@ remain pre-release contracts and may contain incompatible changes.
   note.
 - **Breaking:** a plate's record in the manifest states the size of its names in points (`names`) in place of the
   figure's `share` of the body, and its `composition` records the `grid`, or the `kind` its author named.
+- The words on a relation's line stand on one row wherever an arrangement holds them so. They were folded past 10 ems.
+- A plate's key and the reading page name only what the page style draws: `monograph` no longer keys a ground its parts
+  do not have, kinds show an icon only where cards do, and the page says what a sheet's numbers stand for.
 - The key of a page that keys its figure is drawn by the figure's own pen: one sample for each mark the figure draws, the
   kinds drawn alike under one sample.
 - The relations into a view's hub are drawn heavier, and keyed, on every build. The hub is read from the model, and a

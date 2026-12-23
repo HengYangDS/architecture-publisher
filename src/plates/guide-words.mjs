@@ -11,11 +11,11 @@ import { keyedByLanguage } from "../locale.mjs";
  *   title: string, lead: string, specimen: (part: string) => string,
  *   labels: Readonly<Record<"bar" | "name" | "strip" | "kind" | "number", string>>,
  *   partHeading: string, name: string,
- *   part: Readonly<{ kind: string, bar: string, number: string }>,
+ *   part: Readonly<{ kind: string, bar: string, barPlain: string, number: string }>,
  *   stripHeading: string, scale: (size: string) => string,
  *   band: (from: number | null, to: number | null, date: string | null) => string,
  *   linesHeading: string,
- *   lines: Readonly<{ relation: string, count: string, hub: string, implied: string, joint: string,
+ *   lines: Readonly<{ relation: string, relationNumbered: string, count: string, hub: string, implied: string, joint: string,
  *     crossing: string, boundary: string, planned: string, retired: string }>,
  *   outside: (context: boolean) => string,
  *   kindsHeading: string, parts: (count: number) => string,
@@ -43,6 +43,8 @@ export const GUIDE = Object.freeze({
     part: Object.freeze({
       kind: "The word says which kind of part this is.",
       bar: "The colour of its kind's icon: one colour for security, one for what lies outside the repository, one for all the rest.",
+      barPlain:
+        "The colour of its kind's icon: one colour for what lies outside the repository, one for all the rest.",
       number:
         "The note with this number beside the figure says what the part's author wrote of it and, where the build read them, how many files it owns.",
     }),
@@ -60,6 +62,8 @@ export const GUIDE = Object.freeze({
     linesHeading: "Lines and grounds",
     lines: Object.freeze({
       relation: "A relation, from one part to another; the words on the line say what it is.",
+      relationNumbered:
+        "A relation, from one part to another; the schedule of relations says what its number stands for.",
       count: "The number beside a line: the files its author cites for the relation.",
       hub: "Heavy lines lead to the plate's hub: the part that three relations or more point to, and more than point to any other.",
       implied: "A short dash: another relation also leads there.",
@@ -92,6 +96,7 @@ export const GUIDE = Object.freeze({
     part: Object.freeze({
       kind: "这个词说明这是哪一种部件。",
       bar: "和种类的图标同色：security 类一色，仓库之外的一色，其余同为一色。",
+      barPlain: "和种类的图标同色：仓库之外的一色，其余同为一色。",
       number: "图旁同号的说明写作者给它的要点；读过仓库的，还写它的文件数。",
     }),
     stripHeading: "条带",
@@ -107,6 +112,7 @@ export const GUIDE = Object.freeze({
     linesHeading: "线与范围",
     lines: Object.freeze({
       relation: "一条关系，从一个部件指向另一个；线上的词说是什么关系。",
+      relationNumbered: "一条关系，从一个部件指向另一个；线上编号的含义见关系清单。",
       count: "线旁的数字：作者为这条关系引用的文件数。",
       hub: "粗线通向本图的枢纽：指向它的关系至少三条，且比指向别的任何部件的都多。",
       implied: "短虚线：经其他关系也可到达这里。",
@@ -139,6 +145,7 @@ export const GUIDE = Object.freeze({
     part: Object.freeze({
       kind: "這個詞說明這是哪一種部件。",
       bar: "和種類的圖示同色：security 類一色，儲存庫之外的一色，其餘同為一色。",
+      barPlain: "和種類的圖示同色：儲存庫之外的一色，其餘同為一色。",
       number: "圖旁同號的說明寫作者給它的要點；讀過儲存庫的，還寫它的檔案數。",
     }),
     stripHeading: "條帶",
@@ -154,6 +161,7 @@ export const GUIDE = Object.freeze({
     linesHeading: "線與範圍",
     lines: Object.freeze({
       relation: "一條關係，從一個部件指向另一個；線上的詞說是什麼關係。",
+      relationNumbered: "一條關係，從一個部件指向另一個；線上編號的含義見關係清單。",
       count: "線旁的數字：作者為這條關係引用的檔案數。",
       hub: "粗線通向本圖的樞紐：指向它的關係至少三條，且比指向別的任何部件的都多。",
       implied: "短虛線：經其他關係也可到達這裡。",
@@ -186,6 +194,8 @@ export const GUIDE = Object.freeze({
     part: Object.freeze({
       kind: "La palabra dice qué tipo de pieza es.",
       bar: "El color de su icono de tipo: un color para seguridad, uno para lo que queda fuera del repositorio y uno para todo lo demás.",
+      barPlain:
+        "El color de su icono de tipo: un color para lo que queda fuera del repositorio y uno para todo lo demás.",
       number:
         "La nota con este número, junto a la figura, dice lo que su autor escribió de la pieza y, si la edición los leyó, cuántos archivos posee.",
     }),
@@ -203,6 +213,8 @@ export const GUIDE = Object.freeze({
     linesHeading: "Líneas y fondos",
     lines: Object.freeze({
       relation: "Una relación, de una pieza a otra; las palabras sobre la línea dicen cuál es.",
+      relationNumbered:
+        "Una relación, de una pieza a otra; la lista de relaciones dice qué significa su número.",
       count: "El número junto a una línea: los archivos que su autor cita para la relación.",
       hub: "Las líneas gruesas llevan al centro de la lámina: la pieza a la que apuntan tres relaciones o más, y más que a cualquier otra.",
       implied: "Un trazo corto: otra relación también lleva allí.",
@@ -235,6 +247,7 @@ export const GUIDE = Object.freeze({
     part: Object.freeze({
       kind: "그 단어가 어떤 종류의 부품인지 말합니다.",
       bar: "종류 아이콘과 같은 색입니다. 보안 종류는 한 색, 저장소 밖의 것은 한 색, 나머지는 모두 한 색입니다.",
+      barPlain: "종류 아이콘과 같은 색입니다. 저장소 밖의 것은 한 색, 나머지는 모두 한 색입니다.",
       number:
         "그림 옆의 같은 번호 설명에 작성자가 적은 요점이 있고, 저장소를 읽어 만든 책이면 부품이 가진 파일 수도 있습니다.",
     }),
@@ -252,6 +265,8 @@ export const GUIDE = Object.freeze({
     linesHeading: "선과 바탕",
     lines: Object.freeze({
       relation: "한 부품에서 다른 부품으로 가는 관계이며, 선 위의 단어가 어떤 관계인지 말합니다.",
+      relationNumbered:
+        "한 부품에서 다른 부품으로 가는 관계이며, 선 위 번호의 뜻은 관계 목록에 있습니다.",
       count: "선 옆의 숫자는 작성자가 그 관계에 인용한 파일 수입니다.",
       hub: "굵은 선은 도판의 중심으로 이어집니다. 세 개 이상의 관계가 가리키고, 다른 어느 부품보다 많이 가리키는 부품입니다.",
       implied: "짧은 파선: 다른 관계로도 그곳에 이어집니다.",

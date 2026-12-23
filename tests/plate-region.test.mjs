@@ -374,3 +374,19 @@ test("the name of a card on a sheet stands under the number in its corner at eve
     assert.ok(capitals >= tag, `${capitals} under ${tag}`);
   }
 });
+
+test("words longer than the place their line was routed for stand on one row where an arrangement holds them", async () => {
+  const words = "runs compare, accept and verify";
+  const { plates } = await drawn(
+    graph(
+      3,
+      [
+        [1, 2, words],
+        [2, 3, "asks"],
+      ],
+      [],
+      [[1], [2], [3]],
+    ),
+  );
+  assert.ok(plates[0].runs.some(({ text }) => text === words));
+});

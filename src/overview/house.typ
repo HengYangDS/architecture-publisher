@@ -2007,8 +2007,9 @@
   for (i, kind) in g.kinds.enumerate() {
     let x = kinds-left + calc.floor(i / deep) * column-width
     let b = kinds-top + 36pt + calc.rem(i, deep) * kinds-row
-    place(top + left, dx: x, dy: b, block(set-row(_mark(kind))))
-    place(top + left, dx: x + 13pt + 7pt, dy: b, block({
+    let mark = "artwork" in kind
+    if mark { place(top + left, dx: x, dy: b, block(set-row(_mark(kind)))) }
+    place(top + left, dx: if mark { x + 13pt + 7pt } else { x }, dy: b, block({
       set-row(kind.label)
       h(8pt)
       text(size: sizes.small, fill: soft, top-edge: "baseline", bottom-edge: "baseline", kind.count)

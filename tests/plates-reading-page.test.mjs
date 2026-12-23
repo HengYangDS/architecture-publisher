@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { HOUSE } from "../src/house.mjs";
 import { validateModel } from "../src/model/load.mjs";
 import { platesWordsOf } from "../src/plates/words.mjs";
 import { readingFigures } from "../src/poster/specimen.mjs";
@@ -10,6 +11,7 @@ import { evalPlates, plateOf, recordOf, work } from "./fixtures/plates-typeset.m
 import { recordFacts } from "./fixtures/record-facts.mjs";
 import {
   HOUSE_TOKENS,
+  INDIGO,
   icons,
   platesIn,
   stripModel,
@@ -322,4 +324,48 @@ test("every language sets its reading page, and a sentence longer than two lines
   await assert.rejects(evalPlates(t, { ...input, record }, "1"), (error) =>
     /plates_reading_page_too_long/u.test(error.stderr),
   );
+});
+
+test("a style that draws its parts without a box or an icon keys no ground and shows no icon beside a kind", async (t) => {
+  const model = stripModel();
+  const style = {
+    ...stripStyle(),
+    tokens: { ...INDIGO, style: { name: "monograph", ...HOUSE.styles.monograph } },
+  };
+  const { plates } = await platesIn(model, style);
+  // Typst stands outside the repository, on no ground of its own: the boundary alone says so.
+  const shapes = plates[0].legend.map(({ shape }) => shape);
+  assert.ok(shapes.includes("boundary"), shapes.join(" "));
+  assert.ok(!shapes.includes("outside"), shapes.join(" "));
+  const figures = readingFigures({ model, typefaces, icons, style }, plates);
+  assert.ok(figures.kinds.length > 1);
+  assert.ok(figures.kinds.every((kind) => !("artwork" in kind)));
+  // The house's own cards draw both.
+  const house = await platesIn(model, stripStyle());
+  assert.ok(house.plates[0].legend.some(({ shape }) => shape === "outside"));
+  const shown = readingFigures({ model, typefaces, icons, style: stripStyle() }, house.plates);
+  assert.ok(shown.kinds.every(({ artwork }) => artwork.length > 0));
+  // Set on the page, the labels stand alone.
+  const { report, legend } = plates[0];
+  const page = { ...plateOf(1, ["builder"]), report, legend };
+  const set = await evalPlates(t, { model, plates: [page], tokens: style.tokens }, READING);
+  const texts = set.boxes.filter(({ page: at }) => at === 3).map(({ text }) => text);
+  assert.ok(texts.includes("KINDS IN THE PLATES"), texts.join(" | "));
+});
+
+test("the reading page's sentences are true of the style: its colours, and what stands on a line", () => {
+  const model = work("en");
+  const said = (/** @type {keyof typeof HOUSE.styles} */ name) => {
+    const { palette, figure, dye } = HOUSE;
+    // The one-ink style draws a security part in the ink of every other.
+    const inks = name === "signature" ? { ...palette, ochre: palette.green } : palette;
+    const tokens = { palette: inks, figure, dye, style: { name, ...HOUSE.styles[name] } };
+    const plates = [plateOf(1, ["a", "b"])];
+    const { groups } = recordOf({ model, plates, tokens }).reading;
+    return groups.flatMap(({ rows }) => rows.map(({ text }) => text)).join(" ");
+  };
+  assert.match(said("register"), /one colour for security/u);
+  assert.match(said("register"), /the words on the line say what it is/u);
+  assert.doesNotMatch(said("signature"), /security/u);
+  assert.match(said("drawing"), /the schedule of relations says what its number stands for/u);
 });

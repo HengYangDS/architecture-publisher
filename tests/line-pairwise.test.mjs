@@ -2,13 +2,14 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { platesRecord } from "../src/plates/record.mjs";
 import { typesetPlates } from "../src/plates/typeset.mjs";
-import { HOUSE, HOUSE_BODY } from "../src/house.mjs";
+import { HOUSE, HOUSE_BODY, plateFrame } from "../src/house.mjs";
 import { validateModel } from "../src/model/load.mjs";
 import { drawLines } from "../src/poster/lines.mjs";
 import { readingFigures } from "../src/poster/specimen.mjs";
 import { POSTER, colorsOf, figureMetrics, figureStyles, linesOf } from "../src/poster/tokens.mjs";
 import { BROKEN, TABLE, WIDTHS } from "./fixtures/line-tables.mjs";
 import { minimalModel } from "./fixtures/models.mjs";
+import { STANDS } from "./fixtures/plates-typeset.mjs";
 import { readPng } from "./fixtures/png.mjs";
 import { recordFacts } from "./fixtures/record-facts.mjs";
 import {
@@ -157,7 +158,7 @@ async function linesIn(table) {
     views: ["view-1"],
     width: BODY.width,
     height: BODY.height,
-    share: 1,
+    ...STANDS,
     reading: "none",
     title: "View 1",
     question: "What does view 1 show?",
@@ -219,8 +220,9 @@ test("at 1920 px the boundary's dashes and gaps are told from a continuous line,
   const {
     plates: [plate],
   } = await platesIn(model, stripStyle(HOUSE_TOKENS));
-  // Its parts' notes stand beside the figure, which keeps the body's top left corner and its scale.
-  assert.deepEqual([plate.reading, plate.share], ["notes", 0.75]);
+  // Its parts' notes stand beside the figure, which stands where its page's region puts it, at its scale.
+  assert.equal(plate.reading, "notes");
+  const stands = plateFrame(plate, HOUSE);
   const image = await pictureOf(model, plate);
   // The boundary's lower edge, read between its round corners on its darker row.
   const { dash } = TABLE.rows.boundary;
@@ -244,12 +246,14 @@ test("at 1920 px the boundary's dashes and gaps are told from a continuous line,
         height: Math.max(...ys) - Math.min(...ys),
       };
     })();
-  const [left, right] = [across(frame.x + 18), across(frame.x + frame.width - 18)].map(Math.round);
+  const [left, right] = [frame.x + 18, frame.x + frame.width - 18].map((x) =>
+    Math.round(stands.x * PX + x * UNIT),
+  );
   for (const [name, space] of Object.entries(SPACES)) {
     const rows = [Math.floor, Math.ceil].map((round) =>
       darknessFrom(
         image,
-        [left, round(down(frame.y + frame.height))],
+        [left, round(stands.y * PX + (frame.y + frame.height) * UNIT)],
         [1, 0],
         right - left,
         HOUSE.figure.boundary,

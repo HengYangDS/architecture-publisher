@@ -57,6 +57,17 @@ sheet does inside its frame, or at the least type step.
 - **WHEN** a drawing sheet's figure runs a wire round its outermost cards
 - **THEN** the wire stands inside the sheet's ruled cell
 
+### Requirement: Words on a line in one row
+
+A figure in rows SHALL set the words on a relation's line in one row, up to the widest label a figure sets and, between two
+cards of a row, the room their gap leaves. Where no arrangement of a view holds its words so at the work's type step, the
+view MAY fold them on two rows.
+
+#### Scenario: Words of twelve ems
+
+- **WHEN** a relation between two rows is labelled `runs compare, accept, verify`, and an arrangement holds it on one row
+- **THEN** the words stand on one row, though the place the arrangement was chosen with holds seven ems
+
 ### Requirement: Parts outside beyond the boundary
 
 A card of a part outside the repository SHALL stand wholly beyond the boundary, and every wire between two parts inside

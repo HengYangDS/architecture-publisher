@@ -170,7 +170,7 @@ const sizeOf = (/** @type {number} */ bytes) =>
  * @param {string} locale the model's language
  */
 function readingOf(figures, plates, words, facts, locale) {
-  const { specimen, relation, kinds } = figures;
+  const { specimen, relation, kinds, accented, numbered } = figures;
   const legend = plates.flatMap((plate) => plate.legend ?? []);
   const drawn = new Set(plates.flatMap((plate) => plate.lines ?? []));
   // A matrix draws its count, its hub and its statuses as cells; its key's cell for the mark is its entry for it: a
@@ -237,7 +237,7 @@ function readingOf(figures, plates, words, facts, locale) {
         rows: [
           ...named("name", words.name),
           ...named("kind", words.part.kind),
-          ...named("bar", words.part.bar),
+          ...named("bar", accented ? words.part.bar : words.part.barPlain),
           ...named("number", words.part.number),
         ],
       },
@@ -255,7 +255,10 @@ function readingOf(figures, plates, words, facts, locale) {
       {
         heading: words.linesHeading,
         rows: [
-          { ...relation, text: words.lines.relation },
+          {
+            ...relation,
+            text: numbered ? words.lines.relationNumbered : words.lines.relation,
+          },
           ...sampled(keyed("count"), words.lines.count),
           ...sampled(keyed("hub"), words.lines.hub),
           ...sampled(keyed("implied"), words.lines.implied),

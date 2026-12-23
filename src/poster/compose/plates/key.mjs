@@ -55,7 +55,8 @@ export function relationMarksOf(labels) {
  * The key's entries: what a plate shows and cannot say where it stands. First the marks its strips and lines show,
  * where the plates draw strips. Then the lighter line of a relation that other relations of the view already lead
  * to, where the figure draws one; a joint's dot and a crossing's gap, where the figure draws them; the boundary, where the figure draws it, by the shape the table of lines names
- * for its row; the ground of a part outside it, where the view shows a part on that ground; and the statuses
+ * for its row; the ground of a part outside it, where the view shows a part on that ground and the style draws its
+ * parts on one; and the statuses
  * present, each by its row's shape. The key lists no kind, since every card sets its kind's icon before the kind's
  * label. A plate drawn as a matrix draws no line: its key names its cells' marks in place of the lines' samples, and
  * draws the boundary and the statuses as the matrix draws them. On a plate drawn as a spine the heavy line is the
@@ -96,9 +97,10 @@ export function legendOf(model, view, boundary, drawn, rows, { matrix, spine }) 
   // Two sorts of part stand on the outside ground, and the key says of each what is true of it: a part outside
   // the repository stands outside the boundary's frame; a neighbour that a group's view shows as context lies
   // inside the repository and outside the group.
-  if (view.components.some((component) => presentation(model, component).outside))
+  const grounded = colorsOf(drawn.tokens).look?.box !== false;
+  if (grounded && view.components.some((component) => presentation(model, component).outside))
     key.push({ shape: "outside", label: words.outside });
-  if (view.components.some((component) => component.context))
+  if (grounded && view.components.some((component) => component.context))
     key.push({ shape: "outside", label: words.context });
   for (const status of /** @type {const} */ (["planned", "retired"])) {
     const shape = keyed(status);

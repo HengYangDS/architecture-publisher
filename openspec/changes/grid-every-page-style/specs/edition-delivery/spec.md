@@ -53,6 +53,22 @@ that part, it SHALL carry the note's number as the plate does, named beside it, 
 - **WHEN** no plate of the edition sets a note of the specimen's part
 - **THEN** the specimen carries no number, and the page has no row for one
 
+### Requirement: Marks a page style draws
+
+A plate's key and the reading page SHALL name a mark only where the page style draws it, and in the words that are true of
+the style: the ground of a part outside where cards stand on a ground, a kind's icon where cards carry one, a colour of
+security parts where they have one of their own, and the words or the number that stands on a relation's line.
+
+#### Scenario: Parts without a box
+
+- **WHEN** a work whose view shows a part outside the repository is set in `monograph`
+- **THEN** no key holds the ground of a part outside, and the reading page lists the kinds without icons
+
+#### Scenario: Relations by number
+
+- **WHEN** a work is set as a drawing sheet
+- **THEN** the reading page says that the schedule of relations holds what a line's number stands for
+
 ## MODIFIED Requirements
 
 ### Requirement: A part without file facts
@@ -198,6 +214,25 @@ table of lines draws one. The page's words SHALL be set in the model's language.
 - **WHEN** the reading page's words cannot be set at two lines a sentence in the space the page keeps, or its
   kinds and rows leave no room for the specimen
 - **THEN** the build refuses with `plates_reading_page_too_long`
+
+### Requirement: The reading page
+
+The plates SHALL set one reading page after the contents and before the overview, headed by its title and a lead
+and bookmarked, and it SHALL be no row of the contents. It SHALL teach the plates' marks once on one part of the
+model, the specimen, drawn as a plate draws a part: each region the specimen has SHALL be named beside it, and
+the kinds of the parts the plates show SHALL each stand once with its icon where
+the cards carry one, its label and the count of the
+model's parts of that kind.
+
+#### Scenario: The page stands between the contents and the overview
+
+- **WHEN** a model with an overview statement is built with the plates
+- **THEN** the reading page follows the contents and precedes the overview, and the contents lists no row for it
+
+#### Scenario: The specimen's regions are named
+
+- **WHEN** a model whose parts own files is built with the plates
+- **THEN** the specimen is a part with a strip, and each of its regions stands with its label beside it
 
 ## REMOVED Requirements
 

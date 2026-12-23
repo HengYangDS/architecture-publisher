@@ -98,20 +98,22 @@ whole path; the command to run next quotes a path that holds a space.
 ◆  Faces       2 plates, each its view's statements
 │
 │  Warnings
-▲  line_row_untested           Plates 01, 02 draw the pattern of a relation's
-│                              line that ends on a line of the same relations,
-│                              which no work has tested.
-▲  /components/customer/label  Plate 01 sets a row of names at 12 pt and not at
-│                              13.3: "Personal Banking Customer" is wider than a
-│                              card. Shorten it to set every name at one size.
-▲  /components/customer/label  Plate 02 sets a row of names at 12 pt and not at
-│                              13.3: "Personal Banking Customer" is wider than a
-│                              card. Shorten it to set every name at one size.
-▲  /views/containers-tiers     View containers-tiers sets the work's names at
-│                              13.3 pt and not at 16, since its rows do not
-│                              stand there. Its author could split it along its
-│                              tiers: "People", "Front ends", "Back end", "Data
-│                              and external systems".
+▲  line_row_untested            Plates 01, 02 draw the pattern of a relation's
+│                               line that ends on a line of the same relations,
+│                               which no work has tested.
+▲  /components/customer/label   Plates 01, 02 set a row of names at 12 pt and
+│                               not at 13.3: "Personal Banking Customer" is
+│                               wider than a card. Shorten it to set every name
+│                               at one size.
+▲  /components/mainframe/label  Plates 01, 02 set a row of names at 12 pt and
+│                               not at 13.3: "Mainframe Banking System" is wider
+│                               than a card. Shorten it to set every name at one
+│                               size.
+▲  /views/containers-tiers      View containers-tiers sets the work's names at
+│                               13.3 pt and not at 16, since its rows do not
+│                               stand there. Its author could split it along its
+│                               tiers: "People", "Front ends", "Back end", "Data
+│                               and external systems".
 │
 └  Next: archpub build examples/big-bank/model.json --out <directory>
 ```

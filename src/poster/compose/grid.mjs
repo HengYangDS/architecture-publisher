@@ -142,17 +142,20 @@ function cardOf(scene, views, region, step) {
 /**
  * A view's figure on the best of its arrangements that its words fit, or null. Every card's row and column are the
  * arrangement's, whatever the words; of the ways its structures give the wires, the figure takes the one its own words
- * wire best on.
+ * wire best on. The words on a line are folded only where no arrangement holds them on one (the holder, 2026-12-24).
  */
 function figureOf(input, plate, region, set) {
   const { style, typefaces } = input;
   const structures = structuresOf(input, plate.view, region, set.step);
   const arrangements = [...new Set(structures.map(({ arrangement }) => arrangement))];
-  for (const [taken, arrangement] of arrangements.entries()) {
+  const tried = [false, true].flatMap((folds) =>
+    arrangements.map((arrangement, taken) => ({ folds, arrangement, taken })),
+  );
+  for (const { folds, arrangement, taken } of tried) {
     const [best] = structures
       .filter((structure) => structure.arrangement === arrangement)
       .flatMap((structure) => {
-        const { made } = plateOn(input, plate, structure, { ...set, inset: set.hang.x });
+        const { made } = plateOn(input, plate, structure, { ...set, inset: set.hang.x, folds });
         if (!made) return [];
         const { cost, lanes } = faultsOf(made.layout, set.hang, plate.field.width);
         return lanes && !mayLeave(region, set.hang, set.step) ? [] : [{ structure, made, cost }];
