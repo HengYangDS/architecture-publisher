@@ -490,10 +490,9 @@ bands.
 ### Requirement: Citation counts and the hub
 
 With file facts, a relation that cites files SHALL carry their number once near its source, in the smallest figure
-type and its line's colour, and no tick, and the part with the most incoming relations of a view, when it has at
-least three and more than any other, SHALL be the hub. A relation into the hub, unless retired, SHALL be drawn with
-the value table's emphasis, in the oldest dye, ending inside its arrowhead. A count with no clear place SHALL raise
-`citation_count_touches`.
+type and its line's colour, and no tick. A count with no clear place SHALL raise `citation_count_touches`. With file
+facts or without, a relation into a view's hub, unless retired, SHALL be drawn with the value table's emphasis in the
+hub's colour, ending inside its arrowhead.
 
 #### Scenario: A hub and its citations
 
@@ -533,7 +532,7 @@ the value table's emphasis, in the oldest dye, ending inside its arrowhead. A co
 #### Scenario: Plates without file facts
 
 - **WHEN** a model is built without a checkout
-- **THEN** no line of its plates is heavier than another for a hub, and none carries a number
+- **THEN** the lines into a view's hub are drawn heavier and its key names the hub, and no line carries a number
 
 ### Requirement: Narrow files of a strip
 
@@ -1447,3 +1446,13 @@ A view that no column layout draws within the plates' wiring gates SHALL be draw
 
 - **WHEN** no column layout of a view passes the plates' wiring gates
 - **THEN** its plate is drawn in the grid of tiers, and no column figure is drawn
+
+### Requirement: A view's hub
+
+The hub of a view SHALL be the part with the most incoming relations, when it has at least three and more than any
+other part. It SHALL be read from the model alone, so that a build with a checkout and one without name the same hub.
+
+#### Scenario: A tie
+
+- **WHEN** two parts of a view each have three incoming relations and no part has more
+- **THEN** the view has no hub, and none of its lines is drawn heavier for one

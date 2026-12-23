@@ -687,10 +687,10 @@ names and ids, in blocks a command writes from the model's schema and the house'
 ### Requirement: Plates page style
 
 A style file MAY name the page style as `house`, one of the house's page styles: `register` (考工), the first;
-`drawing` (图样), a drawing sheet; `monograph` (书志); `signature` (本色), drawn in one ink; and `swiss` (瑞士), a
-grid poster. A model that names no style file, or whose style file names none, SHALL take the house's first style.
-The publisher SHALL refuse a name the house does not hold with `model_style_unknown` at `/style/house`, and its
-message SHALL list the names the house holds.
+`drawing` (图样), a drawing sheet; `monograph` (书志); `signature` (本色), one ink; `swiss` (瑞士), a grid poster;
+and `notebook` (札记), hand-drawn. A model that names no style file, or whose style file names none, SHALL take the
+first style. A name the house does not hold SHALL be refused with `model_style_unknown` at `/style/house`, listing
+the names the house holds.
 
 #### Scenario: A named page style
 
@@ -706,6 +706,11 @@ message SHALL list the names the house holds.
 
 - **WHEN** a model's style file sets `"house": "swiss"`
 - **THEN** the model is accepted with its page style `swiss`
+
+#### Scenario: The notebook style
+
+- **WHEN** a model's style file sets `"house": "notebook"`
+- **THEN** the model is accepted with its page style `notebook`
 
 #### Scenario: A style the house does not hold
 
