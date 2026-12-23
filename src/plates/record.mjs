@@ -8,6 +8,7 @@ import {
   stagedSpecimen,
   two,
 } from "../names.mjs";
+import { HOUSE, plateFrame } from "../house.mjs";
 import { wordsOf } from "../locale.mjs";
 import { backOf } from "./back.mjs";
 import { changeOf } from "./change.mjs";
@@ -351,9 +352,11 @@ export function platesRecord(input) {
       key: plateKey(plate.page),
       number,
       views: plate.views,
-      figureWidth: plate.width,
-      figureHeight: plate.height,
+      // Where its figure stands on the page, in points, and the scale it is drawn at (src/house.mjs).
+      frame: plateFrame(plate, HOUSE),
       extent: plate.extent,
+      // The samples its page's key sets.
+      samples: plate.samples ?? [],
       // A sheet sets its view's summary as its general notes instead, and reads the same field.
       summary: plate.summary ?? null,
       // Its parts' notes beside the figure, with the summary at their head, or under it, as the engine set them; and
@@ -391,7 +394,6 @@ export function platesRecord(input) {
         number,
         total: plates.length,
         model,
-        drawn: drawn[index],
         words,
         release,
         short,
@@ -429,7 +431,6 @@ export function platesRecord(input) {
       file: stagedPlate(plate.page),
       // A sheet that draws its figure smaller on the plate states the step it drew at; every other page draws at the
       // plate's own, which a page states by naming no step.
-      ...(plate.scale ? { scale: plate.scale } : {}),
       title: plate.title,
       question: plate.question,
       back: input.overview ? backOf(model, plate.views, plate.title, words.overview) : null,

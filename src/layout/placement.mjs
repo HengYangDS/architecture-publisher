@@ -53,7 +53,7 @@ const bend = (distance) => (distance === 0 ? 0 : distance === 1 ? 2.5 : 5 + 0.6 
  *   details: Array<[string, string[]]>, status: string | null }>} relations
  * @param {boolean} [trunks]
  */
-function classifyRelations(rows, relations, trunks = false) {
+export function classifyRelations(rows, relations, trunks = false) {
   const rowOf = new Map();
   rows.forEach((members, index) => members.forEach((id) => rowOf.set(id, index)));
   const span = (relation) => rowOf.get(relation.to) - rowOf.get(relation.from);
@@ -208,13 +208,15 @@ function placements(count, slots, compact, step = 1) {
  *   card: { minWidth: number, maxWidth: number, least?: number }, columnGap: number, spread?: number,
  *   inset: number,
  *   clearance: number, labelWidth: (relation: any, maxWidth: number) => number,
- *   centring?: "all" | "inside" | null, lattices?: Map<string, any>, trunks?: boolean, step?: number }} input
+ *   centring?: "all" | "inside" | null, lattices?: Map<string, any>, trunks?: boolean, step?: number,
+ *   spans?: boolean }} input
  *   `centring` takes a row's centre over all its cards, or over only those inside
  *   the boundary. `lattices` keeps what placement derives from these rows and
  *   relations on each lattice: the row states and pair costs, which no other
  *   input changes, and each placement found, by everything else it depends on.
  *   `trunks` runs relations that many wires bring into one card on a trunk
- *   (`classifyRelations`).
+ *   (`classifyRelations`). `spans` keeps only a placement whose cards stand on the lattice's first and last column,
+ *   so a figure whose columns divide its field reaches both its sides.
  */
 export function placeRows(input) {
   const { rows } = input;
@@ -233,7 +235,7 @@ export function placeRows(input) {
   const cards = rows.reduce((sum, members) => sum + members.length, 0);
   for (let columns = minimum; columns <= minimum + MAXIMUM_SPARE_COLUMNS; columns += 1) {
     const result = placeOnLattice(input, relations, columns, columns > minimum);
-    if (!result) continue;
+    if (!result || (input.spans && !spansLattice(result))) continue;
     const short = Math.max(0, input.card.maxWidth - result.width) / input.card.maxWidth;
     const cost =
       result.cost + WEIGHT.spareColumn * (columns - minimum) + WEIGHT.narrowCard * cards * short;
@@ -262,6 +264,12 @@ export function placeRows(input) {
         "Declare more tiers or split the view.",
     );
   return { ...best, relations };
+}
+
+/** Whether a placement's cards stand on its lattice's first and last column. */
+function spansLattice({ position, slots }) {
+  const used = [...position.values()];
+  return Math.min(...used) === 0 && Math.max(...used) === slots - 1;
 }
 
 /**

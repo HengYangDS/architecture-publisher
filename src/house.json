@@ -518,68 +518,56 @@
         "frame": null,
         "foot": "swiss",
         "titleWeight": 700,
-        "swiss": {
+        "regions": {
           "margin": 60,
+          "top": 144,
+          "bottom": 56,
+          "side": {
+            "at": "left",
+            "width": 220,
+            "gutter": 60
+          }
+        },
+        "swiss": {
           "rule": {
-            "top": 40,
+            "top": 28,
             "height": 6,
             "ticks": 12,
-            "tickTop": 22,
+            "tickTop": 13,
             "tickLength": 10,
             "tickWidth": 0.6
           },
           "title": {
-            "numberTop": 72,
+            "numberBaseline": 52,
             "numberSize": 11,
-            "top": 142,
-            "size": 64,
-            "pitch": 64,
-            "width": 880,
-            "questionTop": 262,
-            "questionSize": 15,
-            "questionWidth": 860,
-            "questionPitch": 20
+            "baseline": 96,
+            "size": 44,
+            "questionBaseline": 122,
+            "questionSize": 15
           },
           "counts": {
             "first": 8,
-            "step": 165,
-            "top": 142,
-            "size": 64,
-            "labelTop": 24,
-            "labelSize": 11,
-            "labelWidth": 150,
-            "labelPitch": 13
+            "size": 44,
+            "labelSize": 11
           },
           "statements": {
-            "top": 340,
-            "numberSize": 15,
-            "size": 15,
-            "width": 236,
+            "size": 14,
             "pitch": 20,
-            "after": 30,
-            "indent": 24
+            "after": 14,
+            "indent": 22
           },
           "key": {
-            "top": 680,
-            "blockWidth": 30,
-            "blockHeight": 18,
-            "gap": 42,
-            "size": 11,
-            "step": 28,
-            "stroke": 3.2
+            "size": 12,
+            "pitch": 17,
+            "row": 10,
+            "gap": 12
           },
           "foot": {
-            "ruleTop": 830,
+            "ruleTop": 856,
             "ruleHeight": 3,
-            "top": 856,
+            "baseline": 879,
             "size": 11
           }
-        },
-        "body": {
-          "top": 320,
-          "bottom": 768,
-          "left": 340,
-          "right": 1540
         }
       },
       "figure": {
@@ -592,11 +580,16 @@
         "icon": false,
         "strip": false,
         "count": false,
-        "caps": true,
+        "caps": false,
         "line": "ink",
         "hub": "accent",
         "nameWeight": 700,
-        "composition": "tiers"
+        "grid": {
+          "columns": 4,
+          "card": 15,
+          "pad": 0.66,
+          "steps": [2, 1]
+        }
       }
     },
     "notebook": {
@@ -620,8 +613,17 @@
         "frame": null,
         "foot": "notebook",
         "titleWeight": 400,
-        "notebook": {
+        "regions": {
           "margin": 60,
+          "top": 148,
+          "bottom": 52,
+          "side": {
+            "at": "right",
+            "width": 260,
+            "gutter": 72
+          }
+        },
+        "notebook": {
           "dot": {
             "color": "#cdd6e1",
             "pitch": 20,
@@ -629,7 +631,7 @@
             "offset": 9
           },
           "title": {
-            "top": 98,
+            "baseline": 80,
             "size": 40,
             "swash": {
               "height": 22,
@@ -637,56 +639,37 @@
               "opacity": 0.47,
               "skew": -8
             },
-            "questionTop": 140,
+            "questionBaseline": 116,
             "questionSize": 18,
-            "questionWidth": 900,
-            "questionPitch": 24,
-            "lineTop": 196,
-            "lineSize": 14
+            "plateSize": 14
           },
           "note": {
-            "left": 1060,
-            "top": 40,
-            "width": 470,
-            "rotate": -2,
+            "rotate": -1.5,
             "fill": "#fff1a6",
-            "padX": 22,
-            "padTop": 26,
-            "padBottom": 22,
+            "padX": 18,
+            "padTop": 28,
+            "padBottom": 18,
             "size": 14,
             "pitch": 22,
             "tape": {
-              "left": 1260,
-              "top": 28,
               "width": 74,
               "height": 22,
-              "rotate": 4,
+              "rotate": 3,
               "fill": "#dcd6c4",
               "opacity": 0.63
             }
           },
           "key": {
-            "left": 1280,
             "titleSize": 18,
             "size": 14,
-            "step": 38,
-            "sampleWidth": 40,
-            "sampleHeight": 24,
-            "gap": 54,
-            "pitch": 18,
-            "after": 34,
-            "bottom": 838
+            "pitch": 20,
+            "row": 10,
+            "gap": 12
           },
           "foot": {
-            "top": 866,
+            "baseline": 876,
             "size": 12
           }
-        },
-        "body": {
-          "top": 216,
-          "bottom": 846,
-          "left": 60,
-          "right": 1260
         }
       },
       "figure": {
@@ -716,9 +699,12 @@
           "hatchOpacity": 0.7,
           "hatchFade": 0.3
         },
-        "composition": "tiers",
-        "cardType": 18,
-        "cardLeast": 190
+        "grid": {
+          "columns": 4,
+          "card": 13.5,
+          "pad": 0.66,
+          "steps": [2, 1]
+        }
       }
     }
   }

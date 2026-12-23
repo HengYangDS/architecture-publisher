@@ -18,13 +18,14 @@ async function plateOf(/** @type {string} */ file, /** @type {string} */ id) {
   return composePlates(model, views, typefaces, icons).find(({ views: [view] }) => view === id);
 }
 
-test("the ETHOS overview takes the flat rows its engine layers under a limit of three, whose outline covers more", async () => {
-  // Measured on 2026-12-11, the notes beside the figure at 74 percent of the body: the flat rows layer under two
-  // cards a row and the plate's rows are bounded at the largest step, whose wiring keeps to none.
+test("the ETHOS overview takes the flat rows its engine layers under a limit of two, whose outline covers more", async () => {
+  // Measured on 2026-12-23, the notes beside the figure at 74 percent of the body: the plate's rows are bounded at the
+  // largest step, whose wiring keeps to none. A label on a lane at the figure's edge stands inside it, which admits
+  // the flat rows layered under two cards.
   const plate = await plateOf(ETHOS_PROOF_PLANE_MODEL, "overview");
   assert.deepEqual(
     [plate.step, plate.composition.wrap, plate.composition.flat, plate.composition.bounded],
-    [4, 3, true, true],
+    [4, 2, true, true],
   );
   assert.deepEqual([plate.measures.crossings, plate.measures.routes], [0, 0]);
 });

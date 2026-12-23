@@ -1,23 +1,66 @@
 ## ADDED Requirements
 
+### Requirement: A figure's structure on a grid
+
+A page style MAY state a grid for its figures. In such a style the row and the column of every card SHALL follow from
+the view's parts and relations, the page's region and the type step, and SHALL NOT follow from any name or label.
+
+#### Scenario: One view in two languages
+
+- **WHEN** two models of one graph, their names and labels in two languages, are built at one type step in a style with a
+  grid, and their words fit the first arrangement
+- **THEN** each part stands on the same row and the same column in both
+
+### Requirement: A work on one grid
+
+In a page style with a grid a work's figures SHALL share one type step and one card width. The first and the last
+column SHALL stand on the region's sides, and the rows SHALL be spread over its height without stretching a card. A
+view the grid does not hold at the least type step SHALL be refused with `plate_unfittable`.
+
+#### Scenario: One work, one size
+
+- **WHEN** a work of several views is built in a style with a grid
+- **THEN** every plate sets its cards' names at one type step in cards of one width, and every figure reaches both sides
+  of its region
+
+#### Scenario: A view too dense for the grid
+
+- **WHEN** a view's parts and relations do not fit the grid at the least type step
+- **THEN** the build refuses it with `plate_unfittable` and says how many parts and relations it has
+
+### Requirement: A key cut from its figure
+
+On a page whose style states a grid, the key SHALL hold one sample for each mark the figure draws and none it does not
+draw. A sample SHALL be drawn by the functions that draw the figure, at the figure's scale. Parts drawn alike SHALL
+share one sample, which names their kinds with their counts.
+
+#### Scenario: Kinds drawn alike
+
+- **WHEN** a plate draws parts of three kinds in one and the same way
+- **THEN** its key holds one sample for them and names the three kinds, each with its count
+
+#### Scenario: The lines into the hub
+
+- **WHEN** a view has a hub and its work is built without a checkout
+- **THEN** the relations into the hub are drawn heavier in the accent, and the key samples that line and names the hub
+
 ### Requirement: A notebook page
 
-A plate in the page style `notebook` SHALL be set on dot-grid paper. The page SHALL draw a highlighter stroke
-behind the title, the title and its question at the top left, the plate's place among the work's plates in the
-accent, the summary on a tilted sticky note with tape, the figure in its box, a hand-written key in the right
-margin and a line of facts in the foot. A plate that does not fit SHALL be refused with `overview_notebook_refused`.
+A plate in the page style `notebook` SHALL be set on dot-grid paper in four regions: a head with the title on a
+highlighter stroke, a figure, a side column as tall as the figure with the summary's first sentence on a taped note
+and the key, and a foot with one line of facts. A plate that does not fit SHALL be refused with
+`overview_notebook_refused`.
 
 #### Scenario: The head of a notebook plate
 
 - **WHEN** a work whose style file names `"house": "notebook"` is built
 - **THEN** each plate draws the dot grid behind its content at the style's pitch, a highlighter stroke behind the
-  title, the title and its question at the left, and the plate's place among the work's plates in the accent
+  title, the title and its question at the left, and the plate's place in the accent over the side column
 
-#### Scenario: The summary and key of a notebook plate
+#### Scenario: The side column of a notebook plate
 
 - **WHEN** a plate in the `notebook` style is drawn with a summary
-- **THEN** the summary stands on a tilted sticky note with a strip of tape, and the key in the right margin lists
-  each kind drawn with its sample and count, and the accent's line for emphasised relations
+- **THEN** the note starts at the figure's top and the key ends at the figure's foot
 
 #### Scenario: The foot of a notebook plate
 
@@ -26,7 +69,8 @@ margin and a line of facts in the foot. A plate that does not fit SHALL be refus
 
 #### Scenario: A plate too long for its places
 
-- **WHEN** a notebook plate's title, question, summary or key would pass the places the page gives them
+- **WHEN** a notebook plate's title or question is wider than its figure, or its note and its key do not both fit the
+  side column
 - **THEN** the build refuses the plate with `overview_notebook_refused`
 
 ### Requirement: A notebook figure
@@ -57,3 +101,30 @@ arrowheads, the accent's blue and heavier for emphasised relations; names and la
 
 - **WHEN** the same model is built twice in the `notebook` style
 - **THEN** the two figures' hand-drawn strokes are identical
+
+## MODIFIED Requirements
+
+### Requirement: A Swiss page
+
+A plate in the page style `swiss` SHALL be set as a grid poster in four regions: a head with the plate's number, a large
+bold grotesque title, its question and the view's three counts; a side column as tall as the figure with the view's
+numbered statements and the key; the figure; and a foot under a rule that names the work and the publisher. The accent
+SHALL be the seal's cinnabar.
+
+#### Scenario: The head of a Swiss plate
+
+- **WHEN** a work whose style file names `"house": "swiss"` is built
+- **THEN** each plate draws a heavy rule across the body under twelve column ticks, the plate's number in the accent,
+  a large bold title, its question, and the counts of parts, relations and paths at the right with their labels
+
+#### Scenario: The statements and the key of a Swiss plate
+
+- **WHEN** a plate in the `swiss` style is drawn
+- **THEN** the view's statements stand numbered from the top of the side column with the numbers in the accent, and the
+  key ends at the figure's foot
+
+#### Scenario: The foot of a Swiss plate
+
+- **WHEN** a plate in the `swiss` style is drawn
+- **THEN** a heavy rule stands over a line that names the work, release, revision and date at the left and the
+  publisher's version and licence at the right

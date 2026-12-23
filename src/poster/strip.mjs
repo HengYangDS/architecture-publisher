@@ -72,7 +72,8 @@ const SEAM = 1;
 
 /**
  * The plates' measured facts where its parts have strips: a checkout was read at the pin and a part owns a file
- * there. Otherwise none, and no plate draws a strip, a count of cited files or a heavier line.
+ * there. Otherwise none, and no plate draws a strip or a count of cited files. A line into the hub is no measured
+ * mark: a view's hub is read from the model alone (src/facts/view.mjs), so every build draws it.
  * @param {Style} style
  * @returns {Facts | null}
  */
@@ -110,7 +111,7 @@ export function factsFor(style, mark) {
   const look = style.tokens?.style?.figure ?? null;
   if (mark === "strip" && look?.strip === false) return null;
   if (mark === "citations" && look?.count === false) return null;
-  return measuredOf(style);
+  return mark === "emphasis" ? (style.facts ?? null) : measuredOf(style);
 }
 
 /**
@@ -281,10 +282,18 @@ export function keyLine(style, row, label) {
  * @returns {Array<{ shape: string, label: string, [field: string]: unknown }>}
  */
 export function stripKey(model, view, style, drawn) {
-  const facts = measuredOf(style);
-  if (!facts) return [];
   // Each entry takes its words by the property of the fact it speaks of.
   const measures = measureWordsOf(model.locale);
+  const lines = linesOf(style.lines);
+  const keyed = (row) => (drawn.includes(row) ? lines.key(row) : null);
+  // The hub is read from the model, so its line is keyed on a plate of any build that draws one.
+  const hubLine = () => {
+    const { hub } = /** @type {Facts} */ (style.facts).view(view);
+    const { label } = view.components.find(({ id }) => id === hub);
+    return keyLine(style, "emphasis", measures.hub(label));
+  };
+  const facts = measuredOf(style);
+  if (!facts) return keyed("emphasis") ? [hubLine()] : [];
   const C = colorsOf(style.tokens);
   const seen = facts.view(view);
   // Only the bands a strip would carry count: a form that withholds strips shows none of them, as its cards do not.
@@ -320,8 +329,6 @@ export function stripKey(model, view, style, drawn) {
       label: measures["owned-bytes"](size),
     });
   }
-  const lines = linesOf(style.lines);
-  const keyed = (row) => (drawn.includes(row) ? lines.key(row) : null);
   const count = keyed("citations");
   if (count)
     key.push({
@@ -331,9 +338,6 @@ export function stripKey(model, view, style, drawn) {
       color: C.line,
       label: measures["cited-files"],
     });
-  if (keyed("emphasis")) {
-    const { label } = view.components.find(({ id }) => id === seen.hub);
-    key.push(keyLine(style, "emphasis", measures.hub(label)));
-  }
+  if (keyed("emphasis")) key.push(hubLine());
   return key;
 }

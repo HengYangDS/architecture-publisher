@@ -12,6 +12,7 @@ import { compare, platesOf } from "../../plate.mjs";
 import { HOUSE_STYLE, POSTER } from "../../tokens.mjs";
 import { columnsStepOf } from "../columns.mjs";
 import { compositionOf, readsTiers, shapesOf } from "../composition.mjs";
+import { admitsOnGrid, gridOf } from "../grid.mjs";
 import { gutterFor } from "./key.mjs";
 
 /**
@@ -183,6 +184,11 @@ function plateIn(scene, view, width, height) {
   };
 }
 
+/** Where a view its style's grid cannot hold was tried, with what it asks of the grid. */
+export const onGrid = (/** @type {import("../../../plan/views.mjs").View} */ view) =>
+  `on its page's grid, whose rows and columns do not hold its ${view.components.length} parts and ` +
+  `${view.relations.length} relations; split the view or draw fewer of them,`;
+
 /** @param {import("../../../plan/views.mjs").View} view @param {string} [where] */
 export function unfittable(view, where = "in the plates' body") {
   return refuse(
@@ -208,6 +214,12 @@ export function unfittable(view, where = "in the plates' body") {
  * @param {import("../../strip.mjs").Style} [style] the house tokens and no measured facts unless given
  */
 export function admitsView(model, view, typefaces, icons, style = HOUSE_STYLE) {
+  if (gridOf(style)) {
+    const { width, height } = figureBoxOf(style);
+    return admitsOnGrid(model, view, style, { width, height })
+      ? { fits: true, scale: 1, width, height }
+      : unfittable(view, onGrid(view));
+  }
   const scene = { model, typefaces, icons, style };
   for (const scale of plateScales(style)) {
     const box = figureBoxOf(style, scale);
@@ -241,14 +253,14 @@ function laysOut(scene, view, box, trunks) {
 }
 
 /**
- * Whether a page draws the whole plate around its figure: a drawing sheet (`foot: "sheet"`) and the Swiss poster
- * (`foot: "swiss"`). Such a page states the figure's own box (`page.body`), sets no notes or reading column beside
+ * Whether a page draws the whole plate around a figure it composes for itself: a drawing sheet (`foot: "sheet"`). A
+ * style whose figures stand on a grid is composed apart (grid.mjs). Such a page states the figure's own box (`page.body`), sets no notes or reading column beside
  * it, and draws a figure its box refuses at the plate's step smaller on the same plate, as a drafting sheet draws a
  * busier drawing smaller.
  * @param {any} page the style's page look
  */
 export function wholeFigure(page) {
-  return page?.foot === "sheet" || page?.foot === "swiss" || page?.foot === "notebook";
+  return page?.foot === "sheet";
 }
 
 /** The scales such a page draws a figure at, from the plate's own step. A page that sets the figure in its own

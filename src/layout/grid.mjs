@@ -8,14 +8,16 @@ import {
   straighten,
 } from "./channels.mjs";
 import { measureLayout } from "./measure.mjs";
-import { placeRows, splitCrossedBuses } from "./placement.mjs";
+import { classifyRelations, placeRows, splitCrossedBuses } from "./placement.mjs";
 import { LABELLED_ROW_LIMIT, ROW_LIMIT, viewRows } from "./rows.mjs";
 
 /**
  * Lay out one view on the grid with one medium's metrics. Coordinates are local:
  * x runs from 0 to the content width, y from 0 to the returned height.
  *
- * @typedef {{ width: number, height: number, lines: Array<{ text: string, role: "label" | "detail" }> }} LabelBox
+ * @typedef {{ width: number, height: number, set?: number,
+ *   lines: Array<{ text: string, role: "label" | "detail" }> }} LabelBox
+ *   `set`, where a medium gives every label one place whatever its words, is the width its own words take of it
  * @typedef {{
  *   contentWidth: (labelled: boolean) => number,
  *   card: { minWidth: number, maxWidth: number,
@@ -28,6 +30,7 @@ import { LABELLED_ROW_LIMIT, ROW_LIMIT, viewRows } from "./rows.mjs";
  *   lanes?: boolean,
  *   clearTurns?: boolean,
  *   trunked?: boolean,
+ *   spans?: boolean,
  *   arrow?: number,
  *   spacing: { column: number, columnSpread?: number, columnStep?: number, inset: number, stub: number, track: number, bandGap: number,
  *     arrowStub: number, labelGap: number, labelRowGap: number, portSpacing: number, portMargin: number,
@@ -94,8 +97,43 @@ export function placementOf(view, rows, metrics) {
     centring: metrics.centring ?? null,
     lattices: lattices.get(view),
     trunks: metrics.trunked === true,
+    spans: metrics.spans === true,
   });
   return { ...placement, labelled, contentWidth };
+}
+
+/**
+ * The room a lane keeps beyond the outermost card or boundary: twice two wires' separation from it and its clearance
+ * from the content's edge.
+ * @param {Metrics["spacing"]} spacing
+ */
+export const laneOf = (spacing) => spacing.clear + 2 * spacing.separation + spacing.boundaryPad;
+
+/**
+ * A placement chosen for these rows without their words (src/poster/compose/structure.mjs), set in this medium's own
+ * metrics: every card keeps the column it was given, the columns divide the content's width between them, and the
+ * relations are sorted by the labels they carry.
+ * @param {import("../plan/views.mjs").View} view
+ * @param {import("./rows.mjs").Row[]} rows
+ * @param {Metrics} metrics
+ * @param {ReturnType<typeof placementOf>} chosen
+ */
+export function placedOn(view, rows, metrics, chosen) {
+  const contentWidth = metrics.contentWidth(false);
+  const width = metrics.card.maxWidth;
+  const room = contentWidth - 2 * metrics.spacing.inset - width;
+  return {
+    ...chosen,
+    labelled: false,
+    contentWidth,
+    width,
+    pitch: chosen.columns > 1 ? room / (chosen.columns - 1) : width,
+    relations: classifyRelations(
+      rows.map(({ members }) => members),
+      view.relations.filter(({ from, to }) => from !== to),
+      metrics.trunked === true,
+    ),
+  };
 }
 
 /**
@@ -106,19 +144,26 @@ export function placementOf(view, rows, metrics) {
  *   runs relations that many wires bring into one card on a trunk
  *   (placement.mjs), and the layout says `trunked` where it draws one
  * @param {{ boundaryName?: string | null, rows?: import("./rows.mjs").Row[],
- *   placement?: ReturnType<typeof placementOf> }} [options]
+ *   placement?: ReturnType<typeof placementOf>, settled?: boolean }} [options] `settled` lays the view out on the
+ *   placement given and no other
  */
 export function layoutView(view, metrics, options = {}) {
   const external = outsideOf(view, metrics);
   const rows = options.rows ?? viewRows(view, ROW_LIMIT, external);
   const placement = options.placement ?? placementOf(view, rows, metrics);
   const drawn = drawLayout(view, metrics, rows, placement, options.boundaryName);
-  if (!metrics.lanes || !drawn.measures.crossings || !placement.relations.long.length) return drawn;
+  if (
+    options.settled ||
+    !metrics.lanes ||
+    !drawn.measures.crossings ||
+    !placement.relations.long.length
+  )
+    return drawn;
   const { spacing } = metrics;
-  // A lane keeps twice two wires' separation from the outermost card or
-  // boundary and its clearance from the content's edge.
-  const lane = spacing.clear + 2 * spacing.separation + spacing.boundaryPad;
-  const laned = { ...metrics, spacing: { ...spacing, inset: Math.max(spacing.inset, lane) } };
+  const laned = {
+    ...metrics,
+    spacing: { ...spacing, inset: Math.max(spacing.inset, laneOf(spacing)) },
+  };
   try {
     const around = drawLayout(
       view,
@@ -295,6 +340,16 @@ function drawLayout(view, metrics, rows, placement, boundaryName) {
     }),
   );
 
+  /**
+   * A label as it is drawn: as wide as its words within the place its line was routed for. One on a lane beyond the
+   * cards would reach past the content's edge, and moves in along its row until it stands inside, its line still
+   * under it.
+   */
+  const settled = (label) => {
+    const width = label.set ?? label.width;
+    const x = label.x + (label.width - width) / 2;
+    return { ...label, width, x: Math.max(0, Math.min(contentWidth - width, x)) };
+  };
   const paths = [];
   const labels = [];
   const arrows = [];
@@ -311,7 +366,7 @@ function drawLayout(view, metrics, rows, placement, boundaryName) {
       spacing,
     );
     paths.push(...geometry.paths);
-    labels.push(...geometry.labels);
+    labels.push(...geometry.labels.map(settled));
     arrows.push(...geometry.arrows);
     channels.push({
       index,
@@ -357,16 +412,19 @@ function drawLayout(view, metrics, rows, placement, boundaryName) {
             edge < center
               ? Math.max(center, edge + label.width / 2 + 10)
               : Math.min(center, edge - label.width / 2 - 10);
-    labels.push({
-      relations: [relation],
-      x: center - label.width / 2,
-      y: y - label.height / 2,
-      width: label.width,
-      height: label.height,
-      lines: label.lines,
-      ...(label.lead ? { lead: label.lead } : {}),
-      row,
-    });
+    labels.push(
+      settled({
+        relations: [relation],
+        x: center - label.width / 2,
+        y: y - label.height / 2,
+        width: label.width,
+        height: label.height,
+        lines: label.lines,
+        ...(label.set ? { set: label.set } : {}),
+        ...(label.lead ? { lead: label.lead } : {}),
+        row,
+      }),
+    );
   }
   /** @type {{ x: number, y: number, width: number, height: number, outside: string[], name: string | null } | null} */
   let boundary = null;

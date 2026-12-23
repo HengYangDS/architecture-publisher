@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { handArrow, handRect, handStroke, hatch } from "../src/poster/hand.mjs";
-import { styledView, wholeFigure } from "../src/poster/compose/plates/compositions.mjs";
+import { HOUSE } from "../src/house.mjs";
+import { styledView } from "../src/poster/compose/plates/compositions.mjs";
 import { compositionOf } from "../src/poster/compose/composition.mjs";
 import { platesRecord } from "../src/plates/record.mjs";
 import { recordFacts } from "./fixtures/record-facts.mjs";
@@ -85,15 +86,25 @@ test("a style that names a composition draws every view it can in it, and the ru
   assert.equal(styledView({ ...dense, composition: "matrix" }, style).composition, "matrix");
 });
 
-test("the notebook page takes the whole figure box and draws no notes or reading column beside it", () => {
-  assert.equal(wholeFigure({ foot: "notebook" }), true);
-  assert.equal(wholeFigure({ foot: "sheet" }), true);
-  assert.equal(wholeFigure({ foot: "swiss" }), true);
-  assert.equal(wholeFigure({ foot: "title-block" }), false);
-  assert.equal(wholeFigure(null), false);
+test("a page's regions give its figure and its side column one top, one bottom and the page's margins", () => {
+  const { width, height } = HOUSE.page;
+  for (const [name, at] of [
+    ["notebook", "right"],
+    ["swiss", "left"],
+  ]) {
+    const { regions, body, side } = HOUSE.styles[name].page;
+    assert.equal(regions.side.at, at);
+    assert.deepEqual([body.top, body.bottom], [regions.top, height - regions.bottom]);
+    assert.deepEqual([side.top, side.bottom], [body.top, body.bottom]);
+    assert.equal(side.right - side.left, regions.side.width);
+    const [first, second] = at === "right" ? [body, side] : [side, body];
+    assert.deepEqual([first.left, second.right], [regions.margin, width - regions.margin]);
+    assert.equal(second.left - first.right, regions.side.gutter);
+  }
+  assert.equal(HOUSE.styles.register.page?.side, undefined);
 });
 
-test("the notebook record holds the view's summary, the kinds by fill role and the foot's facts", () => {
+test("the notebook record holds the summary's first sentence, the plate's place, its key's samples and the foot's facts", () => {
   const model = minimalModel({
     locale: "en",
     title: "Work",
@@ -121,6 +132,7 @@ test("the notebook record holds the view's summary, the kinds by fill role and t
     question: "What does view 1 show?",
     summary: "First fact; second fact. Third fact.",
     legend: [],
+    samples: [{ svg: "<svg/>", width: 72, height: 48, kinds: [{ label: "Store", count: 2 }] }],
     runs: [{ component: "a" }, { component: "b" }, { component: "c" }],
     report: { paths: [] },
   };
@@ -137,18 +149,11 @@ test("the notebook record holds the view's summary, the kinds by fill role and t
     page: "index.html",
     time: null,
   });
-  const notebook = plates[0].notebook;
+  const [{ notebook, samples }] = plates;
+  assert.deepEqual(samples, plate.samples);
   assert.equal(notebook.note, "First fact.");
-  assert.deepEqual(
-    notebook.kinds.map(({ label, count, fill }) => [label, count, fill]),
-    [
-      ["Admission", 1, "accent"],
-      ["Store", 2, "paper"],
-    ],
-  );
   assert.equal(notebook.plate, "Plate 01 of 1");
   assert.equal(notebook.key, "Key");
-  assert.equal(notebook.emphasis, "relations into the view's hub");
   assert.equal(notebook.foot.work, "Work");
   assert.equal(notebook.foot.publisher, "Architecture Publisher 0.30.0");
   assert.equal(notebook.foot.license, "MIT");

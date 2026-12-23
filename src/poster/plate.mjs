@@ -1,4 +1,4 @@
-import { layoutView, placementOf } from "../layout/grid.mjs";
+import { layoutView, placedOn, placementOf } from "../layout/grid.mjs";
 import { trunkable } from "../layout/placement.mjs";
 import { ROW_LIMIT, lonesMoved, viewRows, wrapRows } from "../layout/rows.mjs";
 import { presentation } from "../kinds.mjs";
@@ -36,7 +36,7 @@ const LIMITS = Object.freeze([ROW_LIMIT, 4, 3, 2, 1]);
  * @returns {Array<{ rows: import("../layout/rows.mjs").Row[], limit: number, flat: boolean,
  *   moved?: string[], bounded?: boolean, trunk: boolean }>}
  */
-function wrappingsOf(model, view) {
+export function wrappingsOf(model, view) {
   if (!wrappings.has(view)) wrappings.set(view, wrappingsUnder(model, view, LIMITS));
   return wrappings.get(view);
 }
@@ -124,15 +124,28 @@ const layouts = new WeakMap();
  * same style, view, rows, step, width and centring reuses it.
  * @returns {{ layout?: any, error?: any }}
  */
-function layoutFor(style, view, rows, metrics, key, boundaryName) {
+function layoutFor(
+  style,
+  view,
+  rows,
+  metrics,
+  key,
+  boundaryName,
+  /** @type {import("./compose/structure.mjs").Structure | null} */ structure = null,
+) {
   if (!layouts.has(style)) layouts.set(style, new WeakMap());
   const styled = layouts.get(style);
   if (!styled.has(view)) styled.set(view, new Map());
   const known = styled.get(view);
   if (!known.has(key)) {
     try {
-      const placement = placementOf(view, rows, metrics);
-      known.set(key, { layout: layoutView(view, metrics, { rows, placement, boundaryName }) });
+      const placement = structure
+        ? placedOn(view, rows, metrics, structure.placement)
+        : placementOf(view, rows, metrics);
+      const settled = structure !== null;
+      known.set(key, {
+        layout: layoutView(view, metrics, { rows, placement, boundaryName, settled }),
+      });
     } catch (error) {
       if (!refusedLayout(error)) throw error;
       known.set(key, { error });
@@ -215,7 +228,7 @@ function candidateMetrics(input) {
 /**
  * Lay out and draw one plate: one view in one band. A candidate that cannot be
  * wired or does not fit its band is rejected with the measured reason.
- * @returns {{ made?: any, rejected?: { reason: string, value?: number, bound?: number } }}
+ * @returns {{ made?: any, rejected?: { reason: string, value?: number, bound?: number, outside?: any } }}
  */
 function attempt(input) {
   const { rows } = input;
@@ -228,6 +241,7 @@ function attempt(input) {
     input.metrics,
     input.key,
     input.boundaryName,
+    input.structure,
   );
   if (error) return { rejected: { reason: error.code } };
   if (layout.width > input.field.width + 1)
@@ -238,7 +252,10 @@ function attempt(input) {
   const broken = brokenText(input, layout);
   if (broken)
     return { rejected: { reason: broken.reason, value: broken.width, bound: broken.room } };
-  const deepened = justify(layout, input.field.height, { bound: POSTER.channelBound });
+  const { structure = null } = input;
+  const deepened = justify(layout, input.field.height, {
+    bound: structure ? Infinity : POSTER.channelBound,
+  });
   if (deepened.height > input.field.height + 1)
     return { rejected: { reason: "too_tall", value: deepened.height, bound: input.field.height } };
   const draw = (offset) =>
@@ -275,7 +292,10 @@ function attempt(input) {
   const nearText = (rects) =>
     rects.some((rect) => rect.tier && rect.kind === "mass" && rect.x < floor);
   let figure = draw(0);
-  const offset = balancingShift(figure.rects, { x: left, width: right - left }, coverOf(figure));
+  // A figure on a structure stands on its region's columns, which no weight of ink moves.
+  const offset = structure
+    ? 0
+    : balancingShift(figure.rects, { x: left, width: right - left }, coverOf(figure));
   if (offset) {
     const moved = draw(offset);
     if (labelsClear(moved.rects) && !nearText(moved.rects)) figure = moved;
@@ -298,7 +318,7 @@ function attempt(input) {
       rect.x + rect.width > right + 2 ||
       rect.y + rect.height > bottom + 2,
   );
-  if (outside) return { rejected: { reason: "outside_field" } };
+  if (outside) return { rejected: { reason: "outside_field", outside } };
   if (nearText(figure.rects)) return { rejected: { reason: "tier_label_near_text" } };
   return { made: { rows, layout, deepened, figure } };
 }
@@ -405,6 +425,72 @@ function captionsMixed(input, layout) {
     if (text.caption.count !== null) lines.add(text.captionLines);
   }
   return lines.size > 1;
+}
+
+/**
+ * The place every relation's words are given on a grid, in ems of their type: a verb and its object stand in it on one
+ * line or two in either script. A wider place leaves dense views no way for their wires (measured on the six published
+ * works, 2026-12-23: at 8 ems one of them no longer stands at the notebook's step, at 11 two).
+ */
+const LABEL_PLACE = 7;
+/** The longest words set on one line rather than two, in ems of their type. */
+const LABEL_LINE = 10;
+
+/** The width of a relation's place at a type step, in px. */
+export const labelPlaceOf = (/** @type {any} */ styles, /** @type {any} */ metrics) =>
+  LABEL_PLACE * styles.edge.size + 2 * metrics.wire.labelPadX;
+
+/**
+ * One plate drawn on a structure chosen without its words (src/poster/compose/structure.mjs): every card `width` px
+ * wide on the column it was given, the columns dividing the field's width and the rows its height; or the reason its
+ * words do not fit there.
+ * @param {any} input the plate's model, typefaces, icons, style and boundary's name
+ * @param {{ view: any, field: { x: number, y: number, width: number, height: number } }} plate
+ * @param {import("./compose/structure.mjs").Structure} structure
+ * @param {{ step: number, width: number, inset: number }} set the type step, the cards' width and the field's inset
+ * @returns {{ made?: any, rejected?: { reason: string, value?: number, bound?: number, outside?: any } }}
+ */
+export function plateOn(input, plate, structure, { step, width, inset }) {
+  const styles = figureStyles(POSTER.steps[step], input.style?.tokens?.style?.figure);
+  const own = figureMetrics(styles);
+  const metrics = { ...own, spacing: { ...own.spacing, inset } };
+  const { rows, clearTurns, trunked } = structure;
+  const candidate = candidateMetrics({
+    ...input,
+    view: plate.view,
+    styles,
+    metrics,
+    field: plate.field,
+    details: false,
+    caption: "fit",
+    trunked,
+  });
+  const card = { ...candidate.card, minWidth: width, maxWidth: width, natural: () => width };
+  // Every relation's words have the one place its line was routed for, and are drawn as wide as they are.
+  const place = labelPlaceOf(styles, metrics);
+  const label = (/** @type {any} */ relation, /** @type {number} */ most = Infinity) => {
+    const pad = 2 * metrics.wire.labelPadX;
+    // One line where the words nearly fill the place, else two, in a place widened only as far as two lines ask.
+    const line = candidate.label(relation, Math.min(most, LABEL_LINE * styles.edge.size));
+    let room = Math.min(place, most);
+    let own = line.lines.length === 1 ? line : candidate.label(relation, room - pad);
+    while (own.lines.length > 2 && room < Math.min(most, metrics.wire.maximumLabel)) {
+      room += styles.edge.size;
+      own = candidate.label(relation, room - pad);
+    }
+    return { ...own, width: Math.max(room, own.width), set: own.width };
+  };
+  return attempt({
+    ...input,
+    view: plate.view,
+    styles,
+    rows,
+    structure,
+    field: plate.field,
+    figureMetrics: metrics,
+    key: `structure|${structure.id}|${step}|${width}|${plate.field.width}`,
+    metrics: { ...candidate, card, label, centring: null, clearTurns },
+  });
 }
 
 /** Why a candidate was too wide for its field: narrower cards may still compose it. */

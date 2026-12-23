@@ -268,18 +268,17 @@ test("the notebook style draws dot-grid paper in ink and blue, sets LXGW WenKai,
     ["霞鶩文楷", "霞鶩文楷"],
   );
   assert.equal(titleWeightOf({ style: "notebook" }), 400);
-  // The style owns its figure's composition and its cards' proportion: every view it draws is drawn in tiers, its
-  // cards at least 190 pt wide at a name size of 18 pt, the prototype's card; the grid poster names tiers too, so no
-  // view of either style is left to the rules that read the text's width, and the drawing sheet keeps columns.
-  assert.equal(HOUSE.styles.notebook.figure.composition, "tiers");
-  assert.equal(HOUSE.styles.notebook.figure.cardType, 18);
-  assert.equal(HOUSE.styles.notebook.figure.cardLeast, 190);
-  assert.equal(HOUSE.styles.swiss.figure.composition, "tiers");
+  // The styles that draw their whole page state one grid for their figures and leave no composition to a rule; the
+  // drawing sheet composes its own in columns.
+  for (const name of ["notebook", "swiss"]) {
+    const { grid, composition } = HOUSE.styles[name].figure;
+    assert.equal(composition, undefined);
+    assert.deepEqual([grid.columns, grid.steps], [4, [2, 1]]);
+    // A card's padding is the grid's share of its name's type, on the spacing's 8 px.
+    const { card } = figureMetrics(figureStyles(POSTER.steps[2], HOUSE.styles[name].figure));
+    assert.equal(card.pad, 16);
+  }
   assert.equal(HOUSE.styles.drawing.figure.composition, "columns");
-  const least = figureMetrics(figureStyles(POSTER.steps[3], HOUSE.styles.notebook.figure)).card
-    .minimumWidth;
-  assert.equal(least, Math.round(((190 / 18) * POSTER.steps[3].name) / 8) * 8);
-  assert.equal(least, 296);
   // The hand-drawn fields: the accent's category hatched in orange at the outline's weight, the outside category
   // heavier, the database twice, and every other category the paper in one outline.
   const C = colorsOf(style.tokens);

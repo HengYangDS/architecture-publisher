@@ -11,6 +11,19 @@ relations:
 The [operations reference](operations.md#layout-and-media) lays a view out in rows and sets its plate; this page says
 how the plate's composition is chosen and drawn: in tiers, or as a matrix, a radial figure or a spine.
 
+## Figures on a grid
+
+The page styles `swiss` and `notebook` state a grid for their figures (`figure.grid` in `src/house.json`), and none of the
+rules below chooses a composition for them. A view's rows and the column of each card are chosen from its parts and
+relations and the page's region, before its words are read, so the languages of a work share one figure. Of the
+arrangements that fit, the plate takes the one that costs a reader least: wires that cross, routes read as another's,
+wires round the outside of the region, the largest blank rectangle, and channels drawn out by too few rows. The figures of a work share one type step, the
+largest of the grid's `steps` at which every view stands, and one card, as wide as the work's widest name or kind asks up
+to `card` ems of a name. The first and the last column stand on the region's sides and the rows are spread over its
+height; no card is stretched. A view's declared tiers fix its rows, and their names are not printed. The composition
+records `grid`: its `columns`, its `card` in px, and which `arrangement` in order of cost its words fitted, 0 the first.
+A view the grid does not hold at its least step is refused with `plate_unfittable`.
+
 ## Tiers and their figure
 
 A plate in tiers draws every card at the size its content and its type step give it: no card is stretched to fill the
@@ -59,8 +72,8 @@ plan it is composed from.
 
 Each tier's label carries a capital letter in its ring, in reading order: A, B, C and on, then AA and AB after Z. A
 plate's parts take numbers, on their discs and their notes (below), so that the two never read as one series: a
-drawing sheet marks its zones by letters and its items by numbers. The letters stand on every plate in tiers, with
-notes or without.
+drawing sheet marks its zones by letters and its items by numbers. The letters stand on every plate in tiers whose
+style states no grid, with notes or without.
 
 ## Part notes
 
@@ -92,7 +105,7 @@ parts in the order the discs and the notes share; the type step and wiring of th
 cards set their details (`before`); each place `tried` before with its reason (`length`, `type`, `wiring`,
 `unmatched` or `order`); and the cards whose disc `moved` off the
 top left corner, or found no clear corner (`touching`). A plate without notes records `why`: `kind`, `none`,
-`page` (the page style sets no notes beside its figure, as a drawing sheet and the Swiss poster do), or the last
+`page` (the page style sets no notes beside its figure, as a drawing sheet and the styles on a grid do), or the last
 place's reason. The plate's reading is `notes` where they stand beside the figure. In a page style that counts
 what it cannot verify (`page.unverified`, `signature`), the notes also carry each part's files at the pin at the
 right end of its name line (`claims no file` in the accent where it claims none) and a hair rule closes each note,

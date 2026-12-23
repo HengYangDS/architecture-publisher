@@ -161,6 +161,7 @@ export function drawFigure(layout, input) {
         // lane round the cards does, that band reaches one padding past it; one past the left edge moves the whole
         // left edge, which holds one straight line for the boundary's name. A boundary that cut such a wire would
         // say its two parts are not both inside.
+        const half = lines.boundary().stroke / 2;
         const within = (/** @type {any} */ one) =>
           typeof one === "object" &&
           (!one.from || !outside.has(one.from)) &&
@@ -169,11 +170,15 @@ export function drawFigure(layout, input) {
           if (!relations.every(within)) continue;
           for (let index = 1; index < points.length; index += 1) {
             const [[x1, y1], [x2, y2]] = [points[index - 1], points[index]];
-            const left = Math.min(x1, x2) - pad;
+            // Beside a lane at the field's edge the padding is what the field leaves of it.
+            const left = Math.max(half, Math.min(x1, x2) - pad);
             if (left < bands[0].left) for (const band of bands) band.left = left;
             for (const band of bands)
               if (Math.max(y1, y2) >= band.top && Math.min(y1, y2) <= band.bottom)
-                band.right = Math.max(band.right, Math.max(x1, x2) + pad);
+                band.right = Math.max(
+                  band.right,
+                  Math.min(layout.width - half, Math.max(x1, x2) + pad),
+                );
           }
         }
         // The edge still steps only outward down the tiers, and the foot closes on the region's widest edge.

@@ -4,10 +4,9 @@ import { platesRecord } from "../src/plates/record.mjs";
 import { typesetPlates } from "../src/plates/typeset.mjs";
 import { loadIcons } from "../src/icons.mjs";
 import { validateModel } from "../src/model/load.mjs";
-import { plateFrame } from "../src/pinned/face.mjs";
 import { readingFigures } from "../src/poster/specimen.mjs";
 import { loadTypefaces } from "../src/poster/text.mjs";
-import { HOUSE } from "../src/house.mjs";
+import { HOUSE, plateFrame } from "../src/house.mjs";
 import { POSTER, figureStyles } from "../src/poster/tokens.mjs";
 import { minimalModel } from "./fixtures/models.mjs";
 import { countIn, readPdf } from "./fixtures/pdf.mjs";
@@ -31,6 +30,7 @@ function plate(page, overrides = {}) {
     page,
     views: [`view-${page}`],
     width: 2256,
+    height: 1071,
     share: 1,
     reading: "none",
     title: `View ${page}`,
@@ -204,7 +204,7 @@ test("a narrowed plate sets its view's summary beside its figure, and a summary 
     time: null,
   });
   const [set] = record.plates;
-  assert.deepEqual([set.figureWidth, set.summary], [1466, summary]);
+  assert.deepEqual([set.frame.width, set.summary], [1466 / 1.5, summary]);
   assert.ok(!("places" in set), "the reading lists where a part lives");
   assert.equal((await plates([narrowed(summary)])).pages, 5);
   await assert.rejects(
@@ -252,8 +252,8 @@ test("a summary above its figure is set in its lines at the claim column, and th
   });
   const [set] = record.plates;
   assert.deepEqual(
-    [set.standfirst, set.summary, set.figureHeight],
-    [lines, lines.join(" "), 1071 - 96],
+    [set.standfirst, set.summary, set.frame.height],
+    [lines, lines.join(" "), (1071 - 96) / 1.5],
   );
   const typeset = await plates([above]);
   assert.equal(typeset.pages, 5);

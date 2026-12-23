@@ -33,7 +33,7 @@ import { WHEREABOUTS } from "./whereabouts-words.mjs";
  *   colophon: string, accepted: string, reviewer: string, acceptedAt: string, object: string, commit: string,
  *   manifest: string, signingKey: string, unsigned: string, note: string, colophonScope: string,
  *   colophonNote: (record: string, signature: string | null) => string,
- *   notebook: Readonly<{ plate: (number: string, total: number) => string, key: string, emphasis: string }>,
+ *   notebook: Readonly<{ plate: (number: string, total: number) => string, key: string }>,
  *   sheet: Readonly<SheetWords>,
  *   guide: Readonly<import("./guide-words.mjs").GuideWords>,
  *   whereabouts: Readonly<import("./whereabouts-words.mjs").WhereaboutsWords>,
@@ -116,7 +116,6 @@ const WORDS = Object.freeze({
     notebook: Object.freeze({
       plate: (number, total) => `Plate ${number} of ${total}`,
       key: "Key",
-      emphasis: "relations into the view's hub",
     }),
     sheet: Object.freeze({
       generalNotes: "General notes",
@@ -204,7 +203,6 @@ const WORDS = Object.freeze({
     notebook: Object.freeze({
       plate: (number, total) => `第 ${number} 张，共 ${total} 张`,
       key: "图例",
-      emphasis: "通向本视图枢纽的关系",
     }),
     sheet: Object.freeze({
       generalNotes: "说明",
@@ -291,7 +289,6 @@ const WORDS = Object.freeze({
     notebook: Object.freeze({
       plate: (number, total) => `第 ${number} 張，共 ${total} 張`,
       key: "圖例",
-      emphasis: "通向本視圖樞紐的關係",
     }),
     sheet: Object.freeze({
       generalNotes: "說明",
@@ -380,7 +377,6 @@ const WORDS = Object.freeze({
     notebook: Object.freeze({
       plate: (number, total) => `Lámina ${number} de ${total}`,
       key: "Leyenda",
-      emphasis: "relaciones hacia el eje",
     }),
     sheet: Object.freeze({
       generalNotes: "Notas generales",
@@ -469,7 +465,6 @@ const WORDS = Object.freeze({
     notebook: Object.freeze({
       plate: (number, total) => `도판 ${number} / ${total}`,
       key: "범례",
-      emphasis: "뷰의 허브로 향하는 관계",
     }),
     sheet: Object.freeze({
       generalNotes: "일반 사항",

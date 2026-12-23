@@ -55,8 +55,38 @@ const sheetPage = (page, size) => {
 };
 
 /**
- * The house tokens with a style's sheet laid on its frame: every reader of a style finds its edges where the frame
- * puts them.
+ * A page style's page with its regions laid on the page: a head over a figure and a column at its side. The style
+ * states the page's margin, where the figure's region starts under the head and ends over the foot, and the side
+ * column's width, its gutter and the side it stands on (`regions`); the figure's body and the column follow, and share
+ * their top and their bottom. A page without regions is its own.
+ * @param {any} page a style's page
+ * @param {{ width: number, height: number }} size the house's page
+ */
+const regionPage = (page, size) => {
+  if (!page?.regions) return page;
+  const { margin, top, bottom, side } = page.regions;
+  const [left, right] = [margin, size.width - margin];
+  const across = side.width + side.gutter;
+  const edges = { top, bottom: size.height - bottom };
+  const atRight = side.at === "right";
+  return {
+    ...page,
+    body: {
+      ...edges,
+      left: atRight ? left : left + across,
+      right: atRight ? right - across : right,
+    },
+    side: {
+      ...edges,
+      left: atRight ? right - side.width : left,
+      right: atRight ? right : left + side.width,
+    },
+  };
+};
+
+/**
+ * The house tokens with each style's page laid out: a sheet on its frame, regions on the page. Every reader of a style
+ * finds its edges where those put them.
  * @param {any} house
  */
 export const resolvedTokens = (house) => ({
@@ -64,7 +94,9 @@ export const resolvedTokens = (house) => ({
   styles: Object.fromEntries(
     Object.entries(house.styles ?? {}).map(([name, style]) => [
       name,
-      style.page ? { ...style, page: sheetPage(style.page, house.page) } : style,
+      style.page
+        ? { ...style, page: regionPage(sheetPage(style.page, house.page), house.page) }
+        : style,
     ]),
   ),
 });
@@ -131,6 +163,40 @@ export const frameOf = ({ page, plates }) => {
  * @param {Parameters<typeof frameOf>[0]} house
  */
 export const bodyOf = (house) => frameOf(house).body;
+
+/**
+ * Where a plate's figure stands on its page, in points from the page's top left corner, and the scale of its
+ * drawing space: an element at `x` in the drawing space stands at `x / pixelsPerPoint` points right of the
+ * frame's left edge. A figure stands at the left and the top of the box its page states (`region`), or of the house's
+ * body where it states none; under a summary set above it, it stands on the body's bottom. A figure on a grid reaches
+ * past its region by its `hang` on every side, and one drawn denser stands at its `scale`. This is the one place the
+ * frame is worked out: the plates' record carries it to the house class, which sets the figure there.
+ * @param {{ width: number, height: number, reading: string, scale?: number, hang?: { x: number, y: number } | null,
+ *   region?: { left?: number, top: number, bottom: number } }} plate a composed plate: its figure's width and height
+ *   in the drawing space, where it stands, and whether its summary is set above it
+ * @param {Parameters<typeof bodyOf>[0] & { plate: { pixelsPerPoint: number } }} house the house's tokens
+ */
+export function plateFrame(plate, house) {
+  const pixelsPerPoint = house.plate.pixelsPerPoint * (plate.scale ?? 1);
+  const body = bodyOf(house);
+  const {
+    left = body.x,
+    top,
+    bottom,
+  } = plate.region ?? {
+    top: body.y,
+    bottom: body.y + body.height,
+  };
+  const { x, y } = plate.hang ?? { x: 0, y: 0 };
+  const height = plate.height / pixelsPerPoint;
+  return {
+    x: left - x / pixelsPerPoint,
+    y: plate.reading === "above" ? bottom - height : top - y / pixelsPerPoint,
+    width: plate.width / pixelsPerPoint,
+    height,
+    pixelsPerPoint,
+  };
+}
 
 /** The frame of the house's page. */
 export const HOUSE_FRAME = frameOf(HOUSE);

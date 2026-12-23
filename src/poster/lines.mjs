@@ -1,7 +1,7 @@
 import { kin, slanted } from "../layout/measure.mjs";
 import { DARKNESS, darkness } from "./balance.mjs";
 import { stretchBoxes, strokes } from "./lines/strokes.mjs";
-import { handArrow, handStroke } from "./hand.mjs";
+import { dashOf, headOf, headShapes, strokeShapes } from "./lines/pen.mjs";
 import { fixed } from "./tokens.mjs";
 
 /**
@@ -227,44 +227,6 @@ export function drawCount(run, marks, draw) {
   return Boolean(clear);
 }
 
-/** The three corners of an arrowhead of one size, its tip first. */
-function headOf({ x, y, direction }, size) {
-  const a = size;
-  // An arrowhead on a line at a slant points along its line: `direction` is then the unit step of its last stretch.
-  if (Array.isArray(direction)) {
-    const [ux, uy] = direction;
-    const [bx, by] = [x - ux * a, y - uy * a];
-    return [
-      [x, y],
-      [bx + uy * (a / 2), by - ux * (a / 2)],
-      [bx - uy * (a / 2), by + ux * (a / 2)],
-    ];
-  }
-  const shapes = {
-    down: [
-      [x, y],
-      [x - a / 2, y - a],
-      [x + a / 2, y - a],
-    ],
-    up: [
-      [x, y],
-      [x - a / 2, y + a],
-      [x + a / 2, y + a],
-    ],
-    right: [
-      [x, y],
-      [x - a, y - a / 2],
-      [x - a, y + a / 2],
-    ],
-    left: [
-      [x, y],
-      [x + a, y - a / 2],
-      [x + a, y + a / 2],
-    ],
-  };
-  return shapes[/** @type {keyof typeof shapes} */ (direction)];
-}
-
 const statusOf = (relations) =>
   relations.some(({ status }) => status === "retired")
     ? "retired"
@@ -481,7 +443,7 @@ export function drawLines(layout, scene) {
   });
   for (const [index, { relations, heavy, moved, weight }] of paths.entries()) {
     const { color, dash: pattern, rows: marked } = look(relations, layout.paths[index].line);
-    const dash = pattern ? ` stroke-dasharray="${pattern}"` : "";
+    const dash = dashOf(pattern);
     const ink = {
       kind: "stroke",
       weight: DARKNESS.stroke * darkness(color, C.paper),
@@ -511,21 +473,7 @@ export function drawLines(layout, scene) {
     // only where a line is stroked in more runs than its turns alone would make.
     if (pieces.length > strokes(drawn, metrics.wire.radius, [], 0).length) rows.add("crossing");
     for (const run of pieces) {
-      if (C.look?.hand) {
-        for (const pass of handStroke(
-          /** @type {[number, number][]} */ (run.points),
-          100 + index * 13,
-          C.look.hand,
-        ))
-          shapes.push(
-            `<path d="${pass.d}" fill="none" stroke="${color}" ` +
-              `stroke-width="${fixed(weight * pass.share)}" stroke-linejoin="round" stroke-linecap="round"${dash}/>`,
-          );
-      } else
-        shapes.push(
-          `<path d="${run.d}" fill="none" stroke="${color}" ` +
-            `stroke-width="${weight}" stroke-linejoin="round" stroke-linecap="round"${dash}/>`,
-        );
+      shapes.push(...strokeShapes(run, { color, weight, dash, seed: 100 + index * 13 }, C));
       stroked.push({
         relations: relationsNamed,
         points: run.points.map(([x, y]) => [fixed(x), fixed(y)]),
@@ -571,18 +519,7 @@ export function drawLines(layout, scene) {
     }
   }
   for (const [place, { corners, color }] of arrows.entries()) {
-    const [p, q, r] = corners;
-    if (C.look?.hand) {
-      for (const pass of handArrow(p, q, r, 500 + place * 29, C.look.hand))
-        shapes.push(
-          `<path d="${pass.d}" fill="none" stroke="${color}" stroke-width="${fixed(C.look.hand.weight * pass.share)}" ` +
-            `stroke-linejoin="round" stroke-linecap="round"/>`,
-        );
-    } else
-      shapes.push(
-        `<path d="M${fixed(p[0])},${fixed(p[1])} L${fixed(q[0])},${fixed(q[1])} L${fixed(r[0])},${fixed(r[1])} Z" ` +
-          `fill="${color}"/>`,
-      );
+    shapes.push(...headShapes(corners, color, 500 + place * 29, C));
   }
   // The joints last, over every line they join, so none is cut by the line it stands on.
   for (const {

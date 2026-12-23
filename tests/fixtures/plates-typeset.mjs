@@ -32,6 +32,7 @@ export function plateOf(page, components = ["a"]) {
     page,
     views: [`view-${page}`],
     width: 2256,
+    height: 1071,
     share: 1,
     reading: "none",
     title: `View ${page}`,

@@ -1,4 +1,4 @@
-import { bodyOf } from "../house.mjs";
+import { plateFrame } from "../house.mjs";
 import { nodeAt, shaped } from "./format.mjs";
 
 /**
@@ -67,30 +67,6 @@ export function plateScales({ longest, scale }) {
   return longest && scale
     ? [{ property: "owned-bytes", unit: "bytes", value: scale, length: longest }]
     : [];
-}
-
-/**
- * Where a plate's figure stands on its page, in points from the page's top left corner, and the scale of its
- * drawing space: an element at `x` in the drawing space stands at `x / pixelsPerPoint` points right of the
- * frame's left edge. The house class sets a figure at the page's margin: at the body's top and as tall as the
- * body, or, under a summary set above it, as tall as it was composed and standing on the body's bottom. The frame
- * repeats that arithmetic on the body's box the same tokens give, so no typesetting is asked for it.
- * @param {{ width: number, height: number, reading: string }} plate a composed plate: its figure's width and height
- *   in the drawing space, and whether its summary is set above it
- * @param {Parameters<typeof bodyOf>[0] & { plate: { pixelsPerPoint: number } }} house the house's tokens
- */
-export function plateFrame(plate, house) {
-  const { pixelsPerPoint } = house.plate;
-  const body = bodyOf(house);
-  const whole = plate.reading !== "above";
-  const height = whole ? body.height : plate.height / pixelsPerPoint;
-  return {
-    x: body.x,
-    y: whole ? body.y : body.y + body.height - height,
-    width: plate.width / pixelsPerPoint,
-    height,
-    pixelsPerPoint,
-  };
 }
 
 /**

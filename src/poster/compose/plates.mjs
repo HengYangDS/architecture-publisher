@@ -17,8 +17,11 @@ import {
 import { gateFailures } from "./gates.mjs";
 import { notedParts, notesOf } from "./notes.mjs";
 import { takenPlan } from "./terms.mjs";
+import { keyOf } from "../key.mjs";
+import { figuresOnGrid, gridOf } from "./grid.mjs";
 import {
   figureBoxOf,
+  onGrid,
   plateScaleOf,
   styledView,
   unfittable,
@@ -80,6 +83,103 @@ export function compositionWarnings(plates) {
  * @param {any} icons
  * @param {import("../strip.mjs").Style} [style] the house tokens and no measured facts unless given
  */
+/**
+ * What every plate records of its figure, however it was composed: its view, its box, its drawing and what the drawing
+ * reports, its measures and the gates it misses. `unfitted` is the composition the view's author named, where the
+ * plate is drawn in another.
+ */
+function plateRecord(
+  { model, typefaces, style },
+  view,
+  index,
+  { one, balance, width, height },
+  legend,
+  authored,
+  drawn,
+) {
+  const region = style.tokens?.style?.page?.body ?? null;
+  return {
+    page: index + 1,
+    views: [view.id],
+    title: view.title,
+    question: view.question,
+    width,
+    height,
+    // The box its page states for its figure, in points; a page that states none sets it in the house's body.
+    ...(region ? { region } : {}),
+    summary: view.summary,
+    step: one.step,
+    svg: [
+      `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}">`,
+      ...one.figure.shapes,
+      "</svg>",
+      "",
+    ].join("\n"),
+    runs: one.figure.runs.map((run) => recordedRun(run, typefaces)),
+    legend,
+    // The number of each card, and the number of each relation's label: a drawing set's schedules and its marks.
+    codes: designCodesOf(model, one.figure.report.parts),
+    relationMarks: relationMarksOf(one.figure.report.labels),
+    // What the figure draws on, for the figure set alone: its rectangles, its text and its boundary.
+    extent: extentOf(one, typefaces),
+    lines: one.figure.lines,
+    touching: one.figure.touching,
+    report: one.figure.report,
+    ...(authored !== null && authored !== drawn ? { unfitted: authored } : {}),
+    measures: {
+      crossings: one.layout.measures.crossings,
+      routes: one.layout.measures.routes,
+      bends: one.layout.measures.bends,
+      emptyShare: balance.emptyShare,
+      emptyRectangle: balance.emptyRectangle,
+      blankBand: balance.band.height,
+      holes: balance.holes,
+      centroid: balance.centroid,
+    },
+    misses: gateFailures(balance),
+  };
+}
+
+/**
+ * The plates of a style whose figures stand on one grid (grid.mjs): every figure fills the region its page gives it,
+ * in one type step and one card for the whole work, and hangs only its boundary's edge and its lanes outside it
+ * (`hang`, in the figure's px). A view the grid does not hold is refused.
+ */
+function platesOnGrid(scene, views) {
+  const { model, style } = scene;
+  const result = figuresOnGrid(scene, views, figureBoxOf(style));
+  if ("refused" in result) return unfittable(result.refused, onGrid(result.refused));
+  return result.figures.map((figure, index) => {
+    const view = views[index];
+    const { one, hang, grid } = figure;
+    const legend = legendOf(
+      model,
+      view,
+      model.repository?.name ?? model.title,
+      style,
+      one.figure.lines,
+      { spine: false },
+    );
+    return {
+      ...plateRecord(scene, view, index, figure, legend, view.composition ?? null, "tiers"),
+      hang,
+      share: 1,
+      reading: "none",
+      samples: keyOf(scene, view, one.step, one.figure.report.parts, legend),
+      composition: {
+        step: one.step,
+        wrap: one.limit,
+        flat: one.flat,
+        ...(one.moved ? { moved: one.moved } : {}),
+        ...(one.bounded ? { bounded: true } : {}),
+        details: false,
+        grid,
+        notes: { why: "page" },
+      },
+    };
+  });
+}
+
 /** The record of one run the engine drew, as a plate's record holds it: its text, its place and its style. */
 export function recordedRun(run, typefaces) {
   return {
@@ -100,6 +200,7 @@ export function recordedRun(run, typefaces) {
 }
 
 export function composePlates(model, views, typefaces, icons, style = HOUSE_STYLE) {
+  if (gridOf(style)) return platesOnGrid({ model, typefaces, icons, style }, views);
   const boundaryName = model.repository?.name ?? model.title;
   // Each view as this style draws it: a style that names a composition draws every view it can in that composition.
   // Whether the view itself named its composition is kept, since only an author's name can go unfitted.
@@ -264,19 +365,7 @@ export function composePlates(model, views, typefaces, icons, style = HOUSE_STYL
             })
           : null;
       const chosen = detailed ?? standing;
-      const {
-        one,
-        matrix,
-        radial: centre,
-        spine,
-        columns,
-        centring,
-        tierLabels,
-        balance,
-        width,
-        height,
-      } = chosen;
-      // A composition the view itself names and its plate is not drawn in; one the style names is the style's fallback.
+      const { one, matrix, radial: centre, spine, columns, centring, tierLabels, width } = chosen;
       const drawn = matrix
         ? "matrix"
         : centre
@@ -286,7 +375,6 @@ export function composePlates(model, views, typefaces, icons, style = HOUSE_STYL
             : columns
               ? "columns"
               : "tiers";
-      const unfitted = authored !== null && authored !== drawn ? authored : null;
       // The notes take the reading's place, the summary at their head: the figure keeps its column and they the body's
       // right (notes.mjs).
       const { share, reading, standfirst, head } = notes
@@ -302,38 +390,14 @@ export function composePlates(model, views, typefaces, icons, style = HOUSE_STYL
         spine: Boolean(spine),
       });
       return {
-        page: index + 1,
-        views: [view.id],
-        title: view.title,
-        question: view.question,
-        width,
-        height,
+        ...plateRecord({ model, typefaces, style }, view, index, chosen, legend, authored, drawn),
         ...(scale === 1 ? {} : { scale }),
         share,
         reading,
         ...(standfirst ? { standfirst } : {}),
         ...(head ? { head } : {}),
-        summary: view.summary,
         // The parts' notes, and the discs that number their cards in the figure's px.
         ...(notes ? { notes, discs: noted.discs } : {}),
-        step: one.step,
-        svg: [
-          `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}">`,
-          ...one.figure.shapes,
-          "</svg>",
-          "",
-        ].join("\n"),
-        runs: one.figure.runs.map((run) => recordedRun(run, typefaces)),
-        legend,
-        // The number of each card, and the number of each relation's label: a drawing set's schedules and its marks.
-        codes: designCodesOf(model, one.figure.report.parts),
-        relationMarks: relationMarksOf(one.figure.report.labels),
-        // What the figure draws on, for the figure set alone: its rectangles, its text and its boundary.
-        extent: extentOf(one, typefaces),
-        lines: one.figure.lines,
-        touching: one.figure.touching,
-        report: one.figure.report,
-        ...(unfitted ? { unfitted } : {}),
         composition: {
           // A matrix records the route defects of the figure in tiers at the full width, which the rule weighs, and so
           // does a plate in tiers whose view the rule weighed: the figure of the plan the plate is composed from.
@@ -361,17 +425,6 @@ export function composePlates(model, views, typefaces, icons, style = HOUSE_STYL
           // A radial figure or a spine its author or a rule asked for and the plate does not draw, and why.
           ...(refused ? { refused: { kind, why: refused } } : {}),
         },
-        measures: {
-          crossings: one.layout.measures.crossings,
-          routes: one.layout.measures.routes,
-          bends: one.layout.measures.bends,
-          emptyShare: balance.emptyShare,
-          emptyRectangle: balance.emptyRectangle,
-          blankBand: balance.band.height,
-          holes: balance.holes,
-          centroid: balance.centroid,
-        },
-        misses: gateFailures(balance),
       };
     });
 }

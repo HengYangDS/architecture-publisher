@@ -205,11 +205,11 @@
   },
   "overview_swiss_refused": {
     "section": "refusal",
-    "meaning": "A grid poster's title, question, statements, key or foot do not fit the spaces the Swiss grid gives them: the title passes its question, the question passes the statements or the figure, the statements pass the key, the key passes the foot rule or runs into the figure's column, a count is wider than its column, or the foot's two texts meet."
+    "meaning": "A grid poster's text does not fit the regions its page gives it: the title or the question runs into the counts, a count is wider than its column, the statements and the key do not both fit the side column, or the foot's two texts meet."
   },
   "overview_notebook_refused": {
     "section": "refusal",
-    "meaning": "A notebook page's title, question, sticky note, key or foot do not fit the regions its page gives them: the title runs into the note's column, the question passes the plate's line, the note (the summary's first sentence) runs into the figure, a key label passes the margin, the key's rows would stand closer than a sample is tall or its title would rise above the figure, the key's emphasis line runs into the foot, or the foot passes the margin."
+    "meaning": "A notebook page's text does not fit the regions its page gives it: the title or the question is wider than the figure, the summary's note and the key do not both fit the side column, or the foot is wider than the page."
   },
   "overview_reference_unknown": {
     "section": "refusal",

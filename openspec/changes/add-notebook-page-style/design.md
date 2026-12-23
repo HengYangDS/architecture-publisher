@@ -43,7 +43,7 @@ Non-Goals:
    `han`. Typst lists the face by the family name 霞鶩文楷 its name table gives, so the style and the supply manifest
    name the family so.
 3. **Hand-drawn strokes come from one deterministic wobble.** The prototype's `rnd` and `wobble` functions are
-   ported to the figure's drawing (`src/poster/hand.mjs`): a segment of length `l` takes `max(2, l / 39)` points,
+   ported to the figure's drawing (`src/poster/hand.mjs`): a segment of length `l` takes `max(2, l / pitch)` points,
    each offset across the line by `amp * rnd(seed + k)`, and a stroke is drawn twice, the second pass thinner
    (`0.55` of the first). The seed of each element comes from its order in the figure, so the same model draws the
    same page on every build. No random source is read. Arrowheads are two short strokes at half a radian to either
@@ -56,29 +56,8 @@ Non-Goals:
 5. **Wires are hand-drawn too.** A relation's wire is a wobbled ink stroke at the house's relation weight, and a
    relation the view emphasises is a wobbled accent-blue stroke at the heavier weight. The style keeps the house's
    arrowheads and draws them by hand. Labels sit on the paper ground as the prototype's `patch-label` sets them.
-6. **The page is its own branch, like the drawing sheet's and the grid poster's.** The style's `page` declares
-   `foot: "notebook"` and its measures; `house.typ` gains the page branch that draws the dot grid as the page
-   background and sets the title with its highlighter stroke, the question, the plate line, the summary on a
-   sticky note with its tape, the figure in its box, the key in the right margin and the foot line from the record
-   it already receives, so the register page's layout is untouched. A plate whose text would pass its places is
-   refused with `overview_notebook_refused`.
-7. **The figure takes the prototype's box.** The figure takes `page.body`, 60 to 1260 across and 216 to 846 down,
-   and no notes or reading column stands beside it, as on a drawing sheet and the grid poster (`wholeFigure` in
-   `compositions.mjs`), so the page draws a view its box refuses at a denser step on the same plate.
-8. **The style owns the figure's composition and its cards' proportion.** The engine chose a view's composition by
-   its own rules: the matrix's rule reads the route defects of the view's figure in tiers, which differ with the
-   text's width, and the radial and spine rules by the view's shape. So the same view was drawn as a spine or a
-   matrix in one language and in tiers in the other (2026-12-23, measured on the four samples: ETHOS `peers` and
-   `structure` as spines 12% of the box's width in Chinese and in tiers in English; architecture-publisher
-   `files` and `edition` as matrices 15%), and a narrow composition in the wide box left most of the box blank.
-   A page style that draws its whole page around its figure now names the one composition every view it draws is
-   composed in (`styles.<name>.figure.composition`): `drawing` names `columns`, `swiss` and `notebook` name
-   `tiers`, so the heuristics no longer decide for them and the two languages of a work share a composition.
-   The style also states its card's printed name size and least width (`figure.cardType` 18, `figure.cardLeast`
-   190, the prototype's 18 pt name and its card of about 178 pt): without them the engine's 200 px floor set the
-   cards' width, and short Chinese names sat at that floor, too narrow for the 1200 pt box (the ETHOS Chinese
-   overview covered 56% of the box's width). With both, the same four samples cover 75–99% of the box's width
-   (Chinese) and 84–100% (English); the printed type stays 12–21 pt on the cards, the largest step the box holds.
+6. **The page is its own branch, laid on regions.** `house.typ` draws the page (`foot: "notebook"`); its edges come from
+   `page.regions`, below. A plate whose text would pass its places is refused with `overview_notebook_refused`.
 
 ## Survey
 
@@ -88,55 +67,75 @@ drawing; Inkscape, the one vector CLI listed, edits SVGs outside the engine and 
 shortfall: the engine's strokes must come from its own geometry, seeded by the element's order, so
 `src/poster/hand.mjs` ports the prototype's `rnd` and `wobble` (about a hundred lines) and nothing else is built.
 
-## Composition
+## The plate on a grid
 
-The owner's principles of 2026-12-23 govern the page: one paradigm, no hand-set coordinates, a whole-page
-composition, the page filled, zones in a strong logical order, clean and tidy, friendly to the reader, and taste.
-The page follows them as the Swiss page does: every measure stands in `styles.notebook.page` of `src/house.json`
-and the page class reads it, deriving positions from the page's edges and the body's box rather than writing
-coordinates in the Typst source. Its regions, in points on the 1600 by 900 page:
+The owner refused the version of commit `5c97f554` on 2026-12-23: its measures were tuned and its causes left standing.
+Four seats read it apart (information design, the layout engine, a reader holding the owner's standards, and an audit
+of the six styles) and named the same causes:
 
-- **Header band**, 60 to 1540 across and 40 to 206 down: the title on its highlighter swash, the question and the
-  plate's line at the left, and the sticky note with its tape at the right (1060 to 1530).
-- **Figure region**, 60 to 1260 across and 216 to 846 down: the figure in the box the page states (`page.body`),
-  filling the left and centre of the page below the header and above the foot. The figure is composed for this
-  box in the tiers composition at the largest type step the box holds, its cards at least 190 pt wide at a name
-  size of 18 pt, so the rows span the region's width instead of sitting in its middle.
-- **Key column**, 1280 to 1540 across and 216 to 846 down: the key anchored at the bottom of the column, its last
-  row on the figure's bottom edge, so the right foot of the page stands full.
-- **Foot line**, at 866 down, under the figure.
+- **A style was a skin.** It stated colours, faces and a box; the engine still sized each figure from its words and
+  centred it in that box. One work set its names in five sizes, and its cards were 107 to 221 pt wide by the
+  reader's measure.
+- **The words chose the structure.** Rows, columns and even the kind of composition followed the width of the labels, so
+  the two languages of one view were two figures, though the graphs are the same: in the six published works every
+  part, every relation and their order agree between the languages.
+- **"Full" was read off a bounding box**, which one long wire fills. A side column stood empty for 400 pt.
+- **The key was drawn again** by the page, one row to a kind: five kinds had one and the same sample, and the boundary
+  had none.
+- **The heavy line had vanished.** A view's hub is read from the model, but its lines were drawn only where a checkout had
+  been read. The version before had answered by taking the line out of the key.
 
-The sticky note is a memo, not a paragraph: it holds the first sentence of the view's summary and nothing more.
-A note that would pass the header band into the figure is refused (`overview_notebook_refused`), so the author
-shortens the view's summary rather than the page hiding or shrinking it. The same rule refuses a key whose rows
-would stand closer than a sample is tall or whose title would rise above the figure's top, and a key whose
-emphasis line would run into the foot. A hatched card and the key's accent sample lie on the paper first, so the
-dot grid does not show through them.
+The owner then asked for a complete repair at the level of the cause, breaking changes allowed. What replaces it:
 
-### The key is drawn from the figure's own hand
+1. **Structure first, words last** (`src/poster/compose/structure.mjs`). A view's rows and the column of each card are chosen
+   from its graph, the page's region and the type step, every part standing in for one card and every relation for one
+   label. The words are set on that structure afterwards and choose only which way a wire takes. Two languages of a
+   work therefore have one figure.
+2. **One grid for a work** (`src/poster/compose/grid.mjs`, `figure.grid`). Its figures share one type step, the largest of
+   the style's at which every view stands, and one card. The first and the last column stand on the region's sides and
+   the rows are spread from its top to its foot. The room left goes to the gaps, never to a card: the owner decided on
+   2026-11-30 that a card is sized by its content and never stretched, so the one card is as wide as the widest name
+   of the work asks, up to `card` ems.
+3. **A structure is judged by what a reader sees** (`COST`): crossings, then misread routes, wires round the outside of the
+   region, the largest blank rectangle of the figure as spread, and channels drawn out by rows too few.
+4. **Regions, not coordinates** (`page.regions`, `regionPage` in `src/house.mjs`). The style states a margin, where the
+   figure starts and ends, and a side column; every edge follows, the figure and the column share their top and foot,
+   and the engine and the page read one result. Where the figure stands is worked out once (`plateFrame`); the data named the register's
+   place on a `swiss` page before.
+5. **The key is cut from the figure** (`src/poster/key.mjs`). Its samples are drawn by the functions that draw the cards and
+   the lines, at the figure's scale. Parts drawn alike share a sample with the kinds they are, and a mark the figure does
+   not draw has none.
+6. **A tier's name takes no column.** Of the 82 published views 4 declare tiers, so a lettered rail stood on two plates of
+   one work and on no other. Declared tiers still fix a figure's rows. Their names are not printed on these pages, as the
+   drawing sheet has never printed them.
+7. **Too much is refused, not shrunk.** A view the grid does not hold at the least step is refused with `plate_unfittable`,
+   which names its parts and relations, so its author splits it.
 
-A sample in the key is a miniature of what the figure draws, not a redrawing of it: the hand's measures are figure
-pixels (`figure.hand`), so the key converts them to points at the plate's scale (`1 / (pixelsPerPoint * scale)`)
-for its stroke weights, its double outline's inset, its hatch gap and line width and the wobble's amplitude and
-pitch. The emphasis line stood in every key although no plate of the ETHOS samples drew one, and at the card's heavy
-weight (`hand.heavy` 3.3 pt) rather than the emphasised wire's own: it now stands only where the plate's drawn rows
-include `emphasis`, in the hub's colour and at the table's relation stroke doubled by its emphasis factor. The
-Spanish emphasis line was shortened to fit the key's column (`relaciones hacia el eje`).
+`swiss` takes the same contract in this Change. Its head gave up 176 pt of height to the figure, whose views it had drawn at
+up to 1.4 times the density, and its names are no longer set in capitals, in which the longest did not fit any card.
 
-### All styles, read again
+### Measured
 
-The same reading was given to the other five styles (measured 2026-12-23 on the ETHOS model in both languages):
+Both languages of ETHOS (11 views) and architecture-publisher (6), in `notebook`, 2026-12-23; the first span is the
+reader's, read off the pages:
 
-- `drawing` already names `columns`: every plate is columns, 94–97% of the box's width, the same in both languages.
-- `swiss` named no composition: Chinese drew `proof` and `structure` as matrices while English drew every plate in
-  tiers. It now names `tiers`; both languages draw tiers on every plate.
-- `register`, `monograph` and `signature` draw the plate's body beside a reading column, where the matrix, radial
-  and spine rules were calibrated; they keep the engine's rules, and on the ETHOS model all three draw tiers on
-  every plate in both languages.
-- Tier labels (the letter and name column at the figure's left) come from the model's declared tiers, not from the
-  style: architecture-publisher declares tiers on `overview` and `layout`, ETHOS on no view. Naming the
-  composition removed the case where one language of a view showed labels and the other did not; a work that
-  wants labels on every plate declares its tiers in its model.
+| Measure                                         | Commit `5c97f554` | On the grid |
+| ----------------------------------------------- | ----------------- | ----------- |
+| Type steps in one work                          | 5                 | 1           |
+| Views whose cards stand alike in both languages | not kept          | 17 of 17    |
+| Cards' span of the region's width               | 57 to 100%        | 100%        |
+| Plates that draw their hub's lines, ETHOS       | 0 of 11           | 7 of 11     |
+
+Not reached: of the other four works, aigw-client takes a smaller step in English than in Chinese, one view each of ddwg
+and openai-responses-proxy may take another arrangement in one language where the first does not fit its words, and
+filmkit's `narration` (9 parts, 17 relations) is refused in English.
+
+### The other styles
+
+`register`, `monograph` and `signature` compose each plate for itself beside a reading column, and `drawing` composes in
+columns. The first three share the faults above: of the 11 ETHOS views 8 are set at another type step in Chinese than in
+English. They are the house's published pages, so they move to the grid in a Change of their own, once the owner has
+seen it on these two.
 
 ## Risks / Trade-offs
 

@@ -1051,27 +1051,22 @@
 /// cuts it off. It shows as many of the figure's px as it is wide in points at the figure's scale, so the figure
 /// keeps its size and its place, in the PDF too.
 #let _hair = 0.01pt
-#let _plate(p, body-top: _e.bodyTop * 1pt, body-bottom: _frame.body-bottom, body-left: margin) = {
+#let _plate(p) = {
   let body = page-width - 2 * margin
-  // The plate's step, densified where a page that draws its whole plate around its figure (a sheet or the Swiss
-  // poster) draws this figure smaller on the same plate.
-  let scale = p.at("scale", default: none)
-  let k = 1pt / (_house.plate.pixelsPerPoint * if scale == none { 1 } else { scale })
-  let width = p.figureWidth * k
-  let whole = p.standfirst == none
-  let height = if whole { body-bottom - body-top } else { p.figureHeight * k }
-  let figure-top = if whole { body-top } else { body-bottom - height }
-  if p.notes != none and _swiss-look == none and _notebook-look == none { _notes(p.notes) }
-  // A sheet draws its key down the right margin; no reading column stands beside a sheet's or a Swiss page's figure.
+  let k = 1pt / p.frame.pixelsPerPoint
+  let (figure-left, figure-top) = (p.frame.x * 1pt, p.frame.y * 1pt)
+  let (width, height) = (p.frame.width * 1pt, p.frame.height * 1pt)
+  if p.notes != none { _notes(p.notes) }
+  // The register's figure gives up width to its reading; a page that states its figure's box has its own columns.
   if _sheet-look == none and _swiss-look == none and _notebook-look == none and width < body - 1pt and p.notes == none {
     _reading(p, margin + width + 40pt, body - width - 40pt, height)
   }
-  if p.standfirst != none and _swiss-look == none and _notebook-look == none { _standfirst(p.standfirst, p.summary) }
-  place(top + left, dx: body-left, dy: figure-top, figure(alt: p.alt, box(width: width, height: height, {
+  if p.standfirst != none { _standfirst(p.standfirst, p.summary) }
+  place(top + left, dx: figure-left, dy: figure-top, figure(alt: p.alt, box(width: width, height: height, {
     let canvas = (width: page-width - _hair, height: page-width - _hair)
     let shown = (canvas.width / k, canvas.height / k).map(str)
-    place(top + left, dx: -body-left, dy: -figure-top, pdf.artifact(image(bytes("<svg xmlns='http://www.w3.org/2000/svg' width='"
-      + shown.at(0) + "' height='" + shown.at(1) + "' viewBox='-" + str(body-left / k) + " -" + str(figure-top / k) + " "
+    place(top + left, dx: -figure-left, dy: -figure-top, pdf.artifact(image(bytes("<svg xmlns='http://www.w3.org/2000/svg' width='"
+      + shown.at(0) + "' height='" + shown.at(1) + "' viewBox='-" + str(figure-left / k) + " -" + str(figure-top / k) + " "
       + shown.join(" ") + "'>" + read(p.file) + "</svg>"), format: "svg", width: canvas.width, height: canvas.height)))
     for r in p.runs {
       let set-run = text.with(font: if r.at("face", default: "sans") == "mono" { mono } else { sans },
@@ -1096,13 +1091,13 @@
       let first = p.runs.find(r => r.at("component", default: none) == d.id)
       if first != none {
         let set-run = text.with(font: sans, size: first.size * k, weight: if first.weight >= 600 { "semibold" } else { "regular" })
-        context place(top + left, dx: body-left + first.x * k + measure(set-run(first.text)).width + _line.smallRing,
+        context place(top + left, dx: figure-left + first.x * k + measure(set-run(first.text)).width + _line.smallRing,
           dy: figure-top + (first.baseline - first.size * 0.42) * k,
           text(font: sans, size: first.size * 0.6 * k, fill: ink, top-edge: "baseline", bottom-edge: "baseline", str(d.number)))
       }
     }
   } else {
-    for d in p.discs { _disc(body-left + d.x * k, figure-top + d.y * k, d.number, p.notes.disc) }
+    for d in p.discs { _disc(figure-left + d.x * k, figure-top + d.y * k, d.number, p.notes.disc) }
   }
 }
 
@@ -1113,7 +1108,7 @@
   let sh = _sheet-look
   let (x0, y0) = (_sheet-body.left * 1pt, _sheet-body.top * 1pt)
   let pt(n) = n * 1pt
-  let k = 1pt / (_house.plate.pixelsPerPoint * p.at("scale", default: 1))
+  let k = 1pt / p.frame.pixelsPerPoint
   let size = sh.markSize * 1pt
   let height = sh.markHeight * 1pt
   // A mark's box is its capitals' own height, so that the box centres the letters inside the square or ring, not
@@ -1426,295 +1421,167 @@
 /// schedules and the drawing block closing the page.
 #let _sheet-page(p) = {
   let body = _sheet-body
-  _plate(p, body-top: body.top * 1pt, body-bottom: body.bottom * 1pt, body-left: body.left * 1pt)
+  _plate(p)
   _sheet-marks(p)
   _sheet-reading(p)
   _sheet-block(p)
 }
 
-// A page drawn as the Swiss style (`foot: "swiss"`): a grid poster. A heavy rule across the body under twelve column
-// ticks; the plate's number in the accent, a large bold grotesque title and its question at the left; the view's
-// counts of parts, relations and paths as large figures at the right; its statements numbered down the left column;
-// the figure in its box; a key of colour blocks with counts at the left; and a foot of a heavy rule over a line
-// naming the work at the left and the publisher at the right.
+/// A page's key beside its figure: its title over one row for each sample the engine drew with the figure's own pen, at
+/// the figure's own scale, and what the sample stands for: the kinds drawn so, each with its count, or the line's name.
+/// The rows are set by the layout and not by coordinates, so a name that takes two lines moves the rows under it.
+#let _samples(p, title, look, width, fill: ink) = {
+  let k = 1pt / p.frame.pixelsPerPoint
+  let named(sample) = if "kinds" in sample {
+    sample.kinds.map(kind => [#kind.label #h(0.3em)×#h(0.3em)#str(kind.count)]).join(linebreak())
+  } else { sample.label }
+  let line = 0.72em
+  block(width: width, {
+    set par(leading: look.pitch * 1pt - look.size * line.em * 1pt, spacing: 0pt, justify: false)
+    set text(size: look.size * 1pt, fill: fill, top-edge: line, bottom-edge: "baseline")
+    grid(columns: (auto, 1fr), column-gutter: look.gap * 1pt, row-gutter: look.row * 1pt, align: horizon,
+      ..if title == none { () } else { (grid.cell(colspan: 2, inset: (bottom: 4pt), text(size: look.titleSize * 1pt, title)),) },
+      ..p.samples.map(sample => (
+        pdf.artifact(image(bytes(sample.svg), format: "svg", width: sample.width * k, height: sample.height * k)),
+        named(sample),
+      )).flatten())
+  })
+}
+
+// A page drawn as the Swiss style (`foot: "swiss"`): a grid poster in four regions, whose edges the tokens derive from the
+// page (`regionPage`, src/house.mjs). The head stands under a heavy rule and twelve column ticks: the plate's number in
+// the accent, a large bold grotesque title and its question at the left, the view's counts of parts, relations and
+// paths as large figures at the right. The side column holds the view's statements, numbered from its top, and the key
+// at its foot; the figure fills its region beside them. The foot is a heavy rule over the work and the publisher.
 #let _swiss-page(p, r) = {
   let s = _swiss-look
   let sw = p.swiss
   let pt(n) = n * 1pt
-  let m = pt(s.margin)
-  let body = page-width - 2 * m
+  let (body, side) = (_page-look.body, _page-look.side)
+  let m = pt(side.left)
+  let (across, side-width) = (pt(body.right - side.left), pt(side.right - side.left))
   let zh = r.locale.split("-").first() == "zh"
   let up(it) = if zh { it } else { upper(it) }
   let track(n) = if zh { 0pt } else { n * 1pt }
-  let col(k) = m + k * body / s.rule.ticks
-  let fills = (accent: ochre, ink: ink, paper: paper, field: rgb(_house.dye.newest))
-  // A run of text whose first baseline stands at y, within a width it wraps in.
-  let run(x, y, it, size, weight: "regular", fill: ink, w: none, pitch: 1em, tracking: 0pt, at-end: false) = {
-    if w == none { place(top + left, dx: x, dy: y, text(size: size, weight: weight, fill: fill, tracking: tracking, top-edge: "baseline", bottom-edge: "baseline", it)) } else {
-      place(top + left, dx: x, dy: y, block(width: w, {
-        set par(leading: pitch, spacing: 0pt, justify: false)
-        set align(if at-end { right } else { left })
-        set text(size: size, weight: weight, fill: fill, tracking: tracking, top-edge: "baseline", bottom-edge: "baseline")
-        it
-      }))
-    }
-  }
+  let refused(what) = panic("overview_swiss_refused: " + what)
+  let set-run(it, size, weight: "regular", fill: ink, tracking: 0pt) = text(size: size, weight: weight, fill: fill,
+    tracking: tracking, top-edge: "baseline", bottom-edge: "baseline", it)
+  let at(x, y, it) = place(top + left, dx: x, dy: y, it)
   // The grid's ticks and the heavy rule over the title.
   for k in range(s.rule.ticks + 1) {
-    let x = if k == s.rule.ticks { m + body - pt(s.rule.tickLength) } else { col(k) }
-    place(top + left, dx: x, dy: pt(s.rule.tickTop), line(length: pt(s.rule.tickLength), angle: 90deg, stroke: pt(s.rule.tickWidth) + mid))
+    let x = if k == s.rule.ticks { across - pt(s.rule.tickLength) } else { k * across / s.rule.ticks }
+    at(m + x, pt(s.rule.tickTop), line(length: pt(s.rule.tickLength), angle: 90deg, stroke: pt(s.rule.tickWidth) + mid))
   }
-  place(top + left, dx: m, dy: pt(s.rule.top), rect(width: body, height: pt(s.rule.height), fill: ink))
-  // The title block: the plate's number in the accent, its title and its question; the view's counts at the right.
-  run(m, pt(s.title.numberTop), up(p.number), pt(s.title.numberSize), weight: "bold", fill: ochre, tracking: track(1.2))
-  run(m, pt(s.title.top), p.title, pt(s.title.size), weight: "bold", w: pt(s.title.width), pitch: pt(s.title.pitch), tracking: track(-1.5))
-  run(m, pt(s.title.questionTop), p.question, pt(s.title.questionSize), w: pt(s.title.questionWidth), pitch: pt(s.title.questionPitch))
+  at(m, pt(s.rule.top), rect(width: across, height: pt(s.rule.height), fill: ink))
+  // The head: the title and its question end before the counts begin.
+  let counted = m + s.counts.first * across / s.rule.ticks
+  let title = set-run(p.title, pt(s.title.size), weight: "bold", tracking: track(-1))
+  let question = set-run(p.question, pt(s.title.questionSize))
+  context {
+    for (it, what) in ((title, "title"), (question, "question")) {
+      if m + measure(it).width + 24pt > counted { refused("the " + what + " runs into the counts") }
+    }
+  }
+  at(m, pt(s.title.numberBaseline), set-run(up(p.number), pt(s.title.numberSize), weight: "bold", fill: ochre, tracking: track(1.2)))
+  at(m, pt(s.title.baseline), title)
+  at(m, pt(s.title.questionBaseline), question)
   let counts = ((sw.counts.parts, sw.counts.labels.parts), (sw.counts.relations, sw.counts.labels.relations), (sw.counts.paths, sw.counts.labels.paths))
+  let step = (m + across - counted) / counts.len()
   for (k, (n, label)) in counts.enumerate() {
-    let x = col(s.counts.first) + k * pt(s.counts.step)
-    context {
-      let wide = measure(text(str(n), size: pt(s.counts.size), weight: "bold", tracking: track(-1.5))).width
-      if wide > pt(s.counts.step - 8) { panic("overview_swiss_refused: the count " + str(n) + " is wider than its column") }
-    }
-    run(x, pt(s.counts.top), str(n), pt(s.counts.size), weight: "bold", tracking: track(-1.5))
-    run(x, pt(s.counts.top + s.counts.labelTop), up(label), pt(s.counts.labelSize), fill: mid, tracking: track(1.2), w: pt(s.counts.labelWidth), pitch: pt(s.counts.labelPitch))
+    let (figure, name) = (set-run(str(n), pt(s.counts.size), weight: "bold", tracking: track(-1)),
+      set-run(up(label), pt(s.counts.labelSize), fill: mid, tracking: track(0.8)))
+    context if calc.max(measure(figure).width, measure(name).width) > step - 8pt { refused("the count of " + label + " is wider than its column") }
+    at(counted + k * step, pt(s.title.baseline), figure)
+    at(counted + k * step, pt(s.title.questionBaseline), name)
   }
-  // The fit of the grid: the title above its question, the question above the statements and the figure, the
-  // statements above the key, the key above the foot rule and clear of the figure's column, and the two foot texts apart.
+  _plate(p)
+  // The side column: the statements over the key.
+  let statements = block(width: side-width, {
+    set par(leading: pt(s.statements.pitch) - 0.72em, spacing: 0pt, justify: false)
+    set text(size: pt(s.statements.size), top-edge: 0.72em, bottom-edge: "baseline")
+    grid(columns: (pt(s.statements.indent), 1fr), row-gutter: pt(s.statements.after),
+      ..sw.statements.enumerate().map(((k, said)) => (text(weight: "bold", fill: ochre, str(k + 1)), said)).flatten())
+  })
+  let key = _samples(p, none, s.key, side-width)
   context {
-    let box = _page-look.body
-    let tall(it, size, weight, fill, w, pitch, tracking) = measure(block(width: w, {
-      set par(leading: pitch, spacing: 0pt, justify: false)
-      set text(size: size, weight: weight, fill: fill, tracking: tracking, top-edge: "baseline", bottom-edge: "baseline")
-      it
-    })).height
-    if pt(s.title.top) + tall(p.title, pt(s.title.size), "bold", ink, pt(s.title.width), pt(s.title.pitch), track(-1.5)) > pt(s.title.questionTop) + 0.01pt {
-      panic("overview_swiss_refused: the title takes more lines than fit above its question")
-    }
-    let question-bottom = pt(s.title.questionTop) + tall(p.question, pt(s.title.questionSize), "regular", ink, pt(s.title.questionWidth), pt(s.title.questionPitch), track(0))
-    if question-bottom > calc.min(pt(s.statements.top), pt(box.top)) + 0.01pt {
-      panic("overview_swiss_refused: the question takes more lines than fit above the statements and the figure")
-    }
-  }
-  // The view's statements, numbered down the left column.
-  context {
-    let y = pt(s.statements.top)
-    for (k, said) in sw.statements.enumerate() {
-      run(m, y, str(k + 1), pt(s.statements.numberSize), weight: "bold", fill: ochre)
-      run(m + pt(s.statements.indent), y, said, pt(s.statements.size), w: pt(s.statements.width), pitch: pt(s.statements.pitch))
-      let height = measure(block(width: pt(s.statements.width), {
-        set par(leading: pt(s.statements.pitch), spacing: 0pt, justify: false)
-        set text(size: pt(s.statements.size), top-edge: "baseline", bottom-edge: "baseline")
-        said
-      })).height
-      y += height + pt(s.statements.after)
-    }
-    if sw.statements.len() > 0 and y - pt(s.statements.after) > pt(s.key.top) + 0.01pt {
-      panic("overview_swiss_refused: the statements run past the key")
-    }
-  }
-  // The figure in the box the page states (`page.body`, in points from the page's edges).
-  let box = _page-look.body
-  _plate(p, body-top: pt(box.top), body-bottom: pt(box.bottom), body-left: pt(box.left))
-  // The key: each kind's colour block with its name and count. A view of many kinds sets the rows closer so that
-  // the last stays above the foot rule; a view whose rows cannot close enough is refused.
-  let n = sw.kinds.len()
-  let room = pt(s.foot.ruleTop - s.key.top) - pt(s.key.blockHeight * 0.28) - 4pt
-  let step = if n > 1 { calc.min(pt(s.key.step), room / (n - 1)) } else { pt(s.key.step) }
-  if n > 1 and step < pt(s.key.size * 1.3) { panic("overview_swiss_refused: the key runs past the foot rule") }
-  let y = pt(s.key.top)
-  for kind in sw.kinds {
-    context {
-      let label = [#kind.label #h(pt(6)) #text(weight: "bold")[#str(kind.count)]]
-      if measure(text(label, size: pt(s.key.size))).width > pt(box.left) - (m + pt(s.key.gap)) + 0.01pt {
-        panic("overview_swiss_refused: the key's label " + kind.label + " runs into the figure's column")
-      }
-    }
-    place(top + left, dx: m, dy: y - pt(s.key.blockHeight * 0.72), rect(width: pt(s.key.blockWidth), height: pt(s.key.blockHeight), fill: fills.at(kind.fill), stroke: if kind.fill == "paper" { pt(s.key.stroke) + ink } else { none }))
-    run(m + pt(s.key.gap), y, [#kind.label #h(pt(6)) #text(weight: "bold")[#str(kind.count)]], pt(s.key.size))
-    y += step
-  }
-  if n > 0 and y - step + pt(s.key.blockHeight * 0.28) > pt(s.foot.ruleTop) + 0.01pt {
-    panic("overview_swiss_refused: the key runs past the foot rule")
+    let (above, below) = (measure(statements).height, measure(key).height)
+    if above + below + 24pt > pt(side.bottom - side.top) { refused("the statements and the key do not both fit the side column") }
+    at(m, pt(side.top), statements)
+    at(m, pt(side.bottom) - below, key)
   }
   // The foot: a heavy rule over a line of facts at the left and the publisher at the right.
-  place(top + left, dx: m, dy: pt(s.foot.ruleTop), rect(width: body, height: pt(s.foot.ruleHeight), fill: ink))
-  let left = sw.foot.work
-  if sw.foot.revision != none { left += "   " + sw.foot.revision }
-  if sw.foot.date != none { left += "   " + sw.foot.date }
-  let right-text = sw.foot.publisher
-  if sw.foot.license != none { right-text += "   " + sw.foot.license }
+  at(m, pt(s.foot.ruleTop), rect(width: across, height: pt(s.foot.ruleHeight), fill: ink))
+  let joined(facts) = up(facts.filter(fact => fact != none and fact != "").join("   "))
+  let work = set-run(joined((sw.foot.work, sw.foot.revision, sw.foot.date)), pt(s.foot.size), weight: "bold", tracking: track(1.2))
+  let publisher = set-run(joined((sw.foot.publisher, sw.foot.license)), pt(s.foot.size), tracking: track(1.2))
   context {
-    let left-w = measure(text(up(left), size: pt(s.foot.size), weight: "bold", tracking: track(1.2))).width
-    let right-w = measure(text(up(right-text), size: pt(s.foot.size), tracking: track(1.2))).width
-    if right-w > pt(600) + 0.01pt or left-w + right-w + pt(24) > body + 0.01pt {
-      panic("overview_swiss_refused: the foot's two texts meet")
-    }
+    let (left-w, right-w) = (measure(work).width, measure(publisher).width)
+    if left-w + right-w + 24pt > across { refused("the foot's two texts meet") }
+    at(m, pt(s.foot.baseline), work)
+    at(m + across - right-w, pt(s.foot.baseline), publisher)
   }
-  run(m, pt(s.foot.top), up(left), pt(s.foot.size), weight: "bold", tracking: track(1.2))
-  run(page-width - m - pt(600), pt(s.foot.top), up(right-text), pt(s.foot.size), tracking: track(1.2), w: pt(600), at-end: true)
 }
 
-// The notebook page's dot grid and hand-drawn strokes: the prototype's deterministic wobble (`rnd`, `wobble`), in
-// points, so the same seed draws the same key on every build. The figure's own strokes are drawn by the engine.
+// The notebook page's dot grid, under everything the page draws.
 #let _notebook-dots() = {
   let d = _notebook-look.dot
   rect(width: page-width, height: page-height, stroke: none,
     fill: tiling(size: (d.pitch * 1pt, d.pitch * 1pt))[#place(dx: d.offset * 1pt, dy: d.offset * 1pt, circle(radius: d.radius * 1pt, fill: rgb(d.color)))])
 }
-#let _nb-rnd(n) = { let v = calc.sin(n * 12.9898 + 4.1414) * 43758.5453; 2 * (v - calc.floor(v)) - 1 }
-#let _nb-wobble(a, b, seed, amp, pitch) = {
-  let (ax, ay) = a
-  let (bx, by) = b
-  let (dx, dy) = ((bx - ax).pt(), (by - ay).pt())
-  let len = calc.sqrt(dx * dx + dy * dy)
-  let n = calc.max(2, int(len / pitch))
-  let (nx, ny) = if len == 0 { (0, 0) } else { (-dy / len, dx / len) }
-  range(1, n).map(k => {
-    let t = k / n
-    let o = _nb-rnd(seed + k) * amp
-    (ax + (bx - ax) * t + nx * o * 1pt, ay + (by - ay) * t + ny * o * 1pt)
-  })
-}
-// The figure's hand measures are figure pixels; `px` is one of them in points at the plate's scale (1 / (pixels per
-// point * scale)), so a sample the key draws from the same hand look is the size of the card or wire it stands for.
-#let _nb-stroke(pts, c, seed, w, px) = {
-  let h = _look.figure.hand
-  for pass in (0, 1) {
-    let s = seed + pass * 977
-    let q = (pts.first(),)
-    for k in range(1, pts.len()) { q += _nb-wobble(pts.at(k - 1), pts.at(k), s + k * 31, h.amp * px, h.pitch * px); q.push(pts.at(k)) }
-    place(top + left, curve(stroke: (paint: c, thickness: if pass == 0 { w } else { w * h.second }, cap: "round", join: "round"),
-      curve.move(q.first()), ..q.slice(1).map(p => curve.line(p))))
-  }
-}
-#let _nb-rect(x, y, wd, ht, c, seed, w, px) = _nb-stroke(((x - 2 * px * 1pt, y), (x + wd + 1 * px * 1pt, y + 1 * px * 1pt), (x + wd, y + ht + 1 * px * 1pt), (x - 1 * px * 1pt, y + ht), (x, y - 2 * px * 1pt)), c, seed, w, px)
-#let _nb-hatch(px) = {
-  let h = _look.figure.hand
-  let g = h.gap * px * 1pt
-  let tint = rgb(h.hatch).transparentize(h.hatchFade * 100%)
-  tiling(size: (g, g))[#place(line(start: (0pt, g), end: (g, 0pt), stroke: calc.max(0.8 * px * 1pt, g * h.hatchWidth) + tint))]
-}
 
-// A page drawn as the notebook style (`foot: "notebook"`): dot-grid paper. The title marked by a highlighter swash
-// with its question and the plate's line under it; the view's summary on a sticky note with its tape at the right;
-// the figure in its box; a key of hand-drawn samples with counts in the right margin; and a foot line.
+// A page drawn as the notebook style (`foot: "notebook"`): dot-grid paper with four regions, whose edges the tokens
+// derive from the page (`regionPage`, src/house.mjs). The head holds the title on its highlighter swash, the question
+// and, over the side column, the plate's number. The figure fills its region. The side column stands as tall as the
+// figure: the view's summary on a taped note at its top, the key at its foot. The foot holds one line of facts.
 #let _notebook-page(p, r) = {
   let s = _notebook-look
   let nb = p.notebook
-  let hand = _look.figure.hand
   let pt(n) = n * 1pt
-  let m = pt(s.margin)
-  let body = _page-look.body
-  let title-fill = rgb(s.title.swash.fill).transparentize(100% - s.title.swash.opacity * 100%)
-  let note-fill = rgb(s.note.fill)
-  let tape-fill = rgb(s.note.tape.fill).transparentize(100% - s.note.tape.opacity * 100%)
-  // A run of text whose first baseline stands at y, within a width it wraps in.
-  let run(x, y, it, size, fill: ink, w: none, pitch: 1em) = {
-    if w == none { place(top + left, dx: x, dy: y, text(size: size, fill: fill, top-edge: "baseline", bottom-edge: "baseline", it)) } else {
-      place(top + left, dx: x, dy: y, block(width: w, {
-        set par(leading: pitch, spacing: 0pt, justify: false)
-        set text(size: size, fill: fill, top-edge: "baseline", bottom-edge: "baseline")
-        it
-      }))
-    }
-  }
-  let tall(it, size, fill, w, pitch) = measure(block(width: w, {
-    set par(leading: pitch, spacing: 0pt, justify: false)
-    set text(size: size, fill: fill, top-edge: "baseline", bottom-edge: "baseline")
-    it
-  })).height
-  // The title with its highlighter swash, the question and the plate's line.
+  let (body, side) = (_page-look.body, _page-look.side)
+  let (margin, side-width) = (pt(body.left), pt(side.right - side.left))
+  let refused(what) = panic("overview_notebook_refused: " + what)
+  let run(x, y, it, size, fill: ink) = place(top + left, dx: x, dy: y,
+    text(size: size, fill: fill, top-edge: "baseline", bottom-edge: "baseline", it))
   context {
-    let wide = measure(text(font: display, size: pt(s.title.size), p.title)).width
-    if m + wide > pt(s.note.left) - 20pt { panic("overview_notebook_refused: the title runs into the sticky note") }
-    place(top + left, dx: m - 6pt, dy: pt(s.title.top - s.title.swash.height), skew(ax: s.title.swash.skew * 1deg, rect(width: wide + 16pt, height: pt(s.title.swash.height), fill: title-fill, stroke: none)))
+    let wide(it, size) = measure(text(size: size, it)).width
+    let room = pt(body.right - body.left)
+    let title = wide(p.title, pt(s.title.size))
+    if title > room { refused("the title is wider than the figure") }
+    if wide(p.question, pt(s.title.questionSize)) > room { refused("the question is wider than the figure") }
+    let swash = s.title.swash
+    place(top + left, dx: margin - 6pt, dy: pt(s.title.baseline - swash.height), skew(ax: swash.skew * 1deg,
+      rect(width: title + 16pt, height: pt(swash.height), stroke: none,
+        fill: rgb(swash.fill).transparentize(100% - swash.opacity * 100%))))
   }
-  run(m, pt(s.title.top), p.title, pt(s.title.size))
-  run(m, pt(s.title.questionTop), p.question, pt(s.title.questionSize), fill: ink.lighten(25%), w: pt(s.title.questionWidth), pitch: pt(s.title.questionPitch))
+  run(margin, pt(s.title.baseline), p.title, pt(s.title.size))
+  run(margin, pt(s.title.questionBaseline), p.question, pt(s.title.questionSize), fill: ink.lighten(25%))
+  run(pt(side.left), pt(s.title.questionBaseline), nb.plate, pt(s.title.plateSize), fill: ochre)
+  _plate(p)
+  let note = if nb.note == none { none } else {
+    box(width: side-width, fill: rgb(s.note.fill),
+      inset: (x: pt(s.note.padX), top: pt(s.note.padTop), bottom: pt(s.note.padBottom)), {
+        set par(leading: pt(s.note.pitch), spacing: 0pt, justify: false)
+        set text(size: pt(s.note.size), top-edge: "baseline", bottom-edge: "baseline")
+        nb.note
+      })
+  }
+  let key = _samples(p, nb.key, s.key, side-width)
   context {
-    let bottom = pt(s.title.questionTop) + tall(p.question, pt(s.title.questionSize), ink.lighten(25%), pt(s.title.questionWidth), pt(s.title.questionPitch))
-    if bottom > pt(s.title.lineTop) + 0.01pt { panic("overview_notebook_refused: the question takes more lines than fit above the plate's line") }
+    let (above, below) = (if note == none { 0pt } else { measure(note).height }, measure(key).height)
+    if above + below + 24pt > pt(side.bottom - side.top) { refused("the summary's note and the key do not both fit the side column") }
+    place(top + left, dx: pt(side.left), dy: pt(side.bottom) - below, key)
   }
-  run(m, pt(s.title.lineTop), nb.plate, pt(s.title.lineSize), fill: ochre)
-  // The figure in the box the page states (`page.body`, in points from the page's edges).
-  _plate(p, body-top: pt(body.top), body-bottom: pt(body.bottom), body-left: pt(body.left))
-  // The summary on its sticky note with its tape, at the right of the header band: its first sentence only. A note
-  // whose text runs into the figure is refused, so the author shortens the view's summary.
-  if nb.note != none {
-    let note = box(width: pt(s.note.width), fill: note-fill, inset: (x: pt(s.note.padX), top: pt(s.note.padTop), bottom: pt(s.note.padBottom)), {
-      set par(leading: pt(s.note.pitch), spacing: 0pt, justify: false)
-      set text(size: pt(s.note.size), top-edge: "baseline", bottom-edge: "baseline")
-      par(nb.note)
-    })
-    context {
-      if pt(s.note.top) + measure(note).height + 12pt > pt(body.top) {
-        panic("overview_notebook_refused: the summary's note runs into the figure")
-      }
-    }
-    place(top + left, dx: pt(s.note.left), dy: pt(s.note.top), rotate(s.note.rotate * 1deg, origin: center, note))
-    place(top + left, dx: pt(s.note.tape.left), dy: pt(s.note.tape.top), rotate(s.note.tape.rotate * 1deg, origin: center, rect(width: pt(s.note.tape.width), height: pt(s.note.tape.height), fill: tape-fill, stroke: none)))
+  if note != none {
+    let tape = s.note.tape
+    place(top + left, dx: pt(side.left), dy: pt(side.top), rotate(s.note.rotate * 1deg, origin: center, note))
+    place(top + left, dx: pt((side.left + side.right - tape.width) / 2), dy: pt(side.top - tape.height / 2),
+      rotate(tape.rotate * 1deg, origin: center, rect(width: pt(tape.width), height: pt(tape.height), stroke: none,
+        fill: rgb(tape.fill).transparentize(100% - tape.opacity * 100%))))
   }
-  // The key at the foot of the right column, its last row on the figure's bottom edge: the kinds' hand-drawn samples
-  // with their names and counts, then the accent's line. A view of many kinds sets its rows closer, and a view whose
-  // rows cannot close above the figure's top is refused.
-  let kx = pt(s.key.left)
-  let right = page-width - m
-  // The plate's scale and one figure pixel in points: the key's samples use the figure's own hand at that size, and
-  // its emphasis line stands only where the figure drew one (`lines`, the rows the figure's table of lines drew).
-  let px = 1 / (_house.plate.pixelsPerPoint * if p.at("scale", default: none) == none { 1 } else { p.scale })
-  let emphatic = "emphasis" in p.at("lines", default: ())
-  let n = nb.kinds.len()
-  let bottom = pt(s.key.bottom)
-  let step = if n > 0 { calc.min(pt(s.key.step), (bottom - pt(body.top) - pt(s.key.after)) / n) } else { pt(s.key.step) }
-  let first = bottom - n * step
-  // A key whose rows would stand closer than a sample is tall, or whose title would rise above the figure's top, is
-  // refused: a view of too many kinds asks its author to cut the kinds down.
-  if n > 0 and (step < pt(s.key.sampleHeight) or first - pt(s.key.after) - pt(s.key.titleSize) < pt(body.top)) {
-    panic("overview_notebook_refused: the key does not fit its column")
-  }
-  run(kx, first - pt(s.key.after), nb.key, pt(s.key.titleSize))
-  for (k, kind) in nb.kinds.enumerate() {
-    let y = first + k * step
-    let box-top = y - 16pt
-    let wd = pt(s.key.sampleWidth)
-    let ht = pt(s.key.sampleHeight)
-    let label = [#kind.label #h(pt(6)) × #h(pt(6)) #str(kind.count)]
-    context if measure(text(size: pt(s.key.size), label)).width > right - (kx + pt(s.key.gap)) + 0.01pt {
-      panic("overview_notebook_refused: the key's label " + kind.label + " passes the margin")
-    }
-    place(top + left, dx: kx + 2pt, dy: box-top + 2pt, rect(width: wd - 4pt, height: ht - 4pt, stroke: none, fill: paper))
-    if kind.fill == "accent" {
-      place(top + left, dx: kx + 2pt, dy: box-top + 2pt, rect(width: wd - 4pt, height: ht - 4pt, stroke: none, fill: _nb-hatch(px)))
-    }
-    let weight = (if kind.fill == "ink" { hand.heavy } else { hand.weight }) * px * 1pt
-    _nb-rect(kx, box-top, wd, ht, ink, 900 + k * 7, weight, px)
-    if kind.fill == "paper" {
-      let inset = 4 * px * 1pt
-      _nb-rect(kx + inset, box-top + inset, wd - 2 * inset, ht - 2 * inset, ink, 950 + k * 7, hand.double * px * 1pt, px)
-    }
-    run(kx + pt(s.key.gap), y, label, pt(s.key.size))
-  }
-  if emphatic {
-    // The emphasised wire's own weight and colour (`colorsOf`: the hub's role, the palette's accent; the table's
-    // relation stroke doubled by its emphasis factor).
-    let wire = _house.lines.rows.relation.stroke * _house.lines.rows.emphasis.factor * px * 1pt
-    _nb-stroke(((kx, bottom - 4pt), (kx + pt(s.key.sampleWidth), bottom - 4pt)), ochre, 990, wire, px)
-    context if bottom + tall(nb.emphasis, pt(s.key.size), ochre, right - (kx + pt(s.key.gap)), pt(s.key.pitch)) > pt(s.foot.top) - 4pt {
-      panic("overview_notebook_refused: the key's emphasis runs into the foot")
-    }
-    run(kx + pt(s.key.gap), bottom, nb.emphasis, pt(s.key.size), fill: ochre, w: right - (kx + pt(s.key.gap)), pitch: pt(s.key.pitch))
-  }
-  // The foot: the work, revision, date and publisher on one line in the soft ink.
-  let parts = (nb.foot.work, nb.foot.revision, nb.foot.date, nb.foot.publisher)
-  let line = ()
-  for part in parts { if part != none and part != "" { line.push(part) } }
-  if nb.foot.license != none { line.push(nb.foot.license) }
-  let text-foot = line.join(" · ")
-  context if measure(text(size: pt(s.foot.size), text-foot)).width > page-width - 2 * m + 0.01pt {
-    panic("overview_notebook_refused: the foot passes the margin")
-  }
-  run(m, pt(s.foot.top), text-foot, pt(s.foot.size), fill: ink.lighten(35%))
+  let facts = (nb.foot.work, nb.foot.revision, nb.foot.date, nb.foot.publisher, nb.foot.license)
+  let foot = text(size: pt(s.foot.size), facts.filter(fact => fact != none and fact != "").join(" · "))
+  context if measure(foot).width > page-width - 2 * margin { refused("the foot is wider than the page") }
+  run(margin, pt(s.foot.baseline), foot, pt(s.foot.size), fill: ink.lighten(35%))
 }
 
 /// The two halves of a page of rows, the gap between them, and the four columns the facts under the index stand at.

@@ -1,9 +1,9 @@
 import assert from "node:assert/strict";
 import fs from "node:fs/promises";
 import test from "node:test";
-import { HOUSE as house } from "../src/house.mjs";
+import { HOUSE as house, plateFrame } from "../src/house.mjs";
 import { validateModel } from "../src/model/load.mjs";
-import { plateEntry, plateFace, plateFrame, plateScales } from "../src/pinned/face.mjs";
+import { plateEntry, plateFace, plateScales } from "../src/pinned/face.mjs";
 import { minimalModel } from "./fixtures/models.mjs";
 import {
   cardWork,
@@ -334,18 +334,22 @@ test("a plate's frame is where the house class sets its figure, under a summary 
     height: 634,
     pixelsPerPoint: 1.5,
   });
-  // The frame repeats the house class's arithmetic: these are the lines it repeats.
+  // A page that states its figure's box sets it there; a figure on a grid reaches past the box by its hang, and one
+  // drawn denser stands at its scale.
+  const region = { left: 60, top: 148, bottom: 848 };
+  assert.deepEqual(
+    plateFrame(
+      { width: 1800, height: 1080, reading: "none", region, hang: { x: 75, y: 15 }, scale: 2 },
+      house,
+    ),
+    { x: 60 - 25, y: 148 - 5, width: 600, height: 360, pixelsPerPoint: 3 },
+  );
+  // The house class sets the figure in the frame the record carries, and works none out.
   const typ = await fs.readFile(new URL("../src/overview/house.typ", import.meta.url), "utf8");
   for (const line of [
-    "#let _k = 1pt / _house.plate.pixelsPerPoint",
-    "#let margin = _house.page.margin * 1pt",
-    "#let _plate(p, body-top: _e.bodyTop * 1pt, body-bottom: _frame.body-bottom, body-left: margin) = {",
-    '  let k = 1pt / (_house.plate.pixelsPerPoint * p.at("scale", default: 1))',
-    "  let width = p.figureWidth * k",
-    "  let whole = p.standfirst == none",
-    "  let height = if whole { body-bottom - body-top } else { p.figureHeight * k }",
-    "  let figure-top = if whole { body-top } else { body-bottom - height }",
-    "  place(top + left, dx: body-left, dy: figure-top, figure(alt: p.alt, box(width: width, height: height, {",
+    "  let k = 1pt / p.frame.pixelsPerPoint",
+    "  let (figure-left, figure-top) = (p.frame.x * 1pt, p.frame.y * 1pt)",
+    "  let (width, height) = (p.frame.width * 1pt, p.frame.height * 1pt)",
   ])
     assert.equal(typ.includes(`\n${line}\n`), true, line);
   const record = await fs.readFile(new URL("../src/plates/record.mjs", import.meta.url), "utf8");

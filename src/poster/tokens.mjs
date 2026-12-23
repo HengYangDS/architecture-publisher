@@ -366,6 +366,8 @@ export function figureStyles(step, look = null) {
       // A card that centres its text keeps room around it in proportion to its name, as a drafting card is drawn: a
       // margin each side and a band over the name that the card's code stands in (`styles.<name>.figure.cardRoom`).
       room: look?.cardRoom ?? null,
+      // The paper between a card's edge and its text, in ems of its name, where a style's grid states it.
+      pad: look?.grid?.pad ?? null,
       // The size a card's name prints at, in points, and the least width a card prints at, in points: a drawing style
       // sets them as its prototype's sheet does: its names' size in cards of 190 pt at the narrowest. The figure
       // is drawn in px at its scale, so both follow the name's own type and hold their printed size at any scale.
@@ -430,7 +432,7 @@ export function figureMetrics(styles) {
   const unit = styles.name.size / 24;
   const round = (value) => Math.max(8, Math.round(value / 8) * 8);
   const separation = Math.max(POSTER.spacing.separation, round(2 * POSTER.wire.arrow * unit));
-  const pad = round(20 * unit);
+  const pad = round(styles.card?.pad ? styles.card.pad * styles.name.size : 20 * unit);
   // A style that names the size its card's name prints at, and the least width a card prints at, states them in points
   // of the sheet, as the prototype's does: a card's width keeps its share of its name's type at every step, so a
   // denser figure's cards keep the sheet's proportions.
@@ -452,7 +454,8 @@ export function figureMetrics(styles) {
     wire: Object.freeze({
       ...POSTER.wire,
       labelPadX: round(POSTER.wire.labelPadX * unit),
-      labelPadY: round(POSTER.wire.labelPadY * unit),
+      // On a style's grid the paper over and under a label keeps the baseline's step; elsewhere the spacing's.
+      labelPadY: styles.card?.pad ? POSTER.grid.baseline : round(POSTER.wire.labelPadY * unit),
       arrow: round(POSTER.wire.arrow * unit),
       maximumLabel: Math.min(360, round(POSTER.wire.maximumLabel * unit)),
     }),

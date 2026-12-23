@@ -102,28 +102,29 @@ remain pre-release contracts and may contain incompatible changes.
   statements numbered down the left column, a key of colour blocks with counts and a foot of facts over a rule. Its
   figures are flat fields filled by their kind's category (`figure.fill: "kind"`): the accent for the category the
   house marks with the accent, the ink for one outside the system, the paper within an ink stroke for the database
-  and the palette's lightest dye for the rest, with names in the contrasting ink; the figure takes its box on the
-  page and densifies, as a drawing sheet does, when the box refuses the view. Its palette is white paper, black
+  and the palette's lightest dye for the rest, with names in the contrasting ink. Its palette is white paper, black
   ink, greys and the accent, the accent the house's `seal.cinnabar` token named rather than written again; Work
   Sans Regular and Bold join the house's supply under the OFL.
-- A sixth page style of the house is `notebook` (札记): dot-grid paper in ink and blue, the title marked by a
-  highlighter stroke with its question and the plate's line under it, the view's summary's first sentence on a sticky note
-  with its tape at the top right, a hand-drawn figure in its box, a key of hand-drawn samples with counts at the
-  foot of the right column, and a foot line. A summary whose first sentence passes the header band into the figure,
-  a key whose rows would stand closer than a sample is tall or whose emphasis line would run into the foot, is
-  refused as `overview_notebook_refused`. Its figures draw every stroke by hand from a fixed seed: cards in wobbled
-  outlines, the accent's category hatched in orange on the paper, the outside category in a heavier outline, the
-  database in a double outline, wobbled wires and arrowheads in ink and the accent blue. The style names its
-  figure's composition (`tiers`) and its cards' printed type and least width (18 pt, 190 pt), so every view is
-  drawn in tiers at both languages and the figure fills its 1200 pt box; the key's samples are drawn from the same
-  hand at the plate's scale and its emphasis line stands only where the figure drew one. LXGW WenKai Regular
-  (霞鹜文楷) and its SIL Open Font License join the house's supply.
-- A page style that draws its whole page around its figure names its composition: `swiss` now names `tiers`, so a
-  view is no longer drawn as a matrix in one language and in tiers in the other. The matrix, radial and spine
-  rules still decide for the plate styles, which draw the plate's body beside a reading column.
+- A sixth page style of the house is `notebook` (札记): dot-grid paper in ink and blue, the title on a highlighter
+  stroke over its question, a hand-drawn figure, and a side column as tall as the figure with the first sentence of
+  the view's summary on a taped note at its top and the key at its foot. Every stroke is drawn from a fixed seed:
+  cards in wobbled outlines, the accent's category hatched in orange, the outside category in a heavier outline, the
+  database in a double one, and the relations into the view's hub in a heavier blue. What does not fit is refused as
+  `overview_notebook_refused`. LXGW WenKai Regular (霞鹜文楷) and its SIL Open Font License join the house's supply.
+- A page style may state a grid for its figures (`figure.grid`), as `notebook` and `swiss` do. A view's rows and columns
+  are chosen from its parts and relations before its words, so the languages of a work share one figure; the figures of
+  a work share one type step and one card and reach every side of their region; and a view the grid does not hold is
+  refused with `plate_unfittable`, naming its parts and relations. The key of such a page is drawn by the figure's own
+  pen: one sample for each mark the figure draws, the kinds drawn alike under one sample.
 
 ### Changed
 
+- The relations into a view's hub are drawn heavier, and keyed, on every build. The hub is read from the model, and a
+  build without a checkout drew its lines like any other.
+- A relation's label on a line at the figure's edge stands inside the figure. A layout whose label reached past the edge
+  was refused, so some plates of every style take another layout.
+- The data states where a figure stands on its page for every page style. It named the register's place on the pages of
+  `swiss`, and the register's scale on a drawing sheet drawn denser.
 - ETHOS 0.2.0-beta.18 replaces 0.2.0-beta.14 for linux-arm64, linux-x64 and macos-arm64, locked through
   `github:HengYangDS/ethos` with provenance; `.ethos/profile.toml` declares `[screen]` modules `src/cli/report.mjs`
   and `tools/presentation.mjs`. No output text changes.

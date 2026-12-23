@@ -26,7 +26,20 @@
 - [x] 3.1 Update the spec deltas, the reference documents and `CHANGELOG.md`; add tests for the style's declaration,
       hand-drawn strokes and page. Done when `npm run check:static` and the targeted tests pass.
 
-## 4. Samples and acceptance
+## 4. The plate on a grid
 
-- [x] 4.1 Build two works (ETHOS and architecture-publisher, en and zh) in `notebook` in a scratch checkout and
-      show the owner the pages beside the prototype. Done when the owner accepts the style or names what to change.
+- [x] 4.1 Choose a view's rows and columns without its words in `src/poster/compose/structure.mjs`, and draw a work's figures
+      on one grid in `src/poster/compose/grid.mjs`, for `notebook` and `swiss`. Done when `tests/plate-grid.test.mjs` finds
+      the same places in any words, one step, one card and every figure on its region's sides.
+- [x] 4.2 Derive both pages' edges from `page.regions` and work the figure's frame out in one place. Done when the record,
+      the data and the page read one frame.
+- [x] 4.3 Draw both pages' keys from the figure's own pen in `src/poster/key.mjs`, and the hub's lines on every build. Done
+      when a key samples exactly the marks its figure draws.
+- [x] 4.4 Restate the design, the spec deltas, the reference documents and `CHANGELOG.md`. Done when
+      `npm run check:static` passes.
+
+## 5. Samples and acceptance
+
+- [ ] 5.1 Build ETHOS and architecture-publisher in both languages in `notebook` and `swiss` and show the owner the pages.
+      Done when the owner accepts them or names what to change.
+- [ ] 5.2 Obtain one independent review of the whole Change and resolve its findings. Done when none is open.

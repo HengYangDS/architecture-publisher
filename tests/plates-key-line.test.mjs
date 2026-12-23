@@ -92,6 +92,7 @@ async function platesOf(
       page: 1,
       views: ["view-1"],
       width: 2256,
+      height: 1071,
       // The blank figure draws on its whole canvas.
       extent: { x: 0, y: 0, width: 2256, height: 1071 },
       share: 1,
