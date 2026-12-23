@@ -36,6 +36,8 @@
 #let _sheet-body = if _foot-look == "sheet" { _page-look.body } else { none }
 // A page drawn as the Swiss style (`foot: "swiss"`) is a grid poster whose measures its page states (`page.swiss`).
 #let _swiss-look = if _foot-look == "swiss" { _page-look.swiss } else { none }
+// A page drawn as the notebook style (`foot: "notebook"`) is dot-grid paper whose measures its page states (`page.notebook`).
+#let _notebook-look = if _foot-look == "notebook" { _page-look.notebook } else { none }
 // A style whose quiet text is italic sets a plate's question so, in the serif its title is set in.
 #let _quiet-look = _look != none and _look.at("figure", default: none) != none and _look.figure.at("italic", default: false)
 // A style that sets its titles in a heavier weight names it in its page (`titleWeight`, 600 or more): its claim,
@@ -1059,12 +1061,12 @@
   let whole = p.standfirst == none
   let height = if whole { body-bottom - body-top } else { p.figureHeight * k }
   let figure-top = if whole { body-top } else { body-bottom - height }
-  if p.notes != none and _swiss-look == none { _notes(p.notes) }
+  if p.notes != none and _swiss-look == none and _notebook-look == none { _notes(p.notes) }
   // A sheet draws its key down the right margin; no reading column stands beside a sheet's or a Swiss page's figure.
-  if _sheet-look == none and _swiss-look == none and width < body - 1pt and p.notes == none {
+  if _sheet-look == none and _swiss-look == none and _notebook-look == none and width < body - 1pt and p.notes == none {
     _reading(p, margin + width + 40pt, body - width - 40pt, height)
   }
-  if p.standfirst != none and _swiss-look == none { _standfirst(p.standfirst, p.summary) }
+  if p.standfirst != none and _swiss-look == none and _notebook-look == none { _standfirst(p.standfirst, p.summary) }
   place(top + left, dx: body-left, dy: figure-top, figure(alt: p.alt, box(width: width, height: height, {
     let canvas = (width: page-width - _hair, height: page-width - _hair)
     let shown = (canvas.width / k, canvas.height / k).map(str)
@@ -1551,6 +1553,147 @@
   }
   run(m, pt(s.foot.top), up(left), pt(s.foot.size), weight: "bold", tracking: track(1.2))
   run(page-width - m - pt(600), pt(s.foot.top), up(right-text), pt(s.foot.size), tracking: track(1.2), w: pt(600), at-end: true)
+}
+
+// The notebook page's dot grid and hand-drawn strokes: the prototype's deterministic wobble (`rnd`, `wobble`), in
+// points, so the same seed draws the same key on every build. The figure's own strokes are drawn by the engine.
+#let _notebook-dots() = {
+  let d = _notebook-look.dot
+  rect(width: page-width, height: page-height, stroke: none,
+    fill: tiling(size: (d.pitch * 1pt, d.pitch * 1pt))[#place(dx: d.offset * 1pt, dy: d.offset * 1pt, circle(radius: d.radius * 1pt, fill: rgb(d.color)))])
+}
+#let _nb-rnd(n) = { let v = calc.sin(n * 12.9898 + 4.1414) * 43758.5453; 2 * (v - calc.floor(v)) - 1 }
+#let _nb-wobble(a, b, seed, amp, pitch) = {
+  let (ax, ay) = a
+  let (bx, by) = b
+  let (dx, dy) = ((bx - ax).pt(), (by - ay).pt())
+  let len = calc.sqrt(dx * dx + dy * dy)
+  let n = calc.max(2, int(len / pitch))
+  let (nx, ny) = if len == 0 { (0, 0) } else { (-dy / len, dx / len) }
+  range(1, n).map(k => {
+    let t = k / n
+    let o = _nb-rnd(seed + k) * amp
+    (ax + (bx - ax) * t + nx * o * 1pt, ay + (by - ay) * t + ny * o * 1pt)
+  })
+}
+#let _nb-stroke(pts, c, seed, w) = {
+  let h = _look.figure.hand
+  for pass in (0, 1) {
+    let s = seed + pass * 977
+    let q = (pts.first(),)
+    for k in range(1, pts.len()) { q += _nb-wobble(pts.at(k - 1), pts.at(k), s + k * 31, h.amp, h.pitch); q.push(pts.at(k)) }
+    place(top + left, curve(stroke: (paint: c, thickness: if pass == 0 { w } else { w * h.second }, cap: "round", join: "round"),
+      curve.move(q.first()), ..q.slice(1).map(p => curve.line(p))))
+  }
+}
+#let _nb-rect(x, y, wd, ht, c, seed, w) = _nb-stroke(((x - 2pt, y), (x + wd + 1pt, y + 1pt), (x + wd, y + ht + 1pt), (x - 1pt, y + ht), (x, y - 2pt)), c, seed, w)
+#let _nb-hatch() = {
+  let h = _look.figure.hand
+  let g = h.gap * 1pt
+  tiling(size: (g, g))[#place(line(start: (0pt, g), end: (g, 0pt), stroke: (g * h.hatchWidth) + rgb(h.hatch).transparentize(h.hatchFade)))]
+}
+
+// A page drawn as the notebook style (`foot: "notebook"`): dot-grid paper. The title marked by a highlighter swash
+// with its question and the plate's line under it; the view's summary on a sticky note with its tape at the right;
+// the figure in its box; a key of hand-drawn samples with counts in the right margin; and a foot line.
+#let _notebook-page(p, r) = {
+  let s = _notebook-look
+  let nb = p.notebook
+  let w = r.words.notebook
+  let h = _look.figure.hand
+  let pt(n) = n * 1pt
+  let m = pt(s.margin)
+  let box = _page-look.body
+  let title-fill = rgb(s.title.swash.fill).transparentize(100% - s.title.swash.opacity * 100%)
+  let note-fill = rgb(s.note.fill)
+  let tape-fill = rgb(s.note.tape.fill).transparentize(100% - s.note.tape.opacity * 100%)
+  // A run of text whose first baseline stands at y, within a width it wraps in.
+  let run(x, y, it, size, fill: ink, w: none, pitch: 1em) = {
+    if w == none { place(top + left, dx: x, dy: y, text(size: size, fill: fill, top-edge: "baseline", bottom-edge: "baseline", it)) } else {
+      place(top + left, dx: x, dy: y, block(width: w, {
+        set par(leading: pitch, spacing: 0pt, justify: false)
+        set text(size: size, fill: fill, top-edge: "baseline", bottom-edge: "baseline")
+        it
+      }))
+    }
+  }
+  let tall(it, size, fill, w, pitch) = measure(block(width: w, {
+    set par(leading: pitch, spacing: 0pt, justify: false)
+    set text(size: size, fill: fill, top-edge: "baseline", bottom-edge: "baseline")
+    it
+  })).height
+  // The title with its highlighter swash, the question and the plate's line.
+  context {
+    let wide = measure(text(font: display, size: pt(s.title.size), p.title)).width
+    if m + wide > pt(s.note.left) - 20pt { panic("overview_notebook_refused: the title runs into the sticky note") }
+    place(top + left, dx: m - 6pt, dy: pt(s.title.top - s.title.swash.height), skew(ax: s.title.swash.skew * 1deg, rect(width: wide + 16pt, height: pt(s.title.swash.height), fill: title-fill, stroke: none)))
+  }
+  run(m, pt(s.title.top), p.title, pt(s.title.size))
+  run(m, pt(s.title.questionTop), p.question, pt(s.title.questionSize), fill: ink.lighten(25%), w: pt(s.title.questionWidth), pitch: pt(s.title.questionPitch))
+  context {
+    let bottom = pt(s.title.questionTop) + tall(p.question, pt(s.title.questionSize), ink.lighten(25%), pt(s.title.questionWidth), pt(s.title.questionPitch))
+    if bottom > pt(s.title.lineTop) + 0.01pt { panic("overview_notebook_refused: the question takes more lines than fit above the plate's line") }
+  }
+  run(m, pt(s.title.lineTop), w.plate(p.number, r.plates.len()), pt(s.title.lineSize), fill: ochre)
+  // The summary on its sticky note with its tape at the right.
+  if nb.summary.len() > 0 {
+    let note = box(width: pt(s.note.width), fill: note-fill, inset: (x: pt(s.note.padX), top: pt(s.note.padTop), bottom: pt(s.note.padBottom)), {
+      set par(leading: pt(s.note.pitch), spacing: pt(s.note.pitch), justify: false)
+      set text(size: pt(s.note.size), top-edge: "baseline", bottom-edge: "baseline")
+      for said in nb.summary { par(said) }
+    })
+    context {
+      let note-height = measure(note).height
+      if pt(s.note.top) + note-height + 18pt > pt(box.top) { panic("overview_notebook_refused: the summary's sticky note runs into the figure") }
+    }
+    place(top + left, dx: pt(s.note.left), dy: pt(s.note.top), rotate(s.note.rotate * 1deg, origin: center, note))
+    place(top + left, dx: pt(s.note.tape.left), dy: pt(s.note.tape.top), rotate(s.note.tape.rotate * 1deg, origin: center, rect(width: pt(s.note.tape.width), height: pt(s.note.tape.height), fill: tape-fill, stroke: none)))
+  }
+  // The figure in the box the page states (`page.body`, in points from the page's edges).
+  _plate(p, body-top: pt(box.top), body-bottom: pt(box.bottom), body-left: pt(box.left))
+  // The key in the right margin: each kind's hand-drawn sample with its name and count, then the accent's line. A
+  // view of many kinds sets its rows closer; a view whose rows cannot close enough is refused.
+  let kx = pt(s.key.left)
+  let right = page-width - m
+  run(kx, pt(s.key.top), w.key, pt(s.key.titleSize))
+  let n = nb.kinds.len()
+  let first = pt(s.key.top + s.key.after)
+  let last = pt(s.foot.top) - 10pt
+  let step = if n > 0 { calc.min(pt(s.key.step), (last - first) / n) } else { pt(s.key.step) }
+  if n > 0 and step < pt(s.key.size * 1.3) { panic("overview_notebook_refused: the key runs past the foot") }
+  let y = first
+  for (k, kind) in nb.kinds.enumerate() {
+    let top = y - 16pt
+    let wd = pt(s.key.sampleWidth)
+    let ht = pt(s.key.sampleHeight)
+    let label = [#kind.label #h(pt(6)) × #h(pt(6)) #str(kind.count)]
+    context if measure(text(size: pt(s.key.size), label)).width > right - (kx + pt(s.key.gap)) + 0.01pt {
+      panic("overview_notebook_refused: the key's label " + kind.label + " passes the margin")
+    }
+    if kind.fill == "accent" {
+      place(top + left, dx: kx + 2pt, dy: top + 2pt, rect(width: wd - 4pt, height: ht - 4pt, stroke: none, fill: _nb-hatch()))
+    } else {
+      place(top + left, dx: kx + 2pt, dy: top + 2pt, rect(width: wd - 4pt, height: ht - 4pt, stroke: none, fill: paper))
+    }
+    let weight = if kind.fill == "ink" { pt(h.heavy) } else { pt(h.weight) }
+    _nb-rect(kx, top, wd, ht, ink, 900 + k * 7, weight)
+    if kind.fill == "paper" { _nb-rect(kx + 4pt, top + 4pt, wd - 8pt, ht - 8pt, ink, 950 + k * 7, pt(h.double)) }
+    run(kx + pt(s.key.gap), y, label, pt(s.key.size))
+    y += step
+  }
+  let ey = if n > 0 { y } else { first }
+  _nb-stroke(((kx, ey - 4pt), (kx + pt(s.key.sampleWidth), ey - 4pt)), ochre, 990, pt(h.heavy))
+  run(kx + pt(s.key.gap), ey, w.emphasis, pt(s.key.size), fill: ochre, w: right - (kx + pt(s.key.gap)), pitch: pt(s.key.pitch))
+  // The foot: the work, revision, date and publisher on one line in the soft ink.
+  let parts = (nb.foot.work, nb.foot.revision, nb.foot.date, nb.foot.publisher)
+  let line = ()
+  for part in parts { if part != none and part != "" { line.push(part) } }
+  if nb.foot.license != none { line.push(nb.foot.license) }
+  let text-foot = line.join(" · ")
+  context if measure(text(size: pt(s.foot.size), text-foot)).width > page-width - 2 * m + 0.01pt {
+    panic("overview_notebook_refused: the foot passes the margin")
+  }
+  run(m, pt(s.foot.top), text-foot, pt(s.foot.size), fill: ink.lighten(35%))
 }
 
 /// The two halves of a page of rows, the gap between them, and the four columns the facts under the index stand at.
@@ -2407,7 +2550,7 @@
   set document(title: r.title + ": " + words.plates, author: r.editors, description: r.summary,
     keywords: r.keywords, date: date)
   set page(width: page-width, height: page-height, margin: 0pt, fill: paper,
-    background: if _page-look != none and _page-look.frame != none { _zone-frame(_page-look.frame) })
+    background: if _notebook-look != none { _notebook-dots() } else if _page-look != none and _page-look.frame != none { _zone-frame(_page-look.frame) })
   set text(lang: r.locale.split("-").first(), region: if "-" in r.locale { r.locale.split("-").last() } else { none },
     font: sans, size: sizes.text, fill: ink, stretch: 100%)
   set par(leading: _text.leading, spacing: _text.leading)
@@ -2481,7 +2624,7 @@
     }
     // A page drawn as a sheet rules no head and sets no key or title block: its caption, its schedule and its
     // drawing block stand in their place.
-    if _foot-look == "sheet" { _sheet-page(p) } else if _foot-look == "swiss" { _swiss-page(p, r) } else {
+    if _foot-look == "sheet" { _sheet-page(p) } else if _foot-look == "swiss" { _swiss-page(p, r) } else if _foot-look == "notebook" { _notebook-page(p, r) } else {
     _head(p.number, p.title, lead: p.question, label-style: (size: "title", font: display, fill: green, weight: _title-weight))
     // The line back: after the question, on its line, the overview's element that names this plate's view. Where it
     // passes the margin it gives way to the overview's word, and where that passes too there is none: a long question

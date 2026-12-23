@@ -3,6 +3,7 @@ import { HOUSE } from "../house.mjs";
 import { presentation } from "../kinds.mjs";
 import { detailText, wordsOf, writtenUnspaced } from "../locale.mjs";
 import { DARKNESS } from "./balance.mjs";
+import { handRect, hatch } from "./hand.mjs";
 import { spreadOf } from "./spread.mjs";
 import { drawSegments, kilobytes, stripOf } from "./strip.mjs";
 import { POSTER, cased, fixed, measureWidth } from "./tokens.mjs";
@@ -342,7 +343,30 @@ export function drawCard(part, inset, draw) {
     stroke = field ? field.ink : C.ink;
     weight = HOUSE.strokes.card;
   }
-  if (L?.box !== false)
+  const handFill = field && "hatch" in field ? field : null;
+  if (L?.box !== false && L?.hand && handFill && stroke !== "none") {
+    // The hand-drawn card: its field the paper (hatched in the accent's orange where its category takes it), its
+    // outline the prototype's wobble in two passes, and the database's inner second outline.
+    const seed = Math.round(Math.abs(x * 1.7 + y * 2.3 + width * 0.9 + height * 1.1)) % 9973;
+    if (!handFill.hatch)
+      draw.shapes.push(
+        `<rect x="${fixed(x)}" y="${fixed(y)}" width="${fixed(width)}" height="${fixed(height)}" fill="${handFill.fill}" stroke="none"/>`,
+      );
+    else
+      for (const line of hatch(x, y, width, height, L.hand))
+        draw.shapes.push(
+          `<path d="${line.d}" fill="none" stroke="${handFill.hatch}" stroke-width="${line.width}" stroke-opacity="${line.opacity}"/>`,
+        );
+    for (const pass of handRect(x, y, width, height, seed, L.hand))
+      draw.shapes.push(
+        `<path d="${pass.d}" fill="none" stroke="${stroke}" stroke-width="${fixed(weight * pass.share)}" stroke-linejoin="round" stroke-linecap="round"${dash}/>`,
+      );
+    if (handFill.double)
+      for (const pass of handRect(x + 4, y + 4, width - 8, height - 8, seed + 197, L.hand))
+        draw.shapes.push(
+          `<path d="${pass.d}" fill="none" stroke="${stroke}" stroke-width="${fixed(L.hand.double * pass.share)}" stroke-linejoin="round" stroke-linecap="round"${dash}/>`,
+        );
+  } else if (L?.box !== false)
     draw.shapes.push(
       `<rect x="${fixed(x)}" y="${fixed(y)}" width="${width}" height="${height}" rx="${L ? L.radius : card.radius}" ` +
         `fill="${field ? field.fill : muted ? C.external : C.card}" stroke="${stroke}" ` +

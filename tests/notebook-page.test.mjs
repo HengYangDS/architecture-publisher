@@ -1,0 +1,135 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import { handArrow, handRect, handStroke, hatch } from "../src/poster/hand.mjs";
+import { wholeFigure } from "../src/poster/compose/plates/compositions.mjs";
+import { platesRecord } from "../src/plates/record.mjs";
+import { recordFacts } from "./fixtures/record-facts.mjs";
+import { minimalModel } from "./fixtures/models.mjs";
+
+const HAND = Object.freeze({
+  amp: 1.65,
+  pitch: 39,
+  second: 0.55,
+  gap: 10.5,
+  hatchWidth: 0.13,
+  hatchOpacity: 0.7,
+});
+
+test("the hand-drawn strokes are deterministic, in two passes, and wobble off the straight line", () => {
+  const a = handRect(0, 0, 100, 60, 7, HAND);
+  const b = handRect(0, 0, 100, 60, 7, HAND);
+  assert.deepEqual(a, b);
+  assert.deepEqual(
+    a.map(({ share }) => share),
+    [1, 0.55],
+  );
+  // The ends stay where the points put them; the points between are moved off the line by the wobble.
+  const points = (d) =>
+    d
+      .split(/[ML]/)
+      .filter(Boolean)
+      .map((pair) => pair.trim().split(" ").map(Number));
+  const [first] = points(a[0].d);
+  assert.deepEqual(first, [-2, 0]);
+  assert.notDeepEqual(a[0].d, a[1].d);
+  assert.ok(points(a[0].d).some(([x, y]) => Math.abs(y - (x + 2) * (1 / 101)) > 0.2));
+  // A different seed draws a different stroke.
+  assert.notEqual(handRect(0, 0, 100, 60, 8, HAND)[0].d, a[0].d);
+  // An arrowhead is two strokes of two passes, each from the tip to a base corner.
+  const head = handArrow([10, 10], [0, 5], [0, 15], 3, HAND);
+  assert.equal(head.length, 4);
+  assert.ok(head[0].d.startsWith("M10 10"));
+  assert.ok(head[2].d.startsWith("M10 10"));
+  assert.equal(
+    handStroke(
+      [
+        [0, 0],
+        [50, 0],
+      ],
+      1,
+      HAND,
+    ).length,
+    2,
+  );
+});
+
+test("the hatch fills a field with 45-degree lines at its gap, clipped to the field", () => {
+  const lines = hatch(0, 0, 100, 50, HAND);
+  assert.ok(lines.length > 0);
+  for (const { d, width, opacity } of lines) {
+    const [[xa, ya], [xb, yb]] = d
+      .replace(/^M/, "")
+      .split(" L")
+      .map((pair) => pair.split(" ").map(Number));
+    assert.ok(xa >= 0 && xb <= 100 && ya >= 0 && yb <= 50);
+    assert.ok(Math.abs(xb - xa - (ya - yb)) < 0.21);
+    assert.equal(width, 10.5 * 0.13);
+    assert.equal(opacity, 0.7);
+  }
+});
+
+test("the notebook page takes the whole figure box and draws no notes or reading column beside it", () => {
+  assert.equal(wholeFigure({ foot: "notebook" }), true);
+  assert.equal(wholeFigure({ foot: "sheet" }), true);
+  assert.equal(wholeFigure({ foot: "swiss" }), true);
+  assert.equal(wholeFigure({ foot: "title-block" }), false);
+  assert.equal(wholeFigure(null), false);
+});
+
+test("the notebook record holds the view's summary, the kinds by fill role and the foot's facts", () => {
+  const model = minimalModel({
+    locale: "en",
+    title: "Work",
+    license: "MIT",
+    editors: [{ name: "Yang HENG" }],
+    groups: [],
+    kinds: [
+      { id: "admission", label: "Admission", category: "security" },
+      { id: "store", label: "Store", category: "database" },
+    ],
+    components: [
+      { id: "a", label: "Alpha", kind: "admission", details: [] },
+      { id: "b", label: "Beta", kind: "store", details: [] },
+      { id: "c", label: "Gamma", kind: "store", details: [] },
+    ],
+    relations: [{ id: "a-b", from: "a", to: "b", label: "calls" }],
+  });
+  const plate = {
+    page: 1,
+    views: ["view-1"],
+    width: 100,
+    height: 100,
+    extent: { x: 0, y: 0, width: 100, height: 100 },
+    title: "View 1",
+    question: "What does view 1 show?",
+    summary: "First fact; second fact. Third fact.",
+    legend: [],
+    runs: [{ component: "a" }, { component: "b" }, { component: "c" }],
+    report: { paths: [] },
+  };
+  const facts = recordFacts({ owned: new Map([["a", ["x.mjs"]]]) });
+  const { plates } = platesRecord({
+    model,
+    plates: [plate],
+    icons: new Set(),
+    facts,
+    reading: { specimen: { id: "specimen", regions: {} }, relation: null, kinds: [] },
+    publisher: "0.30.0",
+    typst: "0",
+    overview: false,
+    page: "index.html",
+    time: null,
+  });
+  const notebook = plates[0].notebook;
+  assert.deepEqual(notebook.summary, ["First fact.", "Second fact.", "Third fact."]);
+  assert.deepEqual(
+    notebook.kinds.map(({ label, count, fill }) => [label, count, fill]),
+    [
+      ["Admission", 1, "accent"],
+      ["Store", 2, "paper"],
+    ],
+  );
+  assert.equal(notebook.foot.work, "Work");
+  assert.equal(notebook.foot.publisher, "Architecture Publisher 0.30.0");
+  assert.equal(notebook.foot.license, "MIT");
+});

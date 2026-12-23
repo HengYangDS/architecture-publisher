@@ -162,17 +162,62 @@ export function colorsOf({ palette, figure, dye, style = null }) {
     })[name] ?? otherwise;
   // A style whose parts are flat fields filled by their kind's category (`fill: "kind"`) draws each category in
   // the role its kind's category takes (see fillRoleOf): the name prints in the ink that contrasts with the fill.
-  const fillRoles = Object.freeze({
-    accent: Object.freeze({ fill: palette.ochre, ink: palette.paper, stroke: "none", weight: 0 }),
-    ink: Object.freeze({ fill: palette.ink, ink: palette.paper, stroke: "none", weight: 0 }),
-    paper: Object.freeze({
-      fill: palette.paper,
-      ink: palette.ink,
-      stroke: palette.ink,
-      weight: 4.8,
-    }),
-    field: Object.freeze({ fill: dye.newest, ink: palette.ink, stroke: "none", weight: 0 }),
-  });
+  // A style that draws its parts by hand (`figure.hand`) keeps every field the paper, in an ink outline's weight
+  // by category: the accent's category hatched in its orange, the outside category heavier, the database twice.
+  const hand = look?.fill === "kind" && look?.hand ? look.hand : null;
+  const fillRoles = Object.freeze(
+    hand
+      ? {
+          accent: Object.freeze({
+            fill: palette.paper,
+            ink: palette.ink,
+            stroke: palette.ink,
+            weight: hand.weight,
+            hatch: hand.hatch,
+            double: false,
+          }),
+          ink: Object.freeze({
+            fill: palette.paper,
+            ink: palette.ink,
+            stroke: palette.ink,
+            weight: hand.heavy,
+            hatch: null,
+            double: false,
+          }),
+          paper: Object.freeze({
+            fill: palette.paper,
+            ink: palette.ink,
+            stroke: palette.ink,
+            weight: hand.weight,
+            hatch: null,
+            double: true,
+          }),
+          field: Object.freeze({
+            fill: palette.paper,
+            ink: palette.ink,
+            stroke: palette.ink,
+            weight: hand.weight,
+            hatch: null,
+            double: false,
+          }),
+        }
+      : {
+          accent: Object.freeze({
+            fill: palette.ochre,
+            ink: palette.paper,
+            stroke: "none",
+            weight: 0,
+          }),
+          ink: Object.freeze({ fill: palette.ink, ink: palette.paper, stroke: "none", weight: 0 }),
+          paper: Object.freeze({
+            fill: palette.paper,
+            ink: palette.ink,
+            stroke: palette.ink,
+            weight: 4.8,
+          }),
+          field: Object.freeze({ fill: dye.newest, ink: palette.ink, stroke: "none", weight: 0 }),
+        },
+  );
   const fills =
     look?.fill === "kind"
       ? Object.freeze(

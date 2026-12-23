@@ -63,6 +63,14 @@ Non-Goals:
    and no notes or reading column stands beside it, as on a drawing sheet and the grid poster (`wholeFigure` in
    `compositions.mjs`), so the page draws a view its box refuses at a denser step on the same plate.
 
+## Survey
+
+`tool-survey "hand-drawn wobble SVG strokes for poster figures"` (2026-12-23) found no deployed Skill, library package or
+installed tool that draws the prototype's deterministic hand-drawn SVG strokes inside the poster engine's own
+drawing; Inkscape, the one vector CLI listed, edits SVGs outside the engine and draws none of the wobble. The
+shortfall: the engine's strokes must come from its own geometry, seeded by the element's order, so
+`src/poster/hand.mjs` ports the prototype's `rnd` and `wobble` (about a hundred lines) and nothing else is built.
+
 ## Risks / Trade-offs
 
 - [A new style's page could break the shared page class] → the page is a separate branch, and the published works

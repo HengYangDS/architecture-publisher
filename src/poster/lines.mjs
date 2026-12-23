@@ -1,6 +1,7 @@
 import { kin, slanted } from "../layout/measure.mjs";
 import { DARKNESS, darkness } from "./balance.mjs";
 import { stretchBoxes, strokes } from "./lines/strokes.mjs";
+import { handArrow, handStroke } from "./hand.mjs";
 import { fixed } from "./tokens.mjs";
 
 /**
@@ -510,10 +511,21 @@ export function drawLines(layout, scene) {
     // only where a line is stroked in more runs than its turns alone would make.
     if (pieces.length > strokes(drawn, metrics.wire.radius, [], 0).length) rows.add("crossing");
     for (const run of pieces) {
-      shapes.push(
-        `<path d="${run.d}" fill="none" stroke="${color}" ` +
-          `stroke-width="${weight}" stroke-linejoin="round" stroke-linecap="round"${dash}/>`,
-      );
+      if (C.look?.hand) {
+        for (const pass of handStroke(
+          /** @type {[number, number][]} */ (run.points),
+          100 + index * 13,
+          C.look.hand,
+        ))
+          shapes.push(
+            `<path d="${pass.d}" fill="none" stroke="${color}" ` +
+              `stroke-width="${fixed(weight * pass.share)}" stroke-linejoin="round" stroke-linecap="round"${dash}/>`,
+          );
+      } else
+        shapes.push(
+          `<path d="${run.d}" fill="none" stroke="${color}" ` +
+            `stroke-width="${weight}" stroke-linejoin="round" stroke-linecap="round"${dash}/>`,
+        );
       stroked.push({
         relations: relationsNamed,
         points: run.points.map(([x, y]) => [fixed(x), fixed(y)]),
@@ -558,12 +570,19 @@ export function drawLines(layout, scene) {
       if (!drawCount(run, marks, { text, rects, typefaces })) touching.push(id);
     }
   }
-  for (const { corners, color } of arrows) {
+  for (const [place, { corners, color }] of arrows.entries()) {
     const [p, q, r] = corners;
-    shapes.push(
-      `<path d="M${fixed(p[0])},${fixed(p[1])} L${fixed(q[0])},${fixed(q[1])} L${fixed(r[0])},${fixed(r[1])} Z" ` +
-        `fill="${color}"/>`,
-    );
+    if (C.look?.hand) {
+      for (const pass of handArrow(p, q, r, 500 + place * 29, C.look.hand))
+        shapes.push(
+          `<path d="${pass.d}" fill="none" stroke="${color}" stroke-width="${fixed(C.look.hand.weight * pass.share)}" ` +
+            `stroke-linejoin="round" stroke-linecap="round"/>`,
+        );
+    } else
+      shapes.push(
+        `<path d="M${fixed(p[0])},${fixed(p[1])} L${fixed(q[0])},${fixed(q[1])} L${fixed(r[0])},${fixed(r[1])} Z" ` +
+          `fill="${color}"/>`,
+      );
   }
   // The joints last, over every line they join, so none is cut by the line it stands on.
   for (const {

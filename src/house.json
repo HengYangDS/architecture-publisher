@@ -597,6 +597,125 @@
         "hub": "accent",
         "nameWeight": 700
       }
+    },
+    "notebook": {
+      "name": {
+        "zh-CN": "札记",
+        "en": "Notebook"
+      },
+      "palette": {
+        "ground": "#fcfbf6",
+        "ink": "#2b2b2b",
+        "dye": ["#e6e2d8", "#cdc8bb", "#a09b8f", "#5f5c55"],
+        "accent": "#1d5fa8"
+      },
+      "faces": {
+        "sans": "LXGW WenKai",
+        "serif": "LXGW WenKai",
+        "display": "LXGW WenKai",
+        "han": "LXGW WenKai"
+      },
+      "page": {
+        "frame": null,
+        "foot": "notebook",
+        "titleWeight": 400,
+        "notebook": {
+          "margin": 60,
+          "dot": {
+            "color": "#cdd6e1",
+            "pitch": 20,
+            "radius": 0.8,
+            "offset": 9
+          },
+          "title": {
+            "top": 98,
+            "size": 40,
+            "swash": {
+              "height": 22,
+              "fill": "#ffd640",
+              "opacity": 0.47,
+              "skew": -8
+            },
+            "questionTop": 140,
+            "questionSize": 18,
+            "questionWidth": 900,
+            "questionPitch": 24,
+            "lineTop": 196,
+            "lineSize": 14
+          },
+          "note": {
+            "left": 1060,
+            "top": 46,
+            "width": 470,
+            "rotate": -2,
+            "fill": "#fff1a6",
+            "padX": 22,
+            "padTop": 26,
+            "padBottom": 22,
+            "size": 14,
+            "pitch": 22,
+            "tape": {
+              "left": 1260,
+              "top": 34,
+              "width": 74,
+              "height": 22,
+              "rotate": 4,
+              "fill": "#dcd6c4",
+              "opacity": 0.63
+            }
+          },
+          "key": {
+            "left": 1300,
+            "top": 340,
+            "titleSize": 18,
+            "size": 14,
+            "step": 38,
+            "sampleWidth": 40,
+            "sampleHeight": 24,
+            "gap": 54,
+            "pitch": 18,
+            "after": 34
+          },
+          "foot": {
+            "top": 866,
+            "size": 12
+          }
+        },
+        "body": {
+          "top": 310,
+          "bottom": 830,
+          "left": 60,
+          "right": 1260
+        }
+      },
+      "figure": {
+        "box": true,
+        "radius": 0,
+        "fill": "kind",
+        "lift": false,
+        "stroke": "ink",
+        "bar": false,
+        "icon": false,
+        "strip": false,
+        "count": false,
+        "caps": false,
+        "line": "ink",
+        "hub": "accent",
+        "nameWeight": 400,
+        "hand": {
+          "hatch": "#e9831b",
+          "gap": 10.5,
+          "weight": 2,
+          "heavy": 3.3,
+          "double": 1.35,
+          "amp": 1.65,
+          "pitch": 39,
+          "second": 0.55,
+          "hatchWidth": 0.13,
+          "hatchOpacity": 0.7,
+          "hatchFade": 0.3
+        }
+      }
     }
   }
 }

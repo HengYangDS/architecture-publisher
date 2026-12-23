@@ -106,6 +106,13 @@ remain pre-release contracts and may contain incompatible changes.
   page and densifies, as a drawing sheet does, when the box refuses the view. Its palette is white paper, black
   ink, greys and the accent, the accent the house's `seal.cinnabar` token named rather than written again; Work
   Sans Regular and Bold join the house's supply under the OFL.
+- A sixth page style of the house is `notebook` (札记): dot-grid paper in ink and blue, the title marked by a
+  highlighter stroke with its question and the plate's line under it, the view's summary on a sticky note with its
+  tape at the right, a hand-drawn figure in its box, a key of hand-drawn samples with counts in the right margin,
+  and a foot line. Its figures draw every stroke by hand from a fixed seed: cards in wobbled outlines, the accent's
+  category hatched in orange, the outside category in a heavier outline, the database in a double outline, wobbled
+  wires and arrowheads in ink and the accent blue. LXGW WenKai Regular (霞鹜文楷) and its SIL Open Font License join
+  the house's supply.
 
 ### Changed
 

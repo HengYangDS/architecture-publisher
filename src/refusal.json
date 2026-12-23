@@ -207,6 +207,10 @@
     "section": "refusal",
     "meaning": "A grid poster's title, question, statements, key or foot do not fit the spaces the Swiss grid gives them: the title passes its question, the question passes the statements or the figure, the statements pass the key, the key passes the foot rule or runs into the figure's column, a count is wider than its column, or the foot's two texts meet."
   },
+  "overview_notebook_refused": {
+    "section": "refusal",
+    "meaning": "A notebook page's title, question, sticky note, key or foot do not fit the spaces its page gives them: the title runs into the sticky note, the question passes the plate's line, the note runs into the figure, a key label passes the margin, the key's rows cannot close enough to stay above the foot, or the foot passes the margin."
+  },
   "overview_reference_unknown": {
     "section": "refusal",
     "meaning": "The statement names a component the model lacks."

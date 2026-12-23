@@ -42,6 +42,13 @@
       "license": "OFL-1.1",
       "license_file": "work-sans/LICENSE",
       "origin": "Unmodified members WorkSans-Regular.ttf, WorkSans-Bold.ttf and WorkSans-OFL.txt taken from the style prototypes' font folder (build/runtime/work/style-prototypes/fonts, the Work Sans project's release 2.012); the licence is kept as LICENSE, its bytes unchanged"
+    },
+    {
+      "family": "LXGW WenKai",
+      "version": "1.530",
+      "license": "OFL-1.1",
+      "license_file": "lxgw-wenkai/LICENSE",
+      "origin": "Unmodified member LXGWWenKai-Regular.ttf taken from the style prototypes' font folder (build/runtime/work/style-prototypes/fonts, LXGW WenKai release 1.530, named in the font's own name table); OFL.txt of https://github.com/lxgw/LxgwWenKai at tag v1.530, kept as LICENSE with its bytes unchanged"
     }
   ],
   "files": [
@@ -186,6 +193,19 @@
       "path": "work-sans/LICENSE",
       "bytes": 4397,
       "sha256": "ace8c22a3326318b54e67c3691857929634205533f454a70ef5a3473ddb2e2ba"
+    },
+    {
+      "path": "lxgw-wenkai/LXGWWenKai-Regular.ttf",
+      "bytes": 25928940,
+      "sha256": "2d73eea94ad808999d90c0000c239a84a33b09d4bc6ab6c5b8bbf1eda8a7fc8b",
+      "family": "LXGW WenKai",
+      "weight": 400,
+      "style": "normal"
+    },
+    {
+      "path": "lxgw-wenkai/LICENSE",
+      "bytes": 5171,
+      "sha256": "1a25e35da1031c6c3436fde545bb9cb5aca954e9873afe510c834b8b79bd21a0"
     }
   ]
 }

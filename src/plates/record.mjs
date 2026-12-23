@@ -14,6 +14,7 @@ import { changeOf } from "./change.mjs";
 import { historyOf } from "./history.mjs";
 import { generalNotesOf } from "./notes-of.mjs";
 import { openedOf } from "./opened.mjs";
+import { notebookOf } from "./notebook.mjs";
 import { swissOf } from "./swiss.mjs";
 import { whereaboutsOf } from "./whereabouts.mjs";
 import { platesWordsOf } from "./words.mjs";
@@ -378,6 +379,16 @@ export function platesRecord(input) {
         model,
         words,
         facts,
+        drawn: drawn[index],
+        release,
+        short,
+        date,
+        publisher: input.publisher,
+      }),
+      // The notebook page's record: the summary on its sticky note, its key and its foot.
+      notebook: notebookOf({
+        plate,
+        model,
         drawn: drawn[index],
         release,
         short,

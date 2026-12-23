@@ -248,7 +248,7 @@ function laysOut(scene, view, box, trunks) {
  * @param {any} page the style's page look
  */
 export function wholeFigure(page) {
-  return page?.foot === "sheet" || page?.foot === "swiss";
+  return page?.foot === "sheet" || page?.foot === "swiss" || page?.foot === "notebook";
 }
 
 /** The scales such a page draws a figure at, from the plate's own step. A page that sets the figure in its own
