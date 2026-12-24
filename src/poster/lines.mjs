@@ -463,15 +463,13 @@ export function drawLines(layout, scene) {
         })
       : moved;
     const relationsNamed = strokedFor(layout.paths[index], standsOn).map(named);
-    const pieces = strokes(
-      drawn,
-      metrics.wire.radius,
-      cuts.get(index) ?? [],
-      lines.meet().gap * weight,
-    );
+    // A style whose wires are mitered (`wireJoin: "miter"`) turns them square, with no rounding; every other style
+    // bends them round at the wire's radius.
+    const turn = C.look?.wireJoin === "miter" ? 0 : metrics.wire.radius;
+    const pieces = strokes(drawn, turn, cuts.get(index) ?? [], lines.meet().gap * weight);
     // A cut too near a stretch's end is left uncut (`spans`, lines/strokes.mjs): the figure draws a crossing's gap
     // only where a line is stroked in more runs than its turns alone would make.
-    if (pieces.length > strokes(drawn, metrics.wire.radius, [], 0).length) rows.add("crossing");
+    if (pieces.length > strokes(drawn, turn, [], 0).length) rows.add("crossing");
     for (const run of pieces) {
       shapes.push(...strokeShapes(run, { color, weight, dash, seed: 100 + index * 13 }, C));
       stroked.push({
@@ -511,7 +509,7 @@ export function drawLines(layout, scene) {
         points: reverse ? moved.toReversed() : moved,
         count,
         color,
-        radius: metrics.wire.radius,
+        radius: turn,
         style: styles.count,
         ring: scene.ring ?? 0,
       };

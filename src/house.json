@@ -822,7 +822,6 @@
         "fill": "kind",
         "stroke": "ink",
         "lift": false,
-        "weight": 1.2,
         "bar": false,
         "icon": false,
         "strip": false,

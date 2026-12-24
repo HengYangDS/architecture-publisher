@@ -61,21 +61,24 @@ Non-Goals:
    supply.
 4. **The figure fills by kind, outlined in its category's colour.** The style names `figure.fill: "kind"` and a look
    of its own (`figure.outline`), read by `colorsOf` (`src/poster/tokens.mjs`) beside `swiss`'s flat fills and
-   `notebook`'s hand: each card is the ground in its category's outline at 1.2 pt, the database a second outline
-   inside it (4 pt in, 0.8 pt), the kind's label in the category's colour and the name in the ink. The categories map
+   `notebook`'s hand: each card is the ground in its category's outline at 1.8 pt, the database a second outline
+   inside it (6 pt in, 1.2 pt), the kind's label in the category's colour and the name in the ink. The categories map
    as `fillRoleOf` maps them: the accent's category (security) amber, what lies outside the pair `ink`, the database
    the ink twice, and every other category teal. `drawCard` draws the flat rectangle and, where the look gives a
    database's inner edge, the inner rectangle; the kind's label takes the category's colour through the field's `kind`.
    `colorsOf`'s roles also name the dye steps (`newest`, `newer`, `older`, `oldest`) and a `muted` role on the look, so
    this style's wires take the prototype's line grey (`older`) and its quiet labels the dim (`oldest`).
-5. **Wires are straight, square-ended and mitered.** The style sets `radius: 0` and `wireJoin: "miter"`; a plain wire
+5. **Wires are straight, square-ended and mitered.** The style sets `wireJoin: "miter"`: the pen ends each wire
+   square (`stroke-linecap="square"`), joins its stretches mitred (`stroke-linejoin="miter"`), and `src/poster/lines.mjs`
+   turns it at no radius, where every other style bends it round (`src/poster/lines/pen.mjs`); the boundary's edge
+   takes the same mitred join, and `radius: 0` gives square cards and boundary. A plain wire
    is the line grey at the relation weight and a relation into the view's hub the accent at twice it, as every style
    draws the hub. The style keeps the house's line table (planned, retired, implied, boundary, citations) and its
    arrowheads.
 6. **Figures stand on the house's grid, sized for the monospaced face.** `figure.grid` is
    `{ columns: 4, card: 20, pad: 0.66, steps: [2, 1, 0] }`: rows and columns come from the view's graph and the region,
-   one type step and one card for a work, the key cut from the figure. The grid `swiss` and `notebook` state (15 ems,
-   steps `[2, 1]`) refused works whose names and labels the wider mono face sets past a card; with 20 ems and the
+   one type step and one card for a work, the key cut from the figure. The grids `swiss` (15 ems) and `notebook` (14.5 ems),
+   both with steps `[2, 1]`, refused works whose names and labels the wider mono face sets past a card; with 20 ems and the
    smaller steps measured on the six works, ddwg stands in both languages (step 1 in English, step 2 in Chinese) and
    openai-responses-proxy in Chinese, and the rest are refused as the grid refuses them. The style is added to
    `tests/plate-grid.test.mjs`.
@@ -98,8 +101,9 @@ Non-Goals:
 9. **The status bar carries the plate's place, the plate's counts and the licence.** The inverted bar at the foot is the
    ink field with the ground's text, as the prototype draws it: the plate's place, the counts of the parts the figure
    draws, the relations its wires draw and the paths those parts claim, the hub's sample where the view has one (the
-   accent square and the relation's hub) and the licence. The counts are `swissOf`'s, computed in one place; the
-   terminal record calls the same functions.
+   hub's square and its label) and the licence. The square is a dark amber, `page.terminal.status.square` (`#8a5a00`):
+   the accent itself reads only 1.47:1 on the ink field, and this step reads at 4.63:1 there. The counts are
+   `swissOf`'s, computed in one place; the terminal record calls the same functions.
 10. **The cover title stands at the size the page states.** IBM Plex Mono sets a title about two thirds wider than the
     house's proportional display face; at the house's cover size (120 pt) a long English title runs to four lines and
     passes the cover's question. The style states `page.terminal.cover` (80 pt), read by the cover block of

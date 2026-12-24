@@ -112,8 +112,8 @@ remain pre-release contracts and may contain incompatible changes.
   database in a double one, and the relations into the view's hub in a heavier blue. What does not fit is refused as
   `overview_notebook_refused`. LXGW WenKai Regular (霞鹜文楷) and its SIL Open Font License join the house's supply.
 - A seventh page style of the house is `terminal` (终端): a dark ground in a monospaced face, a double-ruled frame, a
-  head of the work's facts, the plate's place and the view's summary over the title, a figure on a dotted ground
-  within a dashed edge, a side column listing each drawn part's paths at the pin, and an inverted status bar at the
+  head of the work's facts and the plate's place over the view's title, its question and its summary, a figure on a
+  dotted ground within a dashed edge, a side column listing each drawn part's paths at the pin, and an inverted status bar at the
   foot with the plate's place, its counts, the hub's square and the licence. Its cards are the ground edged in their
   kind's category colour, amber for the accent's, teal for the others and the ink twice for the database; its wires
   are the muted line grey with the hub in amber. IBM Plex Mono, already supplied, sets the style, and the page is

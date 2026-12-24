@@ -49,7 +49,10 @@ export const dashOf = (/** @type {string | null} */ pattern) =>
 
 /** One run of a line as the style's pen draws it: by hand in two passes, or as the path it is. */
 export function strokeShapes({ d, points }, { color, weight, dash, seed }, C) {
-  const ends = `stroke-linejoin="round" stroke-linecap="round"${dash}/>`;
+  // A style whose wires are mitered (`wireJoin: "miter"`) ends them square; every other style keeps the round pen.
+  const join = C.look?.wireJoin ?? "round";
+  const cap = join === "miter" ? "square" : "round";
+  const ends = `stroke-linejoin="${join}" stroke-linecap="${cap}"${dash}/>`;
   if (!C.look?.hand)
     return [`<path d="${d}" fill="none" stroke="${color}" stroke-width="${weight}" ${ends}`];
   return handStroke(/** @type {[number, number][]} */ (points), seed, C.look.hand).map(

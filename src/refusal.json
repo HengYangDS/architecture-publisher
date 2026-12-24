@@ -213,7 +213,7 @@
   },
   "overview_terminal_refused": {
     "section": "refusal",
-    "meaning": "A terminal page's text does not fit the regions its page gives it: the title, the question or the summary passes the figure's top, a part's name or a path is wider than the side column, the paths list and the key do not both fit the side column, or the status bar is wider than its field."
+    "meaning": "A terminal page's text does not fit the regions its page gives it: the facts line runs into the plate's place, the title is wider than the head, the question runs into the summary or the summary into the figure, a part's name or a path is wider than the side column, the paths list and the key do not both fit the side column, or the status bar is wider than its field."
   },
   "overview_reference_unknown": {
     "section": "refusal",

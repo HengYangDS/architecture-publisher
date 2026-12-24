@@ -15,15 +15,15 @@ text does not fit its places SHALL be refused with `overview_terminal_refused`.
 
 #### Scenario: A plate too long for its places
 
-- **WHEN** a terminal plate's title, question or summary passes the figure's top, or its facts or status bar run past
-  the page
+- **WHEN** a terminal plate's facts line runs into the plate's place, its title is wider than the head, its question
+  runs into the summary or its summary into the figure, or its status bar is wider than its field
 - **THEN** the build refuses the plate with `overview_terminal_refused`
 
 ### Requirement: A terminal paths list and status bar
 
 The side column of a plate in the `terminal` style SHALL list the paths of the parts the figure draws, headed by the
 revision in the accent, and hold the key at its foot. A status bar at the foot SHALL carry the ground's colour on the
-ink's field: the plate's place, the counts of parts, relations and paths, the accent's square where the view has a hub,
+ink's field: the plate's place, the counts of parts, relations and paths, the hub's square where the view has a hub,
 and the licence.
 
 #### Scenario: The side column of a terminal plate
@@ -35,8 +35,8 @@ and the licence.
 #### Scenario: The status bar of a terminal plate
 
 - **WHEN** a plate in the `terminal` style is drawn
-- **THEN** the inverted bar at the foot names the plate's place, the counts of parts, relations and paths, the accent's
-  square for the hub where the view has one, and the licence
+- **THEN** the inverted bar at the foot names the plate's place, the counts of parts, relations and paths, the hub's
+  square (a dark amber that reads on the ink field) where the view has one, and the licence
 
 #### Scenario: A paths list and key that do not fit
 
@@ -59,13 +59,15 @@ categories other than the accent's, the database and the outside. The ink SHALL 
 In the page style `terminal` a part SHALL be a square card filled with the ground and edged in its kind's category
 colour: the accent for the accent's category, teal for the others, the ink for what lies outside and twice for the
 database. The kind's label SHALL print in that colour and its name in the ink, in capitals. Wires SHALL be the muted
-line grey, the hub the accent; the style sets no bar, icon or strip and stands on its grid.
+line grey, the hub the accent, drawn with square ends and mitred corners; the style sets no bar, icon or strip and
+stands on its grid.
 
 #### Scenario: Parts and wires in the terminal style
 
 - **WHEN** a plate in the `terminal` style is drawn
-- **THEN** each part is the ground in a 1.2 pt outline of its kind's category colour, its kind's label in that colour
-  and its name in the ink in capitals, and each wire is the muted line grey ending in an arrowhead
+- **THEN** each part is the ground in a 1.8 pt outline of its kind's category colour, its kind's label in that colour
+  and its name in the ink in capitals, and each wire is the muted line grey ending in an arrowhead with square ends
+  and mitred corners
 
 #### Scenario: A store and the accent's category in the terminal style
 

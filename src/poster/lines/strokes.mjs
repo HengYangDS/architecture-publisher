@@ -107,11 +107,16 @@ export function strokes(points, radius, cuts, gap) {
       pen = to;
     }
     if (bend) {
-      const end = [cx + ox * r, cy + oy * r];
       if (!run) reach([cx, cy]);
-      run.d += ` Q${fixed(cx)},${fixed(cy)} ${fixed(end[0])},${fixed(end[1])}`;
-      run.points.push([cx, cy]);
-      pen = end;
+      if (r > 0) {
+        const end = [cx + ox * r, cy + oy * r];
+        run.d += ` Q${fixed(cx)},${fixed(cy)} ${fixed(end[0])},${fixed(end[1])}`;
+        run.points.push([cx, cy]);
+        pen = end;
+      } else {
+        // A corner at no radius is a square turn: the path names the corner itself, with no control point.
+        run.points.push([cx, cy]);
+      }
     }
   }
   if (run) run.points.push(pen);

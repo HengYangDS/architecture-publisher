@@ -215,7 +215,7 @@ const WORDS = Object.freeze({
     }),
     terminal: Object.freeze({
       plate: (number, total) => `图版 ${number}/${total}`,
-      sources: (revision) => (revision ? `各组件的位置 于 ${revision}` : "各组件的位置"),
+      sources: (revision) => (revision ? `来源 · ${revision}` : "来源"),
       parts: "个部件",
       relations: "条关系",
       paths: "条路径",
@@ -308,7 +308,7 @@ const WORDS = Object.freeze({
     }),
     terminal: Object.freeze({
       plate: (number, total) => `圖版 ${number}/${total}`,
-      sources: (revision) => (revision ? `各元件的位置 於 ${revision}` : "各元件的位置"),
+      sources: (revision) => (revision ? `來源 · ${revision}` : "來源"),
       parts: "個部件",
       relations: "條關係",
       paths: "條路徑",

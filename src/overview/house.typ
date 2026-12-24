@@ -1619,9 +1619,15 @@
   }
   // The head: the work's facts and the plate's place over a title in capitals, its question and the summary.
   let hd = s.head
-  at(pt(body.left), pt(hd.metaBaseline), set-run(up(tm.meta), pt(hd.metaSize), fill: dim, tracking: track(1)))
+  let meta = set-run(up(tm.meta), pt(hd.metaSize), fill: dim, tracking: track(1))
   let placed = set-run(up(tm.plate), pt(hd.metaSize), fill: ochre, tracking: track(1))
-  context at(pt(side.right) - measure(placed).width, pt(hd.metaBaseline), placed)
+  context {
+    if measure(meta).width + measure(placed).width + 24pt > pt(side.right) - pt(body.left) {
+      refused("the facts line runs into the plate's place")
+    }
+    at(pt(body.left), pt(hd.metaBaseline), meta)
+    at(pt(side.right) - measure(placed).width, pt(hd.metaBaseline), placed)
+  }
   let title = set-run(up(p.title), pt(hd.titleSize), weight: "bold", tracking: track(1))
   context if measure(title).width > page-width - 2 * pt(body.left) { refused("the title is wider than the head") }
   at(pt(body.left), pt(hd.titleBaseline), title)
