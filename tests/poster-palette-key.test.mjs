@@ -284,10 +284,8 @@ test("the house tokens draw the plates of no style given, pinned by their digest
   // Moved on 2026-12-23 by the plates' one grid: the cards stand on its columns in the page's region, hold a name, a
   // strip and a kind, and the wires were chosen anew. Until then it was 6c01760c….
   // Moved on 2026-12-24 by the long-wire placement: the cards and wires of the bank's two plates were chosen anew.
-  // Until then it was 08847124…. Moved again the same day, when each candidate placement came to be priced by its own
-  // long-wire path: the cards and wires of the bank's two plates were chosen anew, with no crossing. Until then it was
-  // c93b747c….
-  const drawn = "d28a8fe71ea29538d19778042f05f8a31e49b281e7ca29754884ad8d2709bbb9";
+  // Until then it was 08847124….
+  const drawn = "c93b747c2a4a778048f4fe4752e4fca2db8d328a602d2dc7343b41bb07761402";
   const unnamed = await platesIn(model);
   assert.equal(digest(unnamed.plates), drawn);
   const named = await platesIn(model, { tokens: HOUSE_TOKENS });

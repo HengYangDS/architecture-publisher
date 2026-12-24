@@ -104,15 +104,15 @@ Two rulings bound the notes and the names: a part's description may not be missi
 18. **A relation that skips rows is weighed against the wires of every row it passes.** The order search weighed a long
     wire only in the rows of its two ends, so a row between them could be chosen as if the wire were not there. The
     second pass lays the wire straight between its ends across the rows it passes and prices the crossings it makes
-    (`placement.mjs`, `through`). Total crossings over the six samples fell from 108 to 104, and monograph rose from 22
-    to 36: the pass took the long wire's path from the first pass and kept it while it chose another placement, so the
-    price it paid was not always the one the wires met. A fixed-point repetition, pricing each pass from its own
-    placement, was tried on the five monograph samples that moved: ethos/en 5 to 1, architecture-publisher/en 5 to 4,
-    filmkit/zh 10 to 8, ddwg/en 4 unaltered, filmkit/en 4 to 8. The gain there was small and it cost another sample, so
-    the single pass stands and the monograph's rise is recorded as open. The bank example's first plate draws one
-    crossing where it drew none (`tests/delivery.test.mjs` records it). A selection by self-consistent cost among the
-    first pass and four further rounds kept the bank at none and lowered those five monograph samples from 28 crossings
-    to 22, and took up to 26 times the layout time; it is set aside.
+    (`wire-cost.mjs`, `refineLongWires`). Total crossings over the six samples fell from 108 to 104, and monograph rose
+    from 22 to 36: the pass took the long wire's path from the first pass and kept it while it chose another placement,
+    so the price it paid was not always the one the wires met. The bank example's first plate draws one crossing where
+    it drew none (`tests/delivery.test.mjs` records it). Pricing each candidate by its own path, keeping the cheapest
+    across the plain pass and up to three rounds, was built and run on all six styles (24f48bdb): the five monograph
+    samples it helped fell from 28 crossings to 22 and the bank returned to none, but across the twelve samples the
+    total rose from 104 to 119 (register and signature 18 to 25, swiss and notebook 13 to 16, monograph 36 to 31,
+    drawing 6) and three tests on the unrelated models failed; it was reverted. The single pass stands; the monograph's
+    rise is recorded as open.
 
 Alternatives set aside: the style-by-style numbers of Change 1, which a new face would have to tune again; laying a
 structure out for the work's own card width, which gives two languages two figures; four columns at every step, which

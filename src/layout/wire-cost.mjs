@@ -160,80 +160,38 @@ export function viterbi(states, unary, pairs, allowed, extra) {
 }
 
 /**
- * The placement chosen with the long relations of `relations` priced against every row they pass. Each round builds
- * the long wires from the candidate's own positions, prices it, and steps to the next candidate; the cheapest priced
- * placement among the plain one and up to three rounds stands, and the round stops when the positions repeat.
+ * The placement with the long relations of `relations` priced against every row they pass: each runs straight between
+ * its ends' positions in `plain`, the very placement the first pass chose.
  * @param {any} relations
  * @param {any} states
  * @param {number[][]} unaries
  * @param {Float64Array[]} pairs
  * @param {boolean[][]} allowed
- * @param {any[]} plain the plain pass's chosen states
+ * @param {any[]} plain
  */
 export function refineLongWires(relations, states, unaries, pairs, allowed, plain) {
-  const spread = (pos, row) =>
-    relations.long.flatMap((relation) => {
+  const first = positionsOf(plain);
+  const spanned = pairs.map((_, row) => {
+    const through = relations.long.flatMap((relation) => {
       const swap = relations.rowOf.get(relation.from) > relations.rowOf.get(relation.to);
       const [topId, bottomId] = swap ? [relation.to, relation.from] : [relation.from, relation.to];
       const [topRow, bottomRow] = [relations.rowOf.get(topId), relations.rowOf.get(bottomId)];
       if (topRow > row || bottomRow < row + 1) return [];
       const [xTop, xBottom] = [
-        /** @type {number} */ (pos.get(topId)),
-        /** @type {number} */ (pos.get(bottomId)),
+        /** @type {number} */ (first.get(topId)),
+        /** @type {number} */ (first.get(bottomId)),
       ];
       const at = (r) => xTop + ((xBottom - xTop) * (r - topRow)) / (bottomRow - topRow);
       return [{ group: relation, top: at(row), bottom: at(row + 1), topId, bottomId }];
     });
-  const weigh = (pos) =>
-    pairs.map((_, row) => {
-      const matrix = new Float64Array(states[row].length * states[row + 1].length);
-      const pair = pairCost(relations, row, wiresBetween(relations, row), spread(pos, row));
-      for (const [i, a] of states[row].entries())
-        for (const [j, b] of states[row + 1].entries())
-          matrix[i * states[row + 1].length + j] = pair(a, b);
-      return matrix;
-    });
-  const pathCost = (chosen, matrices, pos) => {
-    let sum = 0;
-    for (let row = 0; row < states.length; row += 1) {
-      const idx = chosen[row];
-      if (!allowed[row][idx]) return Infinity;
-      sum += unaries[row][idx] + corridorPull(relations, row, states[row][idx], pos);
-      if (row + 1 < states.length)
-        sum += matrices[row][idx * states[row + 1].length + chosen[row + 1]];
-    }
-    return sum;
-  };
-  const samePos = (a, b) => {
-    for (const [id, x] of a) if (b.get(id) !== x) return false;
-    return true;
-  };
-  let candidate = plain;
-  let pos = positionsOf(candidate);
-  let pick = candidate;
-  let low = Infinity;
-  for (let round = 0; round < 3; round += 1) {
-    const matrices = weigh(pos);
-    const value = pathCost(candidate, matrices, pos);
-    if (value < low) {
-      low = value;
-      pick = candidate;
-    }
-    const next = viterbi(states, unaries, matrices, allowed, (row, state) =>
-      corridorPull(relations, row, state, pos),
-    );
-    if (!next) break;
-    const moved = positionsOf(next.chosen);
-    if (samePos(moved, pos)) {
-      const v = pathCost(next.chosen, matrices, pos);
-      if (v < low) {
-        low = v;
-        pick = next.chosen;
-      }
-      break;
-    }
-    candidate = next.chosen;
-    pos = moved;
-  }
-  return { chosen: pick, cost: low };
+    const matrix = new Float64Array(states[row].length * states[row + 1].length);
+    const pair = pairCost(relations, row, wiresBetween(relations, row), through);
+    for (const [i, a] of states[row].entries())
+      for (const [j, b] of states[row + 1].entries())
+        matrix[i * states[row + 1].length + j] = pair(a, b);
+    return matrix;
+  });
+  return viterbi(states, unaries, spanned, allowed, (row, state) =>
+    corridorPull(relations, row, state, first),
+  );
 }
