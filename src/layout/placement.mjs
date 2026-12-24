@@ -1,5 +1,14 @@
 import { refuse } from "../refusal.mjs";
 import { permutations } from "./permutations.mjs";
+import {
+  WEIGHT,
+  corridorPull,
+  pairCost,
+  positionsOf,
+  refineLongWires,
+  viterbi,
+  wiresBetween,
+} from "./wire-cost.mjs";
 
 /**
  * Exact placement of rows on one column lattice. Positions are half columns:
@@ -9,38 +18,12 @@ import { permutations } from "./permutations.mjs";
 
 const MAXIMUM_SPARE_COLUMNS = 2;
 const PAIR_BUDGET = 3_000_000;
-const WEIGHT = Object.freeze({
-  crossing: 25,
-  bus: 1.2,
-  halfColumn: 0.6,
-  order: 0.05,
-  sameRowFits: 0.002,
-  sameRowBlocked: 14,
-  spareColumn: 1.5,
-  /**
-   * A card narrower than the width its text asks for, per card and per whole
-   * width short: a spare column that squeezes every card wraps their text into
-   * more lines, which costs more than the alignment it buys.
-   */
-  narrowCard: 4,
-  boundarySpan: 0.05,
-  corridor: 0.6,
-  /**
-   * A row sits nearer the lattice's centre. Without this a short row is free to
-   * take the leftmost slot that wires well, so a figure of 3/1/2/2/4 rows leaves
-   * its ink mass left of centre even though it fills the field edge to edge.
-   * It outweighs one bend (2.5) and stays under one crossing (25): a row moves
-   * to the centre rather than bend a wire, but not rather than cross one.
-   */
-  rowCentre: 4,
-});
 /**
  * The fewest relations that no bus takes entering one card from one side for those of them from its adjacent row to
  * join a trunk (`classifyRelations`). With two, a card that two relations of different labels enter took a trunk and
  * wired worse than with its two wires; a trunk is for a card that many wires crowd.
  */
 const TRUNK = 3;
-const bend = (distance) => (distance === 0 ? 0 : distance === 1 ? 2.5 : 5 + 0.6 * distance);
 
 /**
  * Sort a view's relations by how they cross rows. Relations between neighbouring rows that share a hub, a row at the
@@ -405,36 +388,8 @@ function bestPlacement(input, relations, lattice, unary, slots) {
     /** @type {any} */
     let result = viterbi(states, unaries, pairs, allowed, () => 0);
     if (!result || (best && result.cost + span >= best.cost)) continue;
-    if (relations.long.length) {
-      const first = positionsOf(result.chosen);
-      const spanned = pairs.map((_, row) => {
-        const through = relations.long.flatMap((relation) => {
-          const swap = relations.rowOf.get(relation.from) > relations.rowOf.get(relation.to);
-          const [topId, bottomId] = swap
-            ? [relation.to, relation.from]
-            : [relation.from, relation.to];
-          const [topRow, bottomRow] = [relations.rowOf.get(topId), relations.rowOf.get(bottomId)];
-          if (topRow > row || bottomRow < row + 1) return [];
-          const [xTop, xBottom] = [
-            /** @type {number} */ (first.get(topId)),
-            /** @type {number} */ (first.get(bottomId)),
-          ];
-          const at = (r) => xTop + ((xBottom - xTop) * (r - topRow)) / (bottomRow - topRow);
-          return [{ group: relation, top: at(row), bottom: at(row + 1), topId, bottomId }];
-        });
-        const matrix = new Float64Array(states[row].length * states[row + 1].length);
-        const pair = pairCost(relations, row, wiresBetween(relations, row), through);
-        for (const [i, a] of states[row].entries())
-          for (const [j, b] of states[row + 1].entries())
-            matrix[i * states[row + 1].length + j] = pair(a, b);
-        return matrix;
-      });
-      result = /** @type {any} */ (
-        viterbi(states, unaries, spanned, allowed, (row, state) =>
-          corridorPull(relations, row, state, first),
-        )
-      );
-    }
+    if (relations.long.length)
+      result = refineLongWires(relations, states, unaries, pairs, allowed, result.chosen);
     const total = result.cost + span;
     if (!best || total < best.cost) best = { chosen: result.chosen, cost: total, interval };
   }
@@ -466,8 +421,6 @@ function withinBudget(states) {
   return true;
 }
 
-const positionsOf = (chosen) => new Map(chosen.flatMap((state) => [...state.position]));
-
 /** Column intervals wide enough for the widest internal row. */
 function boundaryIntervals(input, internalRows, slots) {
   const widest = Math.max(
@@ -486,62 +439,6 @@ function inside(input, state, [start, end]) {
       ? position <= start - 2 || position >= end + 2
       : position >= start && position <= end;
   });
-}
-
-function corridorPull(relations, row, state, first) {
-  let cost = 0;
-  for (const relation of relations.long)
-    for (const id of [relation.from, relation.to])
-      if (relations.rowOf.get(id) === row) {
-        const other = id === relation.from ? relation.to : relation.from;
-        cost += WEIGHT.corridor * Math.abs(state.position.get(id) - first.get(other));
-      }
-  return cost;
-}
-
-function viterbi(states, unary, pairs, allowed, extra) {
-  const rows = states.length;
-  let cost = states[0].map((state, i) =>
-    allowed[0][i] ? unary[0][i] + extra(0, state) : Infinity,
-  );
-  const back = [];
-  for (let row = 1; row < rows; row += 1) {
-    const matrix = pairs[row - 1];
-    const width = states[row].length;
-    const next = new Float64Array(width).fill(Infinity);
-    const from = new Int32Array(width).fill(-1);
-    // A state the rows above cannot reach adds an infinite cost and is never
-    // chosen, so only reachable states are weighed, in order, as before.
-    const reachable = [];
-    for (let i = 0; i < cost.length; i += 1) if (cost[i] < Infinity) reachable.push(i);
-    for (let j = 0; j < width; j += 1) {
-      if (!allowed[row][j]) continue;
-      let low = Infinity;
-      let arg = -1;
-      for (const i of reachable) {
-        const value = cost[i] + matrix[i * width + j];
-        if (value < low) {
-          low = value;
-          arg = i;
-        }
-      }
-      next[j] = low + unary[row][j] + extra(row, states[row][j]);
-      from[j] = arg;
-    }
-    back.push(from);
-    cost = Array.from(next);
-  }
-  let index = -1;
-  for (let i = 0; i < cost.length; i += 1)
-    if (cost[i] < (index < 0 ? Infinity : cost[index])) index = i;
-  if (index < 0 || !Number.isFinite(cost[index])) return null;
-  const total = cost[index];
-  const chosen = [];
-  for (let row = rows - 1; row >= 0; row -= 1) {
-    chosen[row] = states[row][index];
-    if (row > 0) index = back[row - 1][index];
-  }
-  return { chosen, cost: total };
 }
 
 /**
@@ -594,65 +491,4 @@ function unaryCost(input, relations, width, pitch, slots) {
     return cost;
   };
   return { cost, rooms };
-}
-
-/**
- * The wires between rows `row` and `row + 1`: the single relations between them and the buses whose hub and leaves
- * stand in them.
- * @param {ReturnType<typeof classifyRelations>} relations
- * @param {number} row
- */
-function wiresBetween(relations, row) {
-  const top = (/** @type {any} */ relation) =>
-    Math.min(relations.rowOf.get(relation.from), relations.rowOf.get(relation.to));
-  return {
-    singles: relations.singles.filter((relation) => top(relation) === row),
-    buses: relations.buses.filter((bus) => top({ from: bus.hub, to: bus.leaves[0] }) === row),
-  };
-}
-
-/**
- * The cost of the states of rows `row` and `row + 1`: the bends, bus spans and crossings of the wires between them.
- * @param {ReturnType<typeof classifyRelations>} relations
- * @param {number} row
- * @param {ReturnType<typeof wiresBetween>} between
- * @param {Array<{ group: any, top: number, bottom: number, topId: string, bottomId: string }>} [through] the long
- *   relations crossing the slab
- */
-function pairCost(relations, row, between, through = []) {
-  return (upper, lower) => {
-    const at = (id) =>
-      relations.rowOf.get(id) === row ? upper.position.get(id) : lower.position.get(id);
-    let cost = 0;
-    const wires = [];
-    for (const relation of between.singles) {
-      const top = relations.rowOf.get(relation.from) === row ? relation.from : relation.to;
-      const bottom = top === relation.from ? relation.to : relation.from;
-      cost += bend(Math.abs(at(top) - at(bottom)));
-      wires.push({
-        group: relation,
-        top: at(top),
-        bottom: at(bottom),
-        topId: top,
-        bottomId: bottom,
-      });
-    }
-    for (const wire of through) wires.push(wire);
-    for (const bus of between.buses) {
-      const hubRow = relations.rowOf.get(bus.hub);
-      const leaves = bus.leaves.map(at);
-      cost += WEIGHT.bus * Math.abs(at(bus.hub) - (Math.min(...leaves) + Math.max(...leaves)) / 2);
-      for (const leaf of bus.leaves) {
-        const [top, bottom] = hubRow === row ? [bus.hub, leaf] : [leaf, bus.hub];
-        wires.push({ group: bus, top: at(top), bottom: at(bottom), topId: top, bottomId: bottom });
-      }
-    }
-    for (let i = 0; i < wires.length; i += 1)
-      for (let j = i + 1; j < wires.length; j += 1) {
-        const [a, b] = [wires[i], wires[j]];
-        if (a.group === b.group || a.topId === b.topId || a.bottomId === b.bottomId) continue;
-        if ((a.top - b.top) * (a.bottom - b.bottom) < 0) cost += WEIGHT.crossing;
-      }
-    return cost;
-  };
 }
