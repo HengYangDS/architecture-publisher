@@ -1729,7 +1729,13 @@
 
 /// A note of the contents' first page: a summary's prose across the half. The house's measure does not bind it: a
 /// note that stopped short of the half's edge left the half without an edge.
-#let _note(body) = prose(_half, body, .._summary, fill: soft, bound: false)
+#let _note(body) = {
+  // A monospaced style wraps the front notes into more lines than the half holds; it states their pitch
+  // (`page.terminal.front.pitch`) so the four blocks still fit beside the rows.
+  let front = if _terminal-look == none { none } else { _terminal-look.at("front", default: none) }
+  prose(_half, body, .._summary, pitch: if front == none { _summary.pitch } else { front.pitch * 1pt }, fill: soft,
+    bound: false)
+}
 
 /// The blocks of the left half of the contents' first page, each with what stands on its first baseline, how far
 /// below that its body begins, its body, and where it leads: the overview's own entry, headed by its name as the

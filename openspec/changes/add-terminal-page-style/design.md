@@ -120,6 +120,12 @@ Non-Goals:
     name's line, and `drawn.typ` starts the course at `bodyTop`. The sizes and roles stay the house's (claim 34, lead
     12.5, name 18, notes 12.5): only the rows are the style's. The house's own masthead and the other styles' are
     unchanged, asserted in `tests/terminal-page.test.mjs`.
+12. **The contents' front notes take the style's pitch.** The four blocks beside the contents' rows (the overview's
+    entry, the scope, the limits and the reading note) are set in the summary face at 18 pt; IBM Plex Mono wraps the
+    English notes into 19 lines where the house's serif sets fewer, and the four blocks came to 774 pt against the
+    714 pt the page holds, one point short of the house's 16 pt floor under a rule. The style states
+    `page.terminal.front.pitch` (24 pt), read by `_note` in `house.typ`; the size stays 18 pt and other styles keep
+    the house's 27 pt. The English sample ddwg fits at the new pitch; the Chinese one fits at either.
 
 ## Survey
 

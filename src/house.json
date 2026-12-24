@@ -808,6 +808,9 @@
             "size": 11
           },
           "cover": 80,
+          "front": {
+            "pitch": 24
+          },
           "masthead": {
             "claimBaseline": 92,
             "leadBaseline": 118,
