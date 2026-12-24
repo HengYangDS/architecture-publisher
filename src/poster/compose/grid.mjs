@@ -192,13 +192,21 @@ function figureOf(input, plate, region, set) {
       .sort((a, b) => a.cost - b.cost);
   // The first arrangement that holds the words is every language's, and is taken unless its wires cross on them; then
   // the next few are asked for one whose wires cost less. Words that stand on none are tried on more arrangements before
-  // they are folded, and before the whole work is set smaller.
+  // they are folded, and before the whole work is set smaller. Every unfolded stage that holds the words is weighed,
+  // and the fewest crossings wins, then the lowest cost.
+  const less = (a, b) => {
+    for (let i = 0; i < a.length; i += 1) if (a[i] !== b[i]) return a[i] - b[i];
+    return 0;
+  };
+  /** @type {any} */
+  let winner = null;
   for (const [folds, wide] of [
     [false, false],
     [false, true],
     [true, false],
     [true, true],
   ]) {
+    if (folds && winner) break;
     const structures = structuresOf(input, plate.view, region, set.step, wide);
     const arrangements = [...new Set(structures.map(({ arrangement }) => arrangement))];
     /** @type {{ taken: number, figure: ReturnType<typeof wordedOn>[number] }[]} */
@@ -214,26 +222,31 @@ function figureOf(input, plate, region, set) {
     }
     if (!held.length) continue;
     const { taken, figure: best } = held.reduce((a, b) => (b.figure.cost < a.figure.cost ? b : a));
-    const { limit, flat, moved, bounded, arranged, clearTurns, placement } = best.structure;
-    const one = {
-      step: set.step,
-      limit,
-      flat,
-      clearTurns,
-      ...(moved ? { moved } : {}),
-      ...(bounded ? { bounded } : {}),
-      ...(arranged ? { arranged } : {}),
-      ...best.made,
-    };
-    const { width, height } = plate.field;
-    return {
-      one,
-      width,
-      height,
-      hang: set.hang,
-      grid: { columns: placement.columns, card: set.width, arrangement: taken },
-      balance: balanceOfPlate(one, typefaces, width, height, style.tokens.palette.paper),
-    };
+    const { crossings, routes, bends } = best.made.layout.measures;
+    const key = [crossings, best.cost, routes, bends, best.made.layout.height];
+    if (!winner || less(key, winner.key) < 0) winner = { key, taken, figure: best };
+    if (!crossings) break;
   }
-  return null;
+  if (!winner) return null;
+  const { taken, figure: best } = winner;
+  const { limit, flat, moved, bounded, arranged, clearTurns, placement } = best.structure;
+  const one = {
+    step: set.step,
+    limit,
+    flat,
+    clearTurns,
+    ...(moved ? { moved } : {}),
+    ...(bounded ? { bounded } : {}),
+    ...(arranged ? { arranged } : {}),
+    ...best.made,
+  };
+  const { width, height } = plate.field;
+  return {
+    one,
+    width,
+    height,
+    hang: set.hang,
+    grid: { columns: placement.columns, card: set.width, arrangement: taken },
+    balance: balanceOfPlate(one, typefaces, width, height, style.tokens.palette.paper),
+  };
 }
