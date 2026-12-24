@@ -13,7 +13,8 @@ import { CROSSING, TRACK, assignTracks } from "./tracks.mjs";
  */
 
 const SEARCH_BUDGET = 60_000;
-export const MAXIMUM_LABEL_ROWS = 3;
+/** A channel may hold up to six label rows: three left wires crossing that five rows would uncross. */
+export const MAXIMUM_LABEL_ROWS = 6;
 
 /**
  * What an assignment costs for each route defect the channel's own wires make,
