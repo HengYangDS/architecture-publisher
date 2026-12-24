@@ -42,24 +42,27 @@ const typeset = await typesetWork(works.grouped);
  * boundary were recorded anew on 2026-12-17, when the boundary became a chain line at a relation's weight: its
  * stroke went from 1.4 to 1.6 and its dash from 8 5 to 24 4 2.5 4; no other shape, run or key moved. All were recorded
  * anew on 2026-12-23, when every style came to stand on the plates' one grid: each figure takes its page's region, its
- * cards the grid's columns, and the files' number and size stand with a part's note. A drawing reports what it draws
+ * cards the grid's columns, and the files' number and size stand with a part's note. Recorded anew on 2026-12-24,
+ * when a relation that skips rows came to be weighed against the wires of every row it passes: cards moved on the
+ * strips' plate, the cards' plate and the group's pipeline view; the keys kept their bytes. A drawing reports what it
+ * draws
  * beside it, and no shape, run or key may differ. The bytes of a PDF and of its images are those of one platform's Typst and fonts, so no
  * digest of them is held here: `archpub compare` of whole plates, before and after, holds them.
  */
 const BEFORE = Object.freeze({
-  "strips/01-architecture.svg": "24142301f558bc387d78ea63208f38840a047723d34680f5181196e7f334c211",
-  "strips/01-architecture.runs": "e5f28a5f3503a4dd6eba31e6dbac2e92412f9fa0387e8b5a3708eaf8b720512c",
+  "strips/01-architecture.svg": "2af6de4d432e165853217a2e25fdf63a395944a79c2b42b0c400600b3592f379",
+  "strips/01-architecture.runs": "a1025f50cafec0fd303be10cfd9d2eb97616c4c8f3c7f0afbce2df4e8a91a97b",
   "strips/01-architecture.legend":
     "9df8d60324732c7ab12830544f0833ac27751d0f748663488d811b4a26481e09",
-  "cards/01-architecture.svg": "54e14b054144be1926c1e83832ce58305668cb002464de702a7a1c60b0723643",
-  "cards/01-architecture.runs": "afc0dc9779fa53e56b8225bcf03668270b58f743985396338276294906af1fb7",
+  "cards/01-architecture.svg": "bfa2ce2041d13523d98a7a886bdebddc5fa11d424fa0eb2df64fcfcc1557e5a0",
+  "cards/01-architecture.runs": "0cdca91c3843601094bbf0b3ecbf3f7cc1e719f7e6f0f828b531db0f4228f736",
   "cards/01-architecture.legend":
     "f0a8349549dad455f7d611466eaa3b30d8d8088cc0e40619b87df8c97a69053a",
   "grouped/01-overview.svg": "56e27c7b4567293a428226d9610e8456bf9acf272fc24a68ecf3bb6e19b9268b",
   "grouped/01-overview.runs": "a3e2c3b08d8e8d1ac29e8c6179e614ec2ed0ec8ca95e019fe573e8fc6085d3d3",
   "grouped/01-overview.legend": "4e76fb20c1d30d7d3eb42e08928cf25e5344662c958a6c8dd18c52a2e67f3ded",
-  "grouped/02-pipeline.svg": "bf742d27bdaba946efa9972160b16a78c4afacd04e5d036e540ace1aca5cfe70",
-  "grouped/02-pipeline.runs": "e5f28a5f3503a4dd6eba31e6dbac2e92412f9fa0387e8b5a3708eaf8b720512c",
+  "grouped/02-pipeline.svg": "c2ea4253cfd81f5f32fb88ffe92f5a06bad1f3733d1bab04595c89f0f5ca93e3",
+  "grouped/02-pipeline.runs": "a1025f50cafec0fd303be10cfd9d2eb97616c4c8f3c7f0afbce2df4e8a91a97b",
   "grouped/02-pipeline.legend": "d5b774a500553bbaa118d2e505eb86ca85eb6c6a6fa46a6e9bd22f9e0777ef47",
 });
 
