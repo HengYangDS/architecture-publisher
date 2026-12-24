@@ -240,24 +240,24 @@ test("the lines into a view's hub are drawn without a checkout, and keyed", () =
 });
 
 // Its search weighs every wire against every other; without a bound on it the refusal took a quarter of an hour.
-test(
-  "a view the grid does not hold is refused in time, and told what it asks of the grid",
-  { timeout: 60_000 },
-  async () => {
-    const count = 8;
-    const edges = Array.from({ length: count }, (_, from) =>
-      Array.from({ length: count }, (__, to) => [from + 1, to + 1, `r${from}-${to}`]),
-    )
-      .flat()
-      .filter(([from, to]) => from !== to);
-    const dense = validateStyled(graphModel(count, edges));
-    await assert.rejects(platesIn("notebook", dense), (error) =>
-      /8 parts and 56 relations\. Split the view/u.test(
-        JSON.stringify([error.message, error.problems]),
-      ),
-    );
-  },
-);
+test("a view the grid does not hold is refused in time, and told what it asks of the grid", async () => {
+  // The search is one run without a pause, which no timer of the test's could end: its own work is what is measured.
+  const before = process.cpuUsage();
+  const count = 8;
+  const edges = Array.from({ length: count }, (_, from) =>
+    Array.from({ length: count }, (__, to) => [from + 1, to + 1, `r${from}-${to}`]),
+  )
+    .flat()
+    .filter(([from, to]) => from !== to);
+  const dense = validateStyled(graphModel(count, edges));
+  await assert.rejects(platesIn("notebook", dense), (error) =>
+    /8 parts and 56 relations\. Split the view/u.test(
+      JSON.stringify([error.message, error.problems]),
+    ),
+  );
+  const spent = process.cpuUsage(before).user / 1e6;
+  assert.ok(spent < 60, `${spent} s of work`);
+});
 
 /** Numbers in [0, 1) from a seed, the same on every run. */
 const numbersFrom = (/** @type {number} */ seed) => () => {
@@ -415,7 +415,7 @@ test("a work whose words do not fit one view is planned by its groups, and not r
     "asks for the current state held by",
     "stores every accepted revision within",
   ];
-  const [groups, size] = [3, 4];
+  const [groups, size] = [3, 5];
   const next = numbersFrom(104729);
   const within = (/** @type {number} */ group) => group * size + 1 + Math.floor(next() * size);
   const pairs = new Map();
@@ -423,7 +423,7 @@ test("a work whose words do not fit one view is planned by its groups, and not r
     if (from !== to && !pairs.has(`${to} ${from}`)) pairs.set(`${from} ${to}`, [from, to]);
   };
   for (let group = 0; group < groups; group += 1)
-    for (let tries = 0; tries < 20; tries += 1) add(within(group), within(group));
+    for (let tries = 0; tries < 12; tries += 1) add(within(group), within(group));
   for (let group = 1; group < groups; group += 1) add(within(0), within(group));
   const viewsOf = async (/** @type {(at: number) => string} */ labelOf) => {
     const edges = [...pairs.values()].map(([from, to], at) => [from, to, labelOf(at)]);

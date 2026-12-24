@@ -220,7 +220,7 @@ function led(wires) {
   });
   const relations = paths.map(({ relations: [one] }) => one);
   const shapes = [];
-  const { lines } = drawLines(
+  const { rows: lines } = drawLines(
     { cards: new Map(), paths, arrows: [] },
     {
       facts: lineFacts({ relations }),
@@ -299,6 +299,42 @@ test("near a level line's turn, where a bridge has no room, the upright line run
       `d="M100,0 L100,${50 - arch} A${arch},${arch} 0 0 1 100,${50 + arch} L100,100"`,
       "u",
     ),
+  );
+});
+
+test("where a bridge has no room the upright line is broken at the crossing, and no crossing is left in ink", () => {
+  // Two uprights 12 px apart leave the level line one bridge, and turns beside both leave the upright none.
+  const level = [
+    [0, 50],
+    [200, 50],
+  ];
+  const { shapes, lines } = led([
+    { id: "level", points: level },
+    {
+      id: "first",
+      points: [
+        [100, 0],
+        [100, 100],
+      ],
+    },
+    {
+      id: "second",
+      points: [
+        [112, 40],
+        [112, 100],
+      ],
+    },
+  ]);
+  assert.ok(lines.has("crossing"));
+  assert.equal((shapes.match(/ A/gu) ?? []).length, 1);
+  const half = linesOf(TABLE).meet().gap * TABLE.rows.relation.stroke;
+  const broken = [...shapes.matchAll(/d="M112,([\d.]+) L112,([\d.]+)"/gu)].map(([, a, b]) => [
+    Number(a),
+    Number(b),
+  ]);
+  assert.ok(
+    broken.every(([a, b]) => b <= 50 - half + 0.1 || a >= 50 + half - 0.1),
+    JSON.stringify(broken),
   );
 });
 

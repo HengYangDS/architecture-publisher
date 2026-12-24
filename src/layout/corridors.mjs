@@ -22,8 +22,9 @@ const LEADS = 4;
 const LEAST = 16;
 /** What two ways cost that would run in one place, over any crossing. */
 const CLASH = 1000;
-/** What a way's length counts it for leaving or entering a card by its side: less than a crossing, over any length. */
-const SIDE = 5000;
+/** What a way's length counts it for leaving or entering a card by its side: a turn and a half, so that a wire does so
+ * where its way is plainer by it. */
+const SIDE = 200;
 
 /**
  * The way of every relation between rows, and of every one within a row that no straight arrow draws. A card has four
@@ -260,7 +261,7 @@ function waysOf(input, { relation, top, bottom, first, last }, channels) {
     );
   /** The stretch from a card's side to a way beside it, or null where another card or an arrow stands between. */
   const sideTo = (/** @type {string} */ id, /** @type {number} */ row, /** @type {number} */ x) => {
-    if (!input.lanes || !clear(x, row)) return null;
+    if (!input.sides || !clear(x, row)) return null;
     const card = box.get(id);
     const right = x > card.x;
     const from = right ? card.x + card.width : card.x;

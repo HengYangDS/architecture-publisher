@@ -295,8 +295,22 @@ test("rows may be layered under a narrower limit, and two hubs of four parts lea
   assert.equal(both.measures.crossings, 0);
 });
 
-test("a wire leaves by a card's side and runs round the others where a way between them would cross", async () => {
-  // Every way from the first card to the last between the cards of the middle row crosses a wire of that row.
+/** How many ends of a plate's wires stand on the side of a card, where no straight arrow to its neighbour does. */
+const sidesOf = (/** @type {any} */ { report }) =>
+  report.paths.filter(
+    ({ points: [[x, y], [, next]], points }) =>
+      points.length === 3 &&
+      Math.abs(y - next) < 0.5 &&
+      report.parts.some(
+        ({ box }) =>
+          (Math.abs(x - box.x) < 1 || Math.abs(x - box.x - box.width) < 1) &&
+          y > box.y + 1 &&
+          y < box.y + box.height - 1,
+      ),
+  ).length;
+
+test("a wire leaves a card by its side where its way is plainer by it, and crosses none", async () => {
+  // The first part leads past the row of three to the last: round them, from its side to the other's.
   const { plates } = await drawn(
     graph(
       6,
@@ -312,6 +326,22 @@ test("a wire leaves by a card's side and runs round the others where a way betwe
       ],
       [],
       [[1], [2, 3, 4], [5], [6]],
+    ),
+  );
+  assert.equal(plates[0].measures.crossings, 0);
+  assert.ok(sidesOf(plates[0]) > 0, "no wire leaves by a side");
+});
+
+test("two relations between the same two parts, turned back past a part between them, lie one within the other", async () => {
+  const { plates } = await drawn(
+    graph(
+      4,
+      [
+        [2, 4, "asks"],
+        [4, 2, "answers"],
+      ],
+      [],
+      [[1, 2, 3, 4]],
     ),
   );
   assert.equal(plates[0].measures.crossings, 0);

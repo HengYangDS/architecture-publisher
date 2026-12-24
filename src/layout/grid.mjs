@@ -27,7 +27,7 @@ import { ROW_LIMIT, viewRows } from "./rows.mjs";
  *   label: (relation: any, maxWidth?: number) => LabelBox,
  *   external: (component: any) => boolean,
  *   centring?: "all" | "inside" | null,
- *   lanes?: boolean, around?: boolean,
+ *   lanes?: boolean, around?: boolean, sides?: boolean,
  *   clearTurns?: boolean,
  *   trunked?: boolean,
  *   spans?: boolean, ordered?: boolean, shared?: boolean,
@@ -282,6 +282,7 @@ function wiredOn(view, metrics, rows, placement) {
     straights,
     lanes: metrics.lanes,
     around: metrics.around,
+    sides: metrics.sides === true,
     enclosed: ({ from, to }) => bounded && !external(from) && !external(to),
   });
   return {

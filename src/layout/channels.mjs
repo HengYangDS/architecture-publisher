@@ -68,7 +68,7 @@ export function straightArrows(input) {
  *   rowHeights: number[], contentWidth: number, columns: number, pitch: number, gridLeft: number, slots: number,
  *   frame: [number, number] | null, spacing: any, label: (relation: any, maxWidth?: number) => LabelBox,
  *   straights: Straight[], lanes?: boolean, enclosed?: (relation: any) => boolean,
- *   around?: boolean }} input `lanes` when the medium draws
+ *   around?: boolean, sides?: boolean }} input `sides` lets a wire between rows leave and enter a card by its side; `lanes` when the medium draws
  *   its own wires; `enclosed` says whether a boundary drawn round the parts inside takes a relation's wire in; `around:
  *   false` keeps every wire between the outermost cards
  */
@@ -266,7 +266,11 @@ export function spreadPorts(sides, box, spacing, gap, keys = [...sides.keys()]) 
     const ends = sides.get(key);
     if (!ends) continue;
     const card = box.get(key.slice(0, key.lastIndexOf(":")));
-    ends.sort((a, b) => a.toward - b.toward || a.wire.order - b.wire.order);
+    // Two wires turned back between the same two cards lie one within the other: the first is the outer at both.
+    ends.sort((a, b) => {
+      const mirrored = a.wire.type.startsWith("u-") && a.toward < card.cx;
+      return a.toward - b.toward || (a.wire.order - b.wire.order) * (mirrored ? -1 : 1);
+    });
     if (ends.length === 1) {
       ends[0].x = offAxis(sides, key, card, ends[0], spacing) ?? card.cx;
       continue;

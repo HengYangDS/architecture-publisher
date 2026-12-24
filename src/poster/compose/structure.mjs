@@ -24,7 +24,7 @@ import { POSTER, figureMetrics, figureStyles, linesOf, ringLabelOf } from "../to
  * `arrangement` names the place of every card, its row and its column: structures that share it differ in the ways their wires take alone.
  *
  * @typedef {{ id: string, arrangement: string, rows: import("../../layout/rows.mjs").Row[], limit: number, flat: boolean, moved?: string[],
- *   bounded?: boolean, arranged?: true, ordered?: boolean, placement: ReturnType<typeof placementOf>, clearTurns: boolean, trunked: boolean, around: boolean,
+ *   bounded?: boolean, arranged?: true, ordered?: boolean, placement: ReturnType<typeof placementOf>, clearTurns: boolean, trunked: boolean, around: boolean, sides: boolean,
  *   height: number, crossings: number, rank: number[] }} Structure
  */
 
@@ -40,6 +40,7 @@ const COST = Object.freeze({
   crossing: 8,
   route: 2,
   lane: 2,
+  bend: 0.5,
   blank: 50,
   left: 0.08,
   stretch: 6,
@@ -53,7 +54,7 @@ const COST = Object.freeze({
  * @param {number} width the field's width
  */
 export function faultsOf({ measures, paths, labels }, hang, width) {
-  const { crossings, routes } = measures;
+  const { crossings, routes, bends } = measures;
   // On how many sides a wire runs outside the region's own edges: a lane there leaves the page's column.
   const across = [
     ...paths.flatMap(({ points }) => points.map(([x]) => x)),
@@ -65,7 +66,7 @@ export function faultsOf({ measures, paths, labels }, hang, width) {
     lanes,
     reach: Math.max(0, ...past),
     margins: /** @type {[number, number]} */ (past.map((reach) => Math.max(0, Math.ceil(reach)))),
-    cost: COST.crossing * crossings + COST.route * routes + COST.lane * lanes,
+    cost: COST.crossing * crossings + COST.route * routes + COST.lane * lanes + COST.bend * bends,
   };
 }
 
@@ -83,6 +84,14 @@ export const mayLeave = ({ aside = 0 }, hang, reach, step) =>
 /** The room between two rows that holds a relation's words in two lines. */
 const channelOf = (/** @type {any} */ metrics, /** @type {any} */ styles) =>
   metrics.spacing.minChannel + 2 * styles.edge.line + 2 * metrics.wire.labelPadY;
+
+/** The ways a figure's wires may be led: with the cards' sides open to them or not, and round the outermost or not. */
+const LED = Object.freeze([
+  { sides: false, around: true },
+  { sides: false, around: false },
+  { sides: true, around: true },
+  { sides: true, around: false },
+]);
 
 /** The structures already chosen, by view. */
 const chosen = new WeakMap();
@@ -130,17 +139,20 @@ export function columnsIn({ typefaces, style }, region, step) {
  * @param {import("../../plan/views.mjs").View} view
  * @param {{ width: number, height: number, aside?: number }} region
  * @param {number} step
+ * @param {boolean} [wide] whether to lay out more of them than the first that cross fewest
  * @returns {Structure[]}
  */
-export function structuresOf(scene, view, region, step) {
+export function structuresOf(scene, view, region, step, wide = false) {
   if (!chosen.has(view)) chosen.set(view, new Map());
   const known = chosen.get(view);
   const { style } = scene;
   const strips = factsFor(style, "strip") !== null;
   const { width, height, aside } = region;
-  const key = JSON.stringify([width, height, aside, step, style.tokens.style?.name, strips]);
+  const key = JSON.stringify([width, height, aside, step, style.tokens.style?.name, strips, wide]);
   if (!known.has(key)) {
-    const found = new Map([...candidates(scene, view, region, step)].map((one) => [one.id, one]));
+    const found = new Map(
+      [...candidates(scene, view, region, step, wide)].map((one) => [one.id, one]),
+    );
     known.set(key, [...found.values()].sort(byRank));
   }
   return known.get(key);
@@ -174,10 +186,11 @@ function rowsWithin(model, view, columns) {
 }
 
 /**
- * How many sets of rows are sought for their few crossings, how many of all are laid out at a time, how many are
+ * How many sets of rows are sought for their few crossings, how many of all are laid out at a time and how many at
+ * least where the words of a view stand on none of the first, how many are
  * tried before a view is held too dense, and how many are weighed in every way.
  */
-const SETS = Object.freeze({ arranged: 120, laid: 10, tried: 30, weighed: 2 });
+const SETS = Object.freeze({ arranged: 120, laid: 10, wide: 60, tried: 150, weighed: 2 });
 
 /**
  * The sets of rows whose graph crosses least (src/layout/arrange.mjs), each in the order it was found and in whatever
@@ -224,7 +237,7 @@ function wordlessOf(view) {
   return stoodIn.get(view);
 }
 
-function* candidates(scene, view, region, step) {
+function* candidates(scene, view, region, step, wide) {
   const { model, style } = scene;
   const styles = figureStyles(POSTER.steps[step], style.tokens.style?.figure);
   const own = figureMetrics(styles);
@@ -240,12 +253,12 @@ function* candidates(scene, view, region, step) {
     styles.detail.line;
   const boxed = style.tokens.style?.figure?.box !== false;
   const place = labelPlaceOf(styles, own);
-  const label = (/** @type {any} */ relation) =>
+  const label = (/** @type {any} */ relation, /** @type {number} */ most = place) =>
     // A sheet's relation is a ring in every language, so its own ring is its place. Words keep their place between two
     // cards of a row too: a gap that is narrower sends them round by another way, which crosses what a straight arrow
-    // does not.
+    // does not. The rows an author declares stand as they are, so there the words take what the gap leaves.
     ringLabelOf(style, relation) ?? {
-      width: place,
+      width: view.tiers ? Math.min(place, most) : place,
       height: 2 * styles.edge.line + 2 * own.wire.labelPadY,
       lines: [{ text: "", role: /** @type {const} */ ("label") }],
     };
@@ -274,12 +287,21 @@ function* candidates(scene, view, region, step) {
       ),
     }))
     .sort((a, b) => a.crossings - b.crossings || a.set.order - b.set.order);
+  // A view of many wires is laid out on fewer sets, each of which takes the longer.
+  const effort = effortFor(wordless.relations.length);
+  const laid = Math.max(SETS.weighed, Math.ceil(SETS.laid * effort));
+  const tried = Math.ceil(SETS.tried * effort);
   /** @type {Array<{ set: any, best: any }>} */
   const once = [];
-  for (let from = 0; from < asked.length && crossed(asked[from].crossings); from += SETS.laid) {
+  const floor = wide ? Math.ceil(SETS.wide * effort) : 0;
+  for (
+    let from = 0;
+    from < asked.length && (from < floor || crossed(asked[from].crossings));
+    from += laid
+  ) {
     // A view none of whose first sets stands is too dense for the region at this type step.
-    if (from >= SETS.tried && !once.length) break;
-    for (const { set } of asked.slice(from, from + SETS.laid)) {
+    if (from >= tried && !once.length) break;
+    for (const { set } of asked.slice(from, from + laid)) {
       const made = [...drawnWith(set, true)].sort(byRank);
       yield* made;
       if (made.length) once.push({ set, best: made[0] });
@@ -299,20 +321,26 @@ function* candidates(scene, view, region, step) {
   /** The structures of one set of rows: in every way its wires can be led, or in the one tried first. */
   function* drawnWith(/** @type {any} */ set, /** @type {boolean} */ quick) {
     for (const placed of placements(set, quick))
-      for (const clearTurns of quick ? [true] : [true, false])
-        // The layout runs a wire round the outermost cards wherever that crosses one wire less. A figure that does so is
-        // laid out again with its wires kept between them, and the two are weighed as figures.
-        for (const around of [true, false]) {
+      for (const clearTurns of quick ? [true] : [true, false]) {
+        /** Whether a figure ran a wire round the outermost cards, by whether the sides were open to it. */
+        const lanesOf = new Set();
+        // A figure is laid out with its wires at the heads and feet of its cards alone, and with their sides open to them;
+        // and one that runs a wire round the outermost cards again with its wires kept between them. All are weighed as
+        // figures.
+        for (const { sides, around } of LED) {
+          if (!around && !lanesOf.has(sides)) continue;
+          if (quick && !around) continue;
           const { order, rows, metrics, trunked, arrangement } = placed;
           const laid = (/** @type {any} */ placement) =>
             refusable(() =>
-              layoutView(wordless, { ...metrics, clearTurns, around }, { rows, placement }),
+              layoutView(wordless, { ...metrics, clearTurns, around, sides }, { rows, placement }),
             );
           let { placement } = placed;
           let layout = laid(placement);
           if (!layout) continue;
           let faults = faultsOf(layout, hang, field.width);
           const { lanes, margins } = faults;
+          if (lanes) lanesOf.add(sides);
           // Where the page leaves an outer wire no paper beside the region, the columns draw in and it runs within.
           if (!mayLeave(region, hang, faults.reach, step)) {
             placement = drawnIn(placement, margins);
@@ -329,19 +357,20 @@ function* candidates(scene, view, region, step) {
           if (made)
             yield {
               ...set,
-              id: `${order}|${arrangement}|${trunked}|${clearTurns}|${around}|${placement === placed.placement ? "" : margins}`,
+              id: `${order}|${arrangement}|${trunked}|${clearTurns}|${around}|${sides}|${placement === placed.placement ? "" : margins}`,
               arrangement,
               rows,
               placement,
               clearTurns,
               trunked,
               around,
+              sides,
               height: layout.height,
               crossings: layout.measures.crossings,
               rank: [placement.spans ? 0 : 1, ...made, order],
             };
-          if (around && (quick || !lanes)) break;
         }
+      }
   }
 
   /** Every placement of a set's cards the region offers, each arrangement once with and without a trunk. */

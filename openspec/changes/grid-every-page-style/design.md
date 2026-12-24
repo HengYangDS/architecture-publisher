@@ -94,7 +94,10 @@ Two rulings bound the notes and the names: a part's description may not be missi
     any words fit between two neighbours (they keep their place, or the cards part); in a channel a wire takes the
     highest free track, so the nearer of two wires from one card could not lie under the farther and crossed it twice
     (the order of wires is their order down the channel); words take one place whatever their width (their own, once the
-    rows are chosen); a crossing costs 6 % of the region's blank (16 %).
+    rows are chosen); a crossing costs 6 % of the region's blank (16 %). An independent review on 2026-12-24 found that
+    no wire left by a side, since a way by a side was priced above every other; a figure is now laid out with the sides
+    open and closed, and the two are weighed, a turn costing half a point. It found the search unbounded in a dense
+    view; it is bounded by the arrangements it weighs, not by a clock.
 17. **A crossing is a bridge, a joint a dot.** The gap was 3 px either side and hard to see. The level line runs over the
     upright one, which is broken either side of the crown. The web page's diagrams are drawn by Archify, which marks a
     crossing with a gap of its own and has no setting for it.

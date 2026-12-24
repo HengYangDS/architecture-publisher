@@ -147,10 +147,12 @@ and its progress.
 Each view becomes rows of cards on one column lattice. On a plate every card of
 a work has one width and every card of a row one height; the page's diagram
 cards share one width. Declared tiers are the rows, in order; a tier wider than
-a row wraps into consecutive rows. Otherwise rows follow the relations: every
-relation points down or stays within one row, and the publisher chooses the rows
-that skip the fewest rows with their relations, then have the fewest relations
-within a row, then the fewest rows. The placement of cards within their rows is
+a row wraps into consecutive rows. Otherwise the page's rows follow the relations:
+every relation points down or stays within one row, and the publisher chooses the
+rows that skip the fewest rows with their relations, then have the fewest
+relations within a row, then the fewest rows. A plate weighs such rows beside
+others sought for the wires that cross fewest, in which some relations point up
+([compositions](compositions.md#the-figure-and-its-region)). The placement of cards within their rows is
 exact: it minimizes a weighted count of crossings, bends and unused columns over
 the whole lattice. Relations run through the channels between rows as buses,
 corridors, lanes beyond the outermost cards and straight arrows, and on plates as
@@ -158,12 +160,15 @@ trunks into a card that many relations enter
 ([compositions](compositions.md#the-figure-and-its-region)). A relation that skips
 rows takes the free column gap, empty cell or lane that crosses the fewest
 wires, then runs shortest, and on plates then leaves the most paper beside the
-cards it passes.
+cards it passes. All relations of a view are led together, each again among the
+others until none finds a better way; on plates a wire may also leave or enter a
+card by its side.
 
 The layout never draws an overlap. In rows a diagonal segment, a segment shared by
 different relations, a wire through a card or a label touching a card, another
 label, another wire or the system boundary rejects that layout, and a view is
-refused only when no arrangement of its rows and no type step lays it out. Each channel
+refused when none of the arrangements tried, at any type step, lays it out; the
+more relations it has, the fewer are tried. Each channel
 takes the routing with the fewest crossings, even when that needs another label
 row, and on plates then the one whose own wires make the fewest route defects;
 it keeps parallel wires 24 px apart and a label 16 px from another relation's

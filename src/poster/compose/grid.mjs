@@ -140,6 +140,9 @@ function cardOf(scene, views, region, step) {
   return Math.min(widest, Math.max(...asked));
 }
 
+/** How many arrangements that hold a view's words are weighed where the wires of the first cross on them. */
+const ASKED = 4;
+
 /**
  * A view's figure on the best of its arrangements that its words fit, or null. Every card's row and column are the
  * arrangement's, whatever the words; of the ways its structures give the wires, the figure takes the one its own words
@@ -147,17 +150,13 @@ function cardOf(scene, views, region, step) {
  */
 function figureOf(input, plate, region, set) {
   const { style, typefaces } = input;
-  const structures = structuresOf(input, plate.view, region, set.step);
-  const arrangements = [...new Set(structures.map(({ arrangement }) => arrangement))];
-  const tried = [false, true].flatMap((folds) =>
-    arrangements.map((arrangement, taken) => ({ folds, arrangement, taken })),
-  );
   // Relations of one label may share a wire; where that crosses more than a wire each would, each has its own.
   const { relations } = plate.view;
   const ways =
     new Set(relations.map(({ label }) => label)).size < relations.length ? [true, false] : [true];
   /** The figures an arrangement's structures make of the words, the one whose wires cost least first. */
   const wordedOn = (
+    /** @type {ReturnType<typeof structuresOf>} */ structures,
     /** @type {string} */ arrangement,
     /** @type {boolean} */ folds,
     /** @type {boolean} */ placed,
@@ -191,11 +190,30 @@ function figureOf(input, plate, region, set) {
         return second && !second.reach ? [second] : [];
       })
       .sort((a, b) => a.cost - b.cost);
-  for (const { folds, arrangement, taken } of tried) {
-    // Words of their own width leave the wires more ways, some of which take another row of words and more height than
-    // the region has; there all take the one place the structure was chosen with.
-    const best = wordedOn(arrangement, folds, false)[0] ?? wordedOn(arrangement, folds, true)[0];
-    if (!best) continue;
+  // The first arrangement that holds the words is every language's, and is taken unless its wires cross on them; then
+  // the next few are asked for one whose wires cost less. Words that stand on none are tried on more arrangements before
+  // they are folded, and before the whole work is set smaller.
+  for (const [folds, wide] of [
+    [false, false],
+    [false, true],
+    [true, false],
+    [true, true],
+  ]) {
+    const structures = structuresOf(input, plate.view, region, set.step, wide);
+    const arrangements = [...new Set(structures.map(({ arrangement }) => arrangement))];
+    /** @type {{ taken: number, figure: ReturnType<typeof wordedOn>[number] }[]} */
+    const held = [];
+    for (const [taken, arrangement] of arrangements.entries()) {
+      // Words of their own width leave the wires more ways, some of which take another row of words and more height
+      // than the region has; there all take the one place the structure was chosen with.
+      const figure =
+        wordedOn(structures, arrangement, folds, false)[0] ??
+        wordedOn(structures, arrangement, folds, true)[0];
+      if (figure) held.push({ taken, figure });
+      if (held.length === ASKED || (figure && !figure.made.layout.measures.crossings)) break;
+    }
+    if (!held.length) continue;
+    const { taken, figure: best } = held.reduce((a, b) => (b.figure.cost < a.figure.cost ? b : a));
     const { limit, flat, moved, bounded, arranged, clearTurns, placement } = best.structure;
     const one = {
       step: set.step,

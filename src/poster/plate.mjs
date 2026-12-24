@@ -319,7 +319,7 @@ export function plateOn(
   const styles = figureStyles(POSTER.steps[step], input.style?.tokens?.style?.figure);
   const own = figureMetrics(styles);
   const metrics = { ...own, spacing: { ...own.spacing, inset } };
-  const { rows, clearTurns, trunked, around } = structure;
+  const { rows, clearTurns, trunked, around, sides } = structure;
   const candidate = candidateMetrics({
     ...input,
     view: plate.view,
@@ -370,7 +370,7 @@ export function plateOn(
     field: plate.field,
     figureMetrics: metrics,
     key: `structure|${structure.id}|${step}|${width}|${plate.field.width}|${folds}|${shared}|${placed}`,
-    metrics: { ...candidate, card, label, centring: null, clearTurns, around, shared },
+    metrics: { ...candidate, card, label, centring: null, clearTurns, around, sides, shared },
   });
 }
 

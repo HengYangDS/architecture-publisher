@@ -26,16 +26,20 @@ middle.
 A view's rows and the column of each card are chosen before its words are read, from its parts, its relations and the
 region, so the languages of a work share one figure. The rows are the tiers the view declares, in order, or follow its
 relations: as the engine layers them, wrapped at each narrower limit, layered under one, or with a lone card set in the
-row above or below. A tier is cut into further rows only where it holds more cards than the region has columns, and two
-tiers never share a row; a tier's name is not printed. Each arrangement is weighed also with its rows of several cards
-spread to the region's sides, unless parts outside the repository stand in or between the rows of those inside; with its
-wires kept between the outermost cards; and with a trunk where its rows give one. Of those that fit, the plate takes the
-one that costs its reader least: wires that cross, routes read as another's, wires that run round the outside, the
-largest blank rectangle, and channels drawn out by too few rows. A wire leaves the region only where the page leaves it
-room beside, as a sheet's frame does, or at the least type step; a part outside always stands beyond the boundary, and a
-relation between two parts inside within it with its words. The plate takes the cheapest arrangement its own words fit.
-The words on a line stand on one row, up to the widest label the figure sets and, between two cards of a row, the room
-their gap leaves; they are folded where they are longer, and where no arrangement holds them so.
+row above or below. A view that declares no tiers is also set on rows sought for the wires that cross fewest, some of
+whose relations point up. A tier is cut into further rows only where it holds more cards than the region has columns,
+and two tiers never share a row; a tier's name is not printed. Every set of rows is first asked how many wires its ways
+cross; those that cross fewest are laid out, and the best of these are weighed in every way: with their rows of several
+cards spread to the region's sides, unless parts outside the repository stand in or between the rows of those inside;
+with its wires kept between the outermost cards; with the sides of its cards open to the wires, or their heads and feet
+alone; and with a trunk where its rows give one. Of those that fit, the plate takes the one that costs its reader least:
+wires that cross, routes read as another's, wires that run round the outside, turns, the largest blank rectangle, and
+channels drawn out by too few rows. A wire leaves the region only where the page leaves it room beside, as a sheet's
+frame does, or at the least type step, and elsewhere the columns draw in for it; a part outside always stands beyond the
+boundary, and a relation between two parts inside within it with its words. The plate takes the first arrangement its
+own words fit, and where its wires cross on them the cheapest of the first four. The words on a line stand on one row,
+up to the widest label the figure sets and, between two cards of a row, the room their gap leaves; they are folded where
+they are longer, and where no arrangement holds them so.
 
 The figures of a work share one type step, the largest at which every view stands, and one card, as wide as the widest
 name, kind or strip of the work asks and no wider than a column. A name wider than the card is set smaller, down to its

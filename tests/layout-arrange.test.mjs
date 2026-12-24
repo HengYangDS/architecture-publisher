@@ -79,6 +79,21 @@ test("every set holds each part once, within the region's columns and rows, and 
   assert.deepEqual(ask(), sets);
 });
 
+test("a view of many wires is searched no longer than one of few", () => {
+  // The search is bounded by what it weighs, so its work does not grow with the parts and the wires.
+  const ids = Array.from({ length: 24 }, (_, at) => `c${at}`);
+  const relations = Array.from({ length: 48 }, (_, at) => ({
+    from: ids[at % 24],
+    to: ids[(at * 7 + 5) % 24],
+  })).filter(({ from, to }) => from !== to);
+  const rows = [0, 6, 12, 18].map((from) => ids.slice(from, from + 6));
+  const before = process.cpuUsage();
+  const sets = arrangedRows(ids, relations, { ...room, columns: 6, starts: [rows] });
+  assert.ok(sets.length > 0 && sets.every((set) => set.flat().length === ids.length));
+  const spent = process.cpuUsage(before).user / 1e6;
+  assert.ok(spent < 15, `${spent} s of work`);
+});
+
 test("a part alone keeps its row, having no other", () => {
   assert.deepEqual(arrangedRows(["a"], [], { ...room, starts: [[["a"]]] }), [[["a"]]]);
 });

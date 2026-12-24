@@ -308,7 +308,7 @@ test("a part whose label cannot break within any box is refused", () => {
   );
 });
 
-test("the parts of a row share one height, and a wire leaves a short part at the foot of its card", async () => {
+test("the parts of a row share one height, and a wire leaves a short part at the edge of its card", async () => {
   const model = validateModel(
     minimalModel({
       id: "feet",
@@ -348,8 +348,15 @@ test("the parts of a row share one height, and a wire leaves a short part at the
     ([, x, y]) => [Number(x), Number(y)],
   );
   const under = starts.filter(([x]) => x > short.x && x < short.x + short.width);
-  assert.ok(under.length > 0);
   for (const [, y] of under) assert.ok(Math.abs(y - (short.y + short.height)) < 0.11, String(y));
+  // Its wire leaves by the foot or by a side, and starts on the card's own edge either way.
+  const beside = starts.filter(
+    ([x, y]) =>
+      Math.min(Math.abs(x - short.x), Math.abs(x - short.x - short.width)) < 0.11 &&
+      y > short.y &&
+      y < short.y + short.height,
+  );
+  assert.ok(under.length + beside.length > 0);
 });
 
 test("a plate whose notes carry its parts' details sets its cards without them", async () => {

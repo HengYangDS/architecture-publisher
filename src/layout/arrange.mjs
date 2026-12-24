@@ -12,22 +12,23 @@
  * for.
  */
 const COST = Object.freeze({
-  crossing: 3,
+  crossing: 8,
   up: 1,
   pass: 1,
   parted: 2,
   lone: 1,
-  lane: 16,
+  lane: 2,
   enclosed: 6,
   over: 60,
 });
 
 /**
- * How many times the search starts again from its best arrangement, by how many moves it is stirred each time, and the
- * wires it does so for. Weighing an arrangement takes the square of its wires, so a view of more wires starts again so
- * much less often: a view too dense for its page is refused in the time a view that fits is drawn.
+ * How many times the search starts again from its best arrangement and by how many moves it is stirred each time; the
+ * most it weighs, an arrangement counted once for each pair of its wires, since each is held against every other; and
+ * the wires of a view whose other searches are given their full share. The search is bounded by what it counts and not
+ * by a clock, so that it finds the same on every host.
  */
-const SEARCH = Object.freeze({ starts: 240, stir: 3, wires: 20 });
+const SEARCH = Object.freeze({ starts: 240, stir: 3, most: 4e7, wires: 20 });
 
 /** The share of a search a view of so many wires is given. */
 export const effortFor = (/** @type {number} */ wires) =>
@@ -51,7 +52,13 @@ export function arrangedRows(ids, relations, { starts, columns, most, outside, s
       /** @type {number} */ (index.get(to)),
     ]);
   const beyond = ids.map(outside);
-  const cost = costOf(wires, beyond, columns, most);
+  let weighed = 0;
+  const weigh = costOf(wires, beyond, columns, most);
+  const cost = (/** @type {number[][]} */ rows) => {
+    weighed += Math.max(1, wires.length) ** 2;
+    return weigh(rows);
+  };
+  const spent = () => weighed >= SEARCH.most;
   /** @type {Map<string, { rows: number[][], value: number }>} */
   const found = new Map();
   let seed = 1;
@@ -65,10 +72,11 @@ export function arrangedRows(ids, relations, { starts, columns, most, outside, s
         rows.map((row) => row.map((id) => /** @type {number} */ (index.get(id)))),
         cost,
         columns,
+        spent,
       ),
     )
     .sort((a, b) => a.value - b.value);
-  for (let turn = 0; turn < SEARCH.starts * effortFor(wires.length); turn += 1) {
+  for (let turn = 0; turn < SEARCH.starts && !spent(); turn += 1) {
     let rows = best.rows;
     for (let move = 0; move < SEARCH.stir; move += 1) {
       const ways = [...moves(rows, columns)];
@@ -76,7 +84,7 @@ export function arrangedRows(ids, relations, { starts, columns, most, outside, s
       if (!ways.length) break;
       rows = ways[next(ways.length)];
     }
-    const local = settled(rows, cost, columns);
+    const local = settled(rows, cost, columns, spent);
     for (const one of [best, local]) {
       const key = one.rows.map((row) => row.toSorted((a, b) => a - b).join(",")).join("|");
       if (one.value < (found.get(key)?.value ?? Infinity)) found.set(key, one);
@@ -89,12 +97,13 @@ export function arrangedRows(ids, relations, { starts, columns, most, outside, s
     .map(({ rows }) => rows.map((row) => row.map((at) => ids[at])));
 }
 
-/** An arrangement no single move betters, reached from another by the first move that does. */
-function settled(rows, cost, columns) {
+/** An arrangement no single move betters, reached from another by the first move that does, or as far as `spent` lets. */
+function settled(rows, cost, columns, spent) {
   let at = { rows, value: cost(rows) };
   for (let moved = true; moved;) {
     moved = false;
     for (const candidate of moves(at.rows, columns)) {
+      if (spent()) return at;
       const value = cost(candidate);
       if (value >= at.value) continue;
       at = { rows: candidate, value };
@@ -142,12 +151,15 @@ function costOf(wires, beyond, columns, most) {
   const placeOf = new Int32Array(beyond.length);
   return (rows) => {
     let value = Math.max(0, rows.length - most) * COST.over;
-    // One boundary holds the parts inside in every row, so a part outside beside them stands past the widest row's.
-    const widest = Math.max(...rows.map((row) => row.filter((card) => !beyond[card]).length));
+    // One boundary holds the parts inside from their first row to their last, so a part outside in any of these stands
+    // past the widest row's.
+    const inner = rows.map((row) => row.filter((card) => !beyond[card]).length);
+    const widest = Math.max(...inner);
+    const [upper, lower] = [inner.findIndex(Boolean), inner.findLastIndex(Boolean)];
     for (const [at, row] of rows.entries()) {
       if (row.length === 1) value += COST.lone;
       const others = row.filter((card) => beyond[card]).length;
-      if (others < row.length) value += Math.max(0, others - (columns - widest)) * COST.over;
+      if (at >= upper && at <= lower) value += Math.max(0, others - (columns - widest)) * COST.over;
       const inside = row.flatMap((card, place) => (beyond[card] ? [] : [place]));
       for (const [place, card] of row.entries()) {
         rowOf[card] = at;
