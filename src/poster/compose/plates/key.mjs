@@ -93,7 +93,7 @@ export function legendOf(model, view, boundary, drawn, rows, { matrix, spine }) 
   if (spine && keyed("emphasis")) key.push(keyLine(drawn, "emphasis", words.spine.path));
   if (keyed("implied")) key.push(keyLine(drawn, "implied", words.implied));
   // A line that ends on another of the same relations is drawn with a dot there, and two that cross without joining
-  // with a gap in the shorter: a reader tells the one from the other only once the key has said which is which.
+  // with an arch in the shorter: a reader tells the one from the other only once the key has said which is which.
   for (const row of /** @type {const} */ (["joint", "crossing"])) {
     const shape = keyed(row);
     if (shape)

@@ -10,9 +10,10 @@ draws them so.
 
 #### Scenario: Two lines that cross
 
-- **WHEN** two relations' lines cross without joining
+- **WHEN** two relations' lines cross without joining, with room for the arch on the shorter
 - **THEN** the shorter arches over the other in a semicircle whose radius is a share of its weight, and neither line
   is broken
+- **AND** a crossing nearer than the arch's radius to the end of a stretch or to the arch before it is left straight
 
 #### Scenario: A line that joins another
 
@@ -22,4 +23,4 @@ draws them so.
 #### Scenario: The crossing in the key
 
 - **WHEN** a plate's key shows a crossing
-- **THEN** its sample arches one line over the other, and its words name the arch
+- **THEN** its sample arches one line over the other, and the reading page's words name the arch

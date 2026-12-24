@@ -34,7 +34,7 @@ const ARCH_STEPS = 8;
  * @returns {Array<{ d: string, points: number[][], arches: number }>}
  */
 export function strokes(points, radius, hops, hop) {
-  /** @type {Array<{ d: string, points: number[][], arches: number }>} */
+  /** @type {Array<{ d: string, points: number[][], arches: number, parts: Array<{ d?: string, points?: number[][] }> }>} */
   const runs = [];
   /** @type {any} */
   let run = null;
@@ -44,7 +44,7 @@ export function strokes(points, radius, hops, hop) {
     if (run && Math.hypot(from[0] - pen[0], from[1] - pen[1]) < 1e-6) return;
     // The pen was lifted: the run before ends where it stood.
     if (run) run.points.push(pen);
-    run = { d: `M${fixed(from[0])},${fixed(from[1])}`, points: [from], arches: 0 };
+    run = { d: `M${fixed(from[0])},${fixed(from[1])}`, points: [from], arches: 0, parts: [] };
     runs.push(run);
   };
   /** Carries the pen straight from `from` to `to`, arching it at each hop the stretch has room for. */
@@ -67,6 +67,8 @@ export function strokes(points, radius, hops, hop) {
       const [a, b] = [point(cursor), point(end)];
       reach(a);
       run.d += ` L${fixed(b[0])},${fixed(b[1])}`;
+      // A hand-drawn pen draws each part from its own points; a stretch is its two ends.
+      run.parts.push({ points: [a, b] });
       pen = b;
       cursor = end;
     };
@@ -76,7 +78,12 @@ export function strokes(points, radius, hops, hop) {
       const [a, b] = [point(mark - hop), point(mark + hop)];
       reach(a);
       // Bulging to the left of travel makes the arch sweep clockwise on screen at every heading.
+      const arch =
+        `M${fixed(a[0])},${fixed(a[1])} ` +
+        `A${fixed(hop)},${fixed(hop)} 0 0 1 ${fixed(b[0])},${fixed(b[1])}`;
       run.d += ` A${fixed(hop)},${fixed(hop)} 0 0 1 ${fixed(b[0])},${fixed(b[1])}`;
+      // A bridge is a mark, not a stretch wobbled by hand: the pen draws it as the arc it is at every style.
+      run.parts.push({ d: arch });
       const [cx, cy] = point(mark);
       const [qx, qy] = [uy, -ux];
       for (let k = 1; k <= ARCH_STEPS; k += 1) {

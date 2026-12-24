@@ -69,8 +69,11 @@ is drawn wider to hold them. The row is marked not yet tested by a work.
 
 The `joint` and `crossing` rows are how two lines read where they meet, after IEEE Std 315-1975 §3.1.5 and §3.1.6: a
 line that ends on another of the same relations takes a dot there, and of two lines that cross without joining the
-shorter arches over the other in a semicircle, so neither line is broken. Each is a share of the line's weight, so
-the dot and the arch keep their size against the line at every weight. Neither has been read in a trial.
+shorter arches over the other in a semicircle, so neither line is broken; a crossing nearer than the arch's radius
+to the end of a stretch or to the arch before it is left straight, and the key names the crossing only where the
+figure arches one. Each is a share of the line's weight, so the dot and the arch keep their size against the line at
+every weight. The arch is drawn as the arc it is under every pen, even a hand-drawn one, since it is a mark of the
+drawing like the dot. Neither has been read in a trial.
 
 The `planned` and `retired` rows have not been read in a trial: none of the works that were read states a status. A
 planned line's dashes are long, 24 px with gaps of 6 px, after the long dash of ISO 128-20, and the boundary breaks

@@ -25,7 +25,7 @@ test("the swiss record counts a cut wire's relation once and a path two parts cl
     question: "What does view 1 show?",
     legend: [],
     runs: [{ component: "a" }, { component: "b" }],
-    // A wire cut at a crossing is stroked in two runs, each naming the same relation.
+    // A wire that arches over a crossing is one run, stroked once for the relation.
     report: {
       paths: [{ relations: [{ id: "a-b" }] }, { relations: [{ id: "a-b" }] }],
     },

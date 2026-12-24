@@ -47,18 +47,28 @@ export function headOf({ x, y, direction }, size) {
 export const dashOf = (/** @type {string | null} */ pattern) =>
   pattern ? ` stroke-dasharray="${pattern}"` : "";
 
-/** One run of a line as the style's pen draws it: by hand in two passes, or as the path it is. */
-export function strokeShapes({ d, points }, { color, weight, dash, seed }, C) {
+/** One run of a line as the style's pen draws it: by hand in two passes, or as the path it is. A hand-drawn pen
+ * wobbles each stretch and draws an arch as the exact arc it is (`strokes`, lines/strokes.mjs): a bridge is a mark of
+ * the drawing, like the dot of a joint, not a stretch the hand shakes.
+ * @param {{ d: string, points?: number[][], parts?: Array<{ d?: string, points?: number[][] }> }} run
+ */
+export function strokeShapes({ d, points, parts }, { color, weight, dash, seed }, C) {
   // A style whose wires are mitered (`wireJoin: "miter"`) ends them square; every other style keeps the round pen.
   const join = C.look?.wireJoin ?? "round";
   const cap = join === "miter" ? "square" : "round";
   const ends = `stroke-linejoin="${join}" stroke-linecap="${cap}"${dash}/>`;
   if (!C.look?.hand)
     return [`<path d="${d}" fill="none" stroke="${color}" stroke-width="${weight}" ${ends}`];
-  return handStroke(/** @type {[number, number][]} */ (points), seed, C.look.hand).map(
-    (pass) =>
-      `<path d="${pass.d}" fill="none" stroke="${color}" stroke-width="${fixed(weight * pass.share)}" ${ends}`,
-  );
+  const hand = C.look.hand;
+  const drawn = parts ?? [{ points }];
+  return drawn.flatMap((part, at) => {
+    if (!part.points)
+      return [`<path d="${part.d}" fill="none" stroke="${color}" stroke-width="${weight}" ${ends}`];
+    return handStroke(/** @type {[number, number][]} */ (part.points), seed + at * 31, hand).map(
+      (pass) =>
+        `<path d="${pass.d}" fill="none" stroke="${color}" stroke-width="${fixed(weight * pass.share)}" ${ends}`,
+    );
+  });
 }
 
 /**

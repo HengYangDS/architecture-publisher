@@ -1,7 +1,11 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { HOUSE } from "../src/house.mjs";
+import { GUIDE } from "../src/plates/guide-words.mjs";
 import { drawLines } from "../src/poster/lines.mjs";
+import { strokeShapes } from "../src/poster/lines/pen.mjs";
 import { lineSample } from "../src/poster/lines/sample.mjs";
+import { strokes } from "../src/poster/lines/strokes.mjs";
 import { POSTER, colorsOf, figureMetrics, figureStyles, linesOf } from "../src/poster/tokens.mjs";
 import { BROKEN, TABLE } from "./fixtures/line-tables.mjs";
 import { INDIGO, files, lineFacts, typefaces } from "./fixtures/strips.mjs";
@@ -80,8 +84,8 @@ function drawn(targets, table = TABLE, cited = {}, marks = []) {
     shapes,
     runs,
     touching,
-    // A wire another crosses is stroked in runs, one either side of each gap: a wire's weight is that of its first run,
-    // found by the relation the drawing says the run is stroked for.
+    // A wire that arches over a crossing is one run: a wire's weight is that of its first run, found by the relation
+    // the drawing says the run is stroked for.
     widths: Object.fromEntries(
       WIRES.map(({ id }) => [
         id,
@@ -287,4 +291,39 @@ test("the key's sample of a crossing arches the upright over the other line", ()
     shapes.some((shape) => /\sA[\d.]+,[\d.]+ 0 0 1 /u.test(shape)),
     shapes.join("\n"),
   );
+});
+
+test("a hand-drawn style shakes the stretches and draws the bridge's arch as the arc it is", () => {
+  // The notebook's pen wobbles every stretch; a bridge is a mark, so its arch keeps the exact semicircle.
+  const [run] = strokes(
+    [
+      [0, 0],
+      [0, 100],
+    ],
+    0,
+    [[0, 50]],
+    6,
+  );
+  const hand = colorsOf({
+    ...INDIGO,
+    style: { figure: HOUSE.styles.notebook.figure },
+  });
+  const shapes = strokeShapes(run, { color: "#000", weight: 1.6, dash: "", seed: 1 }, hand);
+  const arch = shapes.filter((shape) => /\sA6,6 0 0 1 /u.test(shape));
+  assert.equal(arch.length, 1, shapes.join("\n"));
+  assert.ok(!arch[0].includes("L"), "the arch names its two ends and no point between");
+  // Each stretch is shaken into more than its two ends.
+  assert.ok(
+    shapes.length > 3,
+    `the two stretches are wobbled and the arch drawn whole: ${shapes.length} shapes`,
+  );
+});
+
+test("the reading page's words for a crossing name the arch in every language", () => {
+  const word = { en: "arch", "zh-CN": "拱桥", "zh-TW": "拱橋", es: "arco", ko: "아치" };
+  for (const [locale, arch] of Object.entries(word))
+    assert.ok(
+      GUIDE[locale].lines.crossing.includes(arch),
+      `${locale}: ${GUIDE[locale].lines.crossing}`,
+    );
 });

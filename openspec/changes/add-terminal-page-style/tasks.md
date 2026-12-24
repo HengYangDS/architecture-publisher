@@ -23,9 +23,10 @@
 - [x] 2.4 Resolve the terminal palette and faces in `src/model/palette.mjs` and `src/style.mjs`. Done when a model
       with `"house": "terminal"` takes the dark palette and IBM Plex Mono.
 - [x] 2.5 Draw a crossing as an arch on every style: `lines.rows.crossing.hop` in `src/house.json`, the arch in
-      `src/poster/lines/strokes.mjs`, `src/poster/lines.mjs` and `src/poster/lines/sample.mjs`, the Typst key sample
-      in `src/overview/house.typ`, and the guide's words in every language. Done when a crossing keeps both wires
-      whole and `tests/line-facts.test.mjs` asserts the arch and its key sample.
+      `src/poster/lines/strokes.mjs`, `src/poster/lines/pen.mjs`, `src/poster/lines.mjs` and
+      `src/poster/lines/sample.mjs`, the Typst key sample in `src/overview/house.typ`, and the reading page's words in
+      every language. Done when a crossing keeps both wires whole, a hand-drawn pen draws the arch exactly, and
+      `tests/line-facts.test.mjs` asserts the arch, its key sample and the words.
 
 ## 3. Documents and tests
 

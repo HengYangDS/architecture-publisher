@@ -234,7 +234,7 @@ test("a spine draws its path as the heavy line, which its key names, with a heav
   }
 });
 
-test("a line that crosses another is broken by a gap there, and only then does the key name the crossing", async () => {
+test("a line that crosses another arches over it there, and only then does the key name the crossing", async () => {
   // The skip from the third station to the last runs across the one from the second to the fifth; without the last
   // station's own relation nothing crosses.
   const lines = linesOf(HOUSE_STYLE.lines);
@@ -243,16 +243,22 @@ test("a line that crosses another is broken by a gap there, and only then does t
     const [plate] = await platesOf(model);
     return {
       broken: wiresOf(plate.svg).length - model.relations.length,
+      arched: (plate.svg.match(/ A[\d.]+,[\d.]+ 0 0 1 /gu) ?? []).length,
       keyed: plate.legend
         .filter(({ shape }) => shape === lines.key("crossing"))
         .map(({ weight }) => weight),
     };
   };
   assert.deepEqual(await crossings([...chain(7), [3, 7], [2, 5]]), {
-    broken: 1,
+    broken: 0,
+    arched: 1,
     keyed: [lines.stroke()],
   });
-  assert.deepEqual(await crossings([...chain(6), [3, 7], [2, 5]]), { broken: 0, keyed: [] });
+  assert.deepEqual(await crossings([...chain(6), [3, 7], [2, 5]]), {
+    broken: 0,
+    arched: 0,
+    keyed: [],
+  });
 });
 
 test("only a relation from a station to the next is the heavy line: a branch beside its station and a reply are not", async () => {

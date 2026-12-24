@@ -128,8 +128,9 @@ remain pre-release contracts and may contain incompatible changes.
 ### Changed
 
 - On every plate of every page style a line that crosses another without joining arches over it in a semicircle
-  (`lines.rows.crossing.hop`), so neither line is broken; a line that ends on another of the same relations keeps
-  its dot. The key of each style draws the crossing its arch and its words say so in every language.
+  (`lines.rows.crossing.hop`), so neither line is broken; a crossing nearer than the arch's radius to the end of a
+  stretch or to the arch before it is left straight. A line that ends on another of the same relations keeps its
+  dot. The key of each style draws the crossing as its arch, and the reading page's words name it in every language.
 - The relations into a view's hub are drawn heavier, and keyed, on every build. The hub is read from the model, and a
   build without a checkout drew its lines like any other.
 - A relation's label on a line at the figure's edge stands inside the figure. A layout whose label reached past the edge

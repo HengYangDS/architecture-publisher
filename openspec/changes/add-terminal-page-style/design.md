@@ -130,11 +130,13 @@ Non-Goals:
     without joining is drawn as an arch bridge and a joining line ends in a dot, for all styles and looks. The dot
     already stood; the crossing was a gap, a break either side of the other line. `lines.rows.crossing.hop` (1.9 ×
     the line's weight, the same share the gap was) is now the radius of a semicircular arch the shorter wire takes
-    over the other: `strokes` draws the arch (`A` in the SVG path, sampled points for the hand-drawn pen) bulging
-    to the left of travel, `drawLines` keeps both wires in one run, the key samples draw it in SVG (`lineSample`)
-    and in Typst (`_sample`), and `docs/reference/lines.md` and the guide's words name the arch in every language.
-    A crossing nearer than its radius to a stretch's end or to the arch before it is left straight. The rule lives
-    at the shared owner, so the style branch only inherits it.
+    over the other: `strokes` draws the arch as an `A` arc in the SVG path, bulging to the left of travel, and
+    carries its sampled points for the drawing's report; a hand-drawn pen shakes the stretches but draws the arch
+    exactly, since the bridge is a mark like the joint's dot. `drawLines` keeps both wires in one run, the key
+    samples draw it in SVG (`lineSample`) and in Typst (`_sample`), and `docs/reference/lines.md` and the reading
+    page's words name the arch in every language. A crossing nearer than its radius to a stretch's end or to the
+    arch before it is left straight, and the key names the crossing only where the figure arches one. The rule
+    lives at the shared owner, so the style branch only inherits it.
 
 ## Survey
 
