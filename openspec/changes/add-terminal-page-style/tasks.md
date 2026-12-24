@@ -36,8 +36,12 @@
 
 ## 4. Samples and acceptance
 
-- [ ] 4.1 Build a work in both languages in `terminal` and show the owner the pages. Done when the owner accepts
-      them or names what to change.
-- [ ] 4.2 Obtain one independent review of the whole Change and resolve its findings. Done when none is open.
-- [ ] 4.3 Run the full suite through the host queue and archive the Change. Done when the suite passes and the Change
-      is archived.
+- [x] 4.1 Build a work in both languages in `terminal` and show the owner the pages. Built `ddwg` in English
+      (`build/artifacts/terminal-samples/ddwg-en/`, `--media plates` because that model's page diagram is refused)
+      and in Chinese (`build/artifacts/terminal-samples/ddwg-zh/`), sent the pages to the owner, and the owner
+      directed the archive after the checks (2026-12-24 23:59).
+- [x] 4.2 Obtain one independent review of the whole Change and resolve its findings. Done: the review of
+      `5252e4a1..393a2998` raised six findings, all resolved in `0a6d7974`.
+- [x] 4.3 Run the full suite through the host queue and archive the Change. Done when the suite passes and the Change
+      is archived. The suite on `0a6d7974` passed (1168 tests, 1166 pass, 0 fail, 2 skipped) and the Change is
+      archived.
