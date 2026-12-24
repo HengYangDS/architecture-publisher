@@ -112,7 +112,9 @@ Two rulings bound the notes and the names: a part's description may not be missi
     samples it helped fell from 28 crossings to 22 and the bank returned to none, but across the twelve samples the
     total rose from 104 to 119 (register and signature 18 to 25, swiss and notebook 13 to 16, monograph 36 to 31,
     drawing 6) and three tests on the unrelated models failed; it was reverted. The single pass stands; the monograph's
-    rise is recorded as open.
+    rise is recorded as open. Sizing each relation's label in the structure search at the width the worded plate sets
+    (`wordedLabel`, 7136ace1) was built and run on the twelve samples: register and signature 13, monograph 35, drawing
+    6, but swiss and notebook 21 and two register works set at 12 pt, 109 in all; it was reverted.
 
 Alternatives set aside: the style-by-style numbers of Change 1, which a new face would have to tune again; laying a
 structure out for the work's own card width, which gives two languages two figures; four columns at every step, which
