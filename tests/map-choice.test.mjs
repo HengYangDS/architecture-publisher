@@ -420,20 +420,19 @@ test("a label read as another's outranks a preview beside its steps", () => {
   assert.equal(wide.drawing.width, 960);
 });
 
-test("the AIGW adapters view takes its narrow preview beside the steps on 3.3.5", async () => {
-  // On Archify 3.3.0 the best narrow preview of this view crowded one card side and crossed one route, so the view
-  // took its wide diagram above its steps. 3.3.5 lays that preview clean on every measure ranked before the place a
-  // preview takes, and that place then outranks the two doubled routes and one crowded label it keeps; the wide
-  // diagram is unchanged (measured 2026-12-13).
+test("the AIGW adapters view takes the wide diagram above its steps, clean on every measure", async () => {
+  // On Archify 3.3.5 the best narrow preview was clean on every measure ranked before the place a preview takes, and the
+  // view took it beside its steps with two routes doubled and one crowded end. On 2026-12-24 the grid's own layout of
+  // the wide diagram became clean on every measure, which outranks the narrow one there.
   const { model } = await loadModel(AIGW_MODEL);
   const adapters = (await viewsOf(model)).find(({ id }) => id === "adapters");
   const chosen = await chosenOf(model, adapters);
   assert.deepEqual(
-    [chosen.metrics.crossings, chosen.metrics.mislabels, chosen.metrics.hugs],
+    [chosen.metrics.crossings, chosen.metrics.doubles, chosen.metrics.crowded],
     [0, 0, 0],
   );
-  assert.equal(chosen.beside, true);
-  assert.equal(chosen.width, 600);
+  assert.equal(chosen.beside, false);
+  assert.equal(chosen.width, 960);
 });
 
 test("labels Archify stacks in one gap are each chosen clearly their own route's", async () => {

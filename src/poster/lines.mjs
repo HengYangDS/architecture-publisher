@@ -434,7 +434,8 @@ export function drawLines(layout, scene) {
       last.set(h, x);
       meets(h.of, { at: [x, y], half: arch, over: true });
       meets(v.of, { at: [x, y - arch], half: gap * h.weight });
-    } else if (right && above && below && spaced(v, y)) {
+    } else if (above && below && spaced(v, y)) {
+      // The upright line's bridge arches to the right, clear of the level line's turn on its left.
       last.set(v, y);
       meets(v.of, { at: [x, y], half: arch, over: true });
       meets(h.of, { at: [x + arch, y], half: gap * v.weight });

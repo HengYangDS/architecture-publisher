@@ -66,16 +66,25 @@ export function arrangedRows(ids, relations, { starts, columns, most, outside, s
     seed = (seed * 48271) % 2147483647;
     return seed % bound;
   };
-  let [best] = starts
-    .map((rows) =>
+  // The first starts are settled with half the work, so that even the densest view keeps sets it reached and has room
+  // to search from them.
+  const first = [];
+  for (const rows of starts) {
+    if (weighed >= SEARCH.most / 2 && first.length) break;
+    first.push(
       settled(
         rows.map((row) => row.map((id) => /** @type {number} */ (index.get(id)))),
         cost,
         columns,
         spent,
       ),
-    )
-    .sort((a, b) => a.value - b.value);
+    );
+  }
+  for (const one of first) {
+    const key = one.rows.map((row) => row.toSorted((a, b) => a - b).join(",")).join("|");
+    if (one.value < (found.get(key)?.value ?? Infinity)) found.set(key, one);
+  }
+  let [best] = [...first].sort((a, b) => a.value - b.value);
   for (let turn = 0; turn < SEARCH.starts && !spent(); turn += 1) {
     let rows = best.rows;
     for (let move = 0; move < SEARCH.stir; move += 1) {
