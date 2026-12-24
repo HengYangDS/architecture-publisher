@@ -109,7 +109,10 @@ Two rulings bound the notes and the names: a part's description may not be missi
     price it paid was not always the one the wires met. A fixed-point repetition, pricing each pass from its own
     placement, was tried on the five monograph samples that moved: ethos/en 5 to 1, architecture-publisher/en 5 to 4,
     filmkit/zh 10 to 8, ddwg/en 4 unaltered, filmkit/en 4 to 8. The gain there was small and it cost another sample, so
-    the single pass stands and the monograph's rise is recorded as open.
+    the single pass stands and the monograph's rise is recorded as open. The bank example's first plate draws one
+    crossing where it drew none (`tests/delivery.test.mjs` records it). A selection by self-consistent cost among the
+    first pass and four further rounds kept the bank at none and lowered those five monograph samples from 28 crossings
+    to 22, and took up to 26 times the layout time; it is set aside.
 
 Alternatives set aside: the style-by-style numbers of Change 1, which a new face would have to tune again; laying a
 structure out for the work's own card width, which gives two languages two figures; four columns at every step, which

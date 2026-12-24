@@ -40,13 +40,19 @@ test("a delivery holds the plates, its images, its figures alone, the page and a
   const { palette, names, bands } = manifest.style;
   assert.deepEqual([palette, names, bands], ["indigo", INDIGO, null]);
   assert.ok(!("marks" in manifest.style) && !("longest" in manifest.style));
-  // The plates draw a wire that ends on its trunk at a joint's dot, a row no reading has tried yet; two names are wider
-  // than a card; and the declared tiers do not stand at the largest type step. The build says so, and refuses nothing.
+  // The plates draw a wire that ends on its trunk at a joint's dot, and on the first plate two lines that cross without
+  // joining, each a row no reading has tried yet; two names are wider than a card; and the declared tiers do not stand
+  // at the largest type step. The build says so, and refuses nothing.
   assert.deepEqual(built.warnings, [
     {
       code: "line_row_untested",
       message:
         "Plates 01, 02 draw the pattern of a relation's line that ends on a line of the same relations, which no work has tested.",
+    },
+    {
+      code: "line_row_untested",
+      message:
+        "Plates 01 draw the pattern of two lines that cross without joining, which no work has tested.",
     },
     ...[
       ["customer", "Personal Banking Customer"],
@@ -122,8 +128,12 @@ test("a delivery holds the plates, its images, its figures alone, the page and a
     manifest.views.map(({ plate }) => plate),
     [1, 2],
   );
+  // The first plate draws one crossing: the long-wire placement chose the first view's cards anew.
+  assert.deepEqual(
+    manifest.plates.pages.map(({ measures }) => measures.crossings),
+    [1, 0],
+  );
   for (const plate of manifest.plates.pages) {
-    assert.equal(plate.measures.crossings, 0, plate.views[0]);
     // Balance is recorded, not required: a plate lists each gate it misses, or none.
     assert.ok(plate.misses === undefined || plate.misses.length > 0, plate.views[0]);
   }
