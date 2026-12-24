@@ -9,7 +9,8 @@ import { balanceOf } from "../balance.mjs";
 import { boundaryOf } from "../boundary.mjs";
 import { justify } from "../justify.mjs";
 import { STRIP, factsFor } from "../strip.mjs";
-import { compare, labelPlaceOf, wiredWidth, wrappingsOf } from "../plate.mjs";
+import { compare, labelPlaceOf, wiredWidth, wordedLabel, wrappingsOf } from "../plate.mjs";
+import { wordsOf } from "../../locale.mjs";
 import { POSTER, figureMetrics, figureStyles, linesOf, ringLabelOf } from "../tokens.mjs";
 
 /**
@@ -253,12 +254,47 @@ function* candidates(scene, view, region, step, wide) {
     styles.detail.line;
   const boxed = style.tokens.style?.figure?.box !== false;
   const place = labelPlaceOf(styles, own);
+  const words = wordsOf(model.locale);
+  const pad = 2 * own.wire.labelPadX;
+  /** The width `plateOn` sets on this relation's label with its words. */
+  const wordedWidth = (/** @type {any} */ relation) => {
+    const line = wordedLabel(relation, Infinity, {
+      typefaces: scene.typefaces,
+      words,
+      styles,
+      wire: own.wire,
+      style,
+    });
+    if ("ring" in line) return line.width;
+    let room = place;
+    let set =
+      line.lines.length === 1
+        ? line
+        : wordedLabel(relation, room - pad, {
+            typefaces: scene.typefaces,
+            words,
+            styles,
+            wire: own.wire,
+            style,
+          });
+    while (set.lines.length > 2 && room < own.wire.maximumLabel) {
+      room += styles.edge.size;
+      set = wordedLabel(relation, room - pad, {
+        typefaces: scene.typefaces,
+        words,
+        styles,
+        wire: own.wire,
+        style,
+      });
+    }
+    return Math.max(room, set.width);
+  };
   const label = (/** @type {any} */ relation, /** @type {number} */ most = place) =>
     // A sheet's relation is a ring in every language, so its own ring is its place. Words keep their place between two
     // cards of a row too: a gap that is narrower sends them round by another way, which crosses what a straight arrow
     // does not. The rows an author declares stand as they are, so there the words take what the gap leaves.
     ringLabelOf(style, relation) ?? {
-      width: view.tiers ? Math.min(place, most) : place,
+      width: view.tiers ? Math.min(wordedWidth(relation), most) : wordedWidth(relation),
       height: 2 * styles.edge.line + 2 * own.wire.labelPadY,
       lines: [{ text: "", role: /** @type {const} */ ("label") }],
     };

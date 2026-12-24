@@ -29,7 +29,7 @@ export const WEIGHT = Object.freeze({
   rowCentre: 4,
 });
 
-export const bend = (distance) => (distance === 0 ? 0 : distance === 1 ? 2.5 : 5 + 0.6 * distance);
+const bend = (distance) => (distance === 0 ? 0 : distance === 1 ? 2.5 : 5 + 0.6 * distance);
 
 export const positionsOf = (chosen) => new Map(chosen.flatMap((state) => [...state.position]));
 
@@ -94,7 +94,7 @@ export function pairCost(relations, row, between, through = []) {
   };
 }
 
-export function corridorPull(relations, row, state, first) {
+function corridorPull(relations, row, state, first) {
   let cost = 0;
   for (const relation of relations.long)
     for (const id of [relation.from, relation.to])

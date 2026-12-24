@@ -2,7 +2,6 @@ import { refuse } from "../refusal.mjs";
 import { permutations } from "./permutations.mjs";
 import {
   WEIGHT,
-  corridorPull,
   pairCost,
   positionsOf,
   refineLongWires,

@@ -139,6 +139,34 @@ function layoutFor({ style, view, rows, metrics, key, boundaryName, structure })
  * set their width; every box keeps its content height, so the figure reports
  * how large it really is. Every part is one card, with the regions it has the facts for.
  */
+/**
+ * A relation's words as a plate sets them, wrapped at `maxWidth`: a drawing sheet sets no relation's words on its
+ * figure, only its ring on the wire (tokens.mjs, ringLabelOf).
+ */
+export function wordedLabel(relation, maxWidth, { typefaces, words, styles, wire, style }) {
+  const ringed = ringLabelOf(style, relation);
+  if (ringed) return ringed;
+  const width = Math.min(maxWidth, wire.maximumLabel);
+  const lines = [
+    ...typefaces.wrap(relation.label, width, styles.edge).map((text) => ({ text, role: "label" })),
+    ...relation.details.flatMap(([key, values]) =>
+      typefaces
+        .detailLines(words, key, values, width, styles.edgeDetail)
+        .map((text) => ({ text, role: "detail" })),
+    ),
+  ];
+  const measured = Math.max(
+    ...lines.map(({ text, role }) =>
+      typefaces.measure(text, role === "label" ? styles.edge : styles.edgeDetail),
+    ),
+  );
+  return {
+    width: Math.ceil(measured) + 2 * wire.labelPadX,
+    height: lines.length * styles.edge.line + 2 * wire.labelPadY,
+    lines,
+  };
+}
+
 function candidateMetrics({ model, typefaces, styles, metrics, field, style, trunked }) {
   const { card, wire, spacing } = metrics;
   const words = wordsOf(model.locale);
@@ -149,32 +177,8 @@ function candidateMetrics({ model, typefaces, styles, metrics, field, style, tru
     cardText: boxes.text,
     cardRow: boxes.row,
     broken: boxes.broken,
-    label: (relation, maxWidth = wire.maximumLabel) => {
-      // A drawing sheet sets no relation's words on its figure, only its ring on the wire (tokens.mjs, ringLabelOf).
-      const ringed = ringLabelOf(style, relation);
-      if (ringed) return ringed;
-      const width = Math.min(maxWidth, wire.maximumLabel);
-      const lines = [
-        ...typefaces
-          .wrap(relation.label, width, styles.edge)
-          .map((text) => ({ text, role: "label" })),
-        ...relation.details.flatMap(([key, values]) =>
-          typefaces
-            .detailLines(words, key, values, width, styles.edgeDetail)
-            .map((text) => ({ text, role: "detail" })),
-        ),
-      ];
-      const measured = Math.max(
-        ...lines.map(({ text, role }) =>
-          typefaces.measure(text, role === "label" ? styles.edge : styles.edgeDetail),
-        ),
-      );
-      return {
-        width: Math.ceil(measured) + 2 * wire.labelPadX,
-        height: lines.length * styles.edge.line + 2 * wire.labelPadY,
-        lines,
-      };
-    },
+    label: (relation, maxWidth = wire.maximumLabel) =>
+      wordedLabel(relation, maxWidth, { typefaces, words, styles, wire, style }),
     external: (component) => presentation(model, component).outside,
     // The poster draws its own wires, so a long relation may run around the cards, and the relations that many wires
     // bring into one card may run on a trunk.
