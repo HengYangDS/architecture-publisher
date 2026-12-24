@@ -27,7 +27,7 @@ export function drawnParts({ model, facts, drawn }) {
 
 /**
  * The counts of a plate's figure: the parts it draws, the relations its wires draw and the paths those parts claim at
- * the pin. A wire cut at a crossing is stroked in more runs than one, each naming the wire's relations: a relation
+ * the pin. A wire that arches over a crossing is stroked in one run, each naming the wire's relations: a relation
  * counts once; a path two parts claim counts once.
  */
 export function countsOf({ model, plate, facts, drawn }) {

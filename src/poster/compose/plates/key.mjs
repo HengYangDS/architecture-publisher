@@ -69,7 +69,7 @@ export function gutterFor(typefaces, labels) {
 /**
  * The key's entries: what a plate shows and cannot say where it stands. First the marks its strips and lines show,
  * where the plates draw strips. Then the lighter line of a relation that other relations of the view already lead
- * to, where the figure draws one; a joint's dot and a crossing's gap, where the figure draws them; the boundary, where the figure draws it, by the shape the table of lines names
+ * to, where the figure draws one; a joint's dot and a crossing's arch, where the figure draws them; the boundary, where the figure draws it, by the shape the table of lines names
  * for its row; the ground of a part outside it, where the view shows a part on that ground; and the statuses
  * present, each by its row's shape. The key lists no kind, since every card sets its kind's icon before the kind's
  * label. A plate drawn as a matrix draws no line: its key names its cells' marks in place of the lines' samples, and

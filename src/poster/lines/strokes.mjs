@@ -1,6 +1,6 @@
 /**
- * The strokes of a figure's lines (lines.mjs): a wire's path through its points with rounded corners, cut where
- * another wire crosses it, and the boxes a stretch at a slant covers.
+ * The strokes of a figure's lines (lines.mjs): a wire's path through its points with rounded corners, an arch where
+ * it crosses another wire, and the boxes a stretch at a slant covers.
  */
 import { fixed } from "../tokens.mjs";
 
@@ -18,62 +18,23 @@ const unit = ([x1, y1], [x2, y2]) => {
   return [dx / length, dy / length];
 };
 
-/**
- * A straight stretch cut into the spans a reader sees, by the gaps where another wire crosses it. Each span runs from
- * a point to a point of the stretch, in order; a cut within `gap` of the stretch's own end is left uncut, so a turn
- * that meets a crossing there still shows as a turn.
- * @param {number[]} from
- * @param {number[]} to
- * @param {number[][]} cuts points where another wire crosses this path
- * @param {number} gap the white either side of each cut
- * @returns {Array<[number[], number[]]>}
- */
-function spans(from, to, cuts, gap) {
-  const length = Math.hypot(to[0] - from[0], to[1] - from[1]);
-  if (length < 0.5) return [];
-  const [ux, uy] = [(to[0] - from[0]) / length, (to[1] - from[1]) / length];
-  const point = (at) => [from[0] + ux * at, from[1] + uy * at];
-  const marks = [];
-  for (const cut of cuts) {
-    const [dx, dy] = [cut[0] - from[0], cut[1] - from[1]];
-    if (Math.abs(dx * uy - dy * ux) > 0.5) continue;
-    const at = dx * ux + dy * uy;
-    if (at > 0 && at < length) marks.push(at);
-  }
-  marks.sort((a, b) => a - b);
-  const found = [];
-  let start = 0;
-  for (const mark of marks) {
-    if (mark - gap <= start) {
-      // A cut that reaches the stretch's end leaves it whole; one within `gap` of the start lifts the pen without
-      // shortening the stretch past its end.
-      if (mark + gap >= length) {
-        start = length;
-        break;
-      }
-      start = mark + gap;
-      continue;
-    }
-    if (mark + gap >= length) break;
-    found.push([point(start), point(mark - gap)]);
-    start = mark + gap;
-  }
-  if (start < length) found.push([point(start), to]);
-  return found;
-}
+/** The pieces an arch is drawn in for a hand-drawn pen and the points the drawing reports. */
+const ARCH_STEPS = 8;
 
 /**
- * A path through `points` with rounded corners, cut by the gaps at `cuts`. A gap lifts the pen, so each stretch the
- * path runs without one is its own run: the returns are one `d` and the corners each run names — its first point,
- * the control point of each rounded corner and its last — which is what the drawing reports a reader sees.
+ * A path through `points` with rounded corners, arches where it crosses another wire, and the stretches between. An
+ * arch is a semicircle of radius `hop` about the crossing that carries the wire over the other without a break,
+ * bulging to the left of the wire's direction of travel; a hop nearer than its radius to the stretch's end or to the
+ * arch before it is left straight. A wire with no hop is one run: its `d` and its points — its first point, the
+ * control point of each rounded corner and its last — are what the drawing reports a reader sees.
  * @param {number[][]} points
  * @param {number} radius
- * @param {number[][]} cuts
- * @param {number} gap
- * @returns {Array<{ d: string, points: number[][] }>}
+ * @param {number[][]} hops points where another wire crosses this path
+ * @param {number} hop the radius of the arch at each hop
+ * @returns {Array<{ d: string, points: number[][], arches: number }>}
  */
-export function strokes(points, radius, cuts, gap) {
-  /** @type {Array<{ d: string, points: number[][] }>} */
+export function strokes(points, radius, hops, hop) {
+  /** @type {Array<{ d: string, points: number[][], arches: number }>} */
   const runs = [];
   /** @type {any} */
   let run = null;
@@ -83,8 +44,53 @@ export function strokes(points, radius, cuts, gap) {
     if (run && Math.hypot(from[0] - pen[0], from[1] - pen[1]) < 1e-6) return;
     // The pen was lifted: the run before ends where it stood.
     if (run) run.points.push(pen);
-    run = { d: `M${fixed(from[0])},${fixed(from[1])}`, points: [from] };
+    run = { d: `M${fixed(from[0])},${fixed(from[1])}`, points: [from], arches: 0 };
     runs.push(run);
+  };
+  /** Carries the pen straight from `from` to `to`, arching it at each hop the stretch has room for. */
+  const stretch = (from, to) => {
+    const length = Math.hypot(to[0] - from[0], to[1] - from[1]);
+    if (length < 0.5) return;
+    const [ux, uy] = [(to[0] - from[0]) / length, (to[1] - from[1]) / length];
+    const point = (/** @type {number} */ at) => [from[0] + ux * at, from[1] + uy * at];
+    const marks = [];
+    for (const crossing of hops ?? []) {
+      const [dx, dy] = [crossing[0] - from[0], crossing[1] - from[1]];
+      if (Math.abs(dx * uy - dy * ux) > 0.5) continue;
+      const at = dx * ux + dy * uy;
+      if (at > 0 && at < length) marks.push(at);
+    }
+    marks.sort((a, b) => a - b);
+    let cursor = 0;
+    const line = (/** @type {number} */ end) => {
+      if (end - cursor < 1e-6) return;
+      const [a, b] = [point(cursor), point(end)];
+      reach(a);
+      run.d += ` L${fixed(b[0])},${fixed(b[1])}`;
+      pen = b;
+      cursor = end;
+    };
+    for (const mark of marks) {
+      if (!(hop > 0) || mark - hop <= cursor || mark + hop >= length) continue;
+      line(mark - hop);
+      const [a, b] = [point(mark - hop), point(mark + hop)];
+      reach(a);
+      // Bulging to the left of travel makes the arch sweep clockwise on screen at every heading.
+      run.d += ` A${fixed(hop)},${fixed(hop)} 0 0 1 ${fixed(b[0])},${fixed(b[1])}`;
+      const [cx, cy] = point(mark);
+      const [qx, qy] = [uy, -ux];
+      for (let k = 1; k <= ARCH_STEPS; k += 1) {
+        const angle = Math.PI * (1 - k / ARCH_STEPS);
+        run.points.push([
+          cx + hop * (Math.cos(angle) * ux + Math.sin(angle) * qx),
+          cy + hop * (Math.cos(angle) * uy + Math.sin(angle) * qy),
+        ]);
+      }
+      run.arches += 1;
+      pen = b;
+      cursor = mark + hop;
+    }
+    line(length);
   };
   for (let i = 1; i < points.length; i += 1) {
     const [px, py] = points[i - 1];
@@ -100,12 +106,7 @@ export function strokes(points, radius, cuts, gap) {
       : 0;
     const [ox, oy] = bend ? unit(points[i], bend) : [0, 0];
     const start = bend ? [cx - ix * r, cy - iy * r] : [cx, cy];
-    const drawn = spans(pen, start, cuts, gap);
-    for (const [from, to] of drawn) {
-      reach(from);
-      run.d += ` L${fixed(to[0])},${fixed(to[1])}`;
-      pen = to;
-    }
+    stretch(pen, start);
     if (bend) {
       if (!run) reach([cx, cy]);
       if (r > 0) {
@@ -120,7 +121,7 @@ export function strokes(points, radius, cuts, gap) {
     }
   }
   if (run) run.points.push(pen);
-  // A path whose every stretch a gap swallowed still runs: one with no corner keeps its whole length.
+  // A path whose every stretch is shorter than a point still runs: one with no corner keeps its whole length.
   if (!runs.length && points.length > 1) reach(points[0]);
   return runs;
 }

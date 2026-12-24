@@ -365,7 +365,7 @@ export function drawLines(layout, scene) {
   const standsOn = partAt(layout);
   const stroked = [];
   // Where a reader must tell a crossing from a joint (IEEE Std 315-1975 §3.1.5, §3.1.6): the stretches the wires run
-  // here, so that a crossing is drawn with a gap and a wire that ends on another with a dot.
+  // here, so that a crossing is drawn at an arch and a wire that ends on another with a dot.
   /** @type {Array<{ of: number, weight: number, vertical: boolean, x1: number, x2: number, y1: number, y2: number,
    *   length: number }>} */
   const grid = [];
@@ -395,9 +395,9 @@ export function drawLines(layout, scene) {
   /** The rows of the table of lines the figure draws. */
   /** @type {Set<string>} */
   const rows = new Set();
-  /** The points of a wire where another wire crosses it, cut into a gap. */
+  /** The points of a wire where another wire crosses it, each an arch that carries it over the other. */
   /** @type {Map<number, number[][]>} */
-  const cuts = new Map();
+  const hops = new Map();
   for (let i = 0; i < grid.length; i += 1)
     for (let j = i + 1; j < grid.length; j += 1) {
       const [a, b] = [grid[i], grid[j]];
@@ -406,9 +406,9 @@ export function drawLines(layout, scene) {
       const [v, h] = a.vertical ? [a, b] : [b, a];
       if (v.x1 <= h.x1 + 0.5 || v.x1 >= h.x2 - 0.5 || h.y1 <= v.y1 + 0.5 || h.y1 >= v.y2 - 0.5)
         continue;
-      // The shorter run takes the gap, so the longer one stays the one line a reader follows.
+      // The shorter run takes the arch, so the longer one stays straight through the crossing.
       const of = a.length <= b.length ? a.of : b.of;
-      cuts.set(of, [...(cuts.get(of) ?? []), [v.x1, h.y1]]);
+      hops.set(of, [...(hops.get(of) ?? []), [v.x1, h.y1]]);
     }
   // A wire that ends on another wire it is joined with is a joint, and a joint a reader must see: a dot on it.
   /** @type {Array<{ at: number[], weight: number, color: string }>} */
@@ -466,10 +466,10 @@ export function drawLines(layout, scene) {
     // A style whose wires are mitered (`wireJoin: "miter"`) turns them square, with no rounding; every other style
     // bends them round at the wire's radius.
     const turn = C.look?.wireJoin === "miter" ? 0 : metrics.wire.radius;
-    const pieces = strokes(drawn, turn, cuts.get(index) ?? [], lines.meet().gap * weight);
-    // A cut too near a stretch's end is left uncut (`spans`, lines/strokes.mjs): the figure draws a crossing's gap
-    // only where a line is stroked in more runs than its turns alone would make.
-    if (pieces.length > strokes(drawn, turn, [], 0).length) rows.add("crossing");
+    const pieces = strokes(drawn, turn, hops.get(index) ?? [], lines.meet().hop * weight);
+    // A hop nearer than its radius to a stretch's end or to the arch before it is left straight
+    // (`stretch`, lines/strokes.mjs): the figure draws the crossing's row only where it arches a wire.
+    if (pieces.some((piece) => piece.arches > 0)) rows.add("crossing");
     for (const run of pieces) {
       shapes.push(...strokeShapes(run, { color, weight, dash, seed: 100 + index * 13 }, C));
       stroked.push({

@@ -211,8 +211,8 @@ export async function modelBlocks(root) {
     if (row.factor)
       return `continuous, ${row.factor} × the relation's weight; arrowhead ${row.arrow} × as large`;
     if (row.dot) return `a dot of radius ${row.dot} × the line's weight where it ends on the other`;
-    if (row.gap)
-      return `a gap of ${row.gap} × the line's weight either side of the other, in the shorter`;
+    if (row.hop)
+      return `an arch of radius ${row.hop} × the line's weight over the other, in the shorter`;
     return "stroke" in row ? `continuous, ${row.stroke} px` : "a number";
   };
   const linesTable = () =>

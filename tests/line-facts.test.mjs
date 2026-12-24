@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { drawLines } from "../src/poster/lines.mjs";
+import { lineSample } from "../src/poster/lines/sample.mjs";
 import { POSTER, colorsOf, figureMetrics, figureStyles, linesOf } from "../src/poster/tokens.mjs";
 import { BROKEN, TABLE } from "./fixtures/line-tables.mjs";
 import { INDIGO, files, lineFacts, typefaces } from "./fixtures/strips.mjs";
@@ -147,11 +148,11 @@ test("one more cited file changes that relation's number and no other mark", () 
   assert.deepEqual(before.runs.map(({ value }) => value).sort(), ["1", "1", "2", "3", "4"]);
 });
 
-test("a short stretch crossed near both ends draws nothing past its own end", () => {
-  // The relation's gap (meet().gap * weight): a cut at gap/2 lifts the pen past the start, and one at 2 * gap reaches
-  // the 2.5 * gap stretch's end, so the two cover its whole length and no stub is drawn beyond it.
-  const gap = linesOf(TABLE).meet().gap * TABLE.rows.relation.stroke;
-  const end = 2.5 * gap;
+test("a crossing with no room for its arch on a stretch is drawn straight, with nothing past its end", () => {
+  // The relation's arch (meet().hop * weight): a crossing at hop/2 leaves no room before it to the stretch's start,
+  // and one at 2 * hop reaches past the 2.5 * hop stretch's end, so neither arches and no stub is drawn beyond it.
+  const hop = linesOf(TABLE).meet().hop * TABLE.rows.relation.stroke;
+  const end = 2.5 * hop;
   const [h, v1, v2] = ["h", "v1", "v2"].map((id, index) => ({
     id,
     from: `s${index}`,
@@ -172,21 +173,21 @@ test("a short stretch crossed near both ends draws nothing past its own end", ()
       {
         relations: [v1],
         points: [
-          [gap / 2, 0],
-          [gap / 2, 100],
+          [hop / 2, 0],
+          [hop / 2, 100],
         ],
       },
       {
         relations: [v2],
         points: [
-          [2 * gap, 0],
-          [2 * gap, 100],
+          [2 * hop, 0],
+          [2 * hop, 100],
         ],
       },
     ],
     arrows: [],
   };
-  const { paths } = drawLines(layout, {
+  const { paths, rows } = drawLines(layout, {
     facts: lineFacts({ relations }),
     counts: lineFacts({ relations }),
     view: { relations },
@@ -202,6 +203,7 @@ test("a short stretch crossed near both ends draws nothing past its own end", ()
     rects: [],
     marks: [],
   });
+  assert.ok(!rows.has("crossing"), "a crossing with no room is not arched and is not in the table");
   for (const { points } of paths)
     for (const [x] of points)
       assert.ok(x <= end + 1e-6, `a point at ${x} past the stretch's end ${end}`);
@@ -214,4 +216,75 @@ test("a count whose own line offers no clear place is reported by its relation's
   assert.deepEqual(covered.touching, ["a-h"]);
   // The count is still written, at the first place along its line.
   assert.deepEqual(covered.runs.map(({ value }) => value).sort(), ["1", "1", "2", "3", "4"]);
+});
+
+test("a crossing arches the shorter wire over the other without a break, and the longer one stays straight", () => {
+  const hop = linesOf(TABLE).meet().hop * TABLE.rows.relation.stroke;
+  const [h, v] = ["h", "v"].map((id, index) => ({
+    id,
+    from: `s${index}`,
+    to: `t${index}`,
+    files: files(0),
+  }));
+  const relations = [h, v];
+  const layout = {
+    cards: new Map(),
+    paths: [
+      {
+        relations: [h],
+        points: [
+          [10, 50],
+          [130, 50],
+        ],
+      },
+      {
+        relations: [v],
+        points: [
+          [60, -50],
+          [60, 150],
+        ],
+      },
+    ],
+    arrows: [],
+  };
+  const { paths, rows } = drawLines(layout, {
+    facts: lineFacts({ relations }),
+    counts: lineFacts({ relations }),
+    view: { relations },
+    styles,
+    metrics,
+    typefaces,
+    colors: colorsOf(INDIGO),
+    lines: linesOf(TABLE),
+    at: (x) => x,
+    down: (y) => y,
+    text: () => {},
+    shapes: [],
+    rects: [],
+    marks: [],
+  });
+  assert.ok(rows.has("crossing"));
+  assert.equal(paths.length, 2, "each wire is stroked in one run, with no gap at the crossing");
+  const arched = paths.find(({ relations: stroked }) => stroked.some((one) => one.id === "h"));
+  const straight = paths.find(({ relations: stroked }) => stroked.some((one) => one.id === "v"));
+  // The horizontal wire runs right, so its arch bulges up and reaches its apex `hop` above the crossing.
+  assert.ok(
+    arched.points.some(([x, y]) => Math.abs(x - 60) <= 0.11 && Math.abs(y - (50 - hop)) <= 0.11),
+    `the arch rises over the crossing: ${JSON.stringify(arched.points)}`,
+  );
+  assert.ok(straight.points.every(([x]) => Math.abs(x - 60) <= 0.11));
+});
+
+test("the key's sample of a crossing arches the upright over the other line", () => {
+  const shapes = lineSample(
+    "crossing",
+    { x: 0, y: 0, width: 16, height: 10 },
+    { colors: colorsOf(INDIGO), lines: linesOf(TABLE), arrow: 1 },
+  );
+  assert.equal(shapes.length, 2, "the crossing is two whole lines, not one broken into pieces");
+  assert.ok(shapes.every((shape) => shape.includes('fill="none"')));
+  assert.ok(
+    shapes.some((shape) => /\sA[\d.]+,[\d.]+ 0 0 1 /u.test(shape)),
+    shapes.join("\n"),
+  );
 });

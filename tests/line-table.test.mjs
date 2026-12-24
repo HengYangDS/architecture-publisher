@@ -41,10 +41,10 @@ test("the table holds the rows the trials admitted and no other, each with what 
     [channelOf(implied), implied.dash, "stroke" in implied],
     ["pattern", [9, 6], false],
   );
-  // Where two lines meet: a dot where one ends on another, a gap where one crosses another (IEEE Std 315-1975 §3.1.5,
-  // §3.1.6), each a share of the line's weight.
+  // Where two lines meet: a dot where one ends on another, an arch where one crosses another (IEEE Std 315-1975
+  // §3.1.5, §3.1.6), each a share of the line's weight.
   assert.deepEqual([channelOf(joint), joint.dot], ["dot", 1.75]);
-  assert.deepEqual([channelOf(crossing), crossing.gap], ["gap", 1.9]);
+  assert.deepEqual([channelOf(crossing), crossing.hop], ["hop", 1.9]);
   // The boundary frames a field, as ISO 128-24's long-dashed dotted line does: a long dash, a gap, a dot and a gap.
   assert.deepEqual(
     [channelOf(boundary), boundary.stroke, boundary.dash],

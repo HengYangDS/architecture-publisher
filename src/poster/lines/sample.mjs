@@ -1,6 +1,7 @@
 import { lineLook } from "../lines.mjs";
 import { fixed } from "../tokens.mjs";
 import { dashOf, headOf, headShapes, strokeShapes } from "./pen.mjs";
+import { strokes } from "./strokes.mjs";
 
 /** A relation that is drawn in each row of the table a line alone can show. */
 const SHOWN = Object.freeze({
@@ -13,7 +14,7 @@ const SHOWN = Object.freeze({
 
 /**
  * A row of the table of lines drawn alone in a box, with the pen, the weight, the colour and the arrowhead a figure
- * draws it with, for a key: a relation's line with its head, a joint with its dot, a crossing with its gap, or the
+ * draws it with, for a key: a relation's line with its head, a joint with its dot, a crossing with its arch, or the
  * boundary's edge.
  * @param {string} row
  * @param {{ x: number, y: number, width: number, height: number }} box
@@ -62,7 +63,7 @@ export function lineSample(row, { x, y, width, height }, { colors: C, lines, arr
       `<circle cx="${fixed(centre)}" cy="${fixed(middle)}" r="${fixed(lines.meet().dot * look.weight)}" fill="${look.color}"/>`,
     ];
   if (row === "crossing") {
-    const gap = lines.meet().gap * look.weight;
+    const hop = lines.meet().hop * look.weight;
     return [
       ...straight(
         [
@@ -71,22 +72,15 @@ export function lineSample(row, { x, y, width, height }, { colors: C, lines, arr
         ],
         look,
       ),
-      ...straight(
+      ...strokes(
         [
           [centre, y],
-          [centre, middle - gap],
-        ],
-        look,
-        113,
-      ),
-      ...straight(
-        [
-          [centre, middle + gap],
           [centre, y + height],
         ],
-        look,
-        126,
-      ),
+        0,
+        [[centre, middle]],
+        hop,
+      ).flatMap((run) => strokeShapes(run, { ...look, dash: dashOf(look.dash), seed: 113 }, C)),
     ];
   }
   const size = arrow * lines.arrow(look.heavy);

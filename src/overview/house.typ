@@ -669,15 +669,20 @@
     place(left + top, dx: 8pt - dot, dy: 5pt - dot, circle(radius: dot, fill: paint))
   })
 } else if entry.shape == "crossing" {
-  // Two lines that cross without joining, as the plate draws them: the upright broken by the gap either side of the
-  // other, from the crossing's row of the table of lines.
+  // Two lines that cross without joining, as the plate draws them: the upright arches over the other in a
+  // semicircle, from the crossing's row of the table of lines.
   let weight = entry.weight * _k
-  let (gap, paint) = (_house.lines.rows.crossing.gap * weight, rgb(entry.color))
+  let (hop, paint) = (_house.lines.rows.crossing.hop * weight, rgb(entry.color))
+  // The semicircle's two quarters, as cubic Béziers whose control points stand k of the radius out.
+  let k = 0.5523
   box(width: 16pt, height: 10pt, {
     place(left + top, dy: 5pt, line(length: 16pt, stroke: (paint: paint, thickness: weight)))
-    place(left + top, dx: 8pt, line(length: 5pt - gap, angle: 90deg, stroke: (paint: paint, thickness: weight)))
-    place(left + top, dx: 8pt, dy: 5pt + gap, line(length: 5pt - gap, angle: 90deg,
-      stroke: (paint: paint, thickness: weight)))
+    place(left + top, dx: 8pt, curve(stroke: (paint: paint, thickness: weight, cap: "butt"),
+      curve.move((0pt, 0pt)),
+      curve.line((0pt, 5pt - hop)),
+      curve.cubic((k * hop, 5pt - hop), (hop, 5pt - k * hop), (hop, 5pt)),
+      curve.cubic((hop, 5pt + k * hop), (k * hop, 5pt + hop), (0pt, 5pt + hop)),
+      curve.line((0pt, 10pt))))
   })
 } else if entry.shape == "cell" {
   // A cell of a matrix as the plate draws it, at the plate's own scale: a square tinted as the line it stands for,

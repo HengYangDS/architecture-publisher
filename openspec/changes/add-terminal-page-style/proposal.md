@@ -22,6 +22,9 @@ inverted status bar at the foot carrying the plate's place, the plate's counts a
   accent's category, teal for the others, the ink for what lies outside and twice for the database; names in capitals
   in the ink, kind labels in the category's colour; wires in the muted line colour with the hub in the heavier amber;
   figures stand on the house's grid, as `swiss` and `notebook` do.
+- On every page style, a line that crosses another without joining arches over it in a semicircle instead of
+  breaking, and a line that ends on another of the same relations keeps its dot; the key samples and the guide's
+  words state the arch in every language.
 - The reference documents, the spec and the changelog state the style and what it draws.
 
 ## Capabilities
@@ -34,6 +37,8 @@ None.
 
 - `architecture-model`: the house's page styles include `terminal`, declared after `notebook`.
 - `edition-delivery`: the page and the figure of the `terminal` style, its paths list and status bar, and its grid.
+- `value-table`: a crossing arches over the other wire instead of breaking, and its key sample and words name the
+  arch.
 
 ## Impact
 

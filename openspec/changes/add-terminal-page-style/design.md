@@ -126,6 +126,15 @@ Non-Goals:
     714 pt the page holds, one point short of the house's 16 pt floor under a rule. The style states
     `page.terminal.front.pitch` (24 pt), read by `_note` in `house.typ`; the size stays 18 pt and other styles keep
     the house's 27 pt. The English sample ddwg fits at the new pitch; the Chinese one fits at either.
+13. **A crossing is an arch and a joint a dot, on every style.** The owner ruled on 2026-12-24 that a crossing
+    without joining is drawn as an arch bridge and a joining line ends in a dot, for all styles and looks. The dot
+    already stood; the crossing was a gap, a break either side of the other line. `lines.rows.crossing.hop` (1.9 ×
+    the line's weight, the same share the gap was) is now the radius of a semicircular arch the shorter wire takes
+    over the other: `strokes` draws the arch (`A` in the SVG path, sampled points for the hand-drawn pen) bulging
+    to the left of travel, `drawLines` keeps both wires in one run, the key samples draw it in SVG (`lineSample`)
+    and in Typst (`_sample`), and `docs/reference/lines.md` and the guide's words name the arch in every language.
+    A crossing nearer than its radius to a stretch's end or to the arch before it is left straight. The rule lives
+    at the shared owner, so the style branch only inherits it.
 
 ## Survey
 

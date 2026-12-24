@@ -310,10 +310,10 @@ export function linesOf(table = HOUSE.lines) {
     arrow: (emphasis = false) => (emphasis ? row("emphasis").arrow : 1),
     boundary: () => ({ stroke: row("boundary").stroke, dash: pattern("boundary") }),
     /** How a line reads where it meets another, as factors of the line's own weight: the radius of the dot that marks a
-     * joint, where one wire ends on another (IEEE Std 315-1975 §3.1.6), and the white either side of a wire where
-     * another crosses it (§3.1.5, a crossing not connected). A factor of the weight, not a size, so the dot and the
-     * gap keep their share of the line at every weight. */
-    meet: () => ({ dot: row("joint").dot, gap: row("crossing").gap }),
+     * joint, where one wire ends on another (IEEE Std 315-1975 §3.1.6), and the radius of the arch a wire takes over
+     * another it crosses without joining (§3.1.5, a crossing not connected). A factor of the weight, not a size, so
+     * the dot and the arch keep their share of the line at every weight. */
+    meet: () => ({ dot: row("joint").dot, hop: row("crossing").hop }),
     /** The pattern of a planned or a retired part or relation, or of a relation another relation already leads to. */
     status: (status) => pattern(status),
     /** The pattern of a relation another relation already leads to. */
