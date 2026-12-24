@@ -34,6 +34,8 @@ import { WHEREABOUTS } from "./whereabouts-words.mjs";
  *   manifest: string, signingKey: string, unsigned: string, note: string, colophonScope: string,
  *   colophonNote: (record: string, signature: string | null) => string,
  *   notebook: Readonly<{ plate: (number: string, total: number) => string, key: string }>,
+ *   terminal: Readonly<{ plate: (number: string, total: number) => string,
+ *     sources: (revision: string | null) => string, parts: string, relations: string, paths: string }>,
  *   sheet: Readonly<SheetWords>,
  *   guide: Readonly<import("./guide-words.mjs").GuideWords>,
  *   whereabouts: Readonly<import("./whereabouts-words.mjs").WhereaboutsWords>,
@@ -116,6 +118,13 @@ const WORDS = Object.freeze({
     notebook: Object.freeze({
       plate: (number, total) => `Plate ${number} of ${total}`,
       key: "Key",
+    }),
+    terminal: Object.freeze({
+      plate: (number, total) => `Plate ${number}/${total}`,
+      sources: (revision) => (revision ? `Sources at ${revision}` : "Sources"),
+      parts: "parts",
+      relations: "relations",
+      paths: "paths",
     }),
     sheet: Object.freeze({
       generalNotes: "General notes",
@@ -204,6 +213,13 @@ const WORDS = Object.freeze({
       plate: (number, total) => `第 ${number} 张，共 ${total} 张`,
       key: "图例",
     }),
+    terminal: Object.freeze({
+      plate: (number, total) => `图版 ${number}/${total}`,
+      sources: (revision) => (revision ? `各组件的位置 于 ${revision}` : "各组件的位置"),
+      parts: "个部件",
+      relations: "条关系",
+      paths: "条路径",
+    }),
     sheet: Object.freeze({
       generalNotes: "说明",
       relationNumber: "关系编号",
@@ -289,6 +305,13 @@ const WORDS = Object.freeze({
     notebook: Object.freeze({
       plate: (number, total) => `第 ${number} 張，共 ${total} 張`,
       key: "圖例",
+    }),
+    terminal: Object.freeze({
+      plate: (number, total) => `圖版 ${number}/${total}`,
+      sources: (revision) => (revision ? `各元件的位置 於 ${revision}` : "各元件的位置"),
+      parts: "個部件",
+      relations: "條關係",
+      paths: "條路徑",
     }),
     sheet: Object.freeze({
       generalNotes: "說明",
@@ -378,6 +401,13 @@ const WORDS = Object.freeze({
       plate: (number, total) => `Lámina ${number} de ${total}`,
       key: "Leyenda",
     }),
+    terminal: Object.freeze({
+      plate: (number, total) => `Lámina ${number}/${total}`,
+      sources: (revision) => (revision ? `Fuentes en ${revision}` : "Fuentes"),
+      parts: "partes",
+      relations: "relaciones",
+      paths: "rutas",
+    }),
     sheet: Object.freeze({
       generalNotes: "Notas generales",
       relationNumber: "N.º rel.",
@@ -465,6 +495,13 @@ const WORDS = Object.freeze({
     notebook: Object.freeze({
       plate: (number, total) => `도판 ${number} / ${total}`,
       key: "범례",
+    }),
+    terminal: Object.freeze({
+      plate: (number, total) => `도판 ${number}/${total}`,
+      sources: (revision) => (revision ? `${revision}에 고정된 출처` : "출처"),
+      parts: "부품",
+      relations: "관계",
+      paths: "경로",
     }),
     sheet: Object.freeze({
       generalNotes: "일반 사항",

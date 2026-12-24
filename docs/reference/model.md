@@ -350,8 +350,9 @@ The file states the page style as `house`, the plates' `palette` and the look of
 
 It holds only `$schema`, `house`, `palette` and `kinds`. `house` is one of the
 page styles the house holds: `register` (考工, the first), `drawing` (图样, a drawing sheet), `monograph`
-(书志), `signature` (本色, one ink), `swiss` (瑞士, a grid poster) and `notebook` (札记, dot-grid paper with
-hand-drawn figures); a style the house does not hold is refused at `/style/house`. A kind the file
+(书志), `signature` (本色, one ink), `swiss` (瑞士, a grid poster), `notebook` (札记, dot-grid paper with
+hand-drawn figures) and `terminal` (终端, a dark console in a monospaced face); a style the house does not hold is
+refused at `/style/house`. A kind the file
 names must be one the model declares. A problem is reported at `/style` plus its
 place in the file, and its message names the file. A model naming no style file,
 or whose file names no page style, takes the house's first style.

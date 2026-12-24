@@ -13,8 +13,8 @@ how the plate's composition is chosen and drawn: in tiers, or as a matrix, a rad
 
 ## Figures on a grid
 
-The page styles `swiss` and `notebook` state a grid for their figures (`figure.grid` in `src/house.json`), and none of the
-rules below chooses a composition for them. A view's rows and the column of each card are chosen from its parts and
+The page styles `swiss`, `notebook` and `terminal` state a grid for their figures (`figure.grid` in `src/house.json`), and
+none of the rules below chooses a composition for them. A view's rows and the column of each card are chosen from its parts and
 relations and the page's region, before its words are read, so the languages of a work share one figure. Of the
 arrangements that fit, the plate takes the one that costs a reader least: wires that cross, routes read as another's,
 wires round the outside of the region, the largest blank rectangle, and channels drawn out by too few rows. The figures of a work share one type step, the

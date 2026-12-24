@@ -15,7 +15,7 @@ import { icons } from "./fixtures/strips.mjs";
 // from its graph and the page's region, never from its words; a work has one type step and one card; every figure
 // fills its region; and a page's key samples exactly the marks its figure draws.
 
-const STYLES = Object.freeze(["swiss", "notebook"]);
+const STYLES = Object.freeze(["swiss", "notebook", "terminal"]);
 
 /** Each style's own faces: a card is as wide as its words in the face they are set in. */
 const FACES = Object.fromEntries(

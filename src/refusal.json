@@ -211,6 +211,10 @@
     "section": "refusal",
     "meaning": "A notebook page's text does not fit the regions its page gives it: the title or the question is wider than the figure, the summary's note and the key do not both fit the side column, or the foot is wider than the page."
   },
+  "overview_terminal_refused": {
+    "section": "refusal",
+    "meaning": "A terminal page's text does not fit the regions its page gives it: the title, the question or the summary passes the figure's top, a part's name or a path is wider than the side column, the paths list and the key do not both fit the side column, or the status bar is wider than its field."
+  },
   "overview_reference_unknown": {
     "section": "refusal",
     "meaning": "The statement names a component the model lacks."

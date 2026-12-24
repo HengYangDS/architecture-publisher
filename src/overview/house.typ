@@ -38,6 +38,8 @@
 #let _swiss-look = if _foot-look == "swiss" { _page-look.swiss } else { none }
 // A page drawn as the notebook style (`foot: "notebook"`) is dot-grid paper whose measures its page states (`page.notebook`).
 #let _notebook-look = if _foot-look == "notebook" { _page-look.notebook } else { none }
+// A page drawn as the terminal style (`foot: "terminal"`) is a dark console whose measures its page states (`page.terminal`).
+#let _terminal-look = if _foot-look == "terminal" { _page-look.terminal } else { none }
 // A style whose quiet text is italic sets a plate's question so, in the serif its title is set in.
 #let _quiet-look = _look != none and _look.at("figure", default: none) != none and _look.figure.at("italic", default: false)
 // A style that sets its titles in a heavier weight names it in its page (`titleWeight`, 600 or more): its claim,
@@ -1058,7 +1060,7 @@
   let (width, height) = (p.frame.width * 1pt, p.frame.height * 1pt)
   if p.notes != none { _notes(p.notes) }
   // The register's figure gives up width to its reading; a page that states its figure's box has its own columns.
-  if _sheet-look == none and _swiss-look == none and _notebook-look == none and width < body - 1pt and p.notes == none {
+  if _sheet-look == none and _swiss-look == none and _notebook-look == none and _terminal-look == none and width < body - 1pt and p.notes == none {
     _reading(p, margin + width + 40pt, body - width - 40pt, height)
   }
   if p.standfirst != none { _standfirst(p.standfirst, p.summary) }
@@ -1431,7 +1433,7 @@
 /// the figure's own scale, and what the sample stands for: the kinds drawn so, each with its count, or the line's name.
 /// The rows are set by the layout and not by coordinates, so a name that takes two lines moves the rows under it.
 #let _samples(p, title, look, width, fill: ink) = {
-  let k = 1pt / p.frame.pixelsPerPoint
+  let k = 1pt / p.frame.pixelsPerPoint * look.at("scale", default: 1)
   let named(sample) = if "kinds" in sample {
     sample.kinds.map(kind => [#kind.label #h(0.3em)×#h(0.3em)#str(kind.count)]).join(linebreak())
   } else { sample.label }
@@ -1582,6 +1584,117 @@
   let foot = text(size: pt(s.foot.size), facts.filter(fact => fact != none and fact != "").join(" · "))
   context if measure(foot).width > page-width - 2 * margin { refused("the foot is wider than the page") }
   run(margin, pt(s.foot.baseline), foot, pt(s.foot.size), fill: ink.lighten(35%))
+}
+
+// A page drawn as the terminal style (`foot: "terminal"`): a dark console whose measures its page states
+// (`page.terminal`). A double-ruled frame surrounds the page; the head holds the line of the work's facts and the
+// plate's place, the title in capitals, its question and the summary; the figure stands on a dotted ground within a
+// dashed edge; the side column lists the paths of the parts the figure draws under the revision and closes with the
+// key; and an inverted status bar at the foot carries the plate's place, the counts, the hub's square and the licence.
+#let _terminal-page(p, r) = {
+  let s = _terminal-look
+  let tm = p.terminal
+  let pt(n) = n * 1pt
+  let (body, side) = (_page-look.body, _page-look.side)
+  let zh = r.locale.split("-").first() == "zh"
+  let up(it) = if zh { it } else { upper(it) }
+  let track(n) = if zh { 0pt } else { n * 1pt }
+  let refused(what) = panic("overview_terminal_refused: " + what)
+  let dim = green
+  let set-run(it, size, weight: "regular", fill: ink, tracking: 0pt) = text(size: size, weight: weight, fill: fill,
+    tracking: tracking, top-edge: "baseline", bottom-edge: "baseline", it)
+  let at(x, y, it) = place(top + left, dx: x, dy: y, it)
+  let room = pt(body.right - body.left)
+  // The double-ruled frame around the page.
+  let f = s.frame
+  for edge in (f.outer, f.inner) {
+    place(top + left, dx: pt(edge), dy: pt(edge), rect(width: page-width - 2 * pt(edge), height: page-height - 2 * pt(edge),
+      stroke: pt(f.weight) + rgb(f.color)))
+  }
+  // The head: the work's facts and the plate's place over a title in capitals, its question and the summary.
+  let hd = s.head
+  at(pt(body.left), pt(hd.metaBaseline), set-run(up(tm.meta), pt(hd.metaSize), fill: dim, tracking: track(1)))
+  let placed = set-run(up(tm.plate), pt(hd.metaSize), fill: ochre, tracking: track(1))
+  context at(pt(side.right) - measure(placed).width, pt(hd.metaBaseline), placed)
+  let title = set-run(up(p.title), pt(hd.titleSize), weight: "bold", tracking: track(1))
+  context if measure(title).width > page-width - 2 * pt(body.left) { refused("the title is wider than the head") }
+  at(pt(body.left), pt(hd.titleBaseline), title)
+  let flowed(it, size, pitch, fill) = block(width: room, {
+    set par(leading: pt(pitch), spacing: 0pt, justify: false)
+    set text(size: pt(size), fill: fill, top-edge: "baseline", bottom-edge: "baseline")
+    it
+  })
+  let question = flowed(p.question, hd.questionSize, hd.questionPitch, dim)
+  context {
+    if pt(hd.questionBaseline) + measure(question).height > pt(hd.summaryBaseline) - pt(hd.questionPitch) {
+      refused("the question runs into the summary")
+    }
+    at(pt(body.left), pt(hd.questionBaseline), question)
+  }
+  if p.summary != none {
+    let summary = flowed(p.summary, hd.summarySize, hd.summaryPitch, ink)
+    context {
+      if pt(hd.summaryBaseline) + measure(summary).height + 22pt > pt(body.top) - pt(s.ground.outset) {
+        refused("the summary runs into the figure")
+      }
+      at(pt(body.left), pt(hd.summaryBaseline), summary)
+    }
+  }
+  // The package ground: the dotted ground within the dashed edge around the figure, and the tag naming the work.
+  let g = s.ground
+  let ground-left = pt(body.left) - pt(g.outset)
+  let ground-top = pt(body.top) - pt(g.outset)
+  let ground-width = pt(body.right - body.left) + 2 * pt(g.outset)
+  let ground-height = pt(body.bottom - body.top) + 2 * pt(g.outset)
+  place(top + left, dx: ground-left, dy: ground-top, rect(width: ground-width, height: ground-height, stroke: none,
+    fill: tiling(size: (g.dot.pitch * 1pt, g.dot.pitch * 1pt))[#place(dx: g.dot.offset * 1pt, dy: g.dot.offset * 1pt, circle(radius: g.dot.radius * 1pt, fill: rgb(g.dot.color)))]))
+  place(top + left, dx: ground-left, dy: ground-top, rect(width: ground-width, height: ground-height,
+    stroke: (paint: rgb(g.color), thickness: pt(g.weight), dash: (g.dash.at(0) * 1pt, g.dash.at(1) * 1pt))))
+  at(ground-left + pt(g.tag.dx), ground-top + pt(g.tag.dy), set-run("[ " + tm.tag + " ]", pt(g.tag.size), fill: dim))
+  _plate(p)
+  // The side column: the paths of the parts the figure draws under the revision, the key at the foot.
+  let sd = s.side
+  let side-left = pt(side.left)
+  let side-width = pt(side.right - side.left)
+  at(side-left, pt(side.top) + pt(sd.headingOffset), set-run(up(tm.sources), pt(sd.headingSize), fill: ochre, tracking: track(1)))
+  let row-base(k) = pt(side.top) + pt(sd.firstRow) + k * pt(sd.rowPitch)
+  for (k, row) in tm.paths.enumerate() {
+    let y = row-base(k)
+    let name = set-run([#text(fill: dim, row.number)#h(4pt)#up(row.name)], pt(sd.nameSize), weight: "bold", tracking: track(0.5))
+    context if measure(name).width > side-width { refused("a part's name is wider than the side column") }
+    at(side-left, y, name)
+    let path = set-run(row.paths, pt(sd.pathSize), fill: dim, tracking: track(0.2))
+    context if measure(path).width > side-width - pt(sd.pathIndent) { refused("a path is wider than the side column") }
+    at(side-left + pt(sd.pathIndent), y + pt(sd.pathOffset), path)
+  }
+  let key = _samples(p, none, sd.key, side-width)
+  context {
+    let below = measure(key).height
+    let last = if tm.paths.len() == 0 { pt(side.top) + pt(sd.headingOffset) } else { row-base(tm.paths.len() - 1) + pt(sd.pathOffset) }
+    if last + 14pt + below > pt(side.bottom) { refused("the paths list and the key do not both fit the side column") }
+    place(top + left, dx: side-left, dy: pt(side.bottom) - below, key)
+  }
+  // The status bar: the plate's place, the counts, the hub's square and the licence, on the ink's field.
+  let st = s.status
+  let bar-width = pt(st.width)
+  let bar-left = (page-width - bar-width) / 2
+  let bar-top = pt(body.bottom) + pt(st.gap)
+  place(top + left, dx: bar-left, dy: bar-top, rect(width: bar-width, height: pt(st.height), fill: ink, stroke: none))
+  let c = tm.counts
+  let pieces = (
+    [#up(tm.plate)],
+    [#str(c.parts) #h(0.4em) #up(c.labels.parts)],
+    [#str(c.relations) #h(0.4em) #up(c.labels.relations)],
+    [#str(c.paths) #h(0.4em) #up(c.labels.paths)],
+  )
+  if tm.hub != none { pieces.push([#text(fill: rgb(st.square))[■] #h(0.4em) #up(tm.hub)]) }
+  if tm.foot.license != none { pieces.push([#tm.foot.license]) }
+  let content = pieces.join("  │  ")
+  let bar = text(size: pt(st.size), weight: "bold", fill: paper, tracking: track(0.8), top-edge: "baseline", bottom-edge: "baseline", content)
+  context {
+    if measure(bar).width > bar-width - 2 * pt(st.pad) { refused("the status bar is wider than its field") }
+    place(top + left, dx: bar-left + pt(st.pad), dy: bar-top + pt(st.baseline), bar)
+  }
 }
 
 /// The two halves of a page of rows, the gap between them, and the four columns the facts under the index stand at.
@@ -1963,7 +2076,11 @@
 /// than two lines at the page's pitch is refused, since text is never shrunk.
 #let _reading-page(g) = {
   let body-right = page-width - margin
-  let set-row = text.with(size: sizes.text, fill: ink, top-edge: "baseline", bottom-edge: "baseline")
+  // A monospaced style sets each sentence in a face about a quarter wider; it states its reading page's gaps and
+  // sentence size (`page.terminal.reading`) so that a sentence still stands in the two lines its row holds.
+  let reading = if _terminal-look == none { none } else { _terminal-look.at("reading", default: none) }
+  let set-row = text.with(size: if reading == none { sizes.text } else { reading.size * 1pt }, fill: ink,
+    top-edge: "baseline", bottom-edge: "baseline")
   // A label is tracked capitals, as `_caps` sets them, and is recorded with its words: the tracking is set about the
   // text, where `_caps` would hand the record a styled text it cannot read.
   let heading(x, b, body) = {
@@ -1982,7 +2099,9 @@
   // The rows of the three groups stand 72 points apart at most and never closer than 30 points, the height a
   // two-line sentence's glyphs need; the specimen shrinks as far as the rows demand, and a page whose kinds and
   // rows leave no room for it is refused.
-  let (between, apart, least-pitch) = (12pt, 40pt, 30pt)
+  let (between, apart, least-pitch) = if reading == none { (12pt, 40pt, 30pt) } else {
+    (reading.between * 1pt, reading.apart * 1pt, 30pt)
+  }
   let deepest = calc.max(1, ..g.groups.map(group => group.rows.len()))
   let rows-room = _frame.body-bottom - 30pt - 76pt - 44pt - (deepest - 1) * least-pitch
   // The specimen, centred in its zone at the largest zoom, 1.8 at most, at which its card is at most 600 points
@@ -2512,7 +2631,7 @@
     }
     // A page drawn as a sheet rules no head and sets no key or title block: its caption, its schedule and its
     // drawing block stand in their place.
-    if _foot-look == "sheet" { _sheet-page(p) } else if _foot-look == "swiss" { _swiss-page(p, r) } else if _foot-look == "notebook" { _notebook-page(p, r) } else {
+    if _foot-look == "sheet" { _sheet-page(p) } else if _foot-look == "swiss" { _swiss-page(p, r) } else if _foot-look == "notebook" { _notebook-page(p, r) } else if _foot-look == "terminal" { _terminal-page(p, r) } else {
     _head(p.number, p.title, lead: p.question, label-style: (size: "title", font: display, fill: green, weight: _title-weight))
     // The line back: after the question, on its line, the overview's element that names this plate's view. Where it
     // passes the margin it gives way to the overview's word, and where that passes too there is none: a long question

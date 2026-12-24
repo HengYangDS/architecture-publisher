@@ -706,6 +706,146 @@
           "steps": [2, 1]
         }
       }
+    },
+    "terminal": {
+      "name": {
+        "zh-CN": "终端",
+        "en": "Terminal"
+      },
+      "palette": {
+        "ground": "#12171d",
+        "ink": "#e8e3d8",
+        "dye": ["#2a333d", "#3f4c5a", "#6c7784", "#8d97a3"],
+        "accent": "#f2b233"
+      },
+      "faces": {
+        "sans": "IBM Plex Mono",
+        "serif": "IBM Plex Mono",
+        "display": "IBM Plex Mono",
+        "mono": "IBM Plex Mono"
+      },
+      "page": {
+        "frame": null,
+        "foot": "terminal",
+        "titleWeight": 700,
+        "regions": {
+          "margin": 60,
+          "top": 282,
+          "bottom": 110,
+          "side": {
+            "at": "right",
+            "width": 260,
+            "gutter": 60
+          }
+        },
+        "terminal": {
+          "frame": {
+            "outer": 24,
+            "inner": 30,
+            "weight": 0.8,
+            "color": "#6c7784"
+          },
+          "head": {
+            "metaBaseline": 70,
+            "metaSize": 11,
+            "titleBaseline": 124,
+            "titleSize": 30,
+            "questionBaseline": 156,
+            "questionSize": 14,
+            "questionPitch": 20,
+            "summaryBaseline": 200,
+            "summarySize": 14,
+            "summaryPitch": 22
+          },
+          "ground": {
+            "outset": 10,
+            "weight": 0.8,
+            "dash": [4, 3],
+            "color": "#6c7784",
+            "dot": {
+              "color": "#2a333d",
+              "pitch": 12,
+              "radius": 0.7,
+              "offset": 5.5
+            },
+            "tag": {
+              "dx": 16,
+              "dy": -8,
+              "size": 11
+            }
+          },
+          "side": {
+            "headingOffset": 18,
+            "headingSize": 11,
+            "firstRow": 46,
+            "rowPitch": 27,
+            "nameSize": 11,
+            "pathSize": 11,
+            "pathIndent": 26,
+            "pathOffset": 14,
+            "pathLimit": 33,
+            "key": {
+              "size": 10,
+              "pitch": 14,
+              "row": 8,
+              "gap": 8,
+              "scale": 0.5
+            }
+          },
+          "status": {
+            "gap": 16,
+            "height": 34,
+            "width": 1500,
+            "baseline": 22,
+            "size": 11,
+            "pad": 14,
+            "space": 12,
+            "square": "#8a5a00"
+          },
+          "reading": {
+            "between": 8,
+            "apart": 16,
+            "size": 11
+          }
+        }
+      },
+      "figure": {
+        "box": true,
+        "radius": 0,
+        "wireJoin": "miter",
+        "fill": "kind",
+        "stroke": "ink",
+        "lift": false,
+        "weight": 1.2,
+        "bar": false,
+        "icon": false,
+        "strip": false,
+        "count": false,
+        "caps": true,
+        "line": "older",
+        "hub": "accent",
+        "muted": "oldest",
+        "nameWeight": 700,
+        "outline": {
+          "weight": 1.8,
+          "inner": {
+            "inset": 6,
+            "weight": 1.2
+          },
+          "colors": {
+            "accent": "accent",
+            "ink": "ink",
+            "paper": "ink",
+            "field": "#43b5a8"
+          }
+        },
+        "grid": {
+          "columns": 4,
+          "card": 20,
+          "pad": 0.66,
+          "steps": [2, 1, 0]
+        }
+      }
     }
   }
 }
