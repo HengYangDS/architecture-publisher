@@ -30,4 +30,5 @@
 - [ ] 4.1 Build the six published works in both languages in every style and show the owner the four styles. Done when the
       owner accepts them or names what to change.
 - [ ] 4.2 Obtain one independent review of the whole Change and resolve its findings. Done when none is open.
-- [ ] 4.3 Run the light suite and the heavy tests. Done when both pass on one head.
+- [x] 4.3 Run the light suite and the heavy tests. Done when both pass on one head. Whole suite on fc879c4e: 1051
+      tests, 1049 pass, 0 fail, 2 skipped.
