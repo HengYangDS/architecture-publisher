@@ -48,3 +48,5 @@ None.
   `src/house.mjs`, `src/map/archify.mjs`, `docs/reference/*`, `CHANGELOG.md`, tests.
 - Every grid-composed work's figures keep their cards and wires inside the region rather than hanging `hang` past
   it; page diagrams gain a pad on every side. No model changes and no word changes in any work.
+
+Queue: `compositions`.

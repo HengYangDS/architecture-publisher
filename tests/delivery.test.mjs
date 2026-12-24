@@ -46,7 +46,7 @@ test("a delivery holds the plates, its images, its figures alone, the page and a
     {
       code: "line_row_untested",
       message:
-        "Plates 01, 02 draw the pattern of a relation's line that ends on a line of the same relations, which no work has tested.",
+        "Plates 01 draw the pattern of a relation's line that ends on a line of the same relations, which no work has tested.",
     },
   ]);
   assert.deepEqual([manifest.quality, manifest.media], ["showcase", ["plates", "page"]]);

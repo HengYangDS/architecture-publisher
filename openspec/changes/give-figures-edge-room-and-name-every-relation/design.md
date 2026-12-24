@@ -2,7 +2,7 @@
 
 ## Context
 
-Rests on: `docs/reference/lines.md`, `src/layout/channel-solver/options.mjs`, `src/poster/compose/structure.mjs`,
+Rests on: `docs/research/layout-and-routing.md`, `docs/reference/lines.md`, `src/layout/channel-solver/options.mjs`,
 `src/poster/compose/grid.mjs`, `src/house.mjs`, `src/map/archify.mjs`.
 
 Relations of a view are laid out as wires on a grid (`src/layout`). Adjacent-row relations that share a hub, the

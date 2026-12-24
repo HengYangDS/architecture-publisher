@@ -284,7 +284,10 @@ test("the house tokens draw the plates of no style given, pinned by their digest
   // plates; no card, wire, label or arrow moved. Until then it was ca479a87….
   // Moved on 2026-12-18 by the figure share change from 70% to 75%: the automatic view lays out differently at the
   // wider figure box; strips draw at a larger length. Until then it was 43373481….
-  const drawn = "6c01760c043df31db5ea19e5b76c819389cdadfeba7ed9c53b4fc1b12fcb0bf8";
+  // Moved on 2026-12-25 by the Change give-figures-edge-room-and-name-every-relation: a shared bus label stands on
+  // the hub stem after every branch has joined, and a grid figure's field is its region; the shared `uses` and
+  // `calls` wires and their labels moved on both plates. Until then it was 6c01760c….
+  const drawn = "f9eacb72b7ea82707a02dd5f9bcb1ced9b9373b523b54878265b26c39cceee77";
   const unnamed = await platesIn(model);
   assert.equal(digest(unnamed.plates), drawn);
   const named = await platesIn(model, { tokens: HOUSE_TOKENS });
