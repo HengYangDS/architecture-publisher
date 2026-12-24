@@ -154,7 +154,8 @@ relations within a row, then the fewest rows. A plate weighs such rows beside
 others sought for the wires that cross fewest, in which some relations point up
 ([compositions](compositions.md#the-figure-and-its-region)). The placement of cards within their rows is
 exact: it minimizes a weighted count of crossings, bends and unused columns over
-the whole lattice. Relations run through the channels between rows as buses,
+the whole lattice; a relation that skips rows is likewise weighed against the
+wires of every row it passes. Relations run through the channels between rows as buses,
 corridors, lanes beyond the outermost cards and straight arrows, and on plates as
 trunks into a card that many relations enter
 ([compositions](compositions.md#the-figure-and-its-region)). A relation that skips
