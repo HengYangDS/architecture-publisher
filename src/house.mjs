@@ -168,9 +168,10 @@ export const bodyOf = (house) => frameOf(house).body;
  * Where a plate's figure stands on its page, in points from the page's top left corner, and the scale of its
  * drawing space: an element at `x` in the drawing space stands at `x / pixelsPerPoint` points right of the
  * frame's left edge. A figure stands at the left and the top of the box its page states (`region`), or of the house's
- * body where it states none; under a summary set above it, it stands on the body's bottom. A figure on a grid reaches
- * past its region by its `hang` on every side, and one drawn denser stands at its `scale`. This is the one place the
- * frame is worked out: the plates' record carries it to the house class, which sets the figure there.
+ * body where it states none; under a summary set above it, it stands on the body's bottom. A figure on a grid keeps
+ * all it covers inside its region; its `hang` is the inset its cards stand at inside that region. One drawn denser
+ * stands at its `scale`. This is the one place the frame is worked out: the plates' record carries it to the house
+ * class, which sets the figure there.
  * @param {{ width: number, height: number, reading: string, scale?: number, hang?: { x: number, y: number } | null,
  *   region?: { left?: number, top: number, bottom: number } }} plate a composed plate: its figure's width and height
  *   in the drawing space, where it stands, and whether its summary is set above it
@@ -187,11 +188,10 @@ export function plateFrame(plate, house) {
     top: body.y,
     bottom: body.y + body.height,
   };
-  const { x, y } = plate.hang ?? { x: 0, y: 0 };
   const height = plate.height / pixelsPerPoint;
   return {
-    x: left - x / pixelsPerPoint,
-    y: plate.reading === "above" ? bottom - height : top - y / pixelsPerPoint,
+    x: left,
+    y: plate.reading === "above" ? bottom - height : top,
     width: plate.width / pixelsPerPoint,
     height,
     pixelsPerPoint,

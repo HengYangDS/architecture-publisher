@@ -189,10 +189,10 @@ test("a declared tier of two related cards stays one row, though one above the o
 });
 
 test("a plate sets a lone card in its further rows and its parts' details in notes beside it", async () => {
-  // A random graph of eight parts, each stating one to three details. Measured when this test was written: without
-  // notes, the figure sets its cards' details at step 4 only in the further rows, the lone p5 in the row beside it; no
-  // rows the engine draws lay out with the details at that step, with the same wiring. The notes stand beside the
-  // figure, which keeps p5 there at step 4, and its cards say no detail again.
+  // A random graph of eight parts, each stating one to three details. Measured now: without notes, no figure with the
+  // cards' details wires as its compact figure does, so its cards stay compact at step 4, the lone p5 in the further
+  // row beside it. The notes stand beside the figure, which keeps p5 there at step 4, and its cards say no detail
+  // again.
   const holds = [
     "a long value that the card sets",
     "a second value that wraps in turn",
@@ -237,7 +237,7 @@ test("a plate sets a lone card in its further rows and its parts' details in not
     step: 4,
     crossings: 0,
     routes: 0,
-    details: true,
+    details: false,
   });
 });
 

@@ -85,7 +85,12 @@ test("every AIGW view has native architecture candidates on the grid, without ki
       assert.equal(document.diagram_type, "architecture");
       assert.equal(document.meta.quality_profile, "showcase");
       const [canvas, height] = document.meta.viewBox;
-      assert.equal(canvas, width);
+      // A pad of 16 px stands on each side of the layout width, so no node or route sits on the viewBox edge.
+      assert.equal(canvas, width + 32);
+      assert.ok(
+        document.components.every(({ pos }) => pos[0] >= 56 && pos[1] >= 56),
+        "clear of the edge",
+      );
       assert.ok(canvas / height < 1.55, "the reader would narrow a wider canvas");
       assert.equal(document.components.length, view.components.length);
       assert.equal(nodes.size, view.components.length);

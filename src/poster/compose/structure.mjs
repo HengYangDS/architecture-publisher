@@ -48,10 +48,10 @@ export const faultsOf = (
 const chosen = new WeakMap();
 
 /**
- * The region's columns at one type step: the field a figure is laid out in, which reaches `hang` px past the region on
- * each side so a lane or the boundary's edge runs outside the cards while they stand on the region's own edges, and the
- * widest a card may be: `card` ems of its name, so that wires keep a way between the columns, and never more than
- * `columns` of them side by side leave.
+ * The region's columns at one type step: the field a figure is laid out in, which is the region itself, and `hang`,
+ * the inset its cards stand at so a lane or the boundary's edge runs outside the cards and reaches the region's edge
+ * and no further; and the widest a card may be: `card` ems of its name, so that wires keep a way between the
+ * columns, and never more than `columns` of them side by side leave.
  * @param {{ width: number, height: number }} region the box the cards fill, in px
  * @param {number} step
  * @param {any} look the style's figure look
@@ -62,12 +62,7 @@ export function columnsIn(region, step, look) {
   const { columns, card } = look.grid;
   return {
     hang,
-    field: {
-      x: 0,
-      y: 0,
-      width: region.width + 2 * hang.x,
-      height: region.height + 2 * hang.y,
-    },
+    field: { x: 0, y: 0, width: region.width, height: region.height },
     widest: Math.min(
       Math.round(card * POSTER.steps[step].name),
       Math.floor((region.width - (columns - 1) * spacing.column) / columns),

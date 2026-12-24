@@ -334,15 +334,15 @@ test("a plate's frame is where the house class sets its figure, under a summary 
     height: 634,
     pixelsPerPoint: 1.5,
   });
-  // A page that states its figure's box sets it there; a figure on a grid reaches past the box by its hang, and one
-  // drawn denser stands at its scale.
+  // A page that states its figure's box sets it there; a figure on a grid keeps all it covers inside that box, its
+  // hang standing the cards inset, and one drawn denser stands at its scale.
   const region = { left: 60, top: 148, bottom: 848 };
   assert.deepEqual(
     plateFrame(
       { width: 1800, height: 1080, reading: "none", region, hang: { x: 75, y: 15 }, scale: 2 },
       house,
     ),
-    { x: 60 - 25, y: 148 - 5, width: 600, height: 360, pixelsPerPoint: 3 },
+    { x: 60, y: 148, width: 600, height: 360, pixelsPerPoint: 3 },
   );
   // The house class sets the figure in the frame the record carries, and works none out.
   const typ = await fs.readFile(new URL("../src/overview/house.typ", import.meta.url), "utf8");

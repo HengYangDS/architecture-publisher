@@ -62,6 +62,11 @@ tiers unranked. The composition records `moved`, the cards set in a neighbouring
 `bounded: true` where the rows were layered under a narrower limit, and `ranked: true`, each only where it applies; a
 plate in tiers whose view the matrix's rule weighed records, as `tiers.routes`, the route defects the rule read.
 
+Relations that share a hub, the other end's row, label, details and status run on one bus with one label. When a bus
+writes one label for several relations it writes it once, on the stretch of its line every relation of the bus
+travels: after every branch has joined and before the card, never on a branch or on a jog before the last branch
+joins. Relations that state different things keep their words on their own branches before the join.
+
 A card that many relations enter takes them on a trunk ([why](../research/trunks.md)). Where at least three relations
 that no bus takes enter one card from one side, the relations from its adjacent row, two or more of one status, share
 one bar in the band next to the card, one stem and one arrowhead into it, and each relation's label stands on its own

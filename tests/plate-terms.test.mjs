@@ -121,9 +121,10 @@ async function plateOf({ kinds, cards, relations, view, files }) {
   return plate;
 }
 
-test("a plate takes its ranked layout where it clears the blank gate at its type step, read on the plate it publishes", async () => {
-  // The publisher's grid layout plate in English, its strips drawn: ranked, it takes another of the compositions its
-  // plan weighs and passes the blank gate it missed, at the same step.
+test("a plate weighs no ranked layout where its ranked plan draws no composition unlike its bare one, read on the plate it publishes", async () => {
+  // The publisher's grid layout plate in English, its strips drawn: with the shared bus label on the hub's stem, the
+  // ranked plan weighs no composition unlike the bare one at its step, so the plate publishes its bare layout and
+  // records the blank gate it misses.
   const plate = await plateOf({
     kinds: {
       check: { label: "check", category: "security", icon: "shield-check" },
@@ -186,8 +187,11 @@ test("a plate takes its ranked layout where it clears the blank gate at its type
       ],
     },
   });
-  assert.equal(plate.composition.ranked, true);
-  assert.deepEqual(plate.misses, []);
+  assert.equal(plate.composition.ranked, undefined);
+  assert.deepEqual(
+    plate.misses.map(({ measure }) => measure),
+    ["emptyShare"],
+  );
   assert.equal(plate.step, 1);
 });
 

@@ -127,6 +127,13 @@ remain pre-release contracts and may contain incompatible changes.
 
 ### Changed
 
+- A relation bus whose relations share one label writes that label once, on the hub's stem after every branch has
+  joined and before the card, not on a branch or on the jog before the last branch joined. A model's relation
+  description is written along its direction, one short phrase, and relations that join and state the same thing write
+  the same phrase; the [model reference](docs/reference/model.md) states the rule.
+- A grid-composed figure keeps all it covers inside its region: its field is the region, with its cards one hang
+  inside it, so no wire, card or boundary hangs past the plate's body into the page margin. The page diagrams keep a
+  16 px pad on every side of their nodes and routes inside the viewBox.
 - On every plate of every page style a line that crosses another without joining arches over it in a semicircle
   (`lines.rows.crossing.hop`), so neither line is broken; a crossing nearer than the arch's radius to the end of a
   stretch or to the arch before it is left straight. A line that ends on another of the same relations keeps its

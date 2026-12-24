@@ -78,7 +78,7 @@ test("a view's rows and columns are the same in any words", async () => {
   }
 });
 
-test("a work has one type step and one card, and every figure reaches all four sides of its region", () => {
+test("a work has one type step and one card, and every figure keeps all it covers inside its region", () => {
   for (const name of STYLES) {
     const { body } = HOUSE.styles[name].page;
     const plates = drawn[name];
@@ -88,15 +88,29 @@ test("a work has one type step and one card, and every figure reaches all four s
       const frame = plateFrame(plate, HOUSE);
       const boxes = plate.report.parts.map((/** @type {any} */ { box }) => box);
       const at = (/** @type {number} */ px) => px / frame.pixelsPerPoint;
+      // The field is the region: nothing hangs past the body on any side.
+      assert.ok(Math.abs(frame.x - body.left) < 0.01, `${plate.views} is framed at ${frame.x}`);
+      assert.ok(Math.abs(frame.y - body.top) < 0.01, `${plate.views} is framed at ${frame.y}`);
+      assert.ok(
+        Math.abs(frame.x + frame.width - body.right) < 0.01,
+        `${plate.views} is framed wide`,
+      );
+      assert.ok(
+        Math.abs(frame.y + frame.height - body.bottom) < 0.01,
+        `${plate.views} is framed tall`,
+      );
+      // Cards stand one hang inside the region on each side, leaving the lanes a clear band inside it.
+      const inset = at(plate.hang.x);
       const left = frame.x + at(Math.min(...boxes.map(({ x }) => x)));
       const right = frame.x + at(Math.max(...boxes.map(({ x, width }) => x + width)));
-      assert.ok(Math.abs(left - body.left) < 1, `${plate.views} starts at ${left}`);
-      assert.ok(Math.abs(right - body.right) < 1, `${plate.views} ends at ${right}`);
+      assert.ok(Math.abs(left - (body.left + inset)) < 1, `${plate.views} starts at ${left}`);
+      assert.ok(Math.abs(right - (body.right - inset)) < 1, `${plate.views} ends at ${right}`);
       assert.equal(new Set(boxes.map(({ width }) => width)).size, 1);
-      // Down the page the boundary's edge, where it encloses the first or the last row, is what reaches the side.
+      // Down the page the cards keep the same inset at the top and the foot.
       const top = frame.y + at(Math.min(...boxes.map(({ y }) => y)));
       const bottom = frame.y + at(Math.max(...boxes.map(({ y, height }) => y + height)));
-      assert.ok(top - body.top < 24 && body.bottom - bottom < 16, `${plate.views} down`);
+      assert.ok(top - body.top >= at(plate.hang.y) - 1, `${plate.views} down`);
+      assert.ok(body.bottom - bottom >= at(plate.hang.y) - 1, `${plate.views} down`);
     }
   }
 });
@@ -218,7 +232,7 @@ test("relations that share their words and relations that do not take the same r
   assert.ok(compared >= 12, `only ${compared} graphs were compared`);
 });
 
-test("a small view spreads over its region, and a part alone stands in its middle", async () => {
+test("a small view spreads over its region's card band, and a part alone stands in its middle", async () => {
   const tree = await drawnGraph(
     4,
     [
@@ -231,7 +245,7 @@ test("a small view spreads over its region, and a part alone stands in its middl
   const xs = tree.report.parts.map(({ box }) => [box.x - tree.hang.x, box.x + box.width]);
   const { body } = HOUSE.styles.notebook.page;
   assert.ok(Math.min(...xs.map(([left]) => left)) < 1);
-  const right = tree.hang.x + (body.right - body.left) * HOUSE.plate.pixelsPerPoint;
+  const right = (body.right - body.left) * HOUSE.plate.pixelsPerPoint - tree.hang.x;
   assert.ok(Math.abs(Math.max(...xs.map(([, end]) => end)) - right) < 1.5);
   const alone = await drawnGraph(1, [], String);
   const [{ box }] = alone.report.parts;

@@ -145,29 +145,9 @@ function candidates(channel, made, spacing) {
       tops: down ? [hub] : leaves,
       bottoms: down ? leaves : [hub],
     };
-    const own = [hub, ...leaves];
-    const box = /** @type {LabelBox} */ (label);
-    const clear = (at) =>
-      own.every((x) =>
-        Math.abs(x - at) < 0.5 ? at === hub : Math.abs(x - at) > box.width / 2 + 6,
-      );
-    const hubFrom = down ? "top" : "bottom";
-    const leafFrom = down ? "bottom" : "top";
+    // A shared bus label stands on the hub's stem, the one stretch every relation of the bus travels: the jog keeps
+    // to the band beside the leaves, so the label reads after every branch has joined and never on a branch.
     return [
-      ...[hub, ...slides(channel, made, span.low, span.high, own, spacing)]
-        .filter(clear)
-        .map((at) => ({
-          name: "bar",
-          label: at,
-          jog: [span.low, span.high],
-          verticals: [
-            vertical(hub, hubFrom, "row"),
-            ...leaves.map((x) => vertical(x, leafFrom, "row")),
-          ],
-          upper: [],
-          lower: [],
-          preference: offset(at, hub),
-        })),
       down
         ? {
             name: "source",
