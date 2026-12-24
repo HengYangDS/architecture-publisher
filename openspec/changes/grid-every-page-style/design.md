@@ -101,6 +101,15 @@ Two rulings bound the notes and the names: a part's description may not be missi
 17. **A crossing is a bridge, a joint a dot.** The gap was 3 px either side and hard to see. The level line runs over the
     upright one, which is broken either side of the crown. The web page's diagrams are drawn by Archify, which marks a
     crossing with a gap of its own and has no setting for it.
+18. **A relation that skips rows is weighed against the wires of every row it passes.** The order search weighed a long
+    wire only in the rows of its two ends, so a row between them could be chosen as if the wire were not there. The
+    second pass lays the wire straight between its ends across the rows it passes and prices the crossings it makes
+    (`placement.mjs`, `through`). Total crossings over the six samples fell from 108 to 104, and monograph rose from 22
+    to 36: the pass took the long wire's path from the first pass and kept it while it chose another placement, so the
+    price it paid was not always the one the wires met. A fixed-point repetition, pricing each pass from its own
+    placement, was tried on the five monograph samples that moved: ethos/en 5 to 1, architecture-publisher/en 5 to 4,
+    filmkit/zh 10 to 8, ddwg/en 4 unaltered, filmkit/en 4 to 8. The gain there was small and it cost another sample, so
+    the single pass stands and the monograph's rise is recorded as open.
 
 Alternatives set aside: the style-by-style numbers of Change 1, which a new face would have to tune again; laying a
 structure out for the work's own card width, which gives two languages two figures; four columns at every step, which
@@ -113,17 +122,19 @@ within a region; the owner of the task is this repository's `src/layout/`, which
 
 ## Measured
 
-Six published works in both languages, 82 plates a style, built on 2026-12-23. Crossings are per plate; blank is the mean
-share of the region its largest empty rectangle covers; steps count the works at names of 16, 13.3 and 12 points.
+Six published works in both languages, 82 plates a style and 70 on the drawing sheet, built on 2026-12-24 at 88fd2b3f.
+Crossings are per plate; blank is the mean share of the region its largest empty rectangle covers; steps count the works
+at names of 16, 13.3 and 12 points. On 2026-12-23, before decision 16, crossings were register 1.7, signature 1.7,
+monograph 2.3, swiss 1.9, notebook 1.7 and drawing 1.5.
 
 | Style     | Crossings | Blank | Works at 16 / 13.3 / 12 pt |
 | --------- | --------- | ----- | -------------------------- |
-| register  | 1.7       | 0.125 | 10 / 1 / 1                 |
-| signature | 1.7       | 0.125 | 10 / 1 / 1                 |
-| monograph | 2.3       | 0.141 | 10 / 1 / 1                 |
-| swiss     | 1.9       | 0.135 | 10 / 1 / 1                 |
-| notebook  | 1.7       | 0.135 | 9 / 2 / 1                  |
-| drawing   | 1.5       | 0.129 | 7 / 2 / 1                  |
+| register  | 0.22      | 0.129 | 12 / 0 / 0                 |
+| signature | 0.22      | 0.129 | 12 / 0 / 0                 |
+| monograph | 0.44      | 0.149 | 10 / 2 / 0                 |
+| swiss     | 0.16      | 0.138 | 12 / 0 / 0                 |
+| notebook  | 0.16      | 0.131 | 12 / 0 / 0                 |
+| drawing   | 0.09      | 0.137 | 7 / 1 / 2                  |
 
 - filmkit is refused on the drawing sheet: its views `narration` and `picture` draw 17 and 19 relations.
 - In the register, without strips, 40 of 41 views stand alike in Chinese and English.
