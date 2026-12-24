@@ -115,6 +115,13 @@ Two rulings bound the notes and the names: a part's description may not be missi
     rise is recorded as open. Sizing each relation's label in the structure search at the width the worded plate sets
     (`wordedLabel`, 7136ace1) was built and run on the twelve samples: register and signature 13, monograph 35, drawing
     6, but swiss and notebook 21 and two register works set at 12 pt, 109 in all; it was reverted.
+19. **Every unfolded stage of a figure is weighed, and the fewest crossings wins.** `figureOf` returned from the first
+    `[folds, wide]` stage that held the words, so a wider list whose best figure crossed fewer wires never ran. All
+    unfolded stages are now weighed and the figure with the fewest crossings stands, then the lowest cost; folded stages
+    are still tried only when no unfolded one holds the words. Total crossings fell from 104 to 93 (monograph 36 to 26,
+    swiss 13 to 12) with the steps unchanged. Six label rows in a channel would have lowered them to 58, but let one
+    language's words stand in an arrangement the other's did not: a view's rows and columns must be the same in any
+    words, and `plate-grid.test.mjs` failed on monograph, so the limit stayed at three (3207b1eb).
 
 Alternatives set aside: the style-by-style numbers of Change 1, which a new face would have to tune again; laying a
 structure out for the work's own card width, which gives two languages two figures; four columns at every step, which
@@ -127,17 +134,18 @@ within a region; the owner of the task is this repository's `src/layout/`, which
 
 ## Measured
 
-Six published works in both languages, 82 plates a style and 70 on the drawing sheet, built on 2026-12-24 at 88fd2b3f.
-Crossings are per plate; blank is the mean share of the region its largest empty rectangle covers; steps count the works
-at names of 16, 13.3 and 12 points. On 2026-12-23, before decision 16, crossings were register 1.7, signature 1.7,
-monograph 2.3, swiss 1.9, notebook 1.7 and drawing 1.5.
+Six published works in both languages, 82 plates a style and 70 on the drawing sheet, built on 2026-12-24 at 161e3b10
+(decision 19). Crossings are per plate; blank is the mean share of the region its largest empty rectangle covers; steps
+count the works at names of 16, 13.3 and 12 points. At 88fd2b3f (before decision 19) crossings were register 0.22,
+signature 0.22, monograph 0.44, swiss 0.16, notebook 0.16 and drawing 0.09; on 2026-12-23, before decision 16, they were
+register 1.7, signature 1.7, monograph 2.3, swiss 1.9, notebook 1.7 and drawing 1.5.
 
 | Style     | Crossings | Blank | Works at 16 / 13.3 / 12 pt |
 | --------- | --------- | ----- | -------------------------- |
 | register  | 0.22      | 0.129 | 12 / 0 / 0                 |
 | signature | 0.22      | 0.129 | 12 / 0 / 0                 |
-| monograph | 0.44      | 0.149 | 10 / 2 / 0                 |
-| swiss     | 0.16      | 0.138 | 12 / 0 / 0                 |
+| monograph | 0.32      | 0.150 | 10 / 2 / 0                 |
+| swiss     | 0.15      | 0.137 | 12 / 0 / 0                 |
 | notebook  | 0.16      | 0.131 | 12 / 0 / 0                 |
 | drawing   | 0.09      | 0.137 | 7 / 1 / 2                  |
 
