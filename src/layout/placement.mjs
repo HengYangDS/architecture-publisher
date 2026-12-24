@@ -407,8 +407,30 @@ function bestPlacement(input, relations, lattice, unary, slots) {
     if (!result || (best && result.cost + span >= best.cost)) continue;
     if (relations.long.length) {
       const first = positionsOf(result.chosen);
+      const spanned = pairs.map((_, row) => {
+        const through = relations.long.flatMap((relation) => {
+          const swap = relations.rowOf.get(relation.from) > relations.rowOf.get(relation.to);
+          const [topId, bottomId] = swap
+            ? [relation.to, relation.from]
+            : [relation.from, relation.to];
+          const [topRow, bottomRow] = [relations.rowOf.get(topId), relations.rowOf.get(bottomId)];
+          if (topRow > row || bottomRow < row + 1) return [];
+          const [xTop, xBottom] = [
+            /** @type {number} */ (first.get(topId)),
+            /** @type {number} */ (first.get(bottomId)),
+          ];
+          const at = (r) => xTop + ((xBottom - xTop) * (r - topRow)) / (bottomRow - topRow);
+          return [{ group: relation, top: at(row), bottom: at(row + 1), topId, bottomId }];
+        });
+        const matrix = new Float64Array(states[row].length * states[row + 1].length);
+        const pair = pairCost(relations, row, wiresBetween(relations, row), through);
+        for (const [i, a] of states[row].entries())
+          for (const [j, b] of states[row + 1].entries())
+            matrix[i * states[row + 1].length + j] = pair(a, b);
+        return matrix;
+      });
       result = /** @type {any} */ (
-        viterbi(states, unaries, pairs, allowed, (row, state) =>
+        viterbi(states, unaries, spanned, allowed, (row, state) =>
           corridorPull(relations, row, state, first),
         )
       );
@@ -594,8 +616,10 @@ function wiresBetween(relations, row) {
  * @param {ReturnType<typeof classifyRelations>} relations
  * @param {number} row
  * @param {ReturnType<typeof wiresBetween>} between
+ * @param {Array<{ group: any, top: number, bottom: number, topId: string, bottomId: string }>} [through] the long
+ *   relations crossing the slab
  */
-function pairCost(relations, row, between) {
+function pairCost(relations, row, between, through = []) {
   return (upper, lower) => {
     const at = (id) =>
       relations.rowOf.get(id) === row ? upper.position.get(id) : lower.position.get(id);
@@ -613,6 +637,7 @@ function pairCost(relations, row, between) {
         bottomId: bottom,
       });
     }
+    for (const wire of through) wires.push(wire);
     for (const bus of between.buses) {
       const hubRow = relations.rowOf.get(bus.hub);
       const leaves = bus.leaves.map(at);
