@@ -474,19 +474,25 @@
   let rev = _inputs.at("revision", default: "")
   let date = _inputs.at("date", default: "")
   tx(margin, _baseline.title, name, size: "head", weight: "semibold")
+  // A style whose face is wide stacks the claim under the name at the left margin and the lead under the claim, on
+  // the baselines its page states (`masthead`); the notes keep the right of the name's line.
+  let stacked = if _terminal-look == none { none } else { _terminal-look.at("masthead", default: none) }
   // The note at the right yields the title's line when the claim, in a face wider than the house's, would run into it:
   // the note then stands on the lead's line, clear of the claim and of the lead.
   let note-w = if read-from == none { 0pt } else { measure(text(size: _size("text"), font: sans, read-from)).width }
   let claim-w = measure(text(size: _size("title"), font: display, weight: _title-weight, claim)).width
   let crowded = read-from != none and claim-x + claim-w + 16pt > page-width - margin - note-w
-  tx(claim-x, _baseline.title, claim, size: "title", font: display, weight: _title-weight)
-  tx(margin, _baseline.lead, lead, fill: soft)
+  tx(if stacked == none { claim-x } else { margin }, if stacked == none { _baseline.title } else { stacked.claimBaseline * 1pt },
+    claim, size: "title", font: display, weight: _title-weight)
+  tx(margin, if stacked == none { _baseline.lead } else { stacked.leadBaseline * 1pt }, lead, fill: soft)
   // The overview checked alone states its build in its head; in the plates the foot states it, once a page.
   if not _in-plates {
     let built = "As built at " + rev.slice(0, calc.min(7, rev.len())) + (if date != "" { " · " + date } else { "" })
     txr(page-width - margin, 34pt, 420pt, built, fill: soft)
   }
-  if read-from != none { txr(page-width - margin, if crowded { _baseline.lead } else { 50pt }, 420pt, read-from, fill: soft) }
+  if read-from != none {
+    txr(page-width - margin, if stacked == none and crowded { _baseline.lead } else { 50pt }, 420pt, read-from, fill: soft)
+  }
 }
 
 /// The plates' foot: a rule, the work's title, release, revision and date linked to the contents, then, where the
@@ -1683,11 +1689,11 @@
   let c = tm.counts
   let pieces = (
     [#up(tm.plate)],
-    [#str(c.parts) #h(0.4em) #up(c.labels.parts)],
-    [#str(c.relations) #h(0.4em) #up(c.labels.relations)],
-    [#str(c.paths) #h(0.4em) #up(c.labels.paths)],
+    [#str(c.parts) #h(0.3em) #up(c.labels.parts)],
+    [#str(c.relations) #h(0.3em) #up(c.labels.relations)],
+    [#str(c.paths) #h(0.3em) #up(c.labels.paths)],
   )
-  if tm.hub != none { pieces.push([#text(fill: rgb(st.square))[■] #h(0.4em) #up(tm.hub)]) }
+  if tm.hub != none { pieces.push([#text(fill: rgb(st.square))[■] #h(0.3em) #up(tm.hub)]) }
   if tm.foot.license != none { pieces.push([#tm.foot.license]) }
   let content = pieces.join("  │  ")
   let bar = text(size: pt(st.size), weight: "bold", fill: paper, tracking: track(0.8), top-edge: "baseline", bottom-edge: "baseline", content)
@@ -2574,14 +2580,16 @@
   let (band-top, band-gap, summary-width) = (96pt, 44pt, 560pt)
   let title-width = page-width - 2 * margin - band-gap - summary-width
   let byline-rule = page-height - 140pt
+  // A style whose face is wide sets its cover title at the size its page states (`cover`), or the house's size.
+  let cover-size = if _terminal-look != none { _terminal-look.at("cover", default: _e.cover) } else { _e.cover }
   _band(margin, band-top, title-width, byline-rule - 24pt - band-top, {
     set text(top-edge: "baseline", bottom-edge: "baseline")
     line(length: 72pt, stroke: _line.cover + green)
     // The title's first baseline sits a cap height and a gap below the rule.
-    v(_e.cover * 0.72pt + 40pt)
-    let cover-text(body) = text(font: display, weight: _title-weight, size: _e.cover * 1pt, par(leading: _e.cover * 1.08pt, body))
+    v(cover-size * 0.72pt + 40pt)
+    let cover-text(body) = text(font: display, weight: _title-weight, size: cover-size * 1pt, par(leading: cover-size * 1.08pt, body))
     context {
-      let lines = _cover-lines(r.title, title-width, _e.cover * 1pt, cover-text)
+      let lines = _cover-lines(r.title, title-width, cover-size * 1pt, cover-text)
       if lines == none { block(width: title-width, move(dx: -7pt, cover-text(r.title))) } else {
         [#metadata(lines) <archpub-cover-lines>]
         block(width: title-width, move(dx: -7pt, cover-text(lines.join(linebreak()))))

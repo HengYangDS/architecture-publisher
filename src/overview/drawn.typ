@@ -743,7 +743,9 @@
 /// The page below the masthead at one spacing: its content, the first block that reaches below the foot with how
 /// far, or none, where its last row ends, and how many rows follow the course. Needs context.
 #let _page(s, g) = {
-  let course = _course(s.course, 112pt, g)
+  // A style whose masthead stacks its claim and lead on their own lines states where its body starts (`masthead`).
+  let stacked = if _terminal-look == none { none } else { _terminal-look.at("masthead", default: none) }
+  let course = _course(s.course, if stacked == none { 112pt } else { stacked.bodyTop * 1pt }, g)
   let parts = (course.body,)
   let over = if course.bottom > _limit { (title: "the course", bottom: course.bottom) } else { none }
   let top = course.bottom + g.row

@@ -100,6 +100,22 @@ Non-Goals:
    draws, the relations its wires draw and the paths those parts claim, the hub's sample where the view has one (the
    accent square and the relation's hub) and the licence. The counts are `swissOf`'s, computed in one place; the
    terminal record calls the same functions.
+10. **The cover title stands at the size the page states.** IBM Plex Mono sets a title about two thirds wider than the
+    house's proportional display face; at the house's cover size (120 pt) a long English title runs to four lines and
+    passes the cover's question. The style states `page.terminal.cover` (80 pt), read by the cover block of
+    `house.typ` where the style declares it and the house's own size otherwise. The Chinese title fits at either size;
+    the one size holds both languages to the band's height.
+11. **The overview's masthead stacks its claim and lead under the name.** At the house's proportional faces the
+    claim stands on the name's baseline, beside the name, and the lead on the next line; the file note at the right
+    yields to the lead's line when the claim would run into it (`crowded`). IBM Plex Mono sets every character 0.6 em
+    wide, so a 56-character claim at the title's size (34 pt) is 1142 pt wide: from the claim's place beside a
+    335 pt name it passed the live area's right edge and covered the build line, and a 183-character lead (1373 pt)
+    covered the file note on the lead's line. The style states `page.terminal.masthead`
+    (`claimBaseline` 92, `leadBaseline` 118, `bodyTop` 134); `house.typ` reads it where the style declares it and
+    stacks the claim and the lead at the left margin on its rows, with the build and file notes at the right of the
+    name's line, and `drawn.typ` starts the course at `bodyTop`. The sizes and roles stay the house's (claim 34, lead
+    12.5, name 18, notes 12.5): only the rows are the style's. The house's own masthead and the other styles' are
+    unchanged, asserted in `tests/terminal-page.test.mjs`.
 
 ## Survey
 
@@ -118,4 +134,8 @@ the figure's own pen; only the new branch and the `outline` look are written.
 - [The prototype's measures may not suit the product's plate record] → the samples are built from a real work in
   both languages and read by the owner before archive.
 - [The wider monospaced face refuses works the proportional styles hold] → the grid's card and steps are sized for it,
-  and the reading page states its own gaps and sentence size; the rest are refused as the grid refuses them.
+  and the reading page states its own gaps and sentence size; the rest are refused as the grid refuses them. On the
+  overview page the face sets more lines: measured on the v5 sample models that state an overview, the Chinese forms
+  and ddwg in English and filmkit in both languages fit, while the English forms of aigw-client and
+  architecture-publisher reach 865 and 902 pt against the 850 pt limit at the closest spacing and are refused with
+  `overview_too_tall` (their Chinese forms fit).

@@ -806,6 +806,12 @@
             "between": 8,
             "apart": 16,
             "size": 11
+          },
+          "cover": 80,
+          "masthead": {
+            "claimBaseline": 92,
+            "leadBaseline": 118,
+            "bodyTop": 134
           }
         }
       },

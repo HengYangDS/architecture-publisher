@@ -9,6 +9,8 @@ import { platesRecord } from "../src/plates/record.mjs";
 import { shortPaths } from "../src/plates/terminal.mjs";
 import { recordFacts } from "./fixtures/record-facts.mjs";
 import { minimalModel } from "./fixtures/models.mjs";
+import { DEFAULT_LOCALE } from "../src/locale.mjs";
+import { checkOverview } from "../src/overview/typeset.mjs";
 
 /** The style of a model built without a checkout: the style's own palette and faces, no measured facts. */
 const styleOf = (style) => {
@@ -260,4 +262,47 @@ test("the terminal record holds the facts line, the paths list, the counts of th
   assert.equal(terminal.hub, "to Beta");
   assert.equal(terminal.foot.license, "MIT");
   assert.equal(terminal.foot.publisher, "Architecture Publisher 0.30.0");
+});
+
+test("the terminal overview stacks its claim and lead under the name, clear of the notes", async () => {
+  const statement = {
+    claim: "From a work question to the one topic that owns its rule",
+    lead: "Members and Agents read these guidelines without installing anything; maintainers change them through one official OpenSpec Change, which installed ETHOS admits, proves and publishes.",
+    course: { steps: [{ id: "ask", label: "Ask", note: "a request arrives" }] },
+  };
+  const written = "Built from 48 files, each cited by its SHA-256.";
+  const { tokens } = styleOf("terminal").style;
+  const { boxes } = await checkOverview({
+    modelBytes: Buffer.from(JSON.stringify(minimalModel({ overview: statement }))),
+    locale: DEFAULT_LOCALE,
+    writtenFrom: written,
+    revision: "b9da15d".padEnd(40, "0"),
+    date: "2026-11-01",
+    tokens,
+  });
+  const box = (text) => boxes.find((b) => b.text.startsWith(text));
+  // In the monospaced face the claim does not fit beside the name: it stands at the left margin on the row the style
+  // states, the lead under it, and the notes keep the right of the name's line.
+  assert.deepEqual(
+    [box("From a work").x, box("From a work").b, box("From a work").size],
+    [48, 92, 34],
+  );
+  assert.deepEqual(
+    [box("Members and Agents").x, box("Members and Agents").b, box("Members and Agents").size],
+    [48, 118, 12.5],
+  );
+  assert.ok(box("From a work").x + box("From a work").w <= HOUSE.page.width - HOUSE.page.margin);
+  assert.deepEqual([box("As built at").b, box("As built at").x + box("As built at").w], [34, 1552]);
+  assert.deepEqual([box(written).b, box(written).x + box(written).w], [50, 1552]);
+  assert.equal(box("Minimal").b, 52);
+  // The house's own masthead keeps its claim on the title's baseline, beside the name.
+  const house = await checkOverview({
+    modelBytes: Buffer.from(JSON.stringify(minimalModel({ overview: statement }))),
+    locale: DEFAULT_LOCALE,
+    writtenFrom: written,
+    revision: "b9da15d".padEnd(40, "0"),
+    date: "2026-11-01",
+  });
+  const own = house.boxes.find((b) => b.text.startsWith("From a work"));
+  assert.deepEqual([own.b, own.x > 48], [52, true]);
 });
