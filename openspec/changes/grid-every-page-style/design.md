@@ -122,6 +122,22 @@ Two rulings bound the notes and the names: a part's description may not be missi
     swiss 13 to 12) with the steps unchanged. Six label rows in a channel would have lowered them to 58, but let one
     language's words stand in an arrangement the other's did not: a view's rows and columns must be the same in any
     words, and `plate-grid.test.mjs` failed on monograph, so the limit stayed at three (3207b1eb).
+20. **The arrangement is the wordless search's own, and the six-row limit is closed.** Choosing the arrangement by
+    how the words wire (decision 19) gave one view different rows in two languages; at six label rows the
+    cross-language test failed (3207b1eb). Taking the wordless search's best arrangement alone makes the rows and
+    columns the same in any words, but the wordless layout sizes each label at one place (7 em) and two lines, and
+    words set on it can run wider or taller. On `ethos/en` at 16 pt the accepted wordless figure of `proof` ran a wire
+    past `native-tools`, a part outside the repository (x 84 to 246), at x=246; the boundary drew its left edge one
+    padding left of that wire, at x=226, inside the card's own edge, so the card counted as enclosed and the plate was
+    refused (`outside_enclosed`). Five trials, each measured on monograph samples alone, none held the steps of the six-row
+    trial: the wordless best arrangement alone with six rows (ethos/en 16 pt, 1 crossing; ddwg/en 13.3 pt, 3;
+    filmkit/zh refused on `acceptance`); worded labels capped at the place width (ethos/en 12 pt; ddwg/en 13.3 pt, 5;
+    filmkit/zh refused on `acceptance`); words folded into the place instead of widening it (ethos/en 12 pt; filmkit/zh
+    13.3 pt, 1); a fixed label box one place wide and two lines high (ethos/en 12 pt, 0; ddwg/en 13.3 pt, 3); and that
+    box with corridors kept clear of outside cards in the neighbouring rows, which let `proof` stand at 16 pt
+    (ethos/en 16 pt, 1; ddwg/en 13.3 pt, 3; filmkit/zh 12 pt, 0). `MAXIMUM_LABEL_ROWS` stays at three and decision 19's
+    selection stays. A word-independent selection needs the worded layout to be the wordless geometry with words set
+    inside its boxes alone; until then the six-row gain is set aside.
 
 Alternatives set aside: the style-by-style numbers of Change 1, which a new face would have to tune again; laying a
 structure out for the work's own card width, which gives two languages two figures; four columns at every step, which
