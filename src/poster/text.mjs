@@ -18,6 +18,14 @@ import { verifySupply } from "../supply.mjs";
 const loaded = new Map();
 
 /**
+ * Each font file parsed, with the bytes it was parsed from, keyed by its path. A face is a whole file read and
+ * parsed, hundreds of megabytes for the CJK faces, and the same file is named by several roles and by several
+ * styles; it is read and parsed once.
+ * @type {Map<string, { parsed: any, buffer: ArrayBuffer }>}
+ */
+const parsedFaces = new Map();
+
+/**
  * Load the faces text is measured in, once, as the house names them: its sans, which the plates set figure text
  * in, its serif, which it sets a view's summary in, and its display face, which it sets a plate's title in, each
  * followed by its face for Han. Heavy text takes the
@@ -60,11 +68,16 @@ export async function loadTypefaces(faces = HOUSE.faces, titleWeight = 400) {
     const file = upright.reduce((best, entry) =>
       Math.abs(entry.weight - weight) < Math.abs(best.weight - weight) ? entry : best,
     );
-    const bytes = await fs.readFile(path.join(supply.root, file.path));
-    const buffer = bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength);
-    const parsed = opentype.parse(buffer);
-    if (supply === house) kerning.set(parsed, kerningOf(buffer));
-    return parsed;
+    const filePath = path.join(supply.root, file.path);
+    let held = parsedFaces.get(filePath);
+    if (!held) {
+      const bytes = await fs.readFile(filePath);
+      const buffer = bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength);
+      held = { parsed: opentype.parse(buffer), buffer };
+      parsedFaces.set(filePath, held);
+    }
+    if (supply === house) kerning.set(held.parsed, kerningOf(held.buffer));
+    return held.parsed;
   };
   const han = await face(fonts, faces.han, 400);
   /** @type {Array<[number | "serif" | "display" | "italic" | "mono", any[]]>} */
