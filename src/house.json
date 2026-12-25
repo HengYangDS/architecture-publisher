@@ -383,6 +383,16 @@
               "names": 1,
               "body": 8
             },
+            "groups": {
+              "parts": 2,
+              "relations": 2
+            },
+            "columns": {
+              "number": 36,
+              "item": 118.5,
+              "kind": 72,
+              "relation": 190.5
+            },
             "notes": {
               "first": 26,
               "indent": 18,

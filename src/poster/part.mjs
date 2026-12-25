@@ -65,7 +65,9 @@ export function partBoxes({ model, typefaces, styles, card, style }) {
     if (!known.has(component))
       known.set(component, {
         strip: stripOf(style, component),
-        kind: presentation(model, component).label,
+        // A group card names the plate it expands on (`expandsLabel`, set by the plates' composition), so a reader
+        // of the sheet that bundles it finds the sheet that opens it.
+        kind: component.expandsLabel ?? presentation(model, component).label,
       });
     return known.get(component);
   };

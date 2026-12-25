@@ -45,6 +45,7 @@ import { WHEREABOUTS } from "./whereabouts-words.mjs";
  *   title: string, plate: string, date: string, language: string, license: string, parts: string,
  *   of: (one: string, all: string) => string,
   unverified: (parts: number, relations: number) => string,
+ *   groupOn: (plate: string) => string, expands: (code: string, sheet: string) => string,
  *   owns: string, noFile: string,
  *   generalNotes: string, relations: string, relationNumber: string, view: string, schedule: string,
  *   partNumber: string, number: string, item: string, kind: string,
@@ -148,6 +149,8 @@ const WORDS = Object.freeze({
       noFile: "claims no file",
       unverified: (parts, relations) =>
         `Not verified: ${parts} ${parts === 1 ? "part" : "parts"}, ${relations} ${relations === 1 ? "relation" : "relations"}`,
+      groupOn: (plate) => `group → ${plate}`,
+      expands: (code, sheet) => `Expands ${code} on sheet ${sheet}`,
     }),
   }),
   "zh-CN": Object.freeze({
@@ -235,6 +238,8 @@ const WORDS = Object.freeze({
       owns: "文件",
       noFile: "未列文件",
       unverified: (parts, relations) => `未证实：部件 ${parts} 个，关系 ${relations} 条`,
+      groupOn: (plate) => `分组 → ${plate}`,
+      expands: (code, sheet) => `展开自图版 ${sheet} 的 ${code}`,
     }),
   }),
   "zh-TW": Object.freeze({
@@ -322,6 +327,8 @@ const WORDS = Object.freeze({
       owns: "檔案",
       noFile: "未列檔案",
       unverified: (parts, relations) => `未證實：部件 ${parts} 個，關係 ${relations} 條`,
+      groupOn: (plate) => `分組 → ${plate}`,
+      expands: (code, sheet) => `展開自圖版 ${sheet} 的 ${code}`,
     }),
   }),
   es: Object.freeze({
@@ -412,6 +419,8 @@ const WORDS = Object.freeze({
       noFile: "no reclama archivos",
       unverified: (parts, relations) =>
         `Sin verificar: ${parts} ${parts === 1 ? "parte" : "partes"}, ${relations} ${relations === 1 ? "relación" : "relaciones"}`,
+      groupOn: (plate) => `grupo → ${plate}`,
+      expands: (code, sheet) => `Expande ${code} de la lámina ${sheet}`,
     }),
   }),
   ko: Object.freeze({
@@ -500,6 +509,8 @@ const WORDS = Object.freeze({
       owns: "파일",
       noFile: "파일 없음",
       unverified: (parts, relations) => `검증되지 않음: 부품 ${parts}개, 관계 ${relations}개`,
+      groupOn: (plate) => `그룹 → ${plate}`,
+      expands: (code, sheet) => `도판 ${sheet}의 ${code} 확장`,
     }),
   }),
 });

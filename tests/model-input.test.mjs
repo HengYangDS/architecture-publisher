@@ -238,6 +238,35 @@ test("groups may not overlap or reuse component ids", () => {
   ]);
 });
 
+test("a view names a group as one part only where the group holds two members and the view does not also draw them", () => {
+  const problems = problemsOf(
+    minimalModel({
+      components: [
+        { id: "a", label: "Alpha" },
+        { id: "b", label: "Beta" },
+        { id: "c", label: "Gamma" },
+      ],
+      groups: [
+        { id: "g", label: "G", members: ["a", "b"] },
+        { id: "s", label: "S", members: ["c"] },
+      ],
+      views: [
+        { id: "v1", title: "V1", members: ["g", "c"] },
+        { id: "v2", title: "V2", members: ["s", "a"] },
+        { id: "v3", title: "V3", members: ["g", "a", "c"] },
+        { id: "v4", title: "V4", tiers: [{ id: "t", label: "T", members: ["g", "b", "c"] }] },
+        { id: "v5", title: "V5", tiers: ["g", { id: "t", label: "T", members: ["g", "c"] }] },
+      ],
+    }),
+  );
+  assert.deepEqual(problems, [
+    "model_view_bundle_small /views/1/members/0",
+    "model_view_bundle_overlap /views/2/members/1",
+    "model_view_bundle_overlap /views/3/tiers/0/members/1",
+    "model_view_bundle_overlap /views/4/tiers/0",
+  ]);
+});
+
 test("a coverage scope declares included paths and excluded paths with reasons", () => {
   const coverage = {
     include: ["src/", "README.md"],

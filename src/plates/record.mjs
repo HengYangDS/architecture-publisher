@@ -333,8 +333,25 @@ export function platesRecord(input) {
     const { parts, relations } = count ?? { parts: 0, relations: 0 };
     return { parts, relations, text: words.sheet.unverified(parts, relations) };
   };
+  const groupWord = wordsOf(model.locale).group;
+  // The plate a group's own view opens on, by the group's id: a view that bundles a group card names it, and the
+  // expansion names the card and the sheet it opens.
+  const expansionOf = new Map(
+    plates.flatMap((one) => (one.origin === "group" ? [[one.views[0], two(one.page)]] : [])),
+  );
   const plateRecords = plates.map((plate, index) => {
     const number = two(plate.page);
+    const id = plate.views[0];
+    const source =
+      plate.origin === "group"
+        ? plates.find((one) => one.views[0] !== id && (one.bundles ?? []).includes(id))
+        : undefined;
+    const opened = source
+      ? {
+          code: (source.codes ?? []).find((/** @type {any} */ one) => one.id === id)?.code ?? null,
+          sheet: two(source.page),
+        }
+      : null;
     // A section's schedule of parts: each part this sheet draws, its part number, its name, its kind and how many
     // files it claims at the pin. The drawing sheet's schedule prints no file (the index keeps them); a style whose
     // reading column tables the parts prints the count, and the accent where it is none.
@@ -343,12 +360,19 @@ export function platesRecord(input) {
       // A group card stands for its members' files together, as its strip does (src/facts/plates.mjs).
       const group = model.groups.find((/** @type {any} */ one) => one.id === code.id);
       const claimed = component ? [code.id] : (group?.members ?? []);
+      const opens = group ? (expansionOf.get(code.id) ?? null) : null;
       return {
         code: code.code,
         x: code.x,
         y: code.y,
         item: component?.label ?? group?.label ?? code.id,
-        kind: model.kinds.find(({ id }) => id === component?.kind)?.label ?? null,
+        // A group card's kind is the group's word, with the plate that expands it where one does (`group → 04`), as
+        // the card's own caption reads it.
+        kind: !group
+          ? (model.kinds.find(({ id }) => id === component?.kind)?.label ?? null)
+          : opens
+            ? words.sheet.groupOn(opens)
+            : groupWord,
         files: claimed.reduce((count, id) => count + facts.owned(id).length, 0),
       };
     });
@@ -369,19 +393,24 @@ export function platesRecord(input) {
       // the discs that number their cards, in the figure's px.
       notes: plate.notes ?? null,
       discs: plate.discs ?? [],
-      sheet: sheetOf({
-        model,
-        words,
-        title: plate.title,
-        release,
-        revision: short,
-        date,
-        editors,
-        drawn,
-        pages: plates.map(({ page }) => two(page)),
-        index,
-        publisher: input.publisher,
-      }),
+      sheet: {
+        ...sheetOf({
+          model,
+          words,
+          title: plate.title,
+          release,
+          revision: short,
+          date,
+          editors,
+          drawn,
+          pages: plates.map(({ page }) => two(page)),
+          index,
+          publisher: input.publisher,
+        }),
+        // A group's expansion names the card it opens and the sheet that card stands on: `Expands S2 on sheet 03`.
+        expands: opened && opened.code ? words.sheet.expands(opened.code, opened.sheet) : null,
+        expandsKey: opened ? plateKey(source.page) : null,
+      },
       // The Swiss page's record: its statements, counts, key and foot.
       swiss: swissOf({
         plate,

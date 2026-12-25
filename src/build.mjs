@@ -289,7 +289,9 @@ async function preparing(modelPath, options, listener, deliver, begunPage) {
     admitsView(model, view, typefaces, icons, chosen),
   );
   if (printed) listener("laying out the plates");
-  const plates = printed ? composePlates(model, views, typefaces, icons, chosen) : [];
+  const plates = printed
+    ? composePlates(model, views, typefaces, icons, chosen, platesWordsOf(model.locale))
+    : [];
   // The page needs the planned views and the plates' numbers: the plates are laid out before it starts, and its run of
   // Archify goes on beside the plates' typesetting, which holds this process.
   if (paged) await startPage(views, plateNumbersOf(plates));

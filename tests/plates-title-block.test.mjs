@@ -62,37 +62,79 @@ const drawingModel = (extra) =>
     styleFile: { path: "style.json", sha256: null, parsed: { house: "drawing" } },
   });
 
-test("a sheet's schedule over its two halves' rows, or a word wider than its column, is refused", async (t) => {
-  const many = Array.from({ length: 17 }, (_, index) => ({
-    id: `p${index}`,
-    label: `Part ${index + 1}`,
-  }));
-  const model = drawingModel({ components: many, relations: [] });
-  const codes = many.map(({ id }, index) => ({
-    id,
-    code: String(index + 1).padStart(2, "0"),
-    x: 20 + index * 30,
-    y: 20,
-  }));
+test("a sheet's schedule stands in two fixed groups of eight rows, holds sixteen entries, and is refused past sixteen", async (t) => {
+  const partsOf = (n) =>
+    Array.from({ length: n }, (_, index) => ({ id: `p${index}`, label: `Part ${index + 1}` }));
+  const codesOf = (list) =>
+    list.map(({ id }, index) => ({
+      id,
+      code: String(index + 1).padStart(2, "0"),
+      x: 20 + index * 10,
+      y: 20,
+    }));
+  const pagesOf = async (input) =>
+    evalPlates(t, input, `query(<archpub-end>).first().location().page()`);
+  // Sixteen parts fill both groups, adding no page to the edition.
+  const sixteen = partsOf(16);
+  const model = drawingModel({ components: sixteen, relations: [] });
   const plate = {
     ...plateOf(
       1,
-      many.map(({ id }) => id),
+      sixteen.map(({ id }) => id),
     ),
-    codes,
+    codes: codesOf(sixteen),
   };
+  const one = drawingModel({ components: partsOf(1), relations: [] });
+  const few = { ...plateOf(1, ["p0"]), codes: codesOf(partsOf(1)) };
+  const least = await pagesOf({ model: one, plates: [few], tokens: drawingTokens(one) });
+  assert.equal(await pagesOf({ model, plates: [plate], tokens: drawingTokens(model) }), least);
+  // Seventeen are refused, naming the count and the schedule's capacity.
+  const seventeen = partsOf(17);
+  const fuller = drawingModel({ components: seventeen, relations: [] });
   await assert.rejects(
-    evalPlates(t, { model, plates: [plate], tokens: drawingTokens(model) }, SET),
+    pagesOf({
+      model: fuller,
+      plates: [{ ...plate, codes: codesOf(seventeen) }],
+      tokens: drawingTokens(fuller),
+    }),
     (error) => /plates_schedule_over: 17 parts in a schedule of 16/u.test(error.stderr),
   );
-  // A part's name wider than the schedule's item column is refused as well.
+  // The same for the schedule of relations: sixteen rings fit, seventeen are refused.
+  const relations = Array.from({ length: 17 }, (_, index) => ({
+    id: `r${index}`,
+    from: "a",
+    to: "b",
+    label: `calls ${index + 1}`,
+  }));
+  const ringed = (count) => ({
+    ...plateOf(1, ["a", "b"]),
+    relationMarks: relations.slice(0, count).map(({ id }, index) => ({
+      mark: `R${index + 1}`,
+      x: 0,
+      y: 0,
+      width: 8,
+      height: 8,
+      box: { x: 10, y: 10, width: 8, height: 8 },
+      relations: [id],
+    })),
+  });
+  const paired = drawingModel({ relations });
+  const bare = drawingModel({ relations: relations.slice(0, 1) });
+  const single = await pagesOf({ model: bare, plates: [ringed(1)], tokens: drawingTokens(bare) });
+  assert.equal(
+    await pagesOf({ model: paired, plates: [ringed(16)], tokens: drawingTokens(paired) }),
+    single,
+  );
+  await assert.rejects(
+    pagesOf({ model: paired, plates: [ringed(17)], tokens: drawingTokens(paired) }),
+    (error) => /plates_schedule_over: 17 relations in a schedule of 16/u.test(error.stderr),
+  );
+});
+
+test("a word wider than its schedule's group is refused, naming it", async (t) => {
+  // A part's name wider than the item column of its group is refused, and the refusal names it.
   const long = drawingModel({
-    components: [
-      {
-        id: "p",
-        label: "A part whose name runs on far past the schedule's item column and keeps going on",
-      },
-    ],
+    components: [{ id: "p", label: `Part${"o".repeat(400)}` }],
     relations: [],
   });
   const wide = { ...plateOf(1, ["p"]), codes: [{ id: "p", code: "01", x: 20, y: 20 }] };

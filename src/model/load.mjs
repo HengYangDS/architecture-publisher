@@ -5,6 +5,7 @@ import { LOCALES } from "../locale.mjs";
 import { refuse } from "../refusal.mjs";
 import { DEFAULT_STYLE, readStyle, readStyleFile } from "./style.mjs";
 import { unknownField } from "./nearest-name.mjs";
+import { checkBundles, checkParts } from "./bundles.mjs";
 import { normalize } from "./normalize.mjs";
 import { readOverview } from "./overview.mjs";
 import { checkCoverage, isGuidePath, isRelativePath, isStylePath } from "./paths.mjs";
@@ -397,11 +398,13 @@ export function validateModel(model, options = {}) {
     icon: options.icon,
     declared: new Set(Object.keys(isRecord(value.kinds) ? value.kinds : {})),
   });
-  const views =
-    value.views === undefined ? null : checkViews(problems, value.views, componentIds, groupIds);
   // Tiers are resolved in the same pass, so a tier overlap is reported with
   // every other problem rather than only once those are fixed.
   const groupMap = new Map(groups.map((group) => [group.id, group]));
+  const views =
+    value.views === undefined
+      ? null
+      : checkViews(problems, value.views, componentIds, groupIds, groupMap);
   const resolved = views?.map((view, index) => ({
     ...view,
     tiers: view.tiers ? resolveTiers(problems, view, groupMap, index) : null,
@@ -419,7 +422,7 @@ export function validateModel(model, options = {}) {
   });
 }
 
-function checkViews(problems, value, componentIds, groupIds) {
+function checkViews(problems, value, componentIds, groupIds, groups) {
   return checkList(
     problems,
     value,
@@ -438,9 +441,15 @@ function checkViews(problems, value, componentIds, groupIds) {
       if ("tiers" in entry)
         checkTiers(problems, entry.tiers, `${path}/tiers`, componentIds, groupIds);
       if ("members" in entry)
-        checkReferences(problems, entry.members, `${path}/members`, componentIds, "component", {
-          least: LEAST.viewMembers,
-        });
+        checkParts(
+          problems,
+          entry.members,
+          `${path}/members`,
+          componentIds,
+          groupIds,
+          LEAST.viewMembers,
+        );
+      checkBundles(problems, entry, path, groups);
       if (entry.composition !== undefined && !COMPOSITIONS.includes(entry.composition))
         problems.add(
           "model_composition_invalid",
@@ -466,9 +475,14 @@ function checkTiers(problems, tiers, path, componentIds, groupIds) {
     } else if (problems.fields(tier, where, TIER)) {
       problems.id(tier.id, `${where}/id`);
       problems.text(tier.label, `${where}/label`);
-      checkReferences(problems, tier.members, `${where}/members`, componentIds, "component", {
-        least: LEAST.tierMembers,
-      });
+      checkParts(
+        problems,
+        tier.members,
+        `${where}/members`,
+        componentIds,
+        groupIds,
+        LEAST.tierMembers,
+      );
     }
     const id = typeof tier === "string" ? tier : tier?.id;
     if (ids.has(id)) problems.add("model_id_duplicate", where, `repeats tier ${id}`);

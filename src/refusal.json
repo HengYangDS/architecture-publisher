@@ -110,7 +110,7 @@
   },
   "plates_schedule_over": {
     "section": "refusal",
-    "meaning": "A drawing sheet's schedule of parts or of relations has more entries than its two halves hold, twice the block's body rows."
+    "meaning": "A drawing sheet's schedule of parts or of relations has more entries than its fixed groups hold: two groups of eight rows, sixteen entries. The band never takes a word's measure or carries a schedule on; the author bundles related parts into a group named as one part or trims the view."
   },
   "plates_reading_too_long": {
     "section": "refusal",
@@ -590,6 +590,16 @@
     "section": "problem",
     "carriedBy": ["model_invalid"],
     "meaning": "A component belongs to two groups; the message names the first group."
+  },
+  "model_view_bundle_overlap": {
+    "section": "problem",
+    "carriedBy": ["model_invalid"],
+    "meaning": "A view names a group as one part and also names a member of that group as a part of its own; the message names the group."
+  },
+  "model_view_bundle_small": {
+    "section": "problem",
+    "carriedBy": ["model_invalid"],
+    "meaning": "A view names a group as one part, but the group holds one component; a bundle holds at least two."
   },
   "model_coverage_invalid": {
     "section": "problem",

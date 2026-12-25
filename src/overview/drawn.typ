@@ -701,49 +701,32 @@
 #let _rows(cells, g) = {
   let narrow(cell) = _kind(cell.first()) in ("list", "text")
   let tall(row) = calc.max(..row.map(cell => _cell(cell, 0pt, _cell-width(row.len()), 0pt, g).bottom)) + g.row
-  let split(run) = {
-    // best.at(k): the least height of the run's cells from k on, and its rows.
-    let n = run.len()
-    let best = range(n + 1).map(_ => none)
-    best.at(n) = (height: 0pt, rows: ())
-    for k in range(n - 1, -1, step: -1) {
-      let sizes = if n == 1 { (1,) } else { (3, 2) }
-      for size in sizes {
-        if k + size > n or best.at(k + size) == none { continue }
-        let row = run.slice(k, k + size)
-        let height = tall(row) + best.at(k + size).height
-        if best.at(k) == none or height < best.at(k).height - 0.5pt {
-          best.at(k) = (height: height, rows: (row,) + best.at(k + size).rows)
-        }
-      }
-    }
-    best.at(0).rows
-  }
-  let rows = ()
-  let i = 0
-  while i < cells.len() {
-    if not narrow(cells.at(i)) {
-      rows.push(cells.slice(i, calc.min(i + 2, cells.len())))
-      i += rows.last().len()
-    } else {
-      let run = 1
-      while i + run < cells.len() and narrow(cells.at(i + run)) { run += 1 }
-      if run == 1 and i + 1 < cells.len() {
-        rows.push(cells.slice(i, i + 2))
-        i += 2
-      } else {
-        rows += split(cells.slice(i, i + run))
-        i += run
+  // best.at(k): the least height of the cells from k on, and their rows. Every cell may stand in a half beside any
+  // other; three stand in thirds only when all three are narrow. Of two splits equal in height the one with the
+  // wider row first is kept (three before two before one).
+  let n = cells.len()
+  let best = range(n + 1).map(_ => none)
+  best.at(n) = (height: 0pt, rows: ())
+  for k in range(n - 1, -1, step: -1) {
+    let sizes = if narrow(cells.at(k)) and k + 2 < n and narrow(cells.at(k + 1)) and narrow(cells.at(k + 2)) {
+      (3, 2, 1)
+    } else { (2, 1) }
+    for size in sizes {
+      if k + size > n or best.at(k + size) == none { continue }
+      let row = cells.slice(k, k + size)
+      let height = tall(row) + best.at(k + size).height
+      if best.at(k) == none or height < best.at(k).height - 0.5pt {
+        best.at(k) = (height: height, rows: (row,) + best.at(k + size).rows)
       }
     }
   }
-  rows
+  best.at(0).rows
 }
 
 /// The page below the masthead at one spacing: its content, the first block that reaches below the foot with how
 /// far, or none, where its last row ends, and how many rows follow the course. Needs context.
-#let _page(s, g) = {
-  let course = _course(s.course, 112pt, g)
+#let _page(s, g, top: 112pt) = {
+  let course = _course(s.course, top, g)
   let parts = (course.body,)
   let over = if course.bottom > _limit { (title: "the course", bottom: course.bottom) } else { none }
   let top = course.bottom + g.row
@@ -771,7 +754,11 @@
   let name = _model.title
   masthead(name, s.claim, s.lead, read-from: written-from,
     claim-x: _left + _natural(name, size: "head", weight: "semibold") + 36pt)
-  let tries = _spacing.map(g => _page(s, g + (plates: plates)))
+  // The body begins under the masthead as it stands: under a sheet's frame the header has moved down by its drop,
+  // and a lead that wraps takes a line more, so the course keeps its air below the lead in every style.
+  let lead-extra = calc.max(0pt, _depth(s.lead, _lead-measure, pitch: _text.pitch, spread: true) - _text.pitch)
+  let top = _e.bodyTop * 1pt + _frame-drop(s.claim) + lead-extra
+  let tries = _spacing.map(g => _page(s, g + (plates: plates), top: top))
   let fit = tries.position(t => t.over == none)
   if fit == none {
     let over = tries.last().over
@@ -780,6 +767,8 @@
   }
   // Every page is full: the height the rows leave is shared between them, so the last row ends at the foot.
   let (g, tried) = (_spacing.at(fit) + (plates: plates), tries.at(fit))
-  if tried.rows == 0 { tried.body } else { _page(s, g + (row: g.row + (_limit - tried.bottom) / tried.rows)).body }
-  imprint("")
+  if tried.rows == 0 { tried.body } else { _page(s, g + (row: g.row + (_limit - tried.bottom) / tried.rows), top: top).body }
+  // A sheet's foot is its title block alone, as on every other front page: the edition's foot line would run
+  // through the zone frame's bottom band.
+  if _foot-look != "sheet" { imprint("") }
 }

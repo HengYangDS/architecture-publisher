@@ -101,12 +101,21 @@ export function requireFaces(data) {
         if (!faced.includes(id))
           differ("view_only", `does not draw the ${named(type, id)}, which its view selects`);
     }
-    for (const { id, text, relations: stood } of face.relations)
-      if (!stood && texts.has(id) && text !== texts.get(id))
-        differ(
-          "relation_text",
-          `draws the ${named("relation", id)} as "${text}", and the model states "${texts.get(id)}"`,
-        );
+    for (const { id, text, relations: stood } of face.relations) {
+      if (stood || !texts.has(id) || text === texts.get(id)) continue;
+      // A bundle's relation is stated between its parts and drawn to the group that stands for them.
+      const stated = data.statements.relations.find((one) => one.id === id);
+      const bundles = face.groups.map(({ id: gid }) => gid);
+      const members = new Map(
+        data.statements.groups.map(({ id: gid, members: list }) => [gid, list]),
+      );
+      const end = (part) => bundles.find((gid) => (members.get(gid) ?? []).includes(part)) ?? part;
+      if (stated && text === `${end(stated.from)} —${stated.label}→ ${end(stated.to)}`) continue;
+      differ(
+        "relation_text",
+        `draws the ${named("relation", id)} as "${text}", and the model states "${texts.get(id)}"`,
+      );
+    }
   }
   refuseAny("data_face_differs", "A plate's face is not its view's statement set", problems);
 }

@@ -297,8 +297,46 @@ test("a group card's row names the group and counts the files of its members tog
   });
   const [record] = recordOf({ model, plates: [plate], facts }).plates;
   assert.deepEqual(record.schedule, [
-    { code: "S1", x: 10, y: 20, item: "Pipeline", kind: null, files: 3 },
+    { code: "S1", x: 10, y: 20, item: "Pipeline", kind: "group", files: 3 },
   ]);
+});
+
+test("a group card names the plate that expands it, and the expansion names the card and the sheet it opens", () => {
+  const model = validateModel(
+    minimalModel({
+      groups: [{ id: "g", label: "Pipeline", members: ["a", "b"] }],
+    }),
+  );
+  const facts = recordFacts({
+    owned: new Map([
+      ["a", ["src/a.mjs"]],
+      ["b", ["src/b.mjs"]],
+    ]),
+  });
+  // Plate 01 bundles the group as one card, S1; plate 02 is the group's own view, its expansion.
+  const source = {
+    ...plateOf(1, ["g"]),
+    view: undefined,
+    origin: "declared",
+    bundles: ["g"],
+    codes: [{ id: "g", code: "S1", x: 10, y: 20 }],
+  };
+  const expansion = { ...plateOf(2, ["a", "b"]), views: ["g"], origin: "group" };
+  const { plates } = recordOf({ model, plates: [source, expansion], facts });
+  assert.equal(plates[0].schedule[0].kind, "group → 02");
+  assert.equal(plates[0].sheet.expands, null);
+  assert.equal(plates[1].sheet.expands, "Expands S1 on sheet 01");
+  assert.equal(plates[1].sheet.expandsKey, plates[0].key);
+  for (const [locale, kind, expands] of [
+    ["zh-CN", "分组 → 02", "展开自图版 01 的 S1"],
+    ["zh-TW", "分組 → 02", "展開自圖版 01 的 S1"],
+    ["es", "grupo → 02", "Expande S1 de la lámina 01"],
+    ["ko", "그룹 → 02", "도판 01의 S1 확장"],
+  ]) {
+    const words = platesWordsOf(locale);
+    assert.equal(words.sheet.groupOn("02"), kind, locale);
+    assert.equal(words.sheet.expands("S1", "01"), expands, locale);
+  }
 });
 
 test("what a plate cannot verify counts a group's members that claim no file, each once in the edition", () => {

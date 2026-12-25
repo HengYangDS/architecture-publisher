@@ -45,9 +45,85 @@ function viewOf(model, base, memberIds, tiers, contextIds = []) {
 /** @returns {View[]} */
 function declaredViews(model) {
   return model.views.map((view) => {
-    const members = view.tiers ? view.tiers.flatMap(({ members: ids }) => ids) : view.members;
-    return viewOf(model, { ...view, origin: "declared" }, members, view.tiers);
+    const groups = byIds(model.groups ?? []);
+    const listed = view.tiers ? view.tiers.flatMap(({ members: ids }) => ids) : view.members;
+    const bundles = listed.filter((id) => groups.has(id)).map((id) => groups.get(id));
+    if (!bundles.length) {
+      const members = view.tiers ? view.tiers.flatMap(({ members: ids }) => ids) : view.members;
+      return viewOf(model, { ...view, origin: "declared" }, members, view.tiers);
+    }
+    return bundledViewOf(model, view, bundles);
   });
+}
+
+/**
+ * A declared view that names one or more groups as parts (bundles): each group stands as one card, relations that
+ * touch its members fold onto the card (relations within one bundle are the expansion view's), and the remaining
+ * relations aggregate one to an ordered pair as an overview's do. The view names the bundles it drew, so the plan
+ * can set each one's expansion view after it.
+ * @param {any} model
+ * @param {any} view
+ * @param {Array<{ id: string, label: string, members: string[] }>} bundles
+ */
+function bundledViewOf(model, view, bundles) {
+  const words = wordsOf(model.locale);
+  const components = byIds(model.components);
+  const bundleIds = new Set(bundles.map(({ id }) => id));
+  const listed = view.tiers ? view.tiers.flatMap(({ members: ids }) => ids) : view.members;
+  const memberIds = new Set(listed.filter((id) => !bundleIds.has(id)));
+  const owner = new Map();
+  for (const group of bundles)
+    for (const id of group.members) if (!owner.has(id)) owner.set(id, group.id);
+  const shown = new Set([...memberIds, ...owner.keys()]);
+  const map = (id) => owner.get(id) ?? id;
+  const nodes = [
+    ...bundles.map((group) => ({
+      id: group.id,
+      label: group.label,
+      kind: null,
+      details: [[words.includes, group.members.map((id) => components.get(id).label)]],
+      status: null,
+      files: [],
+      group: true,
+    })),
+    ...model.components.filter(({ id }) => memberIds.has(id)),
+  ];
+  // Relations fold onto the card and aggregate one to an ordered pair as the overview's do: one relation to the
+  // pair, the labels of all it stands for joined, the original ids kept.
+  const pairs = new Map();
+  for (const relation of model.relations) {
+    if (!shown.has(relation.from) || !shown.has(relation.to)) continue;
+    const from = map(relation.from);
+    const to = map(relation.to);
+    if (from === to) continue;
+    const key = `${from}\u0000${to}`;
+    if (!pairs.has(key)) pairs.set(key, { from, to, labels: [], relations: [] });
+    const pair = pairs.get(key);
+    if (!pair.labels.includes(relation.label)) pair.labels.push(relation.label);
+    pair.relations.push(relation.id);
+  }
+  const relations = [...pairs.values()].map((pair, index) => ({
+    id: `${view.id}-${index + 1}`,
+    from: pair.from,
+    to: pair.to,
+    label: pair.labels.join(" / "),
+    details: pair.relations.length > 1 ? [[words.relations, [String(pair.relations.length)]]] : [],
+    status: null,
+    files: [],
+    relations: pair.relations,
+  }));
+  return {
+    id: view.id,
+    title: view.title ?? model.title,
+    question: view.question ?? model.question,
+    summary: view.summary ?? null,
+    origin: "declared",
+    tiers: view.tiers ?? null,
+    composition: view.composition ?? null,
+    components: nodes,
+    relations,
+    bundles: bundles.map(({ id }) => id),
+  };
 }
 
 /**
@@ -109,23 +185,31 @@ function overviewView(model) {
 }
 
 function groupViews(model) {
-  return model.groups.map((group) => {
-    const members = new Set(group.members);
-    const neighbors = model.relations.flatMap(({ from, to }) =>
-      members.has(from) && !members.has(to)
-        ? [to]
-        : members.has(to) && !members.has(from)
-          ? [from]
-          : [],
-    );
-    return viewOf(
-      model,
-      { id: group.id, title: group.label, question: null, origin: "group" },
-      group.members,
-      null,
-      neighbors,
-    );
-  });
+  return model.groups.map((group) => groupView(model, group, true));
+}
+
+/**
+ * A group's own view: its members drawn in full. A group's view in the no-views plan shows its neighbours for
+ * context; an expansion view after a view that bundled it shows the members alone.
+ */
+function groupView(model, group, context) {
+  const members = new Set(group.members);
+  const neighbors = context
+    ? model.relations.flatMap(({ from, to }) =>
+        members.has(from) && !members.has(to)
+          ? [to]
+          : members.has(to) && !members.has(from)
+            ? [from]
+            : [],
+      )
+    : [];
+  return viewOf(
+    model,
+    { id: group.id, title: group.label, question: null, origin: "group" },
+    group.members,
+    null,
+    neighbors,
+  );
 }
 
 /**
@@ -135,9 +219,18 @@ function groupViews(model) {
  */
 export async function planViews(model, admit) {
   if (model.views) {
-    const views = declaredViews(model);
-    await admitAll(views, admit);
-    return views;
+    // A bundle's expansion view (the group's own view) stands right after the first view that draws it.
+    const planned = [];
+    for (const view of declaredViews(model)) {
+      planned.push(view);
+      for (const id of /** @type {any} */ (view).bundles ?? []) {
+        if (planned.some((one) => one.id === id)) continue;
+        const group = model.groups.find((/** @type {any} */ one) => one.id === id);
+        planned.push(groupView(model, group, false));
+      }
+    }
+    await admitAll(planned, admit);
+    return planned;
   }
   const complete = viewOf(
     model,

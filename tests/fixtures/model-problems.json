@@ -600,7 +600,7 @@
       {
         "code": "model_reference_unknown",
         "path": "/views/0/members/0",
-        "message": "names no declared component"
+        "message": "names no declared component or group"
       }
     ]
   },
@@ -845,7 +845,7 @@
       {
         "code": "model_references_invalid",
         "path": "/views/0/members",
-        "message": "must be a non-empty list of component ids"
+        "message": "must be a non-empty list of component or group ids"
       }
     ]
   },
@@ -880,7 +880,7 @@
       {
         "code": "model_references_invalid",
         "path": "/views/0/tiers/0/members",
-        "message": "must be a non-empty list of component ids"
+        "message": "must be a non-empty list of component or group ids"
       }
     ]
   },

@@ -257,6 +257,34 @@ test("a wire and its words leave their region only on a page that leaves them ro
   }
 });
 
+test("a sheet's ring and the wire under it keep clear of the field's edge, whatever the layout", async () => {
+  // A relation from the first tier to the third runs round the cards when the outer lane has room for its ring; where
+  // the cards fill the field the lane has none, and the figure routes inside instead of pressing the ring on the edge.
+  const edges = [
+    [2, 3, "draws each stage"],
+    [3, 4, "draws on the canvas"],
+    [1, 4, "drives the browser"],
+  ];
+  const tiers = [[1], [2, 3], [4]];
+  for (const model of [graph(4, edges, [], tiers), graph(4, edges, [4], tiers)]) {
+    const { plates, style } = await drawn(model, "drawing");
+    assert.ok(plates.length > 0);
+    for (const { width, step, report } of plates) {
+      const { clear } = figureMetrics(
+        figureStyles(POSTER.steps[step], style.tokens.style?.figure),
+      ).spacing;
+      const xs = [
+        ...report.paths.flatMap(({ points }) => points.map(([x]) => x)),
+        ...report.labels.flatMap(({ box }) => [box.x, box.x + box.width]),
+      ];
+      assert.ok(
+        Math.min(...xs) >= clear - 0.5 && Math.max(...xs) <= width - clear + 0.5,
+        `step ${step}: ${Math.min(...xs)}..${Math.max(...xs)} in ${width}`,
+      );
+    }
+  }
+});
+
 test("a tier is cut only where the region has fewer columns, whatever another tier holds", async () => {
   const tiers = [6, 5, 5, 5].reduce((made, size) => {
     const from = made.flat().length;

@@ -239,15 +239,21 @@ function waysOf(input, { relation, top, bottom, first, last }, channels) {
   // wire between two parts inside never stands beyond it: the boundary is drawn
   // round the wire, so there the wire keeps its distance from the cards alone.
   const beyond = input.lanes ? 2 : 1;
+  // A ring stands centred on its wire and cannot slide along the row as words can, so a lane beyond the frame is
+  // offered only where the ring keeps clear of the content's edge; a lane with no room for it sends the wire inside.
+  const mark = input.label?.(relation);
+  const half = mark?.ring ? mark.width / 2 : 0;
+  const outer = (/** @type {number} */ x) => Boolean(frame) && (x < frame[0] || x > frame[1]);
   const inside = (/** @type {number} */ x) =>
     x >= least &&
     x <= most &&
     (!frame ||
-      (enclosed && (x < frame[0] || x > frame[1])) ||
-      frame.every(
+      (enclosed && outer(x)) ||
+      (frame.every(
         (/** @type {number} */ edge) =>
-          Math.abs(edge - x) >= (x < frame[0] || x > frame[1] ? beyond : 1) * spacing.separation,
-      ));
+          Math.abs(edge - x) >= (outer(x) ? beyond : 1) * spacing.separation,
+      ) &&
+        (!outer(x) || half === 0 || (x - half >= least && x + half <= most))));
   /** Whether a wire may run past a row: clear of its cards and of the label in a straight arrow's middle. */
   const clear = (/** @type {number} */ x, /** @type {number} */ row) =>
     order[row].every((/** @type {string} */ id) => {

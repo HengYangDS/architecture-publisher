@@ -142,10 +142,34 @@ function extentOf(one, typefaces) {
  * @param {any} typefaces
  * @param {any} icons
  * @param {import("../strip.mjs").Style} [style] the house tokens and no measured facts unless given
+ * @param {any} [words] the plates' words, which name the plate a group card expands on
  */
-export function composePlates(model, views, typefaces, icons, style = HOUSE_STYLE) {
+export function composePlates(model, views, typefaces, icons, style = HOUSE_STYLE, words = null) {
   const region = figureBoxOf(style);
   const given = { model, typefaces, icons, style };
+  // A group a view bundles as one card is expanded on the group's own view, a plate of its own: the card names that
+  // plate, and its caption reads `group → 04` (src/poster/part.mjs).
+  const expansionOf = new Map(
+    views.flatMap((view, index) => (view.origin === "group" ? [[view.id, two(index + 1)]] : [])),
+  );
+  const marked = (view) =>
+    !view.bundles?.length
+      ? view
+      : {
+          ...view,
+          components: view.components.map((component) =>
+            component.group && expansionOf.has(component.id)
+              ? {
+                  ...component,
+                  expands: expansionOf.get(component.id),
+                  ...(words
+                    ? { expandsLabel: words.sheet.groupOn(expansionOf.get(component.id)) }
+                    : {}),
+                }
+              : component,
+          ),
+        };
+  views = views.map(marked);
   /** The views drawn in rows, which share the work's type step: a view joins them where the composition named for it fails. */
   let inRows = views.filter((view) => !isNamed(view));
   for (;;) {
@@ -194,6 +218,10 @@ function plateOf(scene, view, index, figure, named) {
   return {
     page: index + 1,
     views: [view.id],
+    // What the view is: a group's own view opens the group whose card a sheet bundles (`bundles`, the group ids the
+    // declared view names); the record sets the card's expansion plate and the expansion's card from the two.
+    origin: view.origin ?? null,
+    bundles: view.bundles ?? [],
     title: view.title,
     question: view.question,
     width,
