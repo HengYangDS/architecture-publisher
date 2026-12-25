@@ -358,7 +358,7 @@ wide as what it holds, and the blocks in the order stated, packed into rows of
 halves and thirds to the least height over the whole page: a block may stand in
 a half beside any other, and three stand in thirds only when all three are lists
 or texts. The lead is set within two thirds of the live width (1000 pt), so a
-lead that wraps wraps at a readable measure; under a sheet's frame the masthead
+lead that wraps ends its lines at a readable measure; under a sheet's frame the masthead
 and the body below it move down by the frame's drop, and a lead that wraps takes
 a line more before the course. A point or a block that names its view is followed
 by its plate's number, a link in the plates. A text of more than one line is

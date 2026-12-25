@@ -132,12 +132,12 @@ Two rulings bound the notes and the names: a part's description may not be missi
     past `native-tools`, a part outside the repository (x 84 to 246), at x=246; the boundary drew its left edge one
     padding left of that wire, at x=226, inside the card's own edge, so the card counted as enclosed and the plate was
     refused (`outside_enclosed`). Five trials, each measured on monograph samples alone, none held the steps of the six-row
-    trial: the wordless best arrangement alone with six rows (ethos/en 16 pt, 1 crossing; ddwg/en 13.3 pt, 3;
-    filmkit/zh refused on `acceptance`); worded labels capped at the place width (ethos/en 12 pt; ddwg/en 13.3 pt, 5;
-    filmkit/zh refused on `acceptance`); words folded into the place instead of widening it (ethos/en 12 pt; filmkit/zh
-    13.3 pt, 1); a fixed label box one place wide and two lines high (ethos/en 12 pt, 0; ddwg/en 13.3 pt, 3); and that
+    trial: the wordless best arrangement alone with six rows (`ethos/en` 16 pt, 1 crossing; `ddwg/en` 13.3 pt, 3;
+    `filmkit/zh` refused on `acceptance`); worded labels capped at the place width (`ethos/en` 12 pt; `ddwg/en` 13.3 pt, 5;
+    `filmkit/zh` refused on `acceptance`); words folded into the place instead of widening it (`ethos/en` 12 pt; `filmkit/zh`
+    13.3 pt, 1); a fixed label box one place wide and two lines high (`ethos/en` 12 pt, 0; `ddwg/en` 13.3 pt, 3); and that
     box with corridors kept clear of outside cards in the neighbouring rows, which let `proof` stand at 16 pt
-    (ethos/en 16 pt, 1; ddwg/en 13.3 pt, 3; filmkit/zh 12 pt, 0). `MAXIMUM_LABEL_ROWS` stays at three and decision 19's
+    (`ethos/en` 16 pt, 1; `ddwg/en` 13.3 pt, 3; `filmkit/zh` 12 pt, 0). `MAXIMUM_LABEL_ROWS` stays at three and decision 19's
     selection stays. A word-independent selection needs the worded layout to be the wordless geometry with words set
     inside its boxes alone; until then the six-row gain is set aside.
 
