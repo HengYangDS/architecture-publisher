@@ -155,6 +155,7 @@ function frameOf(cards, boxes, { turns, lanes, laneRoom }, { name, typefaces }) 
     width: right - left,
     height: lower - upper,
     name,
+    outside: [...boxes].filter(([id]) => cards.outside(id)).map(([id]) => id),
   };
   for (const [id, box] of boxes)
     if (cards.outside(id) && near(box, boundary, spacing.boundaryPad - 1))

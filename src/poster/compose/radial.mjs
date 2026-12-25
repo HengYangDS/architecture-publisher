@@ -209,7 +209,7 @@ function layoutRadial(cards, plan, order, start, relations, field, name) {
   for (let i = 0; i < all.length; i += 1)
     for (let j = i + 1; j < all.length; j += 1)
       if (near(all[i], all[j], spacing.separation)) return { fault: "cards" };
-  /** @type {{ x: number, y: number, width: number, height: number, name: string } | null} */
+  /** @type {{ x: number, y: number, width: number, height: number, name: string, outside: string[] } | null} */
   let boundary = null;
   if (bounded) {
     const inside = [...boxes].filter(([id]) => !outside(id)).map(([, box]) => box);
@@ -218,7 +218,14 @@ function layoutRadial(cards, plan, order, start, relations, field, name) {
     const upper =
       Math.min(...inside.map((box) => box.y)) - spacing.boundaryPad - spacing.boundaryHead;
     const lower = Math.max(...inside.map((box) => box.y + box.height)) + spacing.boundaryBottom;
-    boundary = { x: left, y: upper, width: right - left, height: lower - upper, name };
+    boundary = {
+      x: left,
+      y: upper,
+      width: right - left,
+      height: lower - upper,
+      name,
+      outside: [...boxes].filter(([id]) => outside(id)).map(([id]) => id),
+    };
     // A part outside within the frame moves out across it, to the side its place on the ring is on, and stands as
     // far from the frame as the frame stands from the cards it encloses.
     for (const [id, box] of boxes) {

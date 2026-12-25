@@ -9,6 +9,7 @@ import { balanceOf } from "../balance.mjs";
 import { boundaryOf } from "../boundary.mjs";
 import { justify } from "../justify.mjs";
 import { STRIP, factsFor } from "../strip.mjs";
+import { partBoxes } from "../part.mjs";
 import { compare, labelPlaceOf, wiredWidth, wrappingsOf } from "../plate.mjs";
 import { POSTER, figureMetrics, figureStyles, linesOf, ringLabelOf } from "../tokens.mjs";
 
@@ -105,17 +106,20 @@ const LETTERS = "abcdefghijklmnopqrstuvwxyz";
  * and no further, and the widest a card may be. A card holds a name of `letters` letters in the style's own face, and
  * `way` ems of a name lie between each two for the wires (`plates.grid`, src/house.json); the region takes the number
  * of columns whose cards come nearest to that, and the ways keep their width.
- * @param {{ typefaces: any, style: any }} scene
+ * @param {{ model?: any, typefaces: any, style: any }} scene
  * @param {{ width: number, height: number }} region the box the figure is laid out in, in px
  * @param {number} step
  */
-export function columnsIn({ typefaces, style }, region, step) {
+export function columnsIn({ model, typefaces, style }, region, step) {
   const styles = figureStyles(POSTER.steps[step], style.tokens.style?.figure);
   const { spacing, card } = figureMetrics(styles);
   const hang = { x: laneOf(spacing), y: spacing.rowPad };
   const { letters } = HOUSE.plates.grid;
   const way = HOUSE.plates.grid.way * styles.name.size;
-  const asked = (letters / LETTERS.length) * typefaces.measure(LETTERS, styles.name) + 2 * card.pad;
+  const house = (letters / LETTERS.length) * typefaces.measure(LETTERS, styles.name) + 2 * card.pad;
+  // The card is the house's, or the wider card the work's own names and kinds ask for.
+  const boxes = model ? partBoxes({ model, typefaces, styles, card, style }) : null;
+  const asked = boxes ? Math.max(house, ...(model.components ?? []).map(boxes.width)) : house;
   // The columns and their ways stand inside the hang the cards keep from the region's sides.
   const usable = Math.max(asked, region.width - 2 * hang.x);
   const columns = Math.max(1, Math.round((usable + way) / (asked + way)));

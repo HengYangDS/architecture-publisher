@@ -24,7 +24,7 @@ Two rulings bound the notes and the names: a part's description may not be missi
 
 - The model's format: `views[].composition` keeps its four values.
 - Archify's page, which lays out its own diagrams.
-- A drawing sheet of more than 16 parts or 16 relations: its schedule refuses them, as before.
+- A drawing sheet of more than 20 parts or 20 relations: its schedule refuses them.
 
 ## Decisions
 
@@ -59,7 +59,9 @@ Two rulings bound the notes and the names: a part's description may not be missi
    and the strip token is shared by every style, so all strips are half an em shorter.
 9. **A sheet's schedules are divided by their words.** The item's column was 138 pt whatever its words, and a sheet was
    refused for a kind three letters too wide. The columns take the widest words of the work, and the schedules meet on the
-   frame's division or at the nearest place that holds both. The columns of numbers read `No.`; the schedule's own title
+   frame's division or at the nearest place that holds both. Each schedule stands in two groups of ten rows, twenty
+   entries, so the longest view of the six works, nineteen relations, fits; the fixed columns and the groups of eight
+   rows a later pass set refused every published drawing. The columns of numbers read `No.`; the schedule's own title
    says of what.
 10. **An unboxed part is as wide as its words**, and no narrower than the ports on its fuller side, so that a wire starts
     at the words (`monograph`). The cards of a column take one width so that their edges align; words without a box have

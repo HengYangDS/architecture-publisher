@@ -7,7 +7,7 @@ import { two } from "../../names.mjs";
 import { keyOf } from "../key.mjs";
 import { labelPathOf } from "../part.mjs";
 import { setWidth } from "../spread.mjs";
-import { factsFor, kilobytes, stripOf } from "../strip.mjs";
+import { kilobytes } from "../strip.mjs";
 import { HOUSE_STYLE, POSTER, figureMetrics, figureStyles, pointsOf } from "../tokens.mjs";
 import { gateFailures } from "./gates.mjs";
 import { figuresOnGrid } from "./grid.mjs";
@@ -291,11 +291,12 @@ function plateOf(scene, view, index, figure, named) {
 function fileCountsOf({ model, style }, view) {
   const facts = style.facts ?? null;
   const unverified = Boolean(style.tokens.style?.page?.unverified);
-  if (!facts || (!unverified && !factsFor(style, "strip"))) return null;
+  if (!facts) return null;
   const words = wordsOf(model.locale ?? "en");
   return new Map(
     notedParts(view).map((part) => {
-      const strip = unverified ? null : stripOf(style, part);
+      // A style that counts what it cannot verify states the number alone; another states the size of its strip.
+      const measured = unverified ? null : facts.part(part);
       const group = model.groups.find((/** @type {any} */ one) => one.id === part.id);
       const claimed = model.components.some((/** @type {any} */ one) => one.id === part.id)
         ? [part.id]
@@ -303,8 +304,8 @@ function fileCountsOf({ model, style }, view) {
       const files = claimed.reduce((count, id) => count + facts.owned(id).length, 0);
       const said = !files
         ? words.noFile
-        : strip
-          ? words.files(strip.part.files.length, kilobytes(strip.part.bytes))
+        : measured?.files.length
+          ? words.files(measured.files.length, kilobytes(measured.bytes))
           : String(files);
       return [part.id, { said, none: files === 0 }];
     }),

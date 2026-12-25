@@ -417,7 +417,8 @@ function corridors(input, enclosed) {
     Math.max(...cards.map((card) => card.x + card.width)),
   ];
   const [left, right] = (enclosed ? null : frame) ?? outer;
-  const lane = (frame && !enclosed ? 2 : 1) * spacing.separation;
+  // A lane inside the boundary keeps twice the least distance from the cards alone; the boundary takes it in.
+  const lane = (frame ? 2 : 1) * spacing.separation;
   for (const turn of [1, 2]) candidates.push(left - turn * lane, right + turn * lane);
   return candidates;
 }
