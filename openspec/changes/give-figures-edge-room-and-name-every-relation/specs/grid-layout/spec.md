@@ -5,13 +5,14 @@
 Relations sharing a source, label, details, status and target row SHALL form one bus with one label, as SHALL
 relations sharing a target, label, details, status and source row, unless the bus would pass another wire leaving
 its hub on the same side. A bus SHALL write its one label once, on the stretch of line all its relations travel,
-after every branch has joined. A relation that skips rows SHALL pass every row between outside the outermost cards.
+between the hub card and the jog where they split or join. A relation that skips rows SHALL pass every row between
+outside the outermost cards.
 
 #### Scenario: A fan-out bus
 
 - **WHEN** one component realizes four clients in the next row with the same label
 - **THEN** one vertical leaves the component, one horizontal spans the four clients and one label names the relation
-  once on the hub's stem after every client's branch has joined
+  once on the hub's stem, the stretch all four travel before their branches split
 
 #### Scenario: Two relations joined into one hub card
 

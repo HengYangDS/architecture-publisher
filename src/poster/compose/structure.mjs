@@ -52,7 +52,7 @@ const chosen = new WeakMap();
  * the inset its cards stand at so a lane or the boundary's edge runs outside the cards and reaches the region's edge
  * and no further; and the widest a card may be: `card` ems of its name, so that wires keep a way between the
  * columns, and never more than `columns` of them side by side leave.
- * @param {{ width: number, height: number }} region the box the cards fill, in px
+ * @param {{ width: number, height: number }} region the box the figure is laid out in, in px
  * @param {number} step
  * @param {any} look the style's figure look
  */

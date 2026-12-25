@@ -15,10 +15,9 @@
 ## 2. Edge room
 
 - [x] 2.1 Make a grid figure's field its region: `src/poster/compose/structure.mjs` (`columnsIn`) sets the field to
-      the region and keeps `hang` as the cards' inset; `src/poster/compose/grid.mjs` reports the figure at the
-      region's box; `src/house.mjs` (`plateFrame`) places the field at the region's top-left without subtracting
-      `hang`. Done when every shape, label and boundary of a grid figure lies inside the region's box and no figure
-      hangs past its plate's body.
+      the region and keeps `hang` as the cards' inset; `src/house.mjs` (`plateFrame`) places the field at the
+      region's top-left without subtracting `hang`. Done when every shape, label and boundary of a grid figure lies
+      inside the region's box and no figure hangs past its plate's body.
 - [x] 2.2 Give the page diagrams a pad inside the viewBox: `src/map/archify.mjs` shifts each component's position
       and the viewBox by a pad on every side. Done when every node and every routed path of a page diagram keeps
       the pad from the viewBox edge.

@@ -137,11 +137,12 @@ may not connect a component to itself.
 
 A relation's `label` is its description: one short phrase read along the
 relation's direction, from its source to its target, without a closing full
-stop and without repeating the target card's own name. Relations that join
-into one card and state the same thing may carry the same phrase; a plate then
-writes it once, after every branch has joined. Relations that state different
-things write different phrases, and each keeps its words on its own line before
-the join. The figure never rewords or omits a relation's description.
+stop and without repeating the target card's own name. Relations that share
+one source or join into one card and state the same thing may carry the same
+phrase; a plate then writes it once, on the stretch every one of them travels.
+Relations that state different things write different phrases, and each keeps
+its words on its own line. The figure never rewords or omits a relation's
+description.
 
 - `details` maps a short name to text or a list of texts, such as
   `{ "technology": "Go", "owns": ["accounts", "tokens"] }`. A name keeps to its

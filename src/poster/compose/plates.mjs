@@ -161,8 +161,9 @@ function plateRecord(
 
 /**
  * The plates of a style whose figures stand on one grid (grid.mjs): every figure fills the region its page gives it,
- * in one type step and one card for the whole work, and hangs only its boundary's edge and its lanes outside it
- * (`hang`, in the figure's px). A view the grid does not hold is refused.
+ * in one type step and one card for the whole work, its cards standing one `hang` inside the region (in the figure's
+ * px) so its lanes and the boundary's edge reach the region's edge and no further. A view the grid does not hold is
+ * refused.
  */
 function platesOnGrid(scene, views) {
   const { model, style } = scene;

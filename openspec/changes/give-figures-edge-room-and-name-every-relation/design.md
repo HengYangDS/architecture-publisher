@@ -3,7 +3,7 @@
 ## Context
 
 Rests on: `docs/research/layout-and-routing.md`, `docs/reference/lines.md`, `src/layout/channel-solver/options.mjs`,
-`src/poster/compose/grid.mjs`, `src/house.mjs`, `src/map/archify.mjs`.
+`src/poster/compose/structure.mjs`, `src/house.mjs`, `src/map/archify.mjs`.
 
 Relations of a view are laid out as wires on a grid (`src/layout`). Adjacent-row relations that share a hub, the
 other end's row and their label, details and status form one bus (`src/layout/placement.mjs`, `classifyRelations`);
@@ -47,7 +47,7 @@ that every one of its relations travels: the hub's stem, from the jog to the hub
 and the label stand on the same label row, so the text straddles the jog and sits on the branch of the leaf nearest
 the hub before the far leaf has joined; the sample's change view shows the words over the 仓库治理 branch while
 仓库变更与发布 joins further along the jog. In the `source` and `target` crossings the jog stands in a band beside
-the leaves and the label stands on the hub stem, below or above it, where every leaf's line has already joined.
+the leaves and the label stands on the hub stem, below or above it, where every leaf's line travels together.
 
 Decision: a fan bus is given only its `source` or `target` crossing; the `bar` crossings are dropped. The solver
 still weighs the two and clears the label of other wires, cards and the boundary's edges.
@@ -89,3 +89,9 @@ Archify's routing space unchanged and widening the canvas by the same pad. The v
   unchanged (the region keeps its old width), so existing card widths and columns stay.
 - The page diagrams grow by two pads in each direction; their aspect ratio changes slightly, which the diagram
   choice weighs.
+- The publisher's grid layout plate no longer takes a ranked layout: its ranked plan weighs the same composition as
+  its bare plan, so it publishes the bare layout and records its `emptyShare` miss (0.149); the gate is recorded, not
+  refused, and no card or word is lost. The eight-part plate of `tests/plate-outline.test.mjs` likewise keeps its
+  cards compact at step 4, its notes carrying every detail beside the figure.
+- A fan bus whose hub stem label cannot clear a channel edge now has no `bar` fallback: a hub near a boundary edge
+  with a wide label could refuse the layout where a bar fit. No fixture or sample shows such a view.

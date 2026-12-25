@@ -19,8 +19,10 @@ relations and the page's region, before its words are read, so the languages of 
 arrangements that fit, the plate takes the one that costs a reader least: wires that cross, routes read as another's,
 wires round the outside of the region, the largest blank rectangle, and channels drawn out by too few rows. The figures of a work share one type step, the
 largest of the grid's `steps` at which every view stands, and one card, as wide as the work's widest name or kind asks up
-to `card` ems of a name. The first and the last column stand on the region's sides and the rows are spread over its
-height; no card is stretched. A view's declared tiers fix its rows, and their names are not printed. The composition
+to `card` ems of a name. The first and the last column and the first and the last row stand one `hang` inside the
+region's sides, top and bottom, so the outer lanes and the boundary's edge reach the region's edge and no further;
+the rows are spread over its height and no card is stretched. A view's declared tiers fix its rows, and their names
+are not printed. The composition
 records `grid`: its `columns`, its `card` in px, and which `arrangement` in order of cost its words fitted, 0 the first.
 
 A view of one row stands in the middle of the region's height, and a part alone in its middle. A name wider than the
@@ -64,8 +66,8 @@ plate in tiers whose view the matrix's rule weighed records, as `tiers.routes`, 
 
 Relations that share a hub, the other end's row, label, details and status run on one bus with one label. When a bus
 writes one label for several relations it writes it once, on the stretch of its line every relation of the bus
-travels: after every branch has joined and before the card, never on a branch or on a jog before the last branch
-joins. Relations that state different things keep their words on their own branches before the join.
+travels: the hub card's stem to the jog where its branches split or join, never on a branch or on a jog only some of
+its relations travel. Relations that state different things keep their words on their own branches.
 
 A card that many relations enter takes them on a trunk ([why](../research/trunks.md)). Where at least three relations
 that no bus takes enter one card from one side, the relations from its adjacent row, two or more of one status, share

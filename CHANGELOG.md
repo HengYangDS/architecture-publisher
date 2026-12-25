@@ -127,8 +127,9 @@ remain pre-release contracts and may contain incompatible changes.
 
 ### Changed
 
-- A relation bus whose relations share one label writes that label once, on the hub's stem after every branch has
-  joined and before the card, not on a branch or on the jog before the last branch joined. A model's relation
+- A relation bus whose relations share one label writes that label once, on the hub's stem where every relation of
+  the bus travels, between the card and the jog where the branches split or join, not on a branch or on a jog only
+  some of them travel. A model's relation
   description is written along its direction, one short phrase, and relations that join and state the same thing write
   the same phrase; the [model reference](docs/reference/model.md) states the rule.
 - A grid-composed figure keeps all it covers inside its region: its field is the region, with its cards one hang

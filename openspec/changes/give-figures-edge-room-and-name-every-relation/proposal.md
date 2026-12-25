@@ -44,8 +44,8 @@ None.
 
 ## Impact
 
-- `src/layout/channel-solver/options.mjs`, `src/poster/compose/structure.mjs`, `src/poster/compose/grid.mjs`,
-  `src/house.mjs`, `src/map/archify.mjs`, `docs/reference/*`, `CHANGELOG.md`, tests.
+- `src/layout/channel-solver/options.mjs`, `src/poster/compose/structure.mjs`, `src/house.mjs`,
+  `src/map/archify.mjs`, `docs/reference/*`, `CHANGELOG.md`, tests.
 - Every grid-composed work's figures keep their cards and wires inside the region rather than hanging `hang` past
   it; page diagrams gain a pad on every side. No model changes and no word changes in any work.
 
