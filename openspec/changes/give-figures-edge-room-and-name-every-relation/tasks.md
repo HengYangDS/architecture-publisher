@@ -40,5 +40,5 @@
 - [x] 4.1 Run the full suite through the host queue. Done when the suite passes.
 - [x] 4.2 Obtain one independent review of the whole Change and resolve its findings. Done when the review's
       findings are resolved in code or design.
-- [ ] 4.3 Archive the Change through the native ETHOS archive after a full proof of the archive commit. Done when
+- [x] 4.3 Archive the Change through the native ETHOS archive after a full proof of the archive commit. Done when
       the archive is recognized and the tree is clean.
