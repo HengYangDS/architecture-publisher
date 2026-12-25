@@ -15,6 +15,7 @@
 
 ## 3. Acceptance
 
-- [ ] 3.1 Run the full suite through the host queue. Done when the suite passes.
+- [x] 3.1 Run the full suite through the host queue. Done when the suite passes. Ran at `1599cb86`
+      (ticket 3540, released exit 0): 1171 tests, 1169 pass, 0 fail, 2 skipped.
 - [ ] 3.2 Obtain one independent review of the whole Change and resolve its findings. Done when the review's
       findings are resolved in code or design.
