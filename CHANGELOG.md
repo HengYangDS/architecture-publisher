@@ -74,7 +74,14 @@ remain pre-release contracts and may contain incompatible changes.
 - The plates' line table (`lines` in `src/house.json`) and its reference, `docs/reference/lines.md`; the record of
   the routing and the sheet, `docs/research/layout-and-routing.md`.
 - `plates_relations_wider`: Typst sets a plate's relation labels wider than the engine measured them.
-- `plates_schedule_over`: a drawing sheet's schedule of parts or of relations over its two halves' rows is refused.
+- `plates_schedule_over`: a drawing sheet's schedule of parts or of relations past its fixed groups (two groups of
+  eight rows, sixteen entries) is refused; a schedule word wider than its fixed column is refused with
+  `plates_text_wider` or `plates_relations_wider`, and the columns never widen.
+- A view's `members` or an inline tier's `members` may name a group as one part: the group is drawn as one card, the
+  relations that touch its members fold onto the card and aggregate one to an ordered pair, and the group's own view
+  stands as an expansion plate right after the first view that names it. The card names that plate (`group → 04`) and
+  the expansion names the card and the sheet it opens; `model_view_bundle_small` and `model_view_bundle_overlap`
+  refuse a bundle of one component, or a group drawn with one of its members.
 - A third page style, `signature` (本色, one ink): it draws every kind, check and mark in the palette's ink and its
   age bands as tints of that ink toward the ground (`styles.<name>.ink.dye`), and keeps the palette's accent for what
   the work does not vouch for. Its reading column tables the parts the plate draws with the number of files each
@@ -115,6 +122,13 @@ remain pre-release contracts and may contain incompatible changes.
 
 ### Changed
 
+- The overview's lead is set within two thirds of the live width (1000 pt); under a sheet's zone frame the masthead
+  and the body below it move down by the frame's drop, and a wrapped lead takes its line before the course. Its blocks
+  are packed into rows of halves and thirds to the least height over the whole page: any block may stand in a half
+  beside another, and three stand in thirds only when all three are lists or texts. A drawing sheet's overview carries
+  no foot line.
+- A ring on a wire keeps clear of the figure's edge; where the outer lane has no room for the ring, the wire routes
+  inside the figure instead.
 - **Breaking:** every page style draws its figures on one grid, which the house states once (`plates.grid`). A figure takes
   the region its page gives every figure, whatever stands beside it; its columns follow from the letters a card holds and
   the way its wires need; its rows and columns are chosen from the view's parts and relations before its words, so the

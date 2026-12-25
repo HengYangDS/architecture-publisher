@@ -489,6 +489,14 @@ component belongs to at most one group, and a group id may not equal a
 component id. Groups shape the media in two places:
 
 - A view's `tiers` may name groups.
+- A view's `members` or an inline tier's `members` may name a group as one part (a
+  bundle): the group is drawn as one card, the relations that touch its members fold
+  onto the card and aggregate one to an ordered pair as the overview's do, and the
+  group's own view stands as a plate of its own right after the first view that names
+  it. A bundle holds at least two components, and a view does not also draw a member
+  of the group as a part of its own (`model_view_bundle_small`,
+  `model_view_bundle_overlap`). The card names the plate that expands it, and the
+  expansion names the card and the sheet it opens.
 - When a model has no views and its whole is too large for one plate, the plan is an
   overview with one card per group followed by one view per group.
 
@@ -506,7 +514,8 @@ title page's.
   bands, drawn as rows in that order. A component appears in at most one tier of
   a view. Two tiers never share a row, and a plate prints no tier's name: its
   view's summary says what the rows are.
-- `members`: component ids whose rows follow their relations.
+- `members`: component ids, or a group id for a group drawn as one part (a bundle),
+  whose rows follow their relations.
 
 <!-- grid-columns: written from src/house.json by tools/docs/references.mjs; do not edit -->
 

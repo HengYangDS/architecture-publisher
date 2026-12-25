@@ -26,17 +26,23 @@ and the balance gates it misses.
 - **WHEN** a plate sets names at 16 points and its parts' notes beside its figure
 - **THEN** `archpub check` names that plate with both
 
-### Requirement: A sheet's schedules divided by their words
+### Requirement: A sheet's schedules on fixed columns
 
-The columns of a drawing sheet's schedules SHALL be as wide as the longest words the work sets in them, alike on every
-sheet of the work, and the schedule of parts SHALL end on the frame's division or at the nearest place that leaves both
-schedules their words. A sheet SHALL set the names, the work's title and a view's title as their author writes them.
+A drawing sheet's schedules SHALL stand on fixed columns: the schedule of parts in the first three zones and the
+schedule of relations in the last three, each in two fixed groups of eight rows. A word wider than its column, or a
+schedule with more entries than its groups hold, SHALL be refused and the column SHALL NOT widen; the author shortens
+the word or bundles the parts it names. A sheet SHALL set names and titles as their author writes them.
 
-#### Scenario: Long kinds and short relations
+#### Scenario: A word wider than its column
 
-- **WHEN** the parts of a work ask for more than half of the band and its relations for less
-- **THEN** the schedule of parts ends past the frame's division, at the same place on every sheet, and both hold their
-  words
+- **WHEN** a relation's words, or a part's item or kind, set wider than their column
+- **THEN** the build is refused with `plates_relations_wider` or `plates_text_wider`, naming the word, and writes no
+  delivery
+
+#### Scenario: A schedule past its groups
+
+- **WHEN** a drawing sheet's view draws more parts or more relations than two groups of eight rows hold
+- **THEN** the build is refused with `plates_schedule_over` and writes no delivery
 
 ### Requirement: The number on the specimen
 
@@ -102,15 +108,12 @@ lead to SHALL be drawn in short dashes and numbered in parentheses.
 
 ### Requirement: A drawing sheet's cells hold their text
 
-A drawing sheet's schedule with more entries than its two halves hold SHALL be refused with `plates_schedule_over`; words
-its two schedules do not hold side by side, with `plates_relations_wider` where a relation's are the longer and with
-`plates_text_wider` where a part's are; a drawing block's title, field or value wider than its room, with
-`plates_text_wider`; and a question or general notes that run past their cell, with `overview_sheet_refused`. A refused
-sheet SHALL leave no delivery.
+A drawing block's title, field or value wider than its room SHALL be refused with `plates_text_wider`; a question or
+general notes that run past their cell, with `overview_sheet_refused`. A refused sheet SHALL leave no delivery.
 
 #### Scenario: A schedule too long
 
-- **WHEN** a drawing sheet's view draws more parts than its schedule's two halves hold
+- **WHEN** a drawing sheet's view draws more parts than its schedule's two groups of eight rows hold
 - **THEN** the build is refused with `plates_schedule_over` and writes no delivery
 
 #### Scenario: A question too long for its cell

@@ -354,9 +354,14 @@ in the full viewer.
 
 The publisher draws the overview from the model's
 [statement](overview.md): the course across the first band, each step as
-wide as what it holds, and the blocks in the order stated, in halves and thirds
-chosen by measured height. A point or a block that names its view is followed by
-its plate's number, a link in the plates. A text of more than one line is
+wide as what it holds, and the blocks in the order stated, packed into rows of
+halves and thirds to the least height over the whole page: a block may stand in
+a half beside any other, and three stand in thirds only when all three are lists
+or texts. The lead is set within two thirds of the live width (1000 pt), so a
+lead that wraps wraps at a readable measure; under a sheet's frame the masthead
+and the body below it move down by the frame's drop, and a lead that wraps takes
+a line more before the course. A point or a block that names its view is followed
+by its plate's number, a link in the plates. A text of more than one line is
 justified. A page too tall at the house's spacing is set closer, at the same
 sizes, and one too tall at both is refused with `overview_too_tall`,
 naming the first block that does not fit; the rows share the height they leave,
@@ -364,7 +369,8 @@ so the page is full. The page is drawn in a root Typst may not leave, with the
 house faces, Noto Sans CJK SC and no package; each text's glyph box must stay 48
 pt from either side and 16 pt from the top and the bottom, over no other text
 and under no line or ring (`overview_text_over_line`). The plates set
-the page in place with the plates' foot, so its text stays text; it is
+the page in place with the plates' foot, except on a drawing sheet, whose page
+carries the zone frame and no foot line, so its text stays text; it is
 delivered as `images/overview.png` and at each other `--png` width, the same
 bytes from the same inputs.
 
