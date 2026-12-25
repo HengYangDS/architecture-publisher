@@ -228,6 +228,14 @@
   let channels = above.channels
   let placed = above.placed
   let below = pack(lines.filter(l => l.under))
+  // A line's label wraps within the span it names; a channel leaves the height of the lines its label takes above
+  // the next thing below it.
+  let label-w(l) = calc.max(l.high - l.low - 24pt, 120pt)
+  let label-depth(l) = _depth(l.line.label, label-w(l), size: "small", pitch: _text.pitch)
+  let channel-depth(ls, n) = {
+    let depths = ls.filter(l => l.channel == n).map(label-depth)
+    if depths.len() == 0 { 0pt } else { calc.max(..depths) }
+  }
   // A spur's words run on to the next spur, or to the first leg of a line under the course that rises past it.
   let legs = below.placed.map(l => ((l.line.from,) + l.line.to).map(id => where(id).x)).flatten()
   spurs = spurs.map(sp => {
@@ -247,7 +255,7 @@
     if step.at("note", default: none) != none { bottom += g.note + _deep(step.note, w) }
     heads-bottom = calc.max(heads-bottom, bottom)
   }
-  let channel(n) = heads-bottom + 10pt + (n + 1) * g.channel
+  let channel(n) = heads-bottom + 10pt + (n + 1) * g.channel + range(0, n + 1).map(k => channel-depth(placed, k)).sum(default: 0pt)
   let channels-bottom = if channels.len() == 0 { heads-bottom } else { channel(channels.len() - 1) }
   let named = points.filter(p => p.named)
   // A fork that splits the course into paths names its first branch on the course's line, with the stations.
@@ -331,9 +339,9 @@
   }
   // The lines under the course: each channel under the spurs, its sentence under its line, clear of the legs that
   // rise from it.
-  let under-channel(n) = spurs-bottom + 14pt + n * (g.channel + 6pt)
+  let under-channel(n) = spurs-bottom + 14pt + range(0, n).map(k => g.channel + 6pt + channel-depth(below.placed, k)).sum(default: 0pt)
   let unders-lines-bottom = if below.channels.len() == 0 { spurs-bottom } else {
-    under-channel(below.channels.len() - 1) + 16pt
+    under-channel(below.channels.len() - 1) + 16pt + channel-depth(below.placed, below.channels.len() - 1)
   }
   let text-b = unders-lines-bottom + g.text
   let texts-bottom = if texts.len() == 0 { unders-lines-bottom } else {
@@ -460,8 +468,7 @@
         _seg((t.x, y), (t.x, rise(t) - 4pt), w: _line.line, c: mid)
         _down(t.x, rise(t), c: mid)
       }
-      txc((l.low + l.high) / 2, y - 7pt, calc.max(l.high - l.low - 24pt, 120pt), l.line.label, size: "small",
-        fill: mid)
+      txc((l.low + l.high) / 2, y - 7pt - label-depth(l), label-w(l), l.line.label, size: "small", fill: mid)
     }
     // A label on a stretch of the course, centred over it.
     for pass in passes {
@@ -490,8 +497,7 @@
         _seg((t.x, y), (t.x, bottom-of(id) + 4pt), w: _line.line, c: mid)
         _up(t.x, bottom-of(id), c: mid)
       }
-      txc((l.low + l.high) / 2, y + 13pt, calc.max(l.high - l.low - 24pt, 120pt), l.line.label, size: "small",
-        fill: mid)
+      txc((l.low + l.high) / 2, y + 13pt, label-w(l), l.line.label, size: "small", fill: mid)
     }
     // The texts of steps: under the course beside its ring for a step without stations, below the notes otherwise.
     for (i, step) in steps.enumerate() {

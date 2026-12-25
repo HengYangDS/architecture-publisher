@@ -62,7 +62,7 @@ const drawingModel = (extra) =>
     styleFile: { path: "style.json", sha256: null, parsed: { house: "drawing" } },
   });
 
-test("a sheet's schedule stands in two groups of ten rows, holds twenty entries, and is refused past twenty", async (t) => {
+test("a sheet's schedule stands in two fixed groups of eight rows, holds sixteen entries, and is refused past sixteen", async (t) => {
   const partsOf = (n) =>
     Array.from({ length: n }, (_, index) => ({ id: `p${index}`, label: `Part ${index + 1}` }));
   const codesOf = (list) =>
@@ -74,33 +74,33 @@ test("a sheet's schedule stands in two groups of ten rows, holds twenty entries,
     }));
   const pagesOf = async (input) =>
     evalPlates(t, input, `query(<archpub-end>).first().location().page()`);
-  // Twenty parts fill both groups, adding no page to the edition.
-  const twenty = partsOf(20);
-  const model = drawingModel({ components: twenty, relations: [] });
+  // Sixteen parts fill both groups, adding no page to the edition.
+  const sixteen = partsOf(16);
+  const model = drawingModel({ components: sixteen, relations: [] });
   const plate = {
     ...plateOf(
       1,
-      twenty.map(({ id }) => id),
+      sixteen.map(({ id }) => id),
     ),
-    codes: codesOf(twenty),
+    codes: codesOf(sixteen),
   };
   const one = drawingModel({ components: partsOf(1), relations: [] });
   const few = { ...plateOf(1, ["p0"]), codes: codesOf(partsOf(1)) };
   const least = await pagesOf({ model: one, plates: [few], tokens: drawingTokens(one) });
   assert.equal(await pagesOf({ model, plates: [plate], tokens: drawingTokens(model) }), least);
-  // Twenty-one are refused, naming the count and the schedule's capacity.
-  const twentyOne = partsOf(21);
-  const fuller = drawingModel({ components: twentyOne, relations: [] });
+  // Seventeen are refused, naming the count and the schedule's capacity.
+  const seventeen = partsOf(17);
+  const fuller = drawingModel({ components: seventeen, relations: [] });
   await assert.rejects(
     pagesOf({
       model: fuller,
-      plates: [{ ...plate, codes: codesOf(twentyOne) }],
+      plates: [{ ...plate, codes: codesOf(seventeen) }],
       tokens: drawingTokens(fuller),
     }),
-    (error) => /plates_schedule_over: 21 parts in a schedule of 20/u.test(error.stderr),
+    (error) => /plates_schedule_over: 17 parts in a schedule of 16/u.test(error.stderr),
   );
-  // The same for the schedule of relations: twenty rings fit, twenty-one are refused.
-  const relations = Array.from({ length: 21 }, (_, index) => ({
+  // The same for the schedule of relations: sixteen rings fit, seventeen are refused.
+  const relations = Array.from({ length: 17 }, (_, index) => ({
     id: `r${index}`,
     from: "a",
     to: "b",
@@ -122,17 +122,17 @@ test("a sheet's schedule stands in two groups of ten rows, holds twenty entries,
   const bare = drawingModel({ relations: relations.slice(0, 1) });
   const single = await pagesOf({ model: bare, plates: [ringed(1)], tokens: drawingTokens(bare) });
   assert.equal(
-    await pagesOf({ model: paired, plates: [ringed(20)], tokens: drawingTokens(paired) }),
+    await pagesOf({ model: paired, plates: [ringed(16)], tokens: drawingTokens(paired) }),
     single,
   );
   await assert.rejects(
-    pagesOf({ model: paired, plates: [ringed(21)], tokens: drawingTokens(paired) }),
-    (error) => /plates_schedule_over: 21 relations in a schedule of 20/u.test(error.stderr),
+    pagesOf({ model: paired, plates: [ringed(17)], tokens: drawingTokens(paired) }),
+    (error) => /plates_schedule_over: 17 relations in a schedule of 16/u.test(error.stderr),
   );
 });
 
-test("a word that leaves the band too narrow for both schedules is refused, naming it", async (t) => {
-  // A part's name wider than the band leaves for the schedules is refused, and the refusal names it.
+test("a word wider than its schedule's group is refused, naming it", async (t) => {
+  // A part's name wider than the item column of its group is refused, and the refusal names it.
   const long = drawingModel({
     components: [{ id: "p", label: `Part${"o".repeat(400)}` }],
     relations: [],
