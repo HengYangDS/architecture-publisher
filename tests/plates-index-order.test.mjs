@@ -61,3 +61,9 @@ test("the order is one order: no two different names compare as equal, and it is
       assert.equal(order === 0, one === other, `${one} / ${other}`);
     }
 });
+
+test("two names of the same words in another spacing stand in the order of their characters, and a name equals itself", () => {
+  assert.ok(compareNames("a  b", "a b", "en") < 0);
+  assert.ok(compareNames("a b", "a  b", "en") > 0);
+  assert.equal(compareNames("a b", "a b", "en"), 0);
+});

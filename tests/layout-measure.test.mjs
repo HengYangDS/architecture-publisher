@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { measureLayout } from "../src/layout/measure.mjs";
+import { measureLayout, measureRoutes } from "../src/layout/measure.mjs";
 
 const relation = (id) => [{ id }];
 const path = (id, ...points) => ({ relations: relation(id), points });
@@ -287,4 +287,57 @@ test("a slanted crossing is placed at its true intersection, where it cannot col
     ],
   });
   assert.equal(measureLayout(sheet, { slanting: true }).crossings, 3);
+});
+
+test("lines at a slant beside each other, hooked past another or continued, and arrowheads that run together are route defects", () => {
+  const routes = (/** @type {any} */ parts, limit = Infinity) =>
+    measureRoutes(geometry(parts), limit).map(({ kind, relations }) => `${kind} ${relations}`);
+  // Two slanted wires on one line with a gap read as one continued line; a first stretch shorter than half a pixel
+  // stands for no line at all.
+  assert.deepEqual(
+    routes({ paths: [path("a", [0, 0], [100, 100]), path("b", [120, 120], [200, 200])] }),
+    ["route_wire_continued a b"],
+  );
+  assert.deepEqual(
+    routes({ paths: [path("a", [0, 0], [0.2, 0]), path("b", [-50, -50], [10, 10])] }),
+    [],
+  );
+  // Two slanted wires 30 px across, one running past the other's end, read as alongside; one that begins inside the
+  // other's run and leaves past its end hooks past it.
+  assert.deepEqual(
+    routes({ paths: [path("a", [0, 0], [200, 200]), path("b", [10, 52.4], [210, 252.4])] }),
+    ["route_wires_alongside a b"],
+  );
+  assert.deepEqual(
+    routes({ paths: [path("a", [0, 0], [60, 60]), path("b", [0, 42.4], [80, 122.4])] }),
+    ["route_wires_interlock a b"],
+  );
+  // Two slanted wires that cross each other's line cross, and are no route defect.
+  assert.deepEqual(
+    routes({ paths: [path("a", [0, 0], [1000, 1000]), path("b", [0, 10], [1000, 0])] }),
+    [],
+  );
+  // Arrowheads of two relations at one port are one mark; those 5 px apart, within two heads of 9 px, run together.
+  const arrows = [
+    { relations: relation("a"), x: 10, y: 10 },
+    { relations: relation("b"), x: 10.2, y: 10.2 },
+    { relations: relation("c"), x: 15, y: 10 },
+  ];
+  assert.deepEqual(routes({ arrows, arrow: 9 }), [
+    "route_arrows_close a c",
+    "route_arrows_close b c",
+  ]);
+  assert.deepEqual(routes({ arrows, arrow: 9 }, 1), ["route_arrows_close a c"]);
+  assert.deepEqual(routes({ arrows }), []);
+});
+
+test("a label beside another relation's wire stops the measure at the limit it was asked for", () => {
+  const labelled = geometry({
+    paths: [path("a", [0, 0], [0, 100])],
+    labels: [label("b", 5, 20, 20, 10)],
+  });
+  assert.deepEqual(
+    measureRoutes(labelled, 1).map(({ kind, relations }) => `${kind} ${relations}`),
+    ["route_label_near_wire b a"],
+  );
 });

@@ -4,6 +4,7 @@ import test from "node:test";
 import { HOUSE } from "../src/house.mjs";
 import { planViews } from "../src/plan/views.mjs";
 import { admitsView, composePlates, figureWarnings } from "../src/poster/compose/plates.mjs";
+import { mayLeave } from "../src/poster/compose/structure.mjs";
 import { seamWarnings } from "../src/poster/compose/seams.mjs";
 import { POSTER, figureMetrics, figureStyles } from "../src/poster/tokens.mjs";
 import { platesFacts } from "../src/facts/plates.mjs";
@@ -501,4 +502,12 @@ test("words longer than the place their line was routed for stand on one row whe
     ),
   );
   assert.ok(plates[0].runs.some(({ text }) => text === words));
+});
+
+test("a wire may leave its region only where the page leaves it paper, or at the least type step", () => {
+  const { hang, steps } = HOUSE.plates.grid;
+  assert.equal(mayLeave({ aside: hang.x }, hang, 10, 2), true);
+  assert.equal(mayLeave({ aside: 0 }, hang, 0, 2), true);
+  assert.equal(mayLeave({ aside: 0 }, hang, 10, steps.at(-1)), true);
+  assert.equal(mayLeave({ aside: 0 }, hang, 10, 2), false);
 });

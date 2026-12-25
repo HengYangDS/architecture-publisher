@@ -325,3 +325,41 @@ test("a drawing sheet draws a view-declared spine at one weight and sheets no em
     "no wire at the emphasis weight",
   );
 });
+
+test("a spine whose first or last station lies outside the repository sets that end beyond the boundary beside its neighbour", async () => {
+  const box = (/** @type {any} */ plate, /** @type {string} */ id) =>
+    /** @type {any} */ (plate.report.parts.find((/** @type {any} */ part) => part.id === id)).box;
+  const straight = (/** @type {any} */ plate, /** @type {string} */ ids) =>
+    /** @type {any} */ (
+      plate.report.paths.find(
+        (/** @type {any} */ { relations }) =>
+          relations.map((/** @type {any} */ { id }) => id).join("+") === ids,
+      )
+    ).points.length;
+  // The first station outside: it stands left of the second in its row, joined by one straight wire.
+  const [first] = await platesOf(stationsModel(6, chain(6), { outside: ["s1"] }));
+  assert.equal(first.composition.kind, "spine");
+  assert.equal(first.unfitted, undefined);
+  assert.ok(box(first, "s1").x + box(first, "s1").width <= box(first, "s2").x);
+  assert.ok(near(box(first, "s1").y, box(first, "s2").y));
+  assert.equal(straight(first, "r0"), 2);
+  // The last station outside: it stands right of the fifth in the foot row, joined by one straight wire.
+  const [last] = await platesOf(stationsModel(6, chain(6), { outside: ["s6"] }));
+  assert.equal(last.composition.kind, "spine");
+  assert.ok(box(last, "s6").x >= box(last, "s5").x + box(last, "s5").width);
+  assert.ok(near(box(last, "s6").y, box(last, "s5").y));
+  assert.equal(straight(last, "r4"), 2);
+  // Both ends outside: each stands beside its neighbour, the four stations inside fold into two rows of two.
+  const [both] = await platesOf(stationsModel(6, chain(6), { outside: ["s1", "s6"] }));
+  assert.equal(both.composition.kind, "spine");
+  assert.deepEqual(both.composition.rows, [3, 3]);
+  assert.equal(straight(both, "r0"), 2);
+  assert.equal(straight(both, "r4"), 2);
+  // Laid out from the last station, the same path folds to its own rows and keeps the first station beside its
+  // neighbour with one straight wire.
+  const [folded] = await platesOf(stationsModel(6, chain(6), { reversed: true }));
+  assert.equal(folded.composition.kind, "spine");
+  assert.equal(folded.unfitted, undefined);
+  assert.ok(near(box(folded, "s1").y, box(folded, "s2").y));
+  assert.equal(straight(folded, "r0"), 2);
+});
