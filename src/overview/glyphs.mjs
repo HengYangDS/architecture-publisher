@@ -1,9 +1,8 @@
-import fs from "node:fs/promises";
 import path from "node:path";
-import { pathToFileURL } from "node:url";
 import { HOUSE } from "../house.mjs";
 import { refuse } from "../refusal.mjs";
 import { verifySupply } from "../supply.mjs";
+import { parseFontFile } from "../typeface.mjs";
 
 /**
  * Typst draws a character no available face holds as an empty box and does not warn, so the
@@ -15,29 +14,20 @@ import { verifySupply } from "../supply.mjs";
 let coverage = null;
 
 async function loadCoverage() {
-  const [house, fonts, reader] = await Promise.all([
-    verifySupply("house"),
-    verifySupply("fonts"),
-    verifySupply("opentype"),
-  ]);
-  const opentype = await import(pathToFileURL(path.join(reader.root, "opentype.mjs")).href);
+  const [house, fonts] = await Promise.all([verifySupply("house"), verifySupply("fonts")]);
   const files = [
     ...house.manifest.files
       .filter((file) => file.family)
-      .map((file) => path.join(house.root, file.path)),
+      .map((file) => ({ filePath: path.join(house.root, file.path), keepBuffer: true })),
     ...fonts.manifest.files
       .filter((file) => file.family === HOUSE.faces.han)
-      .map((file) => path.join(fonts.root, file.path)),
+      .map((file) => ({ filePath: path.join(fonts.root, file.path), keepBuffer: false })),
   ];
-  const faces = [];
-  for (const file of files) {
-    const bytes = await fs.readFile(file);
-    faces.push(
-      opentype.parse(bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength)),
-    );
-  }
+  const faces = await Promise.all(
+    files.map(({ filePath, keepBuffer }) => parseFontFile(filePath, { keepBuffer })),
+  );
   return (character) =>
-    /\s/u.test(character) || faces.some((face) => face.charToGlyphIndex(character) !== 0);
+    /\s/u.test(character) || faces.some((held) => held.parsed.charToGlyphIndex(character) !== 0);
 }
 
 /**

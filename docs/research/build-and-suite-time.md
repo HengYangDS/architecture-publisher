@@ -259,12 +259,12 @@ back.
 
 ## What follows, and where it applies
 
-A font file is read and parsed once in a process (`src/poster/text.mjs`), held by a test that counts the font files
-read. On 2026-12-25 the hosted verification of `dev` at `68bdfdeb` failed three times on its macOS job, `npm run
+A font file is read and parsed once in a process (`src/typeface.mjs`, used by `src/poster/text.mjs` and
+`src/overview/glyphs.mjs`), held by a test that counts the font files read. On 2026-12-25 the hosted verification of `dev` at `68bdfdeb` failed three times on its macOS job, `npm run
 check` ending in `tests/plate-grid.test.mjs` with `JavaScript heap out of memory` at Node's default heap of about
 2 GB, 1159 tests passing; the Linux jobs passed. The file reached 2.6 GB of resident memory at that commit and
 2.7 GB at `d6e38847` before the terminal page style, where it passed. One run of it parsed 32 faces, among them
-the 24.7 MB 霞鶩文楷 seven times and the Noto Sans CJK faces six times, and a heap profile attributes 808 MB to
+the 24.7 MB 霞鶩文楷 eight times and the Noto Sans CJK faces six times, and a heap profile attributes 808 MB to
 `parseCFFIndex` and 306 MB to `parseHmtxTableAll`. With each font file parsed once the file takes 1.2 GB of
 resident memory and passes under a heap of 2 GB, 11 of 11 tests. The whole suite under the runner's concurrency
 was not measured after the change.

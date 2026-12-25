@@ -1,12 +1,11 @@
-import fs from "node:fs/promises";
 import path from "node:path";
-import { pathToFileURL } from "node:url";
 import { SPACE, UNSPACED, atoms, joined, orphan } from "../breaks.mjs";
 import { HOUSE } from "../house.mjs";
 import { detailPieces, detailsText } from "../locale.mjs";
 import { kerningOf } from "./kerning.mjs";
 import { refuse } from "../refusal.mjs";
 import { verifySupply } from "../supply.mjs";
+import { parseFontFile } from "../typeface.mjs";
 
 /**
  * A text style: its size, weight and line pitch, and its face, the house's sans for figure text unless it names the
@@ -16,14 +15,6 @@ import { verifySupply } from "../supply.mjs";
 
 /** The faces loaded for each set of faces a page style names, keyed by those names. */
 const loaded = new Map();
-
-/**
- * Each font file parsed, with the bytes it was parsed from, keyed by its path. A face is a whole file read and
- * parsed, hundreds of megabytes for the CJK faces, and the same file is named by several roles and by several
- * styles; it is read and parsed once.
- * @type {Map<string, { parsed: any, buffer: ArrayBuffer }>}
- */
-const parsedFaces = new Map();
 
 /**
  * Load the faces text is measured in, once, as the house names them: its sans, which the plates set figure text
@@ -36,12 +27,7 @@ const parsedFaces = new Map();
 export async function loadTypefaces(faces = HOUSE.faces, titleWeight = 400) {
   const key = JSON.stringify([faces, titleWeight]);
   if (loaded.has(key)) return loaded.get(key);
-  const [house, fonts, reader] = await Promise.all([
-    verifySupply("house"),
-    verifySupply("fonts"),
-    verifySupply("opentype"),
-  ]);
-  const opentype = await import(pathToFileURL(path.join(reader.root, "opentype.mjs")).href);
+  const [house, fonts] = await Promise.all([verifySupply("house"), verifySupply("fonts")]);
   /** @type {Map<any, (left: number, right: number) => number>} */
   const kerning = new Map();
   /**
@@ -69,14 +55,11 @@ export async function loadTypefaces(faces = HOUSE.faces, titleWeight = 400) {
       Math.abs(entry.weight - weight) < Math.abs(best.weight - weight) ? entry : best,
     );
     const filePath = path.join(supply.root, file.path);
-    let held = parsedFaces.get(filePath);
-    if (!held) {
-      const bytes = await fs.readFile(filePath);
-      const buffer = bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength);
-      held = { parsed: opentype.parse(buffer), buffer };
-      parsedFaces.set(filePath, held);
+    const held = await parseFontFile(filePath, { keepBuffer: supply === house });
+    if (supply === house) {
+      held.kerning ??= kerningOf(/** @type {ArrayBuffer} */ (held.buffer));
+      kerning.set(held.parsed, held.kerning);
     }
-    if (supply === house) kerning.set(held.parsed, kerningOf(held.buffer));
     return held.parsed;
   };
   const han = await face(fonts, faces.han, 400);

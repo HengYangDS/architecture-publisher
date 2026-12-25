@@ -127,10 +127,10 @@ remain pre-release contracts and may contain incompatible changes.
 
 ### Changed
 
-- A font file is read and parsed once in a process, however many roles and page styles name it. The hosted
-  verification's macOS job ran out of heap in `tests/plate-grid.test.mjs` on 2026-12-25, which parsed the bundled
-  CJK faces again for every role that named them; that file's peak memory falls from 2.6 GB to 1.2 GB. No output
-  changes.
+- A font file is read and parsed once in a process, however many roles, page styles and the overview's glyph check
+  name it. The hosted verification's macOS job ran out of heap in `tests/plate-grid.test.mjs` on 2026-12-25, which
+  parsed the bundled CJK faces again for every role that named them; that file's peak memory falls from 2.6 GB to
+  1.2 GB. No output changes.
 - A relation bus whose relations share one label writes that label once, on the hub's stem where every relation of
   the bus travels, between the card and the jog where the branches split or join, not on a branch or on a jog only
   some of them travel. A model's relation

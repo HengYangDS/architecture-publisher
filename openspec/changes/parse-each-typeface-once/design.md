@@ -2,8 +2,8 @@
 
 ## Context
 
-Rests on: `docs/research/build-and-suite-time.md`, `src/poster/text.mjs`, `src/poster/kerning.mjs`,
-`src/house.json`, `tests/plate-grid.test.mjs`.
+Rests on: `docs/research/build-and-suite-time.md`, `src/typeface.mjs`, `src/poster/text.mjs`,
+`src/overview/glyphs.mjs`, `src/poster/kerning.mjs`, `src/house.json`, `tests/plate-grid.test.mjs`.
 
 `loadTypefaces(faces, titleWeight)` (`src/poster/text.mjs`) keeps the typefaces it built per `faces` and
 `titleWeight`. Inside one build it asks `face(supply, family, weight, italic)` for six roles: the sans at 400 and
@@ -31,9 +31,12 @@ Non-Goals:
 
 ### 1. The parsed face is kept per font file
 
-`face` keys a module-level map by the font file's path and holds the parsed face and the buffer it was parsed
-from. A role that names a file already held receives the same parsed face; the pair kerning of a house face is
-still read for the set being loaded, from the held buffer.
+A new module `src/typeface.mjs` owns the one parse of a font file: `parseFontFile` keys a map by the file's path
+and holds the pending parse, not the finished face, so callers that reach an uncached file together await one
+read and one parse. `src/poster/text.mjs` and `src/overview/glyphs.mjs` both take their faces from it, so a
+process that measures text and checks the overview's glyphs does not parse the same file twice. A role that names
+a file already held receives the same parsed face; the pair kerning of a house face is read once from the held
+buffer and kept with the face, and the buffer of a face outside the house supply is not kept.
 
 Alternatives: caching per family and weight would still parse one file twice where two weights resolve to the
 same file (霞鶩文楷 at 400 and 700 is one file); raising the workflow's heap limit leaves the repeated work in
@@ -43,9 +46,11 @@ sharing it between roles and styles is safe.
 
 ### 2. The test counts font files read, not memory
 
-The new test loads the house faces and the faces of two styles, counting the font files `fs/promises` reads, and
-requires every distinct file to be read once. A count is deterministic on every machine, where a memory bound
-would depend on the runner. The heap measurements before and after stand in the research page.
+The new test loads the house faces, three styles' faces, a face set naming one family for both the sans and the
+Han face, and the overview's glyph check together under `Promise.all`, counting the font files `fs/promises` reads
+(the one way both callers read them), and requires every distinct file to be read once. Loading together counts a
+parse two callers start at once. A count is deterministic on every machine, where a memory bound would depend on
+the runner. The heap measurements before and after stand in the research page.
 
 ### 3. The Change names the queue item `performance`
 
@@ -55,10 +60,11 @@ The work is the removal of a measured cost with every delivered byte unchanged, 
 
 ## Risks / Trade-offs
 
-- A parsed face is now shared by every role and style in a process. The reader caches glyphs on the face as they
-  are first asked for, which is the same growth one face had before, now paid once instead of per role.
-- The held buffers keep the font files' bytes in memory for the life of the process (about 80 MB for all the
-  bundled faces). The measured peak of `tests/plate-grid.test.mjs` falls from 2.6 GB to 1.2 GB of resident
-  memory, so the trade is taken; dropping the buffer would need the pair kerning read at parse time, which the
-  measure does not do for faces outside the house's supply.
+- A parsed face is now shared by every role, style and the glyph check in a process. The reader caches glyphs on
+  the face as they are first asked for, which is the same growth one face had before, now paid once instead of per
+  role.
+- The held buffers keep the house faces' bytes in memory for the life of the process (about 27 MB, of which the
+  24.7 MB 霞鶩文楷 is retained by the parsed face whatever the holder does); the fonts supply's CJK faces, about
+  33 MB, keep none. The measured peak of `tests/plate-grid.test.mjs` falls from 2.6 GB to 1.2 GB of resident
+  memory, so the trade is taken.
 - The whole suite under the runner's concurrency was not measured after the change; only the file that failed was.
