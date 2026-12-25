@@ -119,9 +119,21 @@ remain pre-release contracts and may contain incompatible changes.
   row it stands in is set smaller; `plate_type_reduced` the view that sets the whole work at a smaller type step, with
   what does not fit at the step above; and `plate_notes_unset` a view whose notes the column beside its figure does not
   hold.
+- A seventh page style of the house is `terminal` (终端): a dark ground in a monospaced face, a double-ruled frame, a
+  head of the work's facts and the plate's place over the view's title, its question and its summary, a figure on a
+  dotted ground within a dashed edge, a side column listing each drawn part's paths at the pin, and an inverted status bar at the
+  foot with the plate's place, its counts, the hub's square and the licence. Its cards are the ground edged in their
+  kind's category colour, amber for the accent's, teal for the others and the ink twice for the database; its wires
+  are the muted line grey with the hub in amber. IBM Plex Mono, already supplied, sets the style, and the page is
+  refused as `overview_terminal_refused` when its text does not fit its places.
 
 ### Changed
 
+- A relation bus whose relations share one label writes that label once, on the hub's stem where every relation of
+  the bus travels, between the card and the jog where the branches split or join, not on a branch or on a jog only
+  some of them travel. A model's relation
+  description is written along its direction, one short phrase, and relations that join and state the same thing write
+  the same phrase; the [model reference](docs/reference/model.md) states the rule.
 - The overview's lead is set within two thirds of the live width (1000 pt); under a sheet's zone frame the masthead
   and the body below it move down by the frame's drop, and a wrapped lead takes its line before the course. Its blocks
   are packed into rows of halves and thirds to the least height over the whole page: any block may stand in a half
@@ -147,8 +159,10 @@ remain pre-release contracts and may contain incompatible changes.
   direction, so some arrows point up; a wire leaves and enters a card by any of its four sides and may run round the
   others, for which the columns draw in; the wires of a view are led together; and relations of one label share a wire
   only where that crosses no more. A plate's record says `arranged` where its rows were sought so.
-- Two lines that cross without joining do so on a bridge, on every plate and in its key; a gap marked them before. Joined
-  lines take a dot wherever they meet in three directions; one that met another at its turn had none.
+- On every plate of every page style a line that crosses another without joining arches over it in a semicircle
+  (`lines.rows.crossing.hop`), so neither line is broken; a crossing nearer than the arch's radius to the end of a
+  stretch or to the arch before it is left straight. A line that ends on another of the same relations keeps its
+  dot. The key of each style draws the crossing as its arch, and the reading page's words name it in every language.
 - On `monograph`, whose parts have no box, a line starts and ends at its part's words. Some stood on blank paper beside
   them, since a part was as wide as the widest of its column.
 - A boundary takes in the lines between its parts and the words on them. Words wider than the cards beside them broke

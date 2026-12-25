@@ -30,7 +30,7 @@ test("the writer writes a palette's colours, the strip's length, the age bands, 
       return `${JSON.stringify(schema, null, 2)}\n`;
     });
     await edit("src/house.json", (text) =>
-      text.replace('"letters": 24,', '"letters": 28,').replace('"strip": 11,', '"strip": 12,'),
+      text.replace('"letters": 24,', '"letters": 28,').replace('"strip": 10.5,', '"strip": 12,'),
     );
     await edit("src/facts/ages.mjs", (text) =>
       text.replace("[7 * DAY, 30 * DAY, 90 * DAY]", "[7 * DAY, 14 * DAY, 30 * DAY]"),
@@ -85,7 +85,7 @@ test("the writer stops on a module that lacks a constant it prints, or states a 
   for (const [file, from, to, refusal] of [
     [
       "src/house.json",
-      '"strip": 11,',
+      '"strip": 10.5,',
       "",
       /references_set_missing: src\/house\.json states no strip in plates\.grid/u,
     ],

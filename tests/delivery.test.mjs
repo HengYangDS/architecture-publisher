@@ -40,9 +40,9 @@ test("a delivery holds the plates, its images, its figures alone, the page and a
   const { palette, names, bands } = manifest.style;
   assert.deepEqual([palette, names, bands], ["indigo", INDIGO, null]);
   assert.ok(!("marks" in manifest.style) && !("longest" in manifest.style));
-  // The plates draw a wire that ends on its trunk at a joint's dot, and on the first plate two lines that cross without
+  // The plates of both views draw a wire that ends on its trunk at a joint's dot, and on the first plate two lines that cross without
   // joining, each a row no reading has tried yet; two names are wider than a card; and the declared tiers do not stand
-  // at the largest type step. The build says so, and refuses nothing.
+  // at the step above the one the work takes inside its region. The build says so, and refuses nothing.
   assert.deepEqual(built.warnings, [
     {
       code: "line_row_untested",
@@ -61,14 +61,14 @@ test("a delivery holds the plates, its images, its figures alone, the page and a
       code: "plate_name_reduced",
       path: `/components/${id}/label`,
       message:
-        `Plates 01, 02 set a row of names at 12 pt and not at 13.3: "${name}" is wider than a card. ` +
+        `Plates 01, 02 set a row of names at 10.7 pt and not at 12: "${name}" is wider than a card. ` +
         "Shorten it to set every name at one size.",
     })),
     {
       code: "plate_type_reduced",
       path: "/views/containers-tiers",
       message:
-        "View containers-tiers sets the work's names at 13.3 pt and not at 16, since its rows do not stand there. " +
+        "View containers-tiers sets the work's names at 12 pt and not at 13.3, since its rows do not stand there. " +
         'Its author could split it along its tiers: "People", "Front ends", "Back end", "Data and external systems".',
     },
   ]);
@@ -290,7 +290,7 @@ test("files verified against the checkout are recorded and cited on the page at 
       reference: git("show", "-s", "--format=%cs", revision),
     },
     // Its largest part is drawn at the longest length, since every view holds its strips at that length.
-    longest: 264,
+    longest: 252,
   });
   assert.equal(manifest.page.quality, "showcase");
   assert.deepEqual(data.statements.components[0].files, ["src/"]);

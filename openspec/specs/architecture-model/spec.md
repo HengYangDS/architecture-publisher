@@ -688,9 +688,9 @@ names and ids, in blocks a command writes from the model's schema and the house'
 
 A style file MAY name the page style as `house`, one of the house's page styles: `register` (考工), the first;
 `drawing` (图样), a drawing sheet; `monograph` (书志); `signature` (本色), one ink; `swiss` (瑞士), a grid poster;
-and `notebook` (札记), hand-drawn. A model that names no style file, or whose style file names none, SHALL take the
-first style. A name the house does not hold SHALL be refused with `model_style_unknown` at `/style/house`, listing
-the names the house holds.
+`notebook` (札记), hand-drawn; and `terminal` (终端). A model that names no style file, or whose style file names none,
+SHALL take the first style. A name the house does not hold SHALL be refused with `model_style_unknown`
+at `/style/house`, listing the names the house holds.
 
 #### Scenario: A named page style
 
@@ -711,6 +711,12 @@ the names the house holds.
 
 - **WHEN** a model's style file sets `"house": "notebook"`
 - **THEN** the model is accepted with its page style `notebook`
+
+#### Scenario: The terminal style
+
+- **WHEN** a model's style file sets `"house": "terminal"`
+- **THEN** the model is accepted with its page style `terminal`, drawn in the style's own dark palette and in IBM
+  Plex Mono
 
 #### Scenario: A style the house does not hold
 
@@ -799,3 +805,25 @@ at `/style/kinds/<kind>/letter`.
 
 - **WHEN** a style file gives a kind the letter `s`
 - **THEN** the check refuses the model at `/style/kinds/<kind>/letter`
+
+### Requirement: Relation descriptions
+
+Every relation SHALL carry one short description, read along its direction from source to target, without a closing
+full stop and without repeating the target card's own name. Relations that share one source or join into one card
+and state the same thing SHALL write that phrase once, on the stretch every one of them travels; relations that
+state different things SHALL write different phrases. The figure SHALL NOT reword or omit a description.
+
+#### Scenario: Two relations that say the same thing
+
+- **WHEN** two relations into one component both carry the description "平台、已验收内容的镜像"
+- **THEN** the figure writes the phrase once, on the stretch both relations travel
+
+#### Scenario: Two relations that say different things
+
+- **WHEN** two relations join into one component with different descriptions
+- **THEN** each description stands on its own branch before the join
+
+#### Scenario: A relation with no description
+
+- **WHEN** a relation leaves its label blank
+- **THEN** validation refuses it at its JSON path

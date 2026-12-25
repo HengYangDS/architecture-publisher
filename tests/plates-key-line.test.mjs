@@ -517,7 +517,7 @@ test("a drawing sheet's key names every mark its plate's key holds, a row for ea
     };
     return Array.from({ length: legend.length }, (_, at) => row(at));
   };
-  // The count of a relation's cited files, two lines that join at a dot and two that cross at a gap, the boundary and
+  // The count of a relation's cited files, two lines that join at a dot and two that cross at an arch, the boundary and
   // the ground of a part outside: five marks the figure draws, each with a specimen of its own.
   const marks = [
     STRIPS[2],

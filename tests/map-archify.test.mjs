@@ -85,7 +85,22 @@ test("every AIGW view has native architecture candidates on the grid, without ki
       assert.equal(document.diagram_type, "architecture");
       assert.equal(document.meta.quality_profile, "showcase");
       const [canvas, height] = document.meta.viewBox;
-      assert.equal(canvas, width);
+      // A pad of 16 px stands on each side of the layout width, and Archify routes inside the viewBox it is given.
+      // Measured now: the nearest node stands 98 px from the left or right edge and 68 px from the top; without the
+      // pad it stood 82 px from the left and 52 px from the top.
+      assert.equal(canvas, width + 32);
+      const boxes = document.components.map(({ pos, size }) => [
+        pos[0],
+        pos[1],
+        pos[0] + size[0],
+        pos[1] + size[1],
+      ]);
+      const left = Math.min(...boxes.map(([x]) => x));
+      const top = Math.min(...boxes.map(([, y]) => y));
+      const right = canvas - Math.max(...boxes.map(([, , x2]) => x2));
+      const bottom = height - Math.max(...boxes.map(([, , , y2]) => y2));
+      assert.ok(left >= 98 && right >= 98, `clear of the side edges: ${left}, ${right}`);
+      assert.ok(top >= 68 && bottom >= 68, `clear of the top and bottom edges: ${top}, ${bottom}`);
       assert.ok(canvas / height < 1.55, "the reader would narrow a wider canvas");
       assert.equal(document.components.length, view.components.length);
       assert.equal(nodes.size, view.components.length);

@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { platesRecord } from "../src/plates/record.mjs";
 import { typesetPlates } from "../src/plates/typeset.mjs";
-import { HOUSE, HOUSE_BODY } from "../src/house.mjs";
+import { HOUSE, HOUSE_BODY, plateFrame } from "../src/house.mjs";
 import { validateModel } from "../src/model/load.mjs";
 import { drawLines } from "../src/poster/lines.mjs";
 import { readingFigures } from "../src/poster/specimen.mjs";
@@ -28,6 +28,11 @@ const BODY = Object.freeze({
   width: HOUSE_BODY.width * HOUSE.plate.pixelsPerPoint,
   height: HOUSE_BODY.height * HOUSE.plate.pixelsPerPoint,
 });
+/** Where the figure stands on the page, in points, as the plates' own frame places it. */
+const FRAME = plateFrame(
+  { width: BODY.width, height: BODY.height, reading: "none", ...STANDS },
+  HOUSE,
+);
 /** The figure's middle column and middle row, in the plate's drawing space. */
 const MIDDLE = Object.freeze({ x: BODY.width / 2, y: BODY.height / 2 });
 
@@ -160,8 +165,8 @@ function piecesOn(image, svg) {
       const [[x1, y1], [x2, y2]] = [points[index - 1], points[index]];
       const upright = x1 === x2;
       if ((!upright && y1 !== y2) || Math.hypot(x2 - x1, y2 - y1) * unit < LIMITS.length) continue;
-      const column = Math.round(HOUSE_BODY.x * px + ((x1 + x2) / 2) * unit);
-      const row = Math.round(HOUSE_BODY.y * px + ((y1 + y2) / 2) * unit);
+      const column = Math.round(FRAME.x * px + ((x1 + x2) / 2) * unit);
+      const row = Math.round(FRAME.y * px + ((y1 + y2) / 2) * unit);
       const reach = Math.ceil((weight * unit) / 2) + 3;
       let effective = 0;
       for (let step = -reach; step <= reach; step += 1) {
@@ -235,7 +240,7 @@ function lostOn(image) {
   ])
     for (const start of SLOPES) {
       // Rows are counted from the figure's top, columns from the line's first.
-      const origin = rows ? HOUSE_BODY.y * px : HOUSE_BODY.x * px + start * unit;
+      const origin = rows ? FRAME.y * px : FRAME.x * px + start * unit;
       const end = Math.min(
         rows ? image.height : image.width,
         Math.floor(origin + (BODY.height - 8) * unit),
@@ -243,9 +248,7 @@ function lostOn(image) {
       let last = null;
       for (let at = Math.ceil(origin + 8 * unit); at < end; at += 1) {
         const along = (at + 0.5 - origin) / unit;
-        const expected = rows
-          ? HOUSE_BODY.x * px + (start + along) * unit
-          : HOUSE_BODY.y * px + along * unit;
+        const expected = rows ? FRAME.x * px + (start + along) * unit : FRAME.y * px + along * unit;
         let [sum, moment] = [0, 0];
         for (let step = -reach; step <= reach; step += 1) {
           const across = Math.round(expected) + step;
@@ -287,7 +290,7 @@ test("a picture that draws a row's piece on the middle column without its ink fa
   const thinned = { ...image, pixels: Buffer.from(image.pixels) };
   const paper = rgb(HOUSE.palette.paper);
   const column = Math.round(
-    (HOUSE_BODY.x + MIDDLE.x / HOUSE.plate.pixelsPerPoint) * (image.width / HOUSE.page.width),
+    (FRAME.x + MIDDLE.x / HOUSE.plate.pixelsPerPoint) * (image.width / HOUSE.page.width),
   );
   for (let y = 0; y < image.height; y += 1)
     for (const x of [column - 1, column])

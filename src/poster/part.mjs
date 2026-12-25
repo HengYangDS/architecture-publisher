@@ -233,12 +233,22 @@ export function drawCard(part, inset, draw) {
         draw.shapes.push(
           `<path d="${pass.d}" fill="none" stroke="${stroke}" stroke-width="${fixed(L.hand.double * pass.share)}" stroke-linejoin="round" stroke-linecap="round"${dash}/>`,
         );
-  } else if (L?.box !== false)
+  } else if (L?.box !== false) {
     draw.shapes.push(
       `<rect x="${fixed(x)}" y="${fixed(y)}" width="${width}" height="${height}" rx="${L?.radius ?? card.radius}" ` +
         `fill="${field ? field.fill : muted ? C.external : C.card}" stroke="${stroke}" ` +
         `stroke-width="${weight}"${L?.lift === false ? "" : ' filter="url(#lift)"'}${dash}/>`,
     );
+    // A field outlined twice, as the database is, carries its second outline inside the first.
+    const inner = L?.outline?.inner ?? null;
+    if (inner && field && "double" in field && field.double) {
+      draw.shapes.push(
+        `<rect x="${fixed(x + inner.inset)}" y="${fixed(y + inner.inset)}" ` +
+          `width="${fixed(width - 2 * inner.inset)}" height="${fixed(height - 2 * inner.inset)}" ` +
+          `rx="${L ? L.radius : card.radius}" fill="none" stroke="${stroke}" stroke-width="${inner.weight}"${dash}/>`,
+      );
+    }
+  }
   if (L?.bar !== false)
     draw.shapes.push(
       `<rect x="${fixed(x - card.bar / 2)}" y="${fixed(y + inset)}" width="${card.bar}" ` +
@@ -326,7 +336,14 @@ export function drawPart(part, draw) {
   const kindX = centre
     ? x + (width - draw.typefaces.measure(kind, styles.detail)) / 2
     : left + (icon ? size + MARK.gap : 0);
-  draw.text("cards", kind, kindX, top, styles.detail, field?.ink ?? C.muted);
+  draw.text(
+    "cards",
+    kind,
+    kindX,
+    top,
+    styles.detail,
+    field ? ("kind" in field ? field.kind : field.ink) : C.muted,
+  );
   const kindWidth = draw.typefaces.measure(kind, styles.detail);
   const kindLeft = icon ? Math.min(left, kindX) : kindX;
   const kindRight = Math.max(icon ? left + size : kindX, kindX + kindWidth);

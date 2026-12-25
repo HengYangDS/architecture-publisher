@@ -45,7 +45,13 @@ test("a line carries the number of files its relation cites, once, in the line's
   assert.doesNotMatch(plate.svg, /<path d="[^"]+" stroke=/u);
   // Every count has a clear place, and the plate names the rows of the table it draws.
   assert.deepEqual(plate.touching, []);
-  assert.deepEqual(plate.lines.toSorted(), ["boundary", "citations", "emphasis", "relation"]);
+  assert.deepEqual(plate.lines.toSorted(), [
+    "boundary",
+    "citations",
+    "emphasis",
+    "joint",
+    "relation",
+  ]);
   // The relation labels are set in the regular weight, so the parts' names lead.
   const label = plate.runs.find(({ text }) => text === "loads fonts");
   assert.equal(label?.weight, 400);

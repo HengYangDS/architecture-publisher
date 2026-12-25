@@ -19,7 +19,8 @@ style states (`page.body`), or three quarters of the body's width, beside the re
 the region is stated once for all styles, in `plates.grid` of `src/house.json`. A card is wide enough for a name of about
 24 letters in the style's own face, two columns stand 4.5 ems of a name apart so that the wires between them have a way,
 and the region takes the number of columns that comes nearest to that; a smaller type step holds more of them. The first
-and the last column stand on the region's sides, the rows are spread over its height, and no card is stretched
+and the last column and the first and the last row stand one `hang` inside the region's sides, so the outer lanes and the
+boundary's edge reach the region's edge and no further; the rows are spread over its height, and no card is stretched
 ([why](../research/figure-as-a-whole.md)). A view of one row stands in the middle of the height, and a part alone in its
 middle.
 
@@ -48,6 +49,11 @@ work at a smaller step, the build names that view and why (`plate_type_reduced`)
 step above, or rows the region does not hold there, with the seams its author could split it along. A view the grid does
 not hold at the least step is planned by its groups where the model gives them, and is else refused with
 `plate_unfittable`, naming a part's text that no card holds or the view's count of parts and relations.
+
+Relations that share a hub, the other end's row, label, details and status run on one bus with one label. When a bus
+writes one label for several relations it writes it once, on the stretch of its line every relation of the bus
+travels: the hub card's stem to the jog where its branches split or join, never on a branch or on a jog only some of
+its relations travel. Relations that state different things keep their words on their own branches.
 
 A card that many relations enter takes them on a trunk ([why](../research/trunks.md)). Where at least three relations
 that no bus takes enter one card from one side, the relations from its adjacent row, two or more of one status, share

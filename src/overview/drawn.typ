@@ -757,7 +757,9 @@
   // The body begins under the masthead as it stands: under a sheet's frame the header has moved down by its drop,
   // and a lead that wraps takes a line more, so the course keeps its air below the lead in every style.
   let lead-extra = calc.max(0pt, _depth(s.lead, _lead-measure, pitch: _text.pitch, spread: true) - _text.pitch)
-  let top = _e.bodyTop * 1pt + _frame-drop(s.claim) + lead-extra
+  // A style whose masthead stacks its claim and lead on their own lines states where its body starts (`masthead`).
+  let stacked = if _terminal-look == none { none } else { _terminal-look.at("masthead", default: none) }
+  let top = if stacked == none { _e.bodyTop * 1pt + _frame-drop(s.claim) + lead-extra } else { stacked.bodyTop * 1pt }
   let tries = _spacing.map(g => _page(s, g + (plates: plates), top: top))
   let fit = tries.position(t => t.over == none)
   if fit == none {

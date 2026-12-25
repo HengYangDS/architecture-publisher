@@ -4,7 +4,7 @@ import { platesRecord } from "../src/plates/record.mjs";
 import { typesetPlates } from "../src/plates/typeset.mjs";
 import { loadIcons } from "../src/icons.mjs";
 import { validateModel } from "../src/model/load.mjs";
-import { HOUSE, HOUSE_BODY } from "../src/house.mjs";
+import { HOUSE, HOUSE_BODY, plateFrame } from "../src/house.mjs";
 import { readingFigures } from "../src/poster/specimen.mjs";
 import { loadTypefaces } from "../src/poster/text.mjs";
 import { POSTER, figureStyles } from "../src/poster/tokens.mjs";
@@ -244,6 +244,8 @@ test("a run set wider than the engine measured it, and a title wider than its li
 /** A 2400 px page image's pixels per point, and the plates' body in points. */
 const PX = 2400 / 1600;
 const BODY = { top: 112, bottom: 826, right: 1600 - 48 };
+/** Where a fixture plate's figure stands on the page, in points, as the plates' own frame places it. */
+const FRAME = plateFrame({ width: 2256, height: 1071, reading: "none", ...STANDS }, HOUSE);
 /** The reading column's left edge, in points: past the figure's share of the body and the gutter. */
 const COLUMN = 48 + HOUSE_BODY.width * HOUSE.plates.grid.figure + HOUSE.plates.grid.gutter;
 
@@ -311,13 +313,13 @@ test("a run that names a measure is spread to it, one already as wide is set as 
   const blank =
     '<svg xmlns="http://www.w3.org/2000/svg" width="2256" height="1071" viewBox="0 0 2256 1071"></svg>';
   const [page] = (await plates([plate(1, { svg: blank, runs })], {}, chinese)).png;
-  // A plate pixel is a page pixel at 2400 px; the figure stands at the body's left and top.
-  const left = 48 * PX + 40;
+  // A plate pixel is a page pixel at 2400 px; the figure stands where the plate's frame places it.
+  const left = FRAME.x * PX + 40;
   const lines = inkLines(readPng(page.bytes), {
     left: left - 4,
     right: left + measure + 60,
-    top: BODY.top * PX + 200 - 2 * detail.size,
-    bottom: BODY.top * PX + 280 + detail.size,
+    top: FRAME.y * PX + 200 - 2 * detail.size,
+    bottom: FRAME.y * PX + 280 + detail.size,
   });
   assert.equal(lines.length, 3, `the three runs set ${lines.length} lines`);
   const [flush, spread, full] = lines.map(({ right }) => right - left);

@@ -54,7 +54,9 @@ Two rulings bound the notes and the names: a part's description may not be missi
    same region, on every style.
 7. **One type step, and its cause named.** `held` records for each view why it does not stand at the step above.
 8. **Strips follow the type step.** Three lengths were tried in turn and the whole work planned again for each. The length
-   is now 11 ems of the name, which every card holds.
+   is now 10.5 ems of the name, which every card holds. It was 11 ems while a figure's field hung a hang past its region
+   on each side; inside the region the columns leave a card 289 px wide at the largest step, 257 px within its padding,
+   and the strip token is shared by every style, so all strips are half an em shorter.
 9. **A sheet's schedules are divided by their words.** The item's column was 138 pt whatever its words, and a sheet was
    refused for a kind three letters too wide. The columns take the widest words of the work, and the schedules meet on the
    frame's division or at the nearest place that holds both. The columns of numbers read `No.`; the schedule's own title
@@ -180,3 +182,8 @@ register 1.7, signature 1.7, monograph 2.3, swiss 1.9, notebook 1.7 and drawing 
   and stands in every style.
 - [A tier's name is printed on no style] → tiers still fix the rows; the owner accepted this on `notebook` and `swiss`.
 - [A dense view sets a whole work smaller] → the build names the view, and the step is never under 12 points.
+- [A figure's field is its region, so its cards are 2·hang narrower than the candidate's] → `hang` stays the inset the
+  cards keep inside the region and the lanes reach the region's edge; a work whose figure needs the width keeps a
+  smaller step. Big Bank fell from the 13.3-point step to the 12-point step and its two longest names to 10.7 points,
+  where the candidate stood at the larger step. The edge-room Change's note that existing card widths and columns stay
+  does not hold for the merged tree; this is the width of the decision.

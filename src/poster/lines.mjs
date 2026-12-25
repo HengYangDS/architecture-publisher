@@ -365,14 +365,16 @@ export function drawLines(layout, scene) {
   const standsOn = partAt(layout);
   const stroked = [];
   // Where a reader must tell a crossing from a joint (IEEE Std 315-1975 §3.1.5, §3.1.6): the stretches the wires run
-  // here, so that a wire that crosses another runs over it on a bridge and one that ends on another takes a dot.
-  /** @type {Array<{ of: number, weight: number, vertical: boolean, x1: number, x2: number, y1: number, y2: number }>} */
+  // here, so that a crossing is drawn at an arch and a wire that ends on another with a dot.
+  /** @type {Array<{ of: number, weight: number, vertical: boolean, x1: number, x2: number, y1: number, y2: number,
+   *   length: number }>} */
   const grid = [];
   paths.forEach(({ moved, weight }, of) => {
     for (let place = 1; place < moved.length; place += 1) {
       const [a, b] = [moved[place - 1], moved[place]];
       if (slanted(a, b)) continue;
-      if (Math.hypot(b[0] - a[0], b[1] - a[1]) < 0.5) continue;
+      const length = Math.hypot(b[0] - a[0], b[1] - a[1]);
+      if (length < 0.5) continue;
       grid.push({
         of,
         weight,
@@ -381,6 +383,7 @@ export function drawLines(layout, scene) {
         x2: Math.max(a[0], b[0]),
         y1: Math.min(a[1], b[1]),
         y2: Math.max(a[1], b[1]),
+        length,
       });
     }
   });
@@ -392,84 +395,50 @@ export function drawLines(layout, scene) {
   /** The rows of the table of lines the figure draws. */
   /** @type {Set<string>} */
   const rows = new Set();
-  /** Where each wire runs over another, on a bridge, or under one, in a gap. */
-  /** @type {Map<number, import("./lines/strokes.mjs").Meeting[]>} */
-  const meetings = new Map();
-  const { arch, gap } = lines.meet();
-  const meets = (/** @type {number} */ of, /** @type {any} */ meeting) =>
-    meetings.set(of, [...(meetings.get(of) ?? []), meeting]);
-  /** The crossings of two wires that are not joined, from left to right and from the top down. */
-  const crossed = grid
-    .flatMap((h) =>
-      h.vertical
-        ? []
-        : grid.flatMap((v) =>
-            v.vertical &&
-            v.of !== h.of &&
-            !kin(owners[v.of], owners[h.of]) &&
-            v.x1 > h.x1 + 0.5 &&
-            v.x1 < h.x2 - 0.5 &&
-            h.y1 > v.y1 + 0.5 &&
-            h.y1 < v.y2 - 0.5
-              ? [{ h, v, x: v.x1, y: h.y1 }]
-              : [],
-          ),
-    )
-    .sort((a, b) => a.y - b.y || a.x - b.x);
-  if (crossed.length) rows.add("crossing");
-  // A bridge asks its radius and a turn's of each stretch on either side of it, and its own length from the one before.
-  const room = arch + metrics.wire.radius;
-  /** Where the last bridge of each stretch stands. */
-  const last = new Map();
-  for (const { h, v, x, y } of crossed) {
-    const [left, right, above, below] = [x - h.x1, h.x2 - x, y - v.y1, v.y2 - y].map(
-      (length) => length >= room,
-    );
-    const spaced = (/** @type {typeof h} */ span, /** @type {number} */ at) =>
-      at - (last.get(span) ?? -Infinity) >= 2 * arch + gap;
-    // The level line runs over the upright one, on every plate alike; near its own turn, or beside another bridge, the
-    // upright one runs over it. The line below is broken either side of the bridge's crown, so no ink of the two
-    // touches. Where neither has room for a bridge, the upright line is broken either side of the level one.
-    if (left && right && above && spaced(h, x)) {
-      last.set(h, x);
-      meets(h.of, { at: [x, y], half: arch, over: true });
-      meets(v.of, { at: [x, y - arch], half: gap * h.weight });
-    } else if (above && below && spaced(v, y)) {
-      // The upright line's bridge arches to the right, clear of the level line's turn on its left.
-      last.set(v, y);
-      meets(v.of, { at: [x, y], half: arch, over: true });
-      meets(h.of, { at: [x + arch, y], half: gap * v.weight });
-    } else meets(v.of, { at: [x, y], half: gap * h.weight });
-  }
-  // Where wires that are joined meet in three directions or more, a dot says that they are (IEEE Std 315-1975 §3.1.6),
-  // whether one ends on another's run, at its turn or at its end. Wires that go on, or turn, meet in two.
+  /** The points of a wire where another wire crosses it, each an arch that carries it over the other. */
+  /** @type {Map<number, number[][]>} */
+  const hops = new Map();
+  for (let i = 0; i < grid.length; i += 1)
+    for (let j = i + 1; j < grid.length; j += 1) {
+      const [a, b] = [grid[i], grid[j]];
+      if (a.of === b.of || a.vertical === b.vertical) continue;
+      if (kin(owners[a.of], owners[b.of])) continue;
+      const [v, h] = a.vertical ? [a, b] : [b, a];
+      if (v.x1 <= h.x1 + 0.5 || v.x1 >= h.x2 - 0.5 || h.y1 <= v.y1 + 0.5 || h.y1 >= v.y2 - 0.5)
+        continue;
+      // The shorter run takes the arch, so the longer one stays straight through the crossing.
+      const of = a.length <= b.length ? a.of : b.of;
+      hops.set(of, [...(hops.get(of) ?? []), [v.x1, h.y1]]);
+    }
+  // A wire that ends on another wire it is joined with is a joint, and a joint a reader must see: a dot on it.
   /** @type {Array<{ at: number[], weight: number, color: string }>} */
   const joints = [];
-  paths.forEach(({ moved, color }, of) => {
+  // Two wires that end on a third at one place, one from either side, are one joint and one dot.
+  const jointAt = (at) =>
+    joints.find((one) => Math.abs(one.at[0] - at[0]) < 0.5 && Math.abs(one.at[1] - at[1]) < 0.5);
+  paths.forEach(({ moved, weight, color }, of) => {
     const scene = layout.paths[of].points;
-    for (const [place, [x, y]] of [
+    for (const [place, point] of [
       [0, moved[0]],
       [moved.length - 1, moved.at(-1)],
     ]) {
       if (standsOn(scene[place])) continue;
-      if (joints.some(({ at }) => Math.abs(at[0] - x) < 0.5 && Math.abs(at[1] - y) < 0.5)) continue;
-      const met = grid.filter(
-        (span) =>
-          (span.of === of || kin(owners[of], owners[span.of])) &&
-          x > span.x1 - 0.5 &&
-          x < span.x2 + 0.5 &&
-          y > span.y1 - 0.5 &&
-          y < span.y2 + 0.5,
-      );
-      const ways = [
-        met.some(({ x1 }) => x1 < x - 0.5),
-        met.some(({ x2 }) => x2 > x + 0.5),
-        met.some(({ y1 }) => y1 < y - 0.5),
-        met.some(({ y2 }) => y2 > y + 0.5),
-      ];
-      if (ways.filter(Boolean).length < 3) continue;
-      joints.push({ at: [x, y], weight: Math.max(...met.map(({ weight }) => weight)), color });
-      rows.add("joint");
+      for (const span of grid) {
+        if (span.of === of || !kin(owners[of], owners[span.of])) continue;
+        const inside = span.vertical
+          ? Math.abs(point[0] - span.x1) < 0.5 &&
+            point[1] > span.y1 + 0.5 &&
+            point[1] < span.y2 - 0.5
+          : Math.abs(point[1] - span.y1) < 0.5 &&
+            point[0] > span.x1 + 0.5 &&
+            point[0] < span.x2 - 0.5;
+        if (!inside) continue;
+        const heavier = Math.max(weight, span.weight);
+        const drawn = jointAt(point);
+        if (drawn) drawn.weight = Math.max(drawn.weight, heavier);
+        else joints.push({ at: point, weight: heavier, color });
+        rows.add("joint");
+      }
     }
   });
   for (const [index, { relations, heavy, moved, weight }] of paths.entries()) {
@@ -494,7 +463,14 @@ export function drawLines(layout, scene) {
         })
       : moved;
     const relationsNamed = strokedFor(layout.paths[index], standsOn).map(named);
-    for (const run of strokes(drawn, metrics.wire.radius, meetings.get(index))) {
+    // A style whose wires are mitered (`wireJoin: "miter"`) turns them square, with no rounding; every other style
+    // bends them round at the wire's radius.
+    const turn = C.look?.wireJoin === "miter" ? 0 : metrics.wire.radius;
+    const pieces = strokes(drawn, turn, hops.get(index) ?? [], lines.meet().hop * weight);
+    // A hop nearer than its radius to a stretch's end or to the arch before it is left straight
+    // (`stretch`, lines/strokes.mjs): the figure draws the crossing's row only where it arches a wire.
+    if (pieces.some((piece) => piece.arches > 0)) rows.add("crossing");
+    for (const run of pieces) {
       shapes.push(...strokeShapes(run, { color, weight, dash, seed: 100 + index * 13 }, C));
       stroked.push({
         relations: relationsNamed,
@@ -533,7 +509,7 @@ export function drawLines(layout, scene) {
         points: reverse ? moved.toReversed() : moved,
         count,
         color,
-        radius: metrics.wire.radius,
+        radius: turn,
         style: styles.count,
         ring: scene.ring ?? 0,
       };

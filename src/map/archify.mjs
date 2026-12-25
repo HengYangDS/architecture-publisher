@@ -74,6 +74,8 @@ const BESIDE = Object.freeze({ widths: [720, 600], limits: [2] });
 /** Archify narrows a reader canvas at or above this width-to-height ratio, which would shrink its labels. */
 const WIDE_RATIO = 1.54;
 const MARGIN = 40;
+/** The clear pad each diagram keeps between its nodes and routes and the viewBox edge, on every side. */
+const PAD = 16;
 /** Grid refusals a candidate answers by omitting the boundary, and then by giving way to another candidate. */
 const LAYOUT_REFUSALS = new Set([
   "layout_boundary_unplaced",
@@ -236,7 +238,7 @@ function diagramDocument(model, view, layout, width, quality) {
       type,
       label: component.label,
       ...(text ? { sublabel: text } : {}),
-      pos: [Math.round(card.x + MARGIN), Math.round(card.y + MARGIN)],
+      pos: [Math.round(card.x + MARGIN + PAD), Math.round(card.y + MARGIN + PAD)],
       size: [card.width, card.height],
     };
   });
@@ -290,7 +292,7 @@ function diagramDocument(model, view, layout, width, quality) {
   const entries = Object.fromEntries(
     [...kinds].map(([type, labels]) => [type, { label: labels.join(" / ").slice(0, 80) }]),
   );
-  const natural = Math.ceil(layout.height + MARGIN + LEGEND_BAND);
+  const natural = Math.ceil(layout.height + MARGIN + LEGEND_BAND + 2 * PAD);
   return {
     nodes: ids,
     height: natural,
@@ -304,7 +306,7 @@ function diagramDocument(model, view, layout, width, quality) {
         ...(model.locale && model.locale !== ARCHIFY_LOCALE ? { locale: model.locale } : {}),
         output: `${archifyIds([view.id]).get(view.id)}.html`,
         quality_profile: quality,
-        viewBox: [width, Math.max(natural, Math.ceil(width / WIDE_RATIO))],
+        viewBox: [width + 2 * PAD, Math.max(natural, Math.ceil((width + 2 * PAD) / WIDE_RATIO))],
         legend: { entries },
       },
       components,

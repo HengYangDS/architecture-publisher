@@ -277,7 +277,7 @@ has.
 
 ### Requirement: A strip's length
 
-The plates SHALL draw their largest part's strip 11 ems of a card's name long at the work's type step, on one scale for
+The plates SHALL draw their largest part's strip 10.5 ems of a card's name long at the work's type step, on one scale for
 every plate, and every card SHALL be at least as wide as its strip within its padding.
 
 #### Scenario: A strip keeps to its box
@@ -288,7 +288,7 @@ every plate, and every card SHALL be at least as wide as its strip within its pa
 #### Scenario: A smaller type step
 
 - **WHEN** a work is set at 18/14/14 px
-- **THEN** every plate draws its strips at 198 px for the largest part, and each key's sample strip shows that scale
+- **THEN** every plate draws its strips at 189 px for the largest part, and each key's sample strip shows that scale
 
 ### Requirement: One baseline a row
 

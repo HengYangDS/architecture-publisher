@@ -44,26 +44,28 @@ const typeset = await typesetWork(works.grouped);
  * anew on 2026-12-23, when every style came to stand on the plates' one grid: each figure takes its page's region, its
  * cards the grid's columns, and the files' number and size stand with a part's note. Recorded anew on 2026-12-24,
  * when a relation that skips rows came to be weighed against the wires of every row it passes: cards moved on the
- * strips' plate, the cards' plate and the group's pipeline view; the keys kept their bytes. A drawing reports what it
+ * strips' plate, the cards' plate and the group's pipeline view; the keys kept their bytes. Recorded anew on
+ * 2026-12-25, when a figure's field became its region alone and the grid measured its cards inside the hang: every
+ * plate of the work moved, and each key followed its plate but the cards' key. A drawing reports what it
  * draws
  * beside it, and no shape, run or key may differ. The bytes of a PDF and of its images are those of one platform's Typst and fonts, so no
  * digest of them is held here: `archpub compare` of whole plates, before and after, holds them.
  */
 const BEFORE = Object.freeze({
-  "strips/01-architecture.svg": "2af6de4d432e165853217a2e25fdf63a395944a79c2b42b0c400600b3592f379",
-  "strips/01-architecture.runs": "a1025f50cafec0fd303be10cfd9d2eb97616c4c8f3c7f0afbce2df4e8a91a97b",
+  "strips/01-architecture.svg": "e3af2599de3e5bc980b3fc355b3b0d6ea38402e9ed1859e26364703109e526da",
+  "strips/01-architecture.runs": "21d25559b2ef8c02c66583619ad7a2b730ed5415f1eee799d327cc3e894a2d10",
   "strips/01-architecture.legend":
-    "9df8d60324732c7ab12830544f0833ac27751d0f748663488d811b4a26481e09",
-  "cards/01-architecture.svg": "bfa2ce2041d13523d98a7a886bdebddc5fa11d424fa0eb2df64fcfcc1557e5a0",
-  "cards/01-architecture.runs": "0cdca91c3843601094bbf0b3ecbf3f7cc1e719f7e6f0f828b531db0f4228f736",
+    "cdbf7a17d97800a77a34e97d818c9fdfe17cdc35e2fa849b4b9805c67761afae",
+  "cards/01-architecture.svg": "0aa34c585814b1ec31b886082e6451955d0440ce39bc27f7706b8e5fcfaa60d9",
+  "cards/01-architecture.runs": "991cfd0dc58bca57ab33afe099343251d0272fe27d06212bfef974c270e65682",
   "cards/01-architecture.legend":
     "f0a8349549dad455f7d611466eaa3b30d8d8088cc0e40619b87df8c97a69053a",
-  "grouped/01-overview.svg": "56e27c7b4567293a428226d9610e8456bf9acf272fc24a68ecf3bb6e19b9268b",
-  "grouped/01-overview.runs": "a3e2c3b08d8e8d1ac29e8c6179e614ec2ed0ec8ca95e019fe573e8fc6085d3d3",
-  "grouped/01-overview.legend": "4e76fb20c1d30d7d3eb42e08928cf25e5344662c958a6c8dd18c52a2e67f3ded",
-  "grouped/02-pipeline.svg": "c2ea4253cfd81f5f32fb88ffe92f5a06bad1f3733d1bab04595c89f0f5ca93e3",
-  "grouped/02-pipeline.runs": "a1025f50cafec0fd303be10cfd9d2eb97616c4c8f3c7f0afbce2df4e8a91a97b",
-  "grouped/02-pipeline.legend": "d5b774a500553bbaa118d2e505eb86ca85eb6c6a6fa46a6e9bd22f9e0777ef47",
+  "grouped/01-overview.svg": "c97dc7bc20ae6e66309560a3c073c41ae75ad81a3ea34225f9257ef262694a4b",
+  "grouped/01-overview.runs": "aa63e430fde8e047286338c88082900acf7a624c74f9d7c799642feb1c26ed9f",
+  "grouped/01-overview.legend": "567bc7733e406d8fa58a96aed910997b41e21a2e0050d103b19a2ffffefc87a3",
+  "grouped/02-pipeline.svg": "5547b31c399f8d1da557859794a3e26827152c08f158d295cdaa6c151c8c475f",
+  "grouped/02-pipeline.runs": "21d25559b2ef8c02c66583619ad7a2b730ed5415f1eee799d327cc3e894a2d10",
+  "grouped/02-pipeline.legend": "2fa8a4e310245ff56e004a2e8e92af591a6c6ed7f4ef6876e99cbc4b2320c43e",
 });
 
 test("a drawing that reports what it drew draws the same bytes: shapes, runs and keys", () => {

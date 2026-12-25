@@ -59,8 +59,8 @@ test("the plates whose parts claim files is dated by the pin's commit in its key
     }),
     checkout,
   );
-  // The length its largest part is drawn at: 11 ems of a card's name at the largest type step, 24 px.
-  assert.equal(manifest.style.longest, 264);
+  // The length its largest part is drawn at: 10.5 ems of a card's name at the largest type step, 24 px.
+  assert.equal(manifest.style.longest, 252);
   // The key's commit date and the bands' spans, as the style records them: four bands, a week, a month, a quarter
   // and older.
   assert.deepEqual(manifest.style.bands, {

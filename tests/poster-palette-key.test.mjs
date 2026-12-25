@@ -85,7 +85,8 @@ test("a plate's key lists exactly the marks it shows, each with a real sample", 
       arrow: 11.6,
       label: "to Supplies",
     },
-    // Two lines end on a third of the same relations, at the dot a plate draws there: a relation's line, at its weight.
+    // Two lines that join at a dot: a relation's line, at its weight, in the quiet grey.
+    { shape: "joint", color: INDIGO.palette.mid, weight: 1.6, label: "lines joined" },
     { shape: "boundary", label: "The plates" },
     // Typst stands outside the boundary, on the ground of a part outside it.
     { shape: "outside", label: "outside" },
@@ -145,7 +146,7 @@ test("a band is named by its bounds in days after the entry that dates it, and t
   } = await platesIn(stripModel(), undated);
   assert.deepEqual(
     plain.legend.map(({ shape }) => shape),
-    ["band", "length", "count", "hub", "boundary", "outside"],
+    ["band", "length", "count", "hub", "joint", "boundary", "outside"],
   );
   // A plate whose parts own no files and whose relations cite none draws no strips or counts to key.
   const bare = validateModel(
@@ -285,7 +286,9 @@ test("the house tokens draw the plates of no style given, pinned by their digest
   // strip and a kind, and the wires were chosen anew. Until then it was 6c01760c….
   // Moved on 2026-12-24 by the long-wire placement: the cards and wires of the bank's two plates were chosen anew.
   // Until then it was 08847124….
-  const drawn = "c93b747c2a4a778048f4fe4752e4fca2db8d328a602d2dc7343b41bb07761402";
+  // Moved on 2026-12-25 by the merge with the arching crossing, the relation bus's one label and the region-inset
+  // field: the plates' wires and labels moved. Until then it was c93b747c….
+  const drawn = "46b9a41cae261d8a20f2def41de6ad04404980d87d5a907acd22e9059f0e40d1";
   const unnamed = await platesIn(model);
   assert.equal(digest(unnamed.plates), drawn);
   const named = await platesIn(model, { tokens: HOUSE_TOKENS });

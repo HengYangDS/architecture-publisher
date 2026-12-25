@@ -62,8 +62,9 @@ export function figuresOnGrid(scene, views, region) {
   ];
   /** @type {any} */
   let result = { figures: [] };
-  for (const widthAt of widthsAt)
-    for (const [index, step] of STEPS.entries()) {
+  // The largest step wins, in the card the words ask for or, failing that, in the widest the columns leave.
+  for (const [index, step] of STEPS.entries())
+    for (const widthAt of widthsAt) {
       result = at(scene, views, region, step, widthAt(step));
       if (!result.figures) continue;
       if (index) {
@@ -221,11 +222,21 @@ function figureOf(input, plate, region, set) {
       if (held.length === ASKED || (figure && !figure.made.layout.measures.crossings)) break;
     }
     if (!held.length) continue;
-    const { taken, figure: best } = held.reduce((a, b) => (b.figure.cost < a.figure.cost ? b : a));
-    const { crossings, routes, bends } = best.made.layout.measures;
-    const key = [crossings, best.cost, routes, bends, best.made.layout.height];
-    if (!winner || less(key, winner.key) < 0) winner = { key, taken, figure: best };
-    if (!crossings) break;
+    // The first arrangement in the wordless order that holds the words is taken unless its wires cross; then the
+    // cheapest of the first four that hold them wins: fewest crossings, then lowest cost.
+    const best = held
+      .map(({ taken, figure }) => {
+        const { crossings, routes, bends } = figure.made.layout.measures;
+        return {
+          taken,
+          figure,
+          key: [crossings, figure.cost, routes, bends, figure.made.layout.height],
+        };
+      })
+      .reduce((a, b) => (less(b.key, a.key) < 0 ? b : a));
+    if (!winner || less(best.key, winner.key) < 0)
+      winner = { key: best.key, taken: best.taken, figure: best.figure };
+    if (!best.key[0]) break;
   }
   if (!winner) return null;
   const { taken, figure: best } = winner;

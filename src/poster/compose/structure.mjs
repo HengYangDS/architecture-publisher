@@ -60,7 +60,7 @@ export function faultsOf({ measures, paths, labels }, hang, width) {
     ...paths.flatMap(({ points }) => points.map(([x]) => x)),
     ...labels.flatMap(({ x, width: words }) => [x, x + words]),
   ];
-  const past = [hang.x - Math.min(...across), Math.max(...across) - (width - hang.x)];
+  const past = [-Math.min(...across), Math.max(...across) - width];
   const lanes = past.filter((reach) => reach > 0).length;
   return {
     lanes,
@@ -100,13 +100,13 @@ const chosen = new WeakMap();
 const LETTERS = "abcdefghijklmnopqrstuvwxyz";
 
 /**
- * The region's columns at one type step: the field a figure is laid out in, which reaches `hang` px past the region on
- * each side so a lane or the boundary's edge runs outside the cards while they stand on the region's own edges, and the
- * widest a card may be. A card holds a name of `letters` letters in the style's own face, and `way` ems of a name lie
- * between each two for the wires (`plates.grid`, src/house.json); the region takes the number of columns whose cards
- * come nearest to that, and the ways keep their width.
+ * The region's columns at one type step: the field a figure is laid out in, which is the region itself, and `hang`,
+ * the inset its cards stand at so a lane or the boundary's edge runs outside the cards and reaches the region's edge
+ * and no further, and the widest a card may be. A card holds a name of `letters` letters in the style's own face, and
+ * `way` ems of a name lie between each two for the wires (`plates.grid`, src/house.json); the region takes the number
+ * of columns whose cards come nearest to that, and the ways keep their width.
  * @param {{ typefaces: any, style: any }} scene
- * @param {{ width: number, height: number }} region the box the cards fill, in px
+ * @param {{ width: number, height: number }} region the box the figure is laid out in, in px
  * @param {number} step
  */
 export function columnsIn({ typefaces, style }, region, step) {
@@ -116,17 +116,14 @@ export function columnsIn({ typefaces, style }, region, step) {
   const { letters } = HOUSE.plates.grid;
   const way = HOUSE.plates.grid.way * styles.name.size;
   const asked = (letters / LETTERS.length) * typefaces.measure(LETTERS, styles.name) + 2 * card.pad;
-  const columns = Math.max(1, Math.round((region.width + way) / (asked + way)));
-  const widest = Math.floor(Math.min(asked, (region.width - (columns - 1) * way) / columns));
+  // The columns and their ways stand inside the hang the cards keep from the region's sides.
+  const usable = Math.max(asked, region.width - 2 * hang.x);
+  const columns = Math.max(1, Math.round((usable + way) / (asked + way)));
+  const widest = Math.floor(Math.min(asked, (usable - (columns - 1) * way) / columns));
   return {
     hang,
     columns,
-    field: {
-      x: 0,
-      y: 0,
-      width: region.width + 2 * hang.x,
-      height: region.height + 2 * hang.y,
-    },
+    field: { x: 0, y: 0, width: region.width, height: region.height },
     widest,
     // A part drawn without a box is no narrower than half a card, in any words, so that its wires have the same room.
     least: Math.round(widest / 2),

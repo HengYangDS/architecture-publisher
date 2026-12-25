@@ -17,6 +17,7 @@ import { generalNotesOf } from "./notes-of.mjs";
 import { openedOf } from "./opened.mjs";
 import { notebookOf } from "./notebook.mjs";
 import { swissOf } from "./swiss.mjs";
+import { terminalOf } from "./terminal.mjs";
 import { whereaboutsOf } from "./whereabouts.mjs";
 import { platesWordsOf } from "./words.mjs";
 
@@ -430,6 +431,20 @@ export function platesRecord(input) {
         total: plates.length,
         model,
         words,
+        release,
+        short,
+        date,
+        publisher: input.publisher,
+      }),
+      // The terminal page's record: the facts line, the paths list, the counts of the status bar and its foot.
+      terminal: terminalOf({
+        plate,
+        number,
+        total: plates.length,
+        model,
+        words,
+        facts,
+        drawn: drawn[index],
         release,
         short,
         date,

@@ -243,16 +243,15 @@ test("a wire and its words leave their region only on a page that leaves them ro
   ];
   for (const name of ["register", "monograph", "signature", "swiss", "notebook"]) {
     const { plates } = await drawn(graph(8, edges, [], tiers), name);
-    for (const { hang, width, step, report } of plates) {
+    for (const { width, step, report } of plates) {
       if (step === HOUSE.plates.grid.steps.at(-1)) continue;
       const across = [
         ...report.paths.flatMap(({ points }) => points.map(([x]) => x)),
         ...report.labels.flatMap(({ box }) => [box.x, box.x + box.width]),
       ];
-      assert.ok(
-        Math.min(...across) >= hang.x - 0.5 && Math.max(...across) <= width - hang.x + 0.5,
-        name,
-      );
+      // The region is the figure's field and `hang` the inset its cards stand at, so an outer lane runs inside the
+      // region's edge, in the band between the cards and the edge.
+      assert.ok(Math.min(...across) >= -0.5 && Math.max(...across) <= width + 0.5, name);
     }
   }
 });

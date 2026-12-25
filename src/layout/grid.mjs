@@ -7,7 +7,7 @@ import {
   straightArrows,
   straighten,
 } from "./channels.mjs";
-import { measureLayout } from "./measure.mjs";
+import { measureLayout, ROUTE } from "./measure.mjs";
 import { classifyRelations, placeRows, splitCrossedBuses } from "./placement.mjs";
 import { ROW_LIMIT, viewRows } from "./rows.mjs";
 
@@ -481,6 +481,29 @@ function drawLayout(view, metrics, rows, placement, boundaryName) {
             edge < center
               ? Math.max(center, edge + label.width / 2 + 10)
               : Math.min(center, edge - label.width / 2 - 10);
+    // A label set over another relation's turn reads as that relation's label, so it moves along its wire clear of it.
+    const top = y - label.height / 2;
+    for (const { relations: others, points } of paths)
+      for (const [x, turn] of points.slice(1, -1)) {
+        if (others.some(({ id }) => id === relation.id)) continue;
+        const across = Math.max(top - turn, turn - top - label.height);
+        if (!(across > 0 && across < ROUTE.join)) continue;
+        if (!(
+          x > center - label.width / 2 - ROUTE.label && x < center + label.width / 2 + ROUTE.label
+        ))
+          continue;
+        const [low, high] = [left.x + left.width + label.width / 2, right.x - label.width / 2];
+        const [before, after] = [
+          x - ROUTE.label - label.width / 2 - 1,
+          x + ROUTE.label + label.width / 2 + 1,
+        ];
+        center =
+          before >= low && (after > high || center - before <= after - center)
+            ? before
+            : after <= high
+              ? after
+              : Math.max(low, Math.min(high, center));
+      }
     labels.push(
       settled({
         relations: [relation],

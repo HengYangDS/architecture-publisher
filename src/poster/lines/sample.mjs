@@ -14,7 +14,7 @@ const SHOWN = Object.freeze({
 
 /**
  * A row of the table of lines drawn alone in a box, with the pen, the weight, the colour and the arrowhead a figure
- * draws it with, for a key: a relation's line with its head, a joint with its dot, a crossing on its bridge, or the
+ * draws it with, for a key: a relation's line with its head, a joint with its dot, a crossing with its arch, or the
  * boundary's edge.
  * @param {string} row
  * @param {{ x: number, y: number, width: number, height: number }} box
@@ -23,14 +23,14 @@ const SHOWN = Object.freeze({
  */
 export function lineSample(row, { x, y, width, height }, { colors: C, lines, arrow }) {
   const middle = y + height / 2;
-  const straight = (
-    /** @type {number[][]} */ points,
-    /** @type {any} */ look,
-    seed = 100,
-    /** @type {import("./strokes.mjs").Meeting[]} */ meetings = [],
-  ) =>
-    strokes(points, 0, meetings).flatMap((run) =>
-      strokeShapes(run, { ...look, dash: dashOf(look.dash), seed }, C),
+  const straight = (/** @type {number[][]} */ points, /** @type {any} */ look, seed = 100) =>
+    strokeShapes(
+      {
+        d: points.map(([a, b], at) => `${at ? "L" : "M"}${fixed(a)},${fixed(b)}`).join(" "),
+        points,
+      },
+      { ...look, dash: dashOf(look.dash), seed },
+      C,
     );
   if (row === "boundary") {
     const edge = lines.boundary();
@@ -63,7 +63,7 @@ export function lineSample(row, { x, y, width, height }, { colors: C, lines, arr
       `<circle cx="${fixed(centre)}" cy="${fixed(middle)}" r="${fixed(lines.meet().dot * look.weight)}" fill="${look.color}"/>`,
     ];
   if (row === "crossing") {
-    const { arch, gap } = lines.meet();
+    const hop = lines.meet().hop * look.weight;
     return [
       ...straight(
         [
@@ -71,18 +71,16 @@ export function lineSample(row, { x, y, width, height }, { colors: C, lines, arr
           [right, middle],
         ],
         look,
-        100,
-        [{ at: [centre, middle], half: arch, over: true }],
       ),
-      ...straight(
+      ...strokes(
         [
           [centre, y],
           [centre, y + height],
         ],
-        look,
-        113,
-        [{ at: [centre, middle - arch], half: gap * look.weight }],
-      ),
+        0,
+        [[centre, middle]],
+        hop,
+      ).flatMap((run) => strokeShapes(run, { ...look, dash: dashOf(look.dash), seed: 113 }, C)),
     ];
   }
   const size = arrow * lines.arrow(look.heavy);

@@ -20,8 +20,8 @@ import { icons } from "./fixtures/strips.mjs";
 
 const STYLES = Object.freeze(Object.keys(HOUSE.styles));
 /** The styles whose page draws its key from the figure's own pen. */
-const SAMPLED = Object.freeze(["swiss", "notebook"]);
-/** The style that draws no box round a part, whose cards are as wide as their words. */
+const SAMPLED = Object.freeze(["swiss", "notebook", "terminal"]);
+/** The style that draws no box round a part, whose cards are as wide as its words. */
 const UNBOXED = "monograph";
 
 /** Each style's own faces: a card is as wide as its words in the face they are set in. */
@@ -88,7 +88,7 @@ test("a view's rows and columns are the same in any words", async () => {
   }
 });
 
-test("a work has one type step and one card, and every figure reaches the sides of its region", () => {
+test("a work has one type step and one card, and every figure keeps all it covers inside its region", () => {
   for (const name of STYLES) {
     const body = HOUSE.styles[name].page?.body ?? HOUSE_REGION;
     const plates = drawn[name];
@@ -98,27 +98,37 @@ test("a work has one type step and one card, and every figure reaches the sides 
       const frame = plateFrame(plate, HOUSE);
       const boxes = plate.report.parts.map((/** @type {any} */ { box }) => box);
       const at = (/** @type {number} */ px) => px / frame.pixelsPerPoint;
-      const said = `${name}, ${plate.views}`;
-      // Its cards reach the sides, or a wire that runs round them or its words, for which the columns draw in, do.
-      const wires = [
-        ...plate.report.paths.flatMap(({ points }) => points.map(([x]) => x)),
-        ...plate.report.labels.flatMap(({ box }) => [box.x, box.x + box.width]),
-      ];
-      const left = frame.x + at(Math.min(...wires, ...boxes.map(({ x }) => x)));
-      const right = frame.x + at(Math.max(...wires, ...boxes.map(({ x, width }) => x + width)));
-      assert.ok(left < body.left + 1, `${said} starts at ${left}`);
-      if (name !== UNBOXED) {
-        assert.ok(right > body.right - 1, `${said} ends at ${right}`);
-        // No card is stretched: each is the one card, and that is no wider than the widest name, kind or strip asks.
+      // The field is the region: nothing hangs past the body on any side.
+      assert.ok(Math.abs(frame.x - body.left) < 1, `${plate.views} is framed at ${frame.x}`);
+      assert.ok(Math.abs(frame.y - body.top) < 1, `${plate.views} is framed at ${frame.y}`);
+      assert.ok(Math.abs(frame.x + frame.width - body.right) < 1, `${plate.views} is framed wide`);
+      assert.ok(
+        Math.abs(frame.y + frame.height - body.bottom) < 1,
+        `${plate.views} is framed tall`,
+      );
+      // Cards stand at least one hang inside the region on each side, leaving the lanes a clear band inside it; a
+      // figure whose outer wire had to run inside draws its columns in further.
+      const inset = at(plate.hang.x);
+      const left = frame.x + at(Math.min(...boxes.map(({ x }) => x)));
+      const right = frame.x + at(Math.max(...boxes.map(({ x, width }) => x + width)));
+      assert.ok(
+        left >= body.left + inset - 1 && left < body.left + inset + 2,
+        `${plate.views} starts at ${left}`,
+      );
+      assert.ok(
+        right <= body.right - inset + 1 && right > body.right - inset - 2 * inset,
+        `${plate.views} ends at ${right}`,
+      );
+      // Down the page the cards keep the same inset at the top and the foot.
+      const top = frame.y + at(Math.min(...boxes.map(({ y }) => y)));
+      const bottom = frame.y + at(Math.max(...boxes.map(({ y, height }) => y + height)));
+      assert.ok(top - body.top >= at(plate.hang.y) - 1, `${plate.views} down`);
+      assert.ok(body.bottom - bottom >= at(plate.hang.y) - 1, `${plate.views} down`);
+      if (name !== UNBOXED)
         assert.deepEqual(
           [...new Set(boxes.map(({ width }) => width))],
           [plate.composition.grid.card],
         );
-      }
-      // Down the page the boundary's edge, where it encloses the first or the last row, is what reaches the side.
-      const top = frame.y + at(Math.min(...boxes.map(({ y }) => y)));
-      const bottom = frame.y + at(Math.max(...boxes.map(({ y, height }) => y + height)));
-      assert.ok(top - body.top < 24 && body.bottom - bottom < 16, `${said} down`);
     }
   }
 });
@@ -332,7 +342,7 @@ test("relations that share their words and relations that do not take the same r
   assert.ok(compared >= 12, `only ${compared} graphs were compared`);
 });
 
-test("a small view spreads over its region, and a part alone stands in its middle", async () => {
+test("a small view spreads over its region's card band, and a part alone stands in its middle", async () => {
   const tree = await drawnGraph(
     4,
     [
@@ -345,7 +355,7 @@ test("a small view spreads over its region, and a part alone stands in its middl
   const xs = tree.report.parts.map(({ box }) => [box.x - tree.hang.x, box.x + box.width]);
   const { body } = HOUSE.styles.notebook.page;
   assert.ok(Math.min(...xs.map(([left]) => left)) < 1);
-  const right = tree.hang.x + (body.right - body.left) * HOUSE.plate.pixelsPerPoint;
+  const right = (body.right - body.left) * HOUSE.plate.pixelsPerPoint - tree.hang.x;
   assert.ok(Math.abs(Math.max(...xs.map(([, end]) => end)) - right) < 1.5);
   const alone = await drawnGraph(1, [], String);
   const [{ box }] = alone.report.parts;

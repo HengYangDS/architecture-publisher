@@ -33,12 +33,17 @@ const LIMITS = Object.freeze({ effective: 1.0, core: 1, pitch: 2 });
 /** Image px to a page point, and to a px of the plate's drawing space. */
 const PX = WIDTH / HOUSE.page.width;
 const UNIT = PX / HOUSE.plate.pixelsPerPoint;
-const across = (x) => HOUSE_BODY.x * PX + x * UNIT;
-const down = (y) => HOUSE_BODY.y * PX + y * UNIT;
 const BODY = Object.freeze({
   width: HOUSE_BODY.width * HOUSE.plate.pixelsPerPoint,
   height: HOUSE_BODY.height * HOUSE.plate.pixelsPerPoint,
 });
+/** Where the figure stands on the page, in points, as the plates' own frame places it. */
+const FRAME = plateFrame(
+  { width: BODY.width, height: BODY.height, reading: "none", ...STANDS },
+  HOUSE,
+);
+const across = (x) => FRAME.x * PX + x * UNIT;
+const down = (y) => FRAME.y * PX + y * UNIT;
 
 const rgb = (color) => [1, 3, 5].map((at) => Number.parseInt(color.slice(at, at + 2), 16));
 /** A colour as itself, and reduced to grey by its luminance. */

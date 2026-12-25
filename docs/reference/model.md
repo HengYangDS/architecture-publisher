@@ -135,6 +135,15 @@ A component has an `id`, a `label` and optionally a `kind`, `details`, a
 a `label` and the same optional `details`, `status` and `files`. A relation
 may not connect a component to itself.
 
+A relation's `label` is its description: one short phrase read along the
+relation's direction, from its source to its target, without a closing full
+stop and without repeating the target card's own name. Relations that share
+one source or join into one card and state the same thing may carry the same
+phrase; a plate then writes it once, on the stretch every one of them travels.
+Relations that state different things write different phrases, and each keeps
+its words on its own line. The figure never rewords or omits a relation's
+description.
+
 - `details` maps a short name to text or a list of texts, such as
   `{ "technology": "Go", "owns": ["accounts", "tokens"] }`. A name keeps to its
   [rule](#values). A plate sets a component's details in its
@@ -350,8 +359,9 @@ The file states the page style as `house`, the plates' `palette` and the look of
 
 It holds only `$schema`, `house`, `palette` and `kinds`. `house` is one of the
 page styles the house holds: `register` (考工, the first), `drawing` (图样, a drawing sheet), `monograph`
-(书志), `signature` (本色, one ink), `swiss` (瑞士, a grid poster) and `notebook` (札记, dot-grid paper with
-hand-drawn figures); a style the house does not hold is refused at `/style/house`. A kind the file
+(书志), `signature` (本色, one ink), `swiss` (瑞士, a grid poster), `notebook` (札记, dot-grid paper with
+hand-drawn figures) and `terminal` (终端, a dark console in a monospaced face); a style the house does not hold is
+refused at `/style/house`. A kind the file
 names must be one the model declares. A problem is reported at `/style` plus its
 place in the file, and its message names the file. A model naming no style file,
 or whose file names no page style, takes the house's first style.
@@ -384,7 +394,7 @@ strip has the same thickness.
 
 <!-- strip-length: written from src/house.json by tools/docs/references.mjs; do not edit -->
 
-The plates draw their largest part 11 ems of a card's name long, at the work's own type step, so every strip stands within its card and all are read on one scale.
+The plates draw their largest part 10.5 ems of a card's name long, at the work's own type step, so every strip stands within its card and all are read on one scale.
 
 <!-- end of strip-length -->
 

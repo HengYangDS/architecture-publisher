@@ -21,12 +21,12 @@ const LEVELS = Object.freeze({ weight: 3 });
 
 /**
  * The channel a row is read on, from what it holds: a pattern where it has a dash, a mark where two lines meet where it
- * has a dot or a bridge, a weight where it has a stroke or a factor of the relation's, and a number where it has none.
+ * has a dot or a hop, a weight where it has a stroke or a factor of the relation's, and a number where it has none.
  */
 export const channelOf = (row) => {
   if (row.dash) return "pattern";
   if (row.dot) return "dot";
-  if (row.arch) return "bridge";
+  if (row.hop) return "hop";
   return "stroke" in row || "factor" in row ? "weight" : "number";
 };
 

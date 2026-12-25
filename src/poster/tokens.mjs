@@ -128,7 +128,8 @@ export const HOUSE_STYLE = Object.freeze({ tokens: HOUSE_TOKENS });
  * @param {import("./strip.mjs").Tokens} tokens
  */
 export function colorsOf({ palette, figure, dye, style = null }) {
-  // A style's figure names its colours by role: the ink, the palette's middle grey, its accent, the paper, or none.
+  // A style's figure names its colours by role: the ink, the palette's middle grey, its accent, the paper, a dye step,
+  // or none.
   const look = style?.figure ?? null;
   const role = (name, otherwise) =>
     ({
@@ -137,13 +138,20 @@ export function colorsOf({ palette, figure, dye, style = null }) {
       accent: palette.ochre,
       paper: palette.paper,
       field: dye.newest,
+      newest: dye.newest,
+      newer: dye.newer,
+      older: dye.older,
+      oldest: dye.oldest,
       none: "none",
     })[name] ?? otherwise;
   // A style whose parts are flat fields filled by their kind's category (`fill: "kind"`) draws each category in
   // the role its kind's category takes (see fillRoleOf): the name prints in the ink that contrasts with the fill.
   // A style that draws its parts by hand (`figure.hand`) keeps every field the paper, in an ink outline's weight
   // by category: the accent's category hatched in its orange, the outside category heavier, the database twice.
+  // A style that outlines them (`figure.outline`) keeps every field the ground, edged in its category's colour and
+  // the database a second outline inside it.
   const hand = look?.fill === "kind" && look?.hand ? look.hand : null;
+  const outline = look?.fill === "kind" && !hand && look?.outline ? look.outline : null;
   const fillRoles = Object.freeze(
     hand
       ? {
@@ -180,22 +188,44 @@ export function colorsOf({ palette, figure, dye, style = null }) {
             double: false,
           }),
         }
-      : {
-          accent: Object.freeze({
-            fill: palette.ochre,
-            ink: palette.paper,
-            stroke: "none",
-            weight: 0,
-          }),
-          ink: Object.freeze({ fill: palette.ink, ink: palette.paper, stroke: "none", weight: 0 }),
-          paper: Object.freeze({
-            fill: palette.paper,
-            ink: palette.ink,
-            stroke: palette.ink,
-            weight: 4.8,
-          }),
-          field: Object.freeze({ fill: dye.newest, ink: palette.ink, stroke: "none", weight: 0 }),
-        },
+      : outline
+        ? Object.fromEntries(
+            ["accent", "ink", "paper", "field"].map((roleName) => {
+              const colour = role(outline.colors[roleName], outline.colors[roleName]);
+              return [
+                roleName,
+                Object.freeze({
+                  fill: palette.paper,
+                  ink: palette.ink,
+                  kind: colour,
+                  stroke: colour,
+                  weight: outline.weight,
+                  double: roleName === "paper",
+                }),
+              ];
+            }),
+          )
+        : {
+            accent: Object.freeze({
+              fill: palette.ochre,
+              ink: palette.paper,
+              stroke: "none",
+              weight: 0,
+            }),
+            ink: Object.freeze({
+              fill: palette.ink,
+              ink: palette.paper,
+              stroke: "none",
+              weight: 0,
+            }),
+            paper: Object.freeze({
+              fill: palette.paper,
+              ink: palette.ink,
+              stroke: palette.ink,
+              weight: 4.8,
+            }),
+            field: Object.freeze({ fill: dye.newest, ink: palette.ink, stroke: "none", weight: 0 }),
+          },
   );
   const fills =
     look?.fill === "kind"
@@ -213,7 +243,7 @@ export function colorsOf({ palette, figure, dye, style = null }) {
     fills,
     paper: palette.paper,
     ink: palette.ink,
-    muted: palette.soft,
+    muted: role(look?.muted, palette.soft),
     faint: figure.retired,
     line: role(look?.line, palette.mid),
     hub: role(look?.hub, dye.oldest),
@@ -258,15 +288,11 @@ export function linesOf(table = HOUSE.lines) {
     /** How many times as large the arrowhead of a line is when it carries emphasis. */
     arrow: (emphasis = false) => (emphasis ? row("emphasis").arrow : 1),
     boundary: () => ({ stroke: row("boundary").stroke, dash: pattern("boundary") }),
-    /** How a line reads where it meets another: the radius of the dot that marks a joint, where one wire ends on another
-     * (IEEE Std 315-1975 §3.1.6), and the gap the wire below leaves either side of a bridge's crown, as factors of the
-     * line's own weight; and the radius of the bridge on which one wire runs over another it does not join, in px, a
-     * factor of a relation's weight, so that every bridge of a figure is one size. */
-    meet: () => ({
-      dot: row("joint").dot,
-      gap: row("crossing").gap,
-      arch: row("crossing").arch * row("relation").stroke,
-    }),
+    /** How a line reads where it meets another, as factors of the line's own weight: the radius of the dot that marks a
+     * joint, where one wire ends on another (IEEE Std 315-1975 §3.1.6), and the radius of the arch a wire takes over
+     * another it crosses without joining (§3.1.5, a crossing not connected). A factor of the weight, not a size, so
+     * the dot and the arch keep their share of the line at every weight. */
+    meet: () => ({ dot: row("joint").dot, hop: row("crossing").hop }),
     /** The pattern of a planned or a retired part or relation, or of a relation another relation already leads to. */
     status: (status) => pattern(status),
     /** The pattern of a relation another relation already leads to. */

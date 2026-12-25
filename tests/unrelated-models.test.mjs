@@ -14,9 +14,10 @@ const [typefaces, icons] = await Promise.all([loadTypefaces(), loadIcons()]);
 // general: every view is admitted and composed as a plate, and few of its wires cross or turn
 // beside a card they do not connect: the crossings and the turns of each view, as they stand. The
 // sandbox's two outside parts share a row with a part inside, so its boundary holds half the
-// region, and the arrangement without a crossing leaves the paper over them blank.
+// region, and inside the region the best arrangement crosses two lines; the arrangement without a
+// crossing stood only in the paper outside the region, which a figure no longer reaches.
 for (const [file, views] of [
-  [CONTEXT_MODE_MODEL, { overview: [0, 0], sandbox: [0, 0], retrieval: [0, 1] }],
+  [CONTEXT_MODE_MODEL, { overview: [0, 0], sandbox: [2, 0], retrieval: [0, 1] }],
   [BROWSER_USE_MODEL, { overview: [0, 0], perception: [0, 0], action: [0, 0] }],
 ]) {
   test(`the ${path.basename(file, ".json")} model is admitted in every view`, async () => {

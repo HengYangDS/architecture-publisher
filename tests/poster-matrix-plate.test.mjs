@@ -68,10 +68,7 @@ test("a matrix stands in the region its rows would, and its parts' notes stand b
   const [matrix] = await platesOf(wiredModel(WIRING, "matrix", ...says));
   assert.deepEqual([rows.composition.kind, matrix.composition.kind], [undefined, "matrix"]);
   assert.deepEqual(matrix.region, rows.region);
-  assert.deepEqual(
-    [matrix.width + 2 * rows.hang.x, matrix.height + 2 * rows.hang.y],
-    [rows.width, rows.height],
-  );
+  assert.deepEqual([matrix.width, matrix.height], [rows.width, rows.height]);
   // A plate never drops what its parts state for a figure (the holder, 2026-12-08).
   assert.equal(matrix.reading, "notes");
   assert.equal(matrix.composition.notes.count, rows.composition.notes.count);

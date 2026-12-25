@@ -251,12 +251,12 @@ test("the key lists no kind, and holds the strip's entries, the count, the hub, 
     assert.ok(texts.includes(said), said);
   }
   // What a card cannot say where it stands: the pin's date and, after it, the age bands its strips hold and it
-  // dates, the scale bar, the count beside a relation, the hub's line, the boundary and, since Typst stands outside
-  // it, the ground of a part outside. An entry holds its shape, its label and its sample's own fields, and names no
-  // group.
+  // dates, the scale bar, the count beside a relation, the hub's line, the dot where two lines join, the boundary
+  // and, since Typst stands outside it, the ground of a part outside. An entry holds its shape, its label and its
+  // sample's own fields, and names no group.
   assert.deepEqual(
     plate.legend.map(({ shape }) => shape),
-    ["reference", "band", "band", "length", "count", "hub", "boundary", "outside"],
+    ["reference", "band", "band", "length", "count", "hub", "joint", "boundary", "outside"],
   );
   assert.deepEqual(plate.legend.slice(-2), [
     { shape: "boundary", label: "The plates" },
