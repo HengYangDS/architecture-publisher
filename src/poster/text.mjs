@@ -1,12 +1,11 @@
-import fs from "node:fs/promises";
 import path from "node:path";
-import { pathToFileURL } from "node:url";
 import { SPACE, UNSPACED, atoms, joined, orphan } from "../breaks.mjs";
 import { HOUSE } from "../house.mjs";
 import { detailPieces, detailsText } from "../locale.mjs";
 import { kerningOf } from "./kerning.mjs";
 import { refuse } from "../refusal.mjs";
 import { verifySupply } from "../supply.mjs";
+import { parseFontFile } from "../typeface.mjs";
 
 /**
  * A text style: its size, weight and line pitch, and its face, the house's sans for figure text unless it names the
@@ -28,12 +27,7 @@ const loaded = new Map();
 export async function loadTypefaces(faces = HOUSE.faces, titleWeight = 400) {
   const key = JSON.stringify([faces, titleWeight]);
   if (loaded.has(key)) return loaded.get(key);
-  const [house, fonts, reader] = await Promise.all([
-    verifySupply("house"),
-    verifySupply("fonts"),
-    verifySupply("opentype"),
-  ]);
-  const opentype = await import(pathToFileURL(path.join(reader.root, "opentype.mjs")).href);
+  const [house, fonts] = await Promise.all([verifySupply("house"), verifySupply("fonts")]);
   /** @type {Map<any, (left: number, right: number) => number>} */
   const kerning = new Map();
   /**
@@ -60,11 +54,13 @@ export async function loadTypefaces(faces = HOUSE.faces, titleWeight = 400) {
     const file = upright.reduce((best, entry) =>
       Math.abs(entry.weight - weight) < Math.abs(best.weight - weight) ? entry : best,
     );
-    const bytes = await fs.readFile(path.join(supply.root, file.path));
-    const buffer = bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength);
-    const parsed = opentype.parse(buffer);
-    if (supply === house) kerning.set(parsed, kerningOf(buffer));
-    return parsed;
+    const filePath = path.join(supply.root, file.path);
+    const held = await parseFontFile(filePath, { keepBuffer: supply === house });
+    if (supply === house) {
+      held.kerning ??= kerningOf(/** @type {ArrayBuffer} */ (held.buffer));
+      kerning.set(held.parsed, held.kerning);
+    }
+    return held.parsed;
   };
   const han = await face(fonts, faces.han, 400);
   /** @type {Array<[number | "serif" | "display" | "italic" | "mono", any[]]>} */
