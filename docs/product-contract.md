@@ -2,8 +2,7 @@
 subject: architecture-publisher:product-contract
 role: policy
 state: canonical
-relations:
-  canonical_for: product meaning, inputs, outputs and quality boundaries
+relations: {}
 ---
 
 # Architecture Publisher product contract
