@@ -27,8 +27,9 @@
 
 ## 4. Acceptance
 
-- [ ] 4.1 Build the six published works in both languages in every style and show the owner the four styles. Done when the
-      owner accepts them or names what to change.
+- [x] 4.1 Build the six published works in both languages in every style and show the owner the four styles. Done when the
+      owner accepts them or names what to change. Accepted 2026-12-26 14:22 on 4011ab0a: 73 built, 11 drawing refused
+      (fixed columns); the owner's notes go to later Changes.
 - [x] 4.2 Obtain one independent review of the whole Change and resolve its findings. Done when none is open. Review
       of 18d9bd21 returned nine findings, all resolved in 2160267a.
 - [x] 4.3 Run the light suite and the heavy tests. Done when both pass on one head. Whole suite on fc879c4e: 1051
