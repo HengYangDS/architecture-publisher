@@ -242,7 +242,7 @@ test("a wire and its words leave their region only on a page that leaves them ro
     [3, 4, 5, 6],
     [7, 8],
   ];
-  for (const name of ["register", "monograph", "signature", "swiss", "notebook"]) {
+  for (const name of ["register", "monograph", "swiss", "notebook"]) {
     const { plates } = await drawn(graph(8, edges, [], tiers), name);
     for (const { width, step, report } of plates) {
       if (step === HOUSE.plates.grid.steps.at(-1)) continue;

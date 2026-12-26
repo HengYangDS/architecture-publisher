@@ -531,6 +531,7 @@
   hrule(_frame.rule)
   tx(margin, _frame.foot, link(<archpub-contents>, words.foot), size: "small", fill: soft)
   let at = margin + measure(text(size: sizes.small, words.foot)).width
+  let facts = ((label: plates-record.style.label, value: plates-record.style.name, url: none),) + facts
   for fact in facts {
     at += 28pt
     tx(at, _frame.foot, fact.label, size: "small", fill: soft)
@@ -994,7 +995,7 @@
   let s = p.sheet
   // A drawing set rules its title block in ink, as heavy as its frame's inner border is fine; a style without a
   // frame has no heavy rule to give it, so it keeps the house's foot.
-  let drawn = _foot-look == "title-block" and _page-look != none and _page-look.frame != none
+  let drawn = _foot-look == "title-block" and _page-look != none and _page-look.at("frame", default: none) != none
   let block-hair = if drawn { ink } else { rule }
   if drawn {
     let heavy = _page-look.frame.heavy * 1pt
@@ -1019,7 +1020,11 @@
     let locator = if drawn { 0pt } else {
       measure(name(s.locator.label)).width + between + numbers.sum() + s.locator.groups.map(squares).sum() + (s.locator.groups.len() - 1) * group
     }
-    if widths.sum() + gap * s.cells.len() + locator > page-width - 2 * margin {
+    // A style that counts what the work does not vouch for states the count in the title block, clear of the
+    // locator and in the accent when there is any.
+    let count = if _counts-unverified { p.at("unverified", default: none) } else { none }
+    let count-gap = if count == none { 0pt } else { measure(text(size: sizes.small, count.text)).width + 24pt }
+    if widths.sum() + gap * s.cells.len() + locator + count-gap > page-width - 2 * margin {
       panic("plates_title_block_too_long: " + p.title)
     }
     let x = margin
@@ -1027,6 +1032,10 @@
       if i > 0 { hair(x - gap / 2) }
       place(top + left, dx: x, dy: y, if i == 0 { link(<archpub-contents>, cell(c)) } else { cell(c) })
       x += widths.at(i) + gap
+    }
+    if count != none {
+      txr(page-width - margin - locator - 24pt, y, 640pt, count.text, size: "small",
+        fill: if count.parts + count.relations > 0 { unverified } else { soft })
     }
     if not drawn {
       let lx = page-width - margin - locator
@@ -1561,7 +1570,7 @@
   // The foot: a heavy rule over a line of facts at the left and the publisher at the right.
   at(m, pt(s.foot.ruleTop), rect(width: across, height: pt(s.foot.ruleHeight), fill: ink))
   let joined(facts) = up(facts.filter(fact => fact != none and fact != "").join("   "))
-  let work = set-run(joined((sw.foot.work, sw.foot.revision, sw.foot.date)), pt(s.foot.size), weight: "bold", tracking: track(1.2))
+  let work = set-run(joined((sw.foot.work, sw.foot.revision, sw.foot.date, p.style.label + " " + p.style.name)), pt(s.foot.size), weight: "bold", tracking: track(1.2))
   let publisher = set-run(joined((sw.foot.publisher, sw.foot.license)), pt(s.foot.size), tracking: track(1.2))
   context {
     let (left-w, right-w) = (measure(work).width, measure(publisher).width)
@@ -1627,7 +1636,7 @@
       rotate(tape.rotate * 1deg, origin: center, rect(width: pt(tape.width), height: pt(tape.height), stroke: none,
         fill: rgb(tape.fill).transparentize(100% - tape.opacity * 100%))))
   }
-  let facts = (nb.foot.work, nb.foot.revision, nb.foot.date, nb.foot.publisher, nb.foot.license)
+  let facts = (nb.foot.work, nb.foot.revision, nb.foot.date, nb.foot.publisher, nb.foot.license, p.style.label + " " + p.style.name)
   let foot = text(size: pt(s.foot.size), facts.filter(fact => fact != none and fact != "").join(" · "))
   context if measure(foot).width > page-width - 2 * margin { refused("the foot is wider than the page") }
   run(margin, pt(s.foot.baseline), foot, pt(s.foot.size), fill: ink.lighten(35%))
@@ -1742,6 +1751,7 @@
     [#str(c.paths) #h(0.3em) #up(c.labels.paths)],
   )
   if tm.hub != none { pieces.push([#text(fill: rgb(st.square))[■] #h(0.3em) #up(tm.hub)]) }
+  pieces.push([#up(p.style.label) #h(0.3em) #p.style.name])
   if tm.foot.license != none { pieces.push([#tm.foot.license]) }
   let content = pieces.join("  │  ")
   let bar = text(size: pt(st.size), weight: "bold", fill: paper, tracking: track(0.8), top-edge: "baseline", bottom-edge: "baseline", content)
@@ -2620,7 +2630,7 @@
   set document(title: r.title + ": " + words.plates, author: r.editors, description: r.summary,
     keywords: r.keywords, date: date)
   set page(width: page-width, height: page-height, margin: 0pt, fill: paper,
-    background: if _notebook-look != none { _notebook-dots() } else if _page-look != none and _page-look.frame != none { _zone-frame(_page-look.frame) })
+    background: if _notebook-look != none { _notebook-dots() } else if _page-look != none and _page-look.at("frame", default: none) != none { _zone-frame(_page-look.frame) })
   set text(lang: r.locale.split("-").first(), region: if "-" in r.locale { r.locale.split("-").last() } else { none },
     font: sans, size: sizes.text, fill: ink, stretch: 100%)
   set par(leading: _text.leading, spacing: _text.leading)

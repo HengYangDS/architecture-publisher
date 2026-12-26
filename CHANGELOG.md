@@ -130,6 +130,19 @@ remain pre-release contracts and may contain incompatible changes.
 
 ### Changed
 
+- Every page style prints its own name in its foot, labelled with the plates' word for a style in the model's language
+  (样式, 樣式, Style, Estilo, 스타일): a cell of the title block, a fact of the line foot, a word of the Swiss and
+  notebook feet and a piece of the terminal status bar. The name is the house's, from `styles.<name>.name`, Chinese
+  for a Chinese model and English otherwise.
+- A hand-drawn wire closes every rounded corner: the notebook's pen draws the bend as part of the stroke, so the
+  stretches on either side meet it with no gap.
+- `register` (考工) takes over the practices of the retired `signature` style: its reading column tables the parts with
+  the files each claims at the pin (the accent on a part that claims none) or closes each note with the count and a
+  hair rule, its foot counts the parts that claim no file and the relations that cite none (the title block gains the
+  count beside the locator), its titles are set semibold in Source Sans 3 and its figures do not lift.
+- **Breaking**: the page style `signature` (本色) is retired, with its one-ink palette treatment (`ink.dye`). A style
+  file that names `signature` is refused as an unknown page style; a work that names no style takes `register`. 本色
+  is to be designed anew.
 - A font file is read and parsed once in a process, however many roles, page styles and the overview's glyph check
   name it. The hosted verification's macOS job ran out of heap in `tests/plate-grid.test.mjs` on 2026-12-25, which
   parsed the bundled CJK faces again for every role that named them; that file's peak memory falls from 2.6 GB to

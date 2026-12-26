@@ -357,15 +357,12 @@ test("the reading page's sentences are true of the style: its colours, and what 
   const model = work("en");
   const said = (/** @type {keyof typeof HOUSE.styles} */ name) => {
     const { palette, figure, dye } = HOUSE;
-    // The one-ink style draws a security part in the ink of every other.
-    const inks = name === "signature" ? { ...palette, ochre: palette.green } : palette;
-    const tokens = { palette: inks, figure, dye, style: { name, ...HOUSE.styles[name] } };
+    const tokens = { palette, figure, dye, style: { name, ...HOUSE.styles[name] } };
     const plates = [plateOf(1, ["a", "b"])];
     const { groups } = recordOf({ model, plates, tokens }).reading;
     return groups.flatMap(({ rows }) => rows.map(({ text }) => text)).join(" ");
   };
   assert.match(said("register"), /one colour for security/u);
   assert.match(said("register"), /the words on the line say what it is/u);
-  assert.doesNotMatch(said("signature"), /security/u);
   assert.match(said("drawing"), /the schedule of relations says what its number stands for/u);
 });

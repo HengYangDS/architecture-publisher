@@ -17,6 +17,7 @@ import { openedOf } from "./opened.mjs";
 import { notebookOf } from "./notebook.mjs";
 import { swissOf } from "./swiss.mjs";
 import { terminalOf } from "./terminal.mjs";
+import { STYLE_WORD } from "./style-words.mjs";
 import { whereaboutsOf } from "./whereabouts.mjs";
 import { platesWordsOf } from "./words.mjs";
 import { partKey, readingOf } from "./record/reading.mjs";
@@ -91,6 +92,11 @@ function sheetOf({
   publisher,
 }) {
   const labels = words.sheet;
+  // The house's name of the model's page style in the model's language: Chinese for a Chinese model, English otherwise.
+  const styleName =
+    HOUSE.styles[model.style ?? Object.keys(HOUSE.styles)[0]].name[
+      (model.locale ?? "en").startsWith("zh") ? "zh-CN" : "en"
+    ];
   const cell = (/** @type {string} */ label, /** @type {string | null} */ value) =>
     value ? [{ label, value }] : [];
   const seen = new Set();
@@ -112,6 +118,7 @@ function sheetOf({
       ...cell(words.edited, editors.join(words.list)),
       ...cell(labels.language, model.locale),
       ...cell(labels.license, model.license ?? null),
+      ...cell(STYLE_WORD[model.locale] ?? STYLE_WORD.en, styleName),
     ],
     locator: { label: labels.parts, groups },
     // A drawing set's own block, at the sheet's right: the work over its view, then the sheet's number, its place
@@ -147,6 +154,7 @@ function sheetOf({
       { label: labels.scale, value: labels.notToScale },
       { label: labels.license, value: model.license ?? "—" },
       { label: labels.drawn, value: `archpub ${publisher}` },
+      { label: STYLE_WORD[model.locale] ?? STYLE_WORD.en, value: styleName },
     ],
     accepted: labels.accepted,
   };
@@ -176,6 +184,10 @@ export function platesRecord(input) {
   const { model, plates, icons, facts, time: datedAt } = input;
   const { release } = facts;
   const words = platesWordsOf(model.locale);
+  const styleName =
+    HOUSE.styles[model.style ?? Object.keys(HOUSE.styles)[0]].name[
+      (model.locale ?? "en").startsWith("zh") ? "zh-CN" : "en"
+    ];
   const repository = model.repository;
   const short = repository ? shortRevision(repository.revision) : null;
   const { date } = facts;
@@ -483,6 +495,7 @@ export function platesRecord(input) {
       { label: words.page, value: input.page, url: input.page },
       { label: words.data, value: data, url: data },
     ],
+    style: { label: STYLE_WORD[model.locale] ?? STYLE_WORD.en, name: styleName },
     words: {
       plates: words.plates,
       contents: words.contents,

@@ -22,6 +22,10 @@ land in them, direct no work: the sample edition set by hand, statements and a q
 pages, the freeze of styles and compositions, and the six works as an item of this queue. The queue in the product
 contract says what is built next.
 
+The page style 本色 (`signature`) was retired on 2026-12-26 (`name-each-style-and-fold-signature`): its practices —
+the reading column's table of file counts, the foot's count of what the work does not vouch for, semibold titles and
+figures that do not lift — moved into `register`. 本色 is to be designed anew; no look is stated for it yet.
+
 ## Design items by step
 
 From the committee's appendix A [language 6], with the round 4 additions in the last eight rows.

@@ -75,7 +75,7 @@ column holds them with every detail, then with each part's first detail alone; a
 does not hold are left out, the summary stands alone and the build says so (`plate_notes_unset`). A view that says
 nothing leaves the column blank: neither its figure's region nor its step changes with what stands beside it.
 
-A style that counts what it cannot verify (`page.unverified`, `signature`) states the number of files alone, `claims no
+A style that counts what it cannot verify (`page.unverified`, `register`) states the number of files alone, `claims no
 file` in its accent where a part claims none, with a hair rule under each note; a plate of it that sets no notes tables
 its parts in the column. A page that keys its figure or schedules its parts itself, as `swiss`, `notebook` and `drawing`
 do, sets its own words and no notes. A page that keys its figure samples the marks it draws: each way a card is drawn, once, with the

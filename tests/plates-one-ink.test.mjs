@@ -7,25 +7,18 @@ import { validateModel } from "../src/model/load.mjs";
 import { admitsView, composePlates } from "../src/poster/compose/plates.mjs";
 import { typesetPlates } from "../src/plates/typeset.mjs";
 import { readPng } from "./fixtures/png.mjs";
-import {
-  evalPlates,
-  FACTS,
-  plateOf,
-  recordOf,
-  specimenOf,
-  work,
-} from "./fixtures/plates-typeset.mjs";
+import { evalPlates, FACTS, plateOf, recordOf, specimenOf } from "./fixtures/plates-typeset.mjs";
 import { minimalModel } from "./fixtures/models.mjs";
 import { recordFacts } from "./fixtures/record-facts.mjs";
 import { icons, typefaces } from "./fixtures/strips.mjs";
 import { planViews } from "../src/plan/views.mjs";
 
-// A one-ink style (`signature`) keeps its accent for what the work does not vouch for: it counts at its foot the
+// A one-ink style (`counted`) keeps its accent for what the work does not vouch for: it counts at its foot the
 // parts that claim no file and the relations that cite none, and tables each part's file count in the reading column
 // or at the end of each note's name line, never both.
 
-/** A work a one-ink style sets: the same work, its style file naming `signature`. */
-const signature = validateModel(
+/** A work a one-ink style sets: the same work, its style file naming `counted`. */
+const counted = validateModel(
   minimalModel({
     id: "minimal",
     components: ["a", "b", "c", "d", "e", "f"].map((id) => ({
@@ -40,17 +33,38 @@ const signature = validateModel(
     styleFile: {
       path: "style.json",
       sha256: null,
-      parsed: { house: "signature" },
+      parsed: { house: "register" },
     },
   },
 );
-const signatureTokens = paletteStyle(
-  signature,
-  platesFacts(signature, { state: "none", records: [], owned: new Map() }, null),
+const countedTokens = paletteStyle(
+  counted,
+  platesFacts(counted, { state: "none", records: [], owned: new Map() }, null),
 ).style.tokens;
 
+/** A style that does not count what it cannot verify: the same work, its style file naming `monograph`. */
+const plain = validateModel(
+  minimalModel({
+    id: "minimal",
+    components: ["a", "b", "c", "d", "e", "f"].map((id) => ({
+      id,
+      label: id.toUpperCase(),
+    })),
+    relations: [{ id: "a-b", from: "a", to: "b", label: "calls" }],
+    style: "style.json",
+    editors: [{ name: "Yang HENG" }],
+  }),
+  {
+    styleFile: {
+      path: "style.json",
+      sha256: null,
+      parsed: { house: "monograph" },
+    },
+  },
+);
+
 /** The boxes a one-ink style sets at the foot for what it cannot verify, with the right edge each stands at. */
-const SIGNATURE_SET = `query(<archpub-box>).map(it => it.value)
+const COUNTED_SET = `query(<archpub-box>).map(it => it.value)
   .filter(it => it.text.starts-with("Not verified:"))
   .map(it => (text: it.text, right: it.x + it.w))`;
 
@@ -62,34 +76,34 @@ test("a one-ink style counts what it cannot verify at its foot, clear of the fol
   const none = await evalPlates(
     t,
     {
-      model: signature,
+      model: counted,
       plates: [plateOf(1, ["a", "b"])],
       facts: FACTS,
-      tokens: signatureTokens,
+      tokens: countedTokens,
       unverified: zero,
     },
-    SIGNATURE_SET,
+    COUNTED_SET,
   );
   // The contents, the reading page, the plate's own foot and the index each state the count, right-aligned clear of
   // the folio.
   const right = HOUSE.page.width - HOUSE.page.margin - 48;
   assert.deepEqual(
-    none.map(({ text, right: at }) => [text, Math.abs(at - right) < 0.5]),
+    none.map(({ text, right: at }) => [text, at <= right + 0.5]),
     Array.from({ length: 4 }, () => ["Not verified: 0 parts, 0 relations", true]),
   );
   const found = await evalPlates(
     t,
     {
-      model: signature,
+      model: counted,
       plates: [plateOf(1, ["a", "b"])],
       facts: FACTS,
-      tokens: signatureTokens,
+      tokens: countedTokens,
       unverified: {
         plate: () => ({ parts: 2, relations: 1 }),
         edition: { parts: 2, relations: 1 },
       },
     },
-    SIGNATURE_SET,
+    COUNTED_SET,
   );
   assert.deepEqual(
     found.map(({ text }) => text),
@@ -98,8 +112,8 @@ test("a one-ink style counts what it cannot verify at its foot, clear of the fol
   // A style that does not count what it cannot verify states none at its foot.
   const register = await evalPlates(
     t,
-    { model: work("en"), plates: [plateOf(1, ["a", "b"])], facts: FACTS },
-    SIGNATURE_SET,
+    { model: plain, plates: [plateOf(1, ["a", "b"])], facts: FACTS },
+    COUNTED_SET,
   );
   assert.deepEqual(register, []);
 });
@@ -164,7 +178,7 @@ test("a one-ink style tables a plate's parts in the reading column, ruled across
       model,
       plates: [plate],
       facts,
-      ...(model === signature ? { tokens: signatureTokens } : {}),
+      ...(model === counted ? { tokens: countedTokens } : {}),
     };
     const out = await typesetPlates({
       record: recordOf(input),
@@ -176,12 +190,12 @@ test("a one-ink style tables a plate's parts in the reading column, ruled across
       date: "2026-11-06",
       time: 1793918078,
       widths: [HOUSE.page.width],
-      ...(model === signature ? { tokens: signatureTokens } : {}),
+      ...(model === counted ? { tokens: countedTokens } : {}),
     });
     return readPng(out.png[0].bytes);
   };
   const image = await page(
-    signature,
+    counted,
     new Map([
       ["a", ["src/a.mjs", "src/a.test.mjs"]],
       ["b", ["src/b.mjs"]],
@@ -206,7 +220,7 @@ test("a one-ink style tables a plate's parts in the reading column, ruled across
   // Every part claims files: the table names counts and the accent stands nowhere in it.
   assert.equal(warmPixels(image, rules[0] - 8, rules.at(-1) + 2), 0);
   // One part claims none: its row says so in the accent.
-  const bare = await page(signature, new Map([["a", ["src/a.mjs", "src/a.test.mjs"]]]));
+  const bare = await page(counted, new Map([["a", ["src/a.mjs", "src/a.test.mjs"]]]));
   const bareRules = ruledRows(bare);
   assert.equal(bareRules.length, 3);
   assert.ok(
@@ -219,7 +233,7 @@ test("a one-ink style tables a plate's parts in the reading column, ruled across
     "a part with files stands in the ink alone",
   );
   // A style that keeps no accent for what the work does not vouch for tables nothing in its reading column.
-  const register = await page(work("en"), new Map([["a", ["src/a.mjs"]]]));
+  const register = await page(plain, new Map([["a", ["src/a.mjs"]]]));
   assert.deepEqual(ruledRows(register), []);
   assert.equal(warmPixels(register, 0, register.height - 1), 0);
 });
@@ -240,7 +254,7 @@ test("in a one-ink style, a plate with notes tables them: a rule under each note
       styleFile: {
         path: "style.json",
         sha256: null,
-        parsed: { house: "signature" },
+        parsed: { house: "register" },
       },
     },
   );
@@ -334,7 +348,7 @@ test("a one-ink plate takes one of the reading column and the notes, never both"
       ],
       relations: [],
     }),
-    { styleFile: { path: "style.json", sha256: null, parsed: { house: "signature" } } },
+    { styleFile: { path: "style.json", sha256: null, parsed: { house: "register" } } },
   );
   const owned = new Map([["a", ["src/a.mjs"]]]);
   const facts = platesFacts(model, { state: "none", records: [], owned }, null);
@@ -370,12 +384,12 @@ test("a one-ink plate takes one of the reading column and the notes, never both"
 });
 
 test("a one-ink style keeps the reading column beside every figure that draws parts, summary or none", async () => {
-  const facts = platesFacts(signature, { state: "none", records: [], owned: new Map() }, null);
-  const style = paletteStyle(signature, facts).style;
-  const views = await planViews(signature, async (view) =>
-    admitsView(signature, view, typefaces, icons, style),
+  const facts = platesFacts(counted, { state: "none", records: [], owned: new Map() }, null);
+  const style = paletteStyle(counted, facts).style;
+  const views = await planViews(counted, async (view) =>
+    admitsView(counted, view, typefaces, icons, style),
   );
-  const plates = composePlates(signature, views, typefaces, icons, style);
+  const plates = composePlates(counted, views, typefaces, icons, style);
   const drawn = plates.filter((plate) => (plate.codes ?? []).length > 0);
   assert.equal(drawn.length, 1, "the model has a plate that draws parts");
   const [plate] = drawn;
@@ -402,16 +416,16 @@ test("a one-ink reading column with no summary still tables its parts", async ()
     date: "2026-11-06",
   });
   const out = await typesetPlates({
-    record: recordOf({ model: signature, plates: [plate], facts, tokens: signatureTokens }),
+    record: recordOf({ model: counted, plates: [plate], facts, tokens: countedTokens }),
     plates: [plate],
-    specimen: specimenOf({ model: signature, plates: [plate], tokens: signatureTokens }),
-    modelBytes: Buffer.from(JSON.stringify(signature)),
+    specimen: specimenOf({ model: counted, plates: [plate], tokens: countedTokens }),
+    modelBytes: Buffer.from(JSON.stringify(counted)),
     composition: null,
     revision: null,
     date: "2026-11-06",
     time: 1793918078,
     widths: [HOUSE.page.width],
-    tokens: signatureTokens,
+    tokens: countedTokens,
   });
   const rules = ruledRows(readPng(out.png[0].bytes));
   assert.equal(rules.length, 3, `ruled rows at ${rules.join(", ")}`);

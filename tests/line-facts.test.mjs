@@ -319,6 +319,34 @@ test("a hand-drawn style shakes the stretches and draws the bridge's arch as the
   );
 });
 
+test("a hand-drawn wire draws its rounded corner as part of the stroke, so the stretches meet it", () => {
+  const [run] = strokes(
+    [
+      [0, 0],
+      [0, 100],
+      [100, 100],
+    ],
+    12,
+    [],
+    0,
+  );
+  const parts = run.parts.map((part) => part.points);
+  const corner = parts.find((pts) => pts.length > 2);
+  assert.ok(corner, "the corner is a part of its own");
+  const close = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]) < 1e-6;
+  assert.ok(
+    close(parts[parts.indexOf(corner) - 1].at(-1), corner[0]),
+    "the stretch before meets the corner",
+  );
+  assert.ok(
+    close(corner.at(-1), parts[parts.indexOf(corner) + 1][0]),
+    "the stretch after leaves from the corner",
+  );
+  const hand = colorsOf({ ...INDIGO, style: { figure: HOUSE.styles.notebook.figure } });
+  const shapes = strokeShapes(run, { color: "#000", weight: 1.6, dash: "", seed: 1 }, hand);
+  assert.equal(shapes.length, parts.length * 2, shapes.join("\n"));
+});
+
 test("the reading page's words for a crossing name the arch in every language", () => {
   const word = { en: "arch", "zh-CN": "拱桥", "zh-TW": "拱橋", es: "arco", ko: "아치" };
   for (const [locale, arch] of Object.entries(word))

@@ -364,7 +364,9 @@ groups by lane, is the author's.
 On 2026-12-20 `palettes-and-styles` was marked finished. The palettes were taken in on 2026-12-13
 (`take-in-the-research-palettes`: the house's eight), the style moved beside the model on 2026-12-14
 (`move-style-beside-the-model`, model version 5; the publications migrated on 2026-12-15), and the page styles
-`drawing`, `monograph` and the owner's `signature` landed on 2026-12-19 (`signature-style-layer`). All twelve works
+`drawing`, `monograph` and the owner's `signature` landed on 2026-12-19 (`signature-style-layer`); `signature` was
+retired on 2026-12-26 (`name-each-style-and-fold-signature`), its practices folded into `register`, and 本色 is to be
+designed anew. All twelve works
 of the publications' `dev` (`872b14dfd0a5`) build with the publisher's `dev` (`5dbf115f5d1c`); each manifest
 records the style `register` and the palette its style file names, and the plates' balance gates record misses on
 55 of the 82 plates (see [the research page](research/palettes-and-styles.md)).

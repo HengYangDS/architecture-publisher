@@ -21,6 +21,9 @@ const unit = ([x1, y1], [x2, y2]) => {
 /** The pieces an arch is drawn in for a hand-drawn pen and the points the drawing reports. */
 const ARCH_STEPS = 8;
 
+/** The pieces a rounded corner is drawn in for a hand-drawn pen, along its quadratic. */
+const BEND_STEPS = 4;
+
 /**
  * A path through `points` with rounded corners, arches where it crosses another wire, and the stretches between. An
  * arch is a semicircle of radius `hop` about the crossing that carries the wire over the other without a break,
@@ -120,6 +123,18 @@ export function strokes(points, radius, hops, hop) {
         const end = [cx + ox * r, cy + oy * r];
         run.d += ` Q${fixed(cx)},${fixed(cy)} ${fixed(end[0])},${fixed(end[1])}`;
         run.points.push([cx, cy]);
+        // A hand-drawn pen draws the corner too, from its own points: the stretch before ends at its start and the one
+        // after begins at its end, so the corner closes without a gap.
+        const corner = [[start[0], start[1]]];
+        for (let k = 1; k <= BEND_STEPS; k += 1) {
+          const t = k / BEND_STEPS;
+          const u = 1 - t;
+          corner.push([
+            u * u * start[0] + 2 * u * t * cx + t * t * end[0],
+            u * u * start[1] + 2 * u * t * cy + t * t * end[1],
+          ]);
+        }
+        run.parts.push({ points: corner });
         pen = end;
       } else {
         // A corner at no radius is a square turn: the path names the corner itself, with no control point.
