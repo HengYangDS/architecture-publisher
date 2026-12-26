@@ -1,7 +1,7 @@
 ---
 subject: architecture-publisher:research-head-and-front
 role: research
-state: active
+state: canonical
 relations:
   governed_by: ../product-contract.md
 ---

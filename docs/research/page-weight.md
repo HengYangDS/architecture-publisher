@@ -1,7 +1,7 @@
 ---
 subject: architecture-publisher:research-page-weight
 role: research
-state: active
+state: canonical
 relations:
   governed_by: ../product-contract.md
 ---

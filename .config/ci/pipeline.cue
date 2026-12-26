@@ -110,7 +110,7 @@ peers: github: {
 		}
 	}
 	bootstrap: {
-		uses: "jdx/mise-action@3277a0f272901982804abc53abd93520db809be4"
+		uses: "jdx/mise-action@c722c743dbd892aaee8cd40b27c07c71f159aa28"
 		with: {
 			version:           shared.miseVersion
 			install:           false

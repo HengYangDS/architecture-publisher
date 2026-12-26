@@ -1,5 +1,5 @@
 package = "lucide-static"
-version = "1.88.0"
+version = "1.96.0"
 license = "ISC"
-integrity = "sha512-/E43zb8yw9O9PKXZQjH9lxf/5Bqq5FhRgVx23y+b+WlHhLsMxjUMo6N59L6A18DVjBx31GRGek303JI4Ia+/2A=="
+integrity = "sha512-xjj8LLed8VFbH0iG45D7SCUkA/kZbGWP0vCwsufIeZE2TaGMJ4b8yKMY6dguauvTaNpliK1ofjAfiIuHY0USzQ=="
 viewBox = [0, 0, 24, 24]

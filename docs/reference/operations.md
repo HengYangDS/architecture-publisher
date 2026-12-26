@@ -43,7 +43,7 @@ line and its reports are built on, with the packages they depend on, so installi
 
 <!-- dependencies: written from package.json by tools/docs/references.mjs; do not edit -->
 
-`@clack/prompts` 1.9.0, `commander` 15.1.0, `fast-string-width` 3.0.2 and `fast-wrap-ansi` 0.2.2.
+`@clack/prompts` 1.9.0, `commander` 15.1.0, `fast-string-width` 3.0.2 and `fast-wrap-ansi` 0.2.4.
 
 <!-- end of dependencies -->
 

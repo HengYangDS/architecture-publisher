@@ -130,6 +130,7 @@ remain pre-release contracts and may contain incompatible changes.
 
 ### Changed
 
+- ETHOS moves to 0.3.0-beta.1 and the supply to the latest stable releases: cue 0.18.1, Node 26.15.1 (also in `package.json`'s `devEngines`), `jdx/mise-action` v5.7.0 in `.config/ci/pipeline.cue` with the projected workflow regenerated, the outdated npm packages (including `@fission-ai/openspec` 2.4.2, `eslint` 10.17.0, `lucide-static` 1.96.0, `prettier` 3.10.3 and `typescript` 7.1.2), the icon supply moved with lucide-static and the LikeC4 supply regenerated, and the shared derived-measures rule in `openspec/config.yaml`. `@likec4/language-services` stays at 1.61.1, `knip` at 6.53.0 and `opentype.js` (with its bundled supply) at 2.0.0: 1.62.0 carries a nested `.pnpm` graphology directory the supply lock check refuses, 6.58.0 reports the suite's `--import` fixture as an unresolved import, and 2.0.2 changes text measurement so the poster-faces test fails. The paradigm repair also moves the research pages to canonical states and retires the `canonical_for` relation.
 - A font file is read and parsed once in a process, however many roles, page styles and the overview's glyph check
   name it. The hosted verification's macOS job ran out of heap in `tests/plate-grid.test.mjs` on 2026-12-25, which
   parsed the bundled CJK faces again for every role that named them; that file's peak memory falls from 2.6 GB to
