@@ -31,5 +31,5 @@
 
 ## 5. Acceptance
 
-- [ ] 5.1 Build the published works in both languages in each style and show the owner the pages that changed. Done
+- [x] 5.1 Build the published works in both languages in each style and show the owner the pages that changed. Done
       when the owner accepts them or names what to change.
