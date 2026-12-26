@@ -150,7 +150,7 @@ Two rulings bound the notes and the names: a part's description may not be missi
     sets 13 pt, which keeps its English overviews above the foot. The drawing sheet's vertical inset narrows from 24 to
     16 pt (figure 902 px), so architecture-publisher's five-tier overview stands in the sheet's cell; its schedules
     stay on fixed columns as decision 9 restores them. With these, the works that were refused on the terminal page
-    (architecture-publisher in both languages, ethos/en, aigw-client/en, filmkit/en) build again.
+    (architecture-publisher in both languages, `ethos/en`, `aigw-client/en`, `filmkit/en`) build again.
 
 Alternatives set aside: the style-by-style numbers of Change 1, which a new face would have to tune again; laying a
 structure out for the work's own card width, which gives two languages two figures; four columns at every step, which
