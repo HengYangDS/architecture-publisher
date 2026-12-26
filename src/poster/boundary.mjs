@@ -14,7 +14,7 @@
 export function boundaryOf(layout, spacing, half) {
   const boundaryIn = layout.boundary;
   if (!boundaryIn) return null;
-  const outside = new Set(boundaryIn.outside ?? []);
+  const outside = new Set(boundaryIn.outside);
   const pad = spacing.boundaryPad;
   /** A row's frame around its inside cards, one padding clear of them. */
   const frameOf = (cards) => ({
