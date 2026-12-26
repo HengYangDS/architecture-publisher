@@ -2,15 +2,22 @@
 
 ### Requirement: A page names its style
 
-Every plate SHALL print the name of its page style in its foot, labelled with the plates' word for a style in the
-model's language. The name SHALL be the house's name for the model's language where the house names one, Chinese for
+Every plate SHALL print the name of its page style, labelled with the plates' word for a style in the model's
+language: a title-block style in the page's top right corner, right-aligned at the margin, and the other styles in
+their feet. The name SHALL be the house's name for the model's language where the house names one, Chinese for
 `zh-CN` and `zh-TW` and English otherwise.
 
 #### Scenario: A register plate names its style
 
 - **WHEN** a plate of a work whose style is `register` is typeset
-- **THEN** its foot states, at the right of the key line above the title block, the plates' word for a style and the
-  house's name of `register` in the work's language
+- **THEN** the page's top right corner states, on the title's baseline, the plates' word for a style followed by the
+  house's name of `register` in the work's language, right-aligned at the margin, and what the plate cannot verify
+  beneath it on the lead's baseline
+
+#### Scenario: A question reaching the corner mark
+
+- **WHEN** a register plate's question runs to the corner mark's count line
+- **THEN** the plate is refused as `plates_text_wider`, naming the question
 
 #### Scenario: A line foot names its style
 
@@ -62,8 +69,8 @@ figures SHALL NOT lift.
 #### Scenario: The foot's count
 
 - **WHEN** a register plate draws two parts that claim no file and one relation that cites none
-- **THEN** its foot states two parts and one relation not verified, in the accent, at the right of the key line above
-  the title block
+- **THEN** the page's top right corner states two parts and one relation not verified, in the accent, on the lead's
+  baseline beneath the style's name
 
 #### Scenario: Semibold titles and flat figures
 

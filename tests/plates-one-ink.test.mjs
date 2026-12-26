@@ -85,7 +85,7 @@ test("a one-ink style counts what it cannot verify at its foot, clear of the fol
     COUNTED_SET,
   );
   // The contents, the reading page, the plate's own foot and the index each state the count, right-aligned clear of
-  // the folio; the plate states it at the right margin on its key line, where the title block sets no folio.
+  // the folio; the plate states it at the right margin in its top right corner, beneath the style's name.
   const right = HOUSE.page.width - HOUSE.page.margin;
   assert.deepEqual(
     none.map(({ text, right: at }) => [text, at <= right + 0.5]),
@@ -116,6 +116,81 @@ test("a one-ink style counts what it cannot verify at its foot, clear of the fol
     COUNTED_SET,
   );
   assert.deepEqual(register, []);
+});
+
+/** Every text box with the box's left, top, width and first baseline, as points from the page's corners. */
+const BOXES = `query(<archpub-box>).map(it => (left: it.value.x, top: it.value.y, width: it.value.w,
+  baseline: it.value.b, text: it.value.text))`;
+
+test("a register plate states its style at the right of its head, the count beneath it, clear of the question", async (t) => {
+  const plate = plateOf(1, ["a", "b"]);
+  const boxes = (
+    await evalPlates(
+      t,
+      {
+        model: counted,
+        plates: [plate],
+        facts: FACTS,
+        tokens: countedTokens,
+        unverified: {
+          plate: () => ({ parts: 2, relations: 1 }),
+          edition: { parts: 2, relations: 1 },
+        },
+      },
+      BOXES,
+    )
+  ).filter(({ top }) => top < HOUSE.plates.bodyTop);
+  const right = HOUSE.page.width - HOUSE.page.margin;
+  const shown = boxes.map(({ text }) => text).join(", ");
+  const onTitle = (text) =>
+    boxes.find((box) => box.text === text && Math.abs(box.baseline - HOUSE.baselines.title) <= 0.5);
+  const style = onTitle("Register");
+  assert.ok(style, `the house's name stands on the title's baseline: ${shown}`);
+  assert.ok(
+    Math.abs(style.left + style.width - right) <= 0.5,
+    `the style ends at ${style.left + style.width}`,
+  );
+  const word = onTitle("STYLE");
+  assert.ok(word, `the plates' word stands on the title's baseline: ${shown}`);
+  assert.ok(word.left + word.width <= style.left - 5 + 0.5, "the word stands before the name");
+  const count = boxes.find(({ text }) => text.startsWith("Not verified:"));
+  assert.ok(count, "the count stands in the head");
+  assert.equal(count.text, "Not verified: 2 parts, 1 relation");
+  assert.ok(
+    Math.abs(count.left + count.width - right) <= 0.5,
+    `the count ends at ${count.left + count.width}`,
+  );
+  assert.ok(
+    Math.abs(count.baseline - HOUSE.baselines.lead) <= 0.5,
+    `the count stands on ${count.baseline}`,
+  );
+  const asked = boxes.find(({ text }) => text === plate.question);
+  assert.ok(asked, "the question stands in the head");
+  assert.ok(
+    asked.left + asked.width <= count.left - 24 + 0.5,
+    "the question keeps clear of the count",
+  );
+});
+
+test("a register plate whose question reaches the corner mark is refused, naming the question", async (t) => {
+  const question = "What does view 1 show? ".repeat(14).trim();
+  await assert.rejects(
+    evalPlates(
+      t,
+      {
+        model: counted,
+        plates: [{ ...plateOf(1, ["a", "b"]), question }],
+        facts: FACTS,
+        tokens: countedTokens,
+        unverified: {
+          plate: () => ({ parts: 0, relations: 0 }),
+          edition: { parts: 0, relations: 0 },
+        },
+      },
+      "1",
+    ),
+    (error) => error.stderr.includes("plates_text_wider: " + question),
+  );
 });
 
 /** The edges of the reading column's table, in the plate's own pixels (1 px to the pt at the page's width). */
