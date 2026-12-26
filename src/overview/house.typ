@@ -997,19 +997,13 @@
   // frame has no heavy rule to give it, so it keeps the house's foot.
   let drawn = _foot-look == "title-block" and _page-look != none and _page-look.at("frame", default: none) != none
   let block-hair = if drawn { ink } else { rule }
-  if drawn {
-    let heavy = _page-look.frame.heavy * 1pt
-    seg((margin, _frame.rule), (page-width - margin, _frame.rule), w: heavy, c: ink)
-  }
-  else { hrule(_frame.rule) }
-  let y = _frame.foot
   let (gap, between, side, step, group) = (20pt, 5pt, 5pt, 7pt, 9pt)
   let name(t) = text(size: sizes.small, weight: "semibold", fill: soft, tracking: _tracking, top-edge: "baseline",
     bottom-edge: "baseline", upper(t))
   let value(t, own: false) = text(size: sizes.small, weight: if own { "semibold" } else { "regular" },
     fill: if own { ink } else { soft }, top-edge: "baseline", bottom-edge: "baseline", t)
   let cell(c) = box[#name(c.label)#h(between)#text(size: sizes.small, fill: ink, top-edge: "baseline", bottom-edge: "baseline", c.value)]
-  let hair(x) = place(top + left, dx: x, dy: _frame.rule + 6pt, pdf.artifact(line(length: page-height - _frame.rule - 14pt,
+  let hair(x, from) = place(top + left, dx: x, dy: from, pdf.artifact(line(length: page-height - from - 8pt,
     angle: 90deg, stroke: _line.hair + block-hair)))
   let squares(g) = if g.inked.len() == 0 { 0pt } else { 3pt + calc.ceil(g.inked.len() / 2) * step - (step - side) }
   context {
@@ -1024,31 +1018,54 @@
     // locator and in the accent when there is any.
     let count = if _counts-unverified { p.at("unverified", default: none) } else { none }
     let count-gap = if count == none { 0pt } else { measure(text(size: sizes.small, count.text)).width + 24pt }
-    if widths.sum() + gap * s.cells.len() + locator + count-gap > page-width - 2 * margin {
-      panic("plates_title_block_too_long: " + p.title)
+    let room = page-width - 2 * margin
+    let last = s.cells.len() - 1
+    // A title block that fits on one line keeps one; one that does not sets its last cell (the style's name) and
+    // the count on a second line, the rule lifted to hold two baselines there; the first line keeps the locator.
+    let one = widths.sum() + gap * s.cells.len() + locator + count-gap
+    let wrapped = one > room and not drawn and last > 0
+    let first = if wrapped { widths.slice(0, last).sum() + gap * last + locator } else { one }
+    let second = if wrapped { widths.at(last) + gap + count-gap } else { 0pt }
+    if first > room or second > room {
+      panic("plates_title_block_too_long: " + p.title + " (needs " + str(calc.max(first, second) / 1pt) + " pt, room " + str(room / 1pt) + " pt)")
     }
+    let (rule-y, y1, y2, hair-top) = if wrapped { (_frame.rule - 8pt, _frame.foot - 14pt, _frame.foot, _frame.rule - 4pt) } else { (_frame.rule, _frame.foot, _frame.foot, _frame.rule + 6pt) }
+    if drawn {
+      let heavy = _page-look.frame.heavy * 1pt
+      seg((margin, rule-y), (page-width - margin, rule-y), w: heavy, c: ink)
+    }
+    else { hrule(rule-y) }
+    let row = if wrapped { s.cells.slice(0, last) } else { s.cells }
     let x = margin
-    for (i, c) in s.cells.enumerate() {
-      if i > 0 { hair(x - gap / 2) }
-      place(top + left, dx: x, dy: y, if i == 0 { link(<archpub-contents>, cell(c)) } else { cell(c) })
+    for (i, c) in row.enumerate() {
+      if i > 0 { hair(x - gap / 2, hair-top) }
+      place(top + left, dx: x, dy: y1, if i == 0 { link(<archpub-contents>, cell(c)) } else { cell(c) })
       x += widths.at(i) + gap
     }
-    if count != none {
-      txr(page-width - margin - locator - 24pt, y, 640pt, count.text, size: "small",
+    if wrapped {
+      place(top + left, dx: margin, dy: y2, cell(s.cells.at(last)))
+      hair(margin + widths.at(last) + gap / 2, hair-top)
+      if count != none {
+        txr(page-width - margin, y2, 640pt, count.text, size: "small",
+          fill: if count.parts + count.relations > 0 { unverified } else { soft })
+      }
+    }
+    else if count != none {
+      txr(page-width - margin - locator - 24pt, y2, 640pt, count.text, size: "small",
         fill: if count.parts + count.relations > 0 { unverified } else { soft })
     }
     if not drawn {
       let lx = page-width - margin - locator
-      hair(lx - gap / 2)
-      place(top + left, dx: lx, dy: y, name(s.locator.label))
-      let middle = y - _house.mark.middle * sizes.small
+      hair(lx - gap / 2, hair-top)
+      place(top + left, dx: lx, dy: y1, name(s.locator.label))
+      let middle = y1 - _house.mark.middle * sizes.small
       let gx = lx + measure(name(s.locator.label)).width + between
       for (i, g) in s.locator.groups.enumerate() {
-        place(top + left, dx: gx, dy: y, value(g.number, own: g.own))
+        place(top + left, dx: gx, dy: y1, value(g.number, own: g.own))
         let sx = gx + numbers.at(i) + 3pt
         for (j, on) in g.inked.enumerate() {
-          let (column, row) = (calc.floor(j / 2), calc.rem(j, 2))
-          place(top + left, dx: sx + column * step, dy: middle - step + (step - side) / 2 + row * step,
+          let (column, r) = (calc.floor(j / 2), calc.rem(j, 2))
+          place(top + left, dx: sx + column * step, dy: middle - step + (step - side) / 2 + r * step,
             pdf.artifact(rect(width: side, height: side, fill: if on { green } else { none },
               stroke: if on { none } else { _line.rule + mid })))
         }
