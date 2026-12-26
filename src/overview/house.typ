@@ -761,7 +761,7 @@
     // above the title block, the key keeping clear of them.
     let style = if tail == none { none } else {
       text(size: sizes.small, weight: "semibold", fill: soft, tracking: _tracking, top-edge: "baseline",
-        bottom-edge: "baseline", upper(tail.label)) + h(5pt) + text(size: sizes.small, fill: ink,
+        bottom-edge: "baseline", upper(tail.label)) + h(_house.mark.gap * 1pt) + text(size: sizes.small, fill: ink,
         top-edge: "baseline", bottom-edge: "baseline", tail.value)
     }
     let count = if tail == none { none } else { tail.count }
