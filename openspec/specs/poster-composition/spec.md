@@ -8,64 +8,16 @@ portable, deterministic SVG and PNG outputs.
 
 ## Requirements
 
-### Requirement: Tier labels
-
-The tier labels of a figure SHALL stand in one column before it, at one left edge, each centred on its tier's first
-row: one gap before the leftmost card a label names, outside the system boundary for a tier the boundary encloses. A
-tier SHALL be named by its label alone, with no rule under its rows. When no page with the labels in one column passes
-every gate, the labels of tiers that start at one edge SHALL share one column before it.
-
-#### Scenario: Tiers that start at different columns
-
-- **WHEN** a view's tiers start at different lattice columns
-- **THEN** their labels share one left edge before the figure
-
-#### Scenario: Tiers that start far apart
-
-- **WHEN** the Big Bank tiered view's data tier starts at the mainframe, far
-  left of the boundary its front and back ends start at, and no page with one
-  label column passes every gate
-- **THEN** the front-end and back-end labels share one column before the
-  boundary
-- **AND** the page passes every gate
-
-### Requirement: Tier brackets
-
-The label of a tier that wraps into several rows SHALL stand level with the
-first of them, beside a bracket that spans them all from the first row's top to
-the last row's bottom, so that it reads as naming those rows and not as a
-relation label between them.
-
-#### Scenario: A tier wrapped into two rows
-
-- **WHEN** the first tier of the AIGW authority view wraps into two rows
-- **THEN** its label stands level with the first row, beside one bracket that
-  spans both rows
-
-### Requirement: Tier-label column
-
-When a tier label or its bracket before the figure would touch a card, a wire,
-a relation label or the boundary, every label SHALL stand in the plate's
-tier-label column
-instead, as wide as the widest label at the largest tier size plus its marker
-and never wider than 280 px.
-
-#### Scenario: Short tier labels
-
-- **WHEN** every tier label of a view is one short word
-- **THEN** the label column is narrower than 280 px
-
 ### Requirement: Graph-first content
 
-Cards SHALL show their category color, kind icon, label and details;
-relations SHALL show their label and details on their wire, once per bus.
-Posters SHALL NOT print claim records, digest lists, status tables or reading
-indexes.
+Cards SHALL show their category color, kind icon and label; relations SHALL show their label and details on their wire,
+once per bus. A part's details SHALL stand in its note or, on a page that sets no notes, in the index. Posters SHALL NOT
+print claim records, digest lists, status tables or reading indexes.
 
 #### Scenario: A component with details
 
 - **WHEN** a component declares `owns: account tokens`
-- **THEN** its card shows its icon, its label and that detail
+- **THEN** its card shows its icon and its label, and its note that detail
 
 ### Requirement: The publisher's words
 
@@ -79,117 +31,6 @@ and sentences.
 - **WHEN** a model written in Simplified Chinese declares a scope and limits
 - **THEN** the plates heads them 范围 and 局限
 - **AND** their sentences end with the ideographic full stop
-
-### Requirement: Whole-word card text
-
-A wrapping whose card width would break a card label or detail inside a word,
-path or identifier SHALL NOT be a candidate. Text written with spaces breaks
-only at them; Han and Kana text, written without them, breaks between its
-characters, except that a closing mark stays with the character before it and
-an opening mark with the one after. The rules read the characters alone, so a
-text breaks the same way on every host.
-
-#### Scenario: A long word in a narrow column
-
-- **WHEN** a six-column wrapping leaves a card too narrow for the word
-  `TransitionPlan`
-- **THEN** that wrapping is not a candidate
-
-#### Scenario: A long path in a detail
-
-- **WHEN** a wrapping leaves a card's line narrower than its detail
-  `refs/ethos/attestations-set`
-- **THEN** that wrapping is not a candidate
-- **AND** the drawn card sets the path whole on one line
-
-#### Scenario: A Chinese label in a narrow column
-
-- **WHEN** a card's label is 订单数据库，主库 and its column holds three of its
-  characters
-- **THEN** the label wraps between characters
-- **AND** no line begins with the comma
-
-### Requirement: No stretched cards
-
-Every card of a row SHALL be as tall as the row's tallest text, with its label
-first and its details directly beneath. A card SHALL NOT grow to fill its box:
-a figure shorter than its box deepens its channels within their token bound
-and is centred in the rest. No card SHALL be drawn larger than its content
-needs at its type step, even where a larger card would set a larger type step.
-
-#### Scenario: A sparse view keeps compact cards
-
-- **WHEN** a view of two rows of three cards is composed on a page of its own
-- **THEN** no card is taller than its row's tallest text needs
-
-#### Scenario: A store the row above reads
-
-- **WHEN** a figure's last row holds one `database` card that three of the four cards of the row above relate to
-- **THEN** it is drawn as a card in its lattice column, no wider than the widest card of the row above
-
-#### Scenario: An outside card beside the figure
-
-- **WHEN** a figure's last column holds one `external` card that two cards relate to
-- **THEN** it is as tall as its row, and every other card shares its row and its height or lies wholly above or
-  below it
-
-#### Scenario: A plain card at a smaller type step
-
-- **WHEN** a figure would be set at type step 2 with its last row's outside card drawn across the figure, and at
-  step 0 with that card drawn as a card
-- **THEN** the plate sets the figure at step 0, the card as a card
-
-### Requirement: Ink-centred figure
-
-A drawn figure SHALL move across its plate, its field and any tier-label
-column, without leaving it, until the centroid of its ink, tier labels
-included, lies within 2.5 percent of the plate's width from its centre line;
-when its tier labels would then touch the figure, it SHALL be centred so within
-its field alone. A figure already within that distance keeps its outline
-centred.
-
-#### Scenario: Single cards off the middle of a wide row
-
-- **WHEN** a figure's one-card rows sit half a column right of its two-card
-  rows
-- **THEN** the figure moves left until its ink is near the centre line
-
-### Requirement: Figure containment
-
-No card, wire, relation label, tier label, boundary or boundary name SHALL be drawn outside its plate: its field
-and, for a figure with tier labels, the label column beside it. A grid-composed figure SHALL keep all it covers
-inside the region the page gives it; nothing SHALL hang past the plate's body into the page margin. A long
-relation SHALL run in a corridor or lane inside the figure's content width; a candidate in which it has none is not
-composed.
-
-#### Scenario: A corridor past the last column
-
-- **WHEN** the only free gap for a long relation lies past the figure's last used column, outside its field
-- **THEN** that candidate is rejected and the relation never runs off the page
-
-#### Scenario: A boundary moved with its figure
-
-- **WHEN** moving a figure to centre its ink would take its boundary past the plate's edge
-- **THEN** the figure moves only as far as its boundary, out to the outer edge of its stroke, stays inside the plate
-
-#### Scenario: A lane on a grid figure
-
-- **WHEN** a grid-composed view needs a lane beyond its outermost cards
-- **THEN** the lane runs inside the figure's region, clear of the page's frame and of the style's ground around the
-  figure
-
-### Requirement: Figure type steps
-
-The figure SHALL be set in one of five steps of card label, detail and
-relation-label sizes: 18/14/14, 20/16/16, 24/18/18, 28/20/20 and 32/24/24 px. A
-step SHALL scale the cards' padding, icons, gaps and wires with its text. No
-size SHALL exceed 1.8 times its size at the densest step, and every card label
-SHALL be smaller than the view heading.
-
-#### Scenario: A sparse view is set large
-
-- **WHEN** a view of seven components has a page of its own
-- **THEN** its figure uses the 28 or 32 px step that fits its field
 
 ### Requirement: Balance gate
 
@@ -272,100 +113,6 @@ SHALL explain each style present.
 - **WHEN** a relation has status `planned`
 - **THEN** its wire is dashed and the key explains the dashed style
 
-### Requirement: Plates
-
-Each view SHALL be composed alone as one plate for the plates' body
-field, 2256 by 1071 px, set at two thirds of a point per pixel. A plate SHALL
-hold the view's figure only.
-
-#### Scenario: A plate fits the body
-
-- **WHEN** a model's plates are composed
-- **THEN** each plate is at most 2256 px wide and 1071 px high
-- **AND** each view of the plan is one plate, in plan order
-
-### Requirement: Plate candidates
-
-A plate's candidates SHALL be every row wrapping its view can draw, at each
-figure type step, with each row centred over all its cards, over only those
-inside the boundary when its rows hold outside cards, and uncentred, and with
-its tier labels in one column or before the edges their tiers start at.
-
-#### Scenario: Uncentred rows are tried
-
-- **WHEN** centring a view's rows makes a relation that skips a row cross a wire
-- **THEN** the plate also tries the rows uncentred and draws the one that does
-  not cross
-
-### Requirement: Plate composition order
-
-A plate's box, its width and its reading, SHALL be chosen among the candidates
-of the rows its engine draws by the fewest crossings, then the fewest route
-defects, then the largest type step, then the widest wrapping, then layered
-rows before flatter ones, then the least of the body in holes and in the
-largest blank rectangle.
-
-#### Scenario: Fewer crossings before larger type
-
-- **WHEN** a view crosses no wires at the smallest step and crosses one at a
-  larger step
-- **THEN** its plate is set at the smallest step
-
-### Requirement: Plate width
-
-A plate's figure SHALL take 75 percent of the body's width when its view's reading or its parts' notes stand beside
-it, the reading's column taking the rest less the gutter, and the full width when nothing stands beside it: a view
-without a summary, a summary above the figure or in the plate's head, and a drawing sheet, whose reading stands in
-the sheet's own cells. The share SHALL be one token of the house, the same on every plate.
-
-#### Scenario: A narrow view
-
-- **WHEN** a view whose figure spans less than the body sets a summary beside it and notes no part
-- **THEN** its plate's figure takes 75 percent of the body's width, the same share as every plate with a reading beside
-  its figure
-
-#### Scenario: A wide view without a summary
-
-- **WHEN** a view without a summary spans the whole body
-- **THEN** its plate's figure keeps the full width
-
-#### Scenario: Notes beside the figure
-
-- **WHEN** a view's notes stand beside its figure
-- **THEN** its figure takes 75 percent of the body's width, and the notes' column the rest less the gutter
-
-#### Scenario: The share changed in the house
-
-- **WHEN** the house's token for the figure's share is changed
-- **THEN** every plate with a reading or notes beside its figure takes the new share
-
-### Requirement: Room for a view's summary
-
-A view with a summary SHALL set it beside its figure at the house's share, except where its summary stands above a
-figure that leaves blank beside it or heads its parts' notes beside the figure. When the figure at that share adds
-crossings or route defects and the view notes no part, its summary SHALL stand above the figure where that wires no
-worse, or in the plate's head where the head holds it, the figure keeping the full width.
-
-#### Scenario: A wide view with a summary
-
-- **WHEN** a view with a summary spans the whole body and keeps its wiring at 75 percent
-- **THEN** its plate's figure takes 75 percent of the body's width, with the summary beside it
-
-#### Scenario: A summary at the head of the notes
-
-- **WHEN** a view's notes stand beside its figure
-- **THEN** its summary stands at their head across their columns, and not above the figure or in the plate's head
-
-### Requirement: Unfittable views refused
-
-A view that no wrapping lays out in the body field at the smallest step SHALL be
-refused with `plate_unfittable` and its id, and the build SHALL write nothing.
-
-#### Scenario: A view too large for the body
-
-- **WHEN** a view's cards cannot be laid out in the body field at 18/14/14 px
-- **THEN** the build refuses with `plate_unfittable` naming the view
-
 ### Requirement: Plate drawing
 
 The engine SHALL draw a plate as an SVG of its shapes, with any icons as inline
@@ -444,26 +191,6 @@ bar.
 - **WHEN** a part owns one Markdown file of 4 KB and another part one program
   file of 4 KB
 - **THEN** their strips are equally long
-
-### Requirement: Strips keep to their boxes
-
-A strip SHALL never be shortened to fit a column: no column of a view is
-narrower than its longest strip within its card's padding. The plates SHALL
-draw their largest part at 320, 264 or 208 px, on one scale for every plate,
-and plan their views again at each length they try.
-
-#### Scenario: A strip keeps to its box
-
-- **WHEN** a view's columns would be narrower than its longest strip
-- **THEN** that layout is refused and the plate tries another wrapping, so no
-  strip runs past its card or the boundary
-
-#### Scenario: A shorter scale for the plates
-
-- **WHEN** a view cannot be laid out with strips of 320 px for the largest part,
-  and at 264 px every view can be laid out and no plate's notes are refused
-- **THEN** every plate of the plates draws its strips at 264 px for the largest
-  part, and each key's sample strip shows that scale
 
 ### Requirement: Age bands
 
@@ -554,82 +281,21 @@ more than one.
 
 ### Requirement: One part
 
-Every part SHALL be drawn as one card of regions, from its top: its name; the
-strip of the files it owns; a caption of its kind's icon before the kind's
-label, with the number and size of its files; and, where its plate has the
-room, its details. Its outline SHALL tell its status and its ground whether it
-lies inside the repository. A region SHALL be drawn only where the part has the
-fact: a part that owns no file has no strip and no count.
+Every part SHALL be drawn as one card of regions, from its top: its name; the strip of the files it owns; and a caption of
+its kind's icon before the kind's label. Its outline SHALL tell its status and its ground whether it lies inside the
+repository. A region SHALL be drawn only where the part has the fact: a part that owns no file has no strip. The number
+and the size of its files SHALL stand at the end of its note's name line.
 
 #### Scenario: A part that owns files
 
 - **WHEN** a part owns one file of 21 KB and states one detail
-- **THEN** its card holds its name, its strip, its kind's icon and label with `1 file, 21 KB`, and, on a plate with
-  the room, the detail, in that order from the top
+- **THEN** its card holds its name, its strip and its kind's icon and label, in that order from the top, and its note's
+  name line ends with `1 file, 21 KB`
 
 #### Scenario: A part that owns no file
 
 - **WHEN** a part owns no file
-- **THEN** its card holds its name, its kind's icon and label and its details, and no strip, no count and no words
-  that say it owns nothing
-
-### Requirement: Details where a plate has the room
-
-A plate SHALL be composed for its parts' compact cards, which set no details.
-A plate that sets its parts' notes SHALL set no detail on its cards. A plate
-that sets no notes and whose parts state details SHALL set them all on its
-cards, at whatever type step the view needs (the holder, 2026-12-08). Where no
-composition holds them, its cards SHALL stay compact, as SHALL a sheet page's,
-whose parts' descriptions stand in the index. A plate's record SHALL say
-whether its cards set their details.
-
-#### Scenario: A plate with room
-
-- **WHEN** a view of six parts whose notes do not fit its plate is composed at the largest type step and holds its
-  parts' details there with the same wiring
-- **THEN** every card sets its part's details, and the plate's record says so
-
-#### Scenario: A plate without notes gives up type for its details
-
-- **WHEN** a plate sets no notes, its parts state details, and no composition holds them at the type step of its
-  figure of compact cards
-- **THEN** every card sets its part's details at a smaller type step, and the plate's record says so
-
-#### Scenario: Details that would cost type or wiring
-
-- **WHEN** a view's parts each state four long details that no composition holds in the plate's box at any type step
-- **THEN** no card sets a detail, and the plate has the crossings, the route defects and the type step it has when
-  its parts state nothing
-
-#### Scenario: Details in further rows
-
-- **WHEN** a view's figure reaches its type step only in rows layered under a narrower limit, and those rows hold its
-  parts' details at that step with the same wiring, and its notes fit no place
-- **THEN** every card sets its part's details
-
-#### Scenario: Details said once
-
-- **WHEN** a plate sets its parts' notes
-- **THEN** no card sets a detail
-
-### Requirement: A caption that breaks
-
-A part's caption SHALL stand on one line, the kind at the left and the count
-ending at the card's right padding, two ems apart at least. On a plate with a
-card too narrow for that line every count SHALL stand on a line of its own
-under its kind, and no card SHALL be widened for the one line, so the captions
-of one plate have one form. A card narrower than the kind with its icon, or
-than the count, SHALL NOT be a candidate.
-
-#### Scenario: A narrow card
-
-- **WHEN** a card of a plate is narrower than its kind and its count on one line and wider than either
-- **THEN** every count of that plate stands under its kind, and the layout is a candidate
-
-#### Scenario: A composition too wide with captions on one line
-
-- **WHEN** a composition whose cards are as wide as their captions on one line is wider than its field
-- **THEN** it is laid out with every count under its kind, and is a candidate where it then fits
+- **THEN** its card holds its name and its kind's icon and label, and no strip
 
 ### Requirement: The boundary's name on its cards' text edge
 
@@ -642,48 +308,6 @@ the name would stand SHALL move the name to the right, clear of it.
 
 - **WHEN** a plate with a boundary is drawn at any type step and no wire crosses the top edge near the name
 - **THEN** the boundary's name and the names of the leftmost cards inside it start at one x
-
-### Requirement: The regions of a row
-
-The cards of one row SHALL set each region at one top across the row: the
-name block as tall as the row's tallest name, the strip's band where any card
-of the row has a strip, and the caption as tall as the row's tallest caption,
-so the captions of a row stand on one baseline. A row SHALL be as tall as these
-regions and its most details together, within its cards' padding.
-
-#### Scenario: Names of one and two lines in a row
-
-- **WHEN** a row holds a card whose name takes two lines beside a card whose name takes one and which owns no file
-- **THEN** the two cards' captions stand on one baseline
-
-### Requirement: Runs of a part's text without word spaces
-
-In the plates whose language is written without spaces between words, the run
-of each line of a part's details SHALL report the width Typst sets the line in,
-and the run of a line to be spread SHALL also name its measure. A part's count
-SHALL report that width too and, on its kind's line, SHALL end at its card's
-right padding.
-
-#### Scenario: A line to be spread
-
-- **WHEN** a plate of a language written without spaces between words holds a
-  detail line, not its detail's last, whose slack is no more than a tenth of an
-  em for each place it opens
-- **THEN** that line's run names the measure, and the part's text block is
-  measured at it
-
-#### Scenario: A detail's last line
-
-- **WHEN** a plate of a language written without spaces between words holds a
-  detail's last line of Han and letters
-- **THEN** its run names no measure and reports the width Typst sets it in,
-  narrower than the CJK face alone measures it
-
-#### Scenario: A part's count
-
-- **WHEN** a Chinese plate sets a part's count on its kind's line
-- **THEN** it ends at the card's right padding, and its run reports the width
-  Typst sets it in
 
 ### Requirement: A gap in a line
 
@@ -741,68 +365,26 @@ naming it. The grid's empty corner SHALL read the direction of its cells in the 
 - **WHEN** the plates of a simplified Chinese (`zh-CN`) work draw a matrix
 - **THEN** its empty corner reads 「从 ↓ 到 →」
 
-### Requirement: A matrix in its tiers plate's box
-
-A matrix SHALL be drawn in the box the view's tiers plate keeps, at the largest type step that fits, so that its
-plate's width, reading and summary are those of tiers. Its plate's record SHALL name the composition and the route
-defects of the full-width tiers figure that chose it.
-
-#### Scenario: The reading beside a matrix
-
-- **WHEN** a view is drawn as a matrix
-- **THEN** its plate has the width, the reading and the summary its tiers plate would have
-- **AND** its record in the manifest names the matrix and the tiers figure's route defects
-
-### Requirement: The matrix chosen by the tiers figure's route defects
-
-A view of at least 8 parts that declares no tiers, names no composition and is drawn neither radial nor as a spine
-SHALL be drawn as a matrix when the figure its composition order takes at the full width from its engine's rows,
-every card a card, has at least two route defects and a matrix fits the box its tiers plate keeps; every other such
-view SHALL be drawn in tiers, recording the route defects read. Neither the balance gates nor the number of parts
-alone SHALL choose the matrix.
-
-#### Scenario: A tangled view
-
-- **WHEN** a view of 10 parts with no declared tiers has two route defects in tiers at the full width, and a matrix
-  fits
-- **THEN** its plate is a matrix
-
-#### Scenario: A view with one route defect
-
-- **WHEN** a view of 10 parts with no declared tiers has one route defect in tiers at the full width
-- **THEN** its plate is drawn in tiers, with no more than one route defect, and records the one it read
-
-#### Scenario: A view with declared tiers
-
-- **WHEN** a view that declares its tiers has three route defects
-- **THEN** its plate is drawn in tiers
-
-#### Scenario: A store many parts read
-
-- **WHEN** seven of a view's eleven parts read one store, and its figure in tiers at the full width has four route
-  defects with the store drawn as a card
-- **THEN** its plate is a matrix
-
 ### Requirement: A composition named by the view's author
 
 A view MAY name its composition, `tiers`, `matrix`, `radial` or `spine`, and the model's schema SHALL refuse any other
-value. A view that names one SHALL be drawn so where it fits. A view that names `matrix`, `radial` or `spine` and whose
-figure in it does not fit SHALL be drawn in tiers, and the build SHALL report a warning that names the view.
+value. A view SHALL be drawn in rows unless its author names another. A named matrix, radial figure or spine SHALL stand
+in the region its rows would have, at a type step of its own, its parts' notes beside it.
 
 #### Scenario: A named matrix
 
 - **WHEN** a view of 6 parts names `matrix` and a matrix fits
-- **THEN** its plate is a matrix
+- **THEN** its plate is a matrix, in the region and with the notes its rows would have
 
 #### Scenario: A named matrix that does not fit
 
-- **WHEN** a view names `matrix` and no matrix fits its tiers plate's box
-- **THEN** its plate is drawn in tiers and the build reports a warning naming the view
+- **WHEN** a view names `matrix` and no matrix fits its region
+- **THEN** its plate is drawn in rows and the build reports a warning naming the view
 
 #### Scenario: A named radial
 
 - **WHEN** a view of 7 parts names `radial` and its radial figure can be drawn
-- **THEN** its plate is drawn radial
+- **THEN** its plate is drawn radial, round the part related to the most others
 
 #### Scenario: A named spine
 
@@ -811,60 +393,25 @@ figure in it does not fit SHALL be drawn in tiers, and the build SHALL report a 
 
 #### Scenario: A named spine that cannot be drawn
 
-- **WHEN** a view names `spine` and its spine cannot be drawn at any type step
-- **THEN** its plate is drawn in tiers and the build reports a warning naming the view
+- **WHEN** a view names `spine` and its main path has three stations
+- **THEN** its plate is drawn in rows and the build reports a warning naming the view
 
 #### Scenario: Named tiers
 
-- **WHEN** a tangled view of 12 parts names `tiers`
-- **THEN** its plate is drawn in tiers
+- **WHEN** a tangled view of 12 parts names `tiers`, or no composition
+- **THEN** its plate is drawn in rows
 
 #### Scenario: Another value
 
 - **WHEN** a view names `circle`
 - **THEN** the publisher refuses the model and names the field and the values it takes
 
-### Requirement: A hub view drawn as a radial figure
-
-A view of at least 4 parts that declares no tiers and names no composition SHALL be drawn radial when the part with
-the most distinct neighbours relates to at least 75 percent of its other parts, no other part relates to more than
-half of them, and at least twice as many of that part's relations go out from it as come into it. The choice SHALL
-read the model alone, before the matrix's rule, so that a view is drawn alike in every language.
-
-#### Scenario: A hub that drives
-
-- **WHEN** a view of 7 parts has one part related to 5 of the other 6, every relation going out from it, and no other
-  part related to more than 3
-- **THEN** its plate is drawn radial, its centre that part, in every language of the work
-
-#### Scenario: A second hub
-
-- **WHEN** the part with the most neighbours relates to 7 of 9 others and a second part relates to 5 of them
-- **THEN** its plate is drawn in tiers
-
-#### Scenario: A fan of two
-
-- **WHEN** a view of 3 parts has one part with a relation to each of the other two
-- **THEN** its plate is drawn in tiers
-
-#### Scenario: A tangled hub
-
-- **WHEN** a view of 9 parts whose shape is a hub's has three route defects in tiers at the full width
-- **THEN** its plate is drawn radial, not as a matrix
-
-#### Scenario: A centre that does not drive
-
-- **WHEN** the part with the most neighbours relates to 5 of 6 others, three relations going out from it and two
-  coming in
-- **THEN** its plate is drawn in tiers
-
 ### Requirement: A radial figure
 
-A radial figure SHALL set its centre in the middle of the box its tiers plate keeps and the other parts on an ellipse
-that fills the box, each part the centre relates to joined to it by a straight line. A relation between two outer
-parts SHALL run as a straight chord, bent once outward where it would touch a card or the centre. Its cards, labels,
-boundary and the clearance of its labels from other lines SHALL follow the rules of a tiers figure, an outside part
-standing outside the boundary.
+A radial figure SHALL set its centre in the middle of its region and the other parts on an ellipse that fills it, each
+part the centre relates to joined to it by a straight line. A relation between two outer parts SHALL run as a straight
+chord, bent once outward where it would touch a card or the centre. Its cards, labels, boundary and the clearance of its
+labels from other lines SHALL follow the rules of a figure in rows, an outside part standing outside the boundary.
 
 #### Scenario: An outside part on the ring
 
@@ -876,68 +423,17 @@ standing outside the boundary.
 - **WHEN** a radial view's centre relates to five parts and two of them relate to each other
 - **THEN** five straight lines join the centre to those parts and one chord joins the two, touching no card
 
-### Requirement: A radial figure that cannot be drawn
-
-A plate whose view the radial rule takes SHALL be drawn as the matrix's rule or tiers would draw it where its radial
-figure cannot be drawn or would set smaller type than its tiers figure, and its composition SHALL record that radial
-was refused and why.
-
-#### Scenario: Smaller type
-
-- **WHEN** a hub view's radial figure fits only at a smaller type step than its tiers figure
-- **THEN** its plate is drawn in tiers and its composition records radial as refused for its type
-
-#### Scenario: An outside centre
-
-- **WHEN** a hub view's centre is an outside part and other parts stand inside the boundary
-- **THEN** its radial figure is refused for its boundary and the plate is drawn as the matrix's rule or tiers would
-
-#### Scenario: A refused hub that tangles
-
-- **WHEN** a hub view of 9 parts whose radial figure cannot be drawn has two route defects in tiers and a matrix fits
-- **THEN** its plate is a matrix and its composition records radial as refused
-
-### Requirement: A sequence view drawn as a spine
-
-A view that declares no tiers, names no composition and that the radial rule does not take SHALL be drawn as a spine
-when a directed path of at least five stations, inside the repository but for its two ends, covers at least 60
-percent of its parts, every other part relates to a station, at least half its relations join neighbouring stations,
-and no station sends relations to more than three parts. The choice SHALL read the model alone, before the matrix's
-rule.
-
-#### Scenario: A pipeline
-
-- **WHEN** a view of 8 parts has a path of 6 stations, 5 of its 9 relations join neighbouring stations, and no station
-  sends more than 3
-- **THEN** its plate is drawn as a spine in every language of the work
-
-#### Scenario: A fan on the path
-
-- **WHEN** a view's path has a station that sends relations to 4 parts
-- **THEN** its plate is not drawn as a spine
-
-#### Scenario: A part off the path
-
-- **WHEN** a view's path leaves a part that relates to no station
-- **THEN** its plate is not drawn as a spine
-
-#### Scenario: A short path
-
-- **WHEN** a view's longest admissible path has 4 stations
-- **THEN** its plate is not drawn as a spine
-
 ### Requirement: A spine
 
-A spine SHALL set its stations in rows of alternate direction across its tiers plate's box, turning down at the
-box's side under an arrowhead. Other parts SHALL stand above or below the station they relate to most, or else
-beyond the boundary or the rows, on orthogonal lines. The path SHALL be drawn as a relation into the hub is, the key
-naming it the main path, and every other line plain. Cards, labels and margin SHALL follow a tiers figure's rules;
-no segment SHALL be diagonal.
+A spine SHALL set the stations of its view's main path in rows of alternate direction across its region, turning down at
+the region's side under an arrowhead. Other parts SHALL stand above or below the station they relate to most, or beyond
+the boundary or the rows. Every line SHALL run upright or across. The path SHALL be drawn as a relation into the hub is,
+the key naming it the main path, and every other line plain.
 
 #### Scenario: A turn
 
 - **WHEN** a spine's path runs to the end of its first row
-- **THEN** it turns down at the box's side, under an arrowhead, into the second row, which reads the other way
+- **THEN** it turns down at the region's side, under an arrowhead, into the second row, which reads the other way
 
 #### Scenario: A branch
 
@@ -949,164 +445,13 @@ no segment SHALL be diagonal.
 - **WHEN** a plate is drawn as a spine in the plates that draw strips
 - **THEN** its path is the heavy line, the key names it the main path, and a relation into the hub is drawn plain
 
-### Requirement: A spine that cannot be drawn
-
-A plate whose view the spine rule takes SHALL be drawn as the matrix's rule or tiers would draw it where its spine
-cannot be drawn or would set smaller type than its tiers figure, and its composition SHALL record that the spine was
-refused and why.
-
-#### Scenario: Smaller type
-
-- **WHEN** a sequence view's spine fits only at a smaller type step than its tiers figure
-- **THEN** its plate is drawn in tiers and its composition records the spine as refused for its type
-
-### Requirement: A layout ranked by its blank
-
-Among a tiers plate's layouts that wire no worse, the publisher SHALL rank a layout that passes the blank-rectangle
-gate before one with a larger type step, and take it only when it passes a gate the plain choice misses; it SHALL NOT
-take it when its blank share is higher, a card's name is drawn smaller on the page, or a relation's label wraps to more
-lines.
-
-#### Scenario: A ranked layout that clears the blank
-
-- **WHEN** a plate's plain choice misses the blank-rectangle gate, and a layout with the same type step on the page
-  and no label wrapped further passes it
-- **THEN** the plate draws that layout
-
-#### Scenario: A ranked layout that wraps a label
-
-- **WHEN** the layout that passes the blank-rectangle gate wraps one relation's label from two lines to three
-- **THEN** the plate draws its plain choice
-
-### Requirement: A summary that neither the space above nor the head holds
-
-Where a view that notes no part has its figure wire worse at 75 percent of the body's width than at the full width,
-and the summary needs more lines in the plate's head than the head holds, the plate SHALL take whichever of the
-summary above a shorter figure and the summary beside the figure at the house's share ranks first by crossings, then
-route defects, then the blank gate where the plan weighs it, then type step, and SHALL be refused only where none of
-them is laid out.
-
-#### Scenario: A summary too tall to stand above
-
-- **WHEN** a view's figure adds a route defect at 75 percent, is laid out in no composition below its summary, and its
-  summary takes more lines in the plate's head than the head holds
-- **THEN** its plate's figure takes 75 percent of the body's width, with the summary beside it
-
-#### Scenario: A summary that stands above at a larger step
-
-- **WHEN** such a view's figure below its summary has the crossings and route defects it has at 75 percent, at a
-  larger type step
-- **THEN** the plate sets the summary above the figure
-
-### Requirement: A summary above a figure that leaves blank beside it
-
-Where its author and the composition rules leave a view in tiers, it notes no part, and its figure at the house's
-share misses the blank gate beside its summary, the summary SHALL stand above the figure at the full width when the
-figure there passes the blank gate, misses no gate the figure beside passes, wires no worse, and is set at a larger
-type step or, at the same step, with fewer crossings or as many and fewer route defects. Otherwise the summary SHALL
-stay beside the figure.
-
-#### Scenario: A figure four steps larger above its summary
-
-- **WHEN** a view left in tiers has its figure at 75 percent of the body miss the blank gate at type step 1, and below
-  its summary at the full width pass every gate at step 4 with no more crossings, then no more route defects
-- **THEN** its plate sets the summary above the figure, which takes the full width, and lists no part's files beside
-  it
-
-#### Scenario: A figure that would only move its blank
-
-- **WHEN** a view's figure beside its summary misses the blank gate, and below it passes the gate at the same type step
-  with the same crossings and route defects
-- **THEN** its plate keeps the summary beside the figure
-
-#### Scenario: A view its author draws in another composition
-
-- **WHEN** a view whose author names a radial figure would, in tiers, leave blank beside its summary and set a larger
-  figure below it
-- **THEN** its plate keeps the summary beside the figure, in the box its figure in tiers takes there
-
-### Requirement: The figure in its plate's box
-
-In the box its composition order sets, a plate whose rows follow its relations
-SHALL draw, of its engine's rows and its further rows with no more crossings, no
-more route defects and no smaller type step than the box's own figure, the
-fewest crossings, then route defects, then in a ranked plan the blank gate
-passed, then the largest type step, the outline covering most of the box, the
-widest wrapping, layered rows before flatter ones and the least of the body left
-blank.
-
-#### Scenario: A fuller outline at the same step
-
-- **WHEN** at its type step the rows of six cards of a view that declares no
-  tiers cover half its box and the same rows wrapped at two cover more, with
-  the same wiring
-- **THEN** its plate draws the rows wrapped at two
-
-#### Scenario: A fuller outline at a smaller step
-
-- **WHEN** a view's figure is set at step 3 and a lone card set in another row
-  would cover more of the box at step 2
-- **THEN** its plate draws the figure at step 3
-
-#### Scenario: A crossing traded for route defects
-
-- **WHEN** a box's own figure has three crossings and no route defect, and the
-  same view's rows layered under a narrower limit have one crossing and two
-  route defects
-- **THEN** its plate draws the box's own figure
-
-### Requirement: A figure's outline
-
-A figure's outline SHALL cover each row from the left edge of its first card to
-the right edge of its last and as tall as the row, and each channel between two
-rows at the mean of their spans; the share of its box it covers is weighed to a
-thousandth. The outline SHALL NOT weigh a view that declares its tiers: the
-type step chooses their wrapping, and in a ranked plan the blank gate, as for
-the box's own figure.
-
-#### Scenario: A lone card under a wide row
-
-- **WHEN** two rows 600 px wide and 100 px tall with a channel 50 px deep stand
-  in a box 1000 by 300 px, and another figure has a card 200 px wide under the
-  first row instead
-- **THEN** the first outline covers 0.5 of the box and the second 0.333
-
-#### Scenario: A declared tier
-
-- **WHEN** a view declares one tier of two related cards, and the two set one
-  above the other would cover more of its box
-- **THEN** its plate draws the two in one row
-
-### Requirement: Cards sized by their text
-
-A card SHALL be as wide as its label, its strip, its caption and its longest
-detail need on one line, within card measures of 16 ems for a label and 24 ems
-for a detail, and as wide as the widest card in its lattice column, and no
-wider; a field too narrow for that width narrows the cards and their text
-wraps. On a plate that sets its counts under their kinds a caption needs the
-wider of its kind with its icon and its count.
-
-#### Scenario: A short card in a row of tall ones
-
-- **WHEN** a row holds a card with one detail line beside a card with five
-- **THEN** both cards share the row's height and the short card's spare height
-  lies below its text
-
-#### Scenario: Cards of one column
-
-- **WHEN** one lattice column holds a card with a short label above a card
-  with a long one
-- **THEN** both cards take the longer card's width
-
 ### Requirement: Recorded plates and their rows
 
-The manifest SHALL record each plate's number, view, figure width, whether its
-reading was set beside it, above it or in its head (`omitted`), type step,
-wrapping, row shape and centring; the cards it set in a neighbouring row,
-whether its rows were layered under a narrower limit, whether it took a ranked
-layout, and the route defects the matrix's rule read; its measures: crossings,
-route defects, bends, empty share and rectangle, blank band, hole share and
-centroid; and each gate it misses.
+The manifest SHALL record each plate's number, view, reading (`notes`, `set` or `none`), type step, wrapping and row
+shape; its grid: the columns, the card's width and which arrangement in order of cost its words took; the cards it set in
+a neighbouring row and whether its rows were layered under a narrower limit; what keeps the work at its type step
+(`held`); its measures: crossings, route defects, bends, empty share and rectangle, blank band, hole share and centroid;
+and each gate it misses.
 
 #### Scenario: A plate in the manifest
 
@@ -1124,23 +469,28 @@ centroid; and each gate it misses.
   stays where it was
 - **THEN** its record names only the card that moved
 
+#### Scenario: A view that holds the work back
+
+- **WHEN** one view of a work does not stand at the step above the work's
+- **THEN** its record alone holds `held`
+
 ### Requirement: A lone card set in a neighbouring row
 
 For a view that declares no tiers, the publisher SHALL offer each set of rows a plate tries again with a card alone in
-its row set in the row above or below it, where that row stays within the set's wrapping limit, the row it leaves
-dropped: one card first, the neighbouring row it relates to more first, then another of what that leaves, each set of
-rows once whatever the order of its cards within a row, and at most six sets for one. Every relation SHALL still run
-down or within a row.
+its row set in the row above or below it, where that row stays within the region's columns, the row it leaves dropped:
+one card first, the neighbouring row it relates to more first, then another of what that leaves, each set of rows once
+whatever the order of its cards within a row, and at most six sets for one. Every relation SHALL still run down or within
+a row.
 
 #### Scenario: A lone card beside a row of three
 
 - **WHEN** a view's rows are one card, three cards and one card, the first relating to two of the three and two of the
-  three to the last, under a limit of six
+  three to the last, and the region holds five columns
 - **THEN** the plate also tries the first card in the row of three, the last card in it, and both
 
 #### Scenario: A row at its limit
 
-- **WHEN** a lone card's neighbouring row already holds as many cards as the wrapping's limit
+- **WHEN** a lone card's neighbouring row already holds as many cards as the region has columns
 - **THEN** the card is not offered in that row
 
 ### Requirement: Rows layered under a narrower limit
@@ -1151,21 +501,22 @@ card set at another depth rather than a wide row cut; its plate SHALL record a f
 
 #### Scenario: A wide row layered under three
 
-- **WHEN** a view's rows at the row limit wrap at three to a figure that covers half its box, and layered under a
-  limit of three the same wiring covers three quarters of it at the same type step
+- **WHEN** the rows of a view layered under a limit of three cost its reader less than its rows at the row limit wrapped
+  at three
 - **THEN** its plate draws the rows layered under three and records them as bounded
 
 #### Scenario: A view with declared tiers
 
 - **WHEN** a view declares its tiers
-- **THEN** its plate tries no rows layered under a narrower limit and moves no lone card
+- **THEN** its plate tries no rows layered under a narrower limit and moves no lone card, and cuts a tier only where it
+  holds more parts than the region has columns
 
 ### Requirement: Part notes on a plate
 
-A plate drawn in tiers SHALL set a note for each part it draws that states a detail or claims a path: the part's
-name, its details as name and text, and its paths on a last smaller line. Each such card SHALL carry a numbered disc
-of one size on its top left corner, or on the first corner clockwise that touches no line, label, frame or other
-disc, numbered in reading order, row by row from the top and left to right; its note SHALL carry the same number.
+A plate that sets notes SHALL set one for each part it draws that states a detail: the part's name and its details, run
+on. Each such card SHALL carry a numbered disc of one size on its top left corner, or on the first corner clockwise that
+touches no line, label, frame or other disc, numbered in reading order, row by row from the top and left to right; its
+note SHALL carry the same number.
 
 #### Scenario: Numbers in reading order
 
@@ -1179,279 +530,13 @@ disc, numbered in reading order, row by row from the top and left to right; its 
 
 #### Scenario: A part that states nothing
 
-- **WHEN** a part neither states a detail nor claims a path
+- **WHEN** a part states no detail
 - **THEN** its card has no disc and the plate no note of it
 
 #### Scenario: A card with no clear corner
 
 - **WHEN** a line, a label, the frame or another disc touches every corner of a noted card
 - **THEN** its disc stands on its top left corner, and the plate's record names the card as touching
-
-### Requirement: Where a plate's notes stand
-
-A plate's notes SHALL stand in the first place that holds them with a figure of no smaller type step and no worse
-wiring: one column beside the figure, of three to five of the twelve modules, the narrowest; two of three modules
-where one is full; a band under the figure, which keeps its width, in two to four columns balanced in height. It
-SHALL try them with every detail and path, then without paths, then, unless its cards would set every detail, with
-each part's first detail alone.
-
-#### Scenario: Notes beside the figure
-
-- **WHEN** a view's notes fit a column of four modules and its figure in the other eight keeps its type step and
-  wiring
-- **THEN** the notes stand beside the figure in four modules
-
-#### Scenario: Two columns
-
-- **WHEN** a view's notes overflow one column of three modules and no single column beside its figure is taken
-- **THEN** two columns of three modules are tried, the notes filling the first and flowing into the second, each
-  note whole
-
-#### Scenario: Notes under the figure
-
-- **WHEN** a figure beside its notes would set a smaller type step and the figure above a band of them would not
-- **THEN** the notes stand in the band, the figure keeps its width and stands on the band, and the band's last line
-  stands a gutter above the key
-
-#### Scenario: A plate without room for notes
-
-- **WHEN** no place holds a view's notes with a figure of the same type step and wiring
-- **THEN** the plate is drawn as it is without notes, and its record says why each place was not taken
-
-#### Scenario: Cards that set every detail
-
-- **WHEN** the plate without notes sets every detail on its cards, and no place holds its notes with every detail
-- **THEN** the plate is drawn as it is, its cards setting their details, and no note of a first detail alone replaces
-  them
-
-### Requirement: Notes within their column
-
-A place SHALL hold a plate's notes only where every line of each note stands within its column: a word, or a stretch
-of a path between two slashes, wider than the column SHALL fail the place, since a note's text is never shrunk. A
-content that sets the same notes as the content tried before it SHALL NOT be tried again.
-
-#### Scenario: A path wider than its column
-
-- **WHEN** a part claims a path whose stretch between two slashes is wider than every column its notes are tried in
-- **THEN** no place takes the notes with paths, the record gives `length` for each, and the notes without paths are
-  tried
-
-#### Scenario: Parts that claim no path
-
-- **WHEN** no part of a view claims a path
-- **THEN** its notes without paths are not tried, since they are its notes of every detail and path
-
-### Requirement: Tier letters and part numbers
-
-Every tier label SHALL carry a capital letter in reading order, A, B, C and on, then AA and AB after Z, on every plate
-in tiers, and every part's disc and note a number, so that tiers read as a drawing sheet's zones and parts as its
-items, never as one series.
-
-#### Scenario: Two tiers and two noted parts
-
-- **WHEN** a plate draws two tiers and sets notes for two parts
-- **THEN** its tier labels carry A and B, and its discs and notes 1 and 2
-
-#### Scenario: A plate without notes
-
-- **WHEN** a plate draws three tiers and sets no notes
-- **THEN** its tier labels carry A, B and C
-
-### Requirement: Notes kept to plates in tiers
-
-A plate drawn as a matrix, a radial figure or a spine SHALL keep its figure without notes, and its record SHALL say
-so.
-
-#### Scenario: A matrix
-
-- **WHEN** a view is drawn as a matrix
-- **THEN** its plate sets no notes and no discs, and its record gives the composition as the reason
-
-### Requirement: A plate's notes in its record
-
-The manifest SHALL record for each plate where its notes stand, how many columns and, beside the figure, modules they
-take, what they hold, their count, the parts by number in the order the discs and the notes share, the type step and
-wiring of the plate without notes and whether its cards set their details, and each place tried before and why it was
-not taken; or why the plate has none. A plate whose notes stand beside its figure SHALL record its reading as `notes`.
-
-#### Scenario: Numbers and notes one to one
-
-- **WHEN** a plate sets five notes
-- **THEN** its record lists five parts by number, each the part of the disc and of the note of that number
-
-#### Scenario: An earlier place not taken
-
-- **WHEN** a plate's notes stand under its figure because the figure beside them would set a smaller type step
-- **THEN** its record names the column beside the figure among the places tried, with the type step as the reason
-
-### Requirement: Trunks among a plate's candidates
-
-A row wrapping whose rows give a trunk (grid-layout, A trunk into a card that many wires enter) SHALL be laid out with
-it as well as without among a plate's candidates, and a layout so laid out that splits its trunk SHALL be dropped.
-
-#### Scenario: A trunk the layout splits
-
-- **WHEN** a placement laid out for a trunk sets another wire of its card between the trunk's branches, so that the
-  relations are drawn as their own wires
-- **THEN** that layout is not among the plate's candidates
-
-### Requirement: A trunk weighed as a figure
-
-Among a plate's candidates of the same rows and channels at one type step, a composition with a trunk SHALL follow
-the one without it where they wire alike. Otherwise it SHALL be weighed as any composition is: for the plate's box,
-its width and its reading, for the summary set above a figure, for a ranked layout, and for the figure drawn in the
-box.
-
-#### Scenario: A larger step with the same wiring
-
-- **WHEN** a view's figure without a trunk has two crossings and no route defect at type step 0 and two route defects
-  at step 1, and with a trunk has two crossings and no route defect at step 1
-- **THEN** its plate is set at step 1 with the trunk
-
-#### Scenario: A summary above a trunked figure
-
-- **WHEN** a view's figure beside its summary misses the blank gate at type step 0, and with its summary above, a
-  figure with a trunk passes the gate at step 2 where the same rows without it wire alike and miss the gate
-- **THEN** its summary stands above the figure with the trunk
-
-### Requirement: The composition chosen without trunks
-
-Where the rules that choose a view's composition read its figure in tiers (the matrix's rule, and the type step a
-radial figure or a spine is weighed against), and its plan with trunks draws one in its figure at the full width or in
-its box, the rules SHALL read its plan without trunks, and the plate SHALL be composed without trunks unless both plans
-are drawn in tiers.
-
-#### Scenario: A tangle a trunk would undo
-
-- **WHEN** a view of 10 parts that declares no tiers has three route defects in tiers at the full width without
-  trunks and one with them, and a matrix fits
-- **THEN** its plate is a matrix and records the three route defects
-
-#### Scenario: A trunk the matrix's rule would read as a tangle
-
-- **WHEN** a view of 9 parts that declares no tiers has one crossing and no route defect in tiers at the full width
-  without trunks, and no crossing and five route defects with them
-- **THEN** its plate is drawn in tiers without trunks
-
-#### Scenario: Tiers both ways
-
-- **WHEN** a view of 8 parts that declares no tiers has fewer route defects than the matrix's rule reads in tiers at
-  the full width with trunks and without, and its figure with trunks draws one
-- **THEN** its plate is drawn in tiers from candidates laid out with trunks as well as without, and its figure takes
-  the trunk
-
-### Requirement: A view set at the smallest type step named with its seams
-
-A build and a check that plan the plates' plates SHALL warn of each view whose plate, in tiers, as a radial figure
-or as a spine, has its figure at the smallest type step, with `plate_type_smallest` under the view's path. For a
-declared view the warning SHALL name the seams its author could split it along, or say it has none; for a generated
-view it SHALL say that declaring views is the way. The plate SHALL be drawn as composed; a matrix SHALL NOT be warned
-of.
-
-#### Scenario: A view with declared tiers
-
-- **WHEN** a view declares the tiers "Front end" and "Back end", the second by a group's id, and its plate in tiers is
-  set at the smallest type step
-- **THEN** the build's warnings carry `plate_type_smallest` at `/views/<id>`, naming the tiers "Front end" and
-  "Back end"
-- **AND** the plate is drawn as composed
-
-#### Scenario: A view of one declared tier
-
-- **WHEN** a view declares one tier of four parts, a group holds two of them, and its plate in tiers is set at the
-  smallest type step
-- **THEN** the warning names the group with 2 and no tier
-
-#### Scenario: A view whose parts span groups
-
-- **WHEN** a view of four parts declares no tiers, its plate in tiers is set at the smallest type step, and of the
-  model's groups one holds two of its parts, another one of them and a part outside the view, and a third none of them
-- **THEN** the warning names the first group with 2 and the second with 1, each counted over the view's own parts
-- **AND** it does not name the third
-
-#### Scenario: A view with neither tiers nor a group to split along
-
-- **WHEN** a view declares no tiers, its plate in tiers is set at the smallest type step, and one group of the model
-  holds every part of it and another none
-- **THEN** the warning says that the view has no tier or group to split along
-
-#### Scenario: A generated view
-
-- **WHEN** a model declares no views and the plate of its overview or of a group's own view is drawn in tiers at the
-  smallest type step
-- **THEN** the warning names no seam and says that declaring views is how the model's author can split the view
-
-#### Scenario: A matrix at the smallest type step
-
-- **WHEN** a view's plate is drawn as a matrix at the smallest type step
-- **THEN** the build carries no `plate_type_smallest` for it
-
-#### Scenario: A radial figure at the smallest type step
-
-- **WHEN** a view's plate is drawn as a radial figure or a spine at the smallest type step
-- **THEN** the build carries `plate_type_smallest` for it, as for a plate in tiers
-
-#### Scenario: A plate in tiers at a larger step
-
-- **WHEN** a view's plate is drawn in tiers at a larger type step than the smallest
-- **THEN** the build carries no `plate_type_smallest` for it
-
-#### Scenario: A build without the plates
-
-- **WHEN** a build or a check is asked for the page alone
-- **THEN** it plans no plates and carries no `plate_type_smallest`
-
-### Requirement: The strip length that loses the fewest notes
-
-Of the strip lengths at which every view can be laid out, the plates SHALL take
-the one at which the fewest plates' notes are refused, and the longest of those
-that tie. The plates SHALL be refused only when no length lays out every view.
-
-#### Scenario: A shorter scale that keeps the notes
-
-- **WHEN** every view can be laid out at 320 px and a plate's notes are refused
-  there, and at 264 px every view can be laid out and no plate's notes are
-  refused
-- **THEN** the plates draw their strips at 264 px for the largest part
-
-#### Scenario: Fewer notes lost at a shorter scale
-
-- **WHEN** every view can be laid out at each length, three plates' notes are
-  refused at 320 px and one plate's at 264 and at 208 px
-- **THEN** the plates draw their strips at 264 px for the largest part
-
-#### Scenario: A layout kept when no shorter scale lays out
-
-- **WHEN** every view can be laid out at 320 px and at 264 px, one plate's notes
-  are refused at both, and a view cannot be laid out at 208 px
-- **THEN** the plates draw their strips at 320 px for the largest part, without
-  the refused notes, and the build is not refused
-
-#### Scenario: No scale lays out a view
-
-- **WHEN** a view cannot be laid out at any of the three lengths
-- **THEN** the plates are refused with `plate_unfittable`, naming the view
-
-### Requirement: The column figure
-
-A page style that names the column composition SHALL draw a view's rows as columns from left to right, two
-neighbouring rows sharing a column where the field cannot hold them side by side, and a column's cards one above
-another. A wire SHALL leave and enter a card by its side, or by its top or foot where no card stands between, and run
-along a lane between columns; one that spans more than a column or runs back SHALL go round above or below the cards.
-
-#### Scenario: A chain of three parts
-
-- **WHEN** a drawing sheet draws a view in which `a` leads to `b` and `b` to `c`
-- **THEN** `a`, `b` and `c` stand in three columns from left to right, and no wire crosses another
-
-### Requirement: A view the columns cannot draw
-
-A view that no column layout draws within the plates' wiring gates SHALL be drawn in the grid of tiers.
-
-#### Scenario: A view the columns cannot draw
-
-- **WHEN** no column layout of a view passes the plates' wiring gates
-- **THEN** its plate is drawn in the grid of tiers, and no column figure is drawn
 
 ### Requirement: A view's hub
 
@@ -1462,3 +547,367 @@ other part. It SHALL be read from the model alone, so that a build with a checko
 
 - **WHEN** two parts of a view each have three incoming relations and no part has more
 - **THEN** the view has no hub, and none of its lines is drawn heavier for one
+
+### Requirement: One region for every figure
+
+A plate's figure SHALL be composed for the region its page gives every figure: the region the page style states, or the
+house's, which is the figure's share of the body less the paper its boundary hangs in. No summary, note or key SHALL
+change the region.
+
+#### Scenario: A view with a long summary
+
+- **WHEN** a view is built once with a summary of one sentence and once with one of twenty
+- **THEN** its figure is the same in both
+
+### Requirement: The columns of a region
+
+A card SHALL be no wider than a name of 24 letters asks in the page style's own face, and the wires SHALL have a way of
+4.5 ems of a name between two columns. The region SHALL be divided into the number of columns that comes nearest to
+that, so that a smaller type step holds more of them.
+
+#### Scenario: Tiers of six parts
+
+- **WHEN** a view declares three tiers of six parts, and the region holds four columns at the largest type step and six at
+  the least
+- **THEN** its figure at the least step has each tier in one row
+
+### Requirement: What a figure costs its reader
+
+Of the arrangements that fit its region a view SHALL take the one that costs a reader least: wires that cross, routes read
+as another's, wires that run outside the outermost cards, the largest blank rectangle, and channels drawn out by too few
+rows. Each arrangement SHALL be weighed also with its rows of several cards spread to the region's sides, unless parts
+outside the repository stand in or between the rows of those inside, and also with its wires kept between the outermost
+cards.
+
+#### Scenario: Two cards over four
+
+- **WHEN** a tier of two parts stands over a tier of four, and the two cards crowd the middle of the region
+- **THEN** the arrangement with the two at the region's sides is weighed as well, and the one that costs less is drawn
+
+#### Scenario: A lane that saves one crossing
+
+- **WHEN** a wire that runs round the outermost cards crosses one wire less than between them
+- **THEN** the figure keeps its wires between the cards
+
+### Requirement: A wire outside its region
+
+A figure SHALL run a wire outside its region only where the page leaves a lane's room beside the region, as a drawing
+sheet does inside its frame, or at the least type step.
+
+#### Scenario: A lane in the page's margin
+
+- **WHEN** a view of the default style stands at 24/18/18 px only with a wire outside its region, and at 20/16/16 px with
+  every wire inside
+- **THEN** the work is set at 20/16/16 px
+
+#### Scenario: A lane on a sheet
+
+- **WHEN** a drawing sheet's figure runs a wire round its outermost cards
+- **THEN** the wire stands inside the sheet's ruled cell
+
+### Requirement: Words on a line in one row
+
+A figure in rows SHALL set the words on a relation's line in one row, up to the widest label a figure sets and, between two
+cards of a row, the room their gap leaves. Where no arrangement of a view holds its words so at the work's type step, the
+view MAY fold them on two rows.
+
+#### Scenario: Words of twelve ems
+
+- **WHEN** a relation between two rows is labelled `runs compare, accept, verify`, and an arrangement holds it on one row
+- **THEN** the words stand on one row, though the place the arrangement was chosen with holds seven ems
+
+### Requirement: Rows and wires with few crossings
+
+A view that declares no tiers SHALL be laid out on rows sought for the wires that cross fewest beside rows that follow its
+relations' direction, and a wire SHALL leave and enter a card by any of its four sides, run between the cards or round
+them inside the region, and be led among all the others of its view. A crossing SHALL cost more than a route misread and
+than a lane round the cards.
+
+#### Scenario: Two hubs of the same four parts
+
+- **WHEN** two parts of a view each relate to the same four
+- **THEN** no two of its wires cross
+
+#### Scenario: A way between the cards that would cross
+
+- **WHEN** every way between the cards of a row from a part above it to one below crosses a wire of that row
+- **THEN** the wire runs round the row inside the region, and crosses none
+
+### Requirement: Parts outside beyond the boundary
+
+A card of a part outside the repository SHALL stand wholly beyond the boundary, and every wire between two parts inside
+wholly within it with its words. An arrangement that cannot be drawn so SHALL NOT be drawn. The boundary's name SHALL
+stand over the cards at its left edge, or further right where no wire crosses it, and SHALL keep the first place where
+none is clear.
+
+#### Scenario: An outside tier between two inside
+
+- **WHEN** a view declares three tiers: one part inside, one outside, and two inside
+- **THEN** the outside part's card stands beside the boundary, not in it
+
+#### Scenario: A wire under a single row
+
+- **WHEN** a view of one row relates its first part inside to its third
+- **THEN** the wire runs under the row, the boundary closes under the wire, and the row stands in the middle of the
+  region's height
+
+#### Scenario: Words beside the boundary's step
+
+- **WHEN** the words of a relation between two parts inside are wider than their tier's cards leave to its right
+- **THEN** the boundary passes one padding beyond the words, and its edge is whole there
+
+#### Scenario: A name with no clear place
+
+- **WHEN** wires cross the boundary's upper edge along its whole length
+- **THEN** the name stands over the cards at the left, and the view is not refused for it
+
+### Requirement: The words of a plate beside its figure
+
+A plate whose page states no column of its own SHALL set, in the column beside its figure, the notes of its parts under
+its view's summary, or the summary alone where no part states a detail. The notes SHALL take the text size or the least
+smaller one at which the column holds them with every detail, then with each part's first detail alone. Notes the column
+does not hold SHALL be left out, and the build SHALL warn with `plate_notes_unset` under the view's path.
+
+#### Scenario: Notes a size smaller
+
+- **WHEN** a view's notes pass the column's foot at the text size and fit it at one size less
+- **THEN** they stand at that size with every detail, and the figure is unchanged
+
+#### Scenario: A summary alone
+
+- **WHEN** a view with a summary, whose parts state no detail, is built
+- **THEN** the summary can be extracted as text from that plate's page, in the column beside its figure
+
+#### Scenario: A view that says nothing
+
+- **WHEN** a view has no summary and its parts state no detail
+- **THEN** its plate is built with nothing in the column, and its figure stands where it would beside a summary
+
+#### Scenario: Notes that no size holds
+
+- **WHEN** a view's notes pass the column's foot at the least size even with one detail a part
+- **THEN** the plate sets the summary alone, and the build warns naming the view
+
+### Requirement: What sets a work's type smaller
+
+A build and a check that plan the plates SHALL warn, where a work stands below the largest type step, of each view that
+does not stand at the step above, with `plate_type_reduced` and both sizes: under the part's path where its text is wider
+than a card there, or else under the view's path. For a declared view the warning SHALL name the seams its author could
+split it along, or say it has none; for a generated view it SHALL say that declaring views is the way.
+
+#### Scenario: A name too wide
+
+- **WHEN** one part's name is wider than a card at the largest step and fits one at the next
+- **THEN** the warning stands at `/components/<id>/label`, says at which size the work's names are set, and asks for a shorter
+  name
+
+#### Scenario: A view with declared tiers
+
+- **WHEN** a view that declares the tiers "Front end" and "Back end" does not stand at the step above the work's
+- **THEN** the warning stands at `/views/<id>` and names the two tiers
+
+#### Scenario: A view whose parts span groups
+
+- **WHEN** such a view of four parts declares no tiers, and of the model's groups one holds two of its parts, another one
+  of them and a part outside the view, and a third none of them
+- **THEN** the warning names the first group with 2 and the second with 1, and not the third
+
+#### Scenario: A generated view
+
+- **WHEN** such a view is the publisher's own, from a model that declares no views
+- **THEN** the warning names no seam and says that declaring views is how the model's author can split the view
+
+#### Scenario: A work at the largest step
+
+- **WHEN** every view of a work stands at the largest step
+- **THEN** the build carries no `plate_type_reduced`
+
+### Requirement: Whole words in a card and a note
+
+A card label, a kind or a detail SHALL NOT be broken inside a word, path or identifier. Text written with spaces breaks
+only at them; Han and Kana text, written without them, breaks between its characters, except that a closing mark stays
+with the character before it and an opening mark with the one after. The rules read the characters alone, so a text
+breaks the same way on every host.
+
+#### Scenario: A long path in a detail
+
+- **WHEN** a note's line is narrower than its detail `refs/ethos/attestations-set`
+- **THEN** the note is set at a size at which one line holds the path whole, or not at all
+
+#### Scenario: A Chinese detail in a narrow column
+
+- **WHEN** a note's detail is 订单数据库，主库 and its line holds five of its characters
+- **THEN** the detail wraps between characters
+- **AND** no line begins with the comma
+
+### Requirement: One card for a work
+
+The cards of a work SHALL have one width, the widest that a name, a kind or a strip of the work asks for and no more than
+the region's columns hold, and every card of a row SHALL be as tall as the row's tallest. A card SHALL NOT grow to fill
+its region: the room a figure leaves goes to the gaps between its columns and its rows. A work whose words stand at no
+type step in that width SHALL be set in the widest the columns hold.
+
+#### Scenario: A sparse view keeps compact cards
+
+- **WHEN** a view of two rows of three cards is composed on a page of its own
+- **THEN** no card is wider or taller than the work's text needs, and the two rows stand at the region's top and foot
+
+#### Scenario: A store the row above reads
+
+- **WHEN** a figure's last row holds one `database` card that three of the four cards of the row above relate to
+- **THEN** it is drawn as a card as wide as every other
+
+#### Scenario: Parts drawn without a box
+
+- **WHEN** a page style draws no box round its parts
+- **THEN** each part is as wide as its own words and no narrower than the ports of its wires, and stands flush with its
+  column's line
+
+### Requirement: A figure inside its field
+
+No card, wire, relation label, boundary or boundary name SHALL be drawn outside its plate's field, which reaches past the
+region by the room of a lane at each side and of the boundary's edge above and below. A long relation SHALL run in a
+corridor or lane inside the field; an arrangement in which it has none is not composed.
+
+#### Scenario: A corridor past the last column
+
+- **WHEN** the only free gap for a long relation lies outside the field
+- **THEN** that arrangement is rejected and the relation never runs off the page
+
+#### Scenario: A drawing sheet's cell
+
+- **WHEN** a drawing sheet's figure runs a lane at its side
+- **THEN** the lane and the boundary stay inside the frame's cell
+
+### Requirement: One type step for a work
+
+A work's figures SHALL share one step of card label, kind and relation-label sizes, the largest of 24/18/18, 20/16/16 and
+18/14/14 px at which every view stands. A step SHALL scale the cards' padding, icons, gaps and wires with its text, and
+every card label SHALL be smaller than the view heading. A composition its view's author names MAY take a step of its
+own, up to 32/24/24, and SHALL set no other view's.
+
+#### Scenario: One dense view
+
+- **WHEN** one of a work's six views stands only at 20/16/16 px
+- **THEN** all six are set at 20/16/16 px
+
+### Requirement: One plate a view
+
+Each view SHALL be composed alone as one plate, set at two thirds of a point per pixel. A plate SHALL hold the view's
+figure only.
+
+#### Scenario: One plate a view
+
+- **WHEN** a model's plates are composed
+- **THEN** each view of the plan is one plate, in plan order, and each figure's cards stand inside its region
+
+### Requirement: A view its region does not hold
+
+A view that no arrangement lays out in its region with its words at the smallest step SHALL be planned by its model's
+groups, or refused with `plate_unfittable` where it has none, and the build SHALL write nothing. The refusal SHALL name
+the part whose name or kind no card holds, under the place in the model that holds that text, or else how many parts and relations the view
+has.
+
+#### Scenario: A view too large for its region
+
+- **WHEN** a view's cards cannot be laid out in the region at 18/14/14 px
+- **THEN** the build refuses with `plate_unfittable` naming the view and its parts and relations
+
+#### Scenario: A name no card holds
+
+- **WHEN** a part's name is wider than the widest card at the least size of every step
+- **THEN** the build refuses with `plate_unfittable` at `/components/<id>/label`, or at `/groups/<id>/label` for a group
+
+#### Scenario: A kind no card holds
+
+- **WHEN** the label of a part's kind is wider than the widest card at every step
+- **THEN** the build refuses with `plate_unfittable` at `/kinds/<id>/label`
+
+### Requirement: A strip's length
+
+The plates SHALL draw their largest part's strip 10.5 ems of a card's name long at the work's type step, on one scale for
+every plate, and every card SHALL be at least as wide as its strip within its padding.
+
+#### Scenario: A strip keeps to its box
+
+- **WHEN** a work's largest part owns ten times the bytes of the next
+- **THEN** its strip ends inside its card's padding and the next is a tenth as long
+
+#### Scenario: A smaller type step
+
+- **WHEN** a work is set at 18/14/14 px
+- **THEN** every plate draws its strips at 189 px for the largest part, and each key's sample strip shows that scale
+
+### Requirement: One baseline a row
+
+The cards of one row SHALL set each region at one top across the row: the name, the strip's band where any card of the row
+has a strip, and the caption, so the captions of a row stand on one baseline. A name SHALL stand on one line; where one is
+wider than its card, the names of its row SHALL be set at the largest size that holds each on one line.
+
+#### Scenario: A long name in a row
+
+- **WHEN** a row holds a card whose name is wider than the card beside a card whose name is not
+- **THEN** the two names are set at one smaller size, and the two cards' captions stand on one baseline
+
+### Requirement: Runs of a note's text without word spaces
+
+In the plates whose language is written without spaces between words, the run of each line of a part's details SHALL
+report the width Typst sets the line in, and the run of a line to be spread SHALL also name its measure.
+
+#### Scenario: A line to be spread
+
+- **WHEN** a plate of a language written without spaces between words holds a
+  detail line, not its detail's last, whose slack is no more than a tenth of an
+  em for each place it opens
+- **THEN** that line's run names the measure, and the part's text block is
+  measured at it
+
+#### Scenario: A detail's last line
+
+- **WHEN** a plate of a language written without spaces between words holds a
+  detail's last line of Han and letters
+- **THEN** its run names no measure and reports the width Typst sets it in,
+  narrower than the CJK face alone measures it
+
+### Requirement: A note's line within its column
+
+A column SHALL hold a plate's notes only where every line of each note stands within it: a word wider than the column
+SHALL fail the size it is tried at, since a line of a note is never shrunk alone.
+
+#### Scenario: A word wider than the column
+
+- **WHEN** a detail holds one word wider than the column at every size
+- **THEN** the plate sets no notes and the build warns naming the view
+
+### Requirement: What a plate records of its notes
+
+The manifest SHALL record for each plate where its notes stand, what they hold (`details` or `lead`), their size where it
+is under the text size, their count, and the parts by number in the order the discs and the notes share; or why the plate
+has none: `none` where no part states a detail, `page` where the page sets its own words there, and `length` where the
+column does not hold them.
+
+#### Scenario: Numbers and notes one to one
+
+- **WHEN** a plate sets five notes
+- **THEN** its record lists five parts by number, each the part of the disc and of the note of that number
+
+#### Scenario: Notes the column does not hold
+
+- **WHEN** a plate's notes fit its column at no size
+- **THEN** its record gives `length` as the reason
+
+### Requirement: A named composition that does not fit
+
+A named matrix, radial figure or spine that its region does not hold, and a matrix on a page that keys its figure or
+schedules its relations itself, SHALL leave the view in rows, its record saying which was refused and why, and the build
+SHALL warn with `plate_composition_unfitted` under the view's `composition`.
+
+#### Scenario: A centre outside the repository
+
+- **WHEN** a view names `radial` and the part related to the most others lies outside the repository, others inside
+- **THEN** its plate is drawn in rows, and its record gives the boundary as the reason
+
+#### Scenario: A matrix on a sheet
+
+- **WHEN** a view names `matrix` in a work set as a drawing sheet
+- **THEN** its plate is drawn in rows, and its record gives the page as the reason

@@ -108,7 +108,7 @@ other line, and a change of the files a relation cites SHALL change that relatio
 
 On a built plate every relation's line, every status's pattern and the boundary SHALL be drawn with a weight and a
 pattern of the table, and the drawing code SHALL hold no weight or pattern of its own for them. Widths that are not a
-relation's line or the boundary, such as a tier's ring, a card's outline and an icon's strokes, are outside the
+relation's line or the boundary, such as a card's outline and an icon's strokes, are outside the
 table.
 
 #### Scenario: Every weight of the table scaled
@@ -166,7 +166,7 @@ the row.
 
 ### Requirement: Each mark is stroked at one width the house states
 
-Every width the plates strokes outside the table of lines, a card's outline, a tier's ring and bracket, an icon's
+Every width the plates strokes outside the table of lines, a card's outline, an icon's
 strokes, the seal's rules and each mark of the pages, SHALL be a token of the house named by its mark, and no source
 of the publisher SHALL give a stroke a width that holds a number of its own or leave a mark to Typst's own width. A
 key's sample of a card or a line SHALL be drawn at the width the figure draws it.
@@ -229,18 +229,18 @@ draws them so.
 - **WHEN** a plate's key shows a crossing
 - **THEN** its sample arches one line over the other, and the reading page's words name the arch
 
-### Requirement: An implied relation off the grid
+### Requirement: An implied relation
 
-A figure drawn off the grid of tiers, in columns, radially or as a spine, SHALL draw a relation that other relations
-of the view already lead to in two steps or more in short dashes at a relation's weight. The grid of tiers SHALL draw
-such a relation continuous.
+A drawing sheet, and a radial figure or a spine in any page style, SHALL draw a relation that other relations of the view
+already lead to in two steps or more in short dashes at a relation's weight. Rows in any other page style SHALL draw such
+a relation continuous.
 
-#### Scenario: An implied relation
+#### Scenario: An implied relation on a sheet
 
-- **WHEN** a view drawn in columns holds relations from `a` to `b`, from `b` to `c` and from `a` to `c`
+- **WHEN** a drawing sheet draws a view with relations from `a` to `b`, from `b` to `c` and from `a` to `c`
 - **THEN** the line from `a` to `c` is drawn in short dashes at a relation's weight, and the other two continuous
 
-#### Scenario: The same relations in the grid of tiers
+#### Scenario: The same relations in rows elsewhere
 
-- **WHEN** the grid of tiers draws a view with relations from `a` to `b`, from `b` to `c` and from `a` to `c`
+- **WHEN** the default page style draws that view in rows
 - **THEN** all three lines are drawn continuous
