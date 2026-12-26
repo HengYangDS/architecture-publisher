@@ -140,6 +140,17 @@ Two rulings bound the notes and the names: a part's description may not be missi
     (`ethos/en` 16 pt, 1; `ddwg/en` 13.3 pt, 3; `filmkit/zh` 12 pt, 0). `MAXIMUM_LABEL_ROWS` stays at three and decision 19's
     selection stays. A word-independent selection needs the worded layout to be the wordless geometry with words set
     inside its boxes alone; until then the six-row gain is set aside.
+21. **A style's page gives its figure the grid's field, and its overview the pitch its face needs.** The terminal page
+    reserved 282 pt above and 110 pt below, leaving its figure 508 pt where the grid's least type step needs 523 pt for
+    five tiers, and the mono face sets relation labels on two lines. The owner chose on 2026-12-26 to keep the terminal
+    look and give its figure the field the other styles give theirs: the head is compacted to 122 pt, the view's
+    summary stands at the head of the side column (`page.terminal.side.summary`), and the status bar stands in the foot
+    margin, so the region is 706 pt tall (1059 px). The overview page's line pitch becomes a style token
+    (`page.overview.pitch`, read by `_overview-pitch` in house.typ and shared by the masthead and the body); terminal
+    sets 13 pt, which keeps its English overviews above the foot. The drawing sheet's vertical inset narrows from 24 to
+    16 pt (figure 902 px), so architecture-publisher's five-tier overview stands in the sheet's cell; its schedules
+    stay on fixed columns as decision 9 restores them. With these, the works that were refused on the terminal page
+    (architecture-publisher in both languages, ethos/en, aigw-client/en, filmkit/en) build again.
 
 Alternatives set aside: the style-by-style numbers of Change 1, which a new face would have to tune again; laying a
 structure out for the work's own card width, which gives two languages two figures; four columns at every step, which
