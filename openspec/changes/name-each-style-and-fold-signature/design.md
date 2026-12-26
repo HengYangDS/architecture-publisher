@@ -2,6 +2,8 @@
 
 ## Context
 
+Rests on: `docs/research/palettes-and-styles.md`.
+
 `src/house.json` holds the page styles under `styles.<name>`; each carries its name in two languages (`name.zh-CN`,
 `name.en`). The feet are rendered per style: the title block (`_title-block`, register and drawing), the line foot
 (`plates-foot`, monograph and the retired signature), the Swiss foot (`_swiss-page`), the notebook foot

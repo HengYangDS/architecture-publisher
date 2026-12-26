@@ -1570,7 +1570,7 @@
   // The foot: a heavy rule over a line of facts at the left and the publisher at the right.
   at(m, pt(s.foot.ruleTop), rect(width: across, height: pt(s.foot.ruleHeight), fill: ink))
   let joined(facts) = up(facts.filter(fact => fact != none and fact != "").join("   "))
-  let work = set-run(joined((sw.foot.work, sw.foot.revision, sw.foot.date, p.style.label + " " + p.style.name)), pt(s.foot.size), weight: "bold", tracking: track(1.2))
+  let work = set-run(joined((sw.foot.work, sw.foot.revision, sw.foot.date, r.style.label + " " + r.style.name)), pt(s.foot.size), weight: "bold", tracking: track(1.2))
   let publisher = set-run(joined((sw.foot.publisher, sw.foot.license)), pt(s.foot.size), tracking: track(1.2))
   context {
     let (left-w, right-w) = (measure(work).width, measure(publisher).width)
@@ -1636,7 +1636,7 @@
       rotate(tape.rotate * 1deg, origin: center, rect(width: pt(tape.width), height: pt(tape.height), stroke: none,
         fill: rgb(tape.fill).transparentize(100% - tape.opacity * 100%))))
   }
-  let facts = (nb.foot.work, nb.foot.revision, nb.foot.date, nb.foot.publisher, nb.foot.license, p.style.label + " " + p.style.name)
+  let facts = (nb.foot.work, nb.foot.revision, nb.foot.date, nb.foot.publisher, nb.foot.license, r.style.label + " " + r.style.name)
   let foot = text(size: pt(s.foot.size), facts.filter(fact => fact != none and fact != "").join(" · "))
   context if measure(foot).width > page-width - 2 * margin { refused("the foot is wider than the page") }
   run(margin, pt(s.foot.baseline), foot, pt(s.foot.size), fill: ink.lighten(35%))
@@ -1751,7 +1751,7 @@
     [#str(c.paths) #h(0.3em) #up(c.labels.paths)],
   )
   if tm.hub != none { pieces.push([#text(fill: rgb(st.square))[■] #h(0.3em) #up(tm.hub)]) }
-  pieces.push([#up(p.style.label) #h(0.3em) #p.style.name])
+  pieces.push([#up(r.style.label) #h(0.3em) #r.style.name])
   if tm.foot.license != none { pieces.push([#tm.foot.license]) }
   let content = pieces.join("  │  ")
   let bar = text(size: pt(st.size), weight: "bold", fill: paper, tracking: track(0.8), top-edge: "baseline", bottom-edge: "baseline", content)

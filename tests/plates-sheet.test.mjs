@@ -31,6 +31,7 @@ test("a plate's title block labels the work, the plate among how many, the commi
     { label: "Edited by", value: "Yang HENG" },
     { label: "Language", value: "en" },
     { label: "License", value: "MIT" },
+    { label: "Style", value: "Register" },
   ]);
   const chinese = recordOf({
     model: work("zh-CN"),
@@ -39,7 +40,7 @@ test("a plate's title block labels the work, the plate among how many, the commi
   }).plates[1].sheet;
   assert.deepEqual(
     chinese.cells.map(({ label }) => label),
-    ["标题", "图版", "提交日期", "提交", "编辑", "语言", "许可证"],
+    ["标题", "图版", "提交日期", "提交", "编辑", "语言", "许可证", "样式"],
   );
   // The commit and the editors are labelled by the words the colophon and the title page name them by.
   for (const locale of ["en", "zh-CN", "zh-TW", "es", "ko"]) {

@@ -39,3 +39,5 @@ Every style's foot changes. Register's plates gain a table, a count, semibold ti
 published works, which name no style, take register and so change at their next build. `signature` in a style file is
 refused as an unknown page style. `docs/reference/model.md`, `docs/reference/compositions.md`, the refusals reference
 and `CHANGELOG.md` follow.
+
+Queue: `palettes-and-styles`.

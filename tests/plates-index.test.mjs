@@ -173,6 +173,8 @@ test("the last page indexes every part once, by name, with the plates that draw 
     closing.map(({ text }) => text),
     [
       record.words.foot,
+      "Style",
+      "Register",
       "Repository",
       "github.com/o/minimal",
       "Built from",
@@ -234,6 +236,8 @@ test("the index's one foot carries the facts after the work's name, none running
     line.map(({ text }) => text),
     [
       record.words.foot,
+      "Style",
+      "Register",
       "Repository",
       address,
       "Built from",

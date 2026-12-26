@@ -9,7 +9,7 @@ const styleNameOf = (model) => model.style ?? STYLES[0];
  * @param {any} model the validated model
  */
 export const facesOf = (model) =>
-  Object.freeze({ ...HOUSE_FACES, ...(declaredStyle(styleNameOf(model)).faces ?? {}) });
+  Object.freeze({ ...HOUSE_FACES, ...declaredStyle(styleNameOf(model)).faces });
 
 /**
  * The weight a page style sets its titles in: the style's own where it names one, else the house's regular (400).
@@ -40,8 +40,8 @@ export function paletteStyle(model, facts) {
   const look = Object.freeze({
     name,
     faces: facesOf(model),
-    page: declared.page ?? null,
-    figure: declared.figure ?? null,
+    page: declared.page,
+    figure: declared.figure,
   });
   // A page style that withholds one of the plates' marks (`styles.<name>.omits`) draws every plate without it: the
   // drawing sheet states that its wires carry no emphasis, so every wire of its figures is drawn alike.

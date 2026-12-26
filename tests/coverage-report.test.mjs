@@ -282,7 +282,11 @@ test("check prints coverage and currency with --repo and --against", async (t) =
     ["attention", "Uncited", "1 relation (b-a)"],
     ["heading", "Plates"],
     // The two components claim files but state no details, so neither has a note, and nothing is said of notes.
-    ["attention", "01", `architecture · names at 16 pt · misses ${missed(body.plates[0])}`],
+    [
+      "attention",
+      "01",
+      `architecture · names at 16 pt, beside its reading · misses ${missed(body.plates[0])}`,
+    ],
     // The data a build would write, counted: the files the statements name were read at the pin.
     ["heading", "Data"],
     [
