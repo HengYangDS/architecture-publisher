@@ -9,8 +9,8 @@ model's language. The name SHALL be the house's name for the model's language wh
 #### Scenario: A register plate names its style
 
 - **WHEN** a plate of a work whose style is `register` is typeset
-- **THEN** its title block ends with the plates' word for a style and the house's name of `register` in the work's
-  language
+- **THEN** its foot states, at the right of the key line above the title block, the plates' word for a style and the
+  house's name of `register` in the work's language
 
 #### Scenario: A line foot names its style
 
@@ -62,7 +62,8 @@ figures SHALL NOT lift.
 #### Scenario: The foot's count
 
 - **WHEN** a register plate draws two parts that claim no file and one relation that cites none
-- **THEN** its foot states two parts and one relation not verified, in the accent, clear of the folio
+- **THEN** its foot states two parts and one relation not verified, in the accent, at the right of the key line above
+  the title block
 
 #### Scenario: Semibold titles and flat figures
 

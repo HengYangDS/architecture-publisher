@@ -3,7 +3,6 @@ import test from "node:test";
 import { fileURLToPath } from "node:url";
 import { platesFacts } from "../src/facts/plates.mjs";
 import { loadModel, validateModel } from "../src/model/load.mjs";
-import { HOUSE } from "../src/house.mjs";
 import { plateKey } from "../src/names.mjs";
 import { planViews } from "../src/plan/views.mjs";
 import { admitsView, composePlates } from "../src/poster/compose/plates.mjs";
@@ -44,43 +43,6 @@ test("a title block wider than the body is refused, since its text is never shru
   );
   await assert.rejects(evalPlates(t, { model, plates: [plateOf(1)] }, SET), (error) =>
     /plates_title_block_too_long/u.test(error.stderr),
-  );
-});
-
-test("a title block too long for one line sets its style and count on a second line", async (t) => {
-  // A long title pushes the fields and the locator past the body's width; the style's cell and the count step
-  // below, the count clear of the locator and at the right margin.
-  const model = validateModel(
-    minimalModel({
-      title:
-        "A title long enough that the title block and its style name need a second line when they are set together, and longer still so that one line cannot hold the fields, the locator and the count",
-    }),
-  );
-  const facts = platesFacts(
-    model,
-    { state: "none", records: [], owned: new Map(model.components.map(({ id }) => [id, []])) },
-    null,
-  );
-  const boxes = await evalPlates(
-    t,
-    {
-      model,
-      plates: [plateOf(1)],
-      tokens: paletteStyle(model, facts).style.tokens,
-      unverified: {
-        plate: () => ({ parts: 0, relations: 0 }),
-        edition: { parts: 0, relations: 0 },
-      },
-    },
-    `query(<archpub-box>).map(it => it.value)`,
-  );
-  // The contents, the reading page and the index state their counts left of the margin's 48 pt; the plate's own
-  // count, once below the locator, now ends at the right margin itself.
-  const counts = boxes.filter((box) => box.text.startsWith("Not verified:"));
-  assert.ok(counts.length > 0, "the count is stated");
-  assert.ok(
-    counts.some((box) => Math.abs(box.x + box.w - (HOUSE.page.width - HOUSE.page.margin)) <= 0.5),
-    `one count ends at the right margin: ${counts.map((box) => box.x + box.w).join(", ")}`,
   );
 });
 

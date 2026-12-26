@@ -749,24 +749,44 @@
 /// than the body is wide breaks between two entries onto a second line, the two a pitch apart about the key's
 /// line; an entry is never broken. A key that needs a third line, or holds an entry wider than the body, is
 /// refused, since text is never shrunk.
-#let _key(entries, title) = {
+#let _key(entries, title, tail: none) = {
   let (pitch, body) = (_text.pitch, page-width - 2 * margin)
   let set-key = text.with(size: sizes.small, fill: soft, top-edge: "baseline", bottom-edge: "baseline")
   let items = entries.map(entry =>
     // The commit's entry stands in words alone, before the bands it dates, and without its date, which the page's
     // foot states.
     box(if entry.at("shape", default: none) == "reference" { entry.at("undated", default: entry.label) } else [#_mark(entry)#h(_house.mark.gap * 1pt)#entry.label]))
-  let lines = block(width: body, {
-    set par(justify: false, leading: pitch, spacing: 0pt, first-line-indent: 0pt, hanging-indent: 0pt)
-    set-key(items.join(h(20pt, weak: true)))
-  })
   context {
+    // A title-block style states its style's name and what the plate cannot verify at the right of the key line,
+    // above the title block, the key keeping clear of them.
+    let style = if tail == none { none } else {
+      text(size: sizes.small, weight: "semibold", fill: soft, tracking: _tracking, top-edge: "baseline",
+        bottom-edge: "baseline", upper(tail.label)) + h(5pt) + text(size: sizes.small, fill: ink,
+        top-edge: "baseline", bottom-edge: "baseline", tail.value)
+    }
+    let count = if tail == none { none } else { tail.count }
+    let (style-width, count-width) = (if style == none { 0pt } else { measure(style).width },
+      if count == none { 0pt } else { measure(text(size: sizes.small, count.text)).width })
+    let tail-width = if style == none { 0pt } else { style-width + if count == none { 0pt } else { 24pt + count-width } }
+    let room = body - if style == none { 0pt } else { tail-width + 24pt }
+    let lines = block(width: room, {
+      set par(justify: false, leading: pitch, spacing: 0pt, first-line-indent: 0pt, hanging-indent: 0pt)
+      set-key(items.join(h(20pt, weak: true)))
+    })
     // Lines set by their baselines have no height of their own: one line measures nothing, two the pitch.
     let height = measure(lines).height
-    if height > pitch + 0.5pt or items.any(item => measure(set-key(item)).width > body + 0.5pt) {
+    if height > pitch + 0.5pt or items.any(item => measure(set-key(item)).width > room + 0.5pt) {
       panic("plates_key_too_long: " + title)
     }
-    place(top + left, dx: margin, dy: _frame.key - height / 2, lines)
+    let y = _frame.key - height / 2
+    place(top + left, dx: margin, dy: y, lines)
+    if style != none {
+      if count != none {
+        txr(page-width - margin, y, 640pt, count.text, size: "small",
+          fill: if count.parts + count.relations > 0 { unverified } else { soft })
+      }
+      tx(page-width - margin - tail-width, y, style, size: "small")
+    }
   }
 }
 
@@ -997,13 +1017,19 @@
   // frame has no heavy rule to give it, so it keeps the house's foot.
   let drawn = _foot-look == "title-block" and _page-look != none and _page-look.at("frame", default: none) != none
   let block-hair = if drawn { ink } else { rule }
+  if drawn {
+    let heavy = _page-look.frame.heavy * 1pt
+    seg((margin, _frame.rule), (page-width - margin, _frame.rule), w: heavy, c: ink)
+  }
+  else { hrule(_frame.rule) }
+  let y = _frame.foot
   let (gap, between, side, step, group) = (20pt, 5pt, 5pt, 7pt, 9pt)
   let name(t) = text(size: sizes.small, weight: "semibold", fill: soft, tracking: _tracking, top-edge: "baseline",
     bottom-edge: "baseline", upper(t))
   let value(t, own: false) = text(size: sizes.small, weight: if own { "semibold" } else { "regular" },
     fill: if own { ink } else { soft }, top-edge: "baseline", bottom-edge: "baseline", t)
   let cell(c) = box[#name(c.label)#h(between)#text(size: sizes.small, fill: ink, top-edge: "baseline", bottom-edge: "baseline", c.value)]
-  let hair(x, from) = place(top + left, dx: x, dy: from, pdf.artifact(line(length: page-height - from - 8pt,
+  let hair(x) = place(top + left, dx: x, dy: _frame.rule + 6pt, pdf.artifact(line(length: page-height - _frame.rule - 14pt,
     angle: 90deg, stroke: _line.hair + block-hair)))
   let squares(g) = if g.inked.len() == 0 { 0pt } else { 3pt + calc.ceil(g.inked.len() / 2) * step - (step - side) }
   context {
@@ -1014,58 +1040,29 @@
     let locator = if drawn { 0pt } else {
       measure(name(s.locator.label)).width + between + numbers.sum() + s.locator.groups.map(squares).sum() + (s.locator.groups.len() - 1) * group
     }
-    // A style that counts what the work does not vouch for states the count in the title block, clear of the
-    // locator and in the accent when there is any.
-    let count = if _counts-unverified { p.at("unverified", default: none) } else { none }
-    let count-gap = if count == none { 0pt } else { measure(text(size: sizes.small, count.text)).width + 24pt }
+    let needed = widths.sum() + gap * s.cells.len() + locator
     let room = page-width - 2 * margin
-    let last = s.cells.len() - 1
-    // A title block that fits on one line keeps one; one that does not sets its last cell (the style's name) and
-    // the count on a second line, the rule lifted to hold two baselines there; the first line keeps the locator.
-    let one = widths.sum() + gap * s.cells.len() + locator + count-gap
-    let wrapped = one > room and not drawn and last > 0
-    let first = if wrapped { widths.slice(0, last).sum() + gap * last + locator } else { one }
-    let second = if wrapped { widths.at(last) + gap + count-gap } else { 0pt }
-    if first > room or second > room {
-      panic("plates_title_block_too_long: " + p.title + " (needs " + str(calc.max(first, second) / 1pt) + " pt, room " + str(room / 1pt) + " pt)")
+    if needed > room {
+      panic("plates_title_block_too_long: " + p.title + " (needs " + str(needed / 1pt) + " pt, room " + str(room / 1pt) + " pt)")
     }
-    let (rule-y, y1, y2, hair-top) = if wrapped { (_frame.rule - 8pt, _frame.foot - 14pt, _frame.foot, _frame.rule - 4pt) } else { (_frame.rule, _frame.foot, _frame.foot, _frame.rule + 6pt) }
-    if drawn {
-      let heavy = _page-look.frame.heavy * 1pt
-      seg((margin, rule-y), (page-width - margin, rule-y), w: heavy, c: ink)
-    }
-    else { hrule(rule-y) }
-    let row = if wrapped { s.cells.slice(0, last) } else { s.cells }
     let x = margin
-    for (i, c) in row.enumerate() {
-      if i > 0 { hair(x - gap / 2, hair-top) }
-      place(top + left, dx: x, dy: y1, if i == 0 { link(<archpub-contents>, cell(c)) } else { cell(c) })
+    for (i, c) in s.cells.enumerate() {
+      if i > 0 { hair(x - gap / 2) }
+      place(top + left, dx: x, dy: y, if i == 0 { link(<archpub-contents>, cell(c)) } else { cell(c) })
       x += widths.at(i) + gap
-    }
-    if wrapped {
-      place(top + left, dx: margin, dy: y2, cell(s.cells.at(last)))
-      hair(margin + widths.at(last) + gap / 2, hair-top)
-      if count != none {
-        txr(page-width - margin, y2, 640pt, count.text, size: "small",
-          fill: if count.parts + count.relations > 0 { unverified } else { soft })
-      }
-    }
-    else if count != none {
-      txr(page-width - margin - locator - 24pt, y2, 640pt, count.text, size: "small",
-        fill: if count.parts + count.relations > 0 { unverified } else { soft })
     }
     if not drawn {
       let lx = page-width - margin - locator
-      hair(lx - gap / 2, hair-top)
-      place(top + left, dx: lx, dy: y1, name(s.locator.label))
-      let middle = y1 - _house.mark.middle * sizes.small
+      hair(lx - gap / 2)
+      place(top + left, dx: lx, dy: y, name(s.locator.label))
+      let middle = y - _house.mark.middle * sizes.small
       let gx = lx + measure(name(s.locator.label)).width + between
       for (i, g) in s.locator.groups.enumerate() {
-        place(top + left, dx: gx, dy: y1, value(g.number, own: g.own))
+        place(top + left, dx: gx, dy: y, value(g.number, own: g.own))
         let sx = gx + numbers.at(i) + 3pt
         for (j, on) in g.inked.enumerate() {
-          let (column, r) = (calc.floor(j / 2), calc.rem(j, 2))
-          place(top + left, dx: sx + column * step, dy: middle - step + (step - side) / 2 + r * step,
+          let (column, row) = (calc.floor(j / 2), calc.rem(j, 2))
+          place(top + left, dx: sx + column * step, dy: middle - step + (step - side) / 2 + row * step,
             pdf.artifact(rect(width: side, height: side, fill: if on { green } else { none },
               stroke: if on { none } else { _line.rule + mid })))
         }
@@ -2741,7 +2738,10 @@
       if back != none { tx(back-x(), _baseline.lead, link(label(r.front.key), "↖ " + back), fill: green) }
     }
     _plate(p)
-    _key(p.marks, p.title)
+    _key(p.marks, p.title, tail: if _foot-look == "title-block" and _page-look != none {
+      (label: r.style.label, value: r.style.name,
+        count: if _counts-unverified { p.at("unverified", default: none) } else { none })
+    } else { none })
     // A sheet draws its foot in its title block alone (ISO 7200's fields); an edition's own foot line would run
     // through the zone frame's band, so a sheet page draws none.
     if _foot-look == "line" { plates-foot(unverified-count: p.unverified) } else if _foot-look != "sheet" { _title-block(p) }

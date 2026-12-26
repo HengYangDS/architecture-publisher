@@ -118,7 +118,6 @@ function sheetOf({
       ...cell(words.edited, editors.join(words.list)),
       ...cell(labels.language, model.locale),
       ...cell(labels.license, model.license ?? null),
-      ...cell(STYLE_WORD[model.locale] ?? STYLE_WORD.en, styleName),
     ],
     locator: { label: labels.parts, groups },
     // A drawing set's own block, at the sheet's right: the work over its view, then the sheet's number, its place

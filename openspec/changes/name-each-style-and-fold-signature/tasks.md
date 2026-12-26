@@ -5,8 +5,8 @@
 - [x] 1.1 State the plates' word for a style in the five languages and carry the house's name of the style on the
       plate's record. Done when a record of each style names it in the model's language, Chinese for `zh-CN` and
       `zh-TW` and English otherwise.
-- [x] 1.2 Print the style's name in each style's foot: a cell of the title block, a fact of the line foot, a word of
-      the Swiss and notebook feet and a piece of the terminal status bar. Done when a sample of each style shows its
+- [x] 1.2 Print the style's name in each style's foot: at the right of the key line above the title block, a fact of
+      the line foot, a word of the Swiss and notebook feet and a piece of the terminal status bar. Done when a sample of each style shows its
       name and the plate tests pass.
 
 ## 2. Hand-drawn corners

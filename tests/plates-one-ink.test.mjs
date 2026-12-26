@@ -85,8 +85,8 @@ test("a one-ink style counts what it cannot verify at its foot, clear of the fol
     COUNTED_SET,
   );
   // The contents, the reading page, the plate's own foot and the index each state the count, right-aligned clear of
-  // the folio.
-  const right = HOUSE.page.width - HOUSE.page.margin - 48;
+  // the folio; the plate states it at the right margin on its key line, where the title block sets no folio.
+  const right = HOUSE.page.width - HOUSE.page.margin;
   assert.deepEqual(
     none.map(({ text, right: at }) => [text, at <= right + 0.5]),
     Array.from({ length: 4 }, () => ["Not verified: 0 parts, 0 relations", true]),
