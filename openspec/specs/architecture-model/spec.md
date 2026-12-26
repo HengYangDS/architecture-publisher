@@ -687,10 +687,10 @@ names and ids, in blocks a command writes from the model's schema and the house'
 ### Requirement: Plates page style
 
 A style file MAY name the page style as `house`, one of the house's page styles: `register` (考工), the first;
-`drawing` (图样), a drawing sheet; `monograph` (书志); `signature` (本色), one ink; `swiss` (瑞士), a grid poster;
-`notebook` (札记), hand-drawn; and `terminal` (终端). A model that names no style file, or whose style file names none,
-SHALL take the first style. A name the house does not hold SHALL be refused with `model_style_unknown`
-at `/style/house`, listing the names the house holds.
+`drawing` (图样), a drawing sheet; `monograph` (书志); `swiss` (瑞士), a grid poster; `notebook` (札记), hand-drawn; and
+`terminal` (终端). A model that names no style file, or whose style file names none, SHALL take the first style. A name
+the house does not hold SHALL be refused with `model_style_unknown` at `/style/house`, listing the names the house
+holds.
 
 #### Scenario: A named page style
 
@@ -699,8 +699,8 @@ at `/style/house`, listing the names the house holds.
 
 #### Scenario: One of the styles the layer adds
 
-- **WHEN** a model's style file sets `"house": "signature"`
-- **THEN** the model is accepted with its page style `signature`
+- **WHEN** a model's style file sets `"house": "drawing"`
+- **THEN** the model is accepted with its page style `drawing`
 
 #### Scenario: The Swiss style
 
@@ -717,6 +717,12 @@ at `/style/house`, listing the names the house holds.
 - **WHEN** a model's style file sets `"house": "terminal"`
 - **THEN** the model is accepted with its page style `terminal`, drawn in the style's own dark palette and in IBM
   Plex Mono
+
+#### Scenario: A retired style
+
+- **WHEN** a style file sets `"house": "signature"`
+- **THEN** the check refuses the model at `/style/house` with `model_style_unknown`, and the message lists the names
+  the house holds
 
 #### Scenario: A style the house does not hold
 

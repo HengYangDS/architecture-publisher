@@ -1426,59 +1426,6 @@ general notes that run past their cell, with `overview_sheet_refused`. A refused
 - **WHEN** a drawing sheet's question runs past its cell
 - **THEN** the build is refused with `overview_sheet_refused`
 
-### Requirement: A one-ink page
-
-A plate of the `signature` page style SHALL draw every kind, check and mark in its palette's ink and its age bands as
-tints of that ink toward the ground, set its titles at semibold and lift no figure off its paper. It SHALL keep the
-palette's accent for what the work does not vouch for: a part that claims no file, a relation that cites none and a
-part outside the repository.
-
-#### Scenario: The ink and its tints
-
-- **WHEN** a work whose style file names `signature` is built
-- **THEN** its kinds and checks are drawn in the palette's ink, and each age band in a tint of that ink
-
-#### Scenario: Every part vouched for
-
-- **WHEN** every part of a one-ink plate lies inside the repository and claims files, and every relation cites one
-- **THEN** no mark of the plate is drawn in the accent
-
-### Requirement: What a one-ink plate cannot verify
-
-A one-ink plate SHALL tell for each part it draws the number of files it claims at the pin and, where it claims none,
-the plates' words for that in the accent: in a table in its reading column, where its reading stands beside its
-figure, and at the right end of each note's name line, a hair rule closing each note, where notes do; never both. Its
-foot SHALL count the parts that claim no file and the relations that cite none: the plate's own, the edition's
-elsewhere.
-
-#### Scenario: A reading column's table
-
-- **WHEN** a one-ink plate draws two parts, one claiming two files and one claiming none, sets its summary beside its
-  figure and notes no part
-- **THEN** its reading column tables both, the first with 2 and the second with the plates' words for no file in the
-  accent, ruled across only
-
-#### Scenario: Notes that carry the count
-
-- **WHEN** a one-ink plate sets notes for its parts
-- **THEN** each note's name line ends with its part's file count, a hair rule closes each note, and no reading table
-  is drawn
-
-#### Scenario: The foot's count
-
-- **WHEN** a one-ink plate draws two parts that claim no file and one relation that cites none
-- **THEN** its foot states two parts and one relation not verified, in the accent, clear of the folio
-
-### Requirement: A one-ink plate's reading column
-
-A one-ink plate SHALL keep its reading column beside its figure even where it sets no summary, the reading column holding
-its table alone.
-
-#### Scenario: A reading column with no summary
-
-- **WHEN** a one-ink plate draws parts, sets no summary and notes no part
-- **THEN** its reading column stands beside its figure and tables the parts
-
 ### Requirement: Faces a page style names
 
 A page style MAY name the faces its text is set in. Each face SHALL be one the house's supply or the fonts' supply
@@ -2255,3 +2202,90 @@ security parts where they have one of their own, and the words or the number tha
 
 - **WHEN** a work is set as a drawing sheet
 - **THEN** the reading page says that the schedule of relations holds what a line's number stands for
+
+### Requirement: A page names its style
+
+Every plate SHALL print the name of its page style, labelled with the plates' word for a style in the model's
+language: a title-block style in the page's top right corner, right-aligned at the margin, and the other styles in
+their feet. The name SHALL be the house's name for the model's language where the house names one, Chinese for
+`zh-CN` and `zh-TW` and English otherwise.
+
+#### Scenario: A register plate names its style
+
+- **WHEN** a plate of a work whose style is `register` is typeset
+- **THEN** the page's top right corner states, on the title's baseline, the plates' word for a style followed by the
+  house's name of `register` in the work's language, right-aligned at the margin, and what the plate cannot verify
+  beneath it on the lead's baseline
+
+#### Scenario: A question reaching the corner mark
+
+- **WHEN** a register plate's question runs to the corner mark's count line
+- **THEN** the plate is refused as `plates_text_wider`, naming the question
+
+#### Scenario: A line foot names its style
+
+- **WHEN** a plate of a work whose style is `monograph` is typeset
+- **THEN** the line at its foot states the plates' word for a style and the house's name of `monograph`
+
+#### Scenario: The other feet name their styles
+
+- **WHEN** a plate of a work whose style is `swiss`, `notebook` or `terminal` is typeset
+- **THEN** the Swiss foot, the notebook foot or the terminal status bar states the plates' word for a style and the
+  house's name of that style
+
+#### Scenario: A language the house does not name the style in
+
+- **WHEN** a plate of a work in `es` or `ko` is typeset
+- **THEN** the style's name is its English name
+
+### Requirement: A hand-drawn wire closes its corners
+
+A wire drawn by a hand-drawn pen SHALL draw each rounded corner as part of the stroke, the corner's ends joining the
+stretches on either side, so that no corner shows a gap.
+
+#### Scenario: A corner of a notebook wire
+
+- **WHEN** a plate in the `notebook` style draws a wire that turns a rounded corner
+- **THEN** the hand-drawn strokes cover the corner from the end of the stretch before it to the start of the stretch
+  after it
+
+### Requirement: What a plate cannot verify
+
+A plate SHALL tell for each part it draws the files it claims at the pin, in its reading column's table or at the
+right end of its note's name line, never both, the accent marking a part that claims none. Its foot SHALL count the
+parts that claim no file and the relations that cite none. Its titles SHALL be semibold in the display face and its
+figures SHALL NOT lift.
+
+#### Scenario: A reading column's table
+
+- **WHEN** a register plate draws two parts, one claiming two files and one claiming none, sets its summary beside its
+  figure and notes no part
+- **THEN** its reading column tables both, the first with 2 and the second with the plates' words for no file in the
+  accent, ruled across only
+
+#### Scenario: Notes that carry the count
+
+- **WHEN** a register plate sets notes for its parts
+- **THEN** each note's name line ends with its part's file count, a hair rule closes each note, and no reading table
+  is drawn
+
+#### Scenario: The foot's count
+
+- **WHEN** a register plate draws two parts that claim no file and one relation that cites none
+- **THEN** the page's top right corner states two parts and one relation not verified, in the accent, on the lead's
+  baseline beneath the style's name
+
+#### Scenario: Semibold titles and flat figures
+
+- **WHEN** a register plate is typeset
+- **THEN** its title is set semibold in Source Sans 3 and its figure carries no lift
+
+### Requirement: A plate's reading column
+
+A plate SHALL keep its reading column beside its figure even where it sets no summary, the reading column holding its
+table alone.
+
+#### Scenario: A reading column with no summary
+
+- **WHEN** a register plate draws parts, sets no summary and notes no part
+- **THEN** its reading column stands beside its figure and tables the parts
