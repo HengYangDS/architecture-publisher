@@ -158,9 +158,9 @@ test("the terminal plate page sets its dark console and its status bar on the in
   // The page is the style's dark ground, and the inverted bar at its foot is the ink field.
   assert.equal(near(pixel(800, 132), [0x12, 0x17, 0x1d]), true, `ground, not ${pixel(800, 132)}`);
   assert.equal(
-    near(pixel(1200, 820), [0xe8, 0xe3, 0xd8]),
+    near(pixel(1200, 850), [0xe8, 0xe3, 0xd8]),
     true,
-    `status bar, not ${pixel(1200, 820)}`,
+    `status bar, not ${pixel(1200, 850)}`,
   );
   // The hub's square reads on the ink field at 4.5 to 1 or more.
   const { status } = HOUSE.styles.terminal.page.terminal;

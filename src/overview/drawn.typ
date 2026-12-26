@@ -12,6 +12,10 @@
 
 #import "house.typ": *
 
+// The overview page's line pitch: the house's, or the one its style states (house.typ, `_overview-pitch`), which the
+// masthead and the body both measure and set by.
+#let _pitch = _overview-pitch
+
 #let _left = margin
 #let _width = page-width - 2 * margin
 // The lowest a block may reach: clear of the rule above the foot.
@@ -75,7 +79,7 @@
 
 /// How far below its first baseline a text set within w ends, at its line pitch, justified when `spread`: measured
 /// on the box the class sets it in. Needs context.
-#let _depth(body, w, size: "text", font: sans, weight: "regular", pitch: _text.pitch, spread: false) = {
+#let _depth(body, w, size: "text", font: sans, weight: "regular", pitch: _pitch, spread: false) = {
   if body == none { return 0pt }
   measure(wrapped(body, w, (font: font, size: sizes.at(size), weight: weight, stretch: 100%), pitch: pitch,
     spread: spread)).height
@@ -89,9 +93,9 @@
 /// A text in the text's size and pitch: a note, a text, a term's text. A text in the regular weight is running
 /// text and is justified where it takes more than one line; a term, a name and a column's title, in semibold, are
 /// labels and are set as they are.
-#let _set(x, b, body, fill: ink, weight: "regular", w: none) = tx(x, b, body, size: "text", pitch: _text.pitch,
+#let _set(x, b, body, fill: ink, weight: "regular", w: none) = tx(x, b, body, size: "text", pitch: _pitch,
   fill: fill, weight: weight, w: w, spread: weight == "regular")
-#let _deep(body, w, weight: "regular") = _depth(body, w, size: "text", pitch: _text.pitch, weight: weight,
+#let _deep(body, w, weight: "regular") = _depth(body, w, size: "text", pitch: _pitch, weight: weight,
   spread: weight == "regular")
 
 /// The number of the plate that enlarges a step or a block that names `view`, or none: the plates' plates by the
@@ -115,11 +119,11 @@
 #let _named(g, point, x, b, w) = {
   let number = _plate(g, point)
   let room = w - _number-room(number)
-  tx(x, b, _name(point), weight: "semibold", w: room, pitch: _text.pitch)
+  tx(x, b, _name(point), weight: "semibold", w: room, pitch: _pitch)
   _numbered(number, x + calc.min(_natural(_name(point), weight: "semibold"), room), b)
 }
 #let _name-depth(g, point, w) = _depth(_name(point), w - _number-room(_plate(g, point)), weight: "semibold",
-  pitch: _text.pitch)
+  pitch: _pitch)
 
 // ── The course ────────────────────────────────────────────────────────────────────────────────────────────────────
 
@@ -231,7 +235,7 @@
   // A line's label wraps within the span it names; a channel leaves the height of the lines its label takes above
   // the next thing below it.
   let label-w(l) = calc.max(l.high - l.low - 24pt, 120pt)
-  let label-depth(l) = _depth(l.line.label, label-w(l), size: "small", pitch: _text.pitch)
+  let label-depth(l) = _depth(l.line.label, label-w(l), size: "small", pitch: _pitch)
   let channel-depth(ls, n) = {
     let depths = ls.filter(l => l.channel == n).map(label-depth)
     if depths.len() == 0 { 0pt } else { calc.max(..depths) }
@@ -294,7 +298,7 @@
       let w = p.cell - 16pt
       let name-depth = _name-depth(g, b, w)
       let note = b.at("note", default: none)
-      let note-b = y + name-depth + _text.pitch
+      let note-b = y + name-depth + _pitch
       let bottom = if note == none { y + name-depth } else { note-b + _deep(note, w) }
       (b: b, x: x, y: y, w: w, note-b: note-b, bottom: bottom)
     })
@@ -311,11 +315,11 @@
       let name-b = y + 4pt
       let name-depth = _name-depth(g, b, w)
       let note = b.at("note", default: none)
-      let note-b = name-b + name-depth + _text.pitch
+      let note-b = name-b + name-depth + _pitch
       let bottom = if note == none { name-b + name-depth } else { note-b + _deep(note, w) }
       rows.push((b: b, y: y, name-b: name-b, note-b: note-b, w: w, bottom: bottom, name-w: calc.min(w,
         _natural(_name(b), weight: "semibold") + _number-room(_plate(g, b)))))
-      y = bottom + _text.pitch
+      y = bottom + _pitch
     }
     rows
   }
@@ -334,7 +338,7 @@
     calc.max(..spurs.map(sp => {
       let name-depth = _name-depth(g, sp.s, sp.cell - 16pt)
       let note = sp.s.at("note", default: none)
-      spur-b + name-depth + if note == none { 0pt } else { _text.pitch + _deep(note, sp.cell - 16pt) }
+      spur-b + name-depth + if note == none { 0pt } else { _pitch + _deep(note, sp.cell - 16pt) }
     }))
   }
   // The lines under the course: each channel under the spurs, its sentence under its line, clear of the legs that
@@ -447,7 +451,7 @@
       _named(g, sp.s, sp.x + 8pt, spur-b, sp.cell - 16pt)
       if sp.s.at("note", default: none) != none {
         let depth = _name-depth(g, sp.s, sp.cell - 16pt)
-        _set(sp.x + 8pt, spur-b + depth + _text.pitch, sp.s.note, fill: soft, w: sp.cell - 16pt)
+        _set(sp.x + 8pt, spur-b + depth + _pitch, sp.s.note, fill: soft, w: sp.cell - 16pt)
       }
     }
     // Station names above the course and notes below it, beside the ring.
@@ -533,13 +537,13 @@
   let stations = c.stations
   let cell = _whole-down(w / stations.len())
   let px(k) = x + 8pt + k * cell
-  let label-b = start + note-depth + g.label + _text.pitch / 2
+  let label-b = start + note-depth + g.label + _pitch / 2
   let labels-bottom = label-b + calc.max(..stations.map(s => _name-depth(g, s, cell - 16pt)))
   let passing = c.at("pass", default: none)
-  let line-y = labels-bottom + g.line + if passing == none { 0pt } else { _text.pitch }
+  let line-y = labels-bottom + g.line + if passing == none { 0pt } else { _pitch }
   let noted = stations.filter(s => s.at("note", default: none) != none)
   let note-b = line-y + g.under
-  let notes-bottom = if noted.len() == 0 { line-y + _text.pitch / 2 } else {
+  let notes-bottom = if noted.len() == 0 { line-y + _pitch / 2 } else {
     note-b + calc.max(..noted.map(s => _deep(s.note, cell - 16pt)))
   }
   let aside = c.at("aside", default: none)
@@ -599,9 +603,9 @@
     for (t, v) in f.items.slice(c * per, calc.min((c + 1) * per, f.items.len())) {
       body.push(_set(cx, y, t, weight: "semibold", w: term))
       body.push(_set(cx + term, y, v, w: cw - term))
-      y += calc.max(_deep(t, term, weight: "semibold"), _deep(v, cw - term)) + _text.pitch + g.item
+      y += calc.max(_deep(t, term, weight: "semibold"), _deep(v, cw - term)) + _pitch + g.item
     }
-    bottom = calc.max(bottom, y - _text.pitch - g.item)
+    bottom = calc.max(bottom, y - _pitch - g.item)
   }
   (bottom: bottom, body: body.join())
 }
@@ -611,8 +615,8 @@
   let head = _titled(g, f.title, x, w, top, number: _plate(g, f))
   let column = _whole-down(w / f.columns.len())
   let titles-b = head.start + g.first
-  let rule-y = titles-b + calc.max(..f.columns.map(c => _deep(c, column - 16pt, weight: "semibold"))) + _text.pitch / 2
-  let y = rule-y + _text.pitch
+  let rule-y = titles-b + calc.max(..f.columns.map(c => _deep(c, column - 16pt, weight: "semibold"))) + _pitch / 2
+  let y = rule-y + _pitch
   let body = (head.body,)
   for (j, c) in f.columns.enumerate() {
     body.push(_set(x + j * column, titles-b, c, weight: "semibold", fill: soft, w: column - 16pt))
@@ -620,9 +624,9 @@
   body.push(_hrule(rule-y, x0: x, x1: x + w))
   for row in f.rows {
     for (j, cell) in row.enumerate() { body.push(_set(x + j * column, y, cell, w: column - 16pt)) }
-    y += calc.max(..row.map(cell => _deep(cell, column - 16pt))) + _text.pitch + g.item
+    y += calc.max(..row.map(cell => _deep(cell, column - 16pt))) + _pitch + g.item
   }
-  (bottom: y - _text.pitch - g.item, body: body.join())
+  (bottom: y - _pitch - g.item, body: body.join())
 }
 
 /// A group of headed lists side by side under one title, each term over its text. Needs context.
@@ -636,16 +640,16 @@
     let cx = x + j * (column + 24pt)
     let y = head.start + g.first
     body.push(_set(cx, y, list.title, weight: "semibold", fill: soft, w: column))
-    y += _deep(list.title, column, weight: "semibold") + _text.pitch / 2
+    y += _deep(list.title, column, weight: "semibold") + _pitch / 2
     body.push(_hrule(y, x0: cx, x1: cx + column))
-    y += _text.pitch
+    y += _pitch
     for (t, v) in list.items {
       body.push(_set(cx, y, t, weight: "semibold", w: column))
-      y += _deep(t, column, weight: "semibold") + _text.pitch
+      y += _deep(t, column, weight: "semibold") + _pitch
       body.push(_set(cx, y, v, fill: soft, w: column))
-      y += _deep(v, column) + _text.pitch + g.item
+      y += _deep(v, column) + _pitch + g.item
     }
-    bottom = calc.max(bottom, y - _text.pitch - g.item)
+    bottom = calc.max(bottom, y - _pitch - g.item)
   }
   (bottom: bottom, body: body.join())
 }
@@ -762,7 +766,7 @@
     claim-x: _left + _natural(name, size: "head", weight: "semibold") + 36pt)
   // The body begins under the masthead as it stands: under a sheet's frame the header has moved down by its drop,
   // and a lead that wraps takes a line more, so the course keeps its air below the lead in every style.
-  let lead-extra = calc.max(0pt, _depth(s.lead, _lead-measure, pitch: _text.pitch, spread: true) - _text.pitch)
+  let lead-extra = calc.max(0pt, _depth(s.lead, _lead-measure, pitch: _pitch, spread: true) - _pitch)
   // A style whose masthead stacks its claim and lead on their own lines states where its body starts (`masthead`).
   let stacked = if _terminal-look == none { none } else { _terminal-look.at("masthead", default: none) }
   let top = if stacked == none { _e.bodyTop * 1pt + _frame-drop(s.claim) + lead-extra } else { stacked.bodyTop * 1pt }

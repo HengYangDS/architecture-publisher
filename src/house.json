@@ -348,7 +348,7 @@
           },
           "inset": {
             "x": 56,
-            "y": 24
+            "y": 16
           },
           "reading": {
             "question": 30,
@@ -709,10 +709,13 @@
         "frame": null,
         "foot": "terminal",
         "titleWeight": 700,
+        "overview": {
+          "pitch": 13
+        },
         "regions": {
           "margin": 60,
-          "top": 282,
-          "bottom": 110,
+          "top": 122,
+          "bottom": 72,
           "side": {
             "at": "right",
             "width": 260,
@@ -727,16 +730,13 @@
             "color": "#6c7784"
           },
           "head": {
-            "metaBaseline": 70,
+            "metaBaseline": 24,
             "metaSize": 11,
-            "titleBaseline": 124,
-            "titleSize": 30,
-            "questionBaseline": 156,
+            "titleBaseline": 54,
+            "titleSize": 28,
+            "questionBaseline": 76,
             "questionSize": 14,
-            "questionPitch": 20,
-            "summaryBaseline": 200,
-            "summarySize": 14,
-            "summaryPitch": 22
+            "questionPitch": 18
           },
           "ground": {
             "outset": 10,
@@ -765,6 +765,11 @@
             "pathIndent": 26,
             "pathOffset": 14,
             "pathLimit": 33,
+            "summary": {
+              "size": 11,
+              "pitch": 16,
+              "after": 10
+            },
             "key": {
               "size": 10,
               "pitch": 14,
@@ -774,7 +779,7 @@
             }
           },
           "status": {
-            "gap": 16,
+            "gap": 6,
             "height": 34,
             "width": 1500,
             "baseline": 22,

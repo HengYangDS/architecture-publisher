@@ -58,6 +58,9 @@
 // a spur, a further course and an aside.
 #let _points(group) = group.pairs().map(((name, value)) => (name, value * 1pt)).to-dict()
 #let (sizes, _text, _baseline, _view-summary, _line) = ("sizes", "text", "baselines", "summary", "weights").map(group => _points(_house.at(group)))
+// A style whose face sets wider than the house's may state the pitch the overview's lines stand at
+// (`styles.<name>.page.overview.pitch`, in points); every other style keeps the house's.
+#let _overview-pitch = if _page-look != none and _page-look.at("overview", default: none) != none and _page-look.overview.at("pitch", default: none) != none { _page-look.overview.pitch * 1pt } else { _text.pitch }
 #let page-width = _house.page.width * 1pt
 #let page-height = _house.page.height * 1pt
 #let margin = _house.page.margin * 1pt
@@ -500,7 +503,7 @@
   let crowded = read-from != none and claim-x + claim-w + 16pt > page-width - margin - note-w
   tx(if stacked == none { claim-x } else { margin }, (if stacked == none { _baseline.title } else { stacked.claimBaseline * 1pt }) + drop,
     claim, size: "title", font: display, weight: _title-weight)
-  tx(margin, (if stacked == none { _baseline.lead } else { stacked.leadBaseline * 1pt }) + drop, lead, fill: soft, w: _lead-measure, spread: true)
+  tx(margin, (if stacked == none { _baseline.lead } else { stacked.leadBaseline * 1pt }) + drop, lead, fill: soft, w: _lead-measure, spread: true, pitch: _overview-pitch)
   // The overview checked alone states its build in its head; in the plates the foot states it, once a page.
   if not _in-plates {
     let built = "As built at " + rev.slice(0, calc.min(7, rev.len())) + (if date != "" { " · " + date } else { "" })
@@ -1676,19 +1679,10 @@
   })
   let question = flowed(p.question, hd.questionSize, hd.questionPitch, dim)
   context {
-    if pt(hd.questionBaseline) + measure(question).height > pt(hd.summaryBaseline) - pt(hd.questionPitch) {
-      refused("the question runs into the summary")
+    if pt(hd.questionBaseline) + measure(question).height + 22pt > pt(body.top) - pt(s.ground.outset) {
+      refused("the question runs into the figure")
     }
     at(pt(body.left), pt(hd.questionBaseline), question)
-  }
-  if p.summary != none {
-    let summary = flowed(p.summary, hd.summarySize, hd.summaryPitch, ink)
-    context {
-      if pt(hd.summaryBaseline) + measure(summary).height + 22pt > pt(body.top) - pt(s.ground.outset) {
-        refused("the summary runs into the figure")
-      }
-      at(pt(body.left), pt(hd.summaryBaseline), summary)
-    }
   }
   // The package ground: the dotted ground within the dashed edge around the figure, and the tag naming the work.
   let g = s.ground
@@ -1702,25 +1696,35 @@
     stroke: (paint: rgb(g.color), thickness: pt(g.weight), dash: (g.dash.at(0) * 1pt, g.dash.at(1) * 1pt))))
   at(ground-left + pt(g.tag.dx), ground-top + pt(g.tag.dy), set-run("[ " + tm.tag + " ]", pt(g.tag.size), fill: dim))
   _plate(p)
-  // The side column: the paths of the parts the figure draws under the revision, the key at the foot.
+  // The side column: the view's summary at its head, the paths of the parts the figure draws under the revision, the
+  // key at the foot.
   let sd = s.side
   let side-left = pt(side.left)
   let side-width = pt(side.right - side.left)
-  at(side-left, pt(side.top) + pt(sd.headingOffset), set-run(up(tm.sources), pt(sd.headingSize), fill: ochre, tracking: track(1)))
-  let row-base(k) = pt(side.top) + pt(sd.firstRow) + k * pt(sd.rowPitch)
-  for (k, row) in tm.paths.enumerate() {
-    let y = row-base(k)
-    let name = set-run([#text(fill: dim, row.number)#h(4pt)#up(row.name)], pt(sd.nameSize), weight: "bold", tracking: track(0.5))
-    context if measure(name).width > side-width { refused("a part's name is wider than the side column") }
-    at(side-left, y, name)
-    let path = set-run(row.paths, pt(sd.pathSize), fill: dim, tracking: track(0.2))
-    context if measure(path).width > side-width - pt(sd.pathIndent) { refused("a path is wider than the side column") }
-    at(side-left + pt(sd.pathIndent), y + pt(sd.pathOffset), path)
+  let summary = if p.summary == none { none } else {
+    block(width: side-width, {
+      set par(leading: pt(sd.summary.pitch), spacing: 0pt, justify: false)
+      set text(size: pt(sd.summary.size), fill: ink)
+      p.summary
+    })
   }
   let key = _samples(p, none, sd.key, side-width)
   context {
+    let above = if summary == none { 0pt } else { measure(summary).height + pt(sd.summary.after) }
+    if summary != none { place(top + left, dx: side-left, dy: pt(side.top), summary) }
+    at(side-left, pt(side.top) + above + pt(sd.headingOffset), set-run(up(tm.sources), pt(sd.headingSize), fill: ochre, tracking: track(1)))
+    let row-base(k) = pt(side.top) + above + pt(sd.firstRow) + k * pt(sd.rowPitch)
+    for (k, row) in tm.paths.enumerate() {
+      let y = row-base(k)
+      let name = set-run([#text(fill: dim, row.number)#h(4pt)#up(row.name)], pt(sd.nameSize), weight: "bold", tracking: track(0.5))
+      if measure(name).width > side-width { refused("a part's name is wider than the side column") }
+      at(side-left, y, name)
+      let path = set-run(row.paths, pt(sd.pathSize), fill: dim, tracking: track(0.2))
+      if measure(path).width > side-width - pt(sd.pathIndent) { refused("a path is wider than the side column") }
+      at(side-left + pt(sd.pathIndent), y + pt(sd.pathOffset), path)
+    }
     let below = measure(key).height
-    let last = if tm.paths.len() == 0 { pt(side.top) + pt(sd.headingOffset) } else { row-base(tm.paths.len() - 1) + pt(sd.pathOffset) }
+    let last = if tm.paths.len() == 0 { pt(side.top) + above + pt(sd.headingOffset) } else { row-base(tm.paths.len() - 1) + pt(sd.pathOffset) }
     if last + 14pt + below > pt(side.bottom) { refused("the paths list and the key do not both fit the side column") }
     place(top + left, dx: side-left, dy: pt(side.bottom) - below, key)
   }
