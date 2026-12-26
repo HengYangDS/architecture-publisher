@@ -146,6 +146,9 @@ export function colorsOf({ palette, figure, dye, style = null }) {
     })[name] ?? otherwise;
   // A style whose parts are flat fields filled by their kind's category (`fill: "kind"`) draws each category in
   // the role its kind's category takes (see fillRoleOf): the name prints in the ink that contrasts with the fill.
+  // The flat fields take the palette's own dye ramp rather than its accent, so the accent stays for the page's
+  // wires and numbers and the blocks keep one hue family: the oldest dye for the accent's category, the ink for
+  // what lies outside, the lightest dye for the rest and the paper within an ink stroke for the database.
   // A style that draws its parts by hand (`figure.hand`) keeps every field the paper, in an ink outline's weight
   // by category: the accent's category hatched in its orange, the outside category heavier, the database twice.
   // A style that outlines them (`figure.outline`) keeps every field the ground, edged in its category's colour and
@@ -207,7 +210,7 @@ export function colorsOf({ palette, figure, dye, style = null }) {
           )
         : {
             accent: Object.freeze({
-              fill: palette.ochre,
+              fill: dye.oldest,
               ink: palette.paper,
               stroke: "none",
               weight: 0,

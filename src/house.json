@@ -744,7 +744,7 @@
             "dash": [4, 3],
             "color": "#6c7784",
             "dot": {
-              "color": "#2a333d",
+              "color": "#1d232b",
               "pitch": 12,
               "radius": 0.7,
               "offset": 5.5

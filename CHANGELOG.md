@@ -104,9 +104,9 @@ remain pre-release contracts and may contain incompatible changes.
   grid poster with a heavy rule under twelve column ticks, the plate's number in the accent, a
   large bold grotesque title and its question, the view's counts of parts, relations and paths at the right, its
   statements numbered down the left column, a key of colour blocks with counts and a foot of facts over a rule. Its
-  figures are flat fields filled by their kind's category (`figure.fill: "kind"`): the accent for the category the
-  house marks with the accent, the ink for one outside the system, the paper within an ink stroke for the database
-  and the palette's lightest dye for the rest, with names in the contrasting ink. Its palette is white paper, black
+  figures are flat fields filled by their kind's category (`figure.fill: "kind"`): the palette's oldest dye for the
+  category the house marks with the accent, the ink for one outside the system, the paper within an ink stroke for
+  the database and the palette's lightest dye for the rest, with names in the contrasting ink. Its palette is white paper, black
   ink, greys and the accent, the accent the house's `seal.cinnabar` token named rather than written again; Work
   Sans Regular and Bold join the house's supply under the OFL.
 - A sixth page style of the house is `notebook` (札记): dot-grid paper in ink and blue, the title on a highlighter
@@ -120,7 +120,7 @@ remain pre-release contracts and may contain incompatible changes.
   what does not fit at the step above; and `plate_notes_unset` a view whose notes the column beside its figure does not
   hold.
 - A seventh page style of the house is `terminal` (终端): a dark ground in a monospaced face, a double-ruled frame, a
-  head of the work's facts and the plate's place over the view's title and its question, a figure on a dotted ground
+  head of the work's facts and the plate's place over the view's title and its question, a figure on a quiet dotted ground
   within a dashed edge, a side column with the view's summary at its head and each drawn part's paths at the pin, and an
   inverted status bar in the foot margin below the figure with the plate's place, its counts, the hub's square and the
   licence. Its cards are the ground edged in their kind's category colour, amber for the accent's, teal for the others

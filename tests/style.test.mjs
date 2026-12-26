@@ -191,11 +191,12 @@ test("the swiss style names its accent from the seal's cinnabar, sets Work Sans,
     ["Work Sans", "Work Sans", "Work Sans"],
   );
   assert.equal(titleWeightOf({ style: "swiss" }), 700);
-  // The figure's flat fields follow the kind's category: the accent and its contrasting paper ink, the ink for what
-  // lies outside, the field grey for the rest, and the paper within an ink stroke for the database.
+  // The figure's flat fields follow the kind's category from the palette's dye ramp: the oldest dye and its
+  // contrasting paper ink for the accent's category, the ink for what lies outside, the lightest dye for the rest,
+  // and the paper within an ink stroke for the database.
   const C = colorsOf(style.tokens);
   assert.deepEqual(C.fills.security, {
-    fill: palette.ochre,
+    fill: dye.oldest,
     ink: palette.paper,
     stroke: "none",
     weight: 0,
