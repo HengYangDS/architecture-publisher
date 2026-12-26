@@ -237,6 +237,58 @@ model's parts of that kind.
 - **WHEN** a model whose parts own files is built with the plates
 - **THEN** the specimen is a part with a strip, and each of its regions stands with its label beside it
 
+### Requirement: A terminal page
+
+A plate in the page style `terminal` SHALL be set as a dark console on four regions: a double-ruled frame; a head over
+the body's width ending at the style's top margin, holding the work's facts, the plate's place, the title and its
+question; a figure on a dotted ground within a dashed edge; and a side column as tall as the figure with the view's
+summary at its head. Text that does not fit its places SHALL be refused with `overview_terminal_refused`.
+
+#### Scenario: The head and the ground of a terminal plate
+
+- **WHEN** a work whose style file names `"house": "terminal"` is built
+- **THEN** each plate draws the double frame, the line of the work's facts and the plate's place at its right in the
+  accent, the title, its question, and the dotted ground within its dashed edge around the figure, with no summary in
+  the head
+
+#### Scenario: The summary at the head of the side column
+
+- **WHEN** a terminal plate has a view summary
+- **THEN** the side column sets it at its head, justified at the width of its column, and the paths list and the key
+  follow below it
+
+#### Scenario: A plate too long for its places
+
+- **WHEN** a terminal plate's facts line runs into the plate's place, its title is wider than the head, its question
+  reaches the figure, its summary leaves the paths list and the key no room in the side column, a part's name or a
+  path is wider than the side column, or its status bar is wider than its field
+- **THEN** the build refuses the plate with `overview_terminal_refused`
+
+### Requirement: A terminal paths list and status bar
+
+The side column of a plate in the `terminal` style SHALL set the view's summary at its head, list the paths of the parts
+the figure draws under the revision in the accent, and hold the key at its foot. A status bar in the foot margin below
+the figure SHALL carry the ground's colour on the ink's field: the plate's place, the counts of parts, relations and
+paths, the hub's square where the view has a hub, and the licence.
+
+#### Scenario: The side column of a terminal plate
+
+- **WHEN** a plate in the `terminal` style is drawn
+- **THEN** the side column sets the summary at its head, is headed in the accent with the revision, lists each part the
+  figure draws with its number, name and paths at the pin, and the key ends at the figure's foot
+
+#### Scenario: The status bar of a terminal plate
+
+- **WHEN** a plate in the `terminal` style is drawn
+- **THEN** the inverted bar stands in the foot margin below the figure's ground, inside the frame, and names the plate's
+  place, the counts of parts, relations and paths, the hub's square (a dark amber that reads on the ink field) where the
+  view has one, and the licence
+
+#### Scenario: A paths list and key that do not fit
+
+- **WHEN** a terminal plate's paths list and key do not both fit the side column below the summary
+- **THEN** the build refuses the plate with `overview_terminal_refused`
+
 ## REMOVED Requirements
 
 ### Requirement: A summary above the figure

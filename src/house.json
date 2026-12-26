@@ -730,11 +730,11 @@
             "color": "#6c7784"
           },
           "head": {
-            "metaBaseline": 24,
+            "metaBaseline": 40,
             "metaSize": 11,
-            "titleBaseline": 54,
+            "titleBaseline": 68,
             "titleSize": 28,
-            "questionBaseline": 76,
+            "questionBaseline": 88,
             "questionSize": 14,
             "questionPitch": 18
           },
@@ -779,10 +779,10 @@
             }
           },
           "status": {
-            "gap": 6,
-            "height": 34,
+            "gap": 12,
+            "height": 28,
             "width": 1500,
-            "baseline": 22,
+            "baseline": 20,
             "size": 11,
             "pad": 14,
             "space": 12,

@@ -120,12 +120,13 @@ remain pre-release contracts and may contain incompatible changes.
   what does not fit at the step above; and `plate_notes_unset` a view whose notes the column beside its figure does not
   hold.
 - A seventh page style of the house is `terminal` (终端): a dark ground in a monospaced face, a double-ruled frame, a
-  head of the work's facts and the plate's place over the view's title, its question and its summary, a figure on a
-  dotted ground within a dashed edge, a side column listing each drawn part's paths at the pin, and an inverted status bar at the
-  foot with the plate's place, its counts, the hub's square and the licence. Its cards are the ground edged in their
-  kind's category colour, amber for the accent's, teal for the others and the ink twice for the database; its wires
-  are the muted line grey with the hub in amber. IBM Plex Mono, already supplied, sets the style, and the page is
-  refused as `overview_terminal_refused` when its text does not fit its places.
+  head of the work's facts and the plate's place over the view's title and its question, a figure on a dotted ground
+  within a dashed edge, a side column with the view's summary at its head and each drawn part's paths at the pin, and an
+  inverted status bar in the foot margin below the figure with the plate's place, its counts, the hub's square and the
+  licence. Its cards are the ground edged in their kind's category colour, amber for the accent's, teal for the others
+  and the ink twice for the database; its wires are the muted line grey with the hub in amber. IBM Plex Mono, already
+  supplied, sets the style, and the page is refused as `overview_terminal_refused` when its text does not fit its
+  places.
 
 ### Changed
 

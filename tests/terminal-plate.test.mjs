@@ -185,7 +185,7 @@ test("a terminal plate whose facts line, question, summary or status bar does no
     ),
     refused,
   );
-  // A question that runs into the summary, and a summary that runs into the figure.
+  // A question that reaches the figure, and a summary that leaves the side column no room.
   const long = "A sentence that runs long across the head and into the block below it. ";
   await assert.rejects(
     evalPlates(
@@ -212,7 +212,7 @@ test("a terminal plate whose facts line, question, summary or status bar does no
       t,
       {
         model: terminalModel(),
-        plates: [{ ...plates[0], summary: long.repeat(14).trim() }],
+        plates: [{ ...plates[0], summary: long.repeat(20).trim() }],
         facts: TERMINAL_FACTS,
         tokens: TERMINAL_TOKENS,
       },

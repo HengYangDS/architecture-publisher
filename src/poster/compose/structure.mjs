@@ -9,7 +9,6 @@ import { balanceOf } from "../balance.mjs";
 import { boundaryOf } from "../boundary.mjs";
 import { justify } from "../justify.mjs";
 import { STRIP, factsFor } from "../strip.mjs";
-import { partBoxes } from "../part.mjs";
 import { compare, labelPlaceOf, wiredWidth, wrappingsOf } from "../plate.mjs";
 import { POSTER, figureMetrics, figureStyles, linesOf, ringLabelOf } from "../tokens.mjs";
 
@@ -117,9 +116,19 @@ export function columnsIn({ model, typefaces, style }, region, step) {
   const { letters } = HOUSE.plates.grid;
   const way = HOUSE.plates.grid.way * styles.name.size;
   const house = (letters / LETTERS.length) * typefaces.measure(LETTERS, styles.name) + 2 * card.pad;
-  // The card is the house's, or the wider card the work's own names and kinds ask for.
-  const boxes = model ? partBoxes({ model, typefaces, styles, card, style }) : null;
-  const asked = boxes ? Math.max(house, ...(model.components ?? []).map(boxes.width)) : house;
+  // A name the house card cannot hold at its least size widens every card to the width that holds it, up to the most a
+  // name asks of its card (`cardMeasure` ems of the step's name size) and rounded to the 8 px grid the card tokens
+  // stand on; a kind or a strip asks for nothing, and every other work keeps the house card.
+  const least = { ...styles.name, size: Math.max(POSTER.floor, styles.detail.size) };
+  const names = (model?.components ?? []).map((component) =>
+    typefaces.measure(component.label, least),
+  );
+  const named = names.length
+    ? Math.ceil(
+        (Math.min(POSTER.cardMeasure * styles.name.size, Math.max(...names)) + 2 * card.pad) / 8,
+      ) * 8
+    : 0;
+  const asked = Math.max(house, named);
   // The columns and their ways stand inside the hang the cards keep from the region's sides.
   const usable = Math.max(asked, region.width - 2 * hang.x);
   const columns = Math.max(1, Math.round((usable + way) / (asked + way)));

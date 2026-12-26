@@ -57,10 +57,11 @@ Two rulings bound the notes and the names: a part's description may not be missi
    is now 10.5 ems of the name, which every card holds. It was 11 ems while a figure's field hung a hang past its region
    on each side; inside the region the columns leave a card 289 px wide at the largest step, 257 px within its padding,
    and the strip token is shared by every style, so all strips are half an em shorter.
-9. **A sheet's schedules are divided by their words.** The item's column was 138 pt whatever its words, and a sheet was
-   refused for a kind three letters too wide. The columns take the widest words of the work, and the schedules meet on the
-   frame's division or at the nearest place that holds both. The columns of numbers read `No.`; the schedule's own title
-   says of what.
+9. **A sheet's schedules stand on fixed columns.** The schedule of parts in the first three zones and the schedule of
+   relations in the last three, each in two fixed groups of eight rows (the owner's decision of 2026-12-25 05:02). A word
+   wider than its column, or a schedule with more entries than its groups hold, is refused and the column does not
+   widen; the author shortens the word or bundles the parts it names. A sheet sets names and titles as its author writes
+   them. The columns of numbers read `No.`; the schedule's own title says of what.
 10. **An unboxed part is as wide as its words**, and no narrower than the ports on its fuller side, so that a wire starts
     at the words (`monograph`). The cards of a column take one width so that their edges align; words without a box have
     no edge, and widened so, their wires started on blank paper. Of 839 wire ends in three works, 71 stood more than 30 px
@@ -143,13 +144,14 @@ Two rulings bound the notes and the names: a part's description may not be missi
 21. **A style's page gives its figure the grid's field, and its overview the pitch its face needs.** The terminal page
     reserved 282 pt above and 110 pt below, leaving its figure 508 pt where the grid's least type step needs 523 pt for
     five tiers, and the mono face sets relation labels on two lines. The owner chose on 2026-12-26 to keep the terminal
-    look and give its figure the field the other styles give theirs: the head is compacted to 122 pt, the view's
-    summary stands at the head of the side column (`page.terminal.side.summary`), and the status bar stands in the foot
-    margin, so the region is 706 pt tall (1059 px). The overview page's line pitch becomes a style token
-    (`page.overview.pitch`, read by `_overview-pitch` in house.typ and shared by the masthead and the body); terminal
-    sets 13 pt, which keeps its English overviews above the foot. The drawing sheet's vertical inset narrows from 24 to
-    16 pt (figure 902 px), so architecture-publisher's five-tier overview stands in the sheet's cell; its schedules
-    stay on fixed columns as decision 9 restores them. With these, the works that were refused on the terminal page
+    look and give its figure the field the other styles give theirs: the head is compacted to 122 pt with its three
+    baselines inside the inner frame (facts 40, title 68, question 88 pt), the view's summary stands justified at the head
+    of the side column (`page.terminal.side.summary`), and the status bar stands in the foot margin below the figure's
+    ground (gap 12 pt, height 28 pt), so the region is 706 pt tall (1059 px). The overview page's line pitch becomes a
+    style token (`page.overview.pitch`, read by `_overview-pitch` in house.typ and shared by the masthead and the body);
+    terminal sets 13 pt, which keeps its English overviews above the foot. The drawing sheet's vertical inset narrows
+    from 24 to 16 pt (figure 902 px), so architecture-publisher's five-tier overview stands in the sheet's cell; its
+    schedules stay on fixed columns as decision 9 states. With these, the works that were refused on the terminal page
     (architecture-publisher in both languages, `ethos/en`, `aigw-client/en`, `filmkit/en`) build again.
 
 Alternatives set aside: the style-by-style numbers of Change 1, which a new face would have to tune again; laying a

@@ -419,11 +419,11 @@
   }
 }
 
-/// Text centred on x within w; wrapped lines keep the house pitch.
+/// Text centred on x within w; wrapped lines keep the overview's pitch.
 #let txc(x, b, w, body, size: "text", font: sans, weight: "regular", fill: ink) = {
   let s = _size(size)
   let set-text(it) = text(.._style(s, font, weight, fill, "normal"), top-edge: "baseline", bottom-edge: "baseline", it)
-  let content = align(center, { set par(leading: _text.pitch, spacing: _text.pitch); set-text(body) })
+  let content = align(center, { set par(leading: _overview-pitch, spacing: _overview-pitch); set-text(body) })
   place(top + left, dx: x - w / 2, dy: b, box(width: w, content))
   context {
     let natural = measure(set-text(body)).width
@@ -1679,7 +1679,7 @@
   })
   let question = flowed(p.question, hd.questionSize, hd.questionPitch, dim)
   context {
-    if pt(hd.questionBaseline) + measure(question).height + 22pt > pt(body.top) - pt(s.ground.outset) {
+    if pt(hd.questionBaseline) + measure(question).height + 6pt > pt(body.top) - pt(s.ground.outset) {
       refused("the question runs into the figure")
     }
     at(pt(body.left), pt(hd.questionBaseline), question)
@@ -1703,7 +1703,7 @@
   let side-width = pt(side.right - side.left)
   let summary = if p.summary == none { none } else {
     block(width: side-width, {
-      set par(leading: pt(sd.summary.pitch), spacing: 0pt, justify: false)
+      set par(leading: pt(sd.summary.pitch), spacing: 0pt, justify: true)
       set text(size: pt(sd.summary.size), fill: ink)
       p.summary
     })
