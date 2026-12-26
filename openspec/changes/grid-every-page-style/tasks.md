@@ -7,7 +7,7 @@
 - [x] 1.2 Offer rows spread to the region's sides and wires kept between the outermost cards. Done when the cost of a
       figure decides both and each structure has an id of its own.
 - [x] 1.3 Set the drawing sheet on the grid: its region inside the frame's cell, its rings, its implied relations and its
-      schedules divided by their words. Done when both languages of ETHOS build as sheets.
+      schedules on fixed columns. Done when both languages of ETHOS build as sheets.
 
 ## 2. One plan
 
@@ -29,6 +29,7 @@
 
 - [ ] 4.1 Build the six published works in both languages in every style and show the owner the four styles. Done when the
       owner accepts them or names what to change.
-- [ ] 4.2 Obtain one independent review of the whole Change and resolve its findings. Done when none is open.
+- [x] 4.2 Obtain one independent review of the whole Change and resolve its findings. Done when none is open. Review
+      of 18d9bd21 returned nine findings, all resolved in 2160267a.
 - [x] 4.3 Run the light suite and the heavy tests. Done when both pass on one head. Whole suite on fc879c4e: 1051
       tests, 1049 pass, 0 fail, 2 skipped.
