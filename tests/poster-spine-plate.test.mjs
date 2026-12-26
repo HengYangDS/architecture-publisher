@@ -199,7 +199,7 @@ test("a line that crosses another arches over it there, and only then does the k
   });
 });
 
-test("only a relation from a station to the next is the heavy line: a branch beside its station and a reply are not", async () => {
+test("only a relation from a station to the next is the heavy line: a branch beyond the boundary and a reply are not", async () => {
   // Six stations, a tool outside the repository that the first calls, and a reply from the fourth to the third.
   const model = stationsModel(7, [...chain(6), [1, 7], [4, 3]], { outside: ["s7"] });
   const [plate] = await platesOf(model);
@@ -212,11 +212,11 @@ test("only a relation from a station to the next is the heavy line: a branch bes
     ),
     [5, 2],
   );
-  // The tool stands beside the first station, level with it, beyond the boundary.
+  // The tool stands beyond the boundary, in a row of its own above the stations.
   const box = (/** @type {string} */ id) =>
     /** @type {any} */ (plate.report.parts.find((part) => part.id === id)).box;
-  assert.ok(box("s7").x + box("s7").width < box("s1").x);
-  assert.ok(near(box("s7").y + box("s7").height / 2, box("s1").y + box("s1").height / 2));
+  assert.ok(box("s7").y + box("s7").height < box("s1").y);
+  assert.ok(box("s7").x > box("s1").x && box("s7").x < box("s2").x);
 });
 
 test("on the plates with strips the key names the main path on a spine plate only, where the hub's lines are plain", async () => {

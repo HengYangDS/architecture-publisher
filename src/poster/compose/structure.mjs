@@ -105,7 +105,7 @@ const LETTERS = "abcdefghijklmnopqrstuvwxyz";
  * and no further, and the widest a card may be. A card holds a name of `letters` letters in the style's own face, and
  * `way` ems of a name lie between each two for the wires (`plates.grid`, src/house.json); the region takes the number
  * of columns whose cards come nearest to that, and the ways keep their width.
- * @param {{ model?: any, typefaces: any, style: any }} scene
+ * @param {{ model: any, typefaces: any, style: any }} scene
  * @param {{ width: number, height: number }} region the box the figure is laid out in, in px
  * @param {number} step
  */
@@ -120,14 +120,12 @@ export function columnsIn({ model, typefaces, style }, region, step) {
   // name asks of its card (`cardMeasure` ems of the step's name size) and rounded to the 8 px grid the card tokens
   // stand on; a kind or a strip asks for nothing, and every other work keeps the house card.
   const least = { ...styles.name, size: Math.max(POSTER.floor, styles.detail.size) };
-  const names = (model?.components ?? []).map((component) =>
-    typefaces.measure(component.label, least),
+  const widestName = Math.max(
+    0,
+    ...model.components.map((component) => typefaces.measure(component.label, least)),
   );
-  const named = names.length
-    ? Math.ceil(
-        (Math.min(POSTER.cardMeasure * styles.name.size, Math.max(...names)) + 2 * card.pad) / 8,
-      ) * 8
-    : 0;
+  const named =
+    Math.ceil((Math.min(POSTER.cardMeasure * styles.name.size, widestName) + 2 * card.pad) / 8) * 8;
   const asked = Math.max(house, named);
   // The columns and their ways stand inside the hang the cards keep from the region's sides.
   const usable = Math.max(asked, region.width - 2 * hang.x);
