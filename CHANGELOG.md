@@ -10,12 +10,14 @@ remain pre-release contracts and may contain incompatible changes.
 
 ### Changed
 
+- Lock ETHOS `0.3.0-beta.2` instead of `0.3.0-beta.1` and rebind the hook runtime to it. No
+  specification requirement changes (`skip_specs`).
 - The four pages after the plates now form one named repository section, labelled «仓库 1/4» to «仓库 4/4» in the
   head's label slot (a continuation reading «仓库 n/4 续»), and the contents lists their four questions after the
   plate rows; a page of contents that takes more than one page now states both the plates' count and the number
   of repository questions. The repository's structure is drawn as a shared-directories register and a parts
   register with stacked byte bars and each directory's shortest unique suffix, replacing the sparse part ×
-  directory matrix; a matrix is drawn only when the whole grid fits one page and its density is at least 0.20.
+  directory matrix; no matrix is drawn, the two registers hold every grid.
   The opened part page keeps its small matrix but drops relations that cite none of its files, enlarges the
   dots to seven points, stretches the row pitch to fill the body, and leads with its question and a one-sentence
   answer, the choosing rule standing as a note. The history in time page draws one shared linear date axis with
@@ -24,6 +26,7 @@ remain pre-release contracts and may contain incompatible changes.
   list. The change between two pins lists changed parts first with exact signed byte differences (`+17 B` below
   1,000), one summary naming the unchanged parts, and the closed account of the whole tree (owned plus unowned
   grouped by top-level directory).
+
 
 ## [0.31.1] - 2026-12-27
 
