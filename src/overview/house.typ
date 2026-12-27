@@ -2577,36 +2577,91 @@
 #let _history-page(h) = context {
   let set-name = text.with(size: sizes.text, weight: "semibold", fill: ink, top-edge: "baseline", bottom-edge: "baseline")
   let set-small = text.with(size: sizes.small, fill: soft, top-edge: "baseline", bottom-edge: "baseline")
-  let (pitch, bar-most, gap, bar-height) = (26pt, 160pt, 16pt, 5pt)
-  let base = _row-base(pitch)
   let body-right = page-width - margin
+  let lead-font = if _quiet-look { serif } else { sans }
+  let lead-style = if _quiet-look { "italic" } else { "normal" }
   if measure(text(font: display, weight: _title-weight, size: sizes.title, h.title)).width > body-right - margin + 0.5pt {
     panic("plates_history_page_too_long: the title passes the body")
   }
-  let lead-font = if _quiet-look { serif } else { sans }
-  let lead-style = if _quiet-look { "italic" } else { "normal" }
-  if measure(text(font: lead-font, size: sizes.text, style: lead-style, h.lead)).width > body-right - margin + 0.5pt {
-    panic("plates_history_page_too_long: the lead passes the body")
-  }
-  let name-width = calc.max(0pt, ..h.rows.map(row => measure(set-name(row.name)).width))
-  let date-width = calc.max(0pt, ..h.rows.map(row => measure(set-small(row.date)).width))
-  let commit-width = calc.max(0pt, ..h.rows.map(row => measure(set-small(row.commitsText)).width))
-  let file-width = calc.max(0pt, ..h.rows.map(row => measure(set-small(row.filesText)).width))
-  let bar-left = name-width + gap + date-width + gap
-  let commit-left = bar-left + bar-most + 8pt
-  let file-left = commit-left + commit-width + gap
-  if file-left + file-width > _half + 0.5pt { panic("plates_history_page_too_long: a row does not fit its half") }
-  _list(h.title, h.lead, _halves(h.rows, _ => pitch), (row, x, y) => {
-    let b = y + base
-    tx(x, b, row.name, weight: "semibold")
-    tx(x + name-width + gap, b, row.date, size: "small", fill: soft)
-    let length = row.ratio * bar-most
-    if length > 0pt {
-      place(top + left, dx: x + bar-left, dy: b - 4pt, pdf.artifact(rect(width: length, height: bar-height, fill: mid)))
+  for said in (h.lead, h.question, h.answer) {
+    if measure(text(font: lead-font, size: sizes.text, style: lead-style, said)).width > body-right - margin + 0.5pt {
+      panic("plates_history_page_too_long: the lead passes the body")
     }
-    tx(x + commit-left, b, row.commitsText, size: "small", fill: soft)
-    tx(x + file-left, b, row.filesText, size: "small", fill: soft)
-  }, between: _line.hair)
+  }
+  let (lane-cap, stem-max, pitch) = (180pt, 16pt, 15pt)
+  let lane-height = calc.min(24pt, calc.max(3pt, lane-cap / calc.max(1, h.families.len())))
+  let label-width = calc.max(0pt, ..h.families.map(f => measure(set-small(f.name + " · " + str(f.count))).width))
+  let axis-x = margin + label-width + 16pt
+  let axis-w = body-right - axis-x
+  if axis-w < 120pt { panic("plates_history_page_too_long: the axis leaves no room") }
+  let axis-top = _e.bodyTop * 1pt + 66pt
+  let axis-y = axis-top + h.families.len() * lane-height
+  let list-top = axis-y + 24pt
+  // Each list row's columns: name, date, commits words, files words, each fitted to its widest, and the whole
+  // within its half or refused.
+  let gap = 12pt
+  let name-width = calc.max(0pt, ..h.rows.map(row => measure(set-small(row.name)).width))
+  let date-width = calc.max(0pt, ..h.rows.map(row => measure(set-small(row.date)).width))
+  let commits-width = calc.max(0pt, ..h.rows.map(row => measure(set-small(row.commitsText)).width))
+  let files-width = calc.max(0pt, ..h.rows.map(row => measure(set-small(row.filesText)).width))
+  if name-width + date-width + commits-width + files-width + 3 * gap > _half + 0.5pt {
+    panic("plates_history_page_too_long: a row does not fit its half")
+  }
+  let per-half = calc.floor((_frame.body-bottom - 8pt - list-top) / pitch)
+  if per-half < 1 { panic("plates_history_page_too_long: no row fits the body") }
+  let per-page = per-half * 2
+  let count = h.rows.len()
+  let pages = calc.ceil(count / per-page)
+  for n in range(pages) {
+    if n > 0 {
+      if _foot-look != "sheet" { plates-foot() }
+      pagebreak()
+    }
+    let first = n * per-page
+    let last = calc.min(count, first + per-page)
+    _head(none, h.title, lead: h.question)
+    if n > 0 { txr(body-right, _e.bodyTop * 1pt - 6pt, 240pt, "(" + str(first + 1) + "–" + str(last) + " / " + str(count) + ")", size: "small", fill: soft) }
+    if n == 0 {
+      tx(margin, _e.bodyTop * 1pt, h.answer, weight: "semibold")
+      tx(margin, _e.bodyTop * 1pt + 16pt, h.lead, size: "small", fill: soft, font: lead-font, style: lead-style)
+      tx(margin, _e.bodyTop * 1pt + 30pt, h.cumulativeNote, size: "small", fill: soft)
+    }
+    place(top + left, dx: axis-x, dy: axis-y, pdf.artifact(line(start: (0pt, 0pt), end: (axis-w, 0pt), stroke: _line.hair + soft)))
+    tx(axis-x, axis-y + 12pt, h.rows.at(0).date, size: "small", fill: soft)
+    txr(body-right, axis-y + 12pt, 120pt, h.rows.at(count - 1).date, size: "small", fill: soft)
+    txr(body-right, axis-top - 14pt, 300pt, h.scaleText, size: "small", fill: soft)
+    for (fi, fam) in h.families.enumerate() {
+      let base-y = axis-top + fi * lane-height + lane-height - 4pt
+      tx(margin, base-y, fam.name + " · " + str(fam.count), size: "small", weight: "semibold", fill: soft)
+      place(top + left, dx: axis-x, dy: base-y + 2pt, pdf.artifact(line(start: (0pt, 0pt), end: (axis-w, 0pt), stroke: _line.hair + rule)))
+    }
+    for row in h.rows {
+      let x = axis-x + (if h.days > 0 { row.day / h.days } else { 0 }) * axis-w
+      let offset = (row.slot - (row.slots - 1) / 2) * 4pt
+      let fi = h.families.position(f => f.name == row.family)
+      let base-y = axis-top + fi * lane-height + lane-height - 4pt
+      if row.cumulative {
+        place(top + left, dx: x + offset - 3pt, dy: base-y - 3pt, pdf.artifact(circle(radius: 3pt, stroke: _line.hair + ink, fill: none)))
+      } else {
+        let pos = if h.scale.kind == "sqrt" { calc.sqrt(row.commits) / calc.sqrt(h.scale.max) } else if h.scale.kind == "log1p" { calc.ln(1 + row.commits) / calc.ln(1 + h.scale.max) } else { row.commits / h.scale.max }
+        let hgt = calc.max(2pt, pos * stem-max)
+        place(top + left, dx: x + offset, dy: base-y - hgt, pdf.artifact(line(start: (0pt, 0pt), end: (0pt, hgt), stroke: _line.rule + ink)))
+      }
+    }
+    for r in range(first, last) {
+      let row = h.rows.at(r)
+      let idx = r - first
+      let side = if idx < per-half { 0 } else { 1 }
+      let j = idx - side * per-half
+      let x = margin + side * (_half + _gap)
+      let y = list-top + j * pitch
+      let b = y + _row-base(pitch)
+      tx(x, b, row.name, size: "small", weight: "semibold")
+      tx(x + name-width + gap, b, row.date, size: "small", fill: soft)
+      tx(x + name-width + date-width + 2 * gap, b, row.commitsText, size: "small", fill: soft)
+      tx(x + name-width + date-width + commits-width + 3 * gap, b, row.filesText, size: "small", fill: soft)
+    }
+  }
 }
 
 #let _change-page(c) = context {

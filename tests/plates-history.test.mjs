@@ -38,27 +38,53 @@ const partModel = () =>
 const partFacts = () =>
   factsWith({ a: measured({ "src/a.mjs": 2048 }), b: measured({ "src/b.mjs": 1024 }) });
 
-test("the record lists the releases oldest first with their texts and one scale for the page", () => {
+test("the record lists the releases oldest first with their texts, families, day positions and declared scale", () => {
   const words = wordsOf("en");
   const o = historyOf(history(), words);
   assert.equal(o.title, words.title);
   assert.equal(o.lead, words.lead);
+  assert.equal(o.question, words.question);
+  assert.equal(
+    o.answer,
+    "2 releases over 2 days, in 2 families; the first is cumulative and the rest count from the release before.",
+  );
   assert.deepEqual(o.rows, [
     {
       name: "v0.1.0",
       date: "2026-01-01",
       commitsText: "1 commit",
       filesText: "2 files",
-      ratio: 0.5,
+      day: 0,
+      time: 1767225600,
+      family: "v0.1",
+      commits: 1,
+      files: 2,
+      cumulative: true,
+      slot: 0,
+      slots: 1,
     },
     {
       name: "v0.2.0",
       date: "2026-01-02",
       commitsText: "2 commits",
       filesText: "4 files",
-      ratio: 1,
+      day: 1,
+      time: 1767312000,
+      family: "v0.2",
+      commits: 2,
+      files: 4,
+      cumulative: false,
+      slot: 0,
+      slots: 1,
     },
   ]);
+  assert.deepEqual(o.families, [
+    { name: "v0.1", count: 1, from: "2026-01-01", to: "2026-01-01" },
+    { name: "v0.2", count: 1, from: "2026-01-02", to: "2026-01-02" },
+  ]);
+  assert.deepEqual(o.scale, { kind: "linear", max: 2, ticks: [0, 2] });
+  assert.equal(o.days, 1);
+  assert.equal(o.scaleText, "Linear scale: 0 2");
   assert.equal(historyOf(null, words), null);
   assert.equal(historyOf({ releases: [] }, words), null);
   assert.equal(historyOf(undefined, words), null);
@@ -90,6 +116,7 @@ test("the page stands after the opened part page and before the index, bookmarke
   for (const said of [
     words.title,
     words.lead,
+    words.question,
     "v0.1.0",
     "v0.2.0",
     "2026-01-01",
@@ -168,7 +195,8 @@ test("a release that brings no commit draws no bar and keeps its row", async (t)
     ],
   };
   const [row] = historyOf(empty, words).rows;
-  assert.equal(row.ratio, 0);
+  assert.equal(row.cumulative, true);
+  assert.equal(row.commits, 0);
   assert.equal(row.commitsText, "0 commits");
   assert.equal(row.filesText, "0 files");
   const set = await evalPlates(
