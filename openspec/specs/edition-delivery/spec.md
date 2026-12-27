@@ -1845,7 +1845,11 @@ The plates SHALL set the history page as 「仓库 3/4」, after the opened part
 
 ### Requirement: The releases the history page lists
 
-The page SHALL list one release per commit, highest version, oldest first by commit time then name, on a shared linear date axis at its date in its family's lane. Its incremental commits and files draw as a stem on a declared scale (linear, or sqrt or log1p with name and ticks when the max exceeds ten times the median); same-day releases sit side by side. The first release is cumulative, marked and outside the incremental scale. The list gives name, date, commits and files in aligned columns.
+The page SHALL list one release per commit, highest version, oldest first, on a shared linear date axis at its date
+in its family's lane, grouped by series above twelve families. Commits and files draw as a stem on a declared scale
+(linear, or sqrt or log1p with name and ticks when the max exceeds ten times the median); same-day releases sit side
+by side. The first release is cumulative and outside the incremental scale. The list gives name, date, commits and
+files.
 
 #### Scenario: Releases are one per commit, oldest first
 
@@ -1880,6 +1884,12 @@ The page SHALL list one release per commit, highest version, oldest first by com
 - **WHEN** the releases' names share a prefix without their trailing numbers
 - **THEN** each such family has one lane, labelled once at the axis's left with its name and count
 
+#### Scenario: Many families group by series
+
+- **WHEN** the releases' names give more than twelve families
+- **THEN** each lane is the release's series, the family name before its first point or the whole family when it
+  has none, and the answer counts the lanes drawn
+
 #### Scenario: What a release brought
 
 - **WHEN** a release follows the release before by two commits changing three files
@@ -1890,7 +1900,7 @@ The page SHALL list one release per commit, highest version, oldest first by com
 
 The history page SHALL be refused with `plates_history_page_too_long` when its title, question, answer or lead
 passes the body, the axis's scale name, ticks or family labels do not fit their band, or a row's release name,
-date, commits words or files words do not fit the list's columns.
+date, commits words or files words do not fit the list's columns. A lane SHALL stand at least 15 points high.
 
 #### Scenario: A title or lead wider than the body
 
@@ -1906,6 +1916,11 @@ date, commits words or files words do not fit the list's columns.
 
 - **WHEN** a release name, its date or its words leave no room in the list's columns
 - **THEN** the build refuses with `plates_history_page_too_long`
+
+#### Scenario: More lanes than the band holds
+
+- **WHEN** the lanes exceed the twelve the 180-point band holds at 15 points a lane
+- **THEN** the build refuses with `plates_history_page_too_long` and no lane stands below 15 points
 
 ### Requirement: The change between two pins page
 
