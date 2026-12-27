@@ -27,7 +27,6 @@ remain pre-release contracts and may contain incompatible changes.
   1,000), one summary naming the unchanged parts, and the closed account of the whole tree (owned plus unowned
   grouped by top-level directory).
 
-
 ## [0.31.1] - 2026-12-27
 
 ### Fixed
