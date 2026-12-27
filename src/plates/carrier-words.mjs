@@ -20,7 +20,7 @@ import { DEFAULT_LOCALE, keyedByLanguage } from "../locale.mjs";
  */
 
 /** @type {Readonly<Record<string, Readonly<CarrierWords>>>} */
-export const CARRIER = Object.freeze({
+const CARRIER = Object.freeze({
   en: Object.freeze({
     group: "repository section",
     section: (n) => `Repository ${n}/4`,

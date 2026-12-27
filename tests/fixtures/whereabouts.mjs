@@ -1,11 +1,9 @@
 /**
  * Shared readers for the repository's structure page's tests: the plates as Typst reads them back, a part's
- * measured files, facts whose parts own them, the page's words and a model of two parts.
+ * measured files, facts whose parts own them and the page's words.
  */
 
-import { validateModel } from "../../src/model/load.mjs";
 import { platesWordsOf } from "../../src/plates/words.mjs";
-import { minimalModel } from "./models.mjs";
 import { recordFacts } from "./record-facts.mjs";
 
 /** The plates as Typst reads them back: the page count, the headings, the text boxes and the links. */
@@ -32,14 +30,3 @@ export const factsWith = (parts) => ({
 });
 
 export const wordsOf = (locale) => platesWordsOf(locale).whereabouts;
-
-/** A model of two components with the given labels, related a to b. */
-export const twoParts = (a, b) =>
-  validateModel(
-    minimalModel({
-      components: [
-        { id: "a", label: a },
-        { id: "b", label: b },
-      ],
-    }),
-  );
