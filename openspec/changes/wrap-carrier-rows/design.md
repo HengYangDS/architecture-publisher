@@ -43,3 +43,5 @@ or a single word of a change note wider than its half cannot wrap and is refused
 - A register with many wrapped rows takes more pages than it did on the fixture; the contents and page count follow the
   record as before.
 - Published editions rebuilt after landing gain whatever pages their rows need; the manifest records the page count.
+
+Rests on: `docs/research/carriers-committee-2026-12-27.md`, whose committee recommended the carrier registers this Change lets wrap.
