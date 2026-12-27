@@ -13,7 +13,7 @@
 
 - [x] 2.1 Update the `edition-delivery` specification's history lanes and history page fit requirements; done when
       `openspec validate fit-history-lanes --strict` passes.
-- [ ] 2.2 Run the full checks on the committed head; done when `mise run check` passes.
+- [x] 2.2 Run the full checks on the committed head; done when `mise run check` passes.
 
 Workflow follow-up, not tasks: archive, one full proof of the archive head, landing on `dev`, closeout, the Lane's
 retirement, and the rebuild and visual check of the twelve published deliveries.
