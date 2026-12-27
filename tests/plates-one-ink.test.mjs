@@ -85,7 +85,7 @@ test("a one-ink style counts what it cannot verify at its foot, clear of the fol
     COUNTED_SET,
   );
   // The contents, the reading page, the plate's own foot and the index each state the count, right-aligned clear of
-  // the folio; the plate states it at the right margin in its top right corner, beneath the style's name.
+  // the folio; the plate states it at the right margin in its top right corner, before the style's name.
   const right = HOUSE.page.width - HOUSE.page.margin;
   assert.deepEqual(
     none.map(({ text, right: at }) => [text, at <= right + 0.5]),
@@ -122,7 +122,7 @@ test("a one-ink style counts what it cannot verify at its foot, clear of the fol
 const BOXES = `query(<archpub-box>).map(it => (left: it.value.x, top: it.value.y, width: it.value.w,
   baseline: it.value.b, text: it.value.text))`;
 
-test("a register plate states its style at the right of its head, the count beneath it, clear of the question", async (t) => {
+test("a register plate states its style in the head's top right corner, the count before it, clear of the question", async (t) => {
   const plate = plateOf(1, ["a", "b"]);
   const boxes = (
     await evalPlates(
@@ -157,25 +157,25 @@ test("a register plate states its style at the right of its head, the count bene
   assert.ok(count, "the count stands in the head");
   assert.equal(count.text, "Not verified: 2 parts, 1 relation");
   assert.ok(
-    Math.abs(count.left + count.width - right) <= 0.5,
-    `the count ends at ${count.left + count.width}`,
+    Math.abs(count.baseline - HOUSE.baselines.title) <= 0.5,
+    `the count stands on the title's baseline at ${count.baseline}`,
   );
   assert.ok(
-    Math.abs(count.baseline - HOUSE.baselines.lead) <= 0.5,
-    `the count stands on ${count.baseline}`,
+    Math.abs(count.left + count.width - (word.left - 24)) <= 0.5,
+    `the count ends at ${count.left + count.width}, before the word at ${word.left}`,
   );
-  const asked = boxes.find(({ text }) => text === plate.question);
-  assert.ok(asked, "the question stands in the head");
-  assert.ok(
-    asked.left + asked.width <= count.left - 24 + 0.5,
-    "the question keeps clear of the count",
+  // The question's line is its own: it stays on the lead's baseline, the corner mark above it on the title's.
+  const asked = boxes.find(
+    ({ text, baseline }) =>
+      text === plate.question && Math.abs(baseline - HOUSE.baselines.lead) <= 0.5,
   );
+  assert.ok(asked, "the question stands on the lead's baseline");
 });
 
-test("a register plate whose question reaches the corner mark is refused, naming the question", async (t) => {
-  const question = "What does view 1 show? ".repeat(14).trim();
-  await assert.rejects(
-    evalPlates(
+test("a register plate whose question runs wide is built, the corner mark above its line", async (t) => {
+  const question = "What does view 1 show? ".repeat(9).trim();
+  const boxes = (
+    await evalPlates(
       t,
       {
         model: counted,
@@ -187,9 +187,23 @@ test("a register plate whose question reaches the corner mark is refused, naming
           edition: { parts: 0, relations: 0 },
         },
       },
-      "1",
+      BOXES,
+    )
+  ).filter(({ top }) => top < HOUSE.plates.bodyTop);
+  const asked = boxes.find(
+    ({ text, baseline }) => text === question && Math.abs(baseline - HOUSE.baselines.lead) <= 0.5,
+  );
+  assert.ok(asked, "the long question stands on the lead's baseline");
+  assert.ok(
+    asked.left + asked.width <= HOUSE.page.width - HOUSE.page.margin + 0.5,
+    `the question ends at ${asked.left + asked.width}`,
+  );
+  assert.ok(
+    boxes.some(
+      ({ text, baseline }) =>
+        text === "Register" && Math.abs(baseline - HOUSE.baselines.title) <= 0.5,
     ),
-    (error) => error.stderr.includes("plates_text_wider: " + question),
+    "the corner mark stands on the title's line",
   );
 });
 

@@ -646,30 +646,25 @@
 /// The words of a title-block page's count of what the plate cannot verify, at the corner mark's size.
 #let _style-note(count) = text(size: sizes.small, count.text)
 
-/// A title-block style's mark at the page's top right: the plates' word for a style in tracked capitals, then the
-/// house's name for it in the display face, set on the title's baseline; under it, on the lead's baseline, what the
-/// plate cannot verify at the pin, in the accent when there is any.
+/// A title-block style's mark at the page's top right, on the title's baseline as one row ending at the right margin:
+/// the plates' word for a style in tracked capitals, the house's name for it in the display face, and, before them, what
+/// the plate cannot verify at the pin, in the accent when there is any. The lead's baseline stays the question's alone.
 #let _style-mark(r, count) = context {
   if _foot-look == "title-block" and _page-look != none {
     let right = page-width - margin
     let name = text(size: sizes.head, font: display, weight: _title-weight, r.style.name)
     let label = text(size: sizes.small, weight: "semibold", fill: soft, tracking: _tracking, upper(r.style.label))
-    let width = measure(name).width
-    txr(right, _baseline.title, width, r.style.name, size: "head", font: display, weight: _title-weight, fill: ink)
-    tx(right - width - _house.mark.gap * 1pt - measure(label).width, _baseline.title, upper(r.style.label),
-      size: "small", weight: "semibold", fill: soft, tracking: _tracking)
+    let name-w = measure(name).width
+    txr(right, _baseline.title, name-w, r.style.name, size: "head", font: display, weight: _title-weight, fill: ink)
+    let label-x = right - name-w - _house.mark.gap * 1pt - measure(label).width
+    tx(label-x, _baseline.title, upper(r.style.label), size: "small", weight: "semibold", fill: soft,
+      tracking: _tracking)
     if count != none {
-      txr(right, _baseline.lead, measure(_style-note(count)).width, count.text, size: "small",
+      txr(label-x - 24pt, _baseline.title, measure(_style-note(count)).width, count.text, size: "small",
         fill: if count.parts + count.relations > 0 { unverified } else { soft })
     }
   }
 }
-
-/// The x past which a title-block page's lead line keeps clear of the corner mark's count, or the right margin.
-/// Measures text, so it is called in a `context`.
-#let _style-room(count) = if _foot-look == "title-block" and _page-look != none and count != none {
-  page-width - margin - measure(_style-note(count)).width - 24pt
-} else { page-width - margin }
 
 /// A key entry's mark: a kind's icon, drawn as the figure draws it, or the style of the boundary, an outside system or
 /// a status, dashed as its row of lines names for the key. Marks are artifacts: the label beside each says what it is.
@@ -2736,13 +2731,12 @@
     let count = if _counts-unverified { p.at("unverified", default: none) } else { none }
     _style-mark(r, count)
     // The line back: after the question, on its line, the overview's element that names this plate's view. Where it
-    // passes the corner mark it gives way to the overview's word, and where that passes too there is none: a long
-    // question keeps its plate, and a question that passes the corner mark is refused, since text is never shrunk.
+    // passes the margin it gives way to the overview's word, and where that passes too there is none: a long question
+    // keeps its plate.
     let lead = text.with(size: _size("text"), font: sans)
     let back-x() = _e.claim * 1pt + measure(lead(p.question)).width + _e.back * 1pt
-    context if back-x() - _e.back * 1pt > _style-room(count) + 0.5pt { panic("plates_text_wider: " + p.question) }
     let shown-back() = if p.back == none { none } else {
-      let fits(words) = back-x() + measure(lead("↖ " + words)).width <= _style-room(count) + 0.5pt
+      let fits(words) = back-x() + measure(lead("↖ " + words)).width <= page-width - margin + 0.5pt
       if fits(p.back) { p.back } else if fits(words.overview) { words.overview } else { none }
     }
     context {
