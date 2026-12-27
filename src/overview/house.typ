@@ -2334,11 +2334,37 @@
   let drawn = 0
   // The shared-directories register, on its own pages before the parts.
   let shared-count = w.shared.len()
+  let line-pitch = 14pt
   if shared-count > 0 {
     let room = legend-first - 18pt - (rows-top + 22pt)
-    let per-page = calc.max(1, calc.floor(room / 30pt))
-    let page-count = calc.ceil(shared-count / per-page)
-    for p in range(page-count) {
+    let body-w = body-right - margin
+    let block(body) = box(width: body-w, { set par(leading: line-pitch, spacing: line-pitch); set-small(body) })
+    let count-text(entry) = str(entry.at("count", default: entry.parts.len())) + " · " + entry.parts.map(one => one.name + " " + one.kb + " KB").join(" · ")
+    let one-line = measure(block("Ag")).height
+    for entry in w.shared {
+      for one in entry.parts {
+        if calc.max(0pt, .._name-pieces(one.name + " " + one.kb + " KB").map(piece => measure(set-small(piece)).width)) > body-w + 0.5pt {
+          panic("plates_structure_page_too_long: a piece of a shared directory row is wider than the body")
+        }
+      }
+    }
+    let heights = w.shared.map(entry => 30pt + calc.max(0pt, measure(block(count-text(entry))).height - one-line))
+    let pages = ()
+    let current = ()
+    let used = 0pt
+    for (i, entry) in w.shared.enumerate() {
+      let hgt = heights.at(i)
+      if hgt > room { panic("plates_structure_page_too_long: a shared directory row is taller than a page") }
+      if used + hgt > room and current.len() > 0 {
+        pages.push((rows: current, end: used))
+        current = ()
+        used = 0pt
+      }
+      current.push((i: i, y: used, h: hgt))
+      used += hgt
+    }
+    if current.len() > 0 { pages.push((rows: current, end: used)) }
+    for (p, page) in pages.enumerate() {
       if p > 0 {
         if _foot-look != "sheet" { plates-foot() }
         pagebreak()
@@ -2349,21 +2375,19 @@
         tx(margin, _e.bodyTop * 1pt, w.answer, weight: "semibold")
         tx(margin, _e.bodyTop * 1pt + 16pt, w.lead, size: "small", fill: soft, font: lead-font, style: lead-style)
       } else {
-        let first = p * per-page
-        txr(body-right, _e.bodyTop * 1pt - 6pt, 240pt, "(" + str(first + 1) + "–" + str(calc.min(shared-count, first + per-page)) + " / " + str(shared-count) + ")", size: "small", fill: soft)
+        let first = page.rows.first().i
+        let last = page.rows.last().i
+        txr(body-right, _e.bodyTop * 1pt - 6pt, 240pt, "(" + str(first + 1) + "–" + str(last + 1) + " / " + str(shared-count) + ")", size: "small", fill: soft)
       }
       tx(margin, rows-top, upper(w.sharedHeading), size: "small", weight: "semibold", fill: soft)
-      let first = p * per-page
-      let last = calc.min(shared-count, first + per-page)
-      for i in range(first, last) {
-        let entry = w.shared.at(i)
-        let y = rows-top + 22pt + (i - first) * 30pt
+      for placed in page.rows {
+        let entry = w.shared.at(placed.i)
+        let y = rows-top + 22pt + placed.y
         tx(margin, y, entry.path, weight: "semibold")
         txr(margin + _half, y, 120pt, entry.kb + " KB", size: "small", fill: soft)
-        let count-text = str(entry.at("count", default: entry.parts.len())) + " · " + entry.parts.map(one => one.name + " " + one.kb + " KB").join(" · ")
-        if measure(set-small(count-text)).width > _half - 120pt { panic("plates_structure_page_too_long: a shared directory row is wider than its half") }
-        tx(margin, y + 14pt, count-text, size: "small", fill: soft)
-        place(top + left, dx: margin, dy: y + 20pt, pdf.artifact(line(length: body-right - margin, stroke: _line.hair + rule)))
+        tx(margin, y + 14pt, count-text(entry), size: "small", fill: soft, w: body-w, pitch: line-pitch)
+        let extra = placed.h - 30pt
+        place(top + left, dx: margin, dy: y + 20pt + extra, pdf.artifact(line(length: body-w, stroke: _line.hair + rule)))
       }
       draw-legend()
       drawn += 1
@@ -2377,6 +2401,16 @@
     panic("plates_structure_page_too_long: a part's name or totals do not fit the room the row leaves")
   }
   let bar-most = col-width - name-width - total-width - 36pt
+  let dirs-text(part) = part.dirs.map(d => d.suffix + " " + d.kb + " KB").join(" · ")
+  let dirs-block(part) = box(width: col-width, { set par(leading: line-pitch, spacing: line-pitch); set-small(dirs-text(part)) })
+  let dirs-one = measure(box(width: col-width, { set par(leading: line-pitch, spacing: line-pitch); set-small("Ag") })).height
+  for part in w.parts {
+    for d in part.dirs {
+      if calc.max(0pt, .._name-pieces(d.suffix + " " + d.kb + " KB").map(piece => measure(set-small(piece)).width)) > col-width + 0.5pt {
+        panic("plates_structure_page_too_long: a directory entry is wider than the part's half")
+      }
+    }
+  }
   let items = ()
   let last-group = none
   for part in w.parts {
@@ -2387,7 +2421,7 @@
     }
     items.push((kind: "row", group: part.group, part: part))
   }
-  let height-of(item) = if item.kind == "group" { 18pt } else { 32pt }
+  let height-of(item) = if item.kind == "group" { 18pt } else { 32pt + calc.max(0pt, measure(dirs-block(item.part)).height - dirs-one) }
   let half-room = legend-first - 18pt - (rows-top + 22pt)
   let pages = ()
   let halves = ()
@@ -2445,12 +2479,9 @@
             offset += seg-width
           }
           txr(x + col-width, y + 11pt, total-width, part.kb + " KB · " + part.filesText, size: "small", fill: soft)
-          let dirs-text = part.dirs.map(d => d.suffix + " " + d.kb + " KB").join(" · ")
-          if measure(set-small(dirs-text)).width > col-width + 0.5pt {
-            panic("plates_structure_page_too_long: a part's directory line is wider than the room its row leaves")
-          }
-          tx(x, y + 25pt, dirs-text, size: "small", fill: soft)
-          place(top + left, dx: x, dy: y + 29pt, pdf.artifact(line(length: col-width, stroke: _line.hair + rule)))
+          tx(x, y + 25pt, dirs-text(part), size: "small", fill: soft, w: col-width, pitch: line-pitch)
+          let extra = height-of(placed.item) - 32pt
+          place(top + left, dx: x, dy: y + 29pt + extra, pdf.artifact(line(length: col-width, stroke: _line.hair + rule)))
         }
       }
     }
@@ -2718,28 +2749,34 @@
   let counts-left = delta-left + delta-width + gap
   if counts-left + counts-width > _half + 0.5pt { panic("plates_change_page_too_long: a row does not fit its half") }
   let items = c.rows.map(row => (kind: "row", row: row))
+  let note-pitch = 14pt
+  let note-block(note) = box(width: _half, { set par(leading: note-pitch, spacing: note-pitch); set-small(note) })
+  let note-one = measure(box(width: _half, { set par(leading: note-pitch, spacing: note-pitch); set-small("Ag") })).height
   for note in (c.at("unchangedText", default: none), c.at("account", default: none)) {
     if note != none {
-      if measure(set-small(note)).width > body-right - margin + 0.5pt {
-        panic("plates_change_page_too_long: the summary sentence passes the body")
+      if calc.max(0pt, .._name-pieces(note).map(piece => measure(set-small(piece)).width)) > _half + 0.5pt {
+        panic("plates_change_page_too_long: a piece of the summary passes its half")
       }
       items.push((kind: "note", text: note))
     }
   }
+  let height-of(item) = if item.kind == "note" { pitch + calc.max(0pt, measure(note-block(item.text)).height - note-one) } else { pitch }
   let room = _body - 24pt
   let pages = ()
   let halves = ()
   let current = ()
   let used = 0pt
   for item in items {
-    if used + pitch > room and current.len() > 0 {
+    let hgt = height-of(item)
+    if hgt > room { panic("plates_change_page_too_long: a summary note is taller than the page") }
+    if used + hgt > room and current.len() > 0 {
       halves.push((items: current, end: used))
       current = ()
       used = 0pt
       if halves.len() == 2 { pages.push(halves); halves = () }
     }
     current.push((item: item, y: used))
-    used += pitch
+    used += hgt
   }
   if current.len() > 0 { halves.push((items: current, end: used)) }
   if halves.len() > 0 { pages.push(halves) }
@@ -2766,7 +2803,7 @@
           tx(x + delta-left, b, row.deltaText, size: "small", fill: soft)
           tx(x + counts-left, b, row.countsText, size: "small", fill: soft)
         } else {
-          tx(x, y + at.y + base, at.item.text, size: "small", fill: soft)
+          tx(x, y + at.y + base, at.item.text, size: "small", fill: soft, w: _half, pitch: note-pitch)
         }
       }
       place(top + left, dx: x, dy: y + half.end, [#line(length: _half, stroke: _line.hair + rule) <archpub-list-end>])

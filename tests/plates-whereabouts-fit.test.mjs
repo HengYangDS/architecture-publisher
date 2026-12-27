@@ -51,9 +51,41 @@ test("a part's name or totals wider than its row are refused", async (t) => {
   await assert.rejects(evalPlates(t, input, "1"), refused);
 });
 
-test("a part's directory line wider than its half is refused", async (t) => {
+test("a part's directory line that passes its half wraps and builds", async (t) => {
+  const input = withRecord((w) => {
+    w.parts[0].dirs = Array.from({ length: 14 }, (_, i) => ({
+      path: `src/directory-${i}/`,
+      suffix: `directory-${i}`,
+      bytes: 1000,
+      kb: "1",
+      primary: i === 0,
+    }));
+  });
+  assert.equal(await evalPlates(t, input, "1"), 1);
+});
+
+test("an unbreakable directory entry wider than its half is refused", async (t) => {
   const input = withRecord((w) => {
     w.parts[0].dirs[0].suffix = "d".repeat(600);
+  });
+  await assert.rejects(evalPlates(t, input, "1"), refused);
+});
+
+test("a shared directory row that passes its half wraps and builds", async (t) => {
+  const input = withRecord((w) => {
+    w.shared[0].parts = Array.from({ length: 16 }, (_, i) => ({
+      name: `Part ${i}`,
+      bytes: 1000,
+      kb: "1",
+    }));
+    w.shared[0].count = 16;
+  });
+  assert.equal(await evalPlates(t, input, "1"), 1);
+});
+
+test("an unbreakable piece of a shared directory row wider than the body is refused", async (t) => {
+  const input = withRecord((w) => {
+    w.shared[0].parts[0].name = "n".repeat(2000);
   });
   await assert.rejects(evalPlates(t, input, "1"), refused);
 });

@@ -76,13 +76,27 @@ test("a lead wider than the body is refused", async (t) => {
   await assert.rejects(evalPlates(t, input, "1"), refused);
 });
 
-test("a summary sentence or account wider than the body is refused", async (t) => {
+test("a summary sentence or account that passes its half wraps and builds", async (t) => {
   for (const change of [
     (c) => {
       c.unchangedText = `Unchanged: ${"Alpha, ".repeat(120).trim()}`;
     },
     (c) => {
       c.account = `Whole tree: ${"1 + 1 + 1 ".repeat(80).trim()}`;
+    },
+  ]) {
+    const input = withRecord(base(), change);
+    assert.equal(await evalPlates(t, input, "1"), 1);
+  }
+});
+
+test("an unbreakable word of a summary sentence or account wider than its half is refused", async (t) => {
+  for (const change of [
+    (c) => {
+      c.unchangedText = `Unchanged: ${"x".repeat(600)}`;
+    },
+    (c) => {
+      c.account = `Whole tree: ${"y".repeat(600)}`;
     },
   ]) {
     const input = withRecord(base(), change);

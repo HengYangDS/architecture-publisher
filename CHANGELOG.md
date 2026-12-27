@@ -26,6 +26,9 @@ remain pre-release contracts and may contain incompatible changes.
   list. The change between two pins lists changed parts first with exact signed byte differences (`+17 B` below
   1,000), one summary naming the unchanged parts, and the closed account of the whole tree (owned plus unowned
   grouped by top-level directory).
+- The shared-directories register, a part's directory line in the parts register and the change page's summary
+  and account wrap within their column at the house's small size, their rows grow by the lines they wrap and
+  paginate by measured height; each refuses only an unbreakable piece wider than its column.
 
 ## [0.31.1] - 2026-12-27
 
