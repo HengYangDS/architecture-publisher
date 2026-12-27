@@ -57,8 +57,12 @@
 - [x] 7. Specification and change log
   - [x] 7.1 Rewrite the `edition-delivery` specification delta; done when strict OpenSpec validation passes.
   - [x] 7.2 Record the change under `Unreleased` in the change log; done when Prettier and `mise run check` pass.
-- [ ] 8. Verification
-  - [ ] 8.1 Run `mise run check` and `ethos prove --readiness --execute` in the lane; done when both pass on the
-        Change head.
-  - [ ] 8.2 Obtain one independent review of the whole change from a fresh agent or review tool that has not seen
-        it; done when every finding is resolved or recorded.
+- [x] 8. Verification
+  - [x] 8.1 Run `mise run check` and `ethos prove --readiness --execute` in the lane; done when both pass on the
+        Change head (both passed on 2026-12-28, `mise run check` exit 0 with 1103 tests passing and coverage above
+        the threshold, readiness proof 11 gates passed).
+  - [x] 8.2 Obtain one independent review of the whole change from a fresh agent or review tool that has not seen
+        it; done when every finding is resolved or recorded (a fresh read-only review of `b93a53e7..0af9ad58` on
+        2026-12-28 found the spec/implementation gaps, the change-page summary and half overflow, the shared
+        directory order, the i18n wording and the diff-read failure; all are fixed in `cf6518d1` and later commits,
+        and the spec delta is rewritten to the delivered pages).
