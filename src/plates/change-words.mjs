@@ -73,9 +73,9 @@ export const CHANGE = Object.freeze({
       `Qué cambió entre ${earlier} y ${later}: los archivos de cada parte conservados, modificados, añadidos y eliminados, con sus bytes en los dos commits.`,
     question: "¿Qué cambió entre la versión anterior y el commit fijado?",
     answer: (c) =>
-      `De ${c.parts} partes, ${c.changedParts} cambiaron: ${c.altered} archivos modificados, ${c.added} añadidos y ${c.removed} eliminados.`,
+      `De ${c.parts} ${c.parts === 1 ? "parte" : "partes"}, ${c.changedParts} ${c.changedParts === 1 ? "cambió" : "cambiaron"}: ${c.altered} ${c.altered === 1 ? "archivo modificado" : "archivos modificados"}, ${c.added} ${c.added === 1 ? "añadido" : "añadidos"} y ${c.removed} ${c.removed === 1 ? "eliminado" : "eliminados"}.`,
     unchanged: (count, kept, names) =>
-      `${count} partes sin cambios (${kept} archivos conservados): ${names}.`,
+      `${count} ${count === 1 ? "parte sin cambios" : "partes sin cambios"} (${kept} ${kept === 1 ? "archivo conservado" : "archivos conservados"}): ${names}.`,
     account: (changed, owned, unowned, groups) =>
       `Árbol completo: ${changed} archivos cambiados = ${owned} de partes + ${unowned} sin dueño${groups ? ` (${groups})` : ""}.`,
     kept: (count) => `${count} ${count === 1 ? "conservado" : "conservados"}`,

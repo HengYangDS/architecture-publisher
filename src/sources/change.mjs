@@ -42,7 +42,9 @@ function wholeTreeBetween(root, earlier, later, owned) {
     earlier,
     later,
   ]);
-  if (diff.status !== 0) return { changed: 0, owned: 0, unowned: 0, groups: [] };
+  if (diff.status !== 0) {
+    throw new Error(`change_whole_tree_unreadable: ${diff.stderr.toString("utf8").trim()}`);
+  }
   const fields = diff.stdout.toString("utf8").split("\0").filter(Boolean);
   const unowned = new Map();
   let changed = 0;

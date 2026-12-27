@@ -79,3 +79,40 @@ test("the earlier release is named by its highest version across annotated tags 
     { id: "all", bytesBefore: 8, bytesAfter: 22, kept: 1, altered: 1, added: 1, removed: 0 },
   ]);
 });
+
+test("the whole tree accounts for every changed file: owned parts plus unowned groups, root files under /", async (t) => {
+  const { root, second, tip } = await changeRepository(t);
+  const { change } = pagesAt(changeModel(), root, second);
+  assert.deepEqual(change.wholeTree, { changed: 3, owned: 3, unowned: 0, groups: [] });
+  // README.md alone changes between v0.2.0 and the untagged tip; a model owning no file leaves it at the root.
+  const bare = changeModel({
+    components: [{ id: "s", label: "Sources", files: ["src/"] }],
+    relations: [],
+  });
+  const tipChange = pagesAt(bare, root, tip).change;
+  assert.deepEqual(tipChange.wholeTree, {
+    changed: 1,
+    owned: 0,
+    unowned: 1,
+    groups: [{ directory: "/", files: 1 }],
+  });
+});
+
+test("unowned files group by their top-level directory and the counts close", async (t) => {
+  const { root, second } = await spacedChangeRepository(t);
+  const model = changeModel({
+    components: [{ id: "d", label: "Docs", files: ["docs/"] }],
+    relations: [],
+  });
+  const { change } = pagesAt(model, root, second);
+  assert.deepEqual(change.wholeTree, {
+    changed: 2,
+    owned: 1,
+    unowned: 1,
+    groups: [{ directory: "src/", files: 1 }],
+  });
+  assert.equal(
+    change.wholeTree.changed,
+    change.wholeTree.owned + change.wholeTree.groups.reduce((sum, group) => sum + group.files, 0),
+  );
+});

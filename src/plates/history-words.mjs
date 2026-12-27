@@ -38,10 +38,10 @@ export const HISTORY = Object.freeze({
   }),
   "zh-CN": Object.freeze({
     title: "时间里的历史",
-    lead: "固定提交之前打了标签的每个版本，从旧到新；横条表示自上一个版本以来的提交，旁边是它改动的文件。",
+    lead: "固定提交之前打了标签的每个版本，从旧到新；竖线表示自上一个版本以来的提交，旁边是它改动的文件。",
     question: "固定提交之前，这个仓库的版本是怎样积累起来的？",
     answer: (c) =>
-      `${c.days} 天里发布了 ${c.releases} 个版本，分 ${c.families} 个版本族；首版是累计口径，其余自上一個版本起算。`,
+      `${c.days} 天里发布了 ${c.releases} 个版本，分 ${c.families} 个版本族；首版是累计口径，其余自上一个版本起算。`,
     cumulativeNote: "首个版本从仓库第一个提交起算，不计入增量刻度。",
     scaleName: (kind) =>
       kind === "sqrt" ? "平方根刻度" : kind === "log1p" ? "对数刻度" : "线性刻度",
@@ -50,10 +50,10 @@ export const HISTORY = Object.freeze({
   }),
   "zh-TW": Object.freeze({
     title: "時間裡的歷史",
-    lead: "固定提交之前打了標籤的每個版本，從舊到新；橫條表示自上一個版本以來的提交，旁邊是它改動的檔案。",
+    lead: "固定提交之前打了標籤的每個版本，從舊到新；直線表示自上一個版本以來的提交，旁邊是它改動的檔案。",
     question: "固定提交之前，這個倉庫的版本是怎樣累積起來的？",
     answer: (c) =>
-      `${c.days} 天裡發布了 ${c.releases} 個版本，分 ${c.families} 個版本族；首版是累計口徑，其餘自上一个版本起算。`,
+      `${c.days} 天裡發布了 ${c.releases} 個版本，分 ${c.families} 個版本族；首版是累計口徑，其餘自上一個版本起算。`,
     cumulativeNote: "首個版本從倉庫第一個提交起算，不計入增量刻度。",
     scaleName: (kind) =>
       kind === "sqrt" ? "平方根刻度" : kind === "log1p" ? "對數刻度" : "線性刻度",
@@ -65,7 +65,7 @@ export const HISTORY = Object.freeze({
     lead: "Las versiones etiquetadas hasta el commit fijado, de la más antigua a la más nueva; la barra muestra los commits desde la anterior y los archivos cambiados.",
     question: "¿Cómo se acumularon las versiones hasta el commit fijado?",
     answer: (c) =>
-      `${c.releases} versiones en ${c.days} días, en ${c.families} familias; la primera es acumulada y las demás cuentan desde la anterior.`,
+      `${c.releases} ${c.releases === 1 ? "versión" : "versiones"} en ${c.days} ${c.days === 1 ? "día" : "días"}, en ${c.families} ${c.families === 1 ? "familia" : "familias"}; la primera es acumulada y las restantes cuentan desde la anterior.`,
     cumulativeNote:
       "La primera versión cuenta desde el primer commit del repositorio y queda fuera de la escala incremental.",
     scaleName: (kind) =>

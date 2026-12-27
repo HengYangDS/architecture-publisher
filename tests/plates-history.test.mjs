@@ -90,7 +90,7 @@ test("the record lists the releases oldest first with their texts, families, day
   assert.equal(historyOf(undefined, words), null);
 });
 
-test("the page stands after the opened part page and before the index, bookmarked and no row of the contents", async (t) => {
+test("the page stands after the opened part page and before the index, bookmarked and listed in the contents", async (t) => {
   const model = partModel();
   const facts = partFacts();
   const set = await evalPlates(

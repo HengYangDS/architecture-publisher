@@ -76,7 +76,7 @@ test("the record names both pins and each part's bytes and counts", () => {
   assert.equal(changeOf(partModel(), { ...twoParts(), parts: [] }, words), null);
 });
 
-test("the page stands after the history page and before the index, bookmarked and no row of the contents", async (t) => {
+test("the page stands after the history page and before the index, bookmarked and listed in the contents", async (t) => {
   const set = await evalPlates(
     t,
     {

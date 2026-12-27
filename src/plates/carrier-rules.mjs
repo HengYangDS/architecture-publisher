@@ -55,8 +55,10 @@ export function median(values) {
 function ticksOf(kind, max) {
   if (max <= 0) return [0];
   if (kind === "linear") {
+    const raw = max / 5;
+    const power = 10 ** Math.floor(Math.log10(raw));
     const step =
-      max <= 10 ? 2 : max <= 50 ? 10 : max <= 500 ? 100 : Math.pow(10, Math.floor(Math.log10(max)));
+      max <= 10 ? 2 : ([1, 2, 5, 10].map((m) => m * power).find((s) => s >= raw) ?? 10 * power);
     const ticks = [];
     for (let value = 0; value <= max; value += step) ticks.push(value);
     return ticks;

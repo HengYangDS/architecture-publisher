@@ -131,7 +131,7 @@ export function whereaboutsOf(model, facts, words) {
         .sort((a, b) => b.bytes - a.bytes || (a.name < b.name ? -1 : a.name > b.name ? 1 : 0)),
       count: held.parts.length,
     }))
-    .sort((a, b) => b.count - a.count || b.bytes - a.bytes || (a.path < b.path ? -1 : 1))
+    .sort((a, b) => b.count - a.count || (a.path < b.path ? -1 : a.path > b.path ? 1 : 0))
     .map(({ count, ...rest }) => ({ ...rest, count }));
   const parts = owned
     .map(({ component, part, byDirectory }) => {

@@ -2388,13 +2388,14 @@
     items.push((kind: "row", group: part.group, part: part))
   }
   let height-of(item) = if item.kind == "group" { 18pt } else { 32pt }
-  let half-room = legend-first - 18pt - rows-top
+  let half-room = legend-first - 18pt - (rows-top + 22pt)
   let pages = ()
   let halves = ()
   let current = ()
   let used = 0pt
   for item in items {
     let hgt = height-of(item)
+    if hgt > half-room { panic("plates_structure_page_too_long: a row does not fit an empty half") }
     if used + hgt > half-room and current.len() > 0 {
       halves.push((items: current, end: used))
       current = ()
@@ -2420,6 +2421,11 @@
       txr(body-right, _e.bodyTop * 1pt - 6pt, 240pt, "(" + str(page-index + 1) + " / " + str(pages.len()) + ")", size: "small", fill: soft)
     }
     tx(margin, rows-top, upper(w.partsHeading), size: "small", weight: "semibold", fill: soft)
+    let common = w.at("omittedPrefix", default: "")
+    if common != "" {
+      let heading-w = measure(text(size: sizes.small, weight: "semibold", tracking: _tracking, upper(w.partsHeading))).width
+      tx(margin + heading-w + 12pt, rows-top, common, size: "small", fill: soft)
+    }
     for (side, half) in page-halves.enumerate() {
       let x = margin + side * (_half + _gap)
       for placed in half.items {
@@ -2712,9 +2718,31 @@
   let counts-left = delta-left + delta-width + gap
   if counts-left + counts-width > _half + 0.5pt { panic("plates_change_page_too_long: a row does not fit its half") }
   let items = c.rows.map(row => (kind: "row", row: row))
-  if c.at("unchangedText", default: none) != none { items.push((kind: "note", text: c.unchangedText)) }
-  if c.at("account", default: none) != none { items.push((kind: "note", text: c.account)) }
-  let pages = _halves(items, _ => pitch)
+  for note in (c.at("unchangedText", default: none), c.at("account", default: none)) {
+    if note != none {
+      if measure(set-small(note)).width > body-right - margin + 0.5pt {
+        panic("plates_change_page_too_long: the summary sentence passes the body")
+      }
+      items.push((kind: "note", text: note))
+    }
+  }
+  let room = _body - 24pt
+  let pages = ()
+  let halves = ()
+  let current = ()
+  let used = 0pt
+  for item in items {
+    if used + pitch > room and current.len() > 0 {
+      halves.push((items: current, end: used))
+      current = ()
+      used = 0pt
+      if halves.len() == 2 { pages.push(halves); halves = () }
+    }
+    current.push((item: item, y: used))
+    used += pitch
+  }
+  if current.len() > 0 { halves.push((items: current, end: used)) }
+  if halves.len() > 0 { pages.push(halves) }
   for (n, halves) in pages.enumerate() {
     if n > 0 {
       if _foot-look != "sheet" { plates-foot() }

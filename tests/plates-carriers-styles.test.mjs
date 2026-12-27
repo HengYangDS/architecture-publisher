@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { paletteStyle } from "../src/style.mjs";
 import { carrierWordsOf } from "../src/plates/carrier-words.mjs";
+import { platesWordsOf } from "../src/plates/words.mjs";
 import { validateModel } from "../src/model/load.mjs";
 import { minimalModel } from "./fixtures/models.mjs";
 import { evalPlates, plateOf, recordOf } from "./fixtures/plates-typeset.mjs";
@@ -93,8 +94,25 @@ for (const style of STYLES) {
     const texts = set.boxes.map(({ text }) => text);
     for (const n of [1, 2, 3, 4])
       assert.ok(texts.includes(carrierWordsOf("en").section(n)), `${style}: no section label ${n}`);
-    // The same record bytes in every style: the record does not depend on the style.
+    // The same record bytes in every style: the carrier records do not depend on the page style.
     const record = recordOf(input);
+    const carrierBytes = (one) =>
+      JSON.stringify({
+        order: one.carrierOrder,
+        carriers: one.carriers,
+        whereabouts: one.whereabouts,
+        opened: one.opened,
+        history: one.history,
+        change: one.change,
+      });
+    const register = recordOf({
+      model: modelOf("en", "register"),
+      plates: [plateOf(1, ["a", "b"])],
+      facts: facts(),
+      history: releases(),
+      change: change(),
+    });
+    assert.equal(carrierBytes(record), carrierBytes(register), `${style}: carrier record differs`);
     assert.deepEqual(record.carrierOrder, [
       "archpub-whereabouts",
       "archpub-opened",
@@ -125,3 +143,43 @@ for (const locale of LOCALES) {
     }
   });
 }
+
+test("every language words its carriers for one and for many without a broken phrase", () => {
+  for (const locale of LOCALES) {
+    const words = platesWordsOf(locale);
+    for (const count of [1, 2]) {
+      for (const said of [
+        carrierWordsOf(locale).questions(count),
+        words.whereabouts.answer({ parts: count, places: count, shared: count }),
+        words.whereabouts.files(count),
+        words.whereabouts.directories(count),
+        words.whereabouts.parts(count),
+        words.history.answer({ releases: count, days: count, families: count }),
+        words.history.commits(count),
+        words.history.files(count),
+        words.change.answer({
+          parts: count,
+          changedParts: count,
+          kept: count,
+          altered: count,
+          added: count,
+          removed: count,
+        }),
+        words.change.unchanged(count, count, "A"),
+        words.change.account(count, count, count, "docs/ 1"),
+        words.opened.answer({ files: count, kb: "1", relations: count }),
+        words.opened.files(count),
+        words.opened.relations(count),
+      ]) {
+        assert.equal(typeof said, "string", `${locale}: ${said}`);
+        assert.ok(said.length > 0, `${locale}: empty`);
+        assert.doesNotMatch(said, /undefined|null|NaN/u, `${locale}: ${said}`);
+      }
+    }
+    assert.notEqual(
+      carrierWordsOf(locale).questions(1),
+      carrierWordsOf(locale).questions(2),
+      locale,
+    );
+  }
+});

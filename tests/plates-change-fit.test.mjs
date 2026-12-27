@@ -4,8 +4,9 @@ import { evalPlates, plateOf, recordOf } from "./fixtures/plates-typeset.mjs";
 import { recordFacts } from "./fixtures/record-facts.mjs";
 import { modelWith } from "./fixtures/opened-part.mjs";
 
-// The change page's refusals: its title or lead wider than the body, or a row whose part name, bytes words or
-// counts words leave no room in its half beside the other columns.
+// The change page's refusals: its title, question, answer or lead wider than the body, a row whose part name, bytes
+// words or counts words leave no room in its half beside the other columns, or a summary sentence wider than the
+// body.
 
 const refused = (error) => /plates_change_page_too_long/u.test(error.stderr);
 
@@ -73,4 +74,32 @@ test("a lead wider than the body is refused", async (t) => {
     c.lead = "lead ".repeat(200).trim();
   });
   await assert.rejects(evalPlates(t, input, "1"), refused);
+});
+
+test("a summary sentence or account wider than the body is refused", async (t) => {
+  for (const change of [
+    (c) => {
+      c.unchangedText = `Unchanged: ${"Alpha, ".repeat(120).trim()}`;
+    },
+    (c) => {
+      c.account = `Whole tree: ${"1 + 1 + 1 ".repeat(80).trim()}`;
+    },
+  ]) {
+    const input = withRecord(base(), change);
+    await assert.rejects(evalPlates(t, input, "1"), refused);
+  }
+});
+
+test("a question or answer wider than the body is refused", async (t) => {
+  for (const change of [
+    (c) => {
+      c.question = "question ".repeat(200).trim();
+    },
+    (c) => {
+      c.answer = "answer ".repeat(200).trim();
+    },
+  ]) {
+    const input = withRecord(base(), change);
+    await assert.rejects(evalPlates(t, input, "1"), refused);
+  }
 });

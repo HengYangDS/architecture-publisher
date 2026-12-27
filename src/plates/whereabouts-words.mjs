@@ -78,7 +78,7 @@ export const WHEREABOUTS = Object.freeze({
     lead: "Los archivos que posee cada pieza, por el directorio que los contiene directamente, en el commit fijado. Una pieza que no posee archivos no aparece.",
     question: "¿Dónde vive cada pieza en el repositorio y qué directorios comparten varias piezas?",
     answer: (c) =>
-      `${c.parts} piezas en ${c.places} lugares; ${c.shared} directorios son compartidos por dos o más piezas.`,
+      `${c.parts} ${c.parts === 1 ? "pieza" : "piezas"} en ${c.places} ${c.places === 1 ? "lugar" : "lugares"}; ${c.shared} ${c.shared === 1 ? "directorio es compartido" : "directorios son compartidos"} por dos o más piezas.`,
     sharedHeading: "Directorios compartidos",
     partsHeading: "Piezas",
     directory: "Directorio",

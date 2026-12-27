@@ -49,9 +49,10 @@ The data shapes, measured on the ETHOS edition at pin 4521849:
    hold more than one part with their bytes and each part's bytes. The parts register has one row per part, in the
    same order as the index (grouped under the part's primary directory's parent, group header printed once, names
    alphabetical inside a group), with a stacked bar of its total bytes by directory on one zero-based linear
-   scale, the total and file count, and a line of each directory's shortest unique suffix with its bytes. Rooted
-   paths keep their ancestors: a lineage row repeats the ancestor chain in the band head. A matrix is used only
-   when the whole grid fits one page and density is at least 0.20; it is never split across pages.
+   scale, the total and file count, and a line of each directory's shortest unique suffix with its bytes. Each
+   group head names the primary directory's parent, and the register's head prints the common prefix once. No
+   matrix form is drawn in this release: the two registers hold every grid, and a row is never split across
+   halves or pages.
 3. **Opened part: the small matrix stays.** Keep the 12 × 8 matrix, drop relations that cite no file of the part,
    enlarge the dot to at least 7 pt diameter, stretch the row pitch to fill the body, and add the question and
    answer. The rule that chose this part moves to a smaller note under the answer.

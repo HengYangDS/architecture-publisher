@@ -77,3 +77,10 @@ test("the remaining thresholds stay one source", () => {
   assert.equal(CONTINUATION_MIN_ROWS, 6);
   assert.equal(DAY_SLOT_MAX, 5);
 });
+
+test("a linear scale's ticks cover a maximum between fifty and a hundred", () => {
+  const scale = scaleFor([60, 65]);
+  assert.equal(scale.kind, "linear");
+  assert.deepEqual(scale.ticks, [0, 20, 40, 60]);
+  assert.deepEqual(scaleFor([51, 52]).ticks, [0, 20, 40]);
+});

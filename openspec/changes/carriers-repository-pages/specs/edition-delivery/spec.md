@@ -54,7 +54,7 @@ repository questions the section has.
 
 ### Requirement: The repository's structure page
 
-The plates SHALL set the repository's structure as 「仓库 1/4」, the first page of the repository section after the plates and before the opened part page, headed by its title, question and one-sentence answer, bookmarked and listed in the contents. It SHALL draw the two registers the rows and columns requirements state, continuing on further pages with 「仓库 1/4 续」 and their range. A matrix is used only when the whole grid fits one page and its density is at least 0.20, never split across pages.
+The plates SHALL set the repository's structure as 「仓库 1/4」, the first page of the repository section after the plates and before the opened part page, headed by its title, question and one-sentence answer, bookmarked and listed in the contents. It SHALL draw the two registers the rows and columns requirements state, continuing on further pages with 「仓库 1/4 续」 and their range of rows. No matrix form is drawn: the two registers hold every grid.
 
 #### Scenario: The page stands between the plates and the index
 
@@ -80,7 +80,7 @@ The plates SHALL set the repository's structure as 「仓库 1/4」, the first p
 #### Scenario: A matrix never spans pages
 
 - **WHEN** the whole grid fits one page and its density is at least 0.20
-- **THEN** the page draws the matrix on that page alone
+- **THEN** the page draws the two registers on that page and draws no matrix
 
 #### Scenario: Many parts take further pages
 
@@ -90,8 +90,8 @@ The plates SHALL set the repository's structure as 「仓库 1/4」, the first p
 
 #### Scenario: A band with no cell takes no page
 
-- **WHEN** a matrix form's band of rows and band of columns share no cell
-- **THEN** no page is set for the pair, unless the row band holds no cell at all, whose rows take one page
+- **WHEN** the registers set their pages
+- **THEN** a further page is set only for rows the earlier halves leave, and every page carries at least one row or one shared directory
 
 #### Scenario: Many directories take further pages
 
@@ -100,7 +100,7 @@ The plates SHALL set the repository's structure as 「仓库 1/4」, the first p
 
 ### Requirement: The rows of the repository's structure page
 
-The page SHALL draw a shared-directories register and a parts register. The first lists each directory holding files of two or more parts, by part count then path, with path, bytes, part count and each part's bytes. The second draws one row per part owning files, grouped under its primary directory's parent with the group head printed once, by name inside a group; a row names each directory by its shortest unique suffix with its bytes, and a band repeats its ancestor chain in its head.
+The page SHALL draw a shared-directories register and a parts register. The first lists each directory holding files of two or more parts, by part count then path, with its bytes, count and each part's bytes. The second draws one row per part owning files, grouped under its primary directory's parent, one group head a group, by name inside a group; a row names each directory by its shortest unique suffix with its bytes; where the directories share a prefix, the register's head prints it once.
 
 #### Scenario: A directory shared by two parts
 
@@ -121,7 +121,7 @@ The page SHALL draw a shared-directories register and a parts register. The firs
 #### Scenario: A band keeps its ancestors
 
 - **WHEN** the parts register continues onto a further page
-- **THEN** the band head states the ancestor chain from the repository root for the rows below it
+- **THEN** the continued page repeats the register's heading over the rows it lists, and no row is split across pages
 
 #### Scenario: The repository's root
 
@@ -130,14 +130,13 @@ The page SHALL draw a shared-directories register and a parts register. The firs
 
 #### Scenario: An ancestor that forks
 
-- **WHEN** two holding directories lie under one ancestor and under no other
-- **THEN** the ancestor's chain stands in the band head above the rows of the directories below it
+- **WHEN** two parts' primary directories share a parent
+- **THEN** one group head naming that parent stands above their rows
 
 #### Scenario: One branch through unshown ancestors
 
-- **WHEN** a holding directory's ancestors lead to no other holding directory
-- **THEN** its row is labelled with its shortest unique suffix, and the common prefix stands once in the register's
-  head
+- **WHEN** the parts' directories share a prefix
+- **THEN** the register's head prints the common prefix once and each row's line names its directories by their shortest unique suffixes
 
 ### Requirement: The columns of the repository's structure page
 
@@ -165,8 +164,7 @@ In the parts register a row's bar SHALL draw the part's bytes by directory as st
 The repository's structure page SHALL be refused with `plates_structure_page_too_long` when the body leaves no room
 for one row at its least pitch, a part's name takes more than two lines in the room its row leaves, an unbreakable
 piece of a name, a directory path or a number is wider than its column, a row's numbers or directory line pass the
-body at the least text size, or the legend passes the body's width. A continuation SHALL cover at least six rows
-unless it is the last page.
+body at the least text size, or the legend passes the body's width. A row SHALL never be split across halves or pages.
 
 #### Scenario: Too many rows
 
@@ -181,8 +179,8 @@ unless it is the last page.
 
 #### Scenario: No orphan continuation
 
-- **WHEN** a continuation would carry fewer than six rows and is not the last page
-- **THEN** the page before takes the rows back or the build refuses
+- **WHEN** a row does not fit the room left in a half
+- **THEN** it moves whole to the next half, and a row taller than an empty half is refused with `plates_structure_page_too_long`
 
 #### Scenario: Too many directories
 
@@ -219,20 +217,17 @@ directory count only when a directory is shared, and the matrix's cell only when
 
 ### Requirement: The column width of the repository's structure page
 
-In the parts register, a part's row SHALL set its name in at least the house's text size and its directory line in
-at least the house's small size; when the row's content does not fit the body's width, the directory line SHALL
-wrap to a further line inside the row and the row's height SHALL grow, never shrinking a size. The bar's track
-SHALL take the width the row leaves after its name and totals at their measured widths.
+In the parts register, a part's row SHALL set its name in the house's text size and its directory line in the house's small size, never shrinking a size. A part's name and totals wider than its half, or a directory line wider than its half, SHALL be refused with `plates_structure_page_too_long`. The bar's track SHALL take the width the row leaves after its name and totals at their measured widths.
 
 #### Scenario: A row wraps instead of shrinking
 
-- **WHEN** a part's directory line passes the body's width
-- **THEN** the line wraps inside the row and no text is set below the house's small size
+- **WHEN** a part's directory line passes its half's width
+- **THEN** the build refuses with `plates_structure_page_too_long` and no text is set below the house's small size
 
 #### Scenario: A name that needs two lines widens the columns
 
-- **WHEN** a part's name takes more than two lines at the least row width
-- **THEN** the row is wide enough to hold the name in two lines, and no text is set below the house's text size
+- **WHEN** a part's name and totals leave no room for its row's bar
+- **THEN** the build refuses with `plates_structure_page_too_long` and no text is set below the house's text size
 
 ### Requirement: An important part opened
 
@@ -286,7 +281,7 @@ The page SHALL draw one column for each relation touching the opened part that c
 
 ### Requirement: The history in time page
 
-The plates SHALL set the history page as 「仓库 3/4」, after the opened part page and before the change page, headed by title, question and answer, bookmarked and listed in the contents. It SHALL draw one shared linear date axis with a lane per release family above a precise release list; continuations carry 「仓库 3/4 续」, the axis, headers and range.
+The plates SHALL set the history page as 「仓库 3/4」, after the opened part page and before the change page, headed by title, question and answer, bookmarked and listed in the contents. It SHALL draw one shared linear date axis with a lane per release family above a precise release list; continuations carry 「仓库 3/4 续」, the axis, its declared scale and the range.
 
 #### Scenario: The page stands after the opened part page and before the index
 
@@ -302,11 +297,11 @@ The plates SHALL set the history page as 「仓库 3/4」, after the opened part
 #### Scenario: A long history takes more pages
 
 - **WHEN** the releases reachable from the pin fill more than one page
-- **THEN** the rows continue on a further page that repeats the head, the axis, the headers and the range
+- **THEN** the rows continue on a further page that repeats the head, the axis, its scale and the range
 
 ### Requirement: The releases the history page lists
 
-The page SHALL list one release per commit, highest version, oldest first by commit time then name, each on a shared linear date axis at its date in its family's lane. Its incremental commits and files draw as a stem on a declared scale (linear, or sqrt or log1p with name and ticks when the max exceeds ten times the median); same-day releases sit side by side. The first release is cumulative, marked and outside the incremental scale. The list gives name, date, commits and files with headers.
+The page SHALL list one release per commit, highest version, oldest first by commit time then name, on a shared linear date axis at its date in its family's lane. Its incremental commits and files draw as a stem on a declared scale (linear, or sqrt or log1p with name and ticks when the max exceeds ten times the median); same-day releases sit side by side. The first release is cumulative, marked and outside the incremental scale. The list gives name, date, commits and files in aligned columns.
 
 #### Scenario: Releases are one per commit, oldest first
 
@@ -339,7 +334,7 @@ The page SHALL list one release per commit, highest version, oldest first by com
 #### Scenario: The family lanes
 
 - **WHEN** the releases' names share a prefix without their trailing numbers
-- **THEN** each such family has one lane, labelled once at the axis's left with its count and date span
+- **THEN** each such family has one lane, labelled once at the axis's left with its name and count
 
 #### Scenario: What a release brought
 
