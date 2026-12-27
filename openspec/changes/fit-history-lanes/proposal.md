@@ -34,5 +34,3 @@ None.
 `tests/plates-history-fit.test.mjs`, `tests/carrier-rules.test.mjs` and the `edition-delivery` specification.
 
 Queue: `carriers`.
-
-Rests on: `docs/research/carriers-committee-2026-12-27.md`, whose committee set the history page's family lanes.

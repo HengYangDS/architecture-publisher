@@ -42,3 +42,5 @@ When the series still give more lanes than the band holds at 15 points, the page
 - A work of many minor versions shows one series lane instead of a lane per minor; the list still names every release,
   and the answer states the lane count.
 - Works whose release names have no common series above twelve families are refused rather than drawn illegibly.
+
+Rests on: `docs/research/carriers-committee-2026-12-27.md`, whose committee set the history page's family lanes.
