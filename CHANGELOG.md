@@ -252,6 +252,15 @@ remain pre-release contracts and may contain incompatible changes.
 - The letters and the names of a view's tiers on its plate. The tiers still fix its rows.
 - `plate_type_smallest`, which `plate_type_reduced` replaces.
 
+### Fixed
+
+- A page keeps its previews' component labels at the desktop reading floor again. Archify sizes a sublabel up to
+  10.5 units when its card has room, so the smallest text of a diagram is no longer always the 9-unit sublabel the
+  choice's model assumed: the Big Bank tiered view's chosen diagram drew its 11-unit labels at 13.22 px and failed
+  the 13.25 px floor. The choice now reads the smallest node text from Archify's own measure, predicts the size at
+  which the reader draws the labels at 1440 × 900, and ranks a diagram below the floor after every diagram that
+  meets it.
+
 ## [0.30.0] - 2026-12-17
 
 ### Changed

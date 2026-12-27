@@ -2,11 +2,13 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { diagramCandidates } from "../src/map/archify.mjs";
 import {
+  LABEL_FLOOR,
   besideSteps,
   chooseDiagram,
   compare,
   drawingOf,
   pinSets,
+  previewLabelPx,
   routeLayout,
   routeMetrics,
 } from "../src/map/choice.mjs";
@@ -530,6 +532,37 @@ test("a preview stands beside its steps when its smallest text reaches the floor
   assert.deepEqual(drawingOf(layout, { components: [{}, {}] }), { width: 790, smallest: 11 });
   const bounded = { ...layout, boundaries: [{ x: -20, y: -20, width: 740, height: 100 }] };
   assert.deepEqual(drawingOf(bounded, { components: [] }), { width: 810, smallest: 9 });
+  // Archify sizes a sublabel above 9 units when its card has room; its verdict reports the smallest node text.
+  const sublabelled = { components: [{ sublabel: "technology: JavaScript and Angular" }] };
+  assert.deepEqual(drawingOf(layout, sublabelled, 9.2), { width: 790, smallest: 9.2 });
+  assert.deepEqual(drawingOf(bounded, sublabelled, 9.2), { width: 810, smallest: 9 });
+});
+
+test("a preview draws its component labels at the reading floor beside its steps or above them", () => {
+  // Measured in Chromium on 2026-12-27: the Big Bank tiered view's 840-wide candidate draws
+  // its labels at 13.2195 px and the 960-wide candidate at 13.3727 px.
+  assert.ok(Math.abs(previewLabelPx({ width: 719, smallest: 9.2 }) - 13.2195) < 0.001);
+  assert.ok(previewLabelPx({ width: 719, smallest: 9.2 }) < LABEL_FLOOR);
+  assert.ok(Math.abs(previewLabelPx({ width: 688, smallest: 9.4 }) - 13.3727) < 0.001);
+  assert.ok(previewLabelPx({ width: 688, smallest: 9.4 }) >= LABEL_FLOOR);
+  // Stacked above its steps a preview grows to 1.25 times its native width.
+  assert.ok(Math.abs(previewLabelPx({ width: 812, smallest: 9 }) - 13.75) < 0.0001);
+});
+
+test("a candidate whose preview falls below the reading floor ranks after one that meets it", () => {
+  const candidate = (index, drawing, crossings) => ({
+    metrics: { ...CLEAN_METRICS, crossings },
+    width: 960,
+    height: 540,
+    drawing,
+    index,
+  });
+  const below = candidate(0, { width: 719, smallest: 9.2 }, 0);
+  const meets = candidate(1, { width: 688, smallest: 9.4 }, 4);
+  assert.deepEqual(
+    [below, meets].sort(compare).map(({ index }) => index),
+    [1, 0],
+  );
 });
 
 test("among candidates that all misread, the one that misreads least ranks first, before fewer crossings", () => {

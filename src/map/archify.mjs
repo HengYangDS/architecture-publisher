@@ -58,8 +58,9 @@ const stoppedRun = () =>
  * Widths a view diagram is laid out at. At 1440 × 900 an explainer panel draws
  * a diagram up to about 1200 px wide and enlarges it at most 1.25 times, so a
  * diagram up to 960 wide that spans its panel sets its 11-unit labels at
- * 13.75 px; beside its steps, Archify draws it no narrower than its 9-unit
- * sublabels allow, which keeps those labels at 13.29 px or more.
+ * 13.75 px; beside its steps, the reader scales the diagram so its smallest
+ * text reaches the reading floor, and the choice prefers a diagram whose
+ * 11-unit labels reach 13.25 px there (see choice.mjs).
  */
 export const DIAGRAM_WIDTHS = Object.freeze([960, 840, 720]);
 /** Row limits a view's rows are wrapped at; five cards fit the widest diagram at the minimum card width. */

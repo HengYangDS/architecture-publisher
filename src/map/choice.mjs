@@ -33,11 +33,19 @@ const OUTWARD = Object.freeze({ top: [0, -1], bottom: [0, 1], left: [-1, 0], rig
  * drawn wide enough for its smallest text to reach the 10.875 px reading
  * floor, leaves the steps 320 px of the 1246 px panel body and the 36 px gap
  * between them. Stacked above its steps instead, a preview leaves the steps a
- * narrow column under it and most of the panel blank. Its smallest text is a
- * 9-unit sublabel or boundary label, or else the 11-unit label: a relation's
- * 8-unit label counts at 0.7 of its size, as Archify counts it.
+ * narrow column under it and most of the panel blank. Its smallest text is
+ * whatever Archify sized smallest: its answer's readability measure gives the
+ * node text size, and a boundary label counts as the 9-unit text it prefers.
+ * A relation's label counts at 0.7 of its size, as Archify counts it.
+ * Beside its steps the reader splits the panel's spare width evenly between
+ * the figure and the steps, and caps either at 1.25 times the native width.
+ * Primary component labels are 11 units.
  */
 const BESIDE = Object.freeze({ floor: 10.875, room: 890, crop: 12, small: 9, label: 11 });
+/** The steps' basis and the gap around the figure, and the reader's widest enlargement of a preview. */
+const PREVIEW = Object.freeze({ steps: 320, gap: 36, grow: 1.25 });
+/** The reading floor for primary component labels in a preview at 1440 × 900. */
+export const LABEL_FLOOR = 13.25;
 
 /**
  * The drawing Archify's reader crops a preview to, on Archify's own layout: its
@@ -45,18 +53,23 @@ const BESIDE = Object.freeze({ floor: 10.875, room: 890, crop: 12, small: 9, lab
  * and the size of its smallest text.
  * @param {any} layout Archify's layout of the diagram
  * @param {any} document the diagram's document
+ * @param {number} [sourceText] Archify's readability measure of the smallest node text, in units
  */
-export function drawingOf(layout, document) {
+export function drawingOf(layout, document, sourceText) {
   const boxes = [...layout.components, ...layout.boundaries, ...layout.labels];
   const xs = [
     ...boxes.flatMap(({ x, width }) => [x, x + width]),
     ...layout.connections.flatMap(({ points }) => points.map(([x]) => x)),
   ];
-  const small =
-    layout.boundaries.length > 0 || document.components.some((item) => "sublabel" in item);
+  const bounded = layout.boundaries.length > 0;
+  const sublabelled = document.components.some((item) => "sublabel" in item);
+  const measured = typeof sourceText === "number" && sourceText > 0 ? sourceText : null;
+  const smallest = bounded
+    ? Math.min(measured ?? Infinity, BESIDE.small)
+    : (measured ?? (sublabelled ? BESIDE.small : BESIDE.label));
   return {
     width: Math.max(...xs) - Math.min(...xs),
-    smallest: small ? BESIDE.small : BESIDE.label,
+    smallest,
   };
 }
 
@@ -65,6 +78,24 @@ export function besideSteps(drawing) {
   return (
     Math.ceil(((drawing.width + BESIDE.crop) * BESIDE.floor) / drawing.smallest) + 2 <= BESIDE.room
   );
+}
+
+/**
+ * The size in CSS px at which Archify's reader draws a preview's 11-unit
+ * component labels at 1440 px: the figure is at least as wide as the smallest
+ * text's reading floor needs, grows with the steps by an even share of the
+ * panel's spare width, and is capped at the reader's enlargement of the
+ * drawing's native width.
+ * @param {{ width: number, smallest: number }} drawing
+ */
+export function previewLabelPx(drawing) {
+  const native = drawing.width + BESIDE.crop;
+  const need = Math.ceil((native * BESIDE.floor) / drawing.smallest) + 2;
+  const widest = Math.max(need, Math.ceil(native * PREVIEW.grow));
+  const figure = besideSteps(drawing)
+    ? Math.min((BESIDE.room + need) / 2, widest)
+    : Math.min(BESIDE.room + PREVIEW.steps + PREVIEW.gap, widest);
+  return (BESIDE.label * Math.min(figure, PREVIEW.grow * native)) / native;
 }
 
 /** Candidates Archify measures at once. */
@@ -164,6 +195,8 @@ async function measure(file, document) {
     left.id,
     right.id,
   ]);
+  // Archify sizes sublabels above 9 units when their card has room, so the smallest text comes from its measure.
+  const sourceText = composition.desktopReadability?.minimumSourceTextPx;
   return {
     file,
     passes,
@@ -181,7 +214,7 @@ async function measure(file, document) {
     relabel: [...new Set([...owners.mislabelled, ...owners.labelled])],
     layout,
     metrics: { ...metrics, ...defects },
-    drawing: drawingOf(layout, document),
+    drawing: drawingOf(layout, document, sourceText),
   };
 }
 
@@ -353,6 +386,8 @@ function offsetLabels(document, offsets) {
   };
 }
 
+// A preview whose component labels stand below the reading floor states what
+// the model does not, and the page refuses such a preview, so it ranks first.
 // Routes a reader takes for one, or for a card's outline, state what the model
 // does not, so they outrank a crossing, which a reader sees as two routes. A
 // preview stacked above its steps leaves most of its panel blank. A label read
@@ -364,6 +399,7 @@ function offsetLabels(document, offsets) {
 // Ranked by its routes alone, a diagram counts no label: a label in the wrong
 // place can be pinned beside its own route.
 const rank = ({ metrics, width, height, drawing, index }, labels = true) => [
+  previewLabelPx(drawing) >= LABEL_FLOOR ? 0 : 1,
   metrics.tangles + metrics.joins + metrics.hugs,
   metrics.crossings,
   labels ? metrics.mislabels : 0,
