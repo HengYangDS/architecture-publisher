@@ -13,5 +13,5 @@
 
 ## 2. Acceptance
 
-- [ ] 2.1 Build the register sample and show the owner the page's key line and corner. Done when the owner accepts it
-      or names what to change.
+- [x] 2.1 Build the register sample and show the owner the page's key line and corner. Done when the owner accepts it
+      or names what to change. Owner accepted the sample on 2026-12-27 (lane head 4940e844).
