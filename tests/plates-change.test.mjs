@@ -61,11 +61,13 @@ test("the record names both pins and each part's bytes and counts", () => {
     {
       name: "Alpha",
       bytesText: "6 → 4 KB",
+      deltaText: "−2.0 KB",
       countsText: "1 kept · 1 altered · 0 added · 1 removed",
     },
     {
       name: "Beta",
       bytesText: "7 → 11 KB",
+      deltaText: "+4.0 KB",
       countsText: "0 kept · 1 altered · 0 added · 0 removed",
     },
   ]);
@@ -121,18 +123,21 @@ test("the page stands after the history page and before the index, bookmarked an
   const texts = set.boxes.filter(({ page }) => page === 8).map(({ text }) => text);
   for (const said of [
     "Change between two pins",
-    "What changed between v0.1.0 and v0.2.0: each part's files kept, altered, added and removed, with its bytes at the two pins.",
+    wordsOf("en").question,
+    "2 parts own files; 2 changed: 2 files altered, 0 added, 1 removed.",
     "Alpha",
     "Beta",
     "6 → 4 KB",
     "7 → 11 KB",
+    "−2.0 KB",
+    "+4.0 KB",
     "1 kept · 1 altered · 0 added · 1 removed",
   ])
     assert.ok(texts.includes(said), `${said}: ${texts.join(" | ")}`);
 });
 
 test("many parts continue on further pages under the same head and before the index", async (t) => {
-  const count = 80;
+  const count = 160;
   const model = modelWith({
     components: Array.from({ length: count }, (_, i) => ({ id: `p${i}`, label: `Part ${i + 1}` })),
     relations: [],
@@ -149,7 +154,10 @@ test("many parts continue on further pages under the same head and before the in
   );
   const indexPage = set.headings.find(({ label }) => label === "archpub-index")?.page;
   assert.ok(indexPage > 6, `expected the change page to take pages, index on ${indexPage}`);
-  const lastBox = set.boxes.find(({ text }) => text === `Part ${count}`);
+  // Parts with the same changed-file count stand by their byte difference, largest first: Part 80 leads and Part 1 closes.
+  const firstBox = set.boxes.find(({ text }) => text === `Part ${count}`);
+  const lastBox = set.boxes.find(({ text }) => text === "Part 1");
+  assert.ok(firstBox && firstBox.page === 5, JSON.stringify(firstBox));
   assert.ok(lastBox && lastBox.page > 5 && lastBox.page < indexPage, JSON.stringify(lastBox));
   assert.ok(
     set.boxes.some(({ page, text }) => page === lastBox.page && text === wordsOf("en").title),

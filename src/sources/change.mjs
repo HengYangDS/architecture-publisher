@@ -1,5 +1,6 @@
 import { blobsAt, ownershipAt } from "./bind.mjs";
 import { releaseOf } from "./git.mjs";
+import { readGit } from "./git.mjs";
 import { historyAt } from "./history.mjs";
 
 /**
@@ -23,6 +24,40 @@ function ownedAt(model, root, commit) {
   return owned;
 }
 
+
+/**
+ * The whole tree's changed files between two commits, split into the files a part owns at either pin and the rest,
+ * grouped by top-level directory; a file at the repository's root stands in the group `/`.
+ * @param {string} root
+ * @param {string} earlier
+ * @param {string} later
+ * @param {Set<string>} owned every file owned by a part at either pin
+ * @returns {WholeTree}
+ */
+function wholeTreeBetween(root, earlier, later, owned) {
+  const diff = readGit(root, ["diff-tree", "-r", "--no-renames", "--name-status", "-z", earlier, later]);
+  if (diff.status !== 0) return { changed: 0, owned: 0, unowned: 0, groups: [] };
+  const fields = diff.stdout.toString("utf8").split("\0").filter(Boolean);
+  const unowned = new Map();
+  let changed = 0;
+  let ownedChanged = 0;
+  for (let index = 0; index < fields.length; index += 2) {
+    const path = fields[index + 1];
+    changed += 1;
+    if (owned.has(path)) {
+      ownedChanged += 1;
+      continue;
+    }
+    const at = path.indexOf("/");
+    const directory = at < 0 ? "/" : path.slice(0, at + 1);
+    unowned.set(directory, (unowned.get(directory) ?? 0) + 1);
+  }
+  const groups = [...unowned.entries()]
+    .map(([directory, files]) => ({ directory, files }))
+    .sort((a, b) => b.files - a.files || (a.directory < b.directory ? -1 : a.directory > b.directory ? 1 : 0));
+  return { changed, owned: ownedChanged, unowned: changed - ownedChanged, groups };
+}
+
 /**
  * The history page's releases and the change page's change from one read of the history. The change compares
  * the pin's commit with the newest release reachable from it whose commit is not the pin's, in the history
@@ -32,8 +67,10 @@ function ownedAt(model, root, commit) {
  *
  * @typedef {{ id: string, bytesBefore: number, bytesAfter: number, kept: number, altered: number, added: number,
  *   removed: number }} PartChange
+ * @typedef {{ directory: string, files: number }} UnownedGroup
+ * @typedef {{ changed: number, owned: number, unowned: number, groups: UnownedGroup[] }} WholeTree
  * @typedef {{ earlier: { name: string, commit: string }, later: { release: string | null, commit: string },
- *   parts: PartChange[] }} Change
+ *   parts: PartChange[], wholeTree: WholeTree }} Change
  * @param {any} model the validated model
  * @param {string} root the repository checkout
  * @param {string} pinned the pin's commit
@@ -65,12 +102,16 @@ export function pagesAt(model, root, pinned) {
     }
     parts.push({ id: component.id, bytesBefore, bytesAfter, kept, altered, added, removed });
   }
+  const owned = new Set();
+  for (const files of before.values()) for (const file of files.keys()) owned.add(file);
+  for (const files of after.values()) for (const file of files.keys()) owned.add(file);
   return {
     history,
     change: {
       earlier: { name: earlier.name, commit: earlier.commit },
       later: { release: releaseOf(root, pinned), commit: pinned },
       parts,
+      wholeTree: wholeTreeBetween(root, earlier.commit, pinned, owned),
     },
   };
 }

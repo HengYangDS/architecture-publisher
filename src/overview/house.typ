@@ -2612,7 +2612,7 @@
 #let _change-page(c) = context {
   let set-name = text.with(size: sizes.text, weight: "semibold", fill: ink, top-edge: "baseline", bottom-edge: "baseline")
   let set-small = text.with(size: sizes.small, fill: soft, top-edge: "baseline", bottom-edge: "baseline")
-  let (pitch, gap) = (26pt, 16pt)
+  let (pitch, gap, bar-height) = (16pt, 12pt, 5pt)
   let base = _row-base(pitch)
   let body-right = page-width - margin
   if measure(text(font: display, weight: _title-weight, size: sizes.title, c.title)).width > body-right - margin + 0.5pt {
@@ -2620,20 +2620,53 @@
   }
   let lead-font = if _quiet-look { serif } else { sans }
   let lead-style = if _quiet-look { "italic" } else { "normal" }
-  if measure(text(font: lead-font, size: sizes.text, style: lead-style, c.lead)).width > body-right - margin + 0.5pt {
-    panic("plates_change_page_too_long: the lead passes the body")
+  for said in (c.question, c.lead) {
+    if measure(text(font: lead-font, size: sizes.text, style: lead-style, said)).width > body-right - margin + 0.5pt {
+      panic("plates_change_page_too_long: the lead passes the body")
+    }
+  }
+  if measure(set-name(c.answer)).width > body-right - margin + 0.5pt {
+    panic("plates_change_page_too_long: the answer passes the body")
   }
   let name-width = calc.max(0pt, ..c.rows.map(row => measure(set-name(row.name)).width))
   let bytes-width = calc.max(0pt, ..c.rows.map(row => measure(set-small(row.bytesText)).width))
+  let delta-width = calc.max(0pt, ..c.rows.map(row => measure(set-small(row.deltaText)).width))
   let counts-width = calc.max(0pt, ..c.rows.map(row => measure(set-small(row.countsText)).width))
-  let counts-left = name-width + gap + bytes-width + gap
+  let delta-left = name-width + gap + bytes-width + gap
+  let counts-left = delta-left + delta-width + gap
   if counts-left + counts-width > _half + 0.5pt { panic("plates_change_page_too_long: a row does not fit its half") }
-  _list(c.title, c.lead, _halves(c.rows, _ => pitch), (row, x, y) => {
-    let b = y + base
-    tx(x, b, row.name, weight: "semibold")
-    tx(x + name-width + gap, b, row.bytesText, size: "small", fill: soft)
-    tx(x + counts-left, b, row.countsText, size: "small", fill: soft)
-  }, between: _line.hair)
+  let items = c.rows.map(row => (kind: "row", row: row))
+  if c.at("unchangedText", default: none) != none { items.push((kind: "note", text: c.unchangedText)) }
+  if c.at("account", default: none) != none { items.push((kind: "note", text: c.account)) }
+  let pages = _halves(items, _ => pitch)
+  for (n, halves) in pages.enumerate() {
+    if n > 0 {
+      if _foot-look != "sheet" { plates-foot() }
+      pagebreak()
+    }
+    _head(none, c.title, lead: c.question)
+    let rows-top = _e.bodyTop * 1pt + 24pt
+    tx(margin, _e.bodyTop * 1pt, c.answer, weight: "semibold")
+    tx(margin, _e.bodyTop * 1pt + 16pt, c.lead, size: "small", fill: soft, font: lead-font, style: lead-style)
+    for (side, half) in halves.enumerate() {
+      if half == none or half.items.len() == 0 { continue }
+      let (x, y) = (margin + side * (_half + _gap), rows-top)
+      for (i, at) in half.items.enumerate() {
+        seg((x, y + at.y), (x + _half, y + at.y), w: if i == 0 { _line.rule } else { _line.hair }, c: rule)
+        if at.item.kind == "row" {
+          let b = y + at.y + base
+          let row = at.item.row
+          tx(x, b, row.name, weight: "semibold")
+          tx(x + name-width + gap, b, row.bytesText, size: "small", fill: soft)
+          tx(x + delta-left, b, row.deltaText, size: "small", fill: soft)
+          tx(x + counts-left, b, row.countsText, size: "small", fill: soft)
+        } else {
+          tx(x, y + at.y + base, at.item.text, size: "small", fill: soft)
+        }
+      }
+      place(top + left, dx: x, dy: y + half.end, [#line(length: _half, stroke: _line.hair + rule) <archpub-list-end>])
+    }
+  }
 }
 
 /// The plates of one delivery, from the record the publisher writes; `overview` is the overview's page as
