@@ -1,10 +1,11 @@
 /**
  * The repository's structure page's record: where each part's files stand in the repository at the pin, drawn from
- * the measured facts alone. Rows are the directories that hold a part's files and the ancestors that fork to them;
- * columns are the parts that own files, ordered by the row of their largest directory; a cell is the bytes a part
- * places directly in a directory. No checkout, or no part owning a file, gives no page.
+ * the measured facts alone. Two registers share one axis: the shared directories (two or more parts) and the parts
+ * (each a stacked bar of its bytes by directory, its total and its directories' shortest unique suffixes). No
+ * checkout, or no part owning a file, gives no page.
  */
 
+import { matrixAllowed } from "./carrier-rules.mjs";
 import { kbText } from "./sizes.mjs";
 
 /** The directory that holds a file directly, with its trailing slash, or "" at the repository's root. */
@@ -13,20 +14,72 @@ const directoryOf = (/** @type {string} */ path) => {
   return at < 0 ? "" : path.slice(0, at + 1);
 };
 
-/** Every ancestor directory of a directory, outermost first, each with its trailing slash. */
-const ancestorsOf = (/** @type {string} */ directory) => {
-  const parts = directory.split("/").filter(Boolean);
-  return parts.slice(0, -1).map((_, index) => `${parts.slice(0, index + 1).join("/")}/`);
+/** The path's segments, without the trailing slash. */
+const segmentsOf = (/** @type {string} */ path) => path.split("/").filter(Boolean);
+
+/** The parent directory of a directory path, with its trailing slash; the root for a top-level directory. */
+const parentOf = (/** @type {string} */ directory) => {
+  const segments = segmentsOf(directory);
+  return segments.length <= 1 ? "/" : `${segments.slice(0, -1).join("/")}/`;
 };
 
 /**
+ * The shortest suffix of each path (whole segments, from the right) that no other path shares; the root reads `/`.
+ * @param {string[]} paths
+ * @returns {Map<string, string>}
+ */
+function shortestSuffixes(paths) {
+  /** @type {Map<string, string>} */
+  const suffixes = new Map();
+  for (const path of paths) {
+    const segments = segmentsOf(path);
+    if (!segments.length) {
+      suffixes.set(path, "/");
+      continue;
+    }
+    let chosen = path;
+    for (let count = 1; count <= segments.length; count += 1) {
+      const suffix = segments.slice(-count).join("/");
+      const shared = paths.some((other) => {
+        if (other === path) return false;
+        const pieces = segmentsOf(other);
+        return pieces.slice(-count).join("/") === suffix;
+      });
+      if (!shared) {
+        chosen = suffix;
+        break;
+      }
+    }
+    suffixes.set(path, chosen);
+  }
+  return suffixes;
+}
+
+/** The longest common prefix of the directory paths, cut at a segment boundary; "" when none. */
+function commonPrefix(paths) {
+  if (paths.length < 2) return "";
+  let prefix = paths[0];
+  for (const path of paths.slice(1)) {
+    let at = 0;
+    while (at < prefix.length && at < path.length && prefix[at] === path[at]) at += 1;
+    prefix = prefix.slice(0, at);
+  }
+  const cut = prefix.lastIndexOf("/");
+  return cut < 0 ? "" : prefix.slice(0, cut + 1);
+}
+
+/**
+ * @typedef {{ name: string, bytes: number, kb: string }} SharedPart
+ * @typedef {{ path: string, bytes: number, kb: string, parts: SharedPart[] }} SharedDirectory
+ * @typedef {{ path: string, suffix: string, bytes: number, kb: string, primary: boolean }} PartDirectory
+ * @typedef {{ id: string, label: string, bytes: number, kb: string, filesText: string, group: string,
+ *   dirs: PartDirectory[] }} RegisterPart
  * @typedef {{
- *   rows: ReadonlyArray<{ label: string, depth: number, group: boolean, shared: string | null }>,
- *   parts: ReadonlyArray<{ id: string, label: string, totals: string, directories: string }>,
- *   cells: Array<{ row: number, part: number, bytes: number, kb: string, dark: boolean }>,
- *   scale: number,
- *   title: string, lead: string, directory: string,
- *   legend: Array<{ mark: "bar" | "dark" | "line" | "shared", text: string }>,
+ *   title: string, lead: string, question: string, answer: string,
+ *   shared: SharedDirectory[], sharedHeading: string, partsHeading: string,
+ *   parts: RegisterPart[], scale: number, density: number, matrixAllowed: boolean,
+ *   omittedPrefix: string,
+ *   legend: Array<{ mark: "bar" | "dark" | "shared", text: string }>,
  * }} Whereabouts
  */
 
@@ -38,7 +91,7 @@ const ancestorsOf = (/** @type {string} */ directory) => {
  */
 export function whereaboutsOf(model, facts, words) {
   if (typeof facts?.part !== "function") return null;
-  /** @type {Array<{ component: any, part: any, byDirectory: Map<string, number>, order: number }>} */
+  /** @type {Array<{ component: any, part: any, byDirectory: Map<string, number> }>} */
   const owned = [];
   for (const component of model.components) {
     if (component.group) continue;
@@ -50,99 +103,75 @@ export function whereaboutsOf(model, facts, words) {
       const directory = directoryOf(file.path);
       byDirectory.set(directory, (byDirectory.get(directory) ?? 0) + file.bytes);
     }
-    owned.push({ component, part, byDirectory, order: owned.length });
+    owned.push({ component, part, byDirectory });
   }
   if (!owned.length) return null;
-  // The directories that hold files, and the ancestors that fork to them (two or more branches lead to a holding
-  // directory); an ancestor of one branch is folded into its descendant's label.
-  const holding = new Set(owned.flatMap(({ byDirectory }) => [...byDirectory.keys()]));
-  const ancestors = new Set([...holding].flatMap((directory) => ancestorsOf(directory)));
-  /** @type {Map<string, Set<string>>} */
-  const branches = new Map();
-  for (const directory of [...holding, ...ancestors]) {
-    for (const one of ancestorsOf(directory)) {
-      const next = `${directory.slice(one.length).split("/")[0]}/`;
-      if (!branches.has(one)) branches.set(one, new Set());
-      branches.get(one)?.add(next);
+  const allDirectories = [...new Set(owned.flatMap(({ byDirectory }) => [...byDirectory.keys()]))].sort();
+  const suffixes = shortestSuffixes(allDirectories);
+  /** @type {Map<string, { bytes: number, parts: Array<{ id: string, name: string, bytes: number }> }>} */
+  const directoryFacts = new Map();
+  for (const { component, byDirectory } of owned) {
+    for (const [directory, bytes] of byDirectory) {
+      const held = directoryFacts.get(directory) ?? { bytes: 0, parts: [] };
+      held.bytes += bytes;
+      held.parts.push({ id: component.id, name: component.label, bytes });
+      directoryFacts.set(directory, held);
     }
   }
-  const shown = [
-    ...holding,
-    ...[...ancestors].filter((one) => !holding.has(one) && (branches.get(one)?.size ?? 0) >= 2),
-  ].sort();
-  /** @type {Map<string, number>} */
-  const index = new Map(shown.map((one, at) => [one, at]));
-  /** The shown ancestors of a row, outermost first; a shown root stands above every other row. */
-  const above = (/** @type {string} */ directory) => [
-    ...(directory !== "" && index.has("") ? [""] : []),
-    ...ancestorsOf(directory).filter((one) => index.has(one)),
-  ];
-  const rows = shown.map((directory) => {
-    const shownAbove = above(directory);
-    const parent = shownAbove.at(-1) ?? "";
-    const group = !holding.has(directory);
-    let label = directory === "" ? "/" : directory.slice(parent.length);
-    if (!group && directory !== "" && label.endsWith("/")) label = label.slice(0, -1);
-    const parts = owned.filter(({ byDirectory }) => byDirectory.has(directory)).length;
-    return {
-      label,
-      depth: shownAbove.length,
-      group,
-      shared: parts >= 2 ? words.parts(parts) : null,
-    };
-  });
-  const columns = owned.map((entry) => {
-    const cells = [...entry.byDirectory.entries()]
-      .map(([directory, bytes]) => ({ directory, bytes }))
-      .sort((a, b) => (a.directory < b.directory ? -1 : a.directory > b.directory ? 1 : 0));
-    const largest = cells.reduce((best, cell) => (cell.bytes > best.bytes ? cell : best));
-    return { ...entry, cells, largest };
-  });
-  columns.sort(
-    (a, b) =>
-      /** @type {number} */ (index.get(a.largest.directory)) -
-        /** @type {number} */ (index.get(b.largest.directory)) ||
-      b.largest.bytes - a.largest.bytes ||
-      a.order - b.order,
-  );
-  const parts = columns.map(({ component, part, cells }) => ({
-    id: component.id,
-    label: component.label,
-    totals: `${kbText(part.bytes)} KB · ${words.files(part.files.length)}`,
-    directories: words.directories(cells.length),
-  }));
-  /** @type {Whereabouts["cells"]} */
-  const cells = [];
-  let scale = 0;
-  for (const [part, column] of columns.entries()) {
-    for (const cell of column.cells) {
-      scale = Math.max(scale, cell.bytes);
-      cells.push({
-        row: /** @type {number} */ (index.get(cell.directory)),
-        part,
-        bytes: cell.bytes,
-        kb: kbText(cell.bytes),
-        dark: cell.directory === column.largest.directory,
-      });
-    }
-  }
+  const shared = [...directoryFacts.entries()]
+    .filter(([, held]) => held.parts.length >= 2)
+    .map(([path, held]) => ({
+      path: suffixes.get(path) ?? path,
+      bytes: held.bytes,
+      kb: kbText(held.bytes),
+      parts: held.parts
+        .map((one) => ({ name: one.name, bytes: one.bytes, kb: kbText(one.bytes) }))
+        .sort((a, b) => b.bytes - a.bytes || (a.name < b.name ? -1 : a.name > b.name ? 1 : 0)),
+      count: held.parts.length,
+    }))
+    .sort((a, b) => b.count - a.count || b.bytes - a.bytes || (a.path < b.path ? -1 : 1))
+    .map(({ count, ...rest }) => ({ ...rest, count }));
+  const parts = owned
+    .map(({ component, part, byDirectory }) => {
+      const dirs = [...byDirectory.entries()].map(([path, bytes]) => ({
+        path,
+        suffix: suffixes.get(path) ?? path,
+        bytes,
+        kb: kbText(bytes),
+      }));
+      const primary = dirs.reduce((best, one) => (one.bytes > best.bytes ? one : best));
+      const ordered = [primary, ...dirs.filter((one) => one !== primary).sort((a, b) => b.bytes - a.bytes || (a.path < b.path ? -1 : 1))];
+      return {
+        id: component.id,
+        label: component.label,
+        bytes: part.bytes,
+        kb: kbText(part.bytes),
+        filesText: words.files(part.files.length),
+        group: parentOf(primary.path),
+        dirs: ordered.map((one) => ({ ...one, primary: one === primary })),
+      };
+    })
+    .sort((a, b) => (a.group < b.group ? -1 : a.group > b.group ? 1 : a.label < b.label ? -1 : a.label > b.label ? 1 : 0));
+  const scale = Math.max(0, ...parts.map((one) => one.bytes));
+  const pairs = parts.reduce((total, one) => total + one.dirs.length, 0);
+  const density = allDirectories.length ? pairs / (parts.length * allDirectories.length) : 0;
   /** @type {Whereabouts["legend"]} */
   const legend = [{ mark: "bar", text: words.legend.bar }];
-  // The legend names the dark bar only when some bar is drawn, the line only when a part stands in two or more
-  // directories, and the count of parts only when a row is shared.
   if (scale > 0) legend.push({ mark: "dark", text: words.legend.dark });
-  if (columns.some((column) => column.cells.length > 1))
-    legend.push({ mark: "line", text: words.legend.line });
-  if (rows.some((row) => row.shared !== null))
-    legend.push({ mark: "shared", text: words.legend.shared });
+  if (shared.length > 0) legend.push({ mark: "shared", text: words.legend.shared });
   return {
     title: words.title,
     lead: words.lead,
-    directory: words.directory,
-    rows,
+    question: words.question,
+    answer: words.answer({ parts: parts.length, places: pairs, shared: shared.length }),
+    shared,
+    sharedHeading: words.sharedHeading,
+    partsHeading: words.partsHeading,
     parts,
-    cells,
     scale,
+    density,
+    matrixAllowed: matrixAllowed({ cells: pairs, parts: parts.length, directories: allDirectories.length, fitsOnePage: false }),
+    omittedPrefix: commonPrefix(allDirectories),
     legend,
   };
 }

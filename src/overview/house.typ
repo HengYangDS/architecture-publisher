@@ -2297,143 +2297,151 @@
 /// fit one page continue on further pages under the same head, each band of rows and columns that holds a cell
 /// on a page of its own (a row band of only forking ancestors takes one page); content that does not fit the
 /// room the rows leave, or a legend wider than the body, is refused.
-#let _whereabouts-page(w) = {
+#let _whereabouts-page(w) = context {
   let body-right = page-width - margin
-  let set-row = text.with(size: sizes.text, fill: ink, top-edge: "baseline", bottom-edge: "baseline")
   let set-small = text.with(size: sizes.small, fill: soft, top-edge: "baseline", bottom-edge: "baseline")
-  let set-part = text.with(size: sizes.text, weight: "semibold", fill: ink, top-edge: "baseline", bottom-edge: "baseline")
-  let col-heading(x, b, body) = {
-    set text(tracking: _tracking)
-    tx(x, b, upper(body), size: "small", weight: "semibold", fill: soft)
+  let set-name = text.with(size: sizes.text, weight: "semibold", fill: ink, top-edge: "baseline", bottom-edge: "baseline")
+  let lead-font = if _quiet-look { serif } else { sans }
+  let lead-style = if _quiet-look { "italic" } else { "normal" }
+  if measure(text(font: display, weight: _title-weight, size: sizes.title, w.title)).width > body-right - margin + 0.5pt {
+    panic("plates_structure_page_too_long: the title passes the body")
   }
-  _head(none, w.title, lead: w.lead)
-  // The least room a row and a column take: a row's pitch is 15 points, and a column is 72 points wide.
-  let (indent, least-pitch, least-column, bar-height, pitch-most) = (14pt, 15pt, 72pt, 5pt, 28pt)
-  let (head-top, legend-pitch) = (146pt, 14pt)
-  context {
-    // The legend stands under the rows, one entry a line, ending 12 points above the bottom of the body.
-    let legend-first = _frame.body-bottom - 12pt - (w.legend.len() - 1) * legend-pitch
-    // The left column holds each row's label at its indent and the directory heading above it.
-    let heading-width = measure(text(size: sizes.small, weight: "semibold", tracking: _tracking, upper(w.directory))).width
-    let label-width = calc.max(0pt, heading-width, ..w.rows.map(r => r.depth * indent + measure(set-row(r.label)).width))
-    let cols-left = margin + label-width + 24pt
-    // A shared count stands at the right of its row; the columns stop short of the widest one and its gap.
-    let shared-width = calc.max(0pt, ..w.rows.map(r => if r.shared == none { 0pt } else { measure(set-small(r.shared)).width }))
-    let gutter = if shared-width > 0pt { shared-width + 12pt } else { 0pt }
-    let count = w.parts.len()
-    if count == 0 or w.rows.len() == 0 { return }
-    let room-all = body-right - gutter - cols-left
-    let part-box(p, width) = box(width: width - 8pt, { set par(leading: _text.pitch, spacing: _text.pitch); set-part(p.label) })
-    let word-width = calc.max(0pt, ..w.parts.map(p => _name-pieces(p.label)).flatten().map(piece => measure(set-part(piece)).width))
-    let sub-width = calc.max(0pt, ..w.parts.map(p => calc.max(measure(set-small(p.totals)).width, measure(set-small(p.directories)).width)))
-    let num-width = calc.max(0pt, ..w.cells.map(c => measure(set-small(c.kb)).width))
-    // The narrowest column that holds every part's name in two lines and its totals and numbers, at least the least
-    // column; the columns per page follow from it, and the rest continue on further pages.
-    let fits(width) = (
-      calc.max(0pt, ..w.parts.map(p => measure(part-box(p, width)).height)) <= _text.pitch + 0.5pt
-        and word-width <= width - 8pt and sub-width <= width - 8pt and num-width <= width - 10pt)
-    let need = least-column
-    if not fits(need) and room-all >= least-column and fits(room-all) {
-      let (lo, hi) = (least-column, room-all)
-      for _ in range(16) {
-        let mid = (lo + hi) / 2
-        if fits(mid) { hi = mid } else { lo = mid }
-      }
-      need = hi
+  for said in (w.lead, w.question, w.answer) {
+    if measure(text(font: lead-font, size: sizes.text, style: lead-style, said)).width > body-right - margin + 0.5pt {
+      panic("plates_structure_page_too_long: the legend does not fit the body")
     }
-    let per-page = calc.min(count, calc.max(1, calc.floor(room-all / need)))
-    let col-width = room-all / per-page
-    if col-width < least-column { panic("plates_structure_page_too_long: the parts leave no room for a column") }
-    let head-height = calc.max(0pt, ..w.parts.map(p => measure(part-box(p, col-width)).height))
-    if head-height > _text.pitch + 0.5pt { panic("plates_structure_page_too_long: a part's name takes more than two lines") }
-    // A name the class keeps on one line though its natural width passes the column is a run it does not break.
-    let wide-one = w.parts.filter(p => measure(part-box(p, col-width)).height <= 0.5pt
-      and measure(set-part(p.label)).width > col-width - 8pt)
-    if wide-one.len() > 0 { panic("plates_structure_page_too_long: a part's name is wider than the room the rows leave") }
-    if word-width > col-width - 8pt { panic("plates_structure_page_too_long: a part's name is wider than the room the rows leave") }
-    if sub-width > col-width - 8pt { panic("plates_structure_page_too_long: a part's totals or directory counts do not fit the room the rows leave") }
-    if num-width > col-width - 10pt { panic("plates_structure_page_too_long: a part's numbers do not fit the room the rows leave") }
-    let legend-width = calc.max(0pt, ..w.legend.map(entry => measure(set-small(entry.text)).width))
-    if legend-width > body-right - margin - 24pt { panic("plates_structure_page_too_long: the legend does not fit the body") }
-    let rows-top = head-top + head-height + 32pt + 22pt
-    let room = legend-first - 18pt - rows-top
-    // As many rows as fit on one page at the least pitch; the rest continue on further pages. Pages run over the
-    // row bands first and the column bands within each, so a row band repeats across its column pages.
-    let row-count = w.rows.len()
-    let rows-per-page = calc.min(row-count, calc.max(1, calc.floor(room / least-pitch) + 1))
-    let pitch = calc.min(pitch-most, room / calc.max(1, rows-per-page - 1))
-    if pitch < least-pitch { panic("plates_structure_page_too_long: the directories do not fit the page") }
-    let col-pages = calc.ceil(count / per-page)
-    let drawn = 0
-    for row-page in range(calc.ceil(row-count / rows-per-page)) {
-      let row-first = row-page * rows-per-page
-      let row-last = calc.min(row-count, row-first + rows-per-page)
-      let band-has-cells = w.cells.any(c => c.row >= row-first and c.row < row-last)
-      for col-page in range(col-pages) {
-        let first = col-page * per-page
-        let last = calc.min(count, first + per-page)
-        // A band of rows and a band of columns with no cell between them takes no page, unless the row band holds
-        // no cell at all (only forking ancestors): its rows still stand, once, on the first column band's page.
-        let cells-here = w.cells.filter(c => c.part >= first and c.part < last and c.row >= row-first and c.row < row-last)
-        if cells-here.len() == 0 and (band-has-cells or col-page > 0) { continue }
-        if drawn > 0 {
-          if _foot-look != "sheet" { plates-foot() }
-          pagebreak()
-          _head(none, w.title, lead: w.lead)
-        }
-        drawn += 1
-        // The directory heading and the rows: a hair rule under each row, the shared count at its right. The rows
-        // repeat on each page of columns, the columns on each page of rows.
-        col-heading(margin, head-top + head-height + 32pt, w.directory)
-        for i in range(row-first, row-last) {
-          let row = w.rows.at(i)
-          let y = rows-top + (i - row-first) * pitch
-          tx(margin + row.depth * indent, y, row.label, fill: if row.group { soft } else { ink })
-          place(top + left, dx: cols-left - 6pt, dy: y + 4pt, pdf.artifact(line(length: body-right - cols-left + 6pt, stroke: _line.hair + rule)))
-          if row.shared != none { txr(body-right, y, shared-width, row.shared, size: "small", fill: soft) }
-        }
-        // The columns: each part's name (at most two lines), its totals and its number of directories.
-        for j in range(first, last) {
-          let part = w.parts.at(j)
-          let x = cols-left + (j - first) * col-width
-          tx(x, head-top, part.label, weight: "semibold", w: col-width - 8pt, pitch: _text.pitch)
-          tx(x, head-top + head-height + 18pt, part.totals, size: "small", fill: soft)
-          tx(x, head-top + head-height + 32pt, part.directories, size: "small", fill: soft)
-        }
-        // The bars and their numbers on one scale, the number's width kept clear of the column's end; a page whose
-        // files are all empty draws no bar.
-        let bar-most = calc.max(0pt, col-width - num-width - 10pt)
-        for cell in cells-here {
-          let y = rows-top + (cell.row - row-first) * pitch
-          let x = cols-left + (cell.part - first) * col-width
-          let length = if w.scale > 0 { cell.bytes / w.scale * bar-most } else { 0pt }
-          if length > 0pt {
-            place(top + left, dx: x, dy: y - 4pt, pdf.artifact(rect(width: length, height: bar-height, fill: if cell.dark { ink } else { mid })))
+  }
+  let legend-width = calc.max(0pt, ..w.legend.map(entry => measure(set-small(entry.text)).width))
+  if legend-width > body-right - margin - 24pt { panic("plates_structure_page_too_long: the legend does not fit the body") }
+  let legend-pitch = 14pt
+  let legend-first = _frame.body-bottom - 12pt - (w.legend.len() - 1) * legend-pitch
+  let draw-legend() = {
+    for (i, entry) in w.legend.enumerate() {
+      let b = legend-first + i * legend-pitch
+      if entry.mark == "bar" { place(top + left, dx: margin, dy: b - 4pt, pdf.artifact(rect(width: 16pt, height: 5pt, fill: mid))) }
+      else if entry.mark == "dark" { place(top + left, dx: margin, dy: b - 4pt, pdf.artifact(rect(width: 16pt, height: 5pt, fill: ink))) }
+      else { place(top + left, dx: margin + 3pt, dy: b, pdf.artifact(text(size: sizes.small, fill: soft, top-edge: "baseline", bottom-edge: "baseline", "2"))) }
+      tx(margin + 24pt, b, entry.text, size: "small", fill: soft)
+    }
+  }
+  let rows-top = _e.bodyTop * 1pt + 40pt
+  let drawn = 0
+  // The shared-directories register, on its own pages before the parts.
+  let shared-count = w.shared.len()
+  if shared-count > 0 {
+    let room = legend-first - 18pt - (rows-top + 22pt)
+    let per-page = calc.max(1, calc.floor(room / 30pt))
+    let page-count = calc.ceil(shared-count / per-page)
+    for p in range(page-count) {
+      if p > 0 {
+        if _foot-look != "sheet" { plates-foot() }
+        pagebreak()
+      }
+      _head(none, w.title, lead: w.question)
+      if p == 0 {
+        tx(margin, _e.bodyTop * 1pt, w.answer, weight: "semibold")
+        tx(margin, _e.bodyTop * 1pt + 16pt, w.lead, size: "small", fill: soft, font: lead-font, style: lead-style)
+      } else {
+        let first = p * per-page
+        txr(body-right, _e.bodyTop * 1pt - 6pt, 240pt, "(" + str(first + 1) + "–" + str(calc.min(shared-count, first + per-page)) + " / " + str(shared-count) + ")", size: "small", fill: soft)
+      }
+      tx(margin, rows-top, upper(w.sharedHeading), size: "small", weight: "semibold", fill: soft)
+      let first = p * per-page
+      let last = calc.min(shared-count, first + per-page)
+      for i in range(first, last) {
+        let entry = w.shared.at(i)
+        let y = rows-top + 22pt + (i - first) * 30pt
+        tx(margin, y, entry.path, weight: "semibold")
+        txr(margin + _half, y, 120pt, entry.kb + " KB", size: "small", fill: soft)
+        let count-text = str(entry.at("count", default: entry.parts.len())) + " · " + entry.parts.map(one => one.name + " " + one.kb + " KB").join(" · ")
+        if measure(set-small(count-text)).width > _half - 120pt { panic("plates_structure_page_too_long: a shared directory row is wider than its half") }
+        tx(margin, y + 14pt, count-text, size: "small", fill: soft)
+        place(top + left, dx: margin, dy: y + 20pt, pdf.artifact(line(length: body-right - margin, stroke: _line.hair + rule)))
+      }
+      draw-legend()
+      drawn += 1
+    }
+  }
+  // The parts register: group headers and part rows, two halves a page, each row a stacked bar and its directory line.
+  let col-width = _half
+  let name-width = calc.max(0pt, ..w.parts.map(part => measure(set-name(part.label)).width))
+  let total-width = calc.max(0pt, ..w.parts.map(part => measure(set-small(part.kb + " KB · " + part.filesText)).width))
+  if name-width + total-width + 48pt > col-width {
+    panic("plates_structure_page_too_long: a part's name or totals do not fit the room the row leaves")
+  }
+  let bar-most = col-width - name-width - total-width - 36pt
+  let items = ()
+  let last-group = none
+  for part in w.parts {
+    if last-group != part.group {
+      let count = w.parts.filter(p => p.group == part.group).len()
+      items.push((kind: "group", group: part.group, count: count))
+      last-group = part.group
+    }
+    items.push((kind: "row", group: part.group, part: part))
+  }
+  let height-of(item) = if item.kind == "group" { 18pt } else { 32pt }
+  let half-room = legend-first - 18pt - rows-top
+  let pages = ()
+  let halves = ()
+  let current = ()
+  let used = 0pt
+  for item in items {
+    let hgt = height-of(item)
+    if used + hgt > half-room and current.len() > 0 {
+      halves.push((items: current, end: used))
+      current = ()
+      used = 0pt
+      if halves.len() == 2 { pages.push(halves); halves = () }
+    }
+    current.push((item: item, y: used))
+    used += hgt
+  }
+  if current.len() > 0 { halves.push((items: current, end: used)) }
+  if halves.len() > 0 { pages.push(halves) }
+  for (page-index, page-halves) in pages.enumerate() {
+    if drawn > 0 or page-index > 0 {
+      if _foot-look != "sheet" { plates-foot() }
+      pagebreak()
+    }
+    _head(none, w.title, lead: w.question)
+    if drawn == 0 and page-index == 0 {
+      tx(margin, _e.bodyTop * 1pt, w.answer, weight: "semibold")
+      tx(margin, _e.bodyTop * 1pt + 16pt, w.lead, size: "small", fill: soft, font: lead-font, style: lead-style)
+    } else {
+      txr(body-right, _e.bodyTop * 1pt - 6pt, 240pt, "(" + str(page-index + 1) + " / " + str(pages.len()) + ")", size: "small", fill: soft)
+    }
+    tx(margin, rows-top, upper(w.partsHeading), size: "small", weight: "semibold", fill: soft)
+    for (side, half) in page-halves.enumerate() {
+      let x = margin + side * (_half + _gap)
+      for placed in half.items {
+        let y = rows-top + 22pt + placed.y
+        if placed.item.kind == "group" {
+          tx(x, y + 10pt, placed.item.group + " · " + str(placed.item.count), size: "small", weight: "semibold", fill: soft)
+        } else {
+          let part = placed.item.part
+          tx(x, y + 11pt, part.label, weight: "semibold")
+          let offset = 0pt
+          for d in part.dirs {
+            let seg-width = if w.scale > 0 { d.bytes / w.scale * bar-most } else { 0pt }
+            if seg-width > 0pt {
+              place(top + left, dx: x + name-width + 12pt + offset, dy: y + 5pt,
+                pdf.artifact(rect(width: calc.max(0.5pt, seg-width - 1pt), height: 6pt, fill: if d.primary { ink } else { mid })))
+            }
+            offset += seg-width
           }
-          tx(x + length + 3pt, y, cell.kb, size: "small", fill: if cell.dark { ink } else { soft })
-        }
-        // A line joins, in each column, the topmost and the bottommost directory of the row band the part places
-        // files in.
-        for j in range(first, last) {
-          let rows-of = cells-here.filter(c => c.part == j).map(c => c.row)
-          if rows-of.len() > 1 {
-            let (low, high) = (calc.min(..rows-of), calc.max(..rows-of))
-            let x = cols-left + (j - first) * col-width - 4pt
-            place(top + left, dx: x, dy: rows-top + (low - row-first) * pitch,
-              pdf.artifact(line(start: (0pt, 0pt), end: (0pt, (high - low) * pitch), stroke: _line.hair + soft)))
+          txr(x + col-width, y + 11pt, total-width, part.kb + " KB · " + part.filesText, size: "small", fill: soft)
+          let dirs-text = part.dirs.map(d => d.suffix + " " + d.kb + " KB").join(" · ")
+          if measure(set-small(dirs-text)).width > col-width + 0.5pt {
+            panic("plates_structure_page_too_long: a part's directory line is wider than the room its row leaves")
           }
-        }
-        // The legend: each mark's sample and its sentence.
-        for (i, entry) in w.legend.enumerate() {
-          let b = legend-first + i * legend-pitch
-          if entry.mark == "bar" { place(top + left, dx: margin, dy: b - 4pt, pdf.artifact(rect(width: 16pt, height: bar-height, fill: mid))) }
-          else if entry.mark == "dark" { place(top + left, dx: margin, dy: b - 4pt, pdf.artifact(rect(width: 16pt, height: bar-height, fill: ink))) }
-          else if entry.mark == "line" { place(top + left, dx: margin + 8pt, dy: b - 11pt, pdf.artifact(line(start: (0pt, 0pt), end: (0pt, 11pt), stroke: _line.hair + soft))) }
-          else { place(top + left, dx: margin + 3pt, dy: b, pdf.artifact(text(size: sizes.small, fill: soft, top-edge: "baseline", bottom-edge: "baseline", "2"))) }
-          tx(margin + 24pt, b, entry.text, size: "small", fill: soft)
+          tx(x, y + 25pt, dirs-text, size: "small", fill: soft)
+          place(top + left, dx: x, dy: y + 29pt, pdf.artifact(line(length: col-width, stroke: _line.hair + rule)))
         }
       }
     }
+    draw-legend()
+    drawn += 1
   }
 }
 
