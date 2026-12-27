@@ -242,4 +242,18 @@ test("changed parts tied on count and difference keep the model's order", () => 
     c.rows.map((row) => row.name),
     ["Beta", "Alpha"],
   );
+  // A part the model does not name keeps its id, and an untagged later pin is named by its short commit.
+  const bare = changeOf(
+    partModel(),
+    {
+      earlier: { name: "v0.1.0", commit: "0".repeat(40) },
+      later: { release: null, commit: "1234567890abcdef".repeat(2) + "12345678" },
+      parts: [
+        { id: "z", bytesBefore: 100, bytesAfter: 200, kept: 1, altered: 1, added: 0, removed: 0 },
+      ],
+    },
+    wordsOf("en"),
+  );
+  assert.equal(bare.rows[0].name, "z");
+  assert.match(bare.lead, /1234567/u);
 });

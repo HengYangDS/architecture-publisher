@@ -263,4 +263,21 @@ test("two releases of one family share one lane, from the first date to the last
     h.rows.map((row) => row.family),
     ["v1", "v1", "v2"],
   );
+  // A release named by its date alone keeps its whole name as its family.
+  const dated = historyOf(
+    {
+      releases: [
+        {
+          name: "20260101",
+          commit: "0".repeat(40),
+          date: "2026-01-01",
+          time: 1767225600,
+          commits: 0,
+          files: 0,
+        },
+      ],
+    },
+    words,
+  );
+  assert.equal(dated.rows[0].family, "20260101");
 });
