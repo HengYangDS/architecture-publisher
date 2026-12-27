@@ -34,8 +34,8 @@ const familyOf = (/** @type {string} */ name) => name.replace(/[.\-_]?\d+$/u, ""
 export function historyOf(history, words) {
   const releases = history?.releases ?? [];
   if (!releases.length) return null;
-  const firstDay = dayOf(releases[0].date);
-  const lastDay = dayOf(releases.at(-1).date);
+  const firstDay = dayOf(releases[0]?.date ?? "");
+  const lastDay = dayOf(releases.at(-1)?.date ?? "");
   const rows = releases.map(({ name, date, time, commits, files }, index) => ({
     name,
     date,

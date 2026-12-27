@@ -1,6 +1,5 @@
 import { blobsAt, ownershipAt } from "./bind.mjs";
-import { releaseOf } from "./git.mjs";
-import { readGit } from "./git.mjs";
+import { readGit, releaseOf } from "./git.mjs";
 import { historyAt } from "./history.mjs";
 
 /**

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { evalPlates, plateOf, recordOf, work } from "./fixtures/plates-typeset.mjs";
-import { PAGE, factsWith, measured } from "./fixtures/whereabouts.mjs";
+import { factsWith, measured } from "./fixtures/whereabouts.mjs";
 
 // The repository's structure page's refusals: a title, lead, answer or legend wider than the body; a part's name or
 // totals that leave no room for its row's bar; a directory line or a shared-directory row wider than its half.
