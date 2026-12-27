@@ -181,5 +181,13 @@ test("every language words its carriers for one and for many without a broken ph
       carrierWordsOf(locale).questions(2),
       locale,
     );
+    for (const kind of ["linear", "sqrt", "log1p"]) {
+      const named = words.history.scaleName(kind);
+      assert.equal(typeof named, "string", `${locale} ${kind}`);
+      assert.ok(named.length > 0, `${locale} ${kind}`);
+    }
+    assert.equal(typeof words.change.account(1, 1, 0, ""), "string", locale);
   }
+  assert.equal(carrierWordsOf(undefined), carrierWordsOf("en"));
+  assert.equal(carrierWordsOf("xx"), carrierWordsOf("en"));
 });

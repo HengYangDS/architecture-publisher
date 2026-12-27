@@ -204,3 +204,22 @@ test("a delivery at a checkout with an earlier release records the change; one w
   assert.equal(recordOf({ model, plates: [], facts }).change, null);
   assert.equal(recordOf({ model, plates: [], facts, change: null }).change, null);
 });
+
+test("a change with no unchanged part, and one with no whole tree, leave those notes null", () => {
+  const words = wordsOf("en");
+  const one = { ...twoParts(), parts: [twoParts().parts[0]] };
+  const noUnchanged = changeOf(partModel(), one, words);
+  assert.equal(noUnchanged.unchangedText, null);
+  assert.equal(noUnchanged.account, null);
+  const closed = changeOf(
+    partModel(),
+    {
+      ...one,
+      wholeTree: { changed: 3, owned: 1, unowned: 2, groups: [{ directory: "docs/", files: 2 }] },
+    },
+    words,
+  );
+  assert.equal(closed.unchangedText, null);
+  assert.match(closed.account, /3/);
+  assert.match(closed.account, /docs\/ 2/);
+});

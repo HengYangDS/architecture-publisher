@@ -322,11 +322,11 @@ test("a left half set too tall for the page is refused", async (t) => {
 test("the reading note names the index, and the page in a browser by the word the index's facts use", () => {
   assert.equal(
     platesWordsOf("en").readingNote("minimal.html"),
-    "Each plate answers the question under its title. A card's title links to its component in the index at the end, which gives its kind, details and relations and names the plates that draw it. The page minimal.html gives sources for the claims. After the plates, the repository section answers four questions about the repository at the pin.",
+    "Each plate answers the question under its title. A card's title links to its component in the index at the end, which gives its kind, details and relations and names the plates that draw it. The page minimal.html gives sources for the claims. The repository section follows the plates.",
   );
   assert.equal(
     platesWordsOf("zh-CN").readingNote("minimal.html"),
-    "每幅图版回答其标题下方的问题。卡片标题链接到册末索引中的该组件；索引按名称写出每个组件的类别、说明和关系，并列出其所在图版。陈述的出处见网页 minimal.html。图版之后是「仓库」一节，就固定提交时的仓库问四个问题。",
+    "每幅图版回答其标题下方的问题。卡片标题链接到册末索引中的该组件；索引按名称写出每个组件的类别、说明和关系，并列出其所在图版。陈述的出处见网页 minimal.html。图版之后是仓库一节。",
   );
   for (const locale of LOCALES) {
     const words = platesWordsOf(locale);

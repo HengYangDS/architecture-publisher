@@ -218,3 +218,44 @@ test("every language sets its repository's structure page in its words", async (
   const texts = set.boxes.filter(({ page }) => page === where).map(({ text }) => text);
   assert.ok(texts.includes(wordsOf("zh-CN").title));
 });
+
+test("ties in the registers order by name and path, and equal directory bytes by path", () => {
+  const model = validateModel(
+    minimalModel({
+      locale: "en",
+      components: [
+        { id: "a", label: "Alpha" },
+        { id: "b", label: "Beta" },
+      ],
+      relations: [],
+    }),
+  );
+  const facts = factsWith({
+    // Both parts hold equal bytes in two shared directories, and two private directories of equal bytes.
+    a: measured({
+      "zeta/a.mjs": 100,
+      "alpha/a.mjs": 100,
+      "own-b/a.mjs": 50,
+      "own-a/a.mjs": 50,
+    }),
+    b: measured({ "zeta/b.mjs": 100, "alpha/b.mjs": 100 }),
+  });
+  const w = whereaboutsOf(model, facts, wordsOf("en"));
+  assert.deepEqual(
+    w.shared.map((entry) => entry.path),
+    ["alpha", "zeta"],
+  );
+  assert.deepEqual(
+    w.shared.map((entry) => entry.parts.map((one) => one.name)),
+    [
+      ["Alpha", "Beta"],
+      ["Alpha", "Beta"],
+    ],
+  );
+  const alpha = w.parts.find((part) => part.label === "Alpha");
+  assert.deepEqual(
+    alpha.dirs.slice(1).map((one) => one.path),
+    ["alpha/", "own-a/", "own-b/"],
+  );
+  assert.equal(w.omittedPrefix, "");
+});

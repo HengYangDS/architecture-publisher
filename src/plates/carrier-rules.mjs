@@ -57,8 +57,7 @@ function ticksOf(kind, max) {
   if (kind === "linear") {
     const raw = max / 5;
     const power = 10 ** Math.floor(Math.log10(raw));
-    const step =
-      max <= 10 ? 2 : ([1, 2, 5, 10].map((m) => m * power).find((s) => s >= raw) ?? 10 * power);
+    const step = max <= 10 ? 2 : power * (raw <= 2 * power ? 2 : raw <= 5 * power ? 5 : 10);
     const ticks = [];
     for (let value = 0; value <= max; value += step) ticks.push(value);
     return ticks;
