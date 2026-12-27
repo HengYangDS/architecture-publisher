@@ -8,6 +8,11 @@ remain pre-release contracts and may contain incompatible changes.
 
 ## [Unreleased]
 
+### Changed
+
+- Lock ETHOS `0.3.0-beta.2` instead of `0.3.0-beta.1` and rebind the hook runtime to it. No
+  specification requirement changes (`skip_specs`).
+
 ## [0.31.1] - 2026-12-27
 
 ### Fixed
