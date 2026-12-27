@@ -168,7 +168,8 @@ test("another part's name or a relation's line wider than its column is refused,
 });
 
 test("a crowded first candidate gives way to the next whose page fits", async (t) => {
-  // Alpha and Gamma are touched by forty relations and cannot fit their columns; Beta is touched by one and fits.
+  // Alpha is touched by forty relations citing its file and cannot fit its columns; Gamma is touched by
+  // thirty-nine citing only Alpha's file, so its page stands with no relation column; Beta is touched by one.
   const components = [
     { id: "a", label: "Alpha" },
     { id: "b", label: "Beta" },
@@ -191,10 +192,11 @@ test("a crowded first candidate gives way to the next whose page fits", async (t
     c: measured({ "c.mjs": 256 }),
   });
   const set = await evalPlates(t, { model, plates: [plateOf(1, ["a", "b"])], facts }, PAGE);
-  assert.equal(set.pages, 7);
-  const texts = set.boxes.filter(({ page }) => page === 6).map(({ text }) => text);
-  assert.ok(texts.includes("Beta, opened"), texts.join(" | "));
+  assert.equal(set.pages, 8);
+  const texts = set.boxes.filter(({ page }) => page === 7).map(({ text }) => text);
+  assert.ok(texts.includes("Gamma, opened"), texts.join(" | "));
   assert.ok(!texts.includes("Alpha, opened"), texts.join(" | "));
+  assert.ok(!texts.includes("Beta, opened"), texts.join(" | "));
 });
 
 test("a delivery built at a checkout with a claimed file fits the opened part page", async (t) => {

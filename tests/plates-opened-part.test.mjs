@@ -53,7 +53,9 @@ test("the part the most relations touch opens, with its counts, details, rows an
   const o = candidates[0];
   assert.equal(o.title, "Alpha, opened");
   assert.equal(o.lead, wordsOf("en").lead);
-  assert.equal(o.counts, "Core · 2 files · 2.5 KB · 3 relations");
+  assert.equal(o.counts, "Core · 2 files · 2.5 KB · 2 relations");
+  assert.equal(o.question, wordsOf("en").question);
+  assert.equal(o.answer, wordsOf("en").answer({ files: 2, kb: "2.5", relations: 2 }));
   assert.deepEqual(o.details, [
     { label: "role", text: "the base" },
     { label: "writes", text: "the model, the notes" },
@@ -65,17 +67,17 @@ test("the part the most relations touch opens, with its counts, details, rows an
     { path: "src/a.mjs", bytes: 2048, kb: "2", age: "≤ 7 d" },
     { path: "src/lib/x.mjs", bytes: 500, kb: "0.5", age: "30–90 d" },
   ]);
-  // A relation leaving Alpha cites src/a.mjs; one arriving from Gamma cites only Gamma's file; one leaving cites
-  // src/a.mjs and Gamma's file: only Alpha's own files take a dot.
+  // A relation leaving Alpha cites src/a.mjs; one arriving from Gamma cites only Gamma's file and is dropped; one
+  // leaving cites src/a.mjs and Gamma's file: only relations citing a file of Alpha stand, and only Alpha's own
+  // files take a dot.
   assert.deepEqual(o.relations, [
     { other: "Beta", arrow: "→ calls", cited: [0] },
-    { other: "Gamma", arrow: "← reads", cited: [] },
     { other: "Gamma", arrow: "→ notifies", cited: [0] },
   ]);
   assert.equal(o.scale, 2048);
   assert.deepEqual(
     o.legend.map(({ mark }) => mark),
-    ["bar", "band", "leaves", "arrives", "dot"],
+    ["bar", "band", "leaves", "dot"],
   );
   assert.equal(o.legend[1].sample, "≤ 7 d");
   assert.ok(o.legend.every(({ text }) => text.length > 0));
@@ -184,7 +186,7 @@ test("the legend names the arrows and the dot only where the page draws them", (
     one.legend.map(({ mark }) => mark),
     ["bar", "band"],
   );
-  // Alpha is touched by two relations, both leaving it and neither citing its file: → stands, no dot, no ←.
+  // Alpha is touched by two relations leaving it; only the one citing its file stands: → stands with the dot, no ←.
   const leaving = modelWith({
     components: [
       { id: "a", label: "Alpha" },
@@ -192,7 +194,7 @@ test("the legend names the arrows and the dot only where the page draws them", (
       { id: "c", label: "Gamma" },
     ],
     relations: [
-      { id: "a-b", from: "a", to: "b", label: "calls", files: ["b.mjs"] },
+      { id: "a-b", from: "a", to: "b", label: "calls", files: ["a.mjs"] },
       { id: "a-c", from: "a", to: "c", label: "sees" },
     ],
   });
@@ -203,16 +205,13 @@ test("the legend names the arrows and the dot only where the page draws them", (
   );
   assert.deepEqual(
     out.legend.map(({ mark }) => mark),
-    ["bar", "band", "leaves"],
+    ["bar", "band", "leaves", "dot"],
   );
   assert.deepEqual(
     out.relations.map(({ arrow, cited }) => ({ arrow, cited })),
-    [
-      { arrow: "→ calls", cited: [] },
-      { arrow: "→ sees", cited: [] },
-    ],
+    [{ arrow: "→ calls", cited: [0] }],
   );
-  // Two relations arriving at Alpha, neither citing its file: ← stands, no dot, no →.
+  // Two relations arriving at Alpha; only the one citing its file stands: ← stands with the dot, no →.
   const arriving = modelWith({
     components: [
       { id: "a", label: "Alpha" },
@@ -220,7 +219,7 @@ test("the legend names the arrows and the dot only where the page draws them", (
       { id: "c", label: "Gamma" },
     ],
     relations: [
-      { id: "b-a", from: "b", to: "a", label: "watches", files: ["b.mjs"] },
+      { id: "b-a", from: "b", to: "a", label: "watches", files: ["a.mjs"] },
       { id: "c-a", from: "c", to: "a", label: "reads", files: ["c.mjs"] },
     ],
   });
@@ -235,11 +234,11 @@ test("the legend names the arrows and the dot only where the page draws them", (
   );
   assert.deepEqual(
     into.legend.map(({ mark }) => mark),
-    ["bar", "band", "arrives"],
+    ["bar", "band", "arrives", "dot"],
   );
   assert.deepEqual(
     into.relations.map(({ cited }) => cited),
-    [[], []],
+    [[0]],
   );
 });
 
@@ -272,30 +271,33 @@ test("the page stands after the plates and the structure page and before the ind
   const set = await evalPlates(t, { model, plates: [plateOf(1, ["a", "b"])], facts }, PAGE);
   // Title page, contents, the reading page, the plate, the repository's structure page, the opened part page,
   // the index.
-  assert.equal(set.pages, 7);
+  // The structure now takes two pages: the shared directories, then the parts register.
+  assert.equal(set.pages, 8);
   assert.deepEqual(
     set.headings.find(({ label }) => label === "archpub-opened"),
     {
       label: "archpub-opened",
       outlined: false,
       bookmarked: true,
-      page: 6,
+      page: 7,
     },
   );
   assert.equal(set.headings.find(({ label }) => label === "archpub-whereabouts")?.page, 5);
   assert.equal(set.headings.find(({ label }) => label === "plate-01")?.page, 4);
-  assert.equal(set.headings.find(({ label }) => label === "archpub-index")?.page, 7);
+  assert.equal(set.headings.find(({ label }) => label === "archpub-index")?.page, 8);
   assert.ok(
     !set.links.some(({ page, to }) => page === 2 && to === "archpub-opened"),
     "the contents lists no row for the opened part page",
   );
-  const boxes = set.boxes.filter(({ page }) => page === 6);
+  const boxes = set.boxes.filter(({ page }) => page === 7);
   const texts = boxes.map(({ text }) => text);
   const words = wordsOf("en");
   for (const said of [
     "Alpha, opened",
+    words.question,
+    words.answer({ files: 2, kb: "2.5", relations: 2 }),
     words.lead,
-    "Core · 2 files · 2.5 KB · 3 relations",
+    "Core · 2 files · 2.5 KB · 2 relations",
     "role",
     "the base",
     "writes",
@@ -311,13 +313,11 @@ test("the page stands after the plates and the structure page and before the ind
     "Beta",
     "Gamma",
     "→ calls",
-    "← reads",
     "→ notifies",
     words.legend.bar,
     words.legend.band,
     words.legend.dot,
     words.legend.leaves,
-    words.legend.arrives,
   ])
     assert.ok(texts.includes(said), `${said}: ${texts.join(" | ")}`);
   // The other part's name stands clear of its relation line.
@@ -343,7 +343,7 @@ test("every language sets its opened part page in its words", async (t) => {
         ],
         relations: [
           { id: "a-b", from: "a", to: "b", label: "calls", files: ["src/a.mjs"] },
-          { id: "c-a", from: "c", to: "a", label: "reads", files: ["src/c.mjs"] },
+          { id: "c-a", from: "c", to: "a", label: "reads", files: ["src/a.mjs"] },
         ],
         repository: {
           name: "minimal",
@@ -371,8 +371,8 @@ test("every language sets its opened part page in its words", async (t) => {
     assert.equal(o.relations[0].arrow, words.leaves("calls"), locale);
     assert.equal(o.relations[1].arrow, words.arrives("reads"), locale);
     const set = await evalPlates(t, { model, plates: [plateOf(1, ["a", "b"])], facts }, PAGE);
-    assert.equal(set.pages, 7, locale);
-    const texts = set.boxes.filter(({ page }) => page === 6).map(({ text }) => text);
+    assert.equal(set.pages, 8, locale);
+    const texts = set.boxes.filter(({ page }) => page === 7).map(({ text }) => text);
     assert.ok(texts.includes(words.title("Alpha")), locale);
     assert.ok(texts.includes(words.file.toUpperCase()), `${locale}: ${texts.join(" | ")}`);
     assert.ok(texts.includes(words.changed.toUpperCase()), `${locale}: ${texts.join(" | ")}`);
@@ -385,7 +385,7 @@ test("every language sets its opened part page in its words", async (t) => {
     ])
       assert.ok(texts.includes(sentence), `${locale}: ${texts.join(" | ")}`);
     // Every legend sentence starts clear of its sample: the band sample, → and ← stand in boxes of their own.
-    const boxes = set.boxes.filter(({ page }) => page === 6);
+    const boxes = set.boxes.filter(({ page }) => page === 7);
     for (const [sample, sentence] of [
       [o.legend.find(({ mark }) => mark === "band").sample, words.legend.band],
       ["→", words.legend.leaves],
@@ -399,7 +399,7 @@ test("every language sets its opened part page in its words", async (t) => {
   }
 });
 
-test("an overview with six views and a checkout holds thirteen pages, the opened part page after the structure page", async (t) => {
+test("an overview with six views and a checkout holds fourteen pages, the opened part page after the structure page", async (t) => {
   const model = validateModel(
     minimalModel({
       locale: "en",
@@ -419,11 +419,11 @@ test("an overview with six views and a checkout holds thirteen pages, the opened
     b: measured({ "src/b.mjs": 4096 }),
   });
   const set = await evalPlates(t, { model, plates, facts }, PAGE);
-  // Title, contents, reading page, overview, six plates, structure page, opened part page, index.
-  assert.equal(set.pages, 13);
+  // Title, contents, reading page, overview, six plates, the two structure pages, opened part page, index.
+  assert.equal(set.pages, 14);
   assert.equal(set.headings.find(({ label }) => label === "archpub-whereabouts")?.page, 11);
-  assert.equal(set.headings.find(({ label }) => label === "archpub-opened")?.page, 12);
-  assert.equal(set.headings.find(({ label }) => label === "archpub-index")?.page, 13);
+  assert.equal(set.headings.find(({ label }) => label === "archpub-opened")?.page, 13);
+  assert.equal(set.headings.find(({ label }) => label === "archpub-index")?.page, 14);
   const rows = set.links.filter(({ page }) => page === 2);
   assert.ok(
     !rows.some(({ to }) => to === "archpub-opened"),
@@ -455,12 +455,13 @@ test("a relation between two other parts that cites the opened part's file has n
   assert.equal(o.title, "Alpha, opened");
   assert.deepEqual(
     o.relations.map(({ arrow }) => arrow),
-    ["→ calls", "← reads", "→ notifies", "← pings"],
+    ["→ calls"],
   );
-  // Only a-b cites Alpha's file: one dot on the row of src/a.mjs; b-c cites it too but has no column of Alpha's.
+  // Only a-b cites Alpha's file among the relations touching Alpha: one dot on the row of src/a.mjs; b-c cites it
+  // too but has no column of Alpha's, and the rest cite no file of Alpha's, so they stand as no column.
   assert.deepEqual(
     o.relations.map(({ cited }) => cited),
-    [[0], [], [], []],
+    [[0]],
   );
 });
 
@@ -489,7 +490,7 @@ test("a part whose files are all empty bytes draws no bar and keeps its rows", a
   assert.ok(texts.includes("a.mjs") && texts.includes("b.mjs"), texts.join(" | "));
 });
 
-test("under the drawing look the page stands within the body and keeps its seven pages", async (t) => {
+test("under the drawing look the page stands within the body and keeps its eight pages", async (t) => {
   const model = validateModel(
     minimalModel({
       style: "style.json",
@@ -518,8 +519,8 @@ test("under the drawing look the page stands within the body and keeps its seven
     platesFacts(model, { state: "none", records: [], owned: new Map() }, null),
   ).style.tokens;
   const set = await evalPlates(t, { model, plates: [plateOf(1, ["a", "b"])], facts, tokens }, PAGE);
-  assert.equal(set.pages, 7);
-  const boxes = set.boxes.filter(({ page }) => page === 6);
+  assert.equal(set.pages, 8);
+  const boxes = set.boxes.filter(({ page }) => page === 7);
   assert.ok(
     boxes.some(({ text }) => text === "Alpha, opened"),
     boxes.map(({ text }) => text).join(" | "),

@@ -12,7 +12,7 @@ import { platesWordsOf } from "./words.mjs";
 
 /**
  * @typedef {{
- *   title: string, lead: string, counts: string,
+ *   title: string, lead: string, question: string, answer: string, counts: string,
  *   details: ReadonlyArray<{ label: string, text: string }>,
  *   fileHeading: string, ageHeading: string,
  *   rows: ReadonlyArray<{ path: string, bytes: number, kb: string, age: string }>,
@@ -96,6 +96,8 @@ export function openedOf(model, facts, words) {
         cited,
       };
     });
+    // Only relations that cite at least one file of the part stand as columns; a relation citing none is dropped.
+    const shown = columns.filter((column) => column.cited.length > 0);
     const kind =
       model.kinds.find((/** @type {any} */ one) => one.id === component.kind)?.label ?? null;
     /** @type {Opened["legend"]} */
@@ -103,20 +105,26 @@ export function openedOf(model, facts, words) {
       { mark: "bar", text: words.legend.bar },
       { mark: "band", text: words.legend.band, sample: names[0] },
     ];
-    if (columns.some((column) => column.leaves))
+    if (shown.some((column) => column.leaves))
       legend.push({ mark: "leaves", text: words.legend.leaves });
-    if (columns.some((column) => !column.leaves))
+    if (shown.some((column) => !column.leaves))
       legend.push({ mark: "arrives", text: words.legend.arrives });
-    if (columns.some((column) => column.cited.length > 0))
+    if (shown.length > 0)
       legend.push({ mark: "dot", text: words.legend.dot });
     return {
       title: words.title(component.label),
       lead: words.lead,
+      question: words.question,
+      answer: words.answer({
+        files: rows.length,
+        kb: kbText(part.bytes),
+        relations: shown.length,
+      }),
       counts: [
         kind,
         words.files(rows.length),
         `${kbText(part.bytes)} KB`,
-        words.relations(columns.length),
+        words.relations(shown.length),
       ]
         .filter(Boolean)
         .join(" · "),
@@ -127,7 +135,7 @@ export function openedOf(model, facts, words) {
       fileHeading: words.file,
       ageHeading: words.changed,
       rows,
-      relations: columns.map(({ other, arrow, cited }) => ({ other, arrow, cited })),
+      relations: shown.map(({ other, arrow, cited }) => ({ other, arrow, cited })),
       scale: rows.reduce((most, row) => Math.max(most, row.bytes), 0),
       legend,
     };

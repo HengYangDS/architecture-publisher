@@ -2453,13 +2453,14 @@
   let set-row = text.with(size: sizes.text, fill: ink, top-edge: "baseline", bottom-edge: "baseline")
   let set-small = text.with(size: sizes.small, fill: soft, top-edge: "baseline", bottom-edge: "baseline")
   let set-part = text.with(size: sizes.text, weight: "semibold", fill: ink, top-edge: "baseline", bottom-edge: "baseline")
-  let (least-pitch, pitch-most, least-column, bar-height, legend-pitch, bar-most, gap) = (15pt, 28pt, 72pt, 5pt, 14pt, 160pt, 24pt)
+  let (least-pitch, pitch-most, least-column, bar-height, legend-pitch, bar-most, gap) = (15pt, 40pt, 72pt, 5pt, 14pt, 160pt, 24pt)
   let (head-top, detail-top) = (146pt, 146pt + 28pt)
   let caps-width(body) = measure(text(size: sizes.small, weight: "semibold", tracking: _tracking, upper(body))).width
   // The layout of one candidate where it fits the body, or none.
   let layout-of(o) = {
     if measure(text(font: display, weight: _title-weight, size: sizes.title, o.title)).width > body-right - margin + 0.5pt { return none }
     if measure(set-part(o.counts)).width > body-right - margin + 0.5pt { return none }
+    if measure(set-part(o.answer)).width > body-right - margin + 0.5pt { return none }
     let legend-first = _frame.body-bottom - 12pt - (o.legend.len() - 1) * legend-pitch
     let term-width = calc.max(16pt, ..o.details.map(d => measure(set-part(d.label)).width)) + 14pt
     if term-width >= body-right - margin { return none }
@@ -2519,7 +2520,9 @@
   if chosen == none { panic("plates_opened_part_too_long: no part's page fits the body") }
   let o = chosen.o
   [#heading(outlined: false, bookmarked: true, o.title) <archpub-opened>]
-  _head(none, o.title, lead: o.lead)
+  _head(none, o.title, lead: o.question)
+  tx(margin, _e.bodyTop * 1pt, o.answer, weight: "semibold")
+  tx(margin, _e.bodyTop * 1pt + 16pt, o.lead, size: "small", fill: soft)
   // The counts line, then each detail the part states: its name beside its values.
   tx(margin, head-top, o.counts, weight: "semibold")
   let b = detail-top
@@ -2556,8 +2559,8 @@
     place(top + left, dx: margin, dy: y + 4pt, pdf.artifact(line(length: body-right - margin, stroke: _line.hair + rule)))
     for (j, rel) in o.relations.enumerate() {
       if i in rel.cited {
-        place(top + left, dx: chosen.rel-left + j * chosen.rel-width + 3pt - 2.5pt, dy: y - 4pt - 2.5pt,
-          pdf.artifact(circle(radius: 2.5pt, fill: ink)))
+        place(top + left, dx: chosen.rel-left + j * chosen.rel-width + 3pt - 3.5pt, dy: y - 4pt - 3.5pt,
+          pdf.artifact(circle(radius: 3.5pt, fill: ink)))
       }
     }
   }
@@ -2567,7 +2570,7 @@
     if entry.mark == "bar" {
       place(top + left, dx: margin, dy: b - 4pt, pdf.artifact(rect(width: 16pt, height: bar-height, fill: mid)))
     } else if entry.mark == "dot" {
-      place(top + left, dx: margin + 8pt - 2.5pt, dy: b - 4pt - 2.5pt, pdf.artifact(circle(radius: 2.5pt, fill: ink)))
+      place(top + left, dx: margin + 8pt - 3.5pt, dy: b - 4pt - 3.5pt, pdf.artifact(circle(radius: 3.5pt, fill: ink)))
     } else if entry.mark == "leaves" {
       tx(margin, b, "→", size: "small", fill: soft)
     } else if entry.mark == "arrives" {

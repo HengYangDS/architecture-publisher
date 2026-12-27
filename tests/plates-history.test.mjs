@@ -98,20 +98,20 @@ test("the page stands after the opened part page and before the index, bookmarke
     { model, plates: [plateOf(1, ["a", "b"])], facts, history: history() },
     PAGE,
   );
-  // Title page, contents, the reading page, the plate, the structure page, the opened part page, the history page,
-  // the index.
-  assert.equal(set.pages, 8);
+  // Title page, contents, the reading page, the plate, the two structure pages, the opened part page, the
+  // history page, the index.
+  assert.equal(set.pages, 9);
   assert.deepEqual(
     set.headings.find(({ label }) => label === "archpub-history"),
-    { label: "archpub-history", outlined: false, bookmarked: true, page: 7 },
+    { label: "archpub-history", outlined: false, bookmarked: true, page: 8 },
   );
-  assert.equal(set.headings.find(({ label }) => label === "archpub-opened")?.page, 6);
-  assert.equal(set.headings.find(({ label }) => label === "archpub-index")?.page, 8);
+  assert.equal(set.headings.find(({ label }) => label === "archpub-opened")?.page, 7);
+  assert.equal(set.headings.find(({ label }) => label === "archpub-index")?.page, 9);
   assert.ok(
     !set.links.some(({ page, to }) => page === 2 && to === "archpub-history"),
     "the contents lists no row for the history page",
   );
-  const texts = set.boxes.filter(({ page }) => page === 7).map(({ text }) => text);
+  const texts = set.boxes.filter(({ page }) => page === 8).map(({ text }) => text);
   const words = wordsOf("en");
   for (const said of [
     words.title,
@@ -204,8 +204,8 @@ test("a release that brings no commit draws no bar and keeps its row", async (t)
     { model: partModel(), plates: [plateOf(1, ["a", "b"])], facts: partFacts(), history: empty },
     PAGE,
   );
-  assert.equal(set.pages, 8);
-  assert.ok(set.boxes.some(({ page, text }) => page === 7 && text === "v0.1.0"));
+  assert.equal(set.pages, 9);
+  assert.ok(set.boxes.some(({ page, text }) => page === 8 && text === "v0.1.0"));
 });
 
 test("a delivery at a checkout with a release tag records the history; one without a checkout or a tag has none", () => {

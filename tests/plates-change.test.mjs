@@ -107,20 +107,20 @@ test("the page stands after the history page and before the index, bookmarked an
     },
     PAGE,
   );
-  // Title page, contents, the reading page, the plate, the structure page, the opened part page, the history page,
-  // the change page, the index.
-  assert.equal(set.pages, 9);
+  // Title page, contents, the reading page, the plate, the two structure pages, the opened part page, the
+  // history page, the change page, the index.
+  assert.equal(set.pages, 10);
   assert.deepEqual(
     set.headings.find(({ label }) => label === "archpub-change"),
-    { label: "archpub-change", outlined: false, bookmarked: true, page: 8 },
+    { label: "archpub-change", outlined: false, bookmarked: true, page: 9 },
   );
-  assert.equal(set.headings.find(({ label }) => label === "archpub-history")?.page, 7);
-  assert.equal(set.headings.find(({ label }) => label === "archpub-index")?.page, 9);
+  assert.equal(set.headings.find(({ label }) => label === "archpub-history")?.page, 8);
+  assert.equal(set.headings.find(({ label }) => label === "archpub-index")?.page, 10);
   assert.ok(
     !set.links.some(({ page, to }) => page === 2 && to === "archpub-change"),
     "the contents lists no row for the change page",
   );
-  const texts = set.boxes.filter(({ page }) => page === 8).map(({ text }) => text);
+  const texts = set.boxes.filter(({ page }) => page === 9).map(({ text }) => text);
   for (const said of [
     "Change between two pins",
     wordsOf("en").question,
