@@ -76,8 +76,8 @@ primary directory's parent (chosen); and the unchanged parts appear by name in o
   for its form.
 - External best practice, cited by the seats: Bertin's graphical semiology (and Ghoniem, Fekete and Castagliola's
   evaluation of matrix reorderings for sparse graphs, <https://hal.science/hal-00821882>); Cleveland and McGill,
-  *Graphical Perception* (1984), on position and length; Tufte on tables and timetables and on data-ink
-  (<https://www.edwardtufte.com/notebook/table-and-timetable-design-and-typography/>); *Timelines Revisited*
+  _Graphical Perception_ (1984), on position and length; Tufte on tables and timetables and on data-ink
+  (<https://www.edwardtufte.com/notebook/table-and-timetable-design-and-typography/>); _Timelines Revisited_
   (<https://timelinesrevisited.github.io/>) on timelines as position and scale; Wurman's LATCH; WCAG 2.2 SC 1.4.11
   for non-text contrast (<https://www.w3.org/WAI/WCAG22/Understanding/non-text-contrast.html>); and continuation
   table conventions of the Australian Government Style Manual and NCSU graduate school.
