@@ -31,4 +31,4 @@ None. The pin names the ETHOS product version; `.openspec.yaml` sets `skip_specs
 `.config/mise/config.toml`, `.config/mise/mise.lock`, `CHANGELOG.md`, and the host's runtime
 binding.
 
-Queue: maintenance.
+Queue: `maintenance`.
