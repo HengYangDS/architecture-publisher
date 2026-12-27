@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { HOUSE, HOUSE_BODY, HOUSE_REGION } from "../src/house.mjs";
+import { HOUSE, HOUSE_BODY, HOUSE_FRAME, HOUSE_REGION } from "../src/house.mjs";
 import { platesFacts } from "../src/facts/plates.mjs";
 import { paletteStyle } from "../src/style.mjs";
 import { validateModel } from "../src/model/load.mjs";
@@ -84,12 +84,12 @@ test("a one-ink style counts what it cannot verify at its foot, clear of the fol
     },
     COUNTED_SET,
   );
-  // The contents, the reading page, the plate's own foot and the index each state the count, right-aligned clear of
-  // the folio; the plate states it at the right margin in its top right corner, before the style's name.
+  // The contents, the reading page and the index each state the count, right-aligned clear of the folio; the plate's
+  // corner mark states none when there is none to verify. Where there is any, the mark adds the plate's count.
   const right = HOUSE.page.width - HOUSE.page.margin;
   assert.deepEqual(
     none.map(({ text, right: at }) => [text, at <= right + 0.5]),
-    Array.from({ length: 4 }, () => ["Not verified: 0 parts, 0 relations", true]),
+    Array.from({ length: 3 }, () => ["Not verified: 0 parts, 0 relations", true]),
   );
   const found = await evalPlates(
     t,
@@ -122,24 +122,23 @@ test("a one-ink style counts what it cannot verify at its foot, clear of the fol
 const BOXES = `query(<archpub-box>).map(it => (left: it.value.x, top: it.value.y, width: it.value.w,
   baseline: it.value.b, text: it.value.text))`;
 
-test("a register plate states its style in the head's top right corner, the count before it, clear of the question", async (t) => {
+test("a register plate states its style in the head's top right corner and its count at the right of the key line", async (t) => {
   const plate = plateOf(1, ["a", "b"]);
-  const boxes = (
-    await evalPlates(
-      t,
-      {
-        model: counted,
-        plates: [plate],
-        facts: FACTS,
-        tokens: countedTokens,
-        unverified: {
-          plate: () => ({ parts: 2, relations: 1 }),
-          edition: { parts: 2, relations: 1 },
-        },
+  const all = await evalPlates(
+    t,
+    {
+      model: counted,
+      plates: [plate],
+      facts: FACTS,
+      tokens: countedTokens,
+      unverified: {
+        plate: () => ({ parts: 2, relations: 1 }),
+        edition: { parts: 2, relations: 1 },
       },
-      BOXES,
-    )
-  ).filter(({ top }) => top < HOUSE.plates.bodyTop);
+    },
+    BOXES,
+  );
+  const boxes = all.filter(({ top }) => top < HOUSE.plates.bodyTop);
   const right = HOUSE.page.width - HOUSE.page.margin;
   const shown = boxes.map(({ text }) => text).join(", ");
   const onTitle = (text) =>
@@ -153,16 +152,20 @@ test("a register plate states its style in the head's top right corner, the coun
   const word = onTitle("STYLE");
   assert.ok(word, `the plates' word stands on the title's baseline: ${shown}`);
   assert.ok(word.left + word.width <= style.left - 5 + 0.5, "the word stands before the name");
-  const count = boxes.find(({ text }) => text.startsWith("Not verified:"));
-  assert.ok(count, "the count stands in the head");
+  assert.ok(
+    !boxes.some(({ text }) => text.startsWith("Not verified:")),
+    `no count stands in the head: ${shown}`,
+  );
+  // The count stands at the right end of the key line, on the frame's key baseline, right-aligned at the margin.
+  const count = all.find(
+    ({ text, baseline }) =>
+      text.startsWith("Not verified:") && Math.abs(baseline - HOUSE_FRAME.key) <= 0.5,
+  );
+  assert.ok(count, "the count stands on the key line");
   assert.equal(count.text, "Not verified: 2 parts, 1 relation");
   assert.ok(
-    Math.abs(count.baseline - HOUSE.baselines.title) <= 0.5,
-    `the count stands on the title's baseline at ${count.baseline}`,
-  );
-  assert.ok(
-    Math.abs(count.left + count.width - (word.left - 24)) <= 0.5,
-    `the count ends at ${count.left + count.width}, before the word at ${word.left}`,
+    Math.abs(count.left + count.width - right) <= 0.5,
+    `the count ends at ${count.left + count.width}`,
   );
   // The question's line is its own: it stays on the lead's baseline, the corner mark above it on the title's.
   const asked = boxes.find(
@@ -170,6 +173,36 @@ test("a register plate states its style in the head's top right corner, the coun
       text === plate.question && Math.abs(baseline - HOUSE.baselines.lead) <= 0.5,
   );
   assert.ok(asked, "the question stands on the lead's baseline");
+});
+
+test("a register plate with nothing unverified states no count at its corner mark or on its key line", async (t) => {
+  const all = await evalPlates(
+    t,
+    {
+      model: counted,
+      plates: [plateOf(1, ["a", "b"])],
+      facts: FACTS,
+      tokens: countedTokens,
+      unverified: {
+        plate: () => ({ parts: 0, relations: 0 }),
+        edition: { parts: 0, relations: 0 },
+      },
+    },
+    BOXES,
+  );
+  const boxes = all.filter(({ top }) => top < HOUSE.plates.bodyTop);
+  const shown = boxes.map(({ text }) => text).join(", ");
+  assert.ok(
+    !boxes.some(({ text }) => text.startsWith("Not verified:")),
+    `no count stands in the head: ${shown}`,
+  );
+  assert.ok(
+    !all.some(
+      ({ text, baseline }) =>
+        text.startsWith("Not verified:") && Math.abs(baseline - HOUSE_FRAME.key) <= 0.5,
+    ),
+    "no count stands on the key line",
+  );
 });
 
 test("a register plate whose question runs wide is built, the corner mark above its line", async (t) => {

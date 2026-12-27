@@ -77,7 +77,7 @@ const tokensOf = (model) =>
 async function platesOf(
   legend,
   locale = "en",
-  { repository, date = null, alone = false, style } = {},
+  { repository, date = null, alone = false, style, unverified } = {},
 ) {
   const model = validateModel(
     minimalModel({
@@ -123,6 +123,7 @@ async function platesOf(
     overview: false,
     page: "minimal.html",
     time: null,
+    ...(unverified ? { unverified } : {}),
   });
   const typeset = await typesetPlates({
     record,
@@ -465,6 +466,24 @@ test("a key whose one entry is wider than the body is refused, since an entry is
   // Four hundred capitals at the key's size are some 2500 points long, and the body 1504 points wide.
   const long = [{ shape: "planned", label: "H".repeat(400) }];
   await assert.rejects(pageOf(long), (error) => error.code === "plates_key_too_long");
+});
+
+test("a register plate's key gives way to the count at the right end of its line", async () => {
+  // A single entry of two hundred capitals fits the body: the plain house sets it, and so does register when nothing
+  // is unverified. With a count at the right end of the key line, the room shrinks and the same entry is refused.
+  const long = [{ shape: "planned", label: "H".repeat(200) }];
+  await pageOf(long);
+  await platesOf(long, "en", { style: "register" });
+  await assert.rejects(
+    platesOf(long, "en", {
+      style: "register",
+      unverified: {
+        plate: () => ({ parts: 1, relations: 0 }),
+        edition: { parts: 1, relations: 0 },
+      },
+    }),
+    (error) => error.code === "plates_key_too_long",
+  );
 });
 
 test("a drawing sheet's key draws the lighter line where the plate's key holds one, and no key where the plate has no mark", async () => {

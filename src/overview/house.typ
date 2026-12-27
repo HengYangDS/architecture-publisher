@@ -643,13 +643,13 @@
     style: if _quiet-look { "italic" } else { "normal" }) }
 }
 
-/// The words of a title-block page's count of what the plate cannot verify, at the corner mark's size.
+/// The words of a title-block page's count of what the plate cannot verify, at the key line's size.
 #let _style-note(count) = text(size: sizes.small, count.text)
 
 /// A title-block style's mark at the page's top right, on the title's baseline as one row ending at the right margin:
-/// the plates' word for a style in tracked capitals, the house's name for it in the display face, and, before them, what
-/// the plate cannot verify at the pin, in the accent when there is any. The lead's baseline stays the question's alone.
-#let _style-mark(r, count) = context {
+/// the plates' word for a style in tracked capitals and the house's name for it in the display face. What the plate
+/// cannot verify stands at the right of the key line (see `_key`). The lead's baseline stays the question's alone.
+#let _style-mark(r) = context {
   if _foot-look == "title-block" and _page-look != none {
     let right = page-width - margin
     let name = text(size: sizes.head, font: display, weight: _title-weight, r.style.name)
@@ -659,10 +659,6 @@
     let label-x = right - name-w - _house.mark.gap * 1pt - measure(label).width
     tx(label-x, _baseline.title, upper(r.style.label), size: "small", weight: "semibold", fill: soft,
       tracking: _tracking)
-    if count != none {
-      txr(label-x - 24pt, _baseline.title, measure(_style-note(count)).width, count.text, size: "small",
-        fill: if count.parts + count.relations > 0 { unverified } else { soft })
-    }
   }
 }
 
@@ -772,25 +768,31 @@
 /// A plate's key: one line set by its baseline, which stands at the frame's key line on every plate. A key longer
 /// than the body is wide breaks between two entries onto a second line, the two a pitch apart about the key's
 /// line; an entry is never broken. A key that needs a third line, or holds an entry wider than the body, is
-/// refused, since text is never shrunk.
-#let _key(entries, title) = {
+/// refused, since text is never shrunk. What the plate cannot verify at the pin, when there is any, stands at the
+/// right end of the key line, in the accent, and the key keeps clear of it.
+#let _key(entries, title, count: none) = {
   let (pitch, body) = (_text.pitch, page-width - 2 * margin)
   let set-key = text.with(size: sizes.small, fill: soft, top-edge: "baseline", bottom-edge: "baseline")
   let items = entries.map(entry =>
     // The commit's entry stands in words alone, before the bands it dates, and without its date, which the page's
     // foot states.
     box(if entry.at("shape", default: none) == "reference" { entry.at("undated", default: entry.label) } else [#_mark(entry)#h(_house.mark.gap * 1pt)#entry.label]))
-  let lines = block(width: body, {
-    set par(justify: false, leading: pitch, spacing: 0pt, first-line-indent: 0pt, hanging-indent: 0pt)
-    set-key(items.join(h(20pt, weak: true)))
-  })
+  let noted = count != none and count.parts + count.relations > 0
   context {
+    // The count is measured in context, as the key's own text is.
+    let count-w = if noted { measure(_style-note(count)).width + 24pt } else { 0pt }
+    let room = body - count-w
+    let lines = block(width: room, {
+      set par(justify: false, leading: pitch, spacing: 0pt, first-line-indent: 0pt, hanging-indent: 0pt)
+      set-key(items.join(h(20pt, weak: true)))
+    })
     // Lines set by their baselines have no height of their own: one line measures nothing, two the pitch.
     let height = measure(lines).height
-    if height > pitch + 0.5pt or items.any(item => measure(set-key(item)).width > body + 0.5pt) {
+    if height > pitch + 0.5pt or items.any(item => measure(set-key(item)).width > room + 0.5pt) {
       panic("plates_key_too_long: " + title)
     }
     place(top + left, dx: margin, dy: _frame.key - height / 2, lines)
+    if noted { txr(page-width - margin, _frame.key, body, count.text, size: "small", fill: unverified) }
   }
 }
 
@@ -2729,7 +2731,7 @@
     } else if _foot-look == "terminal" { _terminal-page(p, r) } else if _foot-look == "swiss" { _swiss-page(p, r) } else if _foot-look == "notebook" { _notebook-page(p, r) } else {
     _head(p.number, p.title, lead: p.question, label-style: (size: "title", font: display, fill: green, weight: _title-weight))
     let count = if _counts-unverified { p.at("unverified", default: none) } else { none }
-    _style-mark(r, count)
+    _style-mark(r)
     // The line back: after the question, on its line, the overview's element that names this plate's view. Where it
     // passes the margin it gives way to the overview's word, and where that passes too there is none: a long question
     // keeps its plate.
@@ -2744,7 +2746,7 @@
       if back != none { tx(back-x(), _baseline.lead, link(label(r.front.key), "↖ " + back), fill: green) }
     }
     _plate(p)
-    _key(p.marks, p.title)
+    _key(p.marks, p.title, count: count)
     // A sheet draws its foot in its title block alone (ISO 7200's fields); an edition's own foot line would run
     // through the zone frame's band, so a sheet page draws none.
     if _foot-look == "line" { plates-foot(unverified-count: p.unverified) } else if _foot-look != "sheet" { _title-block(p) }

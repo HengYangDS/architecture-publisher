@@ -133,16 +133,17 @@ remain pre-release contracts and may contain incompatible changes.
 - ETHOS moves to 0.3.0-beta.1 and the supply to the latest stable releases: cue 0.18.1, Node 26.15.1 (also in `package.json`'s `devEngines`), `jdx/mise-action` v5.7.0 in `.config/ci/pipeline.cue` with the projected workflow regenerated, the outdated npm packages (including `@fission-ai/openspec` 2.4.2, `eslint` 10.17.0, `lucide-static` 1.96.0, `prettier` 3.10.3 and `typescript` 7.1.2), the icon supply moved with lucide-static and the LikeC4 supply regenerated, and the shared derived-measures rule in `openspec/config.yaml`. `@likec4/language-services` stays at 1.61.1, `knip` at 6.53.0 and `opentype.js` (with its bundled supply) at 2.0.0: 1.62.0 carries a nested `.pnpm` graphology directory the supply lock check refuses, 6.58.0 reports the suite's `--import` fixture as an unresolved import, and 2.0.2 changes text measurement so the poster-faces test fails. The paradigm repair also moves the research pages to canonical states and retires the `canonical_for` relation.
 - Every page style prints its own name, labelled with the plates' word for a style in the model's language (样式, 樣式,
   Style, Estilo, 스타일): a register plate states it in the page's top right corner as one row on the title's baseline,
-  what the plate cannot verify at the pin (in the accent when there is any), the label in tracked capitals, then the
-  house's name in the display face, right-aligned at the margin; the other styles state it in their feet, a fact of the
-  line foot, a word of the Swiss and notebook feet and a piece of the terminal status bar. The name is the house's,
-  from `styles.<name>.name`, Chinese for a Chinese model and English otherwise.
+  the label in tracked capitals, then the house's name in the display face, right-aligned at the margin; its key line
+  states at its right end, in the accent and only when there is any, the parts that claim no file and the relations
+  that cite none; the other styles state it in their feet, a fact of the line foot, a word of the Swiss and notebook
+  feet and a piece of the terminal status bar. The name is the house's, from `styles.<name>.name`, Chinese for a
+  Chinese model and English otherwise.
 - A hand-drawn wire closes every rounded corner: the notebook's pen draws the bend as part of the stroke, so the
   stretches on either side meet it with no gap.
 - `register` (考工) takes over the practices of the retired `signature` style: its reading column tables the parts with
   the files each claims at the pin (the accent on a part that claims none) or closes each note with the count and a
-  hair rule, its corner mark counts the parts that claim no file and the relations that cite none before the style's
-  name, its titles are set semibold in Source Sans 3 and its figures do not lift.
+  hair rule, its key line counts the parts that claim no file and the relations that cite none at its right end, its
+  titles are set semibold in Source Sans 3 and its figures do not lift.
 - **Breaking**: the page style `signature` (本色) is retired, with its one-ink palette treatment (`ink.dye`). A style
   file that names `signature` is refused as an unknown page style; a work that names no style takes `register`. 本色
   is to be designed anew.

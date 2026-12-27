@@ -10,9 +10,8 @@ one, Chinese for `zh-CN` and `zh-TW` and English otherwise.
 #### Scenario: A register plate names its style
 
 - **WHEN** a plate of a work whose style is `register` is typeset
-- **THEN** the page's top right corner states, as one row on the title's baseline and right-aligned at the margin,
-  what the plate cannot verify at the pin, the plates' word for a style, and the house's name of `register` in the
-  work's language
+- **THEN** the page's top right corner states, as one row on the title's baseline and right-aligned at the margin, the
+  plates' word for a style and the house's name of `register` in the work's language
 
 #### Scenario: A question reaching the corner mark
 
@@ -59,8 +58,13 @@ figures SHALL NOT lift.
 #### Scenario: The foot's count
 
 - **WHEN** a register plate draws two parts that claim no file and one relation that cites none
-- **THEN** the page's top right corner states two parts and one relation not verified, in the accent, on the title's
-  baseline before the style's name
+- **THEN** the right end of its key line, above the title block and on the key's baseline, states two parts and one
+  relation not verified, right-aligned at the margin and in the accent, and the key keeps clear of it
+
+#### Scenario: A plate with nothing unverified
+
+- **WHEN** a register plate draws parts that all claim a file and relations that all cite one
+- **THEN** no count is drawn at its corner mark or its key line, and the key keeps the whole body
 
 #### Scenario: Semibold titles and flat figures
 
