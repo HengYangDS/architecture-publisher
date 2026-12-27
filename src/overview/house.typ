@@ -2645,8 +2645,11 @@
       panic("plates_history_page_too_long: the lead passes the body")
     }
   }
-  let (lane-cap, stem-max, pitch) = (180pt, 16pt, 15pt)
-  let lane-height = calc.min(24pt, calc.max(3pt, lane-cap / calc.max(1, h.families.len())))
+  let (lane-cap, lane-least, stem-max, pitch) = (180pt, 15pt, 16pt, 15pt)
+  let lane-height = calc.min(24pt, calc.max(lane-least, lane-cap / calc.max(1, h.families.len())))
+  if h.families.len() * lane-height > lane-cap + 0.5pt {
+    panic("plates_history_page_too_long: the family lanes do not fit their band")
+  }
   let label-width = calc.max(0pt, ..h.families.map(f => measure(set-small(f.name + " · " + str(f.count))).width))
   let axis-x = margin + label-width + 16pt
   let axis-w = body-right - axis-x

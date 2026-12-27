@@ -5,7 +5,7 @@
  * and kept out of the incremental scale. No checkout, or no release reachable from the pin, gives no page.
  */
 
-import { scaleFor } from "./carrier-rules.mjs";
+import { MAX_FAMILY_LANES, scaleFor } from "./carrier-rules.mjs";
 
 /**
  * @typedef {{ name: string, date: string, commitsText: string, filesText: string, day: number, time: number,
@@ -24,6 +24,9 @@ const dayOf = (/** @type {string} */ date) => Math.floor(Date.parse(`${date}T00:
 
 /** The family of a release name: its prefix without the trailing number and the separator before it. */
 const familyOf = (/** @type {string} */ name) => name.replace(/[.\-_]?\d+$/u, "") || name;
+
+/** The series of a family: the family before its first point, or the whole family when it has none. */
+const seriesOf = (/** @type {string} */ family) => family.split(".")[0] || family;
 
 /**
  * @param {{ releases: Array<{ name: string, commit: string, date: string, time: number,
@@ -50,6 +53,10 @@ export function historyOf(history, words) {
     slot: 0,
     slots: 1,
   }));
+  // More families than the band holds at a lane's least pitch group each lane by its series.
+  if (new Set(rows.map((row) => row.family)).size > MAX_FAMILY_LANES) {
+    for (const row of rows) row.family = seriesOf(row.family);
+  }
   // Releases on one day in one family share a day slot, side by side.
   const slotOf = new Map();
   const counts = new Map();

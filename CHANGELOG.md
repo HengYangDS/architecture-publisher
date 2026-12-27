@@ -29,6 +29,9 @@ remain pre-release contracts and may contain incompatible changes.
 - The shared-directories register, a part's directory line in the parts register and the change page's summary
   and account wrap within their column at the house's small size, their rows grow by the lines they wrap and
   paginate by measured height; each refuses only an unbreakable piece wider than its column.
+- The history page holds a least lane height of 15 points; above twelve families its lanes group by series, the
+  family name before its first point, and the answer counts the lanes drawn; more lanes than the band holds
+  refuse with `plates_history_page_too_long`.
 
 ## [0.31.1] - 2026-12-27
 

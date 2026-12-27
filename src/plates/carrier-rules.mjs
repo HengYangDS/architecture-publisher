@@ -32,6 +32,9 @@ export const DAY_SLOT_MAX = 5;
 /** When the largest count exceeds this multiple of the median, a linear length scale is not drawn. */
 export const SCALE_SPREAD = 10;
 
+/** The most family lanes the history page's 180-point band holds at a lane's 15-point least pitch. */
+export const MAX_FAMILY_LANES = 12;
+
 /**
  * Whether the part × directory grid is drawn as a matrix: only when the whole grid fits one page and its density
  * reaches `MATRIX_DENSITY`.

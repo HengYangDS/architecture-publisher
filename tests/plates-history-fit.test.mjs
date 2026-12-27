@@ -86,3 +86,19 @@ test("a lead wider than the body is refused", async (t) => {
   });
   await assert.rejects(evalPlates(t, input, "1"), refused);
 });
+
+test("twelve lanes fit the band and thirteen are refused", async (t) => {
+  const releases = (count) =>
+    Array.from({ length: count }, (_, i) => ({
+      name: `s${String.fromCharCode(97 + i)}.1`,
+      commit: String(i).repeat(40).slice(0, 40),
+      date: `2026-01-${String(i + 1).padStart(2, "0")}`,
+      time: 1767225600 + i * 86400,
+      commits: 1,
+      files: 1,
+    }));
+  const twelve = { ...base(), history: { releases: releases(12) } };
+  assert.equal(await evalPlates(t, twelve, "1"), 1);
+  const thirteen = { ...base(), history: { releases: releases(13) } };
+  await assert.rejects(evalPlates(t, thirteen, "1"), refused);
+});

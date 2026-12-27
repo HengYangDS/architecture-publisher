@@ -6,6 +6,7 @@ import {
   CONTINUATION_SHARE,
   DAY_SLOT_MAX,
   MATRIX_DENSITY,
+  MAX_FAMILY_LANES,
   MIN_MARK_PT,
   SCALE_SPREAD,
   UNIT_WALL_MAX,
@@ -93,4 +94,8 @@ test("a heavy tail declares a square-root or log1p scale with its ticks", () => 
   const log = scaleFor([1, 1, 1, 5000]);
   assert.equal(log.kind, "log1p");
   assert.deepEqual(log.ticks, [0, 1, 10, 100, 1000, 5000]);
+});
+
+test("the history page's band holds twelve family lanes", () => {
+  assert.equal(MAX_FAMILY_LANES, 12);
 });

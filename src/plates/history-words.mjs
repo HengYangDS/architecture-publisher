@@ -24,7 +24,7 @@ export const HISTORY = Object.freeze({
     lead: "The releases reachable from the pin, oldest first; a bar shows the commits since the release before, with the files those commits changed.",
     question: "How did the releases accumulate up to the pinned commit?",
     answer: (c) =>
-      `${c.releases} releases over ${c.days} days, in ${c.families} families; the first is cumulative and the rest count from the release before.`,
+      `${c.releases} releases over ${c.days} days, in ${c.families} ${c.families === 1 ? "family" : "families"}; the first is cumulative and the rest count from the release before.`,
     cumulativeNote:
       "The first release counts from the repository's first commit and stands outside the incremental scale.",
     scaleName: (kind) =>

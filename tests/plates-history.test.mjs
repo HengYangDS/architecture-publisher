@@ -281,3 +281,45 @@ test("two releases of one family share one lane, from the first date to the last
   );
   assert.equal(dated.rows[0].family, "20260101");
 });
+
+test("more than twelve families group their lanes by series", () => {
+  const words = wordsOf("en");
+  const releases = Array.from({ length: 13 }, (_, i) => ({
+    name: `v0.${i + 1}.0`,
+    commit: String(i).repeat(40).slice(0, 40),
+    date: `2026-01-${String(i + 1).padStart(2, "0")}`,
+    time: 1767225600 + i * 86400,
+    commits: i + 1,
+    files: i + 1,
+  }));
+  const h = historyOf({ releases }, words);
+  assert.deepEqual(h.families, [{ name: "v0", count: 13, from: "2026-01-01", to: "2026-01-13" }]);
+  assert.ok(h.rows.every((row) => row.family === "v0"));
+  assert.match(h.answer, /in 1 family;/u);
+  const mixed = historyOf(
+    {
+      releases: [
+        ...Array.from({ length: 7 }, (_, i) => ({
+          name: `v0.${i + 1}`,
+          commit: String(i).repeat(40).slice(0, 40),
+          date: "2026-01-01",
+          time: 1767225600,
+          commits: 0,
+          files: 0,
+        })),
+        ...Array.from({ length: 7 }, (_, i) => ({
+          name: `v1.${i + 1}`,
+          commit: String(i + 7)
+            .repeat(40)
+            .slice(0, 40),
+          date: "2026-01-02",
+          time: 1767312000,
+          commits: 1,
+          files: 1,
+        })),
+      ],
+    },
+    words,
+  );
+  assert.deepEqual([...new Set(mixed.rows.map((row) => row.family))], ["v0", "v1"]);
+});
