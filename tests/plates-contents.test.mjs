@@ -1,12 +1,14 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { platesWordsOf } from "../src/plates/words.mjs";
+import { carrierWordsOf } from "../src/plates/carrier-words.mjs";
 import { LOCALES } from "../src/locale.mjs";
 import { validateModel } from "../src/model/load.mjs";
 import { HOUSE, HOUSE_BODY } from "../src/house.mjs";
 import { SET, evalPlates, plateOf, recordOf } from "./fixtures/plates-typeset.mjs";
 import { minimalModel } from "./fixtures/models.mjs";
 import { everyBlock } from "./fixtures/overview-statements.mjs";
+import { PAGE, factsWith, measured, modelWith } from "./fixtures/opened-part.mjs";
 
 const { contentsRows } = HOUSE.plates;
 const { y: bodyTop, height: BODY } = HOUSE_BODY;
@@ -320,11 +322,11 @@ test("a left half set too tall for the page is refused", async (t) => {
 test("the reading note names the index, and the page in a browser by the word the index's facts use", () => {
   assert.equal(
     platesWordsOf("en").readingNote("minimal.html"),
-    "Each plate answers the question under its title. A card's title links to its component in the index at the end, which gives its kind, details and relations and names the plates that draw it. The page minimal.html gives sources for the claims.",
+    "Each plate answers the question under its title. A card's title links to its component in the index at the end, which gives its kind, details and relations and names the plates that draw it. The page minimal.html gives sources for the claims. After the plates, the repository section answers four questions about the repository at the pin.",
   );
   assert.equal(
     platesWordsOf("zh-CN").readingNote("minimal.html"),
-    "每幅图版回答其标题下方的问题。卡片标题链接到册末索引中的该组件；索引按名称写出每个组件的类别、说明和关系，并列出其所在图版。陈述的出处见网页 minimal.html。",
+    "每幅图版回答其标题下方的问题。卡片标题链接到册末索引中的该组件；索引按名称写出每个组件的类别、说明和关系，并列出其所在图版。陈述的出处见网页 minimal.html。图版之后是「仓库」一节，就固定提交时的仓库问四个问题。",
   );
   for (const locale of LOCALES) {
     const words = platesWordsOf(locale);
@@ -335,5 +337,61 @@ test("the reading note names the index, and the page in a browser by the word th
     const { before, name, after } = recordOf({ model: modelOf({ locale }) }).words.readingNote;
     assert.equal(name, "minimal.html");
     assert.equal(`${before}${name}${after}`.toLowerCase(), note);
+  }
+});
+
+test("the repository section's four rows follow the plates, each linked to its page", async (t) => {
+  const model = modelWith({
+    components: [
+      { id: "a", label: "Alpha" },
+      { id: "b", label: "Beta" },
+    ],
+    relations: [{ id: "a-b", from: "a", to: "b", label: "calls", files: ["a.mjs"] }],
+  });
+  const facts = factsWith({ a: measured({ "a.mjs": 1024 }), b: measured({ "b.mjs": 512 }) });
+  const history = {
+    releases: [
+      { name: "v0.1.0", commit: "0".repeat(40), date: "2026-01-01", time: 1767225600, commits: 1, files: 1 },
+    ],
+  };
+  const change = {
+    earlier: { name: "v0.1.0", commit: "0".repeat(40) },
+    later: { release: "v0.2.0", commit: "1".repeat(40) },
+    parts: [{ id: "a", bytesBefore: 1000, bytesAfter: 1024, kept: 1, altered: 0, added: 0, removed: 0 }],
+  };
+  const set = await evalPlates(t, { model, plates: plates(2), facts, history, change }, PAGE);
+  const words = platesWordsOf("en");
+  const texts = set.boxes.filter(({ page }) => page === 2).map(({ text }) => text);
+  for (const [key, number] of [
+    ["archpub-whereabouts", "Repository 1"],
+    ["archpub-opened", "Repository 2"],
+    ["archpub-history", "Repository 3"],
+    ["archpub-change", "Repository 4"],
+  ]) {
+    assert.ok(texts.includes(number), `no row number ${number}: ${texts.join(" | ")}`);
+    assert.ok(
+      set.links.some(({ page, to }) => page === 2 && to === key),
+      `no link to ${key}`,
+    );
+  }
+  assert.ok(texts.includes(words.whereabouts.title));
+  assert.ok(texts.includes(words.opened.heading));
+  assert.ok(texts.includes(words.history.title));
+  assert.ok(texts.includes(words.change.title));
+  // Each carrier page carries its section label in the head, in the words of the language.
+  const labels = set.boxes.filter(({ text }) => /^Repository \d\/4$/u.test(text)).map(({ text }) => text);
+  assert.deepEqual(labels, ["Repository 1/4", "Repository 2/4", "Repository 3/4", "Repository 4/4"]);
+});
+
+test("every language has its repository section labels and no carrier page prints the plates' unverified count", () => {
+  for (const locale of LOCALES) {
+    const carrier = carrierWordsOf(locale);
+    for (const n of [1, 2, 3, 4]) {
+      assert.ok(carrier.section(n).includes(String(n)), `${locale} section ${n}`);
+      assert.ok(carrier.continued(n).includes(String(n)), `${locale} continued ${n}`);
+      assert.ok(carrier.row(n).includes(String(n)), `${locale} row ${n}`);
+    }
+    assert.equal(typeof carrier.questions(3), "string", locale);
+    assert.ok(carrier.group.length > 0, locale);
   }
 });

@@ -108,8 +108,8 @@ test("the page stands after the opened part page and before the index, bookmarke
   assert.equal(set.headings.find(({ label }) => label === "archpub-opened")?.page, 7);
   assert.equal(set.headings.find(({ label }) => label === "archpub-index")?.page, 9);
   assert.ok(
-    !set.links.some(({ page, to }) => page === 2 && to === "archpub-history"),
-    "the contents lists no row for the history page",
+    set.links.some(({ page, to }) => page === 2 && to === "archpub-history"),
+    "the contents lists the history page's row",
   );
   const texts = set.boxes.filter(({ page }) => page === 8).map(({ text }) => text);
   const words = wordsOf("en");
@@ -212,7 +212,11 @@ test("a delivery at a checkout with a release tag records the history; one witho
   const model = partModel();
   const facts = partFacts();
   const recorded = recordOf({ model, plates: [], facts, history: history() }).history;
-  assert.deepEqual(recorded, historyOf(history(), wordsOf("en")));
+  assert.deepEqual(recorded, {
+    ...historyOf(history(), wordsOf("en")),
+    section: "Repository 3/4",
+    continued: "Repository 3/4 cont.",
+  });
   assert.equal(recordOf({ model, plates: [], facts }).history, null);
   assert.equal(recordOf({ model, plates: [], facts, history: { releases: [] } }).history, null);
   assert.equal(recordOf({ model, plates: [], facts: recordFacts() }).history, null);

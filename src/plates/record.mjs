@@ -11,6 +11,7 @@ import { HOUSE, plateFrame } from "../house.mjs";
 import { wordsOf } from "../locale.mjs";
 import { backOf } from "./back.mjs";
 import { changeOf } from "./change.mjs";
+import { carrierWordsOf } from "./carrier-words.mjs";
 import { historyOf } from "./history.mjs";
 import { generalNotesOf } from "./notes-of.mjs";
 import { openedOf } from "./opened.mjs";
@@ -392,6 +393,35 @@ export function platesRecord(input) {
   const [before, after] = note;
   const { data } = filesOf(model.id);
   const url = repository?.url ? repository.url.replace(/\.git$/u, "") : null;
+  // The repository section: the four pages that ask their questions of the repository at the pin. Each present
+  // page is stamped with its section label and the label a continuation carries, and stands in the contents under
+  // its section number (structure 1, the opened part 2, history 3, change 4 of 4).
+  const carrierWords = carrierWordsOf(model.locale);
+  const whereaboutsPage = whereaboutsOf(model, facts, words.whereabouts);
+  const openedPage = openedOf(model, facts, words.opened);
+  const historyPage = historyOf(input.history, words.history);
+  const changePage = changeOf(model, input.change, words.change);
+  const carriers = {};
+  const carrierOrder = [];
+  const addCarrier = (key, number, title, question, page) => {
+    const entry = {
+      key,
+      number: carrierWords.row(number),
+      section: carrierWords.section(number),
+      continued: carrierWords.continued(number),
+      title,
+      question,
+    };
+    carriers[key] = entry;
+    carrierOrder.push(key);
+    if (page) Object.assign(page, { section: entry.section, continued: entry.continued });
+  };
+  if (whereaboutsPage)
+    addCarrier("archpub-whereabouts", 1, whereaboutsPage.title, whereaboutsPage.question, whereaboutsPage);
+  if (openedPage && openedPage.length)
+    addCarrier("archpub-opened", 2, words.opened.heading, openedPage[0].question, null);
+  if (historyPage) addCarrier("archpub-history", 3, historyPage.title, historyPage.question, historyPage);
+  if (changePage) addCarrier("archpub-change", 4, changePage.title, changePage.question, changePage);
   return {
     locale: model.locale,
     title: model.title,
@@ -505,7 +535,9 @@ export function platesRecord(input) {
       reading: words.reading,
       readingNote: { before, name: input.page, after },
       // Under the title of each page of contents that take more than one.
-      plateCount: words.plateCount(plates.length),
+      plateCount: carrierOrder.length
+        ? `${words.plateCount(plates.length)} · ${carrierWords.questions(carrierOrder.length)}`
+        : words.plateCount(plates.length),
       index: words.index,
       indexLead: words.indexLead,
       attached: words.attached,
@@ -514,16 +546,19 @@ export function platesRecord(input) {
     plates: plateRecords,
     reading: readingOf(input.reading, plates, words.guide, facts, model.locale),
     // The repository's structure: where each part's files stand at the pin; none without a checkout or files.
-    whereabouts: whereaboutsOf(model, facts, words.whereabouts),
+    whereabouts: whereaboutsPage,
     // The opened part page's candidates, most touched first: each one's files and the relations touching it; none
     // without a checkout or files.
-    opened: openedOf(model, facts, words.opened),
+    opened: openedPage,
     // The history in time page: the releases reachable from the pin, oldest first, each with its commits and
     // files; none without a checkout or a release reachable from the pin.
-    history: historyOf(input.history, words.history),
+    history: historyPage,
     // The change between two pins: the pin and the release before it, each part's files kept, altered, added and
     // removed with its bytes at the two pins; none without a checkout or an earlier release.
-    change: changeOf(model, input.change, words.change),
+    change: changePage,
+    // The repository section's pages present, keyed by heading label, in the order they stand.
+    carriers,
+    carrierOrder,
     // What the whole edition cannot verify at the pin, counted, with the words that say it.
     unverified: unverifiedWords(input.unverified?.edition),
   };

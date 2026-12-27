@@ -265,7 +265,7 @@ test("a part with no kind, no details and no relations sets only its files, byte
   );
 });
 
-test("the page stands after the plates and the structure page and before the index, bookmarked and no row of the contents", async (t) => {
+test("the page stands after the plates and the structure page and before the index, bookmarked and listed in the contents", async (t) => {
   const model = partModel();
   const facts = partFacts();
   const set = await evalPlates(t, { model, plates: [plateOf(1, ["a", "b"])], facts }, PAGE);
@@ -286,8 +286,8 @@ test("the page stands after the plates and the structure page and before the ind
   assert.equal(set.headings.find(({ label }) => label === "plate-01")?.page, 4);
   assert.equal(set.headings.find(({ label }) => label === "archpub-index")?.page, 8);
   assert.ok(
-    !set.links.some(({ page, to }) => page === 2 && to === "archpub-opened"),
-    "the contents lists no row for the opened part page",
+    set.links.some(({ page, to }) => page === 2 && to === "archpub-opened"),
+    "the contents lists the opened part page's row",
   );
   const boxes = set.boxes.filter(({ page }) => page === 7);
   const texts = boxes.map(({ text }) => text);
@@ -426,8 +426,8 @@ test("an overview with six views and a checkout holds fourteen pages, the opened
   assert.equal(set.headings.find(({ label }) => label === "archpub-index")?.page, 14);
   const rows = set.links.filter(({ page }) => page === 2);
   assert.ok(
-    !rows.some(({ to }) => to === "archpub-opened"),
-    "the contents lists no row for the opened part page",
+    rows.some(({ to }) => to === "archpub-opened"),
+    "the contents lists the opened part page's row",
   );
 });
 

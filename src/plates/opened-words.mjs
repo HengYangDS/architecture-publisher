@@ -8,7 +8,7 @@ import { keyedByLanguage } from "../locale.mjs";
 
 /**
  * @typedef {{
- *   title: (label: string) => string, lead: string, question: string,
+ *   heading: string, title: (label: string) => string, lead: string, question: string,
  *   answer: (counts: { files: number, kb: string, relations: number }) => string,
  *   files: (count: number) => string, relations: (count: number) => string,
  *   file: string, changed: string,
@@ -23,6 +23,7 @@ import { keyedByLanguage } from "../locale.mjs";
 /** @type {Readonly<Record<string, Readonly<OpenedWords>>>} */
 export const OPENED = Object.freeze({
   en: Object.freeze({
+    heading: "An important part opened",
     title: (label) => `${label}, opened`,
     lead: "The part the most relations touch that fits on one page, its files at the pinned commit and the file that carries each relation.",
     question: "Which files make up this part, and which of them does each relation cite?",
@@ -42,6 +43,7 @@ export const OPENED = Object.freeze({
     }),
   }),
   "zh-CN": Object.freeze({
+    heading: "打开一个重要的部件",
     title: (label) => `${label}，打开`,
     lead: "关系经过最多、能排在一页里的那个部件：在固定提交时它的文件，以及承载每条关系的那个文件。",
     question: "这个部件由哪些文件组成，每条关系引用了其中的哪些文件？",
@@ -61,6 +63,7 @@ export const OPENED = Object.freeze({
     }),
   }),
   "zh-TW": Object.freeze({
+    heading: "打開一個重要的部件",
     title: (label) => `${label}，打開`,
     lead: "關係經過最多、能排在一頁裡的那個部件：在固定提交時它的檔案，以及承載每條關係的那個檔案。",
     question: "這個部件由哪些檔案組成，每條關係引用了其中的哪些檔案？",
@@ -80,6 +83,7 @@ export const OPENED = Object.freeze({
     }),
   }),
   es: Object.freeze({
+    heading: "Una pieza importante abierta",
     title: (label) => `${label}, abierta`,
     lead: "La pieza que más relaciones tocan y que cabe en una página, con sus archivos en el commit fijado y el archivo que lleva cada relación.",
     question: "¿Qué archivos componen esta pieza y cuáles de ellos cita cada relación?",
@@ -99,6 +103,7 @@ export const OPENED = Object.freeze({
     }),
   }),
   ko: Object.freeze({
+    heading: "중요한 부품 펼쳐 보기",
     title: (label) => `${label}, 펼친 모습`,
     lead: "한 쪽에 담기는 부품 가운데 관계가 가장 많이 닿는 부품을, 고정된 커밋의 파일과 각 관계를 담은 파일과 함께 펼쳐 보여 줍니다.",
     question: "이 부품은 어떤 파일로 이루어지고, 각 관계는 그중 어떤 파일을 인용하나?",

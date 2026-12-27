@@ -41,7 +41,7 @@ import { WHEREABOUTS } from "./whereabouts-words.mjs";
  *   whereabouts: Readonly<import("./whereabouts-words.mjs").WhereaboutsWords>,
  *   opened: Readonly<import("./opened-words.mjs").OpenedWords>,
  *   history: Readonly<import("./history-words.mjs").HistoryWords>,
- *   change: Readonly<import("./change-words.mjs").ChangeWords>,
+ *   change: Readonly<import("./change-words.mjs").ChangeWords>
  * }} PlatesWords
  * @typedef {{
  *   title: string, plate: string, date: string, language: string, license: string, parts: string,
@@ -77,7 +77,7 @@ const WORDS = Object.freeze({
     change: CHANGE.en,
     plateCount: (count) => `${count} ${count === 1 ? "plate" : "plates"}`,
     readingNote: (page) =>
-      `Each plate answers the question under its title. A card's title links to its component in the index at the end, which gives its kind, details and relations and names the plates that draw it. The page ${page} gives sources for the claims.`,
+      `Each plate answers the question under its title. A card's title links to its component in the index at the end, which gives its kind, details and relations and names the plates that draw it. The page ${page} gives sources for the claims. After the plates, the repository section answers four questions about the repository at the pin.`,
     index: "Index",
     indexLead: "Each component, what it relates to and the plates that draw it",
     page: "Page",
@@ -176,7 +176,7 @@ const WORDS = Object.freeze({
     change: CHANGE["zh-CN"],
     plateCount: (count) => `共 ${count} 幅图版`,
     readingNote: (page) =>
-      `每幅图版回答其标题下方的问题。卡片标题链接到册末索引中的该组件；索引按名称写出每个组件的类别、说明和关系，并列出其所在图版。陈述的出处见网页 ${page}。`,
+      `每幅图版回答其标题下方的问题。卡片标题链接到册末索引中的该组件；索引按名称写出每个组件的类别、说明和关系，并列出其所在图版。陈述的出处见网页 ${page}。图版之后是「仓库」一节，就固定提交时的仓库问四个问题。`,
     index: "索引",
     indexLead: "每个组件的说明、关系及其所在图版",
     page: "网页",
@@ -272,7 +272,7 @@ const WORDS = Object.freeze({
     change: CHANGE["zh-TW"],
     plateCount: (count) => `共 ${count} 幅圖版`,
     readingNote: (page) =>
-      `每幅圖版回答其標題下方的問題。卡片標題連結到冊末索引中的該元件；索引依名稱寫出每個元件的類別、說明和關係，並列出其所在圖版。陳述的出處見網頁 ${page}。`,
+      `每幅圖版回答其標題下方的問題。卡片標題連結到冊末索引中的該元件；索引依名稱寫出每個元件的類別、說明和關係，並列出其所在圖版。陳述的出處見網頁 ${page}。圖版之後是「倉庫」一節，就固定提交時的倉庫問四個問題。`,
     index: "索引",
     indexLead: "每個元件的說明、關係及其所在圖版",
     page: "網頁",
@@ -368,7 +368,7 @@ const WORDS = Object.freeze({
     change: CHANGE.es,
     plateCount: (count) => `${count} ${count === 1 ? "lámina" : "láminas"}`,
     readingNote: (page) =>
-      `Cada lámina responde a la pregunta bajo su título. El título de cada tarjeta enlaza con su componente en el índice final, que indica el tipo, los detalles y las relaciones de cada componente y nombra las láminas que lo dibujan. La página ${page} indica las fuentes de las afirmaciones.`,
+      `Cada lámina responde a la pregunta bajo su título. El título de cada tarjeta enlaza con su componente en el índice final, que indica el tipo, los detalles y las relaciones de cada componente y nombra las láminas que lo dibujan. La página ${page} indica las fuentes de las afirmaciones. Tras las láminas, la sección del repositorio responde cuatro preguntas sobre el repositorio en el commit fijado.`,
     index: "Índice",
     indexLead: "Cada componente, sus relaciones y las láminas que lo dibujan",
     page: "Página",
@@ -467,7 +467,7 @@ const WORDS = Object.freeze({
     change: CHANGE.ko,
     plateCount: (count) => `도판 ${count}점`,
     readingNote: (page) =>
-      `각 도판은 제목 아래의 질문에 답합니다. 카드 제목은 끝에 있는 색인의 해당 구성 요소로 연결됩니다. 색인은 구성 요소마다 종류, 세부 사항, 관계를 적고 그것을 그린 도판을 함께 싣습니다. 웹 페이지 ${page}에 주장의 출처가 있습니다.`,
+      `각 도판은 제목 아래의 질문에 답합니다. 카드 제목은 끝에 있는 색인의 해당 구성 요소로 연결됩니다. 색인은 구성 요소마다 종류, 세부 사항, 관계를 적고 그것을 그린 도판을 함께 싣습니다. 웹 페이지 ${page}에 주장의 출처가 있습니다. 도판 뒤의 저장소 절은 고정된 커밋의 저장소에 네 가지 질문을 묻습니다.`,
     index: "색인",
     indexLead: "구성 요소별 세부 사항, 관계와 그것을 그린 도판",
     page: "웹 페이지",

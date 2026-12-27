@@ -83,7 +83,11 @@ test("the registers follow the files each part owns at the pin", () => {
     ["bar", "dark", "shared"],
   );
   assert.ok(w.legend.every(({ text }) => text.length > 0));
-  assert.deepEqual(recordOf({ model, plates: [], facts }).whereabouts, w);
+  assert.deepEqual(recordOf({ model, plates: [], facts }).whereabouts, {
+    ...w,
+    section: "Repository 1/4",
+    continued: "Repository 1/4 cont.",
+  });
 });
 
 test("KB is 1,000 bytes: one decimal below ten, whole from ten, and zero bytes reads 0", () => {

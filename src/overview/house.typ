@@ -1960,15 +1960,21 @@
 /// the contents take more than one page, each page says how many plates there are.
 #let _contents(r) = {
   let pitch = _body / _e.contentsRows
-  let pages = _halves(r.plates, _ => pitch, taken: 1)
+  // The plates' rows, then the repository section's four questions in the order the pages stand.
+  let carriers = r.at("carrierOrder", default: ()).map(k => r.carriers.at(k))
+  let rows = r.plates + carriers
+  let pages = _halves(rows, _ => pitch, taken: 1)
   _front(r, _e.contentsRows)
   _list(r.words.contents, if pages.len() > 1 { r.words.plateCount }, pages, (plate, x, y) => {
     let b = _row-base(pitch)
     // A style's face wider than the house's may set a question past the half: it then stands closer under its
     // title at a tighter pitch. The grid poster refuses a row whose question still runs past it; the other styles
     // keep building a plate whose question is very long, as they always have.
-    let room = _half - _indent
     context {
+      // A repository row's number names its section and is wider than a plate's number: the title moves over to
+      // clear it, and the question keeps the room that is left.
+      let indent = calc.max(_indent, measure(text(size: _size(_number.size), font: _number.font, fill: _number.fill, plate.number)).width + 12pt)
+      let room = _half - indent
       let s = _size("text")
       let plain = text(.._style(s, sans, "regular", soft, "normal"), plate.question)
       let wraps = measure(plain).width > room + 0.01pt
@@ -1988,8 +1994,8 @@
       }
       place(top + left, dx: x, dy: y, link(label(plate.key), box(width: _half, height: pitch, {
         tx(0pt, b, plate.number, .._number)
-        tx(_indent, b, plate.title, size: "head", font: serif)
-        tx(_indent, b + gap, plate.question, fill: soft, w: room, pitch: line)
+        tx(indent, b, plate.title, size: "head", font: serif)
+        tx(indent, b + gap, plate.question, fill: soft, w: room, pitch: line)
       })))
     }
   })
@@ -2337,7 +2343,8 @@
         if _foot-look != "sheet" { plates-foot() }
         pagebreak()
       }
-      _head(none, w.title, lead: w.question)
+      _head(if p == 0 { w.at("section", default: none) } else { w.at("continued", default: none) }, w.title,
+        lead: w.question, label-style: (size: "small", font: sans, fill: soft))
       if p == 0 {
         tx(margin, _e.bodyTop * 1pt, w.answer, weight: "semibold")
         tx(margin, _e.bodyTop * 1pt + 16pt, w.lead, size: "small", fill: soft, font: lead-font, style: lead-style)
@@ -2404,7 +2411,8 @@
       if _foot-look != "sheet" { plates-foot() }
       pagebreak()
     }
-    _head(none, w.title, lead: w.question)
+    _head(if drawn == 0 and page-index == 0 { w.at("section", default: none) } else { w.at("continued", default: none) },
+      w.title, lead: w.question, label-style: (size: "small", font: sans, fill: soft))
     if drawn == 0 and page-index == 0 {
       tx(margin, _e.bodyTop * 1pt, w.answer, weight: "semibold")
       tx(margin, _e.bodyTop * 1pt + 16pt, w.lead, size: "small", fill: soft, font: lead-font, style: lead-style)
@@ -2448,7 +2456,7 @@
 /// The opened part page: the first part in the record's order — most relations touching it first — whose page
 /// fits the body: its title, counts and details, a row for each file it owns, a column for each relation that
 /// starts or ends at it, and the legend. Refused with `plates_opened_part_too_long` when none fits.
-#let _opened-page(p) = context {
+#let _opened-page(p, c) = context {
   let body-right = page-width - margin
   let set-row = text.with(size: sizes.text, fill: ink, top-edge: "baseline", bottom-edge: "baseline")
   let set-small = text.with(size: sizes.small, fill: soft, top-edge: "baseline", bottom-edge: "baseline")
@@ -2520,7 +2528,8 @@
   if chosen == none { panic("plates_opened_part_too_long: no part's page fits the body") }
   let o = chosen.o
   [#heading(outlined: false, bookmarked: true, o.title) <archpub-opened>]
-  _head(none, o.title, lead: o.question)
+  _head(c.at("section", default: none), o.title, lead: o.question,
+    label-style: (size: "small", font: sans, fill: soft))
   tx(margin, _e.bodyTop * 1pt, o.answer, weight: "semibold")
   tx(margin, _e.bodyTop * 1pt + 16pt, o.lead, size: "small", fill: soft)
   // The counts line, then each detail the part states: its name beside its values.
@@ -2630,7 +2639,8 @@
     }
     let first = n * per-page
     let last = calc.min(count, first + per-page)
-    _head(none, h.title, lead: h.question)
+    _head(if n == 0 { h.at("section", default: none) } else { h.at("continued", default: none) }, h.title,
+      lead: h.question, label-style: (size: "small", font: sans, fill: soft))
     if n > 0 { txr(body-right, _e.bodyTop * 1pt - 6pt, 240pt, "(" + str(first + 1) + "–" + str(last) + " / " + str(count) + ")", size: "small", fill: soft) }
     if n == 0 {
       tx(margin, _e.bodyTop * 1pt, h.answer, weight: "semibold")
@@ -2710,7 +2720,8 @@
       if _foot-look != "sheet" { plates-foot() }
       pagebreak()
     }
-    _head(none, c.title, lead: c.question)
+    _head(if n == 0 { c.at("section", default: none) } else { c.at("continued", default: none) }, c.title,
+      lead: c.question, label-style: (size: "small", font: sans, fill: soft))
     let rows-top = _e.bodyTop * 1pt + 24pt
     tx(margin, _e.bodyTop * 1pt, c.answer, weight: "semibold")
     tx(margin, _e.bodyTop * 1pt + 16pt, c.lead, size: "small", fill: soft, font: lead-font, style: lead-style)
@@ -2865,7 +2876,7 @@
   // repository's structure page and before the index; none without a checkout or with no part owning a file.
   if r.at("opened", default: none) != none {
     pagebreak()
-    _opened-page(r.opened)
+    _opened-page(r.opened, r.at("carriers", default: (:)).at("archpub-opened", default: (:)))
     if _foot-look != "sheet" { plates-foot() }
   }
 
