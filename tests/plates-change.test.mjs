@@ -223,3 +223,23 @@ test("a change with no unchanged part, and one with no whole tree, leave those n
   assert.match(closed.account, /3/);
   assert.match(closed.account, /docs\/ 2/);
 });
+
+test("changed parts tied on count and difference keep the model's order", () => {
+  const words = wordsOf("en");
+  const c = changeOf(
+    partModel(),
+    {
+      earlier: { name: "v0.1.0", commit: "0".repeat(40) },
+      later: { release: "v0.2.0", commit: "1".repeat(40) },
+      parts: [
+        { id: "b", bytesBefore: 1000, bytesAfter: 1500, kept: 1, altered: 1, added: 0, removed: 0 },
+        { id: "a", bytesBefore: 2000, bytesAfter: 2500, kept: 0, altered: 1, added: 0, removed: 0 },
+      ],
+    },
+    words,
+  );
+  assert.deepEqual(
+    c.rows.map((row) => row.name),
+    ["Beta", "Alpha"],
+  );
+});

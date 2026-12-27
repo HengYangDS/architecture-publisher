@@ -221,3 +221,46 @@ test("a delivery at a checkout with a release tag records the history; one witho
   assert.equal(recordOf({ model, plates: [], facts, history: { releases: [] } }).history, null);
   assert.equal(recordOf({ model, plates: [], facts: recordFacts() }).history, null);
 });
+
+test("two releases of one family share one lane, from the first date to the last", () => {
+  const words = wordsOf("en");
+  const h = historyOf(
+    {
+      releases: [
+        {
+          name: "v1.1",
+          commit: "0".repeat(40),
+          date: "2026-01-01",
+          time: 1767225600,
+          commits: 0,
+          files: 0,
+        },
+        {
+          name: "v1.2",
+          commit: "1".repeat(40),
+          date: "2026-01-03",
+          time: 1767398400,
+          commits: 4,
+          files: 2,
+        },
+        {
+          name: "v2.1",
+          commit: "2".repeat(40),
+          date: "2026-01-05",
+          time: 1767571200,
+          commits: 2,
+          files: 1,
+        },
+      ],
+    },
+    words,
+  );
+  assert.deepEqual(h.families, [
+    { name: "v1", count: 2, from: "2026-01-01", to: "2026-01-03" },
+    { name: "v2", count: 1, from: "2026-01-05", to: "2026-01-05" },
+  ]);
+  assert.deepEqual(
+    h.rows.map((row) => row.family),
+    ["v1", "v1", "v2"],
+  );
+});

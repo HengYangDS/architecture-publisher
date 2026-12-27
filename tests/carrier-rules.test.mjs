@@ -84,3 +84,13 @@ test("a linear scale's ticks cover a maximum between fifty and a hundred", () =>
   assert.deepEqual(scale.ticks, [0, 20, 40, 60]);
   assert.deepEqual(scaleFor([51, 52]).ticks, [0, 20, 40]);
 });
+
+test("a heavy tail declares a square-root or log1p scale with its ticks", () => {
+  const root = scaleFor([1, 5, 5, 100]);
+  assert.equal(root.kind, "sqrt");
+  assert.equal(root.max, 100);
+  assert.ok(root.ticks.includes(100));
+  const log = scaleFor([1, 1, 1, 5000]);
+  assert.equal(log.kind, "log1p");
+  assert.deepEqual(log.ticks, [0, 1, 10, 100, 1000, 5000]);
+});
