@@ -3,7 +3,7 @@
 ## Context
 
 See the proposal and the committee record at
-[`docs/research/carriers-committee-2026-12-27.md`](../../../docs/research/carriers-committee-2026-12-27.md).
+[`docs/research/carriers-committee-2026-12-27.md`](../../../../docs/research/carriers-committee-2026-12-27.md).
 The owner approved the committee's recommended design on 2026-12-27 (「按推荐方案推进」). The four late pages
 sit between the plates and the index, each answering one question in a fixed 1600 × 900 pt landscape page of six
 page styles that share one record.
