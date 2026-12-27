@@ -8,6 +8,8 @@ remain pre-release contracts and may contain incompatible changes.
 
 ## [Unreleased]
 
+## [0.31.0] - 2026-12-27
+
 ### Added
 
 - The page carries the model's spine. It is titled with the model's question and describes itself with the
@@ -2122,6 +2124,7 @@ feedback_links=false` turns off; no text of a page is lost, and the edition, its
   during initial qualification.
 
 [in-toto Statement v1]: https://github.com/in-toto/attestation/blob/main/spec/v1/statement.md
+[0.31.0]: https://github.com/HengYangDS/architecture-publisher/releases/tag/v0.31.0
 [0.30.0]: https://github.com/HengYangDS/architecture-publisher/releases/tag/v0.30.0
 [0.29.0]: https://github.com/HengYangDS/architecture-publisher/releases/tag/v0.29.0
 [0.28.0]: https://github.com/HengYangDS/architecture-publisher/releases/tag/v0.28.0
