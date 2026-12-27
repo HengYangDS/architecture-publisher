@@ -109,8 +109,7 @@ export function openedOf(model, facts, words) {
       legend.push({ mark: "leaves", text: words.legend.leaves });
     if (shown.some((column) => !column.leaves))
       legend.push({ mark: "arrives", text: words.legend.arrives });
-    if (shown.length > 0)
-      legend.push({ mark: "dot", text: words.legend.dot });
+    if (shown.length > 0) legend.push({ mark: "dot", text: words.legend.dot });
     return {
       title: words.title(component.label),
       lead: words.lead,

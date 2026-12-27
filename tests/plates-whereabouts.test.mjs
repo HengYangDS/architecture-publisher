@@ -155,18 +155,16 @@ test("a sparse grid is never drawn as a matrix; no checkout or no files gives no
       relations: [],
     }),
   );
-  const sparseFacts = factsWith(Object.fromEntries(Array.from({ length: 6 }, (_, i) => [`p${i}`, five(i)])));
+  const sparseFacts = factsWith(
+    Object.fromEntries(Array.from({ length: 6 }, (_, i) => [`p${i}`, five(i)])),
+  );
   const low = whereaboutsOf(sparse, sparseFacts, wordsOf("en"));
   assert.ok(low.density < 0.2);
   assert.equal(low.matrixAllowed, false);
   assert.equal(w.matrixAllowed, false);
   assert.equal(whereaboutsOf(model, {}, wordsOf("en")), null);
   assert.equal(
-    whereaboutsOf(
-      model,
-      { part: () => ({ bytes: 0, files: [] }) },
-      wordsOf("en"),
-    ),
+    whereaboutsOf(model, { part: () => ({ bytes: 0, files: [] }) }, wordsOf("en")),
     null,
   );
 });
@@ -196,7 +194,10 @@ test("the page stands after the plate and before the index, and carries its answ
     "B",
     "2 parts in 3 places",
   ])
-    assert.ok(texts.some((text) => text.includes(said)), `${said}: ${texts.join(" | ")}`);
+    assert.ok(
+      texts.some((text) => text.includes(said)),
+      `${said}: ${texts.join(" | ")}`,
+    );
 });
 
 test("every language sets its repository's structure page in its words", async (t) => {
@@ -207,7 +208,9 @@ test("every language sets its repository's structure page in its words", async (
   });
   for (const locale of ["en", "zh-CN", "zh-TW", "es", "ko"]) {
     const words = wordsOf(locale);
-    assert.ok(words.question.length > 0 && words.answer({ parts: 2, places: 2, shared: 1 }).length > 0);
+    assert.ok(
+      words.question.length > 0 && words.answer({ parts: 2, places: 2, shared: 1 }).length > 0,
+    );
     assert.ok(words.sharedHeading.length > 0 && words.partsHeading.length > 0);
   }
   const set = await evalPlates(t, { model, plates: [plateOf(1, ["a", "b"])], facts }, PAGE);

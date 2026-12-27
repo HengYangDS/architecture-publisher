@@ -55,7 +55,8 @@ export function median(values) {
 function ticksOf(kind, max) {
   if (max <= 0) return [0];
   if (kind === "linear") {
-    const step = max <= 10 ? 2 : max <= 50 ? 10 : max <= 500 ? 100 : Math.pow(10, Math.floor(Math.log10(max)));
+    const step =
+      max <= 10 ? 2 : max <= 50 ? 10 : max <= 500 ? 100 : Math.pow(10, Math.floor(Math.log10(max)));
     const ticks = [];
     for (let value = 0; value <= max; value += step) ticks.push(value);
     return ticks;
@@ -74,7 +75,12 @@ export function scaleFor(counts) {
   const max = Math.max(0, ...counts);
   if (max <= 0) return { kind: "linear", max: 0, ticks: [0] };
   const mid = median(counts.filter((value) => value > 0));
-  const kind = mid > 0 && max > SCALE_SPREAD * 100 * mid ? "log1p" : mid > 0 && max > SCALE_SPREAD * mid ? "sqrt" : "linear";
+  const kind =
+    mid > 0 && max > SCALE_SPREAD * 100 * mid
+      ? "log1p"
+      : mid > 0 && max > SCALE_SPREAD * mid
+        ? "sqrt"
+        : "linear";
   return { kind, max, ticks: ticksOf(kind, max) };
 }
 

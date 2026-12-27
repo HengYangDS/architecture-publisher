@@ -56,7 +56,16 @@ test("a part's directory line lists shortest unique suffixes", async (t) => {
   const set = await evalPlates(t, { model, plates: [plateOf(1, ["a", "b"])], facts }, PAGE);
   const where = set.headings.find(({ label }) => label === "archpub-whereabouts")?.page;
   const texts = set.boxes.filter(({ page }) => page === where).map(({ text }) => text);
-  assert.ok(texts.some((text) => text.includes("core 1 KB")), texts.join(" | "));
-  assert.ok(texts.some((text) => text.includes("web 0.5 KB")), texts.join(" | "));
-  assert.ok(texts.some((text) => text.includes("other 2 KB")), texts.join(" | "));
+  assert.ok(
+    texts.some((text) => text.includes("core 1 KB")),
+    texts.join(" | "),
+  );
+  assert.ok(
+    texts.some((text) => text.includes("web 0.5 KB")),
+    texts.join(" | "),
+  );
+  assert.ok(
+    texts.some((text) => text.includes("other 2 KB")),
+    texts.join(" | "),
+  );
 });

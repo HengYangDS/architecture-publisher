@@ -37,7 +37,9 @@ test("a title wider than the body is refused", async (t) => {
 
 test("a legend wider than the body is refused", async (t) => {
   const input = withRecord((w) => {
-    w.legend[0].text = "A legend sentence that runs past the body's right margin. ".repeat(8).trim();
+    w.legend[0].text = "A legend sentence that runs past the body's right margin. "
+      .repeat(8)
+      .trim();
   });
   await assert.rejects(evalPlates(t, input, "1"), refused);
 });

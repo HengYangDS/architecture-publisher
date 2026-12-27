@@ -23,7 +23,10 @@ test("a matrix is allowed only at density 0.20 and when the grid fits one page",
   assert.equal(MATRIX_DENSITY, 0.2);
   assert.equal(matrixAllowed({ cells: 20, parts: 10, directories: 10, fitsOnePage: true }), true);
   assert.equal(matrixAllowed({ cells: 19, parts: 10, directories: 10, fitsOnePage: true }), false);
-  assert.equal(matrixAllowed({ cells: 100, parts: 10, directories: 10, fitsOnePage: false }), false);
+  assert.equal(
+    matrixAllowed({ cells: 100, parts: 10, directories: 10, fitsOnePage: false }),
+    false,
+  );
   assert.equal(matrixAllowed({ cells: 0, parts: 10, directories: 10, fitsOnePage: true }), false);
   // ETHOS at pin 4521849: 145 of 38 × 91 is 0.0419, far below the line.
   assert.equal(matrixAllowed({ cells: 145, parts: 38, directories: 91, fitsOnePage: true }), false);

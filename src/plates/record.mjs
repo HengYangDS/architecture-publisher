@@ -417,11 +417,19 @@ export function platesRecord(input) {
     if (page) Object.assign(page, { section: entry.section, continued: entry.continued });
   };
   if (whereaboutsPage)
-    addCarrier("archpub-whereabouts", 1, whereaboutsPage.title, whereaboutsPage.question, whereaboutsPage);
+    addCarrier(
+      "archpub-whereabouts",
+      1,
+      whereaboutsPage.title,
+      whereaboutsPage.question,
+      whereaboutsPage,
+    );
   if (openedPage && openedPage.length)
     addCarrier("archpub-opened", 2, words.opened.heading, openedPage[0].question, null);
-  if (historyPage) addCarrier("archpub-history", 3, historyPage.title, historyPage.question, historyPage);
-  if (changePage) addCarrier("archpub-change", 4, changePage.title, changePage.question, changePage);
+  if (historyPage)
+    addCarrier("archpub-history", 3, historyPage.title, historyPage.question, historyPage);
+  if (changePage)
+    addCarrier("archpub-change", 4, changePage.title, changePage.question, changePage);
   return {
     locale: model.locale,
     title: model.title,

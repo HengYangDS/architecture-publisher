@@ -27,7 +27,8 @@ export const OPENED = Object.freeze({
     title: (label) => `${label}, opened`,
     lead: "The part the most relations touch that fits on one page, its files at the pinned commit and the file that carries each relation.",
     question: "Which files make up this part, and which of them does each relation cite?",
-    answer: (c) => `${c.files} ${c.files === 1 ? "file" : "files"}, ${c.kb} KB, ${c.relations} ${c.relations === 1 ? "relation" : "relations"} citing a file of the part.`,
+    answer: (c) =>
+      `${c.files} ${c.files === 1 ? "file" : "files"}, ${c.kb} KB, ${c.relations} ${c.relations === 1 ? "relation" : "relations"} citing a file of the part.`,
     files: (count) => `${count} ${count === 1 ? "file" : "files"}`,
     relations: (count) => `${count} ${count === 1 ? "relation" : "relations"}`,
     file: "File",
@@ -87,7 +88,8 @@ export const OPENED = Object.freeze({
     title: (label) => `${label}, abierta`,
     lead: "La pieza que más relaciones tocan y que cabe en una página, con sus archivos en el commit fijado y el archivo que lleva cada relación.",
     question: "¿Qué archivos componen esta pieza y cuáles de ellos cita cada relación?",
-    answer: (c) => `${c.files} ${c.files === 1 ? "archivo" : "archivos"}, ${c.kb} KB, ${c.relations} ${c.relations === 1 ? "relación" : "relaciones"} que cita${c.relations === 1 ? "" : "n"} un archivo de la pieza.`,
+    answer: (c) =>
+      `${c.files} ${c.files === 1 ? "archivo" : "archivos"}, ${c.kb} KB, ${c.relations} ${c.relations === 1 ? "relación" : "relaciones"} que cita${c.relations === 1 ? "" : "n"} un archivo de la pieza.`,
     files: (count) => `${count} ${count === 1 ? "archivo" : "archivos"}`,
     relations: (count) => `${count} ${count === 1 ? "relación" : "relaciones"}`,
     file: "Archivo",
@@ -107,7 +109,8 @@ export const OPENED = Object.freeze({
     title: (label) => `${label}, 펼친 모습`,
     lead: "한 쪽에 담기는 부품 가운데 관계가 가장 많이 닿는 부품을, 고정된 커밋의 파일과 각 관계를 담은 파일과 함께 펼쳐 보여 줍니다.",
     question: "이 부품은 어떤 파일로 이루어지고, 각 관계는 그중 어떤 파일을 인용하나?",
-    answer: (c) => `파일 ${c.files}개, ${c.kb} KB, 이 부품의 파일을 인용하는 관계 ${c.relations}개.`,
+    answer: (c) =>
+      `파일 ${c.files}개, ${c.kb} KB, 이 부품의 파일을 인용하는 관계 ${c.relations}개.`,
     files: (count) => `파일 ${count}개`,
     relations: (count) => `관계 ${count}개`,
     file: "파일",

@@ -78,7 +78,11 @@ export function historyOf(history, words) {
     title: words.title,
     lead: words.lead,
     question: words.question,
-    answer: words.answer({ releases: rows.length, days: lastDay - firstDay + 1, families: families.length }),
+    answer: words.answer({
+      releases: rows.length,
+      days: lastDay - firstDay + 1,
+      families: families.length,
+    }),
     rows,
     families,
     scale,

@@ -26,7 +26,8 @@ export const CARRIER = Object.freeze({
     section: (n) => `Repository ${n}/4`,
     continued: (n) => `Repository ${n}/4 cont.`,
     row: (n) => `Repository ${n}`,
-    questions: (count) => `${count} ${count === 1 ? "repository question" : "repository questions"}`,
+    questions: (count) =>
+      `${count} ${count === 1 ? "repository question" : "repository questions"}`,
   }),
   "zh-CN": Object.freeze({
     group: "仓库",
@@ -47,7 +48,8 @@ export const CARRIER = Object.freeze({
     section: (n) => `Repositorio ${n}/4`,
     continued: (n) => `Repositorio ${n}/4 (cont.)`,
     row: (n) => `Repositorio ${n}`,
-    questions: (count) => `${count} ${count === 1 ? "pregunta del repositorio" : "preguntas del repositorio"}`,
+    questions: (count) =>
+      `${count} ${count === 1 ? "pregunta del repositorio" : "preguntas del repositorio"}`,
   }),
   ko: Object.freeze({
     group: "저장소 절",
@@ -64,4 +66,5 @@ keyedByLanguage("the repository section's words", CARRIER);
  * @param {string | null | undefined} locale
  * @returns {Readonly<CarrierWords>}
  */
-export const carrierWordsOf = (locale) => CARRIER[locale ?? DEFAULT_LOCALE] ?? CARRIER[DEFAULT_LOCALE];
+export const carrierWordsOf = (locale) =>
+  CARRIER[locale ?? DEFAULT_LOCALE] ?? CARRIER[DEFAULT_LOCALE];

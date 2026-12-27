@@ -74,24 +74,19 @@ The data shapes, measured on the ETHOS edition at pin 4521849:
    grouping key, and thresholds from one module `src/plates/carrier-rules.mjs`. Formatting (KB, signed bytes,
    counts) lives in the words and sizes modules. `src/sources/change.mjs` additionally reads the two pins' whole
    tree diff and attributes files to owned parts or unowned top-level directories, so that 53 = 5 + 48 is shown.
-7. **Carrier shell and tokens.** New Typst helpers `_carrier-head`, `_carrier-answer`, `_carrier-key` and
-   `_carrier-columns` sit beside `_head`, `_summary` and the list helpers without changing them, so the contents
-   and index bytes stay untouched. Each style in `src/house.json` gains an optional `page.carrier` block
-   (`pitch`, `bar`, `markMin`, `axisWeight`, `unit`, `keyAt`, `columns`, `sheetBlock`); absent values derive from
-   the existing tokens. Styles with a side region keep body, side and key in their regions; `drawing` draws its
-   own carrier sheet block and page number. Tests require the same record to draw the same page and mark counts
-   in all six styles.
-8. **Gates and thresholds (derived measures and protected outcomes).** The protected outcome is a page a reader
-   can read at a glance and check; the derived measures are: record density for the matrix choice (0.20; below
-   it a matrix is refused); non-zero mark length at least 2 pt (below it the scale changes or the value prints
-   as a number only); no more than one zero-row per unchanged set (one summary, never per-row zeros); every
-   continuation carries range and repeated head; and the four balance measures already used on plates (largest
-   blank rectangle ≤ 0.12 of the body, no blank band ≥ 96 pt, hole share ≤ 0.4, centroid offset ≤ 0.12), which
-   apply to multi-item carrier bodies while a declared continuation's last page and a single-statement page are
-   exempted by a rule in `carrier-rules.mjs`. A page that fails is re-flowed once by deterministic rules and
-   then refused (`plates_carrier_unbalanced`, `plates_carrier_no_answer`, `plates_carrier_sparse_matrix`,
-   `plates_carrier_scale_undeclared`, `plates_carrier_short_page`). Gates record first (manifest) and refuse
-   after calibration on the 12 published works.
+7. **Carrier shell across the six styles.** The four pages draw through the existing `_head` (with the
+   section label in its label slot, in the small soft label style) and `plates-foot`, and add no page-block of
+   their own, so the contents' and index's helpers and bytes stay untouched and every style's own head, foot and
+   regions apply. Tests require the same record to draw the same section labels and page count in all six styles
+   and five languages. Per-style `page.carrier` tokens and a drawing sheet block are deferred to a follow-up
+   Change, to be designed with the rest of the calibration against the 12 published works.
+8. **Thresholds and gates.** The thresholds live once in `src/plates/carrier-rules.mjs` and are read by the
+   record builders and the tests: matrix density 0.20, minimum mark 2 pt, scale spread 10, day-slot capacity,
+   continuation share 0.5 and the balance measures the plates already use. The pages refuse what does not fit
+   with their existing refusals (`plates_*_too_long`, `plates_opened_part_too_long`). The record-only gate set
+   (`plates_carrier_unbalanced`, `plates_carrier_no_answer`, `plates_carrier_sparse_matrix`,
+   `plates_carrier_scale_undeclared`, `plates_carrier_short_page`) and their calibration against the 12 published
+   works are deferred to the follow-up Change, because recording in the manifest touches every delivered work.
 9. **Migration order.** (a) carrier shell, rules and tokens with record-only gates; (b) change page, the smallest
    move from the old record; (c) history page with axis and lanes; (d) repository structure registers; (e) tighten
    gates and rewrite the specification and its old tests. Each step has its own tests and can be reverted alone.

@@ -27,9 +27,11 @@ export const CHANGE = Object.freeze({
     lead: (earlier, later) =>
       `What changed between ${earlier} and ${later}: each part's files kept, altered, added and removed, with its bytes at the two pins.`,
     question: "What changed from the release before to the pinned commit?",
-    answer: (c) => `${c.parts} parts own files; ${c.changedParts} changed: ${c.altered} files altered, ${c.added} added, ${c.removed} removed.`,
+    answer: (c) =>
+      `${c.parts} parts own files; ${c.changedParts} changed: ${c.altered} files altered, ${c.added} added, ${c.removed} removed.`,
     unchanged: (count, kept, names) => `${count} parts unchanged (${kept} files kept): ${names}.`,
-    account: (changed, owned, unowned, groups) => `Whole tree: ${changed} files changed = ${owned} owned by parts + ${unowned} unowned${groups ? ` (${groups})` : ""}.`,
+    account: (changed, owned, unowned, groups) =>
+      `Whole tree: ${changed} files changed = ${owned} owned by parts + ${unowned} unowned${groups ? ` (${groups})` : ""}.`,
     kept: (count) => `${count} kept`,
     altered: (count) => `${count} altered`,
     added: (count) => `${count} added`,
@@ -40,9 +42,11 @@ export const CHANGE = Object.freeze({
     lead: (earlier, later) =>
       `从 ${earlier} 到 ${later} 的变化：每个部件的文件保留、改动、新增、删除了哪些，以及它在两个固定提交的字节数。`,
     question: "上一个版本到固定提交之间，什么变了？",
-    answer: (c) => `${c.parts} 个部件中 ${c.changedParts} 个发生变化：改动 ${c.altered} 个文件、新增 ${c.added} 个、删除 ${c.removed} 个。`,
+    answer: (c) =>
+      `${c.parts} 个部件中 ${c.changedParts} 个发生变化：改动 ${c.altered} 个文件、新增 ${c.added} 个、删除 ${c.removed} 个。`,
     unchanged: (count, kept, names) => `${count} 个部件未变（保留 ${kept} 个文件）：${names}。`,
-    account: (changed, owned, unowned, groups) => `整棵树改动 ${changed} 个文件 = 部件拥有 ${owned} 个 + 未归属 ${unowned} 个${groups ? `（${groups}）` : ""}。`,
+    account: (changed, owned, unowned, groups) =>
+      `整棵树改动 ${changed} 个文件 = 部件拥有 ${owned} 个 + 未归属 ${unowned} 个${groups ? `（${groups}）` : ""}。`,
     kept: (count) => `保留 ${count}`,
     altered: (count) => `改动 ${count}`,
     added: (count) => `新增 ${count}`,
@@ -53,9 +57,11 @@ export const CHANGE = Object.freeze({
     lead: (earlier, later) =>
       `從 ${earlier} 到 ${later} 的變化：每個部件的檔案保留、改動、新增、刪除了哪些，以及它在兩個固定提交的位元組數。`,
     question: "上一個版本到固定提交之間，什麼變了？",
-    answer: (c) => `${c.parts} 個部件中 ${c.changedParts} 個發生變化：改動 ${c.altered} 個檔案、新增 ${c.added} 個、刪除 ${c.removed} 個。`,
+    answer: (c) =>
+      `${c.parts} 個部件中 ${c.changedParts} 個發生變化：改動 ${c.altered} 個檔案、新增 ${c.added} 個、刪除 ${c.removed} 個。`,
     unchanged: (count, kept, names) => `${count} 個部件未變（保留 ${kept} 個檔案）：${names}。`,
-    account: (changed, owned, unowned, groups) => `整棵樹改動 ${changed} 個檔案 = 部件擁有 ${owned} 個 + 未歸屬 ${unowned} 個${groups ? `（${groups}）` : ""}。`,
+    account: (changed, owned, unowned, groups) =>
+      `整棵樹改動 ${changed} 個檔案 = 部件擁有 ${owned} 個 + 未歸屬 ${unowned} 個${groups ? `（${groups}）` : ""}。`,
     kept: (count) => `保留 ${count}`,
     altered: (count) => `改動 ${count}`,
     added: (count) => `新增 ${count}`,
@@ -66,9 +72,12 @@ export const CHANGE = Object.freeze({
     lead: (earlier, later) =>
       `Qué cambió entre ${earlier} y ${later}: los archivos de cada parte conservados, modificados, añadidos y eliminados, con sus bytes en los dos commits.`,
     question: "¿Qué cambió entre la versión anterior y el commit fijado?",
-    answer: (c) => `De ${c.parts} partes, ${c.changedParts} cambiaron: ${c.altered} archivos modificados, ${c.added} añadidos y ${c.removed} eliminados.`,
-    unchanged: (count, kept, names) => `${count} partes sin cambios (${kept} archivos conservados): ${names}.`,
-    account: (changed, owned, unowned, groups) => `Árbol completo: ${changed} archivos cambiados = ${owned} de partes + ${unowned} sin dueño${groups ? ` (${groups})` : ""}.`,
+    answer: (c) =>
+      `De ${c.parts} partes, ${c.changedParts} cambiaron: ${c.altered} archivos modificados, ${c.added} añadidos y ${c.removed} eliminados.`,
+    unchanged: (count, kept, names) =>
+      `${count} partes sin cambios (${kept} archivos conservados): ${names}.`,
+    account: (changed, owned, unowned, groups) =>
+      `Árbol completo: ${changed} archivos cambiados = ${owned} de partes + ${unowned} sin dueño${groups ? ` (${groups})` : ""}.`,
     kept: (count) => `${count} ${count === 1 ? "conservado" : "conservados"}`,
     altered: (count) => `${count} ${count === 1 ? "modificado" : "modificados"}`,
     added: (count) => `${count} ${count === 1 ? "añadido" : "añadidos"}`,
@@ -79,9 +88,12 @@ export const CHANGE = Object.freeze({
     lead: (earlier, later) =>
       `${earlier}에서 ${later}까지의 변화: 각 부분이 보존·변경·추가·삭제한 파일과 두 커밋에서의 바이트 수입니다.`,
     question: "이전 릴리스에서 고정 커밋까지 무엇이 바뀌었나?",
-    answer: (c) => `파일을 가진 ${c.parts}개 부분 중 ${c.changedParts}개가 바뀌었습니다: ${c.altered}개 변경, ${c.added}개 추가, ${c.removed}개 삭제.`,
-    unchanged: (count, kept, names) => `변하지 않은 ${count}개 부분(${kept}개 파일 보존): ${names}.`,
-    account: (changed, owned, unowned, groups) => `전체 트리: ${changed}개 파일 변경 = 부분 소유 ${owned}개 + 미소유 ${unowned}개${groups ? ` (${groups})` : ""}.`,
+    answer: (c) =>
+      `파일을 가진 ${c.parts}개 부분 중 ${c.changedParts}개가 바뀌었습니다: ${c.altered}개 변경, ${c.added}개 추가, ${c.removed}개 삭제.`,
+    unchanged: (count, kept, names) =>
+      `변하지 않은 ${count}개 부분(${kept}개 파일 보존): ${names}.`,
+    account: (changed, owned, unowned, groups) =>
+      `전체 트리: ${changed}개 파일 변경 = 부분 소유 ${owned}개 + 미소유 ${unowned}개${groups ? ` (${groups})` : ""}.`,
     kept: (count) => `보존 ${count}`,
     altered: (count) => `변경 ${count}`,
     added: (count) => `추가 ${count}`,

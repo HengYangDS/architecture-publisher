@@ -24,7 +24,6 @@ function ownedAt(model, root, commit) {
   return owned;
 }
 
-
 /**
  * The whole tree's changed files between two commits, split into the files a part owns at either pin and the rest,
  * grouped by top-level directory; a file at the repository's root stands in the group `/`.
@@ -35,7 +34,15 @@ function ownedAt(model, root, commit) {
  * @returns {WholeTree}
  */
 function wholeTreeBetween(root, earlier, later, owned) {
-  const diff = readGit(root, ["diff-tree", "-r", "--no-renames", "--name-status", "-z", earlier, later]);
+  const diff = readGit(root, [
+    "diff-tree",
+    "-r",
+    "--no-renames",
+    "--name-status",
+    "-z",
+    earlier,
+    later,
+  ]);
   if (diff.status !== 0) return { changed: 0, owned: 0, unowned: 0, groups: [] };
   const fields = diff.stdout.toString("utf8").split("\0").filter(Boolean);
   const unowned = new Map();
@@ -54,7 +61,10 @@ function wholeTreeBetween(root, earlier, later, owned) {
   }
   const groups = [...unowned.entries()]
     .map(([directory, files]) => ({ directory, files }))
-    .sort((a, b) => b.files - a.files || (a.directory < b.directory ? -1 : a.directory > b.directory ? 1 : 0));
+    .sort(
+      (a, b) =>
+        b.files - a.files || (a.directory < b.directory ? -1 : a.directory > b.directory ? 1 : 0),
+    );
   return { changed, owned: ownedChanged, unowned: changed - ownedChanged, groups };
 }
 

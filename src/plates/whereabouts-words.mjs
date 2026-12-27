@@ -21,7 +21,8 @@ export const WHEREABOUTS = Object.freeze({
     title: "Where each part lives in the repository",
     lead: "The files each part owns, by the directory that holds them directly, at the pinned commit. A part that owns no file is not listed.",
     question: "Where does each part live in the repository, and where do parts share a directory?",
-    answer: (c) => `${c.parts} parts in ${c.places} places; ${c.shared} ${c.shared === 1 ? "directory is" : "directories are"} shared by two or more parts.`,
+    answer: (c) =>
+      `${c.parts} parts in ${c.places} places; ${c.shared} ${c.shared === 1 ? "directory is" : "directories are"} shared by two or more parts.`,
     sharedHeading: "Shared directories",
     partsHeading: "Parts",
     directory: "Directory",
@@ -76,7 +77,8 @@ export const WHEREABOUTS = Object.freeze({
     title: "Dónde vive cada pieza en el repositorio",
     lead: "Los archivos que posee cada pieza, por el directorio que los contiene directamente, en el commit fijado. Una pieza que no posee archivos no aparece.",
     question: "¿Dónde vive cada pieza en el repositorio y qué directorios comparten varias piezas?",
-    answer: (c) => `${c.parts} piezas en ${c.places} lugares; ${c.shared} directorios son compartidos por dos o más piezas.`,
+    answer: (c) =>
+      `${c.parts} piezas en ${c.places} lugares; ${c.shared} directorios son compartidos por dos o más piezas.`,
     sharedHeading: "Directorios compartidos",
     partsHeading: "Piezas",
     directory: "Directorio",
@@ -95,7 +97,8 @@ export const WHEREABOUTS = Object.freeze({
     title: "각 부품이 저장소의 어디에 있는지",
     lead: "고정된 커밋에서 각 부품이 가진 파일을, 그 파일을 직접 담고 있는 디렉터리별로 보여 줍니다. 파일이 없는 부품은 나오지 않습니다.",
     question: "각 부품은 저장소의 어디에 있고, 어떤 디렉터리를 여러 부품이 함께 쓰나?",
-    answer: (c) => `${c.parts}개 부품이 ${c.places}곳에 있습니다. ${c.shared}개 디렉터리를 둘 이상의 부품이 함께 씁니다.`,
+    answer: (c) =>
+      `${c.parts}개 부품이 ${c.places}곳에 있습니다. ${c.shared}개 디렉터리를 둘 이상의 부품이 함께 씁니다.`,
     sharedHeading: "공유 디렉터리",
     partsHeading: "부품",
     directory: "디렉터리",
@@ -106,7 +109,8 @@ export const WHEREABOUTS = Object.freeze({
       bar: "누적 막대는 한 부품이 각 디렉터리에 직접 둔 파일의 바이트를 페이지 전체가 같은 0에서 시작하는 선형 눈금으로 나타냅니다. 숫자는 KB(1000바이트)입니다.",
       dark: "가장 짙은 조각은 그 부품의 가장 큰 디렉터리를 표시합니다.",
       line: "선은 부품의 가장 위와 가장 아래 디렉터리를 잇습니다.",
-      shared: "공유 디렉터리는 둘 이상의 부품이 파일을 둔 곳이며, 그 행은 각 부품의 바이트를 적습니다.",
+      shared:
+        "공유 디렉터리는 둘 이상의 부품이 파일을 둔 곳이며, 그 행은 각 부품의 바이트를 적습니다.",
     }),
   }),
 });

@@ -106,7 +106,9 @@ export function whereaboutsOf(model, facts, words) {
     owned.push({ component, part, byDirectory });
   }
   if (!owned.length) return null;
-  const allDirectories = [...new Set(owned.flatMap(({ byDirectory }) => [...byDirectory.keys()]))].sort();
+  const allDirectories = [
+    ...new Set(owned.flatMap(({ byDirectory }) => [...byDirectory.keys()])),
+  ].sort();
   const suffixes = shortestSuffixes(allDirectories);
   /** @type {Map<string, { bytes: number, parts: Array<{ id: string, name: string, bytes: number }> }>} */
   const directoryFacts = new Map();
@@ -140,7 +142,12 @@ export function whereaboutsOf(model, facts, words) {
         kb: kbText(bytes),
       }));
       const primary = dirs.reduce((best, one) => (one.bytes > best.bytes ? one : best));
-      const ordered = [primary, ...dirs.filter((one) => one !== primary).sort((a, b) => b.bytes - a.bytes || (a.path < b.path ? -1 : 1))];
+      const ordered = [
+        primary,
+        ...dirs
+          .filter((one) => one !== primary)
+          .sort((a, b) => b.bytes - a.bytes || (a.path < b.path ? -1 : 1)),
+      ];
       return {
         id: component.id,
         label: component.label,
@@ -151,7 +158,17 @@ export function whereaboutsOf(model, facts, words) {
         dirs: ordered.map((one) => ({ ...one, primary: one === primary })),
       };
     })
-    .sort((a, b) => (a.group < b.group ? -1 : a.group > b.group ? 1 : a.label < b.label ? -1 : a.label > b.label ? 1 : 0));
+    .sort((a, b) =>
+      a.group < b.group
+        ? -1
+        : a.group > b.group
+          ? 1
+          : a.label < b.label
+            ? -1
+            : a.label > b.label
+              ? 1
+              : 0,
+    );
   const scale = Math.max(0, ...parts.map((one) => one.bytes));
   const pairs = parts.reduce((total, one) => total + one.dirs.length, 0);
   const density = allDirectories.length ? pairs / (parts.length * allDirectories.length) : 0;
@@ -170,7 +187,12 @@ export function whereaboutsOf(model, facts, words) {
     parts,
     scale,
     density,
-    matrixAllowed: matrixAllowed({ cells: pairs, parts: parts.length, directories: allDirectories.length, fitsOnePage: false }),
+    matrixAllowed: matrixAllowed({
+      cells: pairs,
+      parts: parts.length,
+      directories: allDirectories.length,
+      fitsOnePage: false,
+    }),
     omittedPrefix: commonPrefix(allDirectories),
     legend,
   };
