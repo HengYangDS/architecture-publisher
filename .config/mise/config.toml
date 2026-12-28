@@ -28,7 +28,7 @@ typst = "0.15.1"
 "npm:npm" = "12.2.3"
 node = "26.15.1"
 # ETHOS, the governance release, through the one pin its distribution names.
-"github:HengYangDS/ethos" = "0.3.0-beta.2"
+"github:HengYangDS/ethos" = "0.3.0-beta.3"
 
 [tools."github:tamasfe/taplo"]
 version = "0.10.0"

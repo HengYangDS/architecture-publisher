@@ -10,6 +10,8 @@ remain pre-release contracts and may contain incompatible changes.
 
 ### Changed
 
+- Lock ETHOS `0.3.0-beta.3` instead of `0.3.0-beta.2` and rebind the hook runtime to it. No
+  specification requirement changes (`skip_specs`).
 - Lock ETHOS `0.3.0-beta.2` instead of `0.3.0-beta.1` and rebind the hook runtime to it. No
   specification requirement changes (`skip_specs`).
 - The four pages after the plates now form one named repository section, labelled «仓库 1/4» to «仓库 4/4» in the
