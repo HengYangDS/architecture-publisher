@@ -9,6 +9,7 @@ import { checkBundles, checkParts } from "./bundles.mjs";
 import { normalize } from "./normalize.mjs";
 import { readOverview } from "./overview.mjs";
 import { checkCoverage, isGuidePath, isRelativePath, isStylePath } from "./paths.mjs";
+import { checkStatements, checkStatus } from "./statements.mjs";
 
 import {
   BROWSE,
@@ -22,7 +23,6 @@ import {
   MODEL_VERSION,
   NOT_GLOB,
   REVISION,
-  STATUSES,
   TEXT,
   UNPORTABLE_ID,
   fieldsOf,
@@ -251,6 +251,7 @@ function checkTop(problems, model) {
     if (!Array.isArray(model.limits)) problems.add("model_limits_invalid", "/limits", "list");
     else model.limits.forEach((limit, index) => problems.text(limit, `/limits/${index}`));
   }
+  checkStatements(problems, model);
   if (model.repository !== undefined) {
     const repository = model.repository;
     if (problems.fields(repository, "/repository", REPOSITORY)) {
@@ -298,11 +299,6 @@ function checkList(problems, value, path, check, { minimum = 0 } = {}) {
     ids.add(item.id);
   });
   return value.filter(isRecord);
-}
-
-function checkStatus(problems, value, path) {
-  if (value !== undefined && !STATUSES.includes(value))
-    problems.add("model_status_invalid", path, `must be one of ${STATUSES.join(", ")}`);
 }
 
 /**

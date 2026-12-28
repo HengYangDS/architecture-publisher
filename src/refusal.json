@@ -497,6 +497,24 @@
     "carriedBy": ["model_invalid"],
     "meaning": "`/limits` is not a list; each item must be text, which `model_text_invalid` checks."
   },
+  "model_history_invalid": {
+    "section": "problem",
+    "carriedBy": ["model_invalid"],
+    "meaning": "`/history` is not a list; each item is checked as an object with `name`, `release` and `change`."
+  },
+  "model_changes_invalid": {
+    "section": "problem",
+    "carriedBy": ["model_invalid"],
+    "meaning": "`/changes` is not a list; each item is checked as an object with `name`, `title`, `why`, `what` and optional `parts`."
+  },
+  "model_history_release_unknown": {
+    "section": "refusal",
+    "meaning": "A key node in `/history` names a release tag that is not reachable from the pinned commit's history."
+  },
+  "model_changes_part_unknown": {
+    "section": "refusal",
+    "meaning": "A change in `/changes` names a part id that is no component the model declares."
+  },
   "model_browse_invalid": {
     "section": "problem",
     "carriedBy": ["model_invalid"],

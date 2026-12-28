@@ -3,22 +3,18 @@
  * facts and the model's statements alone. The parts are ranked by rule — among the components that own a file at
  * the pin, the one the most relations touch; ties go to the part more of those relations cite a file of, then the
  * part holding more bytes, then the model's order — and the page opens the first candidate, in that order, whose
- * page fits the body. No checkout, or no component owning a file, gives no page.
+ * page fits the body. The files stand grouped under their directory, each by its name alone; the relations that
+ * touch the part and cite at least one of its files stand as boxes ordered by the mean position of the files they
+ * cite, then the model's order. No checkout, or no component owning a file, gives no page.
  */
 
-import { bandWords, measureWordsOf } from "../locale.mjs";
-import { kbText } from "./sizes.mjs";
-import { platesWordsOf } from "./words.mjs";
-
 /**
+ * @typedef {{ name: string, row: number }} OpenedFile
+ * @typedef {{ path: string, files: OpenedFile[] }} OpenedGroup
+ * @typedef {{ other: string, arrow: string, cited: number[] }} OpenedRelation
  * @typedef {{
- *   title: string, lead: string, question: string, answer: string, counts: string,
- *   details: ReadonlyArray<{ label: string, text: string }>,
- *   fileHeading: string, ageHeading: string,
- *   rows: ReadonlyArray<{ path: string, bytes: number, kb: string, age: string }>,
- *   relations: ReadonlyArray<{ other: string, arrow: string, cited: number[] }>,
- *   scale: number,
- *   legend: Array<{ mark: "bar" | "band" | "leaves" | "arrives" | "dot", text: string, sample?: string }>,
+ *   title: string, question: string, answer: string, groups: OpenedGroup[], relations: OpenedRelation[],
+ *   legend: ReadonlyArray<{ mark: "dot" | "box", text: string }>,
  * }} Opened
  */
 
@@ -58,85 +54,61 @@ export function openedOf(model, facts, words) {
       b.part.bytes - a.part.bytes ||
       a.order - b.order,
   );
-  // A band's words are the plates' own: the days of the spans before the pin, newest first.
-  const names = bandWords(facts.spans, measureWordsOf(model.locale)["file-age-band"]);
-  const list = platesWordsOf(model.locale).list;
-  const labelOf = (/** @type {string} */ id) =>
-    /** @type {string} */ (
-      (
-        model.components.find((/** @type {any} */ one) => one.id === id) ??
-        model.groups.find((/** @type {any} */ one) => one.id === id)
-      )?.label ?? id
-    );
+  /** @type {Map<string, string>} */
+  const labels = new Map(model.components.map((/** @type {any} */ one) => [one.id, one.label]));
+  const labelOf = (/** @type {string} */ id) => labels.get(id) ?? id;
   return owned.map(({ component, part, relations }) => {
-    const rows = part.files.map((/** @type {any} */ file) => ({
-      path: file.path,
-      bytes: file.bytes,
-      kb: kbText(file.bytes),
-      age: names[file.band] ?? names[names.length - 1],
-    }));
+    const files = [...part.files].sort((/** @type {any} */ a, /** @type {any} */ b) =>
+      a.path < b.path ? -1 : a.path > b.path ? 1 : 0,
+    );
     /** @type {Map<string, number>} */
-    const rowOf = new Map(rows.map((row, at) => [row.path, at]));
-    const columns = relations.map((/** @type {any} */ relation) => {
-      const leaves = relation.from === component.id;
-      const otherId = leaves ? relation.to : relation.from;
-      const cited = [
-        ...new Set(
-          /** @type {number[]} */ (
-            (relation.files ?? [])
-              .map((/** @type {string} */ path) => rowOf.get(path))
-              .filter((/** @type {number | undefined} */ at) => at !== undefined)
+    const rowOf = new Map(files.map((file, at) => [file.path, at]));
+    /** @type {OpenedGroup[]} */
+    const groups = [];
+    for (const [row, file] of files.entries()) {
+      const at = file.path.lastIndexOf("/");
+      const directory = at < 0 ? "/" : file.path.slice(0, at + 1);
+      const name = at < 0 ? file.path : file.path.slice(at + 1);
+      const last = groups.at(-1);
+      if (last && last.path === directory) last.files.push({ name, row });
+      else groups.push({ path: directory, files: [{ name, row }] });
+    }
+    const ordered = relations
+      .map((relation, order) => {
+        const leaves = relation.from === component.id;
+        const otherId = leaves ? relation.to : relation.from;
+        const cited = [
+          ...new Set(
+            /** @type {number[]} */ (
+              (relation.files ?? [])
+                .map((/** @type {string} */ path) => rowOf.get(path))
+                .filter((/** @type {number | undefined} */ at) => at !== undefined)
+            ),
           ),
-        ),
-      ].sort((a, b) => a - b);
-      return {
-        other: labelOf(otherId),
-        arrow: leaves ? words.leaves(relation.label) : words.arrives(relation.label),
-        leaves,
-        cited,
-      };
-    });
-    // Only relations that cite at least one file of the part stand as columns; a relation citing none is dropped.
-    const shown = columns.filter((column) => column.cited.length > 0);
-    const kind =
-      model.kinds.find((/** @type {any} */ one) => one.id === component.kind)?.label ?? null;
-    /** @type {Opened["legend"]} */
-    const legend = [
-      { mark: "bar", text: words.legend.bar },
-      { mark: "band", text: words.legend.band, sample: names[0] },
-    ];
-    if (shown.some((column) => column.leaves))
-      legend.push({ mark: "leaves", text: words.legend.leaves });
-    if (shown.some((column) => !column.leaves))
-      legend.push({ mark: "arrives", text: words.legend.arrives });
-    if (shown.length > 0) legend.push({ mark: "dot", text: words.legend.dot });
+        ].sort((a, b) => a - b);
+        const mean = cited.length
+          ? cited.reduce((sum, one) => sum + one, 0) / cited.length
+          : Number.POSITIVE_INFINITY;
+        return {
+          order,
+          mean,
+          other: labelOf(otherId),
+          arrow: leaves ? words.leaves(relation.label) : words.arrives(relation.label),
+          cited,
+        };
+      })
+      .filter((relation) => relation.cited.length > 0)
+      .sort((a, b) => a.mean - b.mean || a.order - b.order);
     return {
       title: words.title(component.label),
-      lead: words.lead,
       question: words.question,
-      answer: words.answer({
-        files: rows.length,
-        kb: kbText(part.bytes),
-        relations: shown.length,
-      }),
-      counts: [
-        kind,
-        words.files(rows.length),
-        `${kbText(part.bytes)} KB`,
-        words.relations(shown.length),
-      ]
-        .filter(Boolean)
-        .join(" · "),
-      details: component.details.map((/** @type {[string, string[]]} */ [name, values]) => ({
-        label: name,
-        text: values.join(list),
-      })),
-      fileHeading: words.file,
-      ageHeading: words.changed,
-      rows,
-      relations: shown.map(({ other, arrow, cited }) => ({ other, arrow, cited })),
-      scale: rows.reduce((most, row) => Math.max(most, row.bytes), 0),
-      legend,
+      answer: words.answer({ files: files.length, relations: ordered.length }),
+      groups,
+      relations: ordered.map(({ other, arrow, cited }) => ({ other, arrow, cited })),
+      legend: [
+        { mark: "dot", text: words.legend.dot },
+        { mark: "box", text: words.legend.box },
+      ],
     };
   });
 }

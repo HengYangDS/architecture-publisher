@@ -399,7 +399,7 @@ export function platesRecord(input) {
   const carrierWords = carrierWordsOf(model.locale);
   const whereaboutsPage = whereaboutsOf(model, facts, words.whereabouts);
   const openedPage = openedOf(model, facts, words.opened);
-  const historyPage = historyOf(input.history, words.history);
+  const historyPage = historyOf(model, input.history, words.history);
   const changePage = changeOf(model, input.change, words.change);
   const carriers = {};
   const carrierOrder = [];

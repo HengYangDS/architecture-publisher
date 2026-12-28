@@ -79,6 +79,54 @@
         "$ref": "#/$defs/text"
       }
     },
+    "history": {
+      "description": "The key nodes of the repository's history: releases the author names, each with the sentence on the change it brought, drawn along the history page's river.",
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["name", "release", "change"],
+        "properties": {
+          "name": {
+            "$ref": "#/$defs/text"
+          },
+          "release": {
+            "$ref": "#/$defs/text"
+          },
+          "change": {
+            "$ref": "#/$defs/text"
+          }
+        }
+      }
+    },
+    "changes": {
+      "description": "The changes between the previous release and the pin: what each was, why it happened and what changed, drawn as cards on the change page.",
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["name", "title", "why", "what"],
+        "properties": {
+          "name": {
+            "$ref": "#/$defs/text"
+          },
+          "title": {
+            "$ref": "#/$defs/text"
+          },
+          "why": {
+            "$ref": "#/$defs/text"
+          },
+          "what": {
+            "$ref": "#/$defs/text"
+          },
+          "parts": {
+            "$ref": "#/$defs/references"
+          }
+        }
+      }
+    },
     "repository": {
       "description": "The repository the model describes, pinned at one commit.",
       "type": "object",

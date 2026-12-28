@@ -32,6 +32,16 @@ test("the releases reachable from the pin are one per commit, oldest first, with
   assert.ok(releases[0].time < releases[1].time);
 });
 
+test("every tag reachable from the pin names its commit's date, a lower tag on the same commit included", async (t) => {
+  const { root, first, second, tip } = await historyRepository(t);
+  const { tags } = historyAt(root, tip);
+  assert.deepEqual(tags, {
+    "v0.1.0": { commit: first, date: "2026-01-01" },
+    "v0.1.1": { commit: first, date: "2026-01-01" },
+    "v0.2.0": { commit: second, date: "2026-01-05" },
+  });
+});
+
 test("a pin before a release lists only the releases reachable from it", async (t) => {
   const { root, first } = await historyRepository(t);
   const { releases } = historyAt(root, first);
@@ -43,7 +53,7 @@ test("a pin before a release lists only the releases reachable from it", async (
 
 test("a repository with no tag reachable has no release", async (t) => {
   const { root, revision } = await repository(t);
-  assert.deepEqual(historyAt(root, revision), { releases: [] });
+  assert.deepEqual(historyAt(root, revision), { releases: [], tags: {} });
 });
 
 test("a release on another line counts from its common ancestor with the release before", async (t) => {

@@ -54,6 +54,14 @@ export function normalize(value, parts, look) {
     license: value.license ?? null,
     scope: value.scope ?? null,
     limits: value.limits ?? [],
+    history: (value.history ?? []).map(({ name, release, change }) => ({ name, release, change })),
+    changes: (value.changes ?? []).map(({ name, title, why, what, parts }) => ({
+      name,
+      title,
+      why,
+      what,
+      parts: parts ? [...parts] : null,
+    })),
     repository: value.repository
       ? {
           name: value.repository.name,

@@ -10,7 +10,7 @@ import { readGit, releaseOf } from "./git.mjs";
  * @typedef {{ name: string, commit: string, date: string, time: number, commits: number, files: number }} Release
  * @param {string} root the repository checkout
  * @param {string} pinned the pin's commit
- * @returns {{ releases: Release[] }}
+ * @returns {{ releases: Release[], tags: Record<string, { commit: string, date: string }> }}
  */
 export function historyAt(root, pinned) {
   const listed = readGit(root, [
@@ -30,7 +30,7 @@ export function historyAt(root, pinned) {
     byCommit.get(commit)?.push(name);
   }
   const commits = [...byCommit.keys()];
-  if (!commits.length) return { releases: [] };
+  if (!commits.length) return { releases: [], tags: {} };
   // One release per commit, named as the pin's own release is: the highest version among the tags on the commit.
   const named = commits.map((commit) => ({
     name: releaseOf(root, commit) ?? /** @type {string} */ (byCommit.get(commit)?.[0]),
@@ -51,7 +51,7 @@ export function historyAt(root, pinned) {
   const dated = new Map();
   for (const line of facts.stdout.toString("utf8").split("\n").filter(Boolean)) {
     const [commit, time, date] = line.split("\t");
-    if (commit && time && date) dated.set(commit, { time: Number(time), date });
+    dated.set(commit, { time: Number(time), date });
   }
   const ordered = named
     .map((one) => ({
@@ -101,5 +101,13 @@ export function historyAt(root, pinned) {
       files,
     });
   }
-  return { releases };
+  /** Every tag name reachable from the pin, with its commit's date. */
+  /** @type {Record<string, { commit: string, date: string }>} */
+  const tags = {};
+  for (const [commit, names] of byCommit) {
+    const date = dated.get(commit)?.date;
+    if (!date) continue;
+    for (const name of names) tags[name] = { commit, date };
+  }
+  return { releases, tags };
 }

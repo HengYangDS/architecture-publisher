@@ -2294,267 +2294,158 @@
   }
 }
 
-/// The repository's structure page: where each part's files stand in the repository at the pin. Rows are the
-/// directories that hold them, with the ancestors that fork to them, indented by the shown ancestors above; columns
-/// are the parts that own files, ordered by the row of their largest directory. A bar is the bytes a part places
-/// directly in a directory, on one scale for the page; the part's largest directory is dark; a line joins the
-/// topmost and bottommost directory of the page's rows a part places files in; a row more than one part places
-/// files in says how many at its right. The legend under the rows names each mark. Rows and columns that do not
-/// fit one page continue on further pages under the same head, each band of rows and columns that holds a cell
-/// on a page of its own (a row band of only forking ancestors takes one page); content that does not fit the
-/// room the rows leave, or a legend wider than the body, is refused.
+/// The repository's structure page: the directories that hold the parts' files at the pin as a tree of boxes, a
+/// box a directory with the labels of the parts that own files under it as chips; a chain of single childless
+/// directories is one box named by the joined path; siblings stand in equal columns by label. The legend under the
+/// tree names the box and the chip. The page is refused when its title, question, answer or legend passes the
+/// body, a piece of a directory's name or of a part's chip passes its column, or the tree does not fit the body.
 #let _whereabouts-page(w) = context {
   let body-right = page-width - margin
-  let set-small = text.with(size: sizes.small, fill: soft, top-edge: "baseline", bottom-edge: "baseline")
-  let set-name = text.with(size: sizes.text, weight: "semibold", fill: ink, top-edge: "baseline", bottom-edge: "baseline")
+  let body-w = body-right - margin
   let lead-font = if _quiet-look { serif } else { sans }
   let lead-style = if _quiet-look { "italic" } else { "normal" }
-  if measure(text(font: display, weight: _title-weight, size: sizes.title, w.title)).width > body-right - margin + 0.5pt {
+  if measure(text(font: display, weight: _title-weight, size: sizes.title, w.title)).width > body-w + 0.5pt {
     panic("plates_structure_page_too_long: the title passes the body")
   }
-  for said in (w.lead, w.question, w.answer) {
-    if measure(text(font: lead-font, size: sizes.text, style: lead-style, said)).width > body-right - margin + 0.5pt {
+  for said in (w.question, w.answer) {
+    if measure(text(font: lead-font, size: sizes.text, style: lead-style, said)).width > body-w + 0.5pt {
+      panic("plates_structure_page_too_long: the question or answer passes the body")
+    }
+  }
+  let set-small = text.with(size: sizes.small, fill: soft, top-edge: "baseline", bottom-edge: "baseline")
+  let legend-pitch = 14pt
+  let legend-gap = 26pt
+  let legend-first = _frame.body-bottom - 12pt - (w.legend.len() - 1) * legend-pitch
+  for entry in w.legend {
+    if measure(set-small(entry.text)).width > body-w - legend-gap + 0.5pt {
       panic("plates_structure_page_too_long: the legend does not fit the body")
     }
   }
-  let legend-width = calc.max(0pt, ..w.legend.map(entry => measure(set-small(entry.text)).width))
-  if legend-width > body-right - margin - 24pt { panic("plates_structure_page_too_long: the legend does not fit the body") }
-  let legend-pitch = 14pt
-  let legend-first = _frame.body-bottom - 12pt - (w.legend.len() - 1) * legend-pitch
-  let draw-legend() = {
-    for (i, entry) in w.legend.enumerate() {
-      let b = legend-first + i * legend-pitch
-      if entry.mark == "bar" { place(top + left, dx: margin, dy: b - 4pt, pdf.artifact(rect(width: 16pt, height: 5pt, fill: mid))) }
-      else if entry.mark == "dark" { place(top + left, dx: margin, dy: b - 4pt, pdf.artifact(rect(width: 16pt, height: 5pt, fill: ink))) }
-      else { place(top + left, dx: margin + 3pt, dy: b, pdf.artifact(text(size: sizes.small, fill: soft, top-edge: "baseline", bottom-edge: "baseline", "2"))) }
-      tx(margin + 24pt, b, entry.text, size: "small", fill: soft)
+  let pad = 7pt
+  let kid-gap = 8pt
+  let box-of(node, width, depth) = {
+    let name-size = if depth == 0 { sizes.head } else { sizes.text }
+    let name-font = if depth == 0 { display } else { sans }
+    let stroke-w = if depth == 0 { _line.rule } else { _line.hair }
+    let stroke-c = if depth == 0 { ink } else { rule }
+    let inner = width - 2 * pad - 2 * stroke-w
+    for piece in _name-pieces(node.label) {
+      if measure(text(font: name-font, weight: "semibold", size: name-size, piece)).width > inner + 0.5pt {
+        panic("plates_structure_page_too_long: a directory name passes its column")
+      }
     }
-  }
-  let rows-top = _e.bodyTop * 1pt + 40pt
-  let drawn = 0
-  // The shared-directories register, on its own pages before the parts.
-  let shared-count = w.shared.len()
-  let line-pitch = 14pt
-  if shared-count > 0 {
-    let room = legend-first - 18pt - (rows-top + 22pt)
-    let body-w = body-right - margin
-    let block(body) = box(width: body-w, { set par(leading: line-pitch, spacing: line-pitch); set-small(body) })
-    let count-text(entry) = str(entry.at("count", default: entry.parts.len())) + " · " + entry.parts.map(one => one.name + " " + one.kb + " KB").join(" · ")
-    let one-line = measure(block("Ag")).height
-    for entry in w.shared {
-      for one in entry.parts {
-        if calc.max(0pt, .._name-pieces(one.name + " " + one.kb + " KB").map(piece => measure(set-small(piece)).width)) > body-w + 0.5pt {
-          panic("plates_structure_page_too_long: a piece of a shared directory row is wider than the body")
+    for chip in node.chips {
+      for piece in _name-pieces(chip) {
+        if measure(text(size: sizes.small, piece)).width > inner - 12pt + 0.5pt {
+          panic("plates_structure_page_too_long: a part's chip passes its column")
         }
       }
     }
-    let heights = w.shared.map(entry => 30pt + calc.max(0pt, measure(block(count-text(entry))).height - one-line))
-    let pages = ()
-    let current = ()
-    let used = 0pt
-    for (i, entry) in w.shared.enumerate() {
-      let hgt = heights.at(i)
-      if hgt > room { panic("plates_structure_page_too_long: a shared directory row is taller than a page") }
-      if used + hgt > room and current.len() > 0 {
-        pages.push((rows: current, end: used))
-        current = ()
-        used = 0pt
-      }
-      current.push((i: i, y: used, h: hgt))
-      used += hgt
-    }
-    if current.len() > 0 { pages.push((rows: current, end: used)) }
-    for (p, page) in pages.enumerate() {
-      if p > 0 {
-        if _foot-look != "sheet" { plates-foot() }
-        pagebreak()
-      }
-      _head(if p == 0 { w.at("section", default: none) } else { w.at("continued", default: none) }, w.title,
-        lead: w.question, label-style: (size: "small", font: sans, fill: soft))
-      if p == 0 {
-        tx(margin, _e.bodyTop * 1pt, w.answer, weight: "semibold")
-        tx(margin, _e.bodyTop * 1pt + 16pt, w.lead, size: "small", fill: soft, font: lead-font, style: lead-style)
-      } else {
-        let first = page.rows.first().i
-        let last = page.rows.last().i
-        txr(body-right, _e.bodyTop * 1pt - 6pt, 240pt, "(" + str(first + 1) + "–" + str(last + 1) + " / " + str(shared-count) + ")", size: "small", fill: soft)
-      }
-      tx(margin, rows-top, upper(w.sharedHeading), size: "small", weight: "semibold", fill: soft)
-      for placed in page.rows {
-        let entry = w.shared.at(placed.i)
-        let y = rows-top + 22pt + placed.y
-        tx(margin, y, entry.path, weight: "semibold")
-        txr(margin + _half, y, 120pt, entry.kb + " KB", size: "small", fill: soft)
-        tx(margin, y + 14pt, count-text(entry), size: "small", fill: soft, w: body-w, pitch: line-pitch)
-        let extra = placed.h - 30pt
-        place(top + left, dx: margin, dy: y + 20pt + extra, pdf.artifact(line(length: body-w, stroke: _line.hair + rule)))
-      }
-      draw-legend()
-      drawn += 1
-    }
-  }
-  // The parts register: group headers and part rows, two halves a page, each row a stacked bar and its directory line.
-  let col-width = _half
-  let name-width = calc.max(0pt, ..w.parts.map(part => measure(set-name(part.label)).width))
-  let total-width = calc.max(0pt, ..w.parts.map(part => measure(set-small(part.kb + " KB · " + part.filesText)).width))
-  if name-width + total-width + 48pt > col-width {
-    panic("plates_structure_page_too_long: a part's name or totals do not fit the room the row leaves")
-  }
-  let bar-most = col-width - name-width - total-width - 36pt
-  let dirs-text(part) = part.dirs.map(d => d.suffix + " " + d.kb + " KB").join(" · ")
-  let dirs-block(part) = box(width: col-width, { set par(leading: line-pitch, spacing: line-pitch); set-small(dirs-text(part)) })
-  let dirs-one = measure(box(width: col-width, { set par(leading: line-pitch, spacing: line-pitch); set-small("Ag") })).height
-  for part in w.parts {
-    for d in part.dirs {
-      if calc.max(0pt, .._name-pieces(d.suffix + " " + d.kb + " KB").map(piece => measure(set-small(piece)).width)) > col-width + 0.5pt {
-        panic("plates_structure_page_too_long: a directory entry is wider than the part's half")
-      }
-    }
-  }
-  let items = ()
-  let last-group = none
-  for part in w.parts {
-    if last-group != part.group {
-      let count = w.parts.filter(p => p.group == part.group).len()
-      items.push((kind: "group", group: part.group, count: count))
-      last-group = part.group
-    }
-    items.push((kind: "row", group: part.group, part: part))
-  }
-  let height-of(item) = if item.kind == "group" { 18pt } else { 32pt + calc.max(0pt, measure(dirs-block(item.part)).height - dirs-one) }
-  let half-room = legend-first - 18pt - (rows-top + 22pt)
-  let pages = ()
-  let halves = ()
-  let current = ()
-  let used = 0pt
-  for item in items {
-    let hgt = height-of(item)
-    if hgt > half-room { panic("plates_structure_page_too_long: a row does not fit an empty half") }
-    if used + hgt > half-room and current.len() > 0 {
-      halves.push((items: current, end: used))
-      current = ()
-      used = 0pt
-      if halves.len() == 2 { pages.push(halves); halves = () }
-    }
-    current.push((item: item, y: used))
-    used += hgt
-  }
-  if current.len() > 0 { halves.push((items: current, end: used)) }
-  if halves.len() > 0 { pages.push(halves) }
-  for (page-index, page-halves) in pages.enumerate() {
-    if drawn > 0 or page-index > 0 {
-      if _foot-look != "sheet" { plates-foot() }
-      pagebreak()
-    }
-    _head(if drawn == 0 and page-index == 0 { w.at("section", default: none) } else { w.at("continued", default: none) },
-      w.title, lead: w.question, label-style: (size: "small", font: sans, fill: soft))
-    if drawn == 0 and page-index == 0 {
-      tx(margin, _e.bodyTop * 1pt, w.answer, weight: "semibold")
-      tx(margin, _e.bodyTop * 1pt + 16pt, w.lead, size: "small", fill: soft, font: lead-font, style: lead-style)
-    } else {
-      txr(body-right, _e.bodyTop * 1pt - 6pt, 240pt, "(" + str(page-index + 1) + " / " + str(pages.len()) + ")", size: "small", fill: soft)
-    }
-    tx(margin, rows-top, upper(w.partsHeading), size: "small", weight: "semibold", fill: soft)
-    let common = w.at("omittedPrefix", default: "")
-    if common != "" {
-      let heading-w = measure(text(size: sizes.small, weight: "semibold", tracking: _tracking, upper(w.partsHeading))).width
-      tx(margin + heading-w + 12pt, rows-top, common, size: "small", fill: soft)
-    }
-    for (side, half) in page-halves.enumerate() {
-      let x = margin + side * (_half + _gap)
-      for placed in half.items {
-        let y = rows-top + 22pt + placed.y
-        if placed.item.kind == "group" {
-          tx(x, y + 10pt, placed.item.group + " · " + str(placed.item.count), size: "small", weight: "semibold", fill: soft)
-        } else {
-          let part = placed.item.part
-          tx(x, y + 11pt, part.label, weight: "semibold")
-          let offset = 0pt
-          for d in part.dirs {
-            let seg-width = if w.scale > 0 { d.bytes / w.scale * bar-most } else { 0pt }
-            if seg-width > 0pt {
-              place(top + left, dx: x + name-width + 12pt + offset, dy: y + 5pt,
-                pdf.artifact(rect(width: calc.max(0.5pt, seg-width - 1pt), height: 6pt, fill: if d.primary { ink } else { mid })))
-            }
-            offset += seg-width
+    let cols = node.children.len()
+    let child-w = if cols == 0 { 0pt } else { (inner - (cols - 1) * kid-gap) / cols }
+    block(width: width, stroke: (thickness: stroke-w, paint: stroke-c), radius: 4pt, inset: pad, {
+      set par(leading: 3pt, spacing: 3pt, justify: false)
+      text(font: name-font, weight: "semibold", size: name-size, fill: ink, node.label)
+      if node.chips.len() > 0 {
+        block(width: inner, above: 3pt, below: 0pt, {
+          set par(leading: 0pt, spacing: 5pt, justify: false)
+          for (i, chip) in node.chips.enumerate() {
+            if i > 0 { h(4pt) }
+            box(inset: (x: 5pt, y: 1pt), radius: 3pt, stroke: (thickness: _line.hair, paint: green), {
+              set text(size: sizes.small, fill: green, top-edge: "baseline", bottom-edge: "baseline")
+              chip
+            })
           }
-          txr(x + col-width, y + 11pt, total-width, part.kb + " KB · " + part.filesText, size: "small", fill: soft)
-          tx(x, y + 25pt, dirs-text(part), size: "small", fill: soft, w: col-width, pitch: line-pitch)
-          let extra = height-of(placed.item) - 32pt
-          place(top + left, dx: x, dy: y + 29pt + extra, pdf.artifact(line(length: col-width, stroke: _line.hair + rule)))
-        }
+        })
       }
+      if cols > 0 {
+        v(5pt)
+        grid(columns: (child-w,) * cols, column-gutter: kid-gap, row-gutter: kid-gap,
+          ..node.children.map(kid => box-of(kid, child-w, depth + 1)))
+      }
+    })
+  }
+  let tree = box-of(w.root, body-w, 0)
+  let tree-top = _e.bodyTop * 1pt + 26pt
+  let room = legend-first - 14pt - tree-top
+  if measure(block(width: body-w, tree)).height > room + 0.5pt {
+    panic("plates_structure_page_too_long: the tree does not fit the body's height")
+  }
+  _head(w.at("section", default: none), w.title, lead: w.question, label-style: (size: "small", font: sans, fill: soft))
+  tx(margin, _e.bodyTop * 1pt, w.answer, weight: "semibold")
+  place(top + left, dx: margin, dy: tree-top, block(width: body-w, tree))
+  for (i, entry) in w.legend.enumerate() {
+    let b = legend-first + i * legend-pitch
+    if entry.mark == "box" {
+      place(top + left, dx: margin, dy: b - 4pt, pdf.artifact(rect(width: 16pt, height: 9pt, radius: 2pt, stroke: (thickness: _line.hair, paint: rule), fill: none)))
+    } else {
+      place(top + left, dx: margin, dy: b - 4pt, pdf.artifact(rect(width: 22pt, height: 10pt, radius: 4pt, stroke: (thickness: _line.hair, paint: green), fill: none)))
     }
-    draw-legend()
-    drawn += 1
+    tx(margin + legend-gap, b, entry.text, size: "small", fill: soft)
   }
 }
 
-/// The opened part page: the first part in the record's order — most relations touching it first — whose page
-/// fits the body: its title, counts and details, a row for each file it owns, a column for each relation that
-/// starts or ends at it, and the legend. Refused with `plates_opened_part_too_long` when none fits.
+/// The opened part page: the files the part owns at the pin grouped under their directory, each its name alone with
+/// a dot at the group's right edge; the relations touching the part that cite one of its files as boxes on the
+/// right, ordered by the mean position of the files they cite, each joined by a curve to every file it cites. The
+/// first candidate whose page fits the body opens; none fitting is refused with `plates_opened_part_too_long`.
 #let _opened-page(p, c) = context {
   let body-right = page-width - margin
-  let set-row = text.with(size: sizes.text, fill: ink, top-edge: "baseline", bottom-edge: "baseline")
+  let body-w = body-right - margin
+  let set-text = text.with(size: sizes.text, fill: ink, top-edge: "baseline", bottom-edge: "baseline")
   let set-small = text.with(size: sizes.small, fill: soft, top-edge: "baseline", bottom-edge: "baseline")
-  let set-part = text.with(size: sizes.text, weight: "semibold", fill: ink, top-edge: "baseline", bottom-edge: "baseline")
-  let (least-pitch, pitch-most, least-column, bar-height, legend-pitch, bar-most, gap) = (15pt, 40pt, 72pt, 5pt, 14pt, 160pt, 24pt)
-  let (head-top, detail-top) = (146pt, 146pt + 28pt)
-  let caps-width(body) = measure(text(size: sizes.small, weight: "semibold", tracking: _tracking, upper(body))).width
-  // The layout of one candidate where it fits the body, or none.
+  let legend-pitch = 14pt
+  let legend-gap = 22pt
+  let (row-pitch, group-pitch, box-gap, box-pad, least-column, curve-w) = (16pt, 22pt, 8pt, 6pt, 200pt, 1.1pt)
   let layout-of(o) = {
-    if measure(text(font: display, weight: _title-weight, size: sizes.title, o.title)).width > body-right - margin + 0.5pt { return none }
-    if measure(set-part(o.counts)).width > body-right - margin + 0.5pt { return none }
-    if measure(set-part(o.answer)).width > body-right - margin + 0.5pt { return none }
+    if measure(text(font: display, weight: _title-weight, size: sizes.title, o.title)).width > body-w + 0.5pt { return none }
+    if measure(set-text(o.question)).width > body-w + 0.5pt { return none }
+    if measure(text(size: sizes.text, weight: "semibold", o.answer)).width > body-w + 0.5pt { return none }
     let legend-first = _frame.body-bottom - 12pt - (o.legend.len() - 1) * legend-pitch
-    let term-width = calc.max(16pt, ..o.details.map(d => measure(set-part(d.label)).width)) + 14pt
-    if term-width >= body-right - margin { return none }
-    let detail-width = body-right - margin - term-width
-    for d in o.details {
-      if calc.max(0pt, .._name-pieces(d.label).map(piece => measure(set-part(piece)).width)) > term-width - 14pt + 0.5pt { return none }
-      if calc.max(0pt, .._name-pieces(d.text).map(piece => measure(set-row(piece)).width)) > detail-width { return none }
+    for entry in o.legend {
+      if measure(set-small(entry.text)).width > body-w - legend-gap + 0.5pt { return none }
     }
-    let b = detail-top
-    for d in o.details {
-      b += calc.max(
-        measure(wrapped(d.label, term-width - 14pt, _style(_size("text"), sans, "semibold", ink, "normal"))).height,
-        measure(wrapped(d.text, detail-width, _style(_size("text"), sans, "regular", ink, "normal"), spread: true)).height) + _text.pitch
+    let group-w = calc.max(0pt, ..o.groups.map(g => measure(text(font: mono, size: sizes.small, g.path)).width))
+    let file-w = calc.max(0pt, ..o.groups.map(g => g.files).flatten().map(f => measure(text(font: mono, size: sizes.text, f.name)).width))
+    let file-col = calc.max(group-w, file-w) + 16pt
+    let dot-x = margin + file-col
+    let rel-left = dot-x + 44pt
+    let rel-w = body-right - rel-left
+    if o.relations.len() > 0 and rel-w < least-column { return none }
+    if o.relations.len() == 0 and dot-x + 8pt > body-right + 0.5pt { return none }
+    let rows = ()
+    let row-ys = (:)
+    let y = _e.bodyTop * 1pt + 30pt
+    for g in o.groups {
+      if calc.max(0pt, .._name-pieces(g.path).map(piece => measure(text(font: mono, size: sizes.small, piece)).width)) > file-col + 0.5pt { return none }
+      rows.push((kind: "group", text: g.path, y: y))
+      y += group-pitch
+      for f in g.files {
+        if calc.max(0pt, .._name-pieces(f.name).map(piece => measure(text(font: mono, size: sizes.text, piece)).width)) > file-col + 0.5pt { return none }
+        rows.push((kind: "file", text: f.name, y: y))
+        row-ys.insert(str(f.row), y)
+        y += row-pitch
+      }
     }
-    let table-top = (if o.details.len() == 0 { head-top + _text.pitch } else { b - _text.pitch }) + 28pt
-    let file-width = calc.max(caps-width(o.fileHeading), ..o.rows.map(row => measure(set-row(row.path)).width))
-    let num-width = calc.max(0pt, ..o.rows.map(row => measure(set-small(row.kb)).width))
-    let band-width = calc.max(caps-width(o.ageHeading), ..o.rows.map(row => measure(set-small(row.age)).width))
-    let bar-left = margin + file-width + gap
-    let band-left = bar-left + bar-most + 10pt + num-width + gap
-    let rel-left = band-left + band-width + gap
-    let count = o.relations.len()
-    let rel-width = if count == 0 { 0pt } else { (body-right - rel-left) / count }
-    if count > 0 and rel-width < least-column { return none }
-    if count == 0 and band-left + band-width > body-right + 0.5pt { return none }
-    // A relation's name is at most two lines under its column, with the arrow on a line of its own.
-    let other-box(rel) = box(width: rel-width - 8pt, { set par(leading: _text.pitch, spacing: _text.pitch); set-part(rel.other) })
-    let head-height = calc.max(0pt, ..o.relations.map(rel => measure(other-box(rel)).height))
-    if head-height > _text.pitch + 0.5pt { return none }
-    let word-width = calc.max(0pt, ..o.relations.map(rel => _name-pieces(rel.other)).flatten().map(piece => measure(set-part(piece)).width))
-    if count > 0 and word-width > rel-width - 8pt { return none }
-    let arrow-width = calc.max(0pt, ..o.relations.map(rel => measure(set-small(rel.arrow)).width))
-    if count > 0 and arrow-width > rel-width - 8pt { return none }
-    // The legend: the widest sample decides where the sentences start.
-    let sample-width(entry) = if entry.mark == "bar" or entry.mark == "dot" { 16pt }
-      else if entry.mark == "leaves" or entry.mark == "arrives" { measure(set-small(if entry.mark == "leaves" { "→" } else { "←" })).width }
-      else { measure(set-small(entry.sample)).width }
-    let legend-gap = calc.max(24pt, ..o.legend.map(entry => sample-width(entry) + 8pt))
-    let legend-width = calc.max(0pt, ..o.legend.map(entry => measure(set-small(entry.text)).width))
-    if legend-gap + legend-width > body-right - margin + 0.5pt { return none }
-    let sub-top = table-top + head-height + 18pt
-    let rows-top = sub-top + 22pt
-    let pitch = calc.min(pitch-most, (legend-first - 18pt - rows-top) / calc.max(1, o.rows.len() - 1))
-    if pitch < least-pitch { return none }
+    if y > legend-first - 14pt + 0.5pt { return none }
+    let inner = rel-w - 20pt
+    let boxes = ()
+    let by = _e.bodyTop * 1pt + 30pt
+    for rel in o.relations {
+      let other-box = box(width: inner, { set par(leading: _text.pitch, spacing: _text.pitch); text(size: sizes.text, weight: "semibold", rel.other) })
+      let other-h = measure(other-box).height
+      if other-h > 2 * _text.pitch + 0.5pt { return none }
+      if calc.max(0pt, .._name-pieces(rel.other).map(piece => measure(text(size: sizes.text, weight: "semibold", piece)).width)) > inner + 0.5pt { return none }
+      if calc.max(0pt, .._name-pieces(rel.arrow).map(piece => measure(set-small(piece)).width)) > inner + 0.5pt { return none }
+      if measure(set-small(rel.arrow)).width > inner + 0.5pt { return none }
+      let h = box-pad + other-h + _text.pitch + box-pad
+      boxes.push((rel: rel, top: by, h: h, other-h: other-h))
+      by += h + box-gap
+    }
+    if boxes.len() > 0 and by - box-gap > legend-first - 14pt + 0.5pt { return none }
     (
-      o: o, term-width: term-width, detail-width: detail-width, table-top: table-top, file-width: file-width,
-      num-width: num-width, band-width: band-width, bar-left: bar-left, band-left: band-left, rel-left: rel-left,
-      rel-width: rel-width, head-height: head-height, sub-top: sub-top, rows-top: rows-top, pitch: pitch,
-      legend-first: legend-first, legend-gap: legend-gap,
+      o: o, rows: rows, row-ys: row-ys, boxes: boxes, dot-x: dot-x, rel-left: rel-left, rel-w: rel-w, inner: inner,
+      legend-first: legend-first,
     )
   }
   let chosen = none
@@ -2565,251 +2456,270 @@
   if chosen == none { panic("plates_opened_part_too_long: no part's page fits the body") }
   let o = chosen.o
   [#heading(outlined: false, bookmarked: true, o.title) <archpub-opened>]
-  _head(c.at("section", default: none), o.title, lead: o.question,
-    label-style: (size: "small", font: sans, fill: soft))
+  _head(c.at("section", default: none), o.title, lead: o.question, label-style: (size: "small", font: sans, fill: soft))
   tx(margin, _e.bodyTop * 1pt, o.answer, weight: "semibold")
-  tx(margin, _e.bodyTop * 1pt + 16pt, o.lead, size: "small", fill: soft)
-  // The counts line, then each detail the part states: its name beside its values.
-  tx(margin, head-top, o.counts, weight: "semibold")
-  let b = detail-top
-  for d in o.details {
-    tx(margin, b, d.label, weight: "semibold", w: chosen.term-width - 14pt)
-    tx(margin + chosen.term-width, b, d.text, w: chosen.detail-width, spread: true)
-    b += calc.max(
-      measure(wrapped(d.label, chosen.term-width - 14pt, _style(_size("text"), sans, "semibold", ink, "normal"))).height,
-      measure(wrapped(d.text, chosen.detail-width, _style(_size("text"), sans, "regular", ink, "normal"), spread: true)).height) + _text.pitch
-  }
-  // The relation columns' names and relations; the file and age headings stand on the relation line.
-  for (j, rel) in o.relations.enumerate() {
-    let x = chosen.rel-left + j * chosen.rel-width
-    tx(x, chosen.table-top, rel.other, weight: "semibold", w: chosen.rel-width - 8pt, pitch: _text.pitch)
-    tx(x, chosen.sub-top, rel.arrow, size: "small", fill: soft)
-  }
-  let heading(x, body) = {
-    set text(tracking: _tracking)
-    tx(x, chosen.sub-top, upper(body), size: "small", weight: "semibold", fill: soft)
-  }
-  heading(margin, o.fileHeading)
-  heading(chosen.band-left, o.ageHeading)
-  // The rows: each file's path, its bar and the number beside it on one scale, its age band, and a dot in each
-  // relation's column that cites it, above a hair rule. The marks are artifacts.
-  for (i, row) in o.rows.enumerate() {
-    let y = chosen.rows-top + i * chosen.pitch
-    tx(margin, y, row.path)
-    let length = if o.scale > 0 { row.bytes / o.scale * bar-most } else { 0pt }
-    if length > 0pt {
-      place(top + left, dx: chosen.bar-left, dy: y - 4pt, pdf.artifact(rect(width: length, height: bar-height, fill: mid)))
-    }
-    tx(chosen.bar-left + length + 3pt, y, row.kb, size: "small", fill: soft)
-    tx(chosen.band-left, y, row.age, size: "small", fill: soft)
-    place(top + left, dx: margin, dy: y + 4pt, pdf.artifact(line(length: body-right - margin, stroke: _line.hair + rule)))
-    for (j, rel) in o.relations.enumerate() {
-      if i in rel.cited {
-        place(top + left, dx: chosen.rel-left + j * chosen.rel-width + 3pt - 3.5pt, dy: y - 4pt - 3.5pt,
-          pdf.artifact(circle(radius: 3.5pt, fill: ink)))
-      }
+  for e in chosen.rows {
+    if e.kind == "group" {
+      tx(margin, e.y + 14pt, e.text, size: "small", fill: soft, font: mono)
+      place(top + left, dx: margin, dy: e.y + 18pt, pdf.artifact(line(length: chosen.dot-x - margin, stroke: _line.hair + rule)))
+    } else {
+      tx(margin + 10pt, e.y + 12pt, e.text, font: mono)
+      let cy = e.y + row-pitch / 2 - 1pt
+      place(top + left, dx: chosen.dot-x - 3pt, dy: cy - 3pt, pdf.artifact(circle(radius: 3pt, fill: ink)))
     }
   }
-  // The legend: each mark's sample and its sentence.
+  for box in chosen.boxes {
+    let rel = box.rel
+    place(top + left, dx: chosen.rel-left, dy: box.top, pdf.artifact(rect(width: chosen.rel-w, height: box.h, radius: 4pt, stroke: (thickness: _line.hair, paint: green), fill: none)))
+    let base = box.top + box-pad + 11pt
+    tx(chosen.rel-left + 10pt, base, rel.other, weight: "semibold", w: chosen.inner, pitch: _text.pitch)
+    tx(chosen.rel-left + 10pt, base + box.other-h, rel.arrow, size: "small", fill: soft)
+    let y0 = box.top + box.h / 2
+    let xm = (chosen.rel-left + chosen.dot-x) / 2
+    for cited in rel.cited {
+      let y1 = chosen.row-ys.at(str(cited)) + row-pitch / 2 - 1pt
+      place(top + left, pdf.artifact(curve(stroke: (thickness: curve-w, paint: mid), curve.move((chosen.rel-left, y0)), curve.cubic((xm, y0), (xm, y1), (chosen.dot-x, y1)))))
+    }
+  }
   for (i, entry) in o.legend.enumerate() {
     let b = chosen.legend-first + i * legend-pitch
-    if entry.mark == "bar" {
-      place(top + left, dx: margin, dy: b - 4pt, pdf.artifact(rect(width: 16pt, height: bar-height, fill: mid)))
-    } else if entry.mark == "dot" {
-      place(top + left, dx: margin + 8pt - 3.5pt, dy: b - 4pt - 3.5pt, pdf.artifact(circle(radius: 3.5pt, fill: ink)))
-    } else if entry.mark == "leaves" {
-      tx(margin, b, "→", size: "small", fill: soft)
-    } else if entry.mark == "arrives" {
-      tx(margin, b, "←", size: "small", fill: soft)
+    if entry.mark == "dot" {
+      place(top + left, dx: margin + 3.5pt, dy: b - 7pt, pdf.artifact(circle(radius: 3pt, fill: ink)))
     } else {
-      tx(margin, b, entry.sample, size: "small", fill: soft)
+      place(top + left, dx: margin, dy: b - 4pt, pdf.artifact(rect(width: 16pt, height: 10pt, radius: 4pt, stroke: (thickness: _line.hair, paint: green), fill: none)))
     }
-    tx(margin + chosen.legend-gap, b, entry.text, size: "small", fill: soft)
+    tx(margin + legend-gap, b, entry.text, size: "small", fill: soft)
   }
 }
 
-/// The history in time page: the releases reachable from the pin, oldest first, each a row with its name, its date,
-/// a bar of the commits it brings since the release before on one scale for the page, the commits' words and the
-/// files changed; the rows are a list that takes the pages it needs, as the index's do.
+/// The history in time page: the author's key nodes along one serpentine river of level reaches joined by
+/// symmetric semicircular turns; nodes equally spaced on their reach, each with its name, date and change, and each
+/// reach with its date range in the left margin and a chevron at its travel end. The page is refused when its
+/// title, question or answer passes the body, a node's name, date or change passes its column, or a reach's date
+/// range passes the left margin.
 #let _history-page(h) = context {
-  let set-name = text.with(size: sizes.text, weight: "semibold", fill: ink, top-edge: "baseline", bottom-edge: "baseline")
-  let set-small = text.with(size: sizes.small, fill: soft, top-edge: "baseline", bottom-edge: "baseline")
   let body-right = page-width - margin
+  let body-w = body-right - margin
   let lead-font = if _quiet-look { serif } else { sans }
   let lead-style = if _quiet-look { "italic" } else { "normal" }
-  if measure(text(font: display, weight: _title-weight, size: sizes.title, h.title)).width > body-right - margin + 0.5pt {
+  if measure(text(font: display, weight: _title-weight, size: sizes.title, h.title)).width > body-w + 0.5pt {
     panic("plates_history_page_too_long: the title passes the body")
   }
-  for said in (h.lead, h.question, h.answer) {
-    if measure(text(font: lead-font, size: sizes.text, style: lead-style, said)).width > body-right - margin + 0.5pt {
-      panic("plates_history_page_too_long: the lead passes the body")
+  for said in (h.question, h.answer) {
+    if measure(text(font: lead-font, size: sizes.text, style: lead-style, said)).width > body-w + 0.5pt {
+      panic("plates_history_page_too_long: the question or answer passes the body")
     }
   }
-  let (lane-cap, lane-least, stem-max, pitch) = (180pt, 15pt, 16pt, 15pt)
-  let lane-height = calc.min(24pt, calc.max(lane-least, lane-cap / calc.max(1, h.families.len())))
-  if h.families.len() * lane-height > lane-cap + 0.5pt {
-    panic("plates_history_page_too_long: the family lanes do not fit their band")
+  let set-small = text.with(size: sizes.small, fill: soft, top-edge: "baseline", bottom-edge: "baseline")
+  let legend-pitch = 14pt
+  let legend-gap = 22pt
+  let legend-first = _frame.body-bottom - 12pt - (h.legend.len() - 1) * legend-pitch
+  for entry in h.legend {
+    if measure(set-small(entry.text)).width > body-w - legend-gap + 0.5pt {
+      panic("plates_history_page_too_long: the legend does not fit the body")
+    }
   }
-  let label-width = calc.max(0pt, ..h.families.map(f => measure(set-small(f.name + " · " + str(f.count))).width))
-  let axis-x = margin + label-width + 16pt
-  let axis-w = body-right - axis-x
-  if axis-w < 120pt { panic("plates_history_page_too_long: the axis leaves no room") }
-  let axis-top = _e.bodyTop * 1pt + 66pt
-  let axis-y = axis-top + h.families.len() * lane-height
-  let list-top = axis-y + 24pt
-  // Each list row's columns: name, date, commits words, files words, each fitted to its widest, and the whole
-  // within its half or refused.
-  let gap = 12pt
-  let name-width = calc.max(0pt, ..h.rows.map(row => measure(set-small(row.name)).width))
-  let date-width = calc.max(0pt, ..h.rows.map(row => measure(set-small(row.date)).width))
-  let commits-width = calc.max(0pt, ..h.rows.map(row => measure(set-small(row.commitsText)).width))
-  let files-width = calc.max(0pt, ..h.rows.map(row => measure(set-small(row.filesText)).width))
-  if name-width + date-width + commits-width + files-width + 3 * gap > _half + 0.5pt {
-    panic("plates_history_page_too_long: a row does not fit its half")
-  }
-  let per-half = calc.floor((_frame.body-bottom - 8pt - list-top) / pitch)
-  if per-half < 1 { panic("plates_history_page_too_long: no row fits the body") }
-  let per-page = per-half * 2
-  let count = h.rows.len()
-  let pages = calc.ceil(count / per-page)
-  for n in range(pages) {
-    if n > 0 {
-      if _foot-look != "sheet" { plates-foot() }
-      pagebreak()
-    }
-    let first = n * per-page
-    let last = calc.min(count, first + per-page)
-    _head(if n == 0 { h.at("section", default: none) } else { h.at("continued", default: none) }, h.title,
-      lead: h.question, label-style: (size: "small", font: sans, fill: soft))
-    if n > 0 { txr(body-right, _e.bodyTop * 1pt - 6pt, 240pt, "(" + str(first + 1) + "–" + str(last) + " / " + str(count) + ")", size: "small", fill: soft) }
-    if n == 0 {
-      tx(margin, _e.bodyTop * 1pt, h.answer, weight: "semibold")
-      tx(margin, _e.bodyTop * 1pt + 16pt, h.lead, size: "small", fill: soft, font: lead-font, style: lead-style)
-      tx(margin, _e.bodyTop * 1pt + 30pt, h.cumulativeNote, size: "small", fill: soft)
-    }
-    place(top + left, dx: axis-x, dy: axis-y, pdf.artifact(line(start: (0pt, 0pt), end: (axis-w, 0pt), stroke: _line.hair + soft)))
-    tx(axis-x, axis-y + 12pt, h.rows.at(0).date, size: "small", fill: soft)
-    txr(body-right, axis-y + 12pt, 120pt, h.rows.at(count - 1).date, size: "small", fill: soft)
-    txr(body-right, axis-top - 14pt, 300pt, h.scaleText, size: "small", fill: soft)
-    for (fi, fam) in h.families.enumerate() {
-      let base-y = axis-top + fi * lane-height + lane-height - 4pt
-      tx(margin, base-y, fam.name + " · " + str(fam.count), size: "small", weight: "semibold", fill: soft)
-      place(top + left, dx: axis-x, dy: base-y + 2pt, pdf.artifact(line(start: (0pt, 0pt), end: (axis-w, 0pt), stroke: _line.hair + rule)))
-    }
-    for row in h.rows {
-      let x = axis-x + (if h.days > 0 { row.day / h.days } else { 0 }) * axis-w
-      let offset = (row.slot - (row.slots - 1) / 2) * 4pt
-      let fi = h.families.position(f => f.name == row.family)
-      let base-y = axis-top + fi * lane-height + lane-height - 4pt
-      if row.cumulative {
-        place(top + left, dx: x + offset - 3pt, dy: base-y - 3pt, pdf.artifact(circle(radius: 3pt, stroke: _line.hair + ink, fill: none)))
+  let fig-top = _e.bodyTop * 1pt + 30pt
+  let fig-bottom = legend-first - 14pt
+  let band = fig-bottom - fig-top
+  let hn = _text.pitch
+  let hd = 13pt
+  let stem = 10pt
+  let r-max = 96pt
+  let ranges = h.reaches.map(reach => reach.from + " – " + reach.to)
+  let label-w = calc.max(0pt, ..ranges.map(range => measure(set-small(range)).width))
+  let x0 = margin + calc.max(r-max + 4pt, label-w + 12pt)
+  let x1 = body-right - r-max - 4pt
+  if x1 - x0 < 200pt { panic("plates_history_page_too_long: the river leaves no room") }
+  let reaches = h.reaches.len()
+  let needs = ()
+  let cols = ()
+  for (ri, reach) in h.reaches.enumerate() {
+    let count = reach.nodes.len()
+    let colw = calc.min(176pt, if count > 1 { (x1 - x0) / (count - 1) - 12pt } else { 176pt })
+    if colw < 60pt { panic("plates_history_page_too_long: the nodes leave no column") }
+    cols.push(colw)
+    let up = 0pt
+    let down = 0pt
+    for (i, node) in reach.nodes.enumerate() {
+      if measure(text(font: display, weight: "semibold", size: sizes.text, node.name)).width > colw + 0.5pt {
+        panic("plates_history_page_too_long: a node's name passes its column")
+      }
+      if measure(set-small(node.date)).width > colw + 0.5pt {
+        panic("plates_history_page_too_long: a node's date passes its column")
+      }
+      for piece in _name-pieces(node.change) {
+        if measure(set-small(piece)).width > colw + 0.5pt {
+          panic("plates_history_page_too_long: a node's change passes its column")
+        }
+      }
+      let hc = measure(box(width: colw, { set par(leading: _overview-pitch, spacing: _overview-pitch, justify: false); set-small(node.change) })).height
+      let content = stem + hn + 2pt + hc
+      if calc.even(i) {
+        up = calc.max(up, content)
+        down = calc.max(down, 8pt + hd)
       } else {
-        let pos = if h.scale.kind == "sqrt" { calc.sqrt(row.commits) / calc.sqrt(h.scale.max) } else if h.scale.kind == "log1p" { calc.ln(1 + row.commits) / calc.ln(1 + h.scale.max) } else { row.commits / h.scale.max }
-        let hgt = calc.max(2pt, pos * stem-max)
-        place(top + left, dx: x + offset, dy: base-y - hgt, pdf.artifact(line(start: (0pt, 0pt), end: (0pt, hgt), stroke: _line.rule + ink)))
+        up = calc.max(up, 8pt + hd)
+        down = calc.max(down, content)
       }
     }
-    for r in range(first, last) {
-      let row = h.rows.at(r)
-      let idx = r - first
-      let side = if idx < per-half { 0 } else { 1 }
-      let j = idx - side * per-half
-      let x = margin + side * (_half + _gap)
-      let y = list-top + j * pitch
-      let b = y + _row-base(pitch)
-      tx(x, b, row.name, size: "small", weight: "semibold")
-      tx(x + name-width + gap, b, row.date, size: "small", fill: soft)
-      tx(x + name-width + date-width + 2 * gap, b, row.commitsText, size: "small", fill: soft)
-      tx(x + name-width + date-width + commits-width + 3 * gap, b, row.filesText, size: "small", fill: soft)
+    needs.push((up: up, down: down))
+  }
+  let ys = ()
+  let step = 0pt
+  if reaches == 1 {
+    let need = needs.at(0)
+    if band < need.up + need.down { panic("plates_history_page_too_long: the nodes do not fit the body") }
+    ys.push(fig-top + (band - need.up - need.down) / 2 + need.up)
+  } else {
+    step = (band - needs.at(0).up - needs.at(reaches - 1).down) / (reaches - 1)
+    for i in range(reaches - 1) {
+      if step < needs.at(i).down + needs.at(i + 1).up + 4pt { panic("plates_history_page_too_long: the reaches do not fit the body") }
     }
+    if step > 2 * r-max { step = 2 * r-max }
+    if step < 32pt { panic("plates_history_page_too_long: the reaches leave no turn") }
+    let used = needs.at(0).up + (reaches - 1) * step + needs.at(reaches - 1).down
+    let start-y = fig-top + (band - used) / 2
+    for i in range(reaches) { ys.push(start-y + needs.at(0).up + i * step) }
+  }
+  let r = if reaches == 1 { 0pt } else { step / 2 }
+  let kappa = 0.5522847498
+  let path = (curve.move((x0, ys.at(0))),)
+  path.push(curve.line((x1, ys.at(0))))
+  for i in range(1, reaches) {
+    if calc.odd(i) {
+      path.push(curve.cubic((x1 + kappa * r, ys.at(i - 1)), (x1 + kappa * r, ys.at(i)), (x1, ys.at(i))))
+      path.push(curve.line((x0, ys.at(i))))
+    } else {
+      path.push(curve.cubic((x0 - kappa * r, ys.at(i - 1)), (x0 - kappa * r, ys.at(i)), (x0, ys.at(i))))
+      path.push(curve.line((x1, ys.at(i))))
+    }
+  }
+  _head(h.at("section", default: none), h.title, lead: h.question, label-style: (size: "small", font: sans, fill: soft))
+  tx(margin, _e.bodyTop * 1pt, h.answer, weight: "semibold")
+  place(top + left, pdf.artifact(curve(stroke: (thickness: _line.course, paint: rule, cap: "round", join: "round"), ..path)))
+  place(top + left, pdf.artifact(curve(stroke: (thickness: _line.hair, paint: soft, join: "round"), ..path)))
+  for (ri, reach) in h.reaches.enumerate() {
+    let y = ys.at(ri)
+    let count = reach.nodes.len()
+    let colw = cols.at(ri)
+    let xs = if count == 1 { ((x0 + x1) / 2,) } else { range(count).map(i => x0 + (x1 - x0) * i / (count - 1)) }
+    if reach.direction == "left" { xs = xs.rev() }
+    if measure(set-small(ranges.at(ri))).width > x0 - margin - 4pt {
+      panic("plates_history_page_too_long: a reach's dates pass the left margin")
+    }
+    tx(margin, y + 4pt, ranges.at(ri), size: "small", fill: soft)
+    let chevron-x = if reach.direction == "right" { x1 + 18pt } else { x0 - 18pt }
+    let s = if reach.direction == "right" { 1 } else { -1 }
+    seg((chevron-x - s * 4pt, y - 5pt), (chevron-x + s * 2pt, y), (chevron-x - s * 4pt, y + 5pt), w: _line.hair, c: soft)
+    for (i, node) in reach.nodes.enumerate() {
+      let x = xs.at(i)
+      let hc = measure(box(width: colw, { set par(leading: _overview-pitch, spacing: _overview-pitch, justify: false); set-small(node.change) })).height
+      place(top + left, dx: x - 4pt, dy: y - 4pt, pdf.artifact(circle(radius: 4pt, fill: green)))
+      if calc.even(i) {
+        seg((x, y - 4pt), (x, y - stem))
+        txc(x, y - stem - hn - 2pt - hc, colw, node.change, size: "small", fill: soft)
+        txc(x, y - stem - hn, colw, node.name, font: display, weight: "semibold")
+        txc(x, y + 8pt, colw, node.date, size: "small", fill: soft)
+      } else {
+        seg((x, y + 4pt), (x, y + stem))
+        txc(x, y - 8pt - hd, colw, node.date, size: "small", fill: soft)
+        txc(x, y + stem, colw, node.name, font: display, weight: "semibold")
+        txc(x, y + stem + hn + 2pt, colw, node.change, size: "small", fill: soft)
+      }
+    }
+  }
+  for (i, entry) in h.legend.enumerate() {
+    let b = legend-first + i * legend-pitch
+    place(top + left, dx: margin + 3.5pt, dy: b - 7pt, pdf.artifact(circle(radius: 3pt, fill: ink)))
+    tx(margin + legend-gap, b, entry.text, size: "small", fill: soft)
   }
 }
 
+/// The change page: the cards the author states in the stated order, two to a line from the left, each its name,
+/// title, why, what and parts. The page is refused when its title, question or answer passes the body, a piece of a
+/// card's text passes its column, or the cards do not fit the body.
 #let _change-page(c) = context {
-  let set-name = text.with(size: sizes.text, weight: "semibold", fill: ink, top-edge: "baseline", bottom-edge: "baseline")
-  let set-small = text.with(size: sizes.small, fill: soft, top-edge: "baseline", bottom-edge: "baseline")
-  let (pitch, gap, bar-height) = (16pt, 12pt, 5pt)
-  let base = _row-base(pitch)
   let body-right = page-width - margin
-  if measure(text(font: display, weight: _title-weight, size: sizes.title, c.title)).width > body-right - margin + 0.5pt {
+  let body-w = body-right - margin
+  if measure(text(font: display, weight: _title-weight, size: sizes.title, c.title)).width > body-w + 0.5pt {
     panic("plates_change_page_too_long: the title passes the body")
   }
   let lead-font = if _quiet-look { serif } else { sans }
   let lead-style = if _quiet-look { "italic" } else { "normal" }
-  for said in (c.question, c.lead) {
-    if measure(text(font: lead-font, size: sizes.text, style: lead-style, said)).width > body-right - margin + 0.5pt {
-      panic("plates_change_page_too_long: the lead passes the body")
+  for said in (c.question, c.answer) {
+    if measure(text(font: lead-font, size: sizes.text, style: lead-style, said)).width > body-w + 0.5pt {
+      panic("plates_change_page_too_long: the question or answer passes the body")
     }
   }
-  if measure(set-name(c.answer)).width > body-right - margin + 0.5pt {
-    panic("plates_change_page_too_long: the answer passes the body")
-  }
-  let name-width = calc.max(0pt, ..c.rows.map(row => measure(set-name(row.name)).width))
-  let bytes-width = calc.max(0pt, ..c.rows.map(row => measure(set-small(row.bytesText)).width))
-  let delta-width = calc.max(0pt, ..c.rows.map(row => measure(set-small(row.deltaText)).width))
-  let counts-width = calc.max(0pt, ..c.rows.map(row => measure(set-small(row.countsText)).width))
-  let delta-left = name-width + gap + bytes-width + gap
-  let counts-left = delta-left + delta-width + gap
-  if counts-left + counts-width > _half + 0.5pt { panic("plates_change_page_too_long: a row does not fit its half") }
-  let items = c.rows.map(row => (kind: "row", row: row))
-  let note-pitch = 14pt
-  let note-block(note) = box(width: _half, { set par(leading: note-pitch, spacing: note-pitch); set-small(note) })
-  let note-one = measure(box(width: _half, { set par(leading: note-pitch, spacing: note-pitch); set-small("Ag") })).height
-  for note in (c.at("unchangedText", default: none), c.at("account", default: none)) {
-    if note != none {
-      if calc.max(0pt, .._name-pieces(note).map(piece => measure(set-small(piece)).width)) > _half + 0.5pt {
-        panic("plates_change_page_too_long: a piece of the summary passes its half")
-      }
-      items.push((kind: "note", text: note))
+  let pad = 12pt
+  let iw = _half - 2 * pad - 2pt
+  let title-pitch = 22pt
+  let row-gap = 5pt
+  let label-w = calc.max(
+    ..(c.labels.why, c.labels.what, c.labels.parts).map(s => measure(text(size: sizes.small, weight: "semibold", fill: soft, tracking: _tracking, upper(s))).width),
+  ) + 12pt
+  let text-w = iw - label-w
+  if text-w < 120pt { panic("plates_change_page_too_long: a card's column leaves no room") }
+  let pieces-fit(body, size, font, weight, w) = {
+    if calc.max(0pt, .._name-pieces(body).map(piece => measure(text(size: size, font: font, weight: weight, piece)).width)) > w + 0.5pt {
+      panic("plates_change_page_too_long: a piece of a card's text passes its column")
     }
   }
-  let height-of(item) = if item.kind == "note" { pitch + calc.max(0pt, measure(note-block(item.text)).height - note-one) } else { pitch }
-  let room = _body - 24pt
-  let pages = ()
-  let halves = ()
-  let current = ()
-  let used = 0pt
-  for item in items {
-    let hgt = height-of(item)
-    if hgt > room { panic("plates_change_page_too_long: a summary note is taller than the page") }
-    if used + hgt > room and current.len() > 0 {
-      halves.push((items: current, end: used))
-      current = ()
-      used = 0pt
-      if halves.len() == 2 { pages.push(halves); halves = () }
+  let block-h(body, size, font, weight, w, pitch) = measure(box(width: w, {
+    set par(leading: pitch, spacing: pitch, justify: false)
+    text(size: size, font: font, weight: weight, body)
+  })).height
+  let cards = c.cards.map(card => {
+    pieces-fit(card.name, sizes.small, mono, "regular", iw)
+    if measure(text(size: sizes.small, font: mono, card.name)).width > iw + 0.5pt {
+      panic("plates_change_page_too_long: a card's name passes its column")
     }
-    current.push((item: item, y: used))
-    used += hgt
+    pieces-fit(card.title, sizes.head, display, "semibold", iw)
+    let rows = ()
+    for row in ((c.labels.why, card.why), (c.labels.what, card.what)) {
+      pieces-fit(row.at(1), sizes.text, sans, "regular", text-w)
+      rows.push((label: row.at(0), text: row.at(1), h: block-h(row.at(1), sizes.text, sans, "regular", text-w, _text.pitch)))
+    }
+    if card.parts.len() > 0 {
+      let said = card.parts.join(", ")
+      pieces-fit(said, sizes.text, sans, "regular", text-w)
+      rows.push((label: c.labels.parts, text: said, h: block-h(said, sizes.text, sans, "regular", text-w, _text.pitch)))
+    }
+    let h-name = _text.pitch
+    let h-title = block-h(card.title, sizes.head, display, "semibold", iw, title-pitch)
+    let h-rows = rows.map(r => r.h).sum(default: 0pt) + calc.max(0, rows.len() - 1) * row-gap
+    (card: card, rows: rows, h-name: h-name, h-title: h-title, h: pad + h-name + 2pt + h-title + 8pt + h-rows + pad)
+  })
+  let cards-top = _e.bodyTop * 1pt + 30pt
+  let placed = ()
+  let y = cards-top
+  let lines = calc.ceil(cards.len() / 2)
+  for row in range(lines) {
+    let first = cards.at(row * 2)
+    let second = if row * 2 + 1 < cards.len() { cards.at(row * 2 + 1) } else { none }
+    let h = if second == none { first.h } else { calc.max(first.h, second.h) }
+    if y + h > _frame.body-bottom - 12pt + 0.5pt { panic("plates_change_page_too_long: the cards do not fit the body") }
+    placed.push((card: first, x: margin, y: y))
+    if second != none { placed.push((card: second, x: margin + _half + _gap, y: y)) }
+    y += h + 12pt
   }
-  if current.len() > 0 { halves.push((items: current, end: used)) }
-  if halves.len() > 0 { pages.push(halves) }
-  for (n, halves) in pages.enumerate() {
-    if n > 0 {
-      if _foot-look != "sheet" { plates-foot() }
-      pagebreak()
-    }
-    _head(if n == 0 { c.at("section", default: none) } else { c.at("continued", default: none) }, c.title,
-      lead: c.question, label-style: (size: "small", font: sans, fill: soft))
-    let rows-top = _e.bodyTop * 1pt + 24pt
-    tx(margin, _e.bodyTop * 1pt, c.answer, weight: "semibold")
-    tx(margin, _e.bodyTop * 1pt + 16pt, c.lead, size: "small", fill: soft, font: lead-font, style: lead-style)
-    for (side, half) in halves.enumerate() {
-      if half == none or half.items.len() == 0 { continue }
-      let (x, y) = (margin + side * (_half + _gap), rows-top)
-      for (i, at) in half.items.enumerate() {
-        seg((x, y + at.y), (x + _half, y + at.y), w: if i == 0 { _line.rule } else { _line.hair }, c: rule)
-        if at.item.kind == "row" {
-          let b = y + at.y + base
-          let row = at.item.row
-          tx(x, b, row.name, weight: "semibold")
-          tx(x + name-width + gap, b, row.bytesText, size: "small", fill: soft)
-          tx(x + delta-left, b, row.deltaText, size: "small", fill: soft)
-          tx(x + counts-left, b, row.countsText, size: "small", fill: soft)
-        } else {
-          tx(x, y + at.y + base, at.item.text, size: "small", fill: soft, w: _half, pitch: note-pitch)
-        }
-      }
-      place(top + left, dx: x, dy: y + half.end, [#line(length: _half, stroke: _line.hair + rule) <archpub-list-end>])
+  _head(c.at("section", default: none), c.title, lead: c.question, label-style: (size: "small", font: sans, fill: soft))
+  tx(margin, _e.bodyTop * 1pt, c.answer, weight: "semibold")
+  for at in placed {
+    let x = at.x
+    let y = at.y
+    let card = at.card.card
+    place(top + left, dx: x, dy: y, pdf.artifact(rect(width: _half, height: at.card.h, radius: 4pt, stroke: (thickness: _line.hair, paint: rule), fill: none)))
+    let cy = y + pad
+    tx(x + pad, cy + 9pt, card.name, size: "small", font: mono, fill: soft)
+    cy += at.card.h-name + 2pt
+    tx(x + pad, cy + 14pt, card.title, w: iw, size: "head", font: display, weight: "semibold", pitch: title-pitch)
+    cy += at.card.h-title + 8pt
+    for r in at.card.rows {
+      tx(x + pad, cy + 9pt, upper(r.label), size: "small", weight: "semibold", fill: soft, tracking: _tracking)
+      tx(x + pad + label-w, cy + 9pt, r.text, w: text-w, pitch: _text.pitch)
+      cy += r.h + row-gap
     }
   }
 }

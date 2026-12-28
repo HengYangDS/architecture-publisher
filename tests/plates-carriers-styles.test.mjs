@@ -16,31 +16,15 @@ const STYLES = ["register", "drawing", "monograph", "swiss", "notebook", "termin
 const LOCALES = ["en", "zh-CN", "zh-TW", "es", "ko"];
 
 const releases = () => ({
-  releases: [
-    {
-      name: "v0.1.0",
-      commit: "0".repeat(40),
-      date: "2026-01-01",
-      time: 1767225600,
-      commits: 1,
-      files: 1,
-    },
-    {
-      name: "v0.2.0",
-      commit: "1".repeat(40),
-      date: "2026-01-02",
-      time: 1767312000,
-      commits: 2,
-      files: 2,
-    },
-  ],
+  releases: [],
+  tags: {
+    "v0.1.0": { commit: "0".repeat(40), date: "2026-01-01" },
+    "v0.2.0": { commit: "1".repeat(40), date: "2026-01-02" },
+  },
 });
 const change = () => ({
   earlier: { name: "v0.1.0", commit: "0".repeat(40) },
   later: { release: "v0.2.0", commit: "1".repeat(40) },
-  parts: [
-    { id: "a", bytesBefore: 900, bytesAfter: 1024, kept: 1, altered: 0, added: 0, removed: 0 },
-  ],
 });
 const facts = () =>
   factsWith({ a: measured({ "src/a.mjs": 1024 }), b: measured({ "src/b.mjs": 512 }) });
@@ -56,6 +40,11 @@ const modelOf = (locale, style) =>
         { id: "b", label: "Beta" },
       ],
       relations: [{ id: "a-b", from: "a", to: "b", label: "calls", files: ["src/a.mjs"] }],
+      history: [
+        { name: "Start", release: "v0.1.0", change: "The first cut." },
+        { name: "Next", release: "v0.2.0", change: "The second cut." },
+      ],
+      changes: [{ name: "cut", title: "A cut", why: "Why.", what: "What.", parts: ["a"] }],
       repository: {
         name: "minimal",
         url: "https://github.com/o/minimal.git",
@@ -150,43 +139,31 @@ test("every language words its carriers for one and for many without a broken ph
     for (const count of [1, 2]) {
       for (const said of [
         carrierWordsOf(locale).questions(count),
-        words.whereabouts.answer({ parts: count, places: count, shared: count }),
-        words.whereabouts.files(count),
-        words.whereabouts.directories(count),
-        words.whereabouts.parts(count),
-        words.history.answer({ releases: count, days: count, families: count }),
-        words.history.commits(count),
-        words.history.files(count),
-        words.change.answer({
-          parts: count,
-          changedParts: count,
-          kept: count,
-          altered: count,
-          added: count,
-          removed: count,
-        }),
-        words.change.unchanged(count, count, "A"),
-        words.change.account(count, count, count, "docs/ 1"),
-        words.opened.answer({ files: count, kb: "1", relations: count }),
-        words.opened.files(count),
-        words.opened.relations(count),
+        words.whereabouts.answer({ parts: count, boxes: count, shared: count }),
+        words.history.answer({ nodes: count, from: "2026-01-01", to: "2026-01-02" }),
+        words.change.answer({ changes: count, earlier: "v0.1.0" }),
+        words.opened.answer({ files: count, relations: count }),
+        words.opened.leaves("calls"),
+        words.opened.arrives("calls"),
       ]) {
         assert.equal(typeof said, "string", `${locale}: ${said}`);
         assert.ok(said.length > 0, `${locale}: empty`);
         assert.doesNotMatch(said, /undefined|null|NaN/u, `${locale}: ${said}`);
       }
     }
-    assert.notEqual(
-      carrierWordsOf(locale).questions(1),
-      carrierWordsOf(locale).questions(2),
-      locale,
-    );
-    for (const kind of ["linear", "sqrt", "log1p"]) {
-      const named = words.history.scaleName(kind);
-      assert.equal(typeof named, "string", `${locale} ${kind}`);
-      assert.ok(named.length > 0, `${locale} ${kind}`);
+    for (const said of [
+      words.whereabouts.legend.box,
+      words.whereabouts.legend.chip,
+      words.opened.legend.dot,
+      words.opened.legend.box,
+      words.history.legend.dot,
+      words.change.why,
+      words.change.what,
+      words.change.parts,
+    ]) {
+      assert.equal(typeof said, "string", `${locale}: ${said}`);
+      assert.ok(said.length > 0, `${locale}: empty`);
     }
-    assert.equal(typeof words.change.account(1, 1, 0, ""), "string", locale);
   }
   assert.equal(carrierWordsOf(undefined), carrierWordsOf("en"));
   assert.equal(carrierWordsOf("xx"), carrierWordsOf("en"));

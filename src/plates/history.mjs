@@ -1,100 +1,79 @@
 /**
- * The history in time page's record: the releases reachable from the pin, oldest first, each with its date, the
- * commits it brings since the release before and the files they changed, drawn from the checkout's history alone.
- * A release stands on a shared linear date axis in the lane of its family; the first release's count is cumulative
- * and kept out of the incremental scale. No checkout, or no release reachable from the pin, gives no page.
+ * The history in time page's record: the key nodes the model author states, in the author's order, each with the
+ * commit date of its release tag read from the checkout and the change the author names. The nodes are split into
+ * three reaches (two when there are six or fewer) of as equal a count as the split allows; the first reach runs
+ * left to right, the second right to left, the third left to right. A release not reachable from the pin refuses
+ * the build; a model that states no key nodes, or a build without a checkout, gives no page.
  */
 
-import { MAX_FAMILY_LANES, scaleFor } from "./carrier-rules.mjs";
+import { refuse } from "../refusal.mjs";
 
 /**
- * @typedef {{ name: string, date: string, commitsText: string, filesText: string, day: number, time: number,
- *   family: string, commits: number, files: number, cumulative: boolean, slot: number, slots: number }} HistoryRow
- * @typedef {{ name: string, count: number, from: string, to: string }} HistoryFamily
- * @typedef {{ title: string, lead: string, question: string, answer: string, rows: HistoryRow[],
- *   families: HistoryFamily[], scale: { kind: "linear" | "sqrt" | "log1p", max: number, ticks: number[] },
- *   days: number, cumulativeNote: string, scaleText: string }} History
+ * @typedef {{ name: string, date: string, change: string }} KeyNode
+ * @typedef {{ direction: "right" | "left", from: string, to: string, nodes: KeyNode[] }} Reach
+ * @typedef {{ title: string, question: string, answer: string, reaches: Reach[],
+ *   legend: ReadonlyArray<{ mark: "dot", text: string }> }} History
  */
 
-/** One day in milliseconds. */
-const DAY = 86_400_000;
-
-/** The day number of a `YYYY-MM-DD` date, counted from the Unix epoch in UTC. */
-const dayOf = (/** @type {string} */ date) => Math.floor(Date.parse(`${date}T00:00:00Z`) / DAY);
-
-/** The family of a release name: its prefix without the trailing number and the separator before it. */
-const familyOf = (/** @type {string} */ name) => name.replace(/[.\-_]?\d+$/u, "") || name;
-
-/** The series of a family: the family before its first point, or the whole family when it has none. */
-const seriesOf = (/** @type {string} */ family) => family.split(".")[0] || family;
+/**
+ * Split a list into `count` reaches whose lengths differ by at most one, the earlier reaches taking the extra.
+ * @param {KeyNode[]} list
+ * @param {number} count
+ * @returns {KeyNode[][]}
+ */
+function split(list, count) {
+  const base = Math.floor(list.length / count);
+  const extra = list.length % count;
+  /** @type {KeyNode[][]} */
+  const parts = [];
+  let at = 0;
+  for (let index = 0; index < count; index += 1) {
+    const size = base + (index < extra ? 1 : 0);
+    if (size > 0) parts.push(list.slice(at, at + size));
+    at += size;
+  }
+  return parts;
+}
 
 /**
- * @param {{ releases: Array<{ name: string, commit: string, date: string, time: number,
- *   commits: number, files: number }> } | null | undefined} history the releases read at the pin, or none
+ * @param {any} model the validated model
+ * @param {{ tags?: Record<string, { date: string }> } | null | undefined} history the tags reachable from the pin
  * @param {import("./history-words.mjs").HistoryWords} words
  * @returns {History | null}
  */
-export function historyOf(history, words) {
-  const releases = history?.releases ?? [];
-  if (!releases.length) return null;
-  const firstDay = dayOf(releases[0]?.date ?? "");
-  const lastDay = dayOf(releases.at(-1)?.date ?? "");
-  const rows = releases.map(({ name, date, time, commits, files }, index) => ({
-    name,
-    date,
-    commitsText: words.commits(commits),
-    filesText: words.files(files),
-    day: dayOf(date) - firstDay,
-    time,
-    family: familyOf(name),
-    commits,
-    files,
-    cumulative: index === 0,
-    slot: 0,
-    slots: 1,
-  }));
-  // More families than the band holds at a lane's least pitch group each lane by its series.
-  if (new Set(rows.map((row) => row.family)).size > MAX_FAMILY_LANES) {
-    for (const row of rows) row.family = seriesOf(row.family);
-  }
-  // Releases on one day in one family share a day slot, side by side.
-  const slotOf = new Map();
-  const counts = new Map();
-  for (const row of rows) {
-    const key = `${row.date}|${row.family}`;
-    row.slot = counts.get(key) ?? 0;
-    counts.set(key, row.slot + 1);
-  }
-  for (const row of rows) {
-    const key = `${row.date}|${row.family}`;
-    row.slots = counts.get(key) ?? 1;
-    slotOf.set(key, row.slots);
-  }
-  /** @type {HistoryFamily[]} */
-  const families = [];
-  for (const row of rows) {
-    const held = families.find((family) => family.name === row.family);
-    if (held) {
-      held.count += 1;
-      held.to = row.date;
-    } else families.push({ name: row.family, count: 1, from: row.date, to: row.date });
-  }
-  const incremental = rows.filter((row) => !row.cumulative).map((row) => row.commits);
-  const scale = scaleFor(incremental);
+export function historyOf(model, history, words) {
+  const stated = model.history ?? [];
+  if (!stated.length || !history) return null;
+  const tags = history.tags ?? {};
+  /** @type {KeyNode[]} */
+  const nodes = stated.map((/** @type {any} */ node) => {
+    const tag = tags[node.release];
+    if (!tag)
+      refuse(
+        "model_history_release_unknown",
+        `The key node "${node.name}" names release ${node.release}, which is not reachable from the pin.`,
+      );
+    return { name: node.name, date: tag.date, change: node.change };
+  });
+  const reaches = split(nodes, nodes.length <= 6 ? 2 : 3).map((list, index) => {
+    /** @type {"right" | "left"} */
+    const direction = index % 2 === 0 ? "right" : "left";
+    return {
+      direction,
+      from: /** @type {KeyNode} */ (list[0]).date,
+      to: /** @type {KeyNode} */ (list[list.length - 1]).date,
+      nodes: direction === "right" ? list : [...list].reverse(),
+    };
+  });
   return {
     title: words.title,
-    lead: words.lead,
     question: words.question,
     answer: words.answer({
-      releases: rows.length,
-      days: lastDay - firstDay + 1,
-      families: families.length,
+      nodes: nodes.length,
+      from: /** @type {KeyNode} */ (nodes[0]).date,
+      to: /** @type {KeyNode} */ (nodes[nodes.length - 1]).date,
     }),
-    rows,
-    families,
-    scale,
-    days: lastDay - firstDay,
-    cumulativeNote: words.cumulativeNote,
-    scaleText: `${words.scaleName(scale.kind)}: ${scale.ticks.join(" ")}`,
+    reaches,
+    legend: [{ mark: "dot", text: words.legend.dot }],
   };
 }

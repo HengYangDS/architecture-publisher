@@ -10,6 +10,18 @@ remain pre-release contracts and may contain incompatible changes.
 
 ### Changed
 
+- The repository section's four pages are redrawn as figures. The structure page draws the parts' directories as a
+  tree of boxes whose chips are the parts that own files under each directory, single childless directories
+  compressed into one joined-path box, siblings in equal columns by label, and no byte, file count or scale. The
+  opened part page groups its files under their directory by name alone with a dot, and draws the relations citing
+  them as boxes joined to each cited file by a curve, ordered by the mean position of the files they cite. The
+  history page draws the key nodes the model states (`history`: name, release tag, change) along a serpentine river
+  of three level reaches (two at six nodes or fewer) joined by symmetric semicircular turns, dates in the left
+  margin and direction chevrons. The change page draws the cards the model states (`changes`: name, title, why,
+  what and optional parts) two to a line in the stated order. A model that states no `history` or `changes` has no
+  such page; a release tag not reachable from the pin refuses with `model_history_release_unknown` and a part id
+  naming no component with `model_changes_part_unknown`. Models gain the optional top-level `history` and `changes`
+  lists.
 - Lock ETHOS `0.3.0-beta.3` instead of `0.3.0-beta.2` and rebind the hook runtime to it. No
   specification requirement changes (`skip_specs`).
 - Lock ETHOS `0.3.0-beta.2` instead of `0.3.0-beta.1` and rebind the hook runtime to it. No

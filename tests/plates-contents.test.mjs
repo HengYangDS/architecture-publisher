@@ -347,26 +347,17 @@ test("the repository section's four rows follow the plates, each linked to its p
       { id: "b", label: "Beta" },
     ],
     relations: [{ id: "a-b", from: "a", to: "b", label: "calls", files: ["a.mjs"] }],
+    history: [{ name: "Start", release: "v0.1.0", change: "The first cut." }],
+    changes: [{ name: "cut", title: "The first cut", why: "To begin.", what: "One part." }],
   });
   const facts = factsWith({ a: measured({ "a.mjs": 1024 }), b: measured({ "b.mjs": 512 }) });
   const history = {
-    releases: [
-      {
-        name: "v0.1.0",
-        commit: "0".repeat(40),
-        date: "2026-01-01",
-        time: 1767225600,
-        commits: 1,
-        files: 1,
-      },
-    ],
+    releases: [],
+    tags: { "v0.1.0": { commit: "0".repeat(40), date: "2026-01-01" } },
   };
   const change = {
     earlier: { name: "v0.1.0", commit: "0".repeat(40) },
     later: { release: "v0.2.0", commit: "1".repeat(40) },
-    parts: [
-      { id: "a", bytesBefore: 1000, bytesAfter: 1024, kept: 1, altered: 0, added: 0, removed: 0 },
-    ],
   };
   const set = await evalPlates(t, { model, plates: plates(2), facts, history, change }, PAGE);
   const words = platesWordsOf("en");
