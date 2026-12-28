@@ -269,17 +269,17 @@ compose only the media it delivers, and SHALL refuse an option outside these val
 
 ### Requirement: Print plates
 
-The plates SHALL be typeset by the bundled Typst with the house class: the title page; the contents; the reading
-page; the overview, when the model states one; one plate per view; the repository's structure page and the opened
-part page, when a checkout holds parts with files; the history in time page and the change between two pins page,
-when a release is reachable from the pin; and the index.
+The plates SHALL be typeset by the bundled Typst with the house class: the title page; the contents; the reading page; the overview, when the model states one; one plate per view; the repository's structure page and the opened part page, when a checkout holds parts with files; the history in time page, when the model states key nodes; the change page, when it states changes; and the index.
 
 #### Scenario: The contents link to the plates
 
-- **WHEN** a model with an overview statement and six views is built with a checkout whose parts own files and no
-  release tag
-- **THEN** its PDF holds thirteen pages
-- **AND** the overview's entry and each of the six contents rows link to their pages
+- **WHEN** a model with an overview statement and six views is built with a checkout whose parts own files, no release tag, no key nodes and no changes
+- **THEN** its PDF holds thirteen pages, and the overview's entry and each of the six contents rows link to their pages
+
+#### Scenario: Key nodes and changes add their pages
+
+- **WHEN** a model that names two key nodes and one change is built with a checkout
+- **THEN** its PDF holds the history page and the change page after the opened part page and before the index
 
 ### Requirement: Plates page frame
 
@@ -1025,19 +1025,17 @@ key of a page SHALL state none.
 
 ### Requirement: Contents
 
-The contents SHALL list the plates, one row a plate (number, title, question, linked, no page number). After the plates it SHALL list the repository section's four questions as rows 「仓库 1」 to 「仓库 4」 (title, question, linked, no page number). Where the model states an overview the first page's left half opens with the overview's entry; below it scope, limits and a reading note, the note naming the repository section.
+The contents SHALL list the plates, one row a plate (number, title, question, linked, no page number). After the plates it SHALL list each repository section page the record holds as a row (section number, title, question, linked, no page number). Where the model states an overview the first page's left half opens with its entry; below it scope, limits and a reading note naming the repository section.
 
 #### Scenario: The overview's entry
 
 - **WHEN** a model with an overview statement and six views is built
-- **THEN** the contents hold six plate rows, the four repository rows and the overview's entry, and each links to
-  its page
+- **THEN** the contents hold six plate rows, the repository rows and the overview's entry, and each links to its page
 
 #### Scenario: A row names no page
 
 - **WHEN** the contents are set
-- **THEN** a plate row holds its plate's number, title and question and no other number, and a repository row holds
-  its section number, title and question and no other number
+- **THEN** a plate row holds its plate's number, title and question and no other number, and a repository row holds its section number, title and question and no other number
 
 #### Scenario: The overview's entry is no plate
 
@@ -1046,9 +1044,8 @@ The contents SHALL list the plates, one row a plate (number, title, question, li
 
 #### Scenario: The repository rows follow the plates
 
-- **WHEN** a model whose parts own files is built with a checkout
-- **THEN** the four repository rows follow the last plate's row, in the order the repository pages stand, and each
-  links to its page
+- **WHEN** a model whose parts own files is built with a checkout, and a model that states key nodes and changes
+- **THEN** the repository rows follow the last plate's row, in the order the repository pages stand, and each links to its page
 
 ### Requirement: Contents pages
 
@@ -1586,27 +1583,6 @@ The page SHALL draw a shared-directories register and a parts register. The firs
 - **WHEN** the parts' directories share a prefix
 - **THEN** the register's head prints the common prefix once and each row's line names its directories by their shortest unique suffixes
 
-### Requirement: The columns of the repository's structure page
-
-In the parts register a row's bar SHALL draw the part's bytes by directory as stacked segments on one zero-based linear scale for the page, the primary directory's segment first and darkest; the row states total bytes and files. The shared-directories register states the directory, its bytes, its part count and each part's bytes. A matrix row stands for a part and a column for a directory.
-
-#### Scenario: A part's stacked bar
-
-- **WHEN** a part places 2,048 bytes in one directory and 512 in another
-- **THEN** its bar shows two segments on the page's one scale, the larger directory's segment first and darkest,
-  and its line states each directory's suffix and bytes
-
-#### Scenario: A part in two directories
-
-- **WHEN** a part places files directly in two directories
-- **THEN** each directory has a segment on one scale with its number in KB, and the directory holding the most
-  bytes is darkest
-
-#### Scenario: A part's totals
-
-- **WHEN** a part owns twelve files in seven directories
-- **THEN** its row states its total bytes and its count of files
-
 ### Requirement: The repository's structure page fits
 
 The repository's structure page SHALL be refused with `plates_structure_page_too_long` when the body leaves no room for
@@ -1669,76 +1645,6 @@ directory count only when a directory is shared, and the matrix's cell only when
 
 - **WHEN** no directory holds files of two parts
 - **THEN** the legend names no shared-directory count
-
-### Requirement: An important part opened
-
-The plates SHALL set one page opening one part as the second page of the repository section, after the
-repository's structure page and before the history in time page, headed by its title, its question and a
-one-sentence answer, bookmarked, and listed as the second repository row of the contents. Its section label SHALL
-read «仓库 2/4». The page's words SHALL be set in the model's language. The rule that chose the part SHALL stand in
-a note below the answer, not as the lead.
-
-#### Scenario: The page stands after the repository's structure page and before the history
-
-- **WHEN** a model whose parts own files is built with a checkout
-- **THEN** the opened part page follows the repository's structure page and precedes the history in time page, and
-  the contents lists a row for it
-
-#### Scenario: No checkout, no page
-
-- **WHEN** a model is built without a checkout, or no part of it owns a file
-- **THEN** the plates have no opened part page
-
-#### Scenario: The page answers its question
-
-- **WHEN** the opened part page is drawn
-- **THEN** its question and an answer made of the part's files, bytes and relations stand under the title, and a
-  note names the rule that chose the part
-
-#### Scenario: The page stands after the plates and before the index
-
-- **WHEN** a model whose parts own files is built with a checkout
-- **THEN** the opened part page follows the repository's structure page and precedes the history in time page and
-  the index, and the contents lists a row for it
-
-### Requirement: The part the opened page names
-
-The page SHALL open a component, not a group, that owns a file at the pin: the first candidate, in the order the
-scenarios state, whose page fits the body. The title SHALL name the part and the word that it is opened; the lead
-SHALL name the rule.
-
-#### Scenario: The part the most relations touch opens
-
-- **WHEN** one part is touched by more relations than any other part that owns a file
-- **THEN** the page opens that part
-
-#### Scenario: Ties go to the carried relations, then bytes, then the model's order
-
-- **WHEN** two parts are touched by as many relations
-- **THEN** the part more of those relations cite a file of wins, then the part holding more bytes, then the first
-  in the model's order
-
-#### Scenario: A crowded part gives way to the next
-
-- **WHEN** the first candidate's page does not fit the body and a later candidate's page does
-- **THEN** the page opens the later candidate
-
-#### Scenario: A group is not opened
-
-- **WHEN** the model declares a group over parts that own files
-- **THEN** the page opens a component and not the group
-
-### Requirement: The opened part's counts and details
-
-A line under the head SHALL state the part's kind where it has one, the number of its files, their bytes in KB of
-1000 bytes and the number of relations that touch it. Each detail the part states SHALL stand with its name beside
-its values; a part that states none has none.
-
-#### Scenario: The counts and the details stand
-
-- **WHEN** the opened part has a kind, three files and two details
-- **THEN** its line states its kind, its files, their KB and its relations, and each detail stands with its name
-  beside its values
 
 ### Requirement: The files of the opened part
 
@@ -1843,59 +1749,6 @@ The plates SHALL set the history page as 「仓库 3/4」, after the opened part
 - **WHEN** the releases reachable from the pin fill more than one page
 - **THEN** the rows continue on a further page that repeats the head, the axis, its scale and the range
 
-### Requirement: The releases the history page lists
-
-The page SHALL list one release per commit, highest version, oldest first, on a shared linear date axis at its date
-in its family's lane, grouped by series above twelve families. Commits and files draw as a stem on a declared scale
-(linear, or sqrt or log1p with name and ticks when the max exceeds ten times the median); same-day releases sit side
-by side. The first release is cumulative and outside the incremental scale. The list gives name, date, commits and
-files.
-
-#### Scenario: Releases are one per commit, oldest first
-
-- **WHEN** the pin has three tags reachable, two of them on one commit, and an unreachable tag
-- **THEN** the page lists two releases, the higher version on the shared commit, oldest first, and not the
-  unreachable tag
-
-#### Scenario: A release on another line counts from its common ancestor
-
-- **WHEN** a release follows the release before on another line, with or without a common ancestor
-- **THEN** its commits and files count from the common ancestor, or from its own start with none
-
-#### Scenario: The first release is cumulative
-
-- **WHEN** the first release's count starts at the repository's first commit
-- **THEN** it is marked cumulative, excluded from the incremental scale and stated with its rule, and its value stays
-  in the list
-
-#### Scenario: A heavy tail is drawn on a declared scale
-
-- **WHEN** the largest incremental commit count exceeds ten times the median
-- **THEN** the stems use a declared square-root or log1p scale with its name and ticks printed, and exact counts
-  stand in the list
-
-#### Scenario: Two releases on one day
-
-- **WHEN** two releases share a commit date
-- **THEN** their stems stand side by side within that day's slot on the axis
-
-#### Scenario: The family lanes
-
-- **WHEN** the releases' names share a prefix without their trailing numbers
-- **THEN** each such family has one lane, labelled once at the axis's left with its name and count
-
-#### Scenario: Many families group by series
-
-- **WHEN** the releases' names give more than twelve families
-- **THEN** each lane is the release's series, the family name before its first point or the whole family when it
-  has none, and the answer counts the lanes drawn
-
-#### Scenario: What a release brought
-
-- **WHEN** a release follows the release before by two commits changing three files
-- **THEN** its row shows two commits and three files, and its stem is as tall as its count on the page's declared
-  scale
-
 ### Requirement: The history page's rows fit
 
 The history page SHALL be refused with `plates_history_page_too_long` when its title, question, answer or lead
@@ -1952,31 +1805,6 @@ The plates SHALL set the change page as 「仓库 4/4」, after the history page
 
 - **WHEN** the changed parts fill more than one page
 - **THEN** the rows continue on a further page under the same head, each page carrying the foot
-
-### Requirement: The two pins and the files the change page compares
-
-The page SHALL compare the pin's commit with the newest release reachable from it whose commit is not the pin's. A part's owned file at both pins with one blob is kept, with another altered, only at the pin added, only at the earlier one removed. A changed part's row states name, bytes at both pins with the signed difference (bytes as `+N B` below 1,000) and the four counts; unchanged parts have no row.
-
-#### Scenario: The release before the pin is the earlier pin
-
-- **WHEN** the pin is tagged as a release with an earlier release reachable, or the pin is untagged with a release
-  reachable
-- **THEN** the earlier pin is that release, and the page names both pins
-
-#### Scenario: Kept, altered, added and removed files
-
-- **WHEN** a part owns two files kept, one altered, one added since the earlier pin and one removed
-- **THEN** its row shows those four counts, its bytes at both pins and the signed difference
-
-#### Scenario: A small difference is not rounded away
-
-- **WHEN** a changed part's bytes differ by 17 bytes
-- **THEN** its difference reads `+17 B` and not `+0 KB`
-
-#### Scenario: A part that owns no file at the earlier pin
-
-- **WHEN** a claim of a part matches no file at the earlier pin
-- **THEN** the part's files there are none and none of them is counted removed, and nothing is refused
 
 ### Requirement: The change page's rows fit
 
@@ -2052,28 +1880,6 @@ drawn in the accent at the heavier weight. The style SHALL set no bar, icon or s
 - **WHEN** a plate in the `swiss` style draws a relation the view emphasises
 - **THEN** its wire is drawn in the accent at the heavier weight, and every other wire in the ink at the relation
   weight
-
-### Requirement: The column width of the repository's structure page
-
-In the parts register a part's row SHALL set its name in the house's text size and its directory line in the house's
-small size, never shrinking text. A directory line SHALL wrap within its half at 14-point pitch; an unbreakable
-directory entry or a name and totals wider than its half SHALL be refused with `plates_structure_page_too_long`.
-
-#### Scenario: A row wraps instead of shrinking
-
-- **WHEN** a part's directory line passes its half's width
-- **THEN** the line wraps onto further lines at the house's small size and 14-point pitch, the row grows by the lines
-  it wraps, and no text is set below the house's small size
-
-#### Scenario: An unbreakable directory entry
-
-- **WHEN** a single directory entry of a part's directory line is wider than its half
-- **THEN** the build refuses with `plates_structure_page_too_long`
-
-#### Scenario: A name that needs two lines widens the columns
-
-- **WHEN** a part's name and totals leave no room for its row's bar
-- **THEN** the build refuses with `plates_structure_page_too_long` and no text is set below the house's text size
 
 ### Requirement: A figure's structure on a grid
 
@@ -2451,3 +2257,283 @@ table alone.
 
 - **WHEN** a register plate draws parts, sets no summary and notes no part
 - **THEN** its reading column stands beside its figure and tables the parts
+
+### Requirement: The opened part page opens one part
+
+The plates SHALL set one page opening one part as the second page of the repository section, after the structure page and before the history page, headed by its title, question and one-sentence answer, bookmarked and listed in the contents under 「仓库 2/4」. It SHALL open a component, not a group, that owns a file at the pin: the first candidate, in the order below, whose page fits the body.
+
+#### Scenario: The page stands after the repository's structure page and before the history
+
+- **WHEN** a model whose parts own files is built with a checkout
+- **THEN** the opened part page follows the repository's structure page and precedes the history in time page, and the contents lists a row for it
+
+#### Scenario: No checkout, no page
+
+- **WHEN** a model is built without a checkout, or no part of it owns a file
+- **THEN** the plates have no opened part page
+
+#### Scenario: The part the most relations touch opens
+
+- **WHEN** one part is touched by more relations than any other part that owns a file
+- **THEN** the page opens that part
+
+#### Scenario: Ties go to the carried relations, then bytes, then the model's order
+
+- **WHEN** two parts are touched by as many relations
+- **THEN** the part more of those relations cite a file of wins, then the part holding more bytes, then the first in the model's order
+
+#### Scenario: A crowded part gives way to the next
+
+- **WHEN** the first candidate's page does not fit the body and a later candidate's page does
+- **THEN** the page opens the later candidate
+
+#### Scenario: A group is not opened
+
+- **WHEN** the model declares a group over parts that own files
+- **THEN** the page opens a component and not the group
+
+### Requirement: The key nodes the history page draws
+
+The page SHALL draw one node per key node in the model's order: its name as the author wrote it, the date of its release tag read from the checkout, and the author's sentence on the change it brought, equally spaced on their reach: first left to right, second right to left, third left to right.
+
+#### Scenario: A node states its name, date and change
+
+- **WHEN** a key node names release `v0.2.0`, dated 2026-12-23, with its change
+- **THEN** the node prints the name, `2026-12-23` and the change beside it
+
+#### Scenario: Nodes are equally spaced on their reach
+
+- **WHEN** nine nodes are drawn
+- **THEN** three stand on each reach, equally spaced, the second reach running right to left
+
+#### Scenario: Each reach names its dates
+
+- **WHEN** a reach holds nodes dated from 21 October to 4 November
+- **THEN** its first and last date stand in the left margin and a direction chevron marks its travel end
+
+#### Scenario: A release not at the pin's history
+
+- **WHEN** a key node names a release tag not reachable from the pin
+- **THEN** the build refuses with `model_history_release_unknown`
+
+### Requirement: The cards of the change page
+
+Each card SHALL state the change's name as the author wrote it, its title, its why, its what, and its parts' labels when it names parts; a part id naming no component is refused.
+
+#### Scenario: A card states why and what changed
+
+- **WHEN** a model states a change named `cli-surface` with its title, why, what and parts
+- **THEN** one card states the name, the title, why, what and the parts' labels
+
+#### Scenario: Cards stand in the stated order
+
+- **WHEN** a model states three changes in an order
+- **THEN** the cards stand in that order, two to a line from the left
+
+#### Scenario: A part the model does not hold
+
+- **WHEN** a change's parts names a component the model lacks
+- **THEN** the build refuses with `model_changes_part_unknown`
+
+### Requirement: The structure page draws a directory tree
+
+The plates SHALL set the repository's structure as 「仓库 1/4」, after the plates and before the opened part page, headed by its title, question and one-sentence answer, bookmarked and listed in the contents. It SHALL draw the parts' directories as nested boxes, a box a directory, holding the parts that own files under it as chips; no byte or file count is drawn.
+
+#### Scenario: The page stands between the plates and the index
+
+- **WHEN** a model whose parts own files is built with a checkout
+- **THEN** the repository's structure page follows the last plate and precedes the opened part page, and the contents lists a row for it
+
+#### Scenario: No checkout, no page
+
+- **WHEN** a model is built without a checkout, or no part of it owns a file
+- **THEN** the plates have no repository's structure page
+
+### Requirement: The boxes of the structure page
+
+The page SHALL draw the directories of the files the parts own at the pin as a tree of boxes: a box a directory, a chain of single directories with no part's file of its own one box named by the joined path, its chips the labels of the parts owning a file anywhere under it, sorted by label. Siblings stand in equal columns, ordered by label.
+
+#### Scenario: A directory shared by two parts
+
+- **WHEN** two parts own files under one directory below the root
+- **THEN** one box stands for it with both parts' labels as chips
+
+#### Scenario: A part in several directories
+
+- **WHEN** a part owns files in three directories
+- **THEN** its label stands as a chip in each of those boxes and in every ancestor box
+
+#### Scenario: A private directory
+
+- **WHEN** a directory holds files of one part alone, with no other directory inside
+- **THEN** its box holds that one part's chip
+
+#### Scenario: The repository's root
+
+- **WHEN** a part owns a file at the repository's root
+- **THEN** its label stands as a chip of the root box
+
+#### Scenario: A chain of single directories
+
+- **WHEN** a directory holds no part's file itself and has one directory inside it
+- **THEN** the two are one box named by the joined path, and the parts below stand as its chips
+
+#### Scenario: No size is drawn
+
+- **WHEN** the page is drawn
+- **THEN** no box states bytes, files or a scale
+
+### Requirement: The structure page's boxes fit
+
+The repository's structure page SHALL be refused with `plates_structure_page_too_long` when its title, question, answer or legend passes the body, a box's name or a part's chip is wider than its column, or the tree does not fit the body's height at the least box and chip sizes.
+
+#### Scenario: A title or legend wider than the body
+
+- **WHEN** the page's title, question, answer or a legend sentence passes the body's width
+- **THEN** the build refuses with `plates_structure_page_too_long`
+
+#### Scenario: A tree too tall
+
+- **WHEN** the boxes of the tree do not fit the body's height
+- **THEN** the build refuses with `plates_structure_page_too_long`
+
+#### Scenario: A directory name too wide
+
+- **WHEN** an unbreakable piece of a box's directory name or a part's chip is wider than its column
+- **THEN** the build refuses with `plates_structure_page_too_long`
+
+### Requirement: The structure page's legend
+
+The page SHALL set a legend in the model's language under the tree naming the box and the chip: a box is a directory, and a chip is a part that owns files under it.
+
+#### Scenario: A legend for the marks drawn
+
+- **WHEN** the structure page is drawn
+- **THEN** its legend names the directory box and the part chip, and nothing else
+
+### Requirement: The file groups of the opened part
+
+The page SHALL draw one row for each file the part owns at the pin, grouped under its directory: the group's line names the directory with its trailing slash, and the row the file's name alone, with a dot at the group's right edge. Files stand in path order within each directory; directories in path order. No byte bar or age band is drawn.
+
+#### Scenario: Each file of the part stands on its row
+
+- **WHEN** the opened part owns files in two directories
+- **THEN** each directory has a line, each file stands on its row by its name alone, and a dot marks its row
+
+#### Scenario: No size is drawn
+
+- **WHEN** the opened part page is drawn
+- **THEN** no file states its bytes, KB or age band
+
+### Requirement: The relation boxes of the opened part
+
+The page SHALL draw one box for each relation touching the part that cites at least one of its files: the other part's label and beneath it the relation's label after an arrow (→ leaves, ← arrives), a curve joining the box to each file it cites. Boxes stand by the mean position of the files they cite, then model order.
+
+#### Scenario: A relation citing the file
+
+- **WHEN** a relation of the part cites one of its files
+- **THEN** a box names the other part and the arrow with the relation's label, and a curve joins the box to that file's dot
+
+#### Scenario: A relation citing no file of the part
+
+- **WHEN** a relation of the part cites none of its files
+- **THEN** the page draws no box for it
+
+#### Scenario: A relation between two other parts
+
+- **WHEN** a relation starts and ends at other parts though it cites a file of the opened part
+- **THEN** the page draws no box for it
+
+#### Scenario: Boxes ordered by the files they cite
+
+- **WHEN** two relations cite files at different positions of the list
+- **THEN** the box citing the earlier files stands above the other
+
+### Requirement: The opened part page fits its boxes
+
+The opened part page SHALL be refused with `plates_opened_part_too_long` when no candidate's page fits the body: its head, file groups, relation boxes, curves, names and legend within the body and their columns.
+
+#### Scenario: What fits
+
+- **WHEN** a candidate's title, question and answer pass the body, its file names and relation labels fit their columns, its boxes take at most two lines of label, and its legend passes the body
+- **THEN** that candidate's page fits
+
+#### Scenario: Too many files
+
+- **WHEN** every candidate part owns more files than the body holds at the least pitch
+- **THEN** the build refuses with `plates_opened_part_too_long`
+
+#### Scenario: Too many relations
+
+- **WHEN** every candidate part's relations leave less than the least room for a box
+- **THEN** the build refuses with `plates_opened_part_too_long`
+
+#### Scenario: A name or a path too long
+
+- **WHEN** for every candidate, the part's name passes the title's line, or an unbreakable piece of a name passes its column
+- **THEN** the build refuses with `plates_opened_part_too_long`
+
+### Requirement: The opened part page's legend
+
+The page SHALL set a legend in the model's language naming its marks: the dot marks a file the part is made of, and the box a relation that cites a file of the part, with its label and the part it reaches.
+
+#### Scenario: A legend for the marks drawn
+
+- **WHEN** the opened part page is drawn
+- **THEN** the legend names the dot and the relation box
+
+### Requirement: The history page's river
+
+The plates SHALL set the history page as 「仓库 3/4」, after the opened part page and before the change page, headed by title, question and answer, bookmarked and listed in the contents. It SHALL draw the model's key nodes along one river of three level reaches joined by two symmetric semicircular turns. No key nodes, no page.
+
+#### Scenario: The page stands after the opened part page and before the index
+
+- **WHEN** a model that states key nodes is built with a checkout
+- **THEN** the history page follows the opened part page and precedes the change page, and the contents lists a row for it
+
+#### Scenario: No key nodes, no page
+
+- **WHEN** a model states no key nodes, or is built without a checkout
+- **THEN** the plates have no history page
+
+### Requirement: The history page's nodes fit
+
+The history page SHALL be refused with `plates_history_page_too_long` when its title, question or answer passes the body, a node's name, date or change passes its column, a reach's date range passes the left margin, or the legend passes the body.
+
+#### Scenario: A title or answer wider than the body
+
+- **WHEN** the page's title, question or answer passes the body's width
+- **THEN** the build refuses with `plates_history_page_too_long`
+
+#### Scenario: A change or name too wide
+
+- **WHEN** a node's change does not fit its column at the least size, or an unbreakable word is wider than it
+- **THEN** the build refuses with `plates_history_page_too_long`
+
+### Requirement: The change page stands
+
+The plates SHALL set the change page as 「仓库 4/4」, after the history page and before the index, headed by title, question and answer naming the previous release, bookmarked and listed in the contents. It SHALL draw the changes the model states as cards, in the stated order. No changes or no earlier release, no page.
+
+#### Scenario: The page stands after the history page and before the index
+
+- **WHEN** a model that states changes is built with a checkout holding an earlier release
+- **THEN** the change page follows the history page and precedes the index, and the contents lists a row for it
+
+#### Scenario: No changes or no earlier release, no page
+
+- **WHEN** a model states no changes, or is built without a checkout, or no release other than the pin's own is reachable from the pin
+- **THEN** the plates have no change page
+
+### Requirement: The change page's cards fit
+
+The change page SHALL be refused with `plates_change_page_too_long` when its title, question or answer passes the body, a card's name, title, why, what or parts passes its column, or the cards do not fit the body.
+
+#### Scenario: A title or answer wider than the body
+
+- **WHEN** the page's title, question or answer passes the body's width
+- **THEN** the build refuses with `plates_change_page_too_long`
+
+#### Scenario: Too many cards
+
+- **WHEN** the cards do not fit the body in two columns
+- **THEN** the build refuses with `plates_change_page_too_long`
