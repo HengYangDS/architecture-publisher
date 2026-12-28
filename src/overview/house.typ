@@ -2323,7 +2323,25 @@
   }
   let pad = 7pt
   let kid-gap = 8pt
-  let box-of(node, width, depth) = {
+  let piece-max(body, font, size) = calc.max(0pt, .._name-pieces(body).map(piece => measure(text(font: font, weight: "semibold", size: size, piece)).width))
+  let depth-of(node) = if node.children.len() == 0 { 0 } else { 1 + calc.max(..node.children.map(depth-of)) }
+  let count-of(node, depth, limit) = {
+    let n = 1
+    if depth < limit {
+      for kid in node.children { n += count-of(kid, depth + 1, limit) }
+    }
+    n
+  }
+  let req-of(node, depth, limit) = {
+    let name-size = if depth == 0 { sizes.head } else { sizes.text }
+    let name-font = if depth == 0 { display } else { sans }
+    let chips = if node.chips.len() == 0 { 0pt } else { calc.max(0pt, ..node.chips.map(chip => piece-max(chip, sans, sizes.small))) + 12pt }
+    let kids = if depth < limit { node.children.map(kid => req-of(kid, depth + 1, limit)) } else { () }
+    let under = if kids.len() == 0 { 0pt } else { calc.max(..kids) }
+    let stroke-w = if depth == 0 { _line.rule } else { _line.hair }
+    2 * pad + 2 * stroke-w + calc.max(piece-max(node.label, name-font, name-size), chips, under)
+  }
+  let box-of(node, width, depth, limit) = {
     let name-size = if depth == 0 { sizes.head } else { sizes.text }
     let name-font = if depth == 0 { display } else { sans }
     let stroke-w = if depth == 0 { _line.rule } else { _line.hair }
@@ -2341,36 +2359,64 @@
         }
       }
     }
-    let cols = node.children.len()
+    let kids = if depth < limit { node.children } else { () }
+    let counts = kids.map(kid => count-of(kid, depth + 1, limit))
+    let biggest = kids.len() > 1 and calc.max(..counts) > 1
+    let main = if biggest {
+      let best = 0
+      for (i, c) in counts.enumerate() {
+        if c > counts.at(best) { best = i }
+      }
+      best
+    } else { 0 }
+    let side = kids.enumerate().filter(pair => not biggest or pair.at(0) != main).map(pair => pair.at(1))
+    let side-w = if biggest { calc.max(..side.map(kid => req-of(kid, depth + 1, limit))) } else { 0pt }
+    let split = biggest and inner - side-w - kid-gap >= req-of(kids.at(main), depth + 1, limit)
+    let cols = if split or kids.len() == 0 { 0 } else {
+      let widest = calc.max(..kids.map(kid => req-of(kid, depth + 1, limit)))
+      calc.min(kids.len(), 3, calc.max(1, calc.floor((inner + kid-gap) / (widest + kid-gap))))
+    }
     let child-w = if cols == 0 { 0pt } else { (inner - (cols - 1) * kid-gap) / cols }
     block(width: width, stroke: (thickness: stroke-w, paint: stroke-c), radius: 4pt, inset: pad, {
       set par(leading: 3pt, spacing: 3pt, justify: false)
       text(font: name-font, weight: "semibold", size: name-size, fill: ink, node.label)
+      [#metadata(node.label)<archpub-tree-box>]
       if node.chips.len() > 0 {
         block(width: inner, above: 3pt, below: 0pt, {
-          set par(leading: 0pt, spacing: 5pt, justify: false)
+          set par(leading: 3pt, spacing: 5pt, justify: false)
           for (i, chip) in node.chips.enumerate() {
-            if i > 0 { h(4pt) }
             box(inset: (x: 5pt, y: 1pt), radius: 3pt, stroke: (thickness: _line.hair, paint: green), {
-              set text(size: sizes.small, fill: green, top-edge: "baseline", bottom-edge: "baseline")
+              set text(size: sizes.small, fill: green)
               chip
             })
+            if i + 1 < node.chips.len() { h(4pt) }
           }
         })
       }
-      if cols > 0 {
+      if split {
+        v(5pt)
+        grid(columns: (side-w, inner - side-w - kid-gap), column-gutter: kid-gap,
+          stack(dir: ttb, spacing: kid-gap, ..side.map(kid => box-of(kid, side-w, depth + 1, limit))),
+          box-of(kids.at(main), inner - side-w - kid-gap, depth + 1, limit))
+      } else if cols > 0 {
         v(5pt)
         grid(columns: (child-w,) * cols, column-gutter: kid-gap, row-gutter: kid-gap,
-          ..node.children.map(kid => box-of(kid, child-w, depth + 1)))
+          ..kids.map(kid => box-of(kid, child-w, depth + 1, limit)))
       }
     })
   }
-  let tree = box-of(w.root, body-w, 0)
   let tree-top = _e.bodyTop * 1pt + 26pt
   let room = legend-first - 14pt - tree-top
-  if measure(block(width: body-w, tree)).height > room + 0.5pt {
-    panic("plates_structure_page_too_long: the tree does not fit the body's height")
+  let deepest = depth-of(w.root)
+  let least = if deepest == 0 { 0 } else { 1 }
+  let tree = none
+  for step in range(deepest + 1) {
+    let limit = deepest - step
+    if tree == none and limit >= least and measure(block(width: body-w, box-of(w.root, body-w, 0, limit))).height <= room + 0.5pt {
+      tree = box-of(w.root, body-w, 0, limit)
+    }
   }
+  if tree == none { panic("plates_structure_page_too_long: the tree does not fit the body's height") }
   _head(w.at("section", default: none), w.title, lead: w.question, label-style: (size: "small", font: sans, fill: soft))
   tx(margin, _e.bodyTop * 1pt, w.answer, weight: "semibold")
   place(top + left, dx: margin, dy: tree-top, block(width: body-w, tree))

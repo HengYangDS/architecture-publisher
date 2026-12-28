@@ -12,7 +12,9 @@ remain pre-release contracts and may contain incompatible changes.
 
 - The repository section's four pages are redrawn as figures. The structure page draws the parts' directories as a
   tree of boxes whose chips are the parts that own files under each directory, single childless directories
-  compressed into one joined-path box, siblings in equal columns by label, and no byte, file count or scale. The
+  compressed into one joined-path box, siblings in the draft's composition (the child with the most boxes under it
+  in the main area beside a column of its siblings, else up to three equal columns), drawn to the deepest level the
+  body's height holds, and no byte, file count or scale. The
   opened part page groups its files under their directory by name alone with a dot, and draws the relations citing
   them as boxes joined to each cited file by a curve, ordered by the mean position of the files they cite. The
   history page draws the key nodes the model states (`history`: name, release tag, change) along a serpentine river

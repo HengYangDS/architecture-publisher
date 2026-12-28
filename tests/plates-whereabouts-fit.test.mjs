@@ -70,3 +70,18 @@ test("a tree too tall for the body is refused", async (t) => {
   });
   await assert.rejects(evalPlates(t, input, PAGE), refused);
 });
+
+test("a tree deeper than the body holds is drawn as deep as it fits", async (t) => {
+  const components = Array.from({ length: 200 }, (_, i) => ({ id: `p${i}`, label: `Part ${i}` }));
+  const facts = Object.fromEntries(
+    components.map((c, i) => [
+      c.id,
+      measured({ [`hub/c${String(i).padStart(3, "0")}/x.mjs`]: 16 }),
+    ]),
+  );
+  const model = modelWith({ components, relations: [] });
+  const input = { model, plates: [plateOf(1, ["p0"])], facts: factsWith(facts) };
+  const names = await evalPlates(t, input, "query(<archpub-tree-box>).map(it => it.value)");
+  assert.ok(names.includes("hub/"));
+  assert.ok(!names.some((name) => name.startsWith("c000")), names.join(" | "));
+});
