@@ -309,3 +309,12 @@ A count that is not maintained SHALL state the date it was counted where the cou
 
 - **WHEN** an index states how many addresses the pages hold from one request
 - **THEN** the sentence names the date of that request
+
+### Requirement: A reference names a tool by its command, not a host path
+
+A reference document SHALL name a tool by the command a reader runs, not by a path on one host.
+
+#### Scenario: A tool on the reader's path
+
+- **WHEN** a reference says how to run a draft renderer
+- **THEN** it writes the command, not a path under one home directory
