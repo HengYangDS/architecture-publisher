@@ -23,8 +23,8 @@ commercial BI tools. It governs every page in every style and language.
    own data, never from a second source.
 2. **A figure is an argument, not decoration.** Every mark stands for one
    datum with one source: the model, the measured diff, or the model
-   author's written note. Nothing is drawn that has no source, and no
-   byte count, file count or scale enters a page.
+   author's written note. Nothing is drawn that has no source; on the four repository pages no
+   byte count, file count or scale enters the figure.
 3. **Form follows the data's own shape.** The data's type (hierarchy,
    relation, time, change) picks the mark system before any styling.
    Expressiveness first: show exactly the data's distinctions; then
