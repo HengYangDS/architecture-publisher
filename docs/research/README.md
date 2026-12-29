@@ -8,18 +8,17 @@ relations:
 
 # Research
 
-What the publisher's decisions rest on: studies, measurements and records, one page each. The directory exists on
-the owner's direction of 2026-11-15, quoted here as it was relayed to this repository; the owner typed both sentences
-to another session, about another product (an ETHOS session, at 11:12 and at 10:33 of that day, in the order quoted),
-and the record of this product's own sessions does not hold them:
+What the publisher's decisions rest on: studies, measurements and records, one page each. By the owner's direction
+of 2026-11-15, relayed here from an ETHOS session where the owner typed both sentences at 11:12 and 10:33 that day,
+in the quoted order; this product's own records do not hold them:
 
 > 「说简单点，会话易失、仓库稳定，关键的东西需要沉淀到仓库中最佳位置和载体上」
 >
 > 「另外，docs/research 也要好好建设下，调研很重要」
 
-Glosses, which are translations and not the owner's words: "Put simply: a session is volatile and a repository is
-stable; what matters has to settle in the repository, in its best place and on its best carrier." "Also, docs/research
-should be built up well; research matters."
+Glosses, translations and not the owner's words: "a session is volatile and a repository is stable; what matters
+has to settle in the repository, in its best place and on its best carrier." "Also, docs/research should be built up
+well; research matters."
 
 ## What a research page is, and is not
 
@@ -28,8 +27,8 @@ and where it applies, and what is not established. It keeps every source with ho
 second-hand, unverified and trial where the finding stands.
 
 A research page decides nothing. A decision lives in the design of its OpenSpec Change, in four labelled parts (Rests
-on, Considered, Chosen because, Applies to), and its "Rests on" names the research page. A page is not a plan, a
-task list or a log of work; where its working material lies only in an ignored, local directory, the page says so.
+on, Considered, Chosen because, Applies to), and its "Rests on" names the page. It is not a plan, a task list or a log
+of work; where its working material lies only in an ignored, local directory, the page says so.
 
 ## The form of a page
 
@@ -99,10 +98,11 @@ local to one checkout. Since 2026-11-16 the rulings named above as set aside or 
 does decision D6 or decision D7, a design that was shown and is not ruled. Decisions D1 and D2 name no study and rest
 on no page here.
 
-The pages hold 51 external addresses, each given by its study. They were requested once on 2026-11-16: 49 answered;
-the handout cited in [Layout of pages that are mostly text](text-page-layout.md) was already gone when the study
-read it, and the address of the FAA standard in [Letter height by viewing distance](viewing-distance-and-letter-height.md)
-refused an automated request. No check of the repository requests them again.
+On 2026-11-16 the research pages then held 51 external addresses, each given by its study; they were
+requested once that day, and 49 answered. The handout cited in [Layout of pages that are mostly
+text](text-page-layout.md) was already gone when the study read it, and the address of the FAA
+standard in [Letter height by viewing distance](viewing-distance-and-letter-height.md) refused an
+automated request. No check of the repository requests them again.
 
 ## Not yet written up
 
