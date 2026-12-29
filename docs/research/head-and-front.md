@@ -3,7 +3,7 @@ subject: architecture-publisher:research-head-and-front
 role: research
 state: canonical
 relations:
-  governed_by: ../product-contract.md
+  governed_by: ../reference/product-contract.md
 ---
 
 # Two editions refused: the head's answer and the front page

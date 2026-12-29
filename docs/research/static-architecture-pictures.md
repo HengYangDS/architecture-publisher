@@ -3,7 +3,7 @@ subject: architecture-publisher:research-static-architecture-pictures
 role: research
 state: canonical
 relations:
-  governed_by: ../product-contract.md
+  governed_by: ../reference/product-contract.md
 ---
 
 # Static architecture pictures: what the sources say

@@ -3,7 +3,7 @@ subject: architecture-publisher:research-tiers-fill
 role: research
 state: canonical
 relations:
-  governed_by: ../product-contract.md
+  governed_by: ../reference/product-contract.md
 ---
 
 # Filling the tiers figure: five rounds of drawings and two committees

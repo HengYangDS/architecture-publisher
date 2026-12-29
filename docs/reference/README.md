@@ -3,11 +3,15 @@ subject: architecture-publisher:reference
 role: index
 state: canonical
 relations:
-  governed_by: ../product-contract.md
+  governed_by: product-contract.md
 ---
 
 # Development and reference
 
+- [Product contract](product-contract.md): what the product does, its inputs, outputs and quality floor, and the queue it is built in.
+- [Roadmap details](roadmap.md): what each item of the queue does, and the protocols it runs by.
+- [Glossary](glossary.md): the words the publisher uses.
+- [Design methodology](design-methodology.md): how a page is designed from its question to its printed image.
 - [Model reference](model.md): the Architecture Model format.
 - [Overview reference](overview.md): the overview a model states, block by block, with no position.
 - [Guide reference](guide.md): the guide a model names, its files and how they are checked.

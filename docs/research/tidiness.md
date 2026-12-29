@@ -3,7 +3,7 @@ subject: architecture-publisher:research-tidiness
 role: research
 state: canonical
 relations:
-  governed_by: ../product-contract.md
+  governed_by: ../reference/product-contract.md
 ---
 
 # Tidiness, built in and measured
@@ -211,7 +211,7 @@ The working note orders three layers; none is in the product.
 
 It applies to the pages and plates of the edition. The chair's ruling R9 (of the committee of 2026-11-15) names the measure in its geometry
 acceptance (zero findings or recorded exceptions; repeated things placed by typed columns only); see the
-[committee's record](edition-forms-committee-2026-11-15.md). The layers are to enter the queue items `one-anatomy`
+[committee's record](edition-forms-committee.md). The layers are to enter the queue items `one-anatomy`
 and `blocks-by-question`, each by its Change's design; the box check is proposed as a third property of
 `blocks-by-question`'s geometry acceptance, beside the floors and the tidiness measure. The alignment rules for
 tables that the construction follows are on the page [layout of pages that are mostly text](text-page-layout.md).

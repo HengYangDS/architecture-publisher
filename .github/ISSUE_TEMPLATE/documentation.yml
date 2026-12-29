@@ -7,7 +7,7 @@ body:
     attributes:
       label: Page
       description: The document's path or link, and the section.
-      placeholder: docs/how-to.md#write-the-guide
+      placeholder: docs/guide/how-to.md#write-the-guide
     validations:
       required: true
   - type: textarea

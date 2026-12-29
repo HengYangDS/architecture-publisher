@@ -3,7 +3,7 @@ subject: architecture-publisher:tutorial
 role: tutorial
 state: canonical
 relations:
-  governed_by: product-contract.md
+  governed_by: ../reference/product-contract.md
 ---
 
 # Publish your first architecture
@@ -183,5 +183,5 @@ records your name. `publish` copies only an accepted delivery, to
   words, with citations into the code.
 - [Re-pin the work](how-to.md#re-pin-a-work-to-a-later-commit) when the code
   moves on.
-- Look up every field in the [model reference](reference/model.md) and every
-  command in the [operations reference](reference/operations.md).
+- Look up every field in the [model reference](../reference/model.md) and every
+  command in the [operations reference](../reference/operations.md).

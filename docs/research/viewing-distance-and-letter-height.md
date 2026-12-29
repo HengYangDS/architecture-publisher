@@ -3,7 +3,7 @@ subject: architecture-publisher:research-viewing-distance-and-letter-height
 role: research
 state: canonical
 relations:
-  governed_by: ../product-contract.md
+  governed_by: ../reference/product-contract.md
 ---
 
 # Letter height by viewing distance, for pages shown in a room
@@ -407,7 +407,7 @@ For and against, as far as the reading goes:
 ## What follows, and where it applies
 
 Nothing here is in the product. The decisions that rest on this page are in the working material until each enters
-a Change's design; see the [committee's record](edition-forms-committee-2026-11-15.md).
+a Change's design; see the [committee's record](edition-forms-committee.md).
 
 - **Ruling R5** of the committee of 2026-11-15 takes the house's default presentation profile as a reference of 4
   image heights and rests it on ANSI/INFOCOMM V202.01, basic decision making: an element of 2 % of the image's

@@ -3,7 +3,7 @@ subject: architecture-publisher:research-line-weight-and-type
 role: research
 state: canonical
 relations:
-  governed_by: ../product-contract.md
+  governed_by: ../reference/product-contract.md
 ---
 
 # Line weight and line type on a drawing sheet

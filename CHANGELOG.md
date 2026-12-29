@@ -1050,7 +1050,7 @@ feedback_links=false` turns off; no text of a page is lost, and the edition, its
 - The product contract's end state says what each of the three carriers is for: the landscape edition for a room,
   the portrait edition for one reader, the page in a browser for a reader who questions and checks, on one spine.
   The queue gains `edition-map` after `overview` and moves `compositions` before `portrait-edition`;
-  `docs/research/edition-carriers-committee-2026-11-18.md` records the committee whose design the owner took.
+  `docs/research/edition-carriers-committee.md` records the committee whose design the owner took.
 - **Breaking:** The publisher draws the overview from what the model states of it, as it sets the title and contents
   pages: a claim and a lead; a course of steps with their stations, forks of siblings with no order, stretches on
   parallel tracks counted or named, spurs beside it, labelled stretches, lines between points and a text; and blocks of further courses, lists, tables, groups of lists

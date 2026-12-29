@@ -3,7 +3,7 @@ subject: architecture-publisher:research-radial
 role: research
 state: canonical
 relations:
-  governed_by: ../product-contract.md
+  governed_by: ../reference/product-contract.md
 ---
 
 # Drawing a view round its centre: three rounds, a committee and a reader

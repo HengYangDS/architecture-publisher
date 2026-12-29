@@ -133,7 +133,7 @@ export async function operationsBlocks(root) {
       text: platformsSentence,
     },
     {
-      file: "docs/how-to.md",
+      file: "docs/guide/how-to.md",
       name: "platforms",
       source: ".config/mise/mise.lock",
       text: platformsSentence,

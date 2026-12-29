@@ -3,7 +3,7 @@ subject: architecture-publisher:research-room-size-plate-fit
 role: research
 state: canonical
 relations:
-  governed_by: ../product-contract.md
+  governed_by: ../reference/product-contract.md
 ---
 
 # Room-size fit of the six works' views
@@ -295,7 +295,7 @@ design, and the owner can turn it. In short:
   48 px), and for each of the 24 Chinese views that `room-a` refuses the leading reason is channel unroutable. The run
   does not separate labels from the wiring scale.
 - It goes to the queue items `model-four`, `one-anatomy` and `blocks-by-question`. See the
-  [committee's record](edition-forms-committee-2026-11-15.md) and, for the hand-set plates,
+  [committee's record](edition-forms-committee.md) and, for the hand-set plates,
   [what the second proof showed](second-proof.md).
 
 What the numbers of this page show for the three things that ruling turns on:

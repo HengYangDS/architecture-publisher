@@ -3,7 +3,7 @@ subject: architecture-publisher:research-reading-above
 role: research
 state: canonical
 relations:
-  governed_by: ../product-contract.md
+  governed_by: ../reference/product-contract.md
 ---
 
 # A plate that leaves blank beside its reading

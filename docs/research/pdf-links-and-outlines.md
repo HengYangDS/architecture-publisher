@@ -3,7 +3,7 @@ subject: architecture-publisher:research-pdf-links
 role: research
 state: canonical
 relations:
-  governed_by: ../product-contract.md
+  governed_by: ../reference/product-contract.md
 ---
 
 # Links and outlines in the PDFs Typst writes

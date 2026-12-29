@@ -3,7 +3,7 @@ subject: architecture-publisher:research-page-figures
 role: research
 state: canonical
 relations:
-  governed_by: ../product-contract.md
+  governed_by: ../reference/product-contract.md
 ---
 
 # The page's diagrams laid out by the publisher: what Archify does and what the chooser adds

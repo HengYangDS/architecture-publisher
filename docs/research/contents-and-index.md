@@ -3,7 +3,7 @@ subject: architecture-publisher:research-contents-and-index
 role: research
 state: canonical
 relations:
-  governed_by: ../product-contract.md
+  governed_by: ../reference/product-contract.md
 ---
 
 # The contents and the index: what the edition's first and last pages rest on
@@ -17,7 +17,7 @@ contents and index of the queue item `edition-map`.
 ## Question
 
 The committee of 2026-11-18 ruled a last page that sets the parts against the plates
-([record](edition-carriers-committee-2026-11-18.md)). The owner saw it drawn on 2026-11-19 and ruled that both
+([record](edition-carriers-committee.md)). The owner saw it drawn on 2026-11-19 and ruled that both
 pages are designed again. The owner's words, as the holder's scratch record holds them with their times:
 
 > 「目录页和尾页的设计都需要重新思索；目录页是允许多页的；如果真的中间页数比较多，尾页也不是不能允许多页」 (21:42)

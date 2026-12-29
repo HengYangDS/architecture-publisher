@@ -5,7 +5,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        A change is agreed against the [product contract](https://github.com/HengYangDS/architecture-publisher/blob/dev/docs/product-contract.md) before it is built. Describe the need first; the design follows.
+        A change is agreed against the [product contract](https://github.com/HengYangDS/architecture-publisher/blob/dev/docs/reference/product-contract.md) before it is built. Describe the need first; the design follows.
   - type: checkboxes
     id: checks
     attributes:

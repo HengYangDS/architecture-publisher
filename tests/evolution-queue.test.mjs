@@ -36,7 +36,7 @@ test("a Change is held to the queue's order, and maintenance to the source outsi
   assert.deepEqual(queueProblems(queue, [{ name: "a", item: "third", rests }], held), [
     "a names third while second is unfinished",
   ]);
-  const changed = ["docs/how-to.md", "src/poster/figure.mjs", "src/cli/run.mjs"];
+  const changed = ["docs/guide/how-to.md", "src/poster/figure.mjs", "src/cli/run.mjs"];
   assert.deepEqual(queueProblems(queue, [{ name: "m", item: "maintenance", changed }], held), [
     "m is maintenance and changes src/poster/figure.mjs",
   ]);
@@ -92,7 +92,9 @@ function changedAgainstBase() {
 }
 
 test("the contract holds a queue, and every active Change names an item in its order", async () => {
-  const held = readQueue(await fs.readFile(path.join(root, "docs/product-contract.md"), "utf8"));
+  const held = readQueue(
+    await fs.readFile(path.join(root, "docs/reference/product-contract.md"), "utf8"),
+  );
   assert.ok(held.length > 0, "the product contract holds no queue");
   assert.equal(new Set(held.map(({ id }) => id)).size, held.length, "a queue item is named twice");
   assert.ok(!held.some(({ id }) => id === "maintenance"), "maintenance is no queue item");

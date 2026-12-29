@@ -3,7 +3,7 @@ subject: architecture-publisher:research-channel-search-cost
 role: research
 state: canonical
 relations:
-  governed_by: ../product-contract.md
+  governed_by: ../reference/product-contract.md
 ---
 
 # What the channel search costs, and how much of it is repeated

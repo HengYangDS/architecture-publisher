@@ -3,7 +3,7 @@ subject: architecture-publisher:research-portrait-page-form
 role: research
 state: canonical
 relations:
-  governed_by: ../product-contract.md
+  governed_by: ../reference/product-contract.md
   supersedes: "the portrait page's form of 2026-12-03 (ASKS 143, 146, 148–150) where stated below"
 ---
 

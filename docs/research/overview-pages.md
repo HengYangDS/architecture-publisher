@@ -3,7 +3,7 @@ subject: architecture-publisher:research-overview-pages
 role: research
 state: canonical
 relations:
-  governed_by: ../product-contract.md
+  governed_by: ../reference/product-contract.md
 ---
 
 # The overview pages placed by hand: what they hold

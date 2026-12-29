@@ -3,7 +3,7 @@ subject: architecture-publisher:research-text-page-layout
 role: research
 state: canonical
 relations:
-  governed_by: ../product-contract.md
+  governed_by: ../reference/product-contract.md
 ---
 
 # Layout of pages that are mostly text
@@ -504,7 +504,7 @@ The study sets its sources side by side; where they disagree it says about what,
 
 ## What follows, and where it applies
 
-Nothing here is in the product; see the [committee's record](edition-forms-committee-2026-11-15.md).
+Nothing here is in the product; see the [committee's record](edition-forms-committee.md).
 
 - **Ruling R2** takes the form of one claim over one exhibit for a presentation page, with a claim of at most two
   lines. The dissent to the draft notes that this study supports the form for narrated talks and does not establish

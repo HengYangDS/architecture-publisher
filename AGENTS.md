@@ -8,7 +8,7 @@ tracked files, obtain a passing current `ethos lane prewrite` decision for the
 exact root and paths. This file grants no mutation authority, and no host state,
 projection or visible Work Lane does.
 
-Read the [product contract](docs/product-contract.md) and the active OpenSpec
+Read the [product contract](docs/reference/product-contract.md) and the active OpenSpec
 Change before changing the product. Use [development and verification](docs/reference/development.md)
 for native commands and [repository configuration](docs/reference/configuration.md)
 for their single owners.

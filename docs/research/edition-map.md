@@ -3,7 +3,7 @@ subject: architecture-publisher:research-edition-map
 role: research
 state: canonical
 relations:
-  governed_by: ../product-contract.md
+  governed_by: ../reference/product-contract.md
 ---
 
 # The edition read as one map: how the item ended

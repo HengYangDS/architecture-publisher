@@ -3,7 +3,7 @@ subject: architecture-publisher:research-figure-language
 role: research
 state: canonical
 relations:
-  governed_by: ../product-contract.md
+  governed_by: ../reference/product-contract.md
 ---
 
 # The figure language of the edition: a map
@@ -58,8 +58,8 @@ All read directly and whole on 2026-11-17 unless marked. Paths under `build/runt
 | Roadmap committee of 2026-11-14                                    | Carriers, one anatomy, one value table, eleven invariants of marks; its framing by statements was later dropped | sections 1 to 3; the rest by headings |
 | Style research, rounds 3 to 5, of 2026-11-15                       | Thirty-three prototypes in ten territories, the set kept, decisions D1 to D7                                    | rounds 4 and 5 whole; round 3 in part |
 | The hand-set sample book of 2026-11-15                             | Its page plan and its 37 pages                                                                                  | the plan whole; every page looked at  |
-| The edition-forms committee of 2026-11-15                          | The chair's ruling; recorded in [its own page](edition-forms-committee-2026-11-15.md)                           | the ruling whole                      |
-| The queue Change of 2026-11-16 and the contract                    | `order-the-queue-by-the-figure-language`; `docs/product-contract.md`                                            | whole                                 |
+| The edition-forms committee of 2026-11-15                          | The chair's ruling; recorded in [its own page](edition-forms-committee.md)                                      | the ruling whole                      |
+| The queue Change of 2026-11-16 and the contract                    | `order-the-queue-by-the-figure-language`; `docs/reference/product-contract.md`                                  | whole                                 |
 | The product at `dev`, commit `fedb474e`                            | `src/house.json`, `src/model/schema.json`, the model reference, the specification of the overview page          | the parts named                       |
 
 Round 3's notes were read in part by the holder; they are recorded whole, by a reader who read all ten, in

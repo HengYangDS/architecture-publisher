@@ -3,7 +3,7 @@ subject: architecture-publisher:research-archify-page-offers
 role: research
 state: canonical
 relations:
-  governed_by: ../product-contract.md
+  governed_by: ../reference/product-contract.md
 ---
 
 # What Archify's page offers, and what the published pages use

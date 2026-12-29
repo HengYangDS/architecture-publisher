@@ -3,7 +3,7 @@ subject: architecture-publisher:research-spine
 role: research
 state: canonical
 relations:
-  governed_by: ../product-contract.md
+  governed_by: ../reference/product-contract.md
 ---
 
 # Drawing a view as a spine: five rounds and three committees

@@ -42,7 +42,7 @@ test("the writer refuses a table changed by hand, naming its document, and write
       ["docs/reference/model.md", "with a brown accent; the default.", "with a brown accent."],
       ["docs/reference/lines.md", "| not yet tested by a work |", "| no                       |"],
       ["README.md", "Linux on ARM64 and x86-64", "Linux on ARM64"],
-      ["docs/how-to.md", "and for macOS on ARM64.", "and for macOS."],
+      ["docs/guide/how-to.md", "and for macOS on ARM64.", "and for macOS."],
       ["docs/reference/operations.md", "(Linux on x86-64)", "(Linux on x64)"],
       [
         "docs/reference/operations.md",
@@ -183,14 +183,14 @@ test("the writer writes the release's platforms, an archive's members, the bundl
     assert.equal(refused.code, 1);
     for (const file of [
       "README.md",
-      "docs/how-to.md",
+      "docs/guide/how-to.md",
       "docs/reference/operations.md",
       ".github/ISSUE_TEMPLATE/bug-report.yml",
     ])
       assert.match(refused.stderr, new RegExp(`references_drift: ${file}: run`, "u"));
     assert.equal((await writer("--write", dir)).code, 0);
     const read = (/** @type {string} */ file) => fs.readFile(path.join(dir, file), "utf8");
-    for (const file of ["README.md", "docs/how-to.md"])
+    for (const file of ["README.md", "docs/guide/how-to.md"])
       assert.match(
         await read(file),
         /\nEach release has an archive for Linux on ARM64 and for macOS on ARM64\.\n/u,
@@ -285,7 +285,7 @@ test("the model reference's smallest model and the tutorial's model are models t
   for (const [file, commit] of [
     ["docs/reference/model.md", null],
     // The tutorial asks its reader to write the commit of its first step in place of `<commit>`.
-    ["docs/tutorial.md", "0".repeat(40)],
+    ["docs/guide/tutorial.md", "0".repeat(40)],
   ]) {
     const page = await fs.readFile(path.join(root, file), "utf8");
     const [, example] = /\n```json\n(\{\n {2}"format"[\s\S]*?\n\})\n```\n/u.exec(page) ?? [];

@@ -3,7 +3,7 @@ subject: architecture-publisher:research-narrow-notes-committee
 role: research
 state: canonical
 relations:
-  governed_by: ../product-contract.md
+  governed_by: ../reference/product-contract.md
 ---
 
 # Narrow notes: a committee's record

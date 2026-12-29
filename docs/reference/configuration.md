@@ -3,7 +3,7 @@ subject: architecture-publisher:configuration
 role: reference
 state: canonical
 relations:
-  governed_by: ../product-contract.md
+  governed_by: product-contract.md
 ---
 
 # Repository configuration

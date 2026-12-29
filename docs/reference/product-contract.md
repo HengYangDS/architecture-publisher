@@ -56,7 +56,7 @@ speaks: English, Simplified and Traditional Chinese, Spanish and Korean.
 
 ## Inputs
 
-- One [Architecture Model](reference/model.md): a JSON file its author writes,
+- One [Architecture Model](model.md): a JSON file its author writes,
   or imports from a LikeC4 workspace with `archpub import likec4`.
 - Optionally, a checkout of the described repository. With `--repo`, the files
   each component claims are resolved at the model's pinned revision through Git,
@@ -96,7 +96,7 @@ interactive page as one standalone `<model id>.html`, and `manifest.json`; in
 `NN-<view>.png`, at 3840 px or the widths the caller names; and in `figures/`,
 each plate's figure and key alone as `NN-<view>.png`, on a transparent ground,
 and `NN-<view>.svg`. A build may deliver either medium alone. The
-[operations reference](reference/operations.md#the-delivery) lists the manifest fields.
+[operations reference](operations.md#the-delivery) lists the manifest fields.
 
 Every delivery, whichever media it carries, also holds in `data/` `model.json`,
 the model the build read, byte for byte; `<model id>.json`, the pinned edition
@@ -109,7 +109,7 @@ that states the same statements and facts and ends with the guide as prose,
 for a reader at a Markdown viewer and an agent alike. The build refuses when
 the reader file does not name each statement of the model once, when a plate's
 face is not its view's statements, or when a drawn projection holds what the
-data lacks. The [data reference](reference/data.md) describes the three files.
+data lacks. The [data reference](data.md) describes the three files.
 
 The print edition opens with a title page of the work's name, question and
 summary and a byline of its release, editors, licence and publisher, then
@@ -266,7 +266,7 @@ as `Queue: <item>`, or with `Queue: maintenance` when it changes no product beha
 unfinished one precedes, and a maintenance Change that changes the layout, plate, page, overview or edition source.
 It compares this checkout against the candidate branch, which is the commit a Work Lane starts from, and against
 `dev` where no candidate ref is known, as in a hosted job that checks a released head. The design of a Change that names an item names the page of
-[research](research/README.md) it rests on, and the same test refuses one that names none. A new direction joins
+[research](../research/README.md) it rests on, and the same test refuses one that names none. A new direction joins
 the list by a commit that says what it moves back.
 
 The open items follow the dimensions of the edition's figure language: its parts, the edition's forms, the
@@ -278,7 +278,7 @@ six finished items and directs none of the open ones; [Roadmap details](roadmap.
 accepted on the published works as the product builds them, with what its own gates record of every plate.
 
 On 2026-11-18 the owner took the design of a committee on the edition's three carriers
-([record](research/edition-carriers-committee-2026-11-18.md)). `edition-map` joined the list after `overview`, and
+([record](../research/edition-carriers-committee.md)). `edition-map` joined the list after `overview`, and
 `compositions` moved before `portrait-edition`: the landscape edition comes first, and its plates are to be full
 before a second form is built. That moves `delivery-layout`, the rest of `composable-parts` and `portrait-edition`
 back by two items, and `page` forward to follow `portrait-edition`.
@@ -308,7 +308,7 @@ one page or names who accepted the edition, which the acceptance's own page stat
 On 2026-11-20 the owner asked where a work states its repository's address, was shown the eighty-six files of the
 six works that hold it, and made one source for each fact a hard requirement of everything built here
 (「事实出处应该唯一，否则要维护多处」; 「SSOT,DRY,MECE,SOLID, 深模块，小表面积，充分解耦，声明式等最佳实践，是硬性要求」).
-A census of the product ([record](research/one-source.md)) found some forty facts that its source, its schema and
+A census of the product ([record](../research/one-source.md)) found some forty facts that its source, its schema and
 its documents state more than once, one of them already wrong in a reference document. `one-source` joined the list
 before the open rest of `edition-map`, whose next Changes write on the names it puts in one place; that moves the
 rest of `edition-map` and every item after it back by one. `derived-references` joined before `performance`, which
@@ -319,7 +319,7 @@ On 2026-11-22 the owner asked, of ETHOS and every repository it governs, for the
 performance and speeds iteration to the limit; the session that measures the host relayed it with this
 publisher's share of the host's proofs. Its own records count 41 proofs in the seven days before, 13.0 hours in
 all, its behaviour gate a median of 927 seconds, and its pipelines on the host's guests ran 40.9 hours, nearly half
-of it a commit run a second time ([record](research/build-and-suite-time.md)); every heavy step of every
+of it a commit run a second time ([record](../research/build-and-suite-time.md)); every heavy step of every
 repository waits for the one slot they hold. The reason that moved `edition-map` before `performance` on
 2026-11-19, its contents and last page, is met. `performance` moves before the open rest of `edition-map`, after
 `one-source`; that moves the rest of `edition-map`, `page-figures`, `reader-file` and `derived-references` back by
@@ -368,7 +368,7 @@ retired on 2026-12-26 (`name-each-style-and-fold-signature`), its practices fold
 designed anew. All twelve works
 of the publications' `dev` (`872b14dfd0a5`) build with the publisher's `dev` (`5dbf115f5d1c`); each manifest
 records the style `register` and the palette its style file names, and the plates' balance gates record misses on
-55 of the 82 plates (see [the research page](research/palettes-and-styles.md)).
+55 of the 82 plates (see [the research page](../research/palettes-and-styles.md)).
 
 On 2026-12-21 `page` was marked finished. Its spine landed on 2026-12-20 (`give-the-page-the-models-spine`, on the
 publisher's `dev` at `a199b818`), and the Change `finish-page` rebuilt all twelve works of the publications' `dev`
@@ -376,7 +376,7 @@ publisher's `dev` at `a199b818`), and the Change `finish-page` rebuilt all twelv
 page is titled with the model's question, opens with the overview titled with its claim and drawn from the model's
 statement, carries the index of views and parts, an address for every view and part, and a plate link from every
 view that carries a plate; the pages weigh 3.75 to 7.82 MB, each cited file stands once, and what the spine adds
-is counted in [the research page](research/archify-page-offers.md) beside [the weight of the page](research/page-weight.md).
+is counted in [the research page](../research/archify-page-offers.md) beside [the weight of the page](../research/page-weight.md).
 
 On 2026-12-21 `delivery-layout` was marked finished. The Change `delivery-layout` built it and landed on the
 publisher's `dev` at `bdf3322f`; a delivery lays out each thing by kind: the print edition `<model id>.pdf`, the page
@@ -384,14 +384,14 @@ publisher's `dev` at `bdf3322f`; a delivery lays out each thing by kind: the pri
 at other widths) and each plate's page `images/NN-<view>.png` in `images/`, its figure in `figures/`; and the model,
 the pinned data and the reader file in `data/` as `data/model.json`, `data/<model id>.json` and `data/<model id>.md`.
 The manifest records delivery version 11; the names come from one table and are recorded in
-[the operations reference](reference/operations.md).
+[the operations reference](operations.md).
 
 On 2026-12-21 `composable-parts` was marked finished. A part is one card of regions that compose — its outline, its
 name and kind, the strip of what it owns, its counts and its details — each drawn where the part has the fact; the
 words the edition sets of a measure are made from the fact; a kind's icon stands by its label on the card; a
 plate's key keeps the strip and the lines; and the reading page, built by the Change `draw-the-reading-page` and
 landed on `dev` at `e42c8a23`, teaches the figures' marks once after the contents and before the overview
-([the design reference](reference/design.md)).
+([the design reference](design.md)).
 
 - [x] `carrier`: this queue and its test, the roles named without a kind of holder, and a README that claims no
       more than the check proves.
@@ -432,7 +432,7 @@ landed on `dev` at `e42c8a23`, teaches the figures' marks once after the content
       would bring a cost back is refused by a test that counts work, where a bound in
       seconds would fail for the host's reasons. The item ends when the largest cause that a profile of a build
       and of the suite still shows holds under a tenth of its time, or lies in another product and is reported
-      there. The times stand in the [record](research/build-and-suite-time.md) and are read at each landing.
+      there. The times stand in the [record](../research/build-and-suite-time.md) and are read at each landing.
 - [x] `edition-map`: the landscape edition read as one map. A plate's header names the part of the overview it
       enlarges, as a link back; every plate prints the answer to its question in one place; the overview is set in
       three sizes with fixed roles, for a room, a screen and the zoom. The contents set the overview apart from the
@@ -474,7 +474,7 @@ landed on `dev` at `e42c8a23`, teaches the figures' marks once after the content
       address, and is checked against the model for them; then it is measured against what Archify offers, and
       what it leaves unused is taken up. It opens with an overview drawn from the model's statement and is titled
       with the model's question. It carries what its reader uses and each cited file once, and its weight is
-      measured on the published works ([record](research/page-weight.md)).
+      measured on the published works ([record](../research/page-weight.md)).
 - [x] `delivery-layout`: a delivery laid out by kind, so a reader finds each thing where its kind says: the print
       edition, the page and the manifest at the top; each page's image in `images/`, named by what it shows (the
       overview, a plate's number and view), where `00-overview` and a first plate of a view named overview read alike

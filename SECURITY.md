@@ -18,7 +18,7 @@ Examples of what to report, a way to:
 
 This is a documented limit, not a vulnerability: the publisher draws what a
 model states and does not judge whether the model is true. The
-[product contract](docs/product-contract.md#boundaries) names the others.
+[product contract](docs/reference/product-contract.md#boundaries) names the others.
 
 The project has one maintainer, so a report is handled on a best-effort basis
 with no fixed response time. A fix ships in a new release whose notes name it;

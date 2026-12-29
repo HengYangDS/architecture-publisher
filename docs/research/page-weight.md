@@ -3,7 +3,7 @@ subject: architecture-publisher:research-page-weight
 role: research
 state: canonical
 relations:
-  governed_by: ../product-contract.md
+  governed_by: ../reference/product-contract.md
 ---
 
 # The weight of the page in a browser: what it carries

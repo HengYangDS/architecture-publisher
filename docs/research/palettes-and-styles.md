@@ -3,7 +3,7 @@ subject: architecture-publisher:research-palettes-and-styles
 role: research
 state: canonical
 relations:
-  governed_by: ../product-contract.md
+  governed_by: ../reference/product-contract.md
 ---
 
 # Palettes and styles: how the item ended

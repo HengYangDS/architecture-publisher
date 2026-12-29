@@ -3,7 +3,7 @@ subject: architecture-publisher:research-figure-as-a-whole
 role: research
 state: canonical
 relations:
-  governed_by: ../product-contract.md
+  governed_by: ../reference/product-contract.md
 ---
 
 # The figure as a whole: no stretched card, and the rows that fill its box

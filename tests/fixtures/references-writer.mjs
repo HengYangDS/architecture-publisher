@@ -19,7 +19,7 @@ export async function tree() {
   for (const part of [
     ".github/ISSUE_TEMPLATE/bug-report.yml",
     "README.md",
-    "docs/how-to.md",
+    "docs/guide/how-to.md",
     "docs/reference",
     "src",
     "tests/fixtures/line-tables.mjs",

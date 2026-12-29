@@ -195,7 +195,7 @@ test("the reports of a check the documents show name each balance gate's limit a
   // How many limits each document's reports print: a report reworded out of the pattern below is then missed loudly.
   for (const [file, count] of [
     ["docs/reference/command-line.md", 2],
-    ["docs/tutorial.md", 3],
+    ["docs/guide/tutorial.md", 3],
   ]) {
     const text = await fs.readFile(path.join(root, file), "utf8");
     // A report continues a long value on its next line, under the guide.

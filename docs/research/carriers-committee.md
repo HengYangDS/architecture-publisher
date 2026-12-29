@@ -3,7 +3,7 @@ subject: architecture-publisher:research-carriers-committee
 role: research
 state: canonical
 relations:
-  governed_by: ../product-contract.md
+  governed_by: ../reference/product-contract.md
 ---
 
 # The repository pages: a committee's record
@@ -57,7 +57,7 @@ primary directory's parent (chosen); and the unchanged parts appear by name in o
 ## What was read
 
 - The owner's words on this work and the product contract's queue item `carriers`
-  (`docs/product-contract.md`), the page requirements in `openspec/specs/edition-delivery/spec.md`, the six styles
+  (`docs/reference/product-contract.md`), the page requirements in `openspec/specs/edition-delivery/spec.md`, the six styles
   in `src/house.json`, and the pages 17 to 28 rendered from the published ETHOS PDF.
 - The records and layout: `src/plates/whereabouts.mjs`, `src/plates/history.mjs`, `src/plates/change.mjs`,
   `src/plates/record.mjs`, `src/overview/house.typ`, `src/sources/history.mjs`, `src/sources/change.mjs`, and the
@@ -72,7 +72,7 @@ primary directory's parent (chosen); and the unchanged parts appear by name in o
 - The earlier strategy and prototype pages: `docs/research/figure-prototypes.md` (the chronicle and whereabouts
   forms), `docs/research/contents-and-index.md` (the owner's words of 2026-11-19 and 2026-11-20 on sparse grids
   and on list pages that end short), `docs/research/figure-language.md`, `docs/research/layout-and-routing.md`,
-  `docs/research/page-weight.md`, and the committee record `docs/research/narrow-notes-committee-2026-11-18.md`
+  `docs/research/page-weight.md`, and the committee record `docs/research/narrow-notes-committee.md`
   for its form.
 - External best practice, cited by the seats: Bertin's graphical semiology (and Ghoniem, Fekete and Castagliola's
   evaluation of matrix reorderings for sparse graphs, <https://hal.science/hal-00821882>); Cleveland and McGill,

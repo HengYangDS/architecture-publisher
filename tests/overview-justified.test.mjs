@@ -235,7 +235,7 @@ const noted = (note) => ({
 // break. Spread to the column's edge, a line of six characters stands visibly opened (a reader of six pages named
 // eight such first lines, 2026-11-18). There a note is justified to its own longest line, within the tenth of an em
 // a part's details keep on a plate, and no author is asked to reword it: a committee of three seats chose so, and
-// the owner took it on 2026-11-18 (docs/research/narrow-notes-committee-2026-11-18.md).
+// the owner took it on 2026-11-18 (docs/research/narrow-notes-committee.md).
 
 test("a Chinese note in a narrow column keeps its first line as set before a word that does not fit", async () => {
   // Under one of seven stations across half the page a note has seven ems. Six characters stand before a Latin

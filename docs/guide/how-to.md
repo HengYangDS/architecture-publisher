@@ -3,14 +3,14 @@ subject: architecture-publisher:how-to
 role: how-to
 state: canonical
 relations:
-  governed_by: product-contract.md
+  governed_by: ../reference/product-contract.md
 ---
 
 # How-to guides
 
 Short recipes for tasks you already know you need. The
 [tutorial](tutorial.md) walks through a first work end to end; the
-[model](reference/model.md) and [operations](reference/operations.md)
+[model](../reference/model.md) and [operations](../reference/operations.md)
 references give every detail.
 
 ## Install the command
@@ -46,7 +46,7 @@ mise settings add minimum_release_age_excludes github:HengYangDS/architecture-pu
 
 To pin a version by its checksums in a project instead, copy the release's
 `architecture-publisher-<version>.mise.toml` into the project's mise
-configuration, as the [operations reference](reference/operations.md#installation)
+configuration, as the [operations reference](../reference/operations.md#installation)
 shows.
 
 Where a release has an archive for the machine, [Homebrew](https://brew.sh)
@@ -59,11 +59,11 @@ brew install HengYangDS/tap/archpub
 Without either, download `archpub-<version>-<platform>.tar.gz` from the
 [releases](https://github.com/HengYangDS/architecture-publisher/releases),
 unpack it anywhere and put the directory of its `archpub` command on your path,
-as the [operations reference](reference/operations.md#installation) shows. Where Node.js is
+as the [operations reference](../reference/operations.md#installation) shows. Where Node.js is
 already present, `npm install --global --ignore-scripts architecture-publisher`
 installs the same command as an npm package; it needs Typst on the path to build
 the print edition. The versions of both are in the operations reference's
-[table of what it needs](reference/operations.md#what-it-needs).
+[table of what it needs](../reference/operations.md#what-it-needs).
 
 `archpub --version` prints the installed version, `archpub --help` lists the
 commands under the role that runs them, and `archpub <command> --help` explains
@@ -79,7 +79,7 @@ The import writes a model from the workspace's elements, relationships and
 views and lists, with its file and line, each construct a model cannot hold.
 `--locale` sets the model's language. Add `repository`, each component's
 `files` and each relation's `files` before checking it with `--repo`;
-[`examples/likec4-shop`](../examples/likec4-shop/README.md) is a workspace to try.
+[`examples/likec4-shop`](../../examples/likec4-shop/README.md) is a workspace to try.
 
 ## Write the guide
 
@@ -96,7 +96,7 @@ that fits it, such as a sequence for an exchange, a table for a comparison or a
 code excerpt for a guarantee. Cite each claim with a line range at the model's
 revision, and keep to four native diagrams. Run
 `archpub check model.json --repo <checkout>` until Archify's writing checks and
-its repository checks pass; [the guide](reference/operations.md#the-guide)
+its repository checks pass; [the guide](../reference/operations.md#the-guide)
 explains both.
 
 ## Give a work its look
@@ -135,7 +135,7 @@ lead, a course of steps with their stations, and the blocks that follow, lists,
 tables, groups of lists, further courses and headed texts, in the order you want
 them read. State no position: the publisher lays the page out and refuses one
 too tall for its blocks, naming the first that does not fit. The
-[overview reference](reference/overview.md) lists every field, and
+[overview reference](../reference/overview.md) lists every field, and
 `archpub check` draws the page and checks it.
 
 ## Re-pin a work to a later commit

@@ -3,7 +3,7 @@ subject: architecture-publisher:research-one-source
 role: research
 state: canonical
 relations:
-  governed_by: ../product-contract.md
+  governed_by: ../reference/product-contract.md
 ---
 
 # One source for each fact: where the product states a fact more than once
@@ -221,7 +221,7 @@ of one source, a reader for the documents' readers and a reader for the fewest e
 | The configuration's carriers             | a pointer to the npm scripts, and a sentence on the four they do not name | 2 of 3 |
 | The terms                                | the page is the vocabulary's statement, as before                         | 3 of 3 |
 
-The glossary (`docs/glossary.md`), a reference page outside `docs/reference/`, which the census did not read, was
+The glossary (`docs/reference/glossary.md`), a reference page outside `docs/reference/`, which the census did not read, was
 read against the source afterwards: its table defines each word and links the reference that states it, and in six
 of its definitions names a delivery file as `src/delivery.json` names it (the data, the manifest, the page, the
 print edition, the reader file, and the delivery's contents), and the balance gates as four, as the operations
@@ -279,8 +279,8 @@ Each place, with the source that states the set:
   process receives (`src/environment.mjs`).
 - `docs/reference/command-line.md` and `docs/reference/refusals.md`: the exit statuses and the JSON shapes
   (`src/cli/run.mjs`).
-- `README.md` and `docs/how-to.md`: the release's platforms.
-- `docs/glossary.md`: the names of the data, the manifest, the page, the print edition, the reader file and the
+- `README.md` and `docs/guide/how-to.md`: the release's platforms.
+- `docs/reference/glossary.md`: the names of the data, the manifest, the page, the print edition, the reader file and the
   delivery's contents (`src/delivery.json`), and the four balance gates.
 
 ## The data's format as a schema (2026-11-28)

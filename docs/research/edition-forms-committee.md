@@ -3,7 +3,7 @@ subject: architecture-publisher:research-edition-forms-committee
 role: research
 state: canonical
 relations:
-  governed_by: ../product-contract.md
+  governed_by: ../reference/product-contract.md
 ---
 
 # The committee of 2026-11-15 on the edition's forms: a record

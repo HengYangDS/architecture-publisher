@@ -32,7 +32,7 @@ Each release has an archive for Linux on ARM64 and x86-64 and for macOS on ARM64
 
 <!-- end of platforms -->
 
-The [how-to guides](docs/how-to.md#install-the-command) install it with Homebrew,
+The [how-to guides](docs/guide/how-to.md#install-the-command) install it with Homebrew,
 as an npm package or from the archive alone, and say how to take a release on
 the day it is published.
 
@@ -50,7 +50,7 @@ commit and lays out every plate, without writing anything. `build` writes the
 delivery. Each command reports what passed, what needs attention and the
 command to run next, or one JSON object with `--json`; `archpub --help` lists
 the commands by the role that runs them. Only an accepted delivery is published, under
-`<publication-root>/<model id>/<version>/`. The [tutorial](docs/tutorial.md)
+`<publication-root>/<model id>/<version>/`. The [tutorial](docs/guide/tutorial.md)
 builds a first work from an empty directory.
 
 ## What it guarantees
@@ -99,8 +99,8 @@ checking, writing the guide and building, and leaves acceptance to the reviewer.
 
 ## Documentation
 
-- [Tutorial](docs/tutorial.md): publish a first work, step by step.
-- [How-to guides](docs/how-to.md): install, import, write a guide, state an
+- [Tutorial](docs/guide/tutorial.md): publish a first work, step by step.
+- [How-to guides](docs/guide/how-to.md): install, import, write a guide, state an
   overview, re-pin and hand a work to a reviewer.
 - [Model reference](docs/reference/model.md): every field of an Architecture
   Model.
@@ -113,8 +113,8 @@ checking, writing the guide and building, and leaves acceptance to the reviewer.
   and the reader file every delivery holds.
 - [Command line reference](docs/reference/command-line.md): help, exit
   statuses, JSON results, reports and progress.
-- [Glossary](docs/glossary.md): the words the publisher uses.
-- [Product contract](docs/product-contract.md): inputs, outputs, quality floor
+- [Glossary](docs/reference/glossary.md): the words the publisher uses.
+- [Product contract](docs/reference/product-contract.md): inputs, outputs, quality floor
   and boundaries.
 - Examples: the [Big Bank model](examples/big-bank/README.md) and the
   [LikeC4 shop workspace](examples/likec4-shop/README.md).

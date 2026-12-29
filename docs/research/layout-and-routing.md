@@ -3,7 +3,7 @@ subject: architecture-publisher:research-layout-and-routing
 role: research
 state: canonical
 relations:
-  governed_by: ../product-contract.md
+  governed_by: ../reference/product-contract.md
 ---
 
 # Laying out a column figure and routing its wires

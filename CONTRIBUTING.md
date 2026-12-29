@@ -12,7 +12,7 @@ repository.
   `--json`; a model that shows the problem is the fastest route to a fix.
 - **A change in behaviour:** open an issue with the idea form before you write
   code, so the change can be agreed against the
-  [product contract](docs/product-contract.md).
+  [product contract](docs/reference/product-contract.md).
 - **A fix or an agreed change:** fork the repository on GitHub, change it on a
   branch with a test that fails without your change, run `mise run bootstrap`
   and `npm run check`, and open a pull request. A maintainer lands it through
@@ -33,7 +33,7 @@ anywhere the project is discussed.
 This part is for maintainers who change, check or release Architecture
 Publisher.
 
-Before editing, read the [product contract](docs/product-contract.md) and the
+Before editing, read the [product contract](docs/reference/product-contract.md) and the
 active OpenSpec Change, run the installed `ethos status --json` in the intended
 Work Lane, and obtain passing `ethos lane prewrite` admission for the exact
 paths. Keep progress in that Change's `tasks.md`; the installed hooks enforce

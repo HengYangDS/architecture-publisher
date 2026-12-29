@@ -3,7 +3,7 @@ subject: architecture-publisher:research-figures-alone
 role: research
 state: canonical
 relations:
-  governed_by: ../product-contract.md
+  governed_by: ../reference/product-contract.md
 ---
 
 # A figure alone: what it takes to leave the edition

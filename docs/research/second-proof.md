@@ -3,7 +3,7 @@ subject: architecture-publisher:research-second-proof
 role: research
 state: canonical
 relations:
-  governed_by: ../product-contract.md
+  governed_by: ../reference/product-contract.md
 ---
 
 # What the second proof showed
@@ -25,7 +25,7 @@ material and none of it is in the product.
 ## Question
 
 The chair's ruling of 2026-11-15 ordered a proof by hand before any number enters the product (R10; see the
-[committee's record](edition-forms-committee-2026-11-15.md)). Set by the ruling's trial values, does a presentation
+[committee's record](edition-forms-committee.md)). Set by the ruling's trial values, does a presentation
 page hold what the ruling says it holds; can its text be recovered as it appears from 4 and 6 image heights; and
 what does a whole proof, a presentation and a booklet from one data set, show that the rules did not foresee?
 

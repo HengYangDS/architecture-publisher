@@ -3,7 +3,7 @@ subject: architecture-publisher:research-text-on-projected-pages
 role: research
 state: canonical
 relations:
-  governed_by: ../product-contract.md
+  governed_by: ../reference/product-contract.md
 ---
 
 # Text on projected pages: how much a page holds, and how its lines are set
@@ -26,7 +26,7 @@ holds the floors and the arithmetic that the capacity table below starts from.
 When letters reach the floors that a room asks for, how many characters does a page hold; how many words do pages
 shown to an audience carry, and on what evidence; is a page of much text, read in silence by a room, a practice
 anyone has measured; and how long and how far apart are lines of Chinese text set? The owner's sentences that raised
-the question are quoted in the [committee's record](edition-forms-committee-2026-11-15.md).
+the question are quoted in the [committee's record](edition-forms-committee.md).
 
 ## Short answer
 
@@ -240,7 +240,7 @@ The study sets its sources side by side and weighs none of them.
 
 ## What follows, and where it applies
 
-Nothing here is in the product; see the [committee's record](edition-forms-committee-2026-11-15.md).
+Nothing here is in the product; see the [committee's record](edition-forms-committee.md).
 
 - **Ruling R2** makes a presentation page one claim and one exhibit, and **ruling R3** a declared capacity per page
   class. R3's first trial value was withdrawn on 2026-11-16: the capacity is six lines of the statement tier at scale
