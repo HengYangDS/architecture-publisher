@@ -10,4 +10,4 @@
 
 ## 3. Verification
 
-- [ ] 3.1 Run the checks and the proof, then land.
+- [x] 3.1 Run the checks and the proof, then land.
