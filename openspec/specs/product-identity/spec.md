@@ -354,3 +354,16 @@ or attribute a rule to what a person said.
 
 - **WHEN** a source comment gives a rule decided on a date
 - **THEN** it states the rule and the date, without corner-bracket quotation or an attribution to the holder
+
+### Requirement: A reference describes the repository section as the product draws it
+
+A reference page SHALL describe the repository section's four pages as the current source and the
+`edition-delivery` specification state them: a tree of directory boxes with part chips, a files-and-relations
+page, a river of the author's key nodes, and cards of the author's changes; it SHALL list the reading page and
+the repository section among the print edition's pages.
+
+#### Scenario: The structure page described
+
+- **WHEN** a reference describes the repository's structure page
+- **THEN** it describes the tree of directory boxes with the parts that own files under each as chips, and no
+  bytes or file counts
