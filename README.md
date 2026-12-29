@@ -1,7 +1,7 @@
 # Architecture Publisher
 
 Architecture Publisher turns an explicit model of a repository's architecture
-into a the plates and an interactive page, and checks that every file its
+into the plates and an interactive page, and checks that every file its
 parts claim and its connections cite exists at one pinned commit.
 
 ![Plate 01 of Architecture Publisher's own plates: the parts one build passes through, from the author's model to a published delivery](docs/architecture/architecture-publisher-plate-01.png)
@@ -80,7 +80,7 @@ each in English and Chinese:
   how ETHOS turns official intent and fresh facts into proven repository
   change.
 - [Architecture Publisher](https://github.com/HengYangDS/architecture-publications/blob/dev/publications/architecture-publisher/README.md):
-  how a model becomes a the plates and a page.
+  how a model becomes the plates and a page.
 - [AIGW Client Projection](https://github.com/HengYangDS/architecture-publications/blob/dev/publications/aigw-client/README.md),
   [Data Department Work Guidelines](https://github.com/HengYangDS/architecture-publications/blob/dev/publications/ddwg/README.md),
   [Film Kit](https://github.com/HengYangDS/architecture-publications/blob/dev/publications/filmkit/README.md)
