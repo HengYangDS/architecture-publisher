@@ -15,7 +15,7 @@ decision that rests on it is in the design of a Change of the queue item `page`.
 
 ## What was asked
 
-On 2026-11-21 the owner asked for the opportunities to improve the product from the side of its developers, its
+On 2026-11-21 the opportunities to improve the product were sought from the side of its developers, its
 readers and the agents that use it. A page in a browser of 4 to 12 MB was the largest of those found for a reader.
 
 ## How it was read

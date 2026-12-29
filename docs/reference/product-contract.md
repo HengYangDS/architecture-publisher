@@ -277,37 +277,34 @@ above and worded three items against it. The design of the Change `queue-the-roa
 six finished items and directs none of the open ones; [Roadmap details](roadmap.md) holds its detail. An item is
 accepted on the published works as the product builds them, with what its own gates record of every plate.
 
-On 2026-11-18 the owner took the design of a committee on the edition's three carriers
+On 2026-11-18 the edition's three carriers were designed by a committee
 ([record](../research/edition-carriers-committee.md)). `edition-map` joined the list after `overview`, and
 `compositions` moved before `portrait-edition`: the landscape edition comes first, and its plates are to be full
 before a second form is built. That moves `delivery-layout`, the rest of `composable-parts` and `portrait-edition`
 back by two items, and `page` forward to follow `portrait-edition`.
 
-On 2026-11-18 the owner directed that performance be optimised to the limit in every repository ETHOS governs
-(「要做极致的性能优化」), after the pipeline of one landing had held the host's one slot for
-seventy minutes. `performance` joined the list before `edition-map`: every Change of every later item runs the
+On 2026-11-18 performance optimisation to the limit became a requirement in every repository ETHOS governs,
+after the pipeline of one landing had held the host's one slot for seventy minutes. `performance` joined the list before `edition-map`: every Change of every later item runs the
 suite in its proof and in two pipelines, so what the suite and a build cost is paid by each of them. That moves
 every open item back by one.
 
-On 2026-11-19 the owner read the six works as 0.15.0 built them and named what the works lacked that the owner had asked
-for (「不要漏我的指示」). Readers other than the maintainer went through all the owner had said since 2026-10-26 and gave
-each ask what holds it; twenty-four had nothing. Three of them are items of their own and joined the list before
+On 2026-11-19 the six works as 0.15.0 built them were read, and what they lacked against earlier requirements was
+named. Readers other than the maintainer went through every requirement recorded since 2026-10-26 and gave each
+what holds it; twenty-four had nothing. Three of them are items of their own and joined the list before
 `performance`, since each is an ask that was dropped and no new wish: `figures-alone`, promised on 2026-11-17 and
 never listed; `page-figures`, since nothing is placed by hand and the page's diagrams were; and `reader-file`.
 That moves `performance` and every item after it back by three. Seven items took in what they had not named, and
 `gallery` joined at the end.
 
-On 2026-11-19 the owner asked where the last page had gone (「之前提到的尾页设计，怎么没有任何提及了」): the committee's
-ruling of 2026-11-18 had stood a day without a drawing. `edition-map` moved to follow `figures-alone`, which moves
-`page-figures`, `reader-file` and `performance` back by one. The owner then saw the page drawn and ruled on it and on the
-contents: both are designed again, the contents may take further pages and so may the last page of a large work
-(「目录页是允许多页的；如果真的中间页数比较多，尾页也不是不能允许多页」), and a table of parts against plates is out, since
-a part stands on few plates (「单一组件所属图版是稀疏的」). The item below says so; it no longer holds the contents to
+On 2026-11-19 the last page's absence from the works was raised: the committee's decision of 2026-11-18 had stood a
+day without a drawing. `edition-map` moved to follow `figures-alone`, which moves
+`page-figures`, `reader-file` and `performance` back by one. The page and the contents were then designed again: the
+contents may take further pages and so may the last page of a large work, and a table of parts against plates is out,
+since a part stands on few plates. The item below says so; it no longer holds the contents to
 one page or names who accepted the edition, which the acceptance's own page states.
 
-On 2026-11-20 the owner asked where a work states its repository's address, was shown the eighty-six files of the
-six works that hold it, and made one source for each fact a hard requirement of everything built here
-(「事实出处应该唯一，否则要维护多处」; 「SSOT,DRY,MECE,SOLID, 深模块，小表面积，充分解耦，声明式等最佳实践，是硬性要求」).
+On 2026-11-20 where a work states its repository's address was examined: the eighty-six files of the six works
+that hold it were enumerated, and one source for each fact became a hard requirement of everything built here.
 A census of the product ([record](../research/one-source.md)) found some forty facts that its source, its schema and
 its documents state more than once, one of them already wrong in a reference document. `one-source` joined the list
 before the open rest of `edition-map`, whose next Changes write on the names it puts in one place; that moves the
@@ -315,9 +312,9 @@ rest of `edition-map` and every item after it back by one. `derived-references` 
 moves `performance` and every item after it back by one more. `page-figures` says of the repository and the pin
 what it says of positions: a guide's diagram file states nothing the model holds.
 
-On 2026-11-22 the owner asked, of ETHOS and every repository it governs, for the strategy that optimises
-performance and speeds iteration to the limit; the session that measures the host relayed it with this
-publisher's share of the host's proofs. Its own records count 41 proofs in the seven days before, 13.0 hours in
+On 2026-11-22 a strategy that optimises performance and speeds iteration to the limit was requested of ETHOS and
+every repository it governs; the session that measures the host relayed this publisher's share of the host's
+proofs. Its own records count 41 proofs in the seven days before, 13.0 hours in
 all, its behaviour gate a median of 927 seconds, and its pipelines on the host's guests ran 40.9 hours, nearly half
 of it a commit run a second time ([record](../research/build-and-suite-time.md)); every heavy step of every
 repository waits for the one slot they hold. The reason that moved `edition-map` before `performance` on
@@ -330,12 +327,11 @@ guide's diagram. Its last step, the published works' diagram files losing their 
 waits for a release of Archify that takes a guide's files without them. An outside wait holds only the work that
 needs it: `page-figures` moves after `reader-file`, which needs nothing from it.
 
-On 2026-11-25 the owner asked whether a part on a plate of the PDF could show an explanation on hover, or behind a
-small icon, and asked for the need beneath the ask (「理解下底层的本质需求，而不是按照我表面要求的这样」). The need read
-from it: a part's explanation one action away from the plate and back, which a talk on a screen can use; links work
-in every PDF reader, hovers in few. Of three forms, the owner chose the index widened, a short paragraph a part, and
-ruled out a page a part (「可以尝试 3a，独立的部件页不是个好主意」); seen as a sample of two works, the Change was
-left to the maintainer (「按你认为最优的方式推进吧」). `parts-index` joined the list after `reader-file`, which moves
+On 2026-11-25 how a part on a plate of the PDF could show an explanation on hover, or behind a small icon, was
+examined for the need beneath the request: a part's explanation one action away from the plate and back, which a
+talk on a screen can use; links work in every PDF reader, hovers in few. Of three forms, the index widened, a short
+paragraph a part, and a page a part was ruled out; seen as a sample of two works, the Change was left to the
+maintainer. `parts-index` joined the list after `reader-file`, which moves
 `page-figures` and every item after it back by one.
 
 On 2026-11-26 `page-figures` still waited for that release of Archify, and `derived-references`, which needs
@@ -347,12 +343,12 @@ was ready: it moves before `page-figures`, by the same rule.
 On 2026-12-02 `page-figures` still waited for that release, and `portrait-edition`, which needs nothing from it,
 was ready: it moves before `page-figures`, by the same rule.
 
-On 2026-12-13 the owner set the portrait edition aside (「如果只是单纯换个形式展示，则我认为纵版 pdf 的投入产出比不合理」;
-「横版上，我们还有很多样式未实现，还有诸多设计上的想法待落地。同时设计开发有独特价值的纵版，力不从心，性价比不高，且拖慢进度」).
+On 2026-12-13 the portrait edition was set aside: the landscape edition still had many styles and design ideas to
+land, and a portrait edition of its own value was judged not worth its cost and delay.
 Its item had said that the booklet holds nothing another carrier could not hold, and the booklet that 0.26.0
 shipped is the same figures in another form, so it leaves the list, and the booklet leaves the product with it.
 `landscape-and-page` joins before `page-figures` to carry that out, and `palettes-and-styles` moves forward to follow
-`page-figures`, since the owner put the landscape edition's styles first. That moves `page` and every item between it
+`page-figures`, since the landscape edition's styles come first. That moves `page` and every item between it
 and `palettes-and-styles` back by one.
 
 On 2026-12-14 `page-figures` was marked finished. Its last step had landed in the publications on 2026-12-11
@@ -363,7 +359,7 @@ groups by lane, is the author's.
 On 2026-12-20 `palettes-and-styles` was marked finished. The palettes were taken in on 2026-12-13
 (`take-in-the-research-palettes`: the house's eight), the style moved beside the model on 2026-12-14
 (`move-style-beside-the-model`, model version 5; the publications migrated on 2026-12-15), and the page styles
-`drawing`, `monograph` and the owner's `signature` landed on 2026-12-19 (`signature-style-layer`); `signature` was
+`drawing`, `monograph` and `signature` landed on 2026-12-19 (`signature-style-layer`); `signature` was
 retired on 2026-12-26 (`name-each-style-and-fold-signature`), its practices folded into `register`, and 本色 is to be
 designed anew. All twelve works
 of the publications' `dev` (`872b14dfd0a5`) build with the publisher's `dev` (`5dbf115f5d1c`); each manifest
@@ -413,7 +409,7 @@ landed on `dev` at `e42c8a23`, teaches the figures' marks once after the content
       masthead's claim and lead, a course of steps with their stations, parallel tracks and lines, further courses
       with one outcome that leaves them, and headed lists, tables and groups. The publisher lays them out on one grid
       by measure and refuses a page too tall for them; the overview composition is retired. It stands before the rest
-      of `composable-parts` because the owner ruled on 2026-11-17 that nothing is placed by hand.
+      of `composable-parts` because since 2026-11-17 nothing is placed by hand.
 - [x] `figures-alone`: a view's figure for use outside the edition. Beside each page's image a delivery holds the
       figure and its key alone, without the page around them, as PNG on a transparent ground and as SVG. A line or
       a boundary is broken where a label stands on it, so no patch of the ground covers anything and the figure
@@ -468,7 +464,7 @@ landed on `dev` at `e42c8a23`, teaches the figures' marks once after the content
       file states no repository and no pin either: the publisher fills them from the model, and the works'
       files lose that block.
 - [x] `palettes-and-styles`: style moves beside the model; the built-in palettes take in those the research of
-      2026-11-13 held to the print rules; and the house gains further styles, one of them the owner's own.
+      2026-11-13 held to the print rules; and the house gains further styles, one of them `signature`.
 - [x] `page`: the page in a browser for a reader who questions and checks. It shares the work's question and
       claim, its terms, its pin and the plates' numbers with the editions, gives each view and part a stable
       address, and is checked against the model for them; then it is measured against what Archify offers, and
@@ -478,8 +474,8 @@ landed on `dev` at `e42c8a23`, teaches the figures' marks once after the content
 - [x] `delivery-layout`: a delivery laid out by kind, so a reader finds each thing where its kind says: the print
       edition, the page and the manifest at the top; each page's image in `images/`, named by what it shows (the
       overview, a plate's number and view), where `00-overview` and a first plate of a view named overview read alike
-      today; the model, the pinned data and the reader file in `data/`. The owner asked on 2026-11-17 that what is
-      delivered be organised and named by a rule.
+      today; the model, the pinned data and the reader file in `data/`. Since 2026-11-17 what is
+      delivered is organised and named by a rule.
 - [x] `composable-parts`: a part is a card of regions that compose: its outline, its name and kind, the strip of
       what it owns, its counts and its details, each drawn where the part has the fact. Cards and strips are no
       longer two exclusive ways of drawing a part. A planned part that owns no file yet has no strip. The words
@@ -499,5 +495,5 @@ landed on `dev` at `e42c8a23`, teaches the figures' marks once after the content
       alone.
 - [ ] `gallery`: the published works shown in public as a gallery, once the product's form is whole. The
       gallery is made by the publisher's own command from the works a publications repository declares, so a
-      new work, a new language or a new medium appears in it with nothing listed or placed by hand; the owner
-      consented to publishing the works on 2026-11-21 and said that they will grow (「未来会扩展」).
+      new work, a new language or a new medium appears in it with nothing listed or placed by hand; publishing the works was agreed on
+      2026-11-21, on the understanding that they will grow.

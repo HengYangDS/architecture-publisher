@@ -45,7 +45,7 @@ From the committee's appendix A [language 6], with the round 4 additions in the 
 | Static check that nothing branches on kind of holder; labels in works renamed                                                                                                                                   | Roles and records                  | Step 0; step 6 reruns it and covers the record format                                                                         |
 | Release script checks the CHANGELOG, report first-line script, five weekly numbers                                                                                                                              | Execution safeguards               | Step 0                                                                                                                        |
 | Entry in the described repository, routine report of pin lag                                                                                                                                                    | Execution safeguards               | Step 7                                                                                                                        |
-| On the web page "planned" and "retired" fall back to text, and an issue goes upstream                                                                                                                           | Projections                        | Step 2 (the web column of the table says "falls back to text"); the issue is filed after the owner agrees                     |
+| On the web page "planned" and "retired" fall back to text, and an issue goes upstream                                                                                                                           | Projections                        | Step 2 (the web column of the table says "falls back to text"); the issue is filed after it is agreed                         |
 | Splitting acceptance                                                                                                                                                                                            | D4                                 | Not in the queue; discussed again after step 6 measures                                                                       |
 | Sinking mechanisms into ETHOS                                                                                                                                                                                   | Where each constraint is carried   | Proposed after step 6; the principle is not bound by this roadmap                                                             |
 | Figure-reading check: items, scoring, self-check, pass line, handling                                                                                                                                           | The figure half                    | Step 1(f) baseline; step 2 line proof sheet; step 4 sample edition and engine comparison; steps 5b and 5c rerun on all plates |
@@ -89,7 +89,7 @@ revisions are merged in and marked. The consequences of each outcome are in the 
 7. The page of arm D is written by a holder that has seen only the checkout at the pin and has not seen the items,
    and is committed before items are drawn.
 8. Pass line: median recall 0.15 above arm A, or tokens at most 70% at equal recall. This is the critic's suggested
-   value and has no precedent; the owner can change it before the run.
+   value and has no precedent; it can be changed before the run.
 9. Three outcomes: passed, failed, undecidable. Undecidable (as revised in round 4): the range of arm A's three runs
    is at least 0.15; or the medians differ by the pass line while the three-run intervals of the two compared arms
    overlap. Then items are added and the experiment reruns once; if it is still undecidable it is treated as failed
@@ -145,7 +145,7 @@ acceptance and stop line of each step are in the queue table of the design.
   the report is generated mechanically [documentation, agent, language]. Both become part of an existing command or
   test, with no new shell script [engineering 6].
 - The README's first sentence is corrected. The descriptions of the two GitHub repositories are public content and
-  change with the owner's next explicitly stated release.
+  change with the next explicitly stated release.
 - Wording in the documents and the Skill that presumes who holds a role becomes roles. In the works the labels 人员 and
   审阅人 (personnel, reviewing person) become 角色 and 审阅者 (role, reviewer). A static check finds no wording or branch by
   kind of holder in documents, Skill, refusal codes and product copy [agent].
@@ -270,7 +270,7 @@ a day [language].
 
 **Unverified items recorded by the rapporteur** (from the closing sections of both ledgers).
 
-- The owner's words come from `OWNER-RULINGS.md` and the dossier. Both are the chair's records, and the rapporteur
+- The directions come from `OWNER-RULINGS.md` and the dossier. Both are the chair's records, and the rapporteur
   has no independent source. The times of the two supplements are approximate; several members noted that the
   modification time of the rulings file (17:21:58) is slightly earlier than the time it gives for the second
   sentence. The engineering and critic seats stated that their blocks are withdrawn if the two sentences are untrue.

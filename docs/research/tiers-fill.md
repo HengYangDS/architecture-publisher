@@ -10,11 +10,11 @@ relations:
 
 A research page. It records why most plates drawn in tiers miss the balance gate on blank space, which fills of the
 tiers figure two prototypes drew in five rounds and what each measured, what two committees of three seats found in
-their pictures, and the decisions, taken by the owner's delegate, that the later rounds measured. It decides nothing
+their pictures, and the decisions, taken by the delegate, that the later rounds measured. It decides nothing
 itself: each fill enters the product through one of the `compositions` item's Changes, whose design repeats the
 decision as Rests on / Considered / Chosen because / Applies to.
 
-Amended on 2026-11-30: the owner decided that a card is sized by its content only and never stretched to fill, so the
+Amended on 2026-11-30: a card is sized by its content only and never stretched to fill, so the
 band, the side card and the justified figure that this page records as shipped were withdrawn, and the plain card
 stands even where the band had set a larger type step. The ranked layout stays. Why, and what a plate draws instead,
 is in [the figure as a whole](figure-as-a-whole.md); what follows here is the record as it stood.
@@ -46,15 +46,10 @@ plates they take the plates that pass the blank gate from 20 to 25 and make no p
 
 A plate is measured by four balance gates over its body (`src/poster/balance.mjs`): the largest blank rectangle
 covers at most 0.12 of it, no blank band 96 px or taller runs across it, at most 0.4 of it lies in holes, and its
-centre of gravity lies within 0.12 of the centre each way. The owner, 2026-10-28:
-
-> 「你真的要注意布局上不能有大量空白，整个构图如果重心不对，留白过多，是不符合要求的」
-
-Gloss, a translation and not the owner's words: "Take real care that a layout has no large blank areas; a
-composition whose centre of gravity is off, or that leaves too much white, does not meet the requirement." On
-2026-11-02 the owner asked of the staircase form, 「不同仓库都用阶梯这种形式么？这不是滥用么」 (gloss: "Do the different repositories all take
-the staircase form? Is that not overuse?"): a composition is chosen by a view's shape, and every picture is drawn by
-the product.
+centre of gravity lies within 0.12 of the centre each way. On 2026-10-28 the requirement was set: a layout is to have no large blank areas, and a composition whose centre of
+gravity is off or that leaves too much white does not meet it. On 2026-11-02, of the staircase form: the staircase
+is not to be used for every repository, as that would be overuse. A composition is chosen by a view's shape, and
+every picture is drawn by the product.
 
 The census of the matrix Change's code (2026-11-27, one ticket of the host) built eleven of the twelve published
 editions; the English edition of one work was refused by its front page's limit, as on dev. Of their plates, 65 are
@@ -123,7 +118,7 @@ They differed on the width of a band not eligible for the whole figure (two seat
 one: a plain card) and on the test of eligibility (by kind; by kind or coverage of nearly every column; by kind and at
 least half the neighbouring row related).
 
-## The decision (2026-11-27, the owner's delegate, on a committee of three)
+## The decision (2026-11-27, the delegate, on a committee of three)
 
 - A lone card of a first or last row whose kind's category is `external`, `database`, `cloud` or `messagebus` (the
   categories of things outside the code that parts use) and to which at least half the cards of its neighbouring row
@@ -211,7 +206,7 @@ Three seats, agents each alone, opened all 13 pairs of pictures, before and afte
    `portability` worse, a long wire and labels wrapped to three lines; one called it marginal.
 6. The type step does not guard the size a name is set at: a figure drawn smaller in its field keeps its step.
 
-The owner's delegate decided to keep both with conditions, to be measured before either was built. The side card: at
+The delegate decided to keep both with conditions, to be measured before either was built. The side card: at
 least two cards of the column it truly stands beside relate to it, counted by relations, and at least half of that
 column; and it is drawn only where it clears a gate the plain figure misses. The ranking: a ranked layout is taken only
 where it clears a gate the plain figure misses, and refused where the blank rises, where the figure's scale in its
@@ -259,7 +254,7 @@ field falls, or where a relation's label wraps to more lines than in the plain f
 No plate drawn in another composition than tiers changed: such a plate took the box of its plan in tiers without
 either lever.
 
-### The decision on the third round (2026-11-28, the owner's delegate)
+### The decision on the third round (2026-11-28, the delegate)
 
 - **The ranking, as decided**: among a plate's layouts that wire no worse, a ranked layout is taken only where it
   clears a gate the plain layout misses, and refused where the blank share rises, where a card's name is set smaller
@@ -396,12 +391,12 @@ spread over the region's height.
 ## Record
 
 2026-11-27. A prototyping agent drew and measured both rounds; three seats, agents each alone, read the first; the
-owner's delegate decided and chose; an implementing agent wrote the shipped code, and an agent that had not seen it
+delegate decided and chose; an implementing agent wrote the shipped code, and an agent that had not seen it
 reviewed it. The working material (the prototype's code and reports, the pictures, the seats' answers and the
 decision) lies in `build/runtime/work/compositions/fill/` and `build/runtime/work/compositions/fill-committee/`, which
 are ignored and local to one checkout.
 
 2026-11-28. A second prototyping agent drew and measured the side card and the ranking in three rounds; three seats,
-agents each alone, read the second; the owner's delegate decided on the second and on the third; an implementing
+agents each alone, read the second; the delegate decided on the second and on the third; an implementing
 agent wrote the shipped code and measured it. Its working material lies in `build/runtime/work/compositions/fill2/`,
 ignored and local to one checkout.

@@ -10,9 +10,8 @@ relations:
 
 **Note of 2026-11-16.** This page studies pages that are mostly text. Of the rulings its "What follows" reports, R2
 and R4 describe pages of statements and a booklet of statements and were set aside that day with the second proof,
-after the owner's words of 08:06:21 and 08:06:24: 「产品定位应该是架构图，以图为主，不是堆砌文字吧？」「文字的部分只是辅助？」 (glosses: "the product's
-positioning should be architecture figures, figures first, not text heaped up, surely?"; "the text part only
-assists?"). R6's tiers as typed sizes were withdrawn the same day. The page stands as a record of what was read.
+once the product's positioning was settled as architecture figures, figures first, not text heaped up, and the
+text part was described as an aid only. R6's tiers as typed sizes were withdrawn the same day. The page stands as a record of what was read.
 
 A research page. It records what typographic practice, vendors' type systems, style guides and accessibility
 guidance say about a page of text that is shown in a room and must also stand alone, about tables, about alignment
@@ -23,12 +22,8 @@ Legibility by visual angle is on the companion pages
 
 ## Question
 
-On 2026-11-15 the owner asked for a study:
-
-> 「另外就是文字大小，标题可大，一些解释说明是否字体小，字体大小、样式等，文字排版，构图布局，也可以调研下，最佳实践」
-
-Gloss, made for this page: "Then there is the size of type: titles may be large; whether some explanations take a
-smaller size; type size and style, typesetting, composition and layout can also be studied, for best practice."
+On 2026-11-15 a study was asked for: the size of type (titles may be large; explanations may be smaller), type
+size and style, typesetting, composition and layout, for best practice.
 
 So: how many type sizes and in what ratio; how is a presentation page composed that must also be read alone; how are
 tables and code set; what makes a page read as tidy; and what is asked of a portrait booklet for a screen?
@@ -378,7 +373,7 @@ scan:
   3 clutter"; "avoid surrounding words by little boxes, which activate negative white spaces".
 - The chapter's theme sentences: "the technique of layering and separation, visually stratifying various aspects of
   data"; "Even quite small changes in line can have significant visual effects."
-- What this is evidence for: the owner's complaints map directly — a repeating mark column with two axes creates a
+- What this is evidence for: the complaints map directly — a repeating mark column with two axes creates a
   third shape between them; a swatch and its number in one cell make the swatch column ragged; a stroke difference
   nobody explains is a light/dark contrast nobody needed. Tufte's own answer is subtraction and value, not rules.
 
@@ -448,7 +443,7 @@ item of this study.
 ### Chinese presentation typography
 
 **Standards.** clreq gives no point sizes for body or headings (the portion read covers characters, punctuation,
-mixed text, not size). **[fetch]** GB/T 9704 gives print公文 numbers only (3号 = 16 pt, 28 × 22), excluded by the owner
+mixed text, not size). **[fetch]** GB/T 9704 gives print公文 numbers only (3号 = 16 pt, 28 × 22), excluded
 as a small format. **No standard found** for Chinese font size on a projection, in Chinese or international form.
 **[prior note]** for GB/T 9704.
 
@@ -495,8 +490,8 @@ The study sets its sources side by side; where they disagree it says about what,
   both add weight-based emphasis rather than more sizes; Carbon fixes seven heading sizes. Bringhurst's "modest
   set" and the absence of any measured maximum leave the count open.
 - **Fixed layout versus reflow.** The EPUB accessibility note and GDS both push toward reflowable; the slidedoc
-  practice is fixed, page-shaped, and grid-bound. The portrait booklet the owner proposed to add, when it is set as
-  fixed pages (the word is not the owner's), sits on the side the accessibility guidance discourages, which is a fact
+  practice is fixed, page-shaped, and grid-bound. The portrait booklet proposed for addition, when it is set as
+  fixed pages, sits on the side the accessibility guidance discourages, which is a fact
   about the sources, not a verdict.
 - **Chinese body size on screen.** Practitioner Chinese sources say 24号 and up for projection; the studies give
   20.5–25.4′ thresholds by face and 24–48′ for projected reading; the two are not the same measure (size in 号 vs
@@ -545,5 +540,5 @@ Written 2026-11-15 as a research note for the maintainer, from sources opened th
 this directory on 2026-11-16 by the author of the documents lane; the findings are carried over with their marks, and
 nothing was fetched again. Corrected later that day after an independent review (`build/runtime/work/audit-20261116/`,
 ignored and local): the step ratios, recomputed from the tables on this page where the study's note said about 1.25,
-about 1.3–1.4, about 1.2–1.35 and about 1.15–1.30, and two attributions to the owner; the note under the title was
+about 1.3–1.4, about 1.2–1.35 and about 1.15–1.30, and two attributions; the note under the title was
 added.

@@ -9,9 +9,9 @@ relations:
 
 # The portrait page's own form
 
-**Composition brief of 2026-12-04.** The owner chose, on 2026-12-04, to give the portrait booklet its own
-composition rather than inherit the landscape edition's, in their words: 「横版、纵版、HTML 各自服务的场景不同，
-在设计构思上，肯定不是同一套思路」, and then 「选择 2」 to the three options put to them. This brief is that
+**Composition brief of 2026-12-04.** On 2026-12-04 the portrait booklet was given its own composition rather than
+inheriting the landscape edition's: the landscape, the portrait and the HTML carriers serve different settings and
+are not conceived by one approach. Of the three options put, the second was chosen. This brief is that
 composition: the portrait page, its bands, its figure, its words and its foot. The landscape edition and the page
 keep their forms; nothing here reads them.
 

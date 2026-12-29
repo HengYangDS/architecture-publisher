@@ -15,8 +15,8 @@ design of the Change that serves the queue item `figures-alone`.
 
 ## Question
 
-The owner asked on 2026-11-17 whether a figure exported alone for use elsewhere has a transparent ground, and on
-2026-11-19 why the PNG has none. A delivery holds whole pages only. What has to change for a figure and its key to
+On 2026-11-17 the question was raised whether a figure exported alone for use elsewhere has a transparent ground, and
+on 2026-11-19 why the PNG has none. A delivery holds whole pages only. What has to change for a figure and its key to
 stand alone on any light ground, as PNG and as SVG, and do the programs that would take them take them?
 
 ## Short answer
@@ -188,10 +188,9 @@ is ignored and local to one checkout.
 
 Each entry of a plate's key was a sentence. Each is now a bound and a unit: `≤ 7 d`, `7–90 d`, `> 90 d` after
 `before commit @ <date>:`, `file size 20 KB`, `3 cited files`, the boundary by its name, `outside`, `to <part>`; the
-Chinese says the same (「≤ 7 天」「文件大小 20 KB」「3 个引用文件」). On one figure the key's ink ran 93 per cent of the
+Chinese says the same (“≤ 7 天”, “文件大小 20 KB”, “3 个引用文件”). On one figure the key's ink ran 93 per cent of the
 figure's width before and 53 after in English, 75 and 52 in Chinese: what the words say no longer decides how wide a
-figure set alone must be, at about half the former width. The owner's word of 2026-11-19 15:36: 「底层图例长难道不是
-因为文字啰嗦么」.
+figure set alone must be, at about half the former width. On 2026-11-19 15:36 the length of the bottom key was attributed to verbose wording.
 
 ## Grounds other than paper
 

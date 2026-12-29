@@ -104,6 +104,6 @@ matrix, a radial figure or a spine keeps its summary beside.
 
 ## Record
 
-2026-11-29, the publisher's maintainer, an agent under the owner's delegation. The working material, the brief, the
+2026-11-29, the publisher's maintainer, an agent under the delegation. The working material, the brief, the
 seats' answers, the pictures and the census, lies in the ignored local directories
 `build/runtime/work/compositions/standfirst-committee` and `build/runtime/work/compositions/standfirst-proto`.

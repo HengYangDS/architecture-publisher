@@ -10,7 +10,7 @@ relations:
 
 A research page. It records the problem a drawn view's layout and routing has to solve, why the engine's own attempt
 kept failing, what the established systems do, what the algorithms and the evidence on reading say, and the strategy
-the owner chose on 2026-12-15 after several days of patch-by-patch work failed to reach a readable sheet.
+chosen on 2026-12-15 after several days of patch-by-patch work failed to reach a readable sheet.
 
 ## 1. The problem
 
@@ -21,15 +21,14 @@ less its margins: 1600×900 px.
 **Output.** A position for every card; for every relation an orthogonal polyline from a port on its source card's edge
 to a port on its target card's edge; a place for each relation's label (a circled number, or words) on its own run.
 
-**Hard constraints**, each set by the owner and not negotiable by the engine:
+**Hard constraints**, each fixed and not negotiable by the engine:
 
 1. A wire's end stands on a card's edge; where a side carries n wires they stand at its n+1 equal parts, one at the
-   middle (owner, 2026-12-13).
+   middle (2026-12-13).
 2. A dashed boundary is drawn only where the view holds both inside and outside cards, and no wire between two inside
-   cards leaves it (owner, 2026-12-13).
-3. Cards and wires fill the field; a label stands by its own wire and is never broken inside a word (owner, 2026-12-13).
-4. No hand-written coordinate: every number is declared once in `src/house.json` and every position is computed (owner,
-   standing).
+   cards leaves it (2026-12-13).
+3. Cards and wires fill the field; a label stands by its own wire and is never broken inside a word (2026-12-13).
+4. No hand-written coordinate: every number is declared once in `src/house.json` and every position is computed (standing).
 
 **Objective**, in the order the evidence supports: crossings first, then continuity (few turns, no run that climbs past
 its target and comes back), then length, then clearance from cards, then port balance, then alignment. Purchase's
@@ -251,15 +250,14 @@ step 1 are built. What the re-search buys with its time is placement diversity, 
 **One trade the rank makes, recorded not hidden.** `admission` moved from one crossing to two: the pinned figure cleared
 two `route_wires_close` defects and two bends, and at the declared weights (crossing 1, route 1, bend 0.25) that is
 1.50 cheaper. On `runtime` the converse nearly won: a one-crossing pinned figure lost by 0.12 to the three-crossing
-clean one, because it added an alongside run and nine bends. Both outcomes follow the declared weights; if the owner
-wants crossings priced above near-parallel runs, the change belongs in `house.json`, not in the search.
+clean one, because it added an alongside run and nine bends. Both outcomes follow the declared weights; if crossings are to be\s+priced above near-parallel runs, the change belongs in `house.json`, not in the search.
 
 ## 9. What one card's side can carry, and the rule that had to give (measured 2026-12-15)
 
-The owner's drawing rules (his words, verbatim, still in force): a wire lies on the side of its card that faces the
+The drawing rules (still in force): a wire lies on the side of its card that faces the
 other card and takes its port on that side's n+1 division; the dashed boundary needs both inner and outer cards and
 no wire across it; the cards and wires fill the page, and a label sits on its own wire, unbroken. Four findings from
-making `surfaces` draw the owner's own layout (columns `cli | planning… | paradigm`, `mcp-server` right) now stand as
+making `surfaces` draw a fixed arrangement of the view (columns `cli | planning… | paradigm`, `mcp-server` right) now stand as
 mechanisms in `wire-columns.mjs` and `measure.mjs`:
 
 1. **A side's capacity follows from `ROUTE.parallel`.** At n+1 division a side of length L places n wires at pitch
@@ -305,15 +303,15 @@ as a fault and the rank did not, so a search strong enough drew figures of fewer
 sheet. `measureSheet` counts them (`returns`) and `rank` prices each as a route defect; `turnsBack` has one
 definition, in `measure.mjs`.
 
-**Why the owner's arrangement was out of reach.** At its widest reading the view's rows are `cli` | `mcp-server`,
+**Why that arrangement was out of reach.** At its widest reading the view's rows are `cli` | `mcp-server`,
 `operation-catalog` | the six modules | `paradigm`: the layering every layered tool takes, and ten crossings
-between the second row and the third (K2,5 drawn between two layers). The owner's arrangement is one move from the
+between the second row and the third (K2,5 drawn between two layers). That arrangement is one move from the
 grouping that stacks the first row over the second: `mcp-server` out of the column `cli`, `mcp-server`,
 `operation-catalog` and over to `paradigm`'s. Two rules of the search kept it out. Only the most columns that
 drew a figure were searched, so that grouping was never a start; and the grouping itself is refused (its wires cannot
 be laid), and a refused start was dropped with its neighbours unseen. Both are changed: the search draws the widest
 count that draws and every grouping one column narrower, and a start that cannot be drawn is replaced by the cheapest
-figure one move from it (`moved`). The owner's arrangement is now the engine's own, by construction and not by the
+figure one move from it (`moved`). That arrangement is now the engine's own, by construction and not by the
 path a search happens to take.
 
 **Withdrawn: the two-part exchange.** Earlier the same day `moved` was given a swap of two parts between columns,
@@ -411,7 +409,7 @@ Every view draws the same figure before and after, compared as full-precision co
    to twelve a step (`COLUMNS.search.trials`), and `moved` is about half of one search. The bounds tried in §9 changed
    champions; what stays exact is the cost of one drawing.
 2. **The weights** (`rank.crossing` 1, `rank.bend` 0.25 in `house.json`): a figure of one crossing and ten bends
-   outranks one of no crossing and fifteen bends. The numbers are the owner's.
+   outranks one of no crossing and fifteen bends. The numbers were set by hand.
 3. **The router's clearance from a card.** As of 2026-12-15, `clearBands` kept a run `ROUTE.outline + 1` (13) from a
    card it passes, and the measure read a run as a card's edge only when nearer than `ROUTE.outline` (12): a run could
    follow a card's edge 13 off for the card's whole width unpriced. One figure the search drew ran 768 px so. Keeping
@@ -434,15 +432,14 @@ Every view draws the same figure before and after, compared as full-precision co
    greedy climb moves where the climb ends, for better and for worse.
 6. **A lone wire and a pair do not line up.** Rule 1 sets one wire at its side's middle and two at its thirds, so a
    wire that leaves a side alone and enters a side it shares jogs by the difference (12 to 15 px on `surfaces`).
-   Drawing it straight changes rule 1, which is the owner's.
-7. **The implied line has no reading.** A relation other relations already lead to is drawn at half weight by the
-   owner's ruling of 2026-12-14. Since 2026-12-16 the key of a plate and the key of the booklet hold its sample
+   Drawing it straight changes rule 1, which is fixed.
+7. **The implied line has no reading.** A relation other relations already lead to is drawn at half weight since the\s+decision of 2026-12-14. Since 2026-12-16 the key of a plate and the key of the booklet hold its sample
    where a figure draws one, a line at its own weight named in the reader's language; the table still marks its row
    untested, and `docs/reference/lines.md` says what the trials' limit makes of it.
 
-## 11. Fewer turns, larger type, and one line two names (measured 2026-12-16, after the owner read the ten sheets)
+## 11. Fewer turns, larger type, and one line two names (measured 2026-12-16, after the ten sheets were read)
 
-The owner read the ten built sheets and named three faults: wires that cross where they need not (`01-status`'s R1,
+The ten built sheets were read and three faults named: wires that cross where they need not (`01-status`'s R1,
 R3 and R14), runs with needless bends and small jogs, and text and marks small enough to leave the sheet blank; and
 the key's C1 and R1 stood at different centres and sizes. Each is answered at its cause.
 
@@ -492,7 +489,7 @@ prototype sets 12. The new code at 12 pt, at 13.33 pt (`cardType` 13) and at 16 
 Totals: 7 crossings, 105 bends and 8 jogs before; 7 crossings, 74 bends and no jog at 13.33 pt before the
 shared-run price; 8 crossings, 75 bends, one route defect and no jog at 13.33 pt as committed; 8 crossings, 90 bends
 and one jog at 16 pt. No view draws two wires on one line at 13.33 pt as committed; `lanes` does at 16 pt. The type
-rises 11% at 13.33 pt and 33% at 16 pt. 13.33 pt is chosen: a third fewer bends than the owner saw, no jog, no
+rises 11% at 13.33 pt and 33% at 16 pt. 13.33 pt is chosen: a third fewer bends than the sheets showed, no jog, no
 shared run, and the largest type the sheets carry without a new fault; 16 pt is one token away. The shared-run price
 costs one crossing and one bend: it forced `surfaces`' collinear pair apart, which put one crossing there, and
 `lanes` gained one route defect at the same time. That defect is an in-line gap the price does not see: two vertical
@@ -518,7 +515,7 @@ wire wants before `seatPorts` moves the rows, so a wire whose side was chosen fr
 stepped in a gap by the drawer, and crosses the runs beside it. Choosing the sides again from the settled rows,
 seating the ports again, and repeating until the two agree (at most four passes), closes that case. The ten views at
 13.33 pt then measure six crossings, 78 bends, one route defect and no jog, against eight crossings, 75 bends, one
-defect and no jog as committed: `surfaces` loses the crossing the owner named and takes one route defect, `lanes`
+defect and no jog as committed: `surfaces` loses the named crossing and takes one route defect, `lanes`
 takes another placement whose figure holds one crossing and no defect where its committed figure held two and one,
 at four more bends, and `proof` takes another placement at the same measures. Kept: two crossings fewer in the
 book, one of them on the last sheet, for three bends.
@@ -532,7 +529,7 @@ that moves where the climb ends, for better and for worse, as §10's wider neigh
 
 ## 12. A run along a card, and what a reader needs the key to say (measured 2026-12-16, evening)
 
-The owner had named a run along a card's edge on `03-proof` (R5) before, and named it again: it was still there
+A run along a card's edge on `03-proof` (R5) had been named before, and was named again: it was still there
 because nothing priced it. The router keeps a run `ROUTE.outline + 1` off a card it passes and the measure read a run
 as the card's edge only nearer than `ROUTE.outline`, so a run 13 px off a card for the card's whole width cost
 nothing, and the search had no reason to move it (§10, open item 3). Three of the ten views drew such runs: four on

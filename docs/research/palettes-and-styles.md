@@ -66,8 +66,7 @@ miss with its measured value and its limit.
   kariyasu. The twelve style files name four of them — patina (`aigw-client`), persimmon
   (`architecture-publisher`), soot (`ddwg`) and indigo (`ethos`) — and two works name a palette of their own in
   their style file (`filmkit`, `openai-responses-proxy`), which the manifest records as `custom` with its roles.
-- **The styles.** The house holds four page styles: `register`, `drawing`, `monograph` and `signature`, and
-  `signature` is the owner's own. The published works are all set in `register`; the other three are held by the
+- **The styles.** The house holds four page styles: `register`, `drawing`, `monograph` and `signature`. The published works are all set in `register`; the other three are held by the
   publisher's tests and the house's record.
 
 ## The clauses and what holds each
@@ -76,13 +75,13 @@ miss with its measured value and its limit.
 | -------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Style moves beside the model                                                           | `move-style-beside-the-model` (model version 5); the publications' `migrate-to-model-version-5` | `tests/style-file.test.mjs` (read with the model, one file for a work's languages, path refused); `tests/model-migrate.test.mjs` (version 4 to 5)                                                          |
 | The built-in palettes take in those the research of 2026-11-13 held to the print rules | `take-in-the-research-palettes`                                                                 | `tests/plates-style.test.mjs` (the house's palettes in its order; every built-in passes the custom-palette rules; the eleven research palettes' measures in that Change's design)                          |
-| The house gains further styles, one of them the owner's own                            | `signature-style-layer`                                                                         | `tests/style.test.mjs` (one-ink style; title weight); `tests/plates-one-ink.test.mjs`; `tests/drawing-card-size.test.mjs`; `tests/plates-style.test.mjs` (a page style the house does not hold is refused) |
+| The house gains further styles, one of them `signature`                                | `signature-style-layer`                                                                         | `tests/style.test.mjs` (one-ink style; title weight); `tests/plates-one-ink.test.mjs`; `tests/drawing-card-size.test.mjs`; `tests/plates-style.test.mjs` (a page style the house does not hold is refused) |
 | A style file names its palette and page style; a near-missed name is refused           | `move-style-beside-the-model`; `signature-style-layer`                                          | `tests/style-file.test.mjs`; `tests/plates-style.test.mjs`                                                                                                                                                 |
 
 ## Not established
 
-- The census reads manifests, not pages: whether a reader finds the four styles or the palettes well drawn is the
-  owner's reading, not a census's.
+- The census reads manifests, not pages: whether a reader finds the four styles or the palettes well drawn is a
+  reader's judgement, not a census's.
 - The gates record misses on most plates (55 of 82) and the item names no gate; whether a missed gate is a defect
   of a plate or a bound tuned for another composition is not read here. The gates were calibrated on pages a reader
   judged, and a missed gate is recorded, not refused (`src/poster/compose/gates.mjs`).

@@ -29,7 +29,7 @@ where one fits. On the published works that is 11 of 51 dense views.
 ## The committee (2026-11-27)
 
 Three seats, agents briefed as an information designer, an architect presenting the edition and a reader holding the
-owner's stated standards, read four dense views of the published works, each drawn as tiers, as a matrix of labels
+stated standards, read four dense views of the published works, each drawn as tiers, as a matrix of labels
 and as a matrix of counts, without being told which the publisher preferred.
 
 - **Which plate is best.** Tiers for two views (3 of 3), the label matrix for one (3 of 3), and the fourth split, tiers
@@ -105,7 +105,7 @@ chooses nothing.
 
 The census above found every matrix missing the empty-space measure, because the measure left the rules out and so
 counted the empty cells of the lower triangle as blank. A committee of three seats, each alone and after opening the
-11 matrix plates of the published works, judged whether those cells read as the blank the owner forbids or as a
+11 matrix plates of the published works, judged whether those cells read as the blank that is forbidden or as a
 table that says "no relation". All three read them as a table, the nearest to blank being the two DDWG Chinese plates
 (a large lower-left field) and the AIGW Client Chinese overview (marks bunched at the top right). All three voted to
 count the rules as a tiers figure's wires are counted: as lines a reader sees, which divide the largest blank
@@ -113,7 +113,7 @@ rectangle and the holes, and not as mass, so a blank band of rows or columns is 
 stay out, as a tiers figure's boundary frame does. Measured on the rendered pictures with every visible pixel as ink,
 the 11 plates' empty share falls from 0.207–0.458 to 0.026–0.070, under the gate's 0.12.
 
-The holder decided under the owner's delegation: the rules count as strokes; the diagonal, which crosses only cells
+The holder decided under the delegation: the rules count as strokes; the diagonal, which crosses only cells
 the rules bound, and the brackets do not. No further guard: the holes measure still finds an empty cell whose inside,
 clear of the 8 px measuring strips its rules cover, is 240 px square or more, and a matrix is drawn only for a tangled
 view of at least 8 parts, so a limit on its filled cells would fail every acyclic one. The seats differed on the

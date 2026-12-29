@@ -50,42 +50,42 @@ from the engine's coordinates, and its rule of choice was tallied and never used
 
 The rule was tallied over the 41 views of the six works: loom 23, ledger 12, grid 5, hanging rail 1. The proposal
 added an optional field by which an author names a view's composition, since an intent such as comparing sizes
-cannot be read from a view's shape. The owner approved four compositions chosen by a view's shape on that day.
+cannot be read from a view's shape. Four compositions chosen by a view's shape were approved that day.
 
 ![The four compositions of the proposal: a ledger of calls, a loom, a hanging rail and the grid](figures/compositions-2026-11-11.jpg)
 
 ### 2026-11-13: four dimensions
 
-Source: `overview/archpub-overview-20261113.md`, read whole. It answers the owner's frame of that day (composition,
+Source: `overview/archpub-overview-20261113.md`, read whole. It answers the frame of that day (composition,
 component, style, tone) and says twenty prototypes were made in the round; its tables name seventeen ways of
 drawing of the round, six kept and eleven cut, beside twelve new palettes. The count is not reconciled here.
 
-| Dimension   | Prototype                              | What it draws or answers                                                     | The overview's outcome                                                  |
-| ----------- | -------------------------------------- | ---------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
-| Composition | 网格 Grid                              | Who calls whom, in how many tiers                                            | In the product, the default                                             |
-| Composition | 手卷 Handscroll                        | In what order things run, and which chain is the main line                   | Kept as a prototype                                                     |
-| Composition | 汇流 Confluence                        | Where evidence converges; band width is the count of cited files             | Kept as a prototype                                                     |
-| Composition | 罗盘 Compass                           | Which part is the centre and how far the others stand from it                | Kept as a prototype                                                     |
-| Composition | 经纬 Warp and weft                     | Who relates to whom, as a matrix, for dense views                            | Kept as a prototype                                                     |
-| Composition | 院落 Courtyards                        | not stated                                                                   | Cut: lines knot together and no boundary can be read                    |
-| Composition | 版图 Territory                         | not stated                                                                   | Cut: curves over filled areas, too disordered                           |
-| Composition | 地层 Strata                            | not stated                                                                   | Cut: the pipes above are too busy and take the subject                  |
-| Component   | 反物 Bolts                             | A segment a file; width its share, tone its last change                      | In the product, the default                                             |
-| Component   | 卡片 Cards                             | The card of 0.12: an icon and detail text                                    | In the product                                                          |
-| Component   | 年轮 Rings                             | A ring a file, the oldest at the centre; area is the amount of code          | Kept as a prototype                                                     |
-| Component   | 地盘 Ground plan                       | A part is a house and a file a room; files changed that day are listed       | Kept as a prototype, its warning marks to be reduced                    |
-| Component   | 腊叶 Herbarium                         | not stated                                                                   | Cut: leaves too small and pale to print                                 |
-| Component   | 等高 Contour                           | not stated                                                                   | Cut: a hill's size does not read as an amount of code                   |
-| Component   | 地籍 Cadastre                          | Plots scaled by true area                                                    | Cut: most plots become too small                                        |
-| Component   | 计件 Tally                             | not stated                                                                   | Cut: it turns to grey texture when reduced                              |
-| Component   | 版心 Folio                             | not stated                                                                   | Cut: too little difference from the card                                |
-| Component   | 水路 Water Path, 回字 Courthouse Steps | not stated                                                                   | Cut: too like the strip                                                 |
-| Component   | 铺作 Bracket sets                      | not stated                                                                   | Cut: more ornament than information, parts too small                    |
-| Style       | 书志 Monograph                         | Serif titles, ample margins, editorial captions                              | In the product                                                          |
-| Style       | 图纸 Drawing set                       | A frame, a title block, graded line weights, monospaced notes                | A prototype of 2026-11-11                                               |
-| Style       | 札记 Field notebook                    | Handwritten notes in the margins, for internal review                        | A prototype of 2026-11-11, to be redone                                 |
-| Style       | 瑞士 (Swiss), 控制台 (console)         | not stated                                                                   | Cut: the owner rejected the red and black; a dark ground does not print |
-| Tone        | Sixteen palettes                       | Four built in and twelve new, each with a source and held to the print rules | The overview proposed all twelve for the built-in set                   |
+| Dimension   | Prototype                              | What it draws or answers                                                     | The overview's outcome                                             |
+| ----------- | -------------------------------------- | ---------------------------------------------------------------------------- | ------------------------------------------------------------------ |
+| Composition | 网格 Grid                              | Who calls whom, in how many tiers                                            | In the product, the default                                        |
+| Composition | 手卷 Handscroll                        | In what order things run, and which chain is the main line                   | Kept as a prototype                                                |
+| Composition | 汇流 Confluence                        | Where evidence converges; band width is the count of cited files             | Kept as a prototype                                                |
+| Composition | 罗盘 Compass                           | Which part is the centre and how far the others stand from it                | Kept as a prototype                                                |
+| Composition | 经纬 Warp and weft                     | Who relates to whom, as a matrix, for dense views                            | Kept as a prototype                                                |
+| Composition | 院落 Courtyards                        | not stated                                                                   | Cut: lines knot together and no boundary can be read               |
+| Composition | 版图 Territory                         | not stated                                                                   | Cut: curves over filled areas, too disordered                      |
+| Composition | 地层 Strata                            | not stated                                                                   | Cut: the pipes above are too busy and take the subject             |
+| Component   | 反物 Bolts                             | A segment a file; width its share, tone its last change                      | In the product, the default                                        |
+| Component   | 卡片 Cards                             | The card of 0.12: an icon and detail text                                    | In the product                                                     |
+| Component   | 年轮 Rings                             | A ring a file, the oldest at the centre; area is the amount of code          | Kept as a prototype                                                |
+| Component   | 地盘 Ground plan                       | A part is a house and a file a room; files changed that day are listed       | Kept as a prototype, its warning marks to be reduced               |
+| Component   | 腊叶 Herbarium                         | not stated                                                                   | Cut: leaves too small and pale to print                            |
+| Component   | 等高 Contour                           | not stated                                                                   | Cut: a hill's size does not read as an amount of code              |
+| Component   | 地籍 Cadastre                          | Plots scaled by true area                                                    | Cut: most plots become too small                                   |
+| Component   | 计件 Tally                             | not stated                                                                   | Cut: it turns to grey texture when reduced                         |
+| Component   | 版心 Folio                             | not stated                                                                   | Cut: too little difference from the card                           |
+| Component   | 水路 Water Path, 回字 Courthouse Steps | not stated                                                                   | Cut: too like the strip                                            |
+| Component   | 铺作 Bracket sets                      | not stated                                                                   | Cut: more ornament than information, parts too small               |
+| Style       | 书志 Monograph                         | Serif titles, ample margins, editorial captions                              | In the product                                                     |
+| Style       | 图纸 Drawing set                       | A frame, a title block, graded line weights, monospaced notes                | A prototype of 2026-11-11                                          |
+| Style       | 札记 Field notebook                    | Handwritten notes in the margins, for internal review                        | A prototype of 2026-11-11, to be redone                            |
+| Style       | 瑞士 (Swiss), 控制台 (console)         | not stated                                                                   | Cut: the red and black were rejected; a dark ground does not print |
+| Tone        | Sixteen palettes                       | Four built in and twelve new, each with a source and held to the print rules | The overview proposed all twelve for the built-in set              |
 
 ![Five compositions of 2026-11-13: grid, handscroll, confluence, compass, and warp and weft](figures/compositions-2026-11-13.jpg)
 
@@ -133,7 +133,7 @@ and 0.15 was built.
 ### 2026-11-15: round 3, ten territories
 
 Sources: the designers' notes `style-research/round-3/<territory>/NOTES.md`, each read whole on 2026-11-17 by a
-reader given that one file and no pictures, and the owner's words the round worked from
+reader given that one file and no pictures, and the directions the round worked from
 (`style-research/round-3/OWNER.md`). Each territory was drawn by one designer in a session of about an hour, in
 Typst, as pages of 2400 × 1350 px in Chinese and English. Unless a row says otherwise, a prototype was drawn on the
 "print edition" view of the work on Architecture Publisher (ten parts, fifteen relations), on the "what may mutate
@@ -171,13 +171,13 @@ works then held.
 | `sheet-chart-and-screen` | 辨识 Field Marks                     | Six numbered pointers at the marks that tell this view from any other, with a facing column                                      | Ranked 1 of 3: the only one that adds evidence to the page                                                                 |
 | `sheet-chart-and-screen` | 立论 Claim                           | The view's summary as one full sentence above the figure that is its evidence                                                    | Ranked 2 of 3: the cleanest at a distance; it adds one binding, of a clause to marks                                       |
 | `sheet-chart-and-screen` | 规格 Datasheet                       | Five counted figures, the figure at a third of its scale, and two complete tables                                                | Cut: its tables belong to a file list and a schedule of parts                                                              |
-| `signature`              | 交接 Handoff                         | A page language: every page is the owner's handoff form, four fields in fixed places (facts, evidence, not verified, next)       | Keep, ranked 1 of 3: truest to its sources, its form the owner's rule word for word; the least new as a picture            |
+| `signature`              | 交接 Handoff                         | A page language: every page is a handoff form, four fields in fixed places (facts, evidence, not verified, next)                 | Keep, ranked 1 of 3: truest to its sources, its form the stated rule word for word; the least new as a picture             |
 | `signature`              | 角色 Roles                           | A row a role: what is asked of it and what it asks, with the files that fill it at this commit set apart as its holder for now   | Candidate, ranked 2 of 3: the only one that changes what a plate is about; it stands or falls with a question to the owner |
 | `signature`              | 底层 Footing                         | A part's level is the longest chain of calls below it; beside each part stand the parts that rest on it; no lines                | Cut as a style: the loosest reading; its band of statements by cited file is kept as a form of the evidence field          |
 
 The round's own count is thirty-three: twenty-nine designs in nine territories, and the four items the designer of
 `one-anatomy` ranked, which the table gives as that design's three levels. `signature` took its base from the page
-design of the owner's own book: one ink, an accent that means only what the work does not vouch for, tables ruled
+design of a book: one ink, an accent that means only what the work does not vouch for, tables ruled
 across only, a field marked by a bar at its left, and no seal, motto or frame.
 
 ![One anatomy at level 2 on the print edition view: each part an outline with its name, kind and measure bar](figures/part-anatomy-level-2.jpg)
@@ -219,8 +219,7 @@ across only, a field marked by a bar at its left, and no seal, motto or frame.
 ### 2026-11-15: round 4, the set kept as one system
 
 Source: `style-research/round-4/SYSTEM.md`, read whole. It is its author's recommendation, taken as the working
-choice after the owner's sentence of 12:23 that day, 「其他你持续打磨，按你推荐的方式」 (gloss: "the rest you keep
-refining, the way you recommend"). Its rule: a design is kept when it answers a class of questions no other kept
+choice after the direction of 12:23 that day: the rest was to be kept refining, in the way recommended. Its rule: a design is kept when it answers a class of questions no other kept
 design answers.
 
 | Part of the system    | Kept                                                                                                                                                        | Cut or deferred                                                                             |
@@ -278,7 +277,7 @@ sources give them; this page settles none.
 | Dimension                             | Kept at the last round                                                                                            | Cut, with the round that cut it                                                                                           |
 | ------------------------------------- | ----------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
 | Composition of a view                 | Tiers, Matrix; Spine and Radial deferred (2026-11-13)                                                             | Loom, hanging rail, courtyards, territory, strata (2026-11-13, the overview); confluence (the committee); Order (round 3) |
-| The part                              | One anatomy at level 2 (round 4)                                                                                  | Rings, the ground plan's rooms and eight more (2026-11-13); strip and card as exclusive marks (the owner, 2026-11-14 on)  |
+| The part                              | One anatomy at level 2 (round 4)                                                                                  | Rings, the ground plan's rooms and eight more (2026-11-13); strip and card as exclusive marks (from 2026-11-14)           |
 | Carriers of history, plans and change | Chronicle; Kept and Changed; Running Order; Solid and Hollow                                                      | Diptych; the view with stated changes, in its designer's ranking                                                          |
 | Carriers of place and mechanism       | Whereabouts, Crossings, Footprint, Course, Rules, Accounts                                                        | Measure, Score                                                                                                            |
 | A part opened                         | Part Plate; Detail where a plate has room                                                                         | In Place                                                                                                                  |
@@ -324,7 +323,7 @@ It applies to the print edition. The page's diagrams are Archify's.
 - A chronicle's times of day: only the day was checked against the changelog (`flow-and-time`).
 - The removal sign of Kept and Changed: nothing was removed between the five pins tried
   (`structure-and-change`).
-- Whether a plan may be cited at a commit other than the work's pin was left to the owner by
+- Whether a plan may be cited at a commit other than the work's pin was left open by
   `structure-and-change`, and whether a part of software is a role with holders by `signature`. The holder decided
   both on 2026-11-15 (D1: the pin alone; D2: no separate composition of roles, since a part's files are already its
   holders at the pin); the decisions lie in `style-research/round-5/DECISIONS.md` and are in no Change's design.

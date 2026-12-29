@@ -16,11 +16,11 @@ Considered / Chosen because / Applies to.
 
 ## Question
 
-The owner read pages 17 to 28 of the published ETHOS edition (`ethos.pdf`, pin `4521849`, 2026-12-23) and said the
-repository structure and history milestone parts look very poor in `register` and the other styles
-(「考工以及其他样式中，仓库结构和历史 milestone 部分视觉效果非常差」), and asked that an expert committee re-discuss
-the design from first principles with thorough research (「这是个系统性的设计问题，需要上位本质思考，要专家委员会
-详细讨论，给出本质更优的最佳实践设计方案」「请做好充分调研」).
+Pages 17 to 28 of the published ETHOS edition (`ethos.pdf`, pin `4521849`, 2026-12-23) were read, and the
+repository structure and history milestone parts were found very poor in `register` and the other styles
+(`考工` and the rest). The design was to be re-discussed by an expert committee from first principles with thorough
+research: a systemic design question, calling for thinking at the level of essence and for a better design of best
+practice.
 
 Which forms should the four repository pages take, drawn from the model, the pin and the checkout alone, for a
 reader who has just read the plates and is about to reach the index, so that each page answers its question at a
@@ -49,14 +49,14 @@ answer made only of the record's counts and dates.
    closes its account: whole tree 53 files = 5 owned by parts + 48 unowned, the unowned grouped by top-level
    directory.
 
-All three seats agreed on these forms after two rounds. They kept three points for the owner: the contents lists
+All three seats agreed on these forms after two rounds. Three points were kept for the owner: the contents lists
 the section's four rows (chosen); the parts register follows the index's name order inside groups headed by the
 primary directory's parent (chosen); and the unchanged parts appear by name in one summary sentence, not as rows
-(chosen). The owner approved the recommended design on 2026-12-27 (「按推荐方案推进」).
+(chosen). On 2026-12-27 the recommended design was approved.
 
 ## What was read
 
-- The owner's words on this work and the product contract's queue item `carriers`
+- The directions on this work and the product contract's queue item `carriers`
   (`docs/reference/product-contract.md`), the page requirements in `openspec/specs/edition-delivery/spec.md`, the six styles
   in `src/house.json`, and the pages 17 to 28 rendered from the published ETHOS PDF.
 - The records and layout: `src/plates/whereabouts.mjs`, `src/plates/history.mjs`, `src/plates/change.mjs`,
@@ -70,7 +70,7 @@ primary directory's parent (chosen); and the unchanged parts appear by name in o
   owned change 569 kept / 5 altered / 0 added / 0 removed, 4 parts changed, whole tree 53 files changed, 48
   unowned.
 - The earlier strategy and prototype pages: `docs/research/figure-prototypes.md` (the chronicle and whereabouts
-  forms), `docs/research/contents-and-index.md` (the owner's words of 2026-11-19 and 2026-11-20 on sparse grids
+  forms), `docs/research/contents-and-index.md` (the decisions of 2026-11-19 and 2026-11-20 on sparse grids
   and on list pages that end short), `docs/research/figure-language.md`, `docs/research/layout-and-routing.md`,
   `docs/research/page-weight.md`, and the committee record `docs/research/narrow-notes-committee.md`
   for its form.
@@ -112,15 +112,15 @@ design settles it by measured capacity: a continuation of complete objects only,
 
 - The product contract: «Each page of an edition answers one question with one figure and a few sentences»; a plate
   fills its page; a view is drawn from the model's facts alone; the queue item `carriers` is open.
-- The owner's earlier decisions: a sparse cross-grid of components by plates is refused (「组件数 x 图版数 肯定不行，
-  因为单一组件所属图版是稀疏的」, 2026-11-19); list pages may end short and take pages as needed (2026-11-20); the
-  contents may take more than one page (2026-11-20).
+- Earlier decisions: a sparse cross-grid of components by plates is refused (a component stands on few plates,
+  2026-11-19); list pages may end short and take pages as needed (2026-11-20); the contents may take more than one
+  page (2026-11-20).
 - The six styles share one record and differ only in header, foot, region and palette; no style may depend on a
   second colour to distinguish identity.
 
 ## What the committee did not settle
 
-- The contents rows for the section were kept as an owner decision; the owner approved the recommended design.
+- The contents rows for the section were kept as a decision for the owner; the recommended design was approved.
 - Capacity under long names (English, Spanish, Korean, Chinese) and the six styles was not rendered for the
   committee; the design makes it the first implementation check.
 - The exact balance thresholds after calibration on the 12 published works are to be confirmed by measurement; the

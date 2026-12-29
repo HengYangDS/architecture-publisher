@@ -12,7 +12,7 @@ relations:
 
 Every published work opens with an overview: one landscape page that tells the whole work at a glance. Its author
 writes it as a Typst file that places every word, line and mark by coordinates. The product contract says that no
-input states where anything stands, and the owner restated on 2026-11-17 that nothing is to be placed by hand.
+input states where anything stands, and nothing is to be placed by hand (restated on 2026-11-17).
 What do these pages hold, so that a model can state it without a position and the publisher can draw it?
 
 ## Short answer
@@ -111,5 +111,5 @@ are halves (728 pt, a gutter of 48 pt) or thirds (464 pt). The second course and
 ## Record
 
 2026-11-17. Six readers, one file each, by one brief (`build/runtime/work/overview-auto/BRIEF-stock.md` in the
-checkout's ignored tree); the synthesis is the holder's. The owner's words of 2026-11-17 13:20 stand in the
-holder's record of the owner's words.
+checkout's ignored tree); the synthesis is the holder's. The directions of 2026-11-17 13:20 stand in the
+holder's record of directions.

@@ -14,20 +14,10 @@ design of the Change `record-the-figure-language-and-its-end-state` and are name
 
 ## Question
 
-On 2026-11-13 the owner asked for the dimensions of the design and the choices under each:
-
-> 「我需要一个 full picture」
-
-On 2026-11-17, between 00:52 and 01:01, the owner asked again, in these words among others:
-
-> 「关于线型、不同维度、颜色、各种样式、风格、构图以及其他各方面，前序上下文中有很多讨论，怎么都损失掉了么？你到现在都没有呈现一个总结和全景」
->
-> 「而且，我提过历史，现状和规划，提过很多其他方面的考量。为何到现在都没有一个全面的整体回应？」
-
-Glosses, made for this page: "I need a full picture." "On line styles, the dimensions, colour, the styles and
-compositions and every other aspect there was much discussion earlier in the context; has it all been lost? To this
-day you have not presented a summary and a panorama." "And I have spoken of history, the present state and plans,
-and of many other considerations. Why is there still no complete answer to the whole?"
+On 2026-11-13 the dimensions of the design and the choices under each were asked for, as a full picture. On
+2026-11-17, between 00:52 and 01:01, the same was asked again: the earlier discussion of line styles, dimensions,
+colour, styles, composition and other aspects seemed lost from view, and no summary or panorama had been presented;
+history, the present state, plans and other considerations had been raised, with no complete answer to the whole.
 
 Which dimensions does the edition's figure language have; what was studied and drawn for each; what does the
 product draw today; and why was the earlier material not at hand when later work was done?
@@ -48,19 +38,19 @@ product draw today; and why was the earlier material not at hand when later work
 
 All read directly and whole on 2026-11-17 unless marked. Paths under `build/runtime/work/` are ignored and local.
 
-| Source                                                             | What it is                                                                                                      | Read                                  |
-| ------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------- | ------------------------------------- |
-| The ledger of the owner's typed messages, 2026-10-26 to 2026-11-17 | 775 entries by 02:11:24 of the last day, extracted from the session records by script                           | whole                                 |
-| Static-picture study of 2026-11-01                                 | Three research passes on one picture of a whole system; now [its own page](static-architecture-pictures.md)     | whole                                 |
-| Handbook design of 2026-11-07                                      | What a work answers: twelve concerns under three lenses, three states, genres, depths, a reader exam            | whole                                 |
-| Proposal of 2026-11-11                                             | The strip drawing, three dyes, four compositions chosen by a view's shape, the seal, distribution               | whole                                 |
-| Overview and committee of 2026-11-13                               | Four dimensions with twenty prototypes; six reviewers' recommendation of five dimensions                        | whole                                 |
-| Roadmap committee of 2026-11-14                                    | Carriers, one anatomy, one value table, eleven invariants of marks; its framing by statements was later dropped | sections 1 to 3; the rest by headings |
-| Style research, rounds 3 to 5, of 2026-11-15                       | Thirty-three prototypes in ten territories, the set kept, decisions D1 to D7                                    | rounds 4 and 5 whole; round 3 in part |
-| The hand-set sample book of 2026-11-15                             | Its page plan and its 37 pages                                                                                  | the plan whole; every page looked at  |
-| The edition-forms committee of 2026-11-15                          | The chair's ruling; recorded in [its own page](edition-forms-committee.md)                                      | the ruling whole                      |
-| The queue Change of 2026-11-16 and the contract                    | `order-the-queue-by-the-figure-language`; `docs/reference/product-contract.md`                                  | whole                                 |
-| The product at `dev`, commit `fedb474e`                            | `src/house.json`, `src/model/schema.json`, the model reference, the specification of the overview page          | the parts named                       |
+| Source                                                 | What it is                                                                                                      | Read                                  |
+| ------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------- | ------------------------------------- |
+| The ledger of typed messages, 2026-10-26 to 2026-11-17 | 775 entries by 02:11:24 of the last day, extracted from the session records by script                           | whole                                 |
+| Static-picture study of 2026-11-01                     | Three research passes on one picture of a whole system; now [its own page](static-architecture-pictures.md)     | whole                                 |
+| Handbook design of 2026-11-07                          | What a work answers: twelve concerns under three lenses, three states, genres, depths, a reader exam            | whole                                 |
+| Proposal of 2026-11-11                                 | The strip drawing, three dyes, four compositions chosen by a view's shape, the seal, distribution               | whole                                 |
+| Overview and committee of 2026-11-13                   | Four dimensions with twenty prototypes; six reviewers' recommendation of five dimensions                        | whole                                 |
+| Roadmap committee of 2026-11-14                        | Carriers, one anatomy, one value table, eleven invariants of marks; its framing by statements was later dropped | sections 1 to 3; the rest by headings |
+| Style research, rounds 3 to 5, of 2026-11-15           | Thirty-three prototypes in ten territories, the set kept, decisions D1 to D7                                    | rounds 4 and 5 whole; round 3 in part |
+| The hand-set sample book of 2026-11-15                 | Its page plan and its 37 pages                                                                                  | the plan whole; every page looked at  |
+| The edition-forms committee of 2026-11-15              | The chair's ruling; recorded in [its own page](edition-forms-committee.md)                                      | the ruling whole                      |
+| The queue Change of 2026-11-16 and the contract        | `order-the-queue-by-the-figure-language`; `docs/reference/product-contract.md`                                  | whole                                 |
+| The product at `dev`, commit `fedb474e`                | `src/house.json`, `src/model/schema.json`, the model reference, the specification of the overview page          | the parts named                       |
 
 Round 3's notes were read in part by the holder; they are recorded whole, by a reader who read all ten, in
 [Prototypes of the edition's figures](figure-prototypes.md).
@@ -108,8 +98,8 @@ Measured on 2026-11-16, and taken from the holder's records of that day:
 | Figure language | the publisher                       | The part, lines, evidence layers, composition, carriers, the key and the reading page, palette, style, type and page                                                                          |
 | Form and medium | the publisher, chosen by the caller | Landscape pages for presenting, portrait pages as a booklet, the page in a browser, the data and the reader file; languages; acceptance and its seal; distribution                            |
 
-The division is the holder's reading. Four of the dimensions (composition, component, style, tone) are the owner's
-frame of 2026-11-13; evidence layers were added by the committee of that day; carriers follow the owner's words of
+The division is the holder's reading. Four of the dimensions (composition, component, style, tone) come from the
+frame of 2026-11-13; evidence layers were added by the committee of that day; carriers follow the directions of
 2026-11-07 and 2026-11-15.
 
 ### The dimensions, with what exists
@@ -125,8 +115,8 @@ frame of 2026-11-13; evidence layers were added by the committee of that day; ca
 | Palette                      | Sixteen palettes, validated (2026-11-13)                                                                                                                  | Four built in, and an author's own; no work names one                                         | `palettes-and-styles` |
 | Style                        | Monograph, drawing set, notebook (2026-11-11 to 13); nine page languages, of which Handoff was taken (2026-11-15)                                         | One                                                                                           | `palettes-and-styles` |
 | Type and page                | Three reading levels in one picture (2026-11-01); sizes by viewing distance (2026-11-15 and 16, withdrawn)                                                | A page of 1600 × 900 pt, no figure text under 14 px, five type steps                          | `compositions`        |
-| Form                         | Landscape for presenting and portrait for a booklet (the owner, from 2026-10-28)                                                                          | Landscape                                                                                     | `portrait-edition`    |
-| The page                     | Whether Archify is used to the full (the owner, four times from 2026-11-01)                                                                               | Four to nine Archify diagrams a work; not measured against what Archify offers                | `page`                |
+| Form                         | Landscape for presenting and portrait for a booklet (settled from 2026-10-28)                                                                             | Landscape                                                                                     | `portrait-edition`    |
+| The page                     | Whether Archify is used to the full (raised four times from 2026-11-01)                                                                                   | Four to nine Archify diagrams a work; not measured against what Archify offers                | `page`                |
 
 What each prototype drew, on which data, and why it was kept or cut is in
 [Prototypes of the edition's figures](figure-prototypes.md).
@@ -137,8 +127,8 @@ Four turns away from the figures are in the records, each after material that wa
 
 | Date       | What had been made                                                            | What was built next                                                                             |
 | ---------- | ----------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
-| 2026-11-11 | Four compositions chosen by a view's shape, which the owner approved          | Releases 0.13 and 0.14 with strips, palettes and the seal; no composition                       |
-| 2026-11-14 | A table of lines; the owner's question whether card and strip must exclude    | A queue ordered around statements with evidence                                                 |
+| 2026-11-11 | Four compositions chosen by a view's shape, approved                          | Releases 0.13 and 0.14 with strips, palettes and the seal; no composition                       |
+| 2026-11-14 | A table of lines; the open question whether card and strip must exclude       | A queue ordered around statements with evidence                                                 |
 | 2026-11-15 | Thirty-three prototypes and a sample book of 37 pages                         | Layouts for pages of text, tiers of type sizes, a booklet of 189 pages of statements            |
 | 2026-11-16 | A queue ordered by the figure language, which set the sample book aside whole | A joined card, a key and a reading page begun from nothing, with an untrue word for the measure |
 
@@ -147,8 +137,8 @@ measure as bytes. It was not looked at on 2026-11-16.
 
 ![The 37 pages of the hand-set sample book of 2026-11-15](figures/sample-book-pages.jpg)
 
-After the sample book was sent, on 2026-11-15, the owner spoke of pages of text, of what the edition is for, of
-tidiness and of the two forms. No page-by-page verdict on its figure pages was asked for. What became of each page:
+After the sample book was sent, on 2026-11-15, pages of text, what the edition is for, tidiness and the two forms
+were raised. No page-by-page verdict on its figure pages was asked for. What became of each page:
 
 | Pages                                  | What                                                    | Where it goes                                                        |
 | -------------------------------------- | ------------------------------------------------------- | -------------------------------------------------------------------- |
@@ -168,14 +158,14 @@ tidiness and of the two forms. No page-by-page verdict on its figure pages was a
 
 Per dimension, the choices that were weighed. Reasons for each cut are in the prototypes' page.
 
-- **The part.** Strip against card as exclusive marks, against one card whose regions compose. The owner asked for
-  the last on 2026-11-14, 2026-11-15 and 2026-11-16.
+- **The part.** Strip against card as exclusive marks, against one card whose regions compose. The last was asked for
+  on 2026-11-14, 2026-11-15 and 2026-11-16.
 - **Composition.** One composition for every view, against several chosen by a view's shape. The proposal of
   2026-11-11 chose among a ledger of calls, a loom, a hanging rail and the grid; the overview of 2026-11-13 among
   grid, handscroll, confluence, compass and warp and weft; the committee kept tiers and a matrix, and a spine and a
   radial composition for later, which need lines that are not horizontal or vertical.
 - **Carriers.** Pages of statements answering a table of 27 questions, against figures that each answer a class of
-  questions. The owner rejected the first on 2026-11-16.
+  questions. The first was rejected on 2026-11-16.
 - **The key.** Every kind listed in each plate's key, against a kind's icon standing by its label on the card with
   the kinds taught once on a reading page; a key at the foot against one in the head's free room.
 - **Palette and style.** Sixteen palettes against four built in with the rest as examples of an author's own; a
@@ -187,25 +177,14 @@ Per dimension, the choices that were weighed. Reasons for each cut are in the pr
 
 ## What follows for the product, and where it applies
 
-This page decides nothing. On 2026-11-17 the owner decided, and the design of the Change
-`record-the-figure-language-and-its-end-state` records it in its decisions:
+This page decides nothing. On 2026-11-17 the decisions were taken, and the design of the Change
+`record-the-figure-language-and-its-end-state` records them:
 
 At 01:43:24, to four questions the holder had put with a recommendation on each (the key, the set of compositions,
-the range of carriers, and where the owner's own style stands):
-
-> 「先按你建议的方式」
-
-At 02:08:37, after learning that every work's overview is placed by hand:
-
-> 「产品能力不应该要求上游输入写坐标，这不符合产品的定位、产品逻辑和价值点等」
-
-At 02:11:24, to the holder's statement of the end state:
-
-> 「我基本上同意你的收束」
-
-Glosses, made for this page: "For now, the way you recommend." "A capability of the product should not require the
-upstream input to write coordinates; that fits neither the product's positioning, nor its logic, nor its value."
-"I agree with your convergence in the main."
+the range of carriers, and where the signature style stands), the recommendation was taken for now. At 02:08:37,
+after learning that every work's overview is placed by hand, a capability of the product was held not to require
+the upstream input to write coordinates, which fits neither the product's positioning, logic nor value. At 02:11:24,
+to the holder's statement of the end state, the convergence was agreed with in the main.
 
 The end state stands in the contract's Evolution section, and the queue's items are worded against it. It applies
 to the print edition. The page in a browser is another medium and keeps Archify's figures.
@@ -313,9 +292,9 @@ each clause became:
   `tests/one-weight.test.mjs` refuses a stroke width that holds a number of its own and a Typst mark left to Typst's
   own width (the requirement of `value-table` "Each mark is stroked at one width the house states").
 
-The item's plan, in its working record, put last the split of a view too large for one plate, to be put to the owner
+The item's plan, in its working record, put last the split of a view too large for one plate, to be decided
 when the item ended, as the design of `fill-the-tiers-figure` says among its non-goals. The holder decided on
-2026-12-01, under the owner's delegation of 2026-11-15, that the build splits nothing and warns instead: a build and
+2026-12-01, under the delegation of 2026-11-15, that the build splits nothing and warns instead: a build and
 a check name each view whose plate, a matrix aside, has its figure at the smallest type step, with
 `plate_type_smallest` (since 2026-12-23 `plate_type_reduced`, for the view that sets a work smaller) and the seams its model gives it
 (`src/poster/compose/seams.mjs`; the requirement "A view set at the smallest type step named with its seams";
@@ -348,7 +327,7 @@ a check name each view whose plate, a matrix aside, has its figure at the smalle
 - Whether the page uses Archify to the full.
 - That a reader other than an agent reads the edition as intended: the reader trials used agents, and no person
   was tested.
-- The owner agreed with the end state "in the main"; which part the owner would word otherwise is not known.
+- The end state was agreed with "in the main"; which part would be worded otherwise is not known.
 
 ## Record
 

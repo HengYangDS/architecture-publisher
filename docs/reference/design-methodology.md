@@ -113,7 +113,7 @@ Every page passes, in the sketch and again in the built image:
   difference-map literature found most readable; the ledger states each
   change in words with its old and new value.
 - **Draft first.** An HTML sketch at the plate's aspect (1600×900),
-  screenshotted, is the design shown to the owner before any code.
+  screenshotted, is the design shown before any code.
 - **Words as data.** The model author writes `history` and `changes`;
   templates only assemble the answer sentence from those words.
 - **Text edges.** Chips use normal text edges with explicit leading and
@@ -143,8 +143,8 @@ Every page passes, in the sketch and again in the built image:
 2. **Name the data and its source**; mark what the model author writes.
 3. **Pick the form** from the table in 法; record the rejected alternatives.
 4. **Fix the encodings and the composition** from the vocabulary in 法.
-5. **Draw the HTML draft** and screenshot it; show the owner.
-6. **Align with the owner**; only after approval implement.
+5. **Draw the HTML draft** and screenshot it; show it for review.
+6. **Align on the design**; only after approval implement.
 7. **Implement in Typst** with tests for fit, refusal and unusual input.
 8. **Rebuild the works and show the effect images**; then, on the
-   owner's acceptance, publish.
+   acceptance, publish.

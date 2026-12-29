@@ -53,7 +53,7 @@ figure and the summary beside it, by the planner's own order. The English note s
 ## Findings
 
 The committee met on 2026-11-29: three seats, agents each alone on the same brief, which gave the measures above,
-except Typst's, and the owner's standing words on blank space, fidelity, shrinking text and designs that call on a
+except Typst's, and the standing requirements on blank space, fidelity, shrinking text and designs that call on a
 person.
 
 - **The head.** All three: the head is a candidate only where the summary fits it, and a plate is never refused for a
@@ -90,6 +90,6 @@ did. This applies to every plate whose figure keeps the full body, and to the fi
 
 ## Record
 
-2026-11-29, the publisher's maintainer, an agent under the owner's delegation. The working material, the brief, the
+2026-11-29, the publisher's maintainer, an agent under the delegation. The working material, the brief, the
 seats' readings, the Typst probe and the builds, lies in the ignored local directory
 `build/runtime/work/typeset-regressions-20261129`.

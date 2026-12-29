@@ -10,7 +10,7 @@ relations:
 
 A research page. It records which views a figure drawn along one path tells the truth about, what a prototype drew
 and measured in five rounds, what three committees of three seats found in its pictures, and the decision of the
-owner's delegate that the shipped code measures. It decides nothing itself: the spine enters the product through the
+delegate that the shipped code measures. It decides nothing itself: the spine enters the product through the
 `compositions` item's Change, whose design repeats the decision as Rests on / Considered / Chosen because / Applies to.
 
 ## Question
@@ -39,7 +39,7 @@ so both its plates keep tiers and record why; every other plate is as on dev.
 - Rounds 2 to 5 (2026-11-28): the line folded, its test read from the relations, its wires made orthogonal, measured
   on the plates each round's test admitted, both languages, and over the census's 76 plates.
 - Three committees of three seats (an information designer, a software architect, a book and page designer), agents
-  each alone, read rounds 1, 2 and 4, and the owner's delegate decided on their answers and on round 3's and round
+  each alone, read rounds 1, 2 and 4, and the delegate decided on their answers and on round 3's and round
   5's measures.
 - The shipped code over the census's 76 plates, against dev's.
 
@@ -235,7 +235,7 @@ it.
 ## Record
 
 2026-11-27 to 2026-11-28. A prototyping agent drew and measured the five rounds; three committees of three seats, agents
-each alone, read rounds 1, 2 and 4, and one reader the shipped `page` spine; the owner's delegate decided after each; an
+each alone, read rounds 1, 2 and 4, and one reader the shipped `page` spine; the delegate decided after each; an
 implementing agent wrote the shipped code and measured it over the census. The working material (the prototype's code,
 reports, pictures and measures, the seats' answers, the decisions and the census runs) lies in
 `build/runtime/work/compositions/spine/`, `build/runtime/work/compositions/spine2/`,

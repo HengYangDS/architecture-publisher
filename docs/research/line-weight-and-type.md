@@ -13,7 +13,7 @@ question follows. It records the scheme decided on 2026-12-17.
 
 ## Question
 
-The owner read the sheets of the column figure's §12 and found the weights still unsettled: the frame, the cards, the
+The sheets of the column figure's §12 were read and the weights found still unsettled: the frame, the cards, the
 block and the relations each kept a weight of their own, and the lighter line read as faint rather than as a kind.
 What does a drawing standard do with weight and with type, and how few of each does a sheet need?
 
@@ -74,11 +74,11 @@ tiers marks no relation as implied, so only a figure off that grid draws the sho
 ## Not established
 
 No reading has tried the dashed line or the parentheses, and the row stays marked not yet tested by a work. Dropping
-implied relations from the figure remains the owner's to choose.
+implied relations from the figure remains a decision for the owner.
 
 ## Record
 
-The `implied` row stands by the owner's ruling of 2026-12-17, as the [line values](../reference/lines.md) record, on
+The `implied` row stands by the ruling of 2026-12-17, as the [line values](../reference/lines.md) record, on
 the standards and the measured views above. The page was split from the column figure's research page on 2026-12-19,
 with no finding changed; the measurements of the ten views are those that page records, and it names no working
 directory beside them.

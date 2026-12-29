@@ -70,8 +70,8 @@ time.
   (bands), ETHOS's Chinese `runtime` and both proxies' `supervision` (side cards), and Film Kit's `film` in both
   languages (bands). DDWG's Chinese `change` misses none, as with its band.
 - **Two plates set smaller type.** DDWG's Chinese `checks` goes from step 1 to step 0 and Film Kit's English `film`
-  from step 2 to step 0: their band had let the figure take a larger step. The owner ruled on 2026-11-18 that type
-  size never outranks a core design rule, and decided on 2026-11-30 that a card is never stretched, so the plain card
+  from step 2 to step 0: their band had let the figure take a larger step. On 2026-11-18 it was ruled that type
+  size never outranks a core design rule, and on 2026-11-30 that a card is never stretched, so the plain card
   stands.
 - **One plate becomes a matrix.** Drawn plain, the publisher's own English `files` has at least two route defects in
   tiers at the full width, which the matrix rule reads, so the view is drawn as a matrix; dev kept it in tiers. The
@@ -129,12 +129,12 @@ second census; how much of the rise is the code's was not measured apart.
 ## What was compared
 
 - **The band kept where it sets a larger step**, as the fill-figure prototype did. It keeps two plates' step, but it
-  is the stretched card the owner refused, and by that prototype's report composing the band's figure beside the
+  is the stretched card that was refused, and by that prototype's report composing the band's figure beside the
   plain one was most of its added time.
 - **The box chosen with the further rows.** The plate's width and reading would then be chosen on figures that wire
   as well at a larger step, as the probe's ranked plans did: there, two plates were set larger. It ties the reading to
   rows the plate weighs only to fill its box, and lays the further rows out at every width, height and reading tried.
-- **The outline before the type step.** It fills more boxes at a smaller step, which the owner's rule of 2026-11-18
+- **The outline before the type step.** It fills more boxes at a smaller step, which the rule of 2026-11-18
   refuses.
 - **The outline weighed for declared tiers too**, as both prototypes weighed it. It moved the publisher's two
   `layout` plates and wrapped the AIGW fixture's `authority` tiers at two cards, which cover 0.569 of its box against
@@ -171,7 +171,7 @@ neighbouring row, stand.
 ## Record
 
 2026-11-30. The census, the timing and this page were made by the agent that implemented the Change, under the
-holder's brief; the decisions they rest on are the owner's and the holder's, as the Change's design records. The
+holder's brief; the decisions they rest on are those of the owner and the holder, as the Change's design records. The
 working material lies in `build/runtime/work/figure-fill-20261130/`, ignored and local to one checkout: the census
 records and summary in `run/c82c/` (the runs before the independent review in `run/c82b/`, and before the holder's
 decision on declared tiers in `run/c82/`), the timing in `run/perf/`.

@@ -50,12 +50,12 @@ the path along its stations instead, in any plates: its line, its turns and thei
 `emphasis` row draws a relation into the hub, a relation into the hub is drawn at the ordinary weight, and the key
 names the heavy line the main path.
 
-The `emphasis` row stands by the owner's ruling of 2026-11-15 and not by its reading. When the rebuilt plate was
+The `emphasis` row stands by the ruling of 2026-11-15 and not by its reading. When the rebuilt plate was
 read, every reading named the hub, and two of eighteen gave the name of one of the parts that lead to it with one
 character wrong or left out, both on the image 960 px wide: 34 answers right of 36, where the line set beforehand
 asked for 35.
 
-The `implied` row stands by the owner's ruling of 2026-12-17, which replaced that of 2026-12-14 drawing the line at
+The `implied` row stands by the ruling of 2026-12-17, which replaced that of 2026-12-14 drawing the line at
 half a relation's weight in a lighter tone; no reading has tried either. A relation from one part to another, beside
 relations of the same view that lead from the one to the other in two steps or more, is drawn at a relation's weight
 and in its colour, in dashes of 9 px with gaps of 6 px: the main chain stands out of the lines that repeat it, and the

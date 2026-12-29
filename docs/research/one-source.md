@@ -15,11 +15,10 @@ gone wrong. It decides nothing; the decisions that rest on it are in the designs
 
 ## What was asked
 
-On 2026-11-20 the owner asked how the address of a work's repository is written, and then where it is written:
-「事实出处应该唯一，否则要维护多处」. The same morning they made it a rule for everything built here:
-「SSOT,DRY,MECE,SOLID, 深模块，小表面积，充分解耦，声明式等最佳实践，是硬性要求」. Glosses, which are translations
-and not their words: "a fact should have one place it comes from, or several places have to be maintained"; "SSOT,
-DRY, MECE, SOLID, deep modules, a small surface, full decoupling and declarative form are hard requirements."
+On 2026-11-20 how the address of a work's repository is written was asked, and then where it is written: a fact
+should have one place it comes from, or several places have to be maintained. The same morning one source for each
+fact became a rule for everything built here: SSOT, DRY, MECE, SOLID, deep modules, a small surface, full
+decoupling and declarative form are hard requirements.
 
 The question for this page: where does the product state one fact in more than one place, and what would its one
 source be?
@@ -160,7 +159,7 @@ literal in a code's place to the registry both ways, and the reference's three t
 Four questions stood open after the registry of codes, and the maintainer put them to a committee of three, each
 blind to the others: an architect of one source, a reader of the product for people and agents, and a reader of
 risk and supply. Each read the census of 2026-11-26 and the registry's design and answered alone (10:45 to 10:48); the
-maintainer decided under the owner's delegation.
+maintainer decided under the delegation.
 
 | Question                       | Decision                                                                                                                 | Votes  |
 | ------------------------------ | ------------------------------------------------------------------------------------------------------------------------ | ------ |
@@ -185,7 +184,7 @@ and the statuses. The first three are sets the code keys its data by; each was s
 code, the categories and the languages with a default, and a test held the two equal. The statuses had one list, the
 schema's. The maintainer put the question of each set's one statement to a committee of three, each blind to the
 others: a reader of decoupling, a reader of the schema's users and a reader for the fewest entities (21:56 to 22:00).
-The maintainer decided under the owner's delegation.
+The maintainer decided under the delegation.
 
 | Set        | Decision                                                                                                        | Votes                                |
 | ---------- | --------------------------------------------------------------------------------------------------------------- | ------------------------------------ |
@@ -285,7 +284,7 @@ Each place, with the source that states the set:
 
 ## The data's format as a schema (2026-11-28)
 
-On 2026-11-28 the owner chose a machine-readable statement of the data's format. `src/pinned/data.schema.json` is now
+On 2026-11-28 a machine-readable statement of the data's format was chosen. `src/pinned/data.schema.json` is now
 its one statement: the publisher writes each object of the data in the shape it states, its keys and their order
 (`src/pinned/format.mjs`); the data reference's tables are written from its descriptions; and the tests hold every
 data file they build to it. This replaces the decision of 2026-11-26 that the data reference's tables were the

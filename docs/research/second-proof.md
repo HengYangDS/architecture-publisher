@@ -9,13 +9,11 @@ relations:
 # What the second proof showed
 
 **Note of 2026-11-16.** The form this page measures was set aside that day: a presentation of statement pages (2 of
-its 30 pages are plates) and a booklet of statements (189 pages, no plate). The owner asked at 08:06:21
-「产品定位应该是架构图，以图为主，不是堆砌文字吧？」 and at 08:07:07 「为什么那个 booklet 和 presentation 里大量都是文字？」 (glosses: "the product's
-positioning should be architecture figures, figures first, not text heaped up, surely?"; "why is so much of that
-booklet and that presentation text?"). On the owner's question of 08:29:16, 「是不是在错误假设前提下得到的结论」 (gloss: "is that a
-conclusion reached under wrong premises?"), the chair withdrew ruling R6's tiers as sizes typed into a scale (scale B
-of this proof, 40 / 28 / 24 / 16) and the ruling on R7's open part, which rested on piece P. Decision D6, on what such
-a booklet quotes, directs no work. The page stands as a record of what was measured.
+its 30 pages are plates) and a booklet of statements (189 pages, no plate). The product's positioning was settled that
+day as architecture figures, figures first, not text heaped up, and the large share of text in the booklet and the
+presentation was questioned. The chair then withdrew ruling R6's tiers as sizes typed into a scale (scale B of this
+proof, 40 / 28 / 24 / 16) and the ruling on R7's open part, which rested on piece P, as conclusions reached under
+wrong premises. Decision D6, on what such a booklet quotes, directs no work. The page stands as a record of what was measured.
 
 A research page. It records what a hand-set proof of the edition's two PDF forms showed, part by part, on one work:
 what was set, what was checked and how, what was read from a simulated distance, and what the proof's own rules did
@@ -92,7 +90,7 @@ The readings:
 | Scale B, 6 H | exact | 5 of 5 exact                                                           | 5 of 5        | exact                              | stated rightly                |
 
 Against the fail conditions the ruling set: none at 4 H; at 6 H one misread character on scale A and none on scale
-B. Scale B at 4 H was not run. The owner's preference for page B (2026-11-15 22:11:55) came before these readings were
+B. Scale B at 4 H was not run. The preference for page B (2026-11-15 22:11:55) came before these readings were
 compared. The review's own judgement of them: one reading for each image, by a model, of a small image, is a harsh
 proxy for a reader at the back of a room and not a measurement of one; one misread on the larger scale and none on the
 smaller says the difference between the scales is within this reader's noise.
@@ -163,7 +161,7 @@ was dropped on 2026-11-27, so no page needs one).
   another column's x, a continued table without the head that names its statement, a source table without its column
   heads on its second page). See [tidiness](tidiness.md).
 
-Weak, as said to the owner with the proof:
+Weak, as reported with the proof:
 
 - 22 of the 27 question pages are the default page (counts by carrier, the files most cited): no author has recorded
   a claim and a set for them. Two have a record made by the proof's setter.
@@ -176,7 +174,7 @@ Weak, as said to the owner with the proof:
 
 | Matter                           | Options                                                                                                                                                                                                                       | What speaks for and against                                                                                                                                                                                                                                                                                                                                                  | Outcome                                   |
 | -------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------- |
-| The scale of a statement page    | A (48 / 32 / 24 / 16); B (40 / 28 / 24 / 16)                                                                                                                                                                                  | A: larger letter at 6 H (17.8′ against 15.6′), body full at five lines. B: six lines and 54 pt of room. The model's readings do not separate them; by the standard A's statements reach 6 H and B's 5.4 H                                                                                                                                                                    | The owner preferred B                     |
+| The scale of a statement page    | A (48 / 32 / 24 / 16); B (40 / 28 / 24 / 16)                                                                                                                                                                                  | A: larger letter at 6 H (17.8′ against 15.6′), body full at five lines. B: six lines and 54 pt of room. The model's readings do not separate them; by the standard A's statements reach 6 H and B's 5.4 H                                                                                                                                                                    | B was preferred                           |
 | What the booklet quotes          | (a) every cited passage, once per section; (b) every passage once, in an appendix; (c) a ranged passage of at most twelve lines in full, a longer range and a whole file by reference; (d) nothing, all text left to the data | (a) gave 699 pages and reprinted the described repository several times over; (b) saves pages and takes the passage away from the statement it backs; (d) loses the sentence beside the claim; (c) keeps the median passage whole, and a whole-file citation is evidence by reference by its nature                                                                          | (c), decision D6                          |
 | Where a statement stands in full | Once in the booklet, in the first section whose question it answers, by reference later; in full in every section whose question it answers                                                                                   | The first gave 161 pages and left three sections (`terms`, `repository-structure`, `in-use`) with no statement in full and `binds-whom` with one of seventeen, while the presentation's pages point to those sections for the full text; the second gives 189 pages, and a section is whole in itself, since a reader arrives at one section from a page of the presentation | The second: D6 as amended                 |
 | Relations into one part          | The engine's separate lines; one bundled line with one label                                                                                                                                                                  | The bundle has two crossings where the engine has none, and 15 bends against 26                                                                                                                                                                                                                                                                                              | Set as a bundle in the proof; not decided |
@@ -195,8 +193,8 @@ Weak, as said to the owner with the proof:
   reports relations no sentence names.
 - **For the engine**: one layout per view with every part placed once, and a draw pass per sentence that changes
   line weight and label presence only.
-- **For the kit of the proof**: the changes listed under parts 1 and S, and the pointer's words: 「N 句的全文、出处和所引原文」
-  promised every passage and is now 「N 句的全文和出处」, with the quoting rule stated in the section's head.
+- **For the kit of the proof**: the changes listed under parts 1 and S, and the pointer's label, “N 句的全文、出处和所引原文”,
+  promised every passage and is now “N 句的全文和出处”, with the quoting rule stated in the section's head.
 - **For the geometry acceptance**: the check of every box, on the page [tidiness](tidiness.md).
 
 ## Where the files disagreed, and what stands now
@@ -226,4 +224,4 @@ origin. Working material: `build/runtime/work/sample-book/proof-2/` and the page
 on 2026-11-16 by the author of the documents lane, and brought in line the same day with the decisions, the ruling and
 the review as amended. Corrected later that day after an independent review (`build/runtime/work/audit-20261116/`,
 ignored and local): the times of parts 1, 4 and 5, the counts of cited ranges, what the build logs and the readings'
-directory hold, and the wording of the owner's preference; the note under the title was added.
+directory hold, and the wording of the preference; the note under the title was added.

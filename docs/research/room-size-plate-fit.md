@@ -10,9 +10,8 @@ relations:
 
 **Note of 2026-11-16.** The requirement this run tested was withdrawn that day: ruling R7's "nothing a room must read
 stands under the 24 pt tier" as applied to relation labels, and with it the ruling on R7's open part that "What
-follows" reports. The chair withdrew both on the owner's words of 08:28:59 and 08:29:16:
-「投影屏要求 24 磅那一点再斟酌下」「是不是在错误假设前提下得到的结论」 (glosses: "weigh again the point that a projection screen requires 24 pt"; "is
-that a conclusion reached under wrong premises?"). The run stands as a measurement, and this page as a record of what
+follows" reports. The chair withdrew both that day: the demand that a projection screen read at 24 pt was
+to be weighed again, as a conclusion reached under wrong premises. The run stands as a measurement, and this page as a record of what
 was measured.
 
 A research page. It records whether the layout engine, as it is, places a view on one page when names and labels are
@@ -274,7 +273,7 @@ file gives no reason for the difference.
 This page decides nothing. On 2026-11-16, after the run ended, the chair ruled the open part of R7 and rests it on
 this run and on the hand-set plates of the second proof. The ruling lies in the working material
 (`build/runtime/work/committee-20261115/RULING.md`, ignored and local to one checkout) until it enters a Change's
-design, and the owner can turn it. In short:
+design, and it can be overturned. In short:
 
 - A view's presentation is one base and one plate for each claim the author records for it. Every plate stands on
   that base, with the same parts in the same places, the claim's relations inked and labelled at the 24 pt tier and
@@ -348,7 +347,7 @@ ruling of the open part: the fit of a plate that labels only the relations its c
 the run's variants label every relation or set every label small; that measure needs, for each view, the relations
 each claim asserts, which no model records yet. And of the sizes: the variants set names at 32 pt, a tier of the
 ruling's first scale; the ruling speaks of names "at the room tier" without naming it under scale B, which the chair
-took afterwards on the owner's preference between two pages, and no variant sets names at another size than 32 and
+took afterwards on the preference between two pages, and no variant sets names at another size than 32 and
 36 pt.
 
 ## Record
@@ -360,4 +359,4 @@ to one checkout; the result file calls the variants' copies residue that can be 
 for this directory on 2026-11-16 by the author of the documents lane, first from one work and then from the full run,
 and brought in line with ruling R7 as it stood at 04:25 CST. Corrected later that day after an independent review
 (`build/runtime/work/audit-20261116/`, ignored and local): what the run shows of labels, and the wording of the
-owner's preference; the note under the title was added.
+preference; the note under the title was added.

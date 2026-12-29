@@ -14,11 +14,7 @@ decides nothing; the decision that rests on it is named under "What follows".
 ## Question
 
 On 2026-11-15 at 17:22:02, having picked at 17:19:24 the chair's option B on how the edition's two PDF forms relate
-(one source, two depths, in the chair's wording), the owner said:
-
-> 「而且 pdf 版应该做好跳转链接吧」
-
-Gloss, made for this page: "And the PDF edition should have its jump links done properly."
+(one source, two depths, in the chair's wording), the PDF edition was required to carry working jump links.
 
 What does Typst, the typesetter the edition is set with, write into a PDF for a link inside one file, for the
 headings' outline, for a link to another PDF and for a link to the web; and which of these can an edition rely on?
@@ -100,5 +96,5 @@ as a destination reached from both files.
 Measured 2026-11-15 by the queue's holder. Working material: `build/runtime/work/tidy/pdf-links-test.md` and decision
 D4 in `build/runtime/work/style-research/round-5/DECISIONS.md`, both ignored and local to one checkout. Written up
 for this directory on 2026-11-16 by the author of the documents lane, and brought in line the same day with decision
-D4 as amended. The time and the attribution in "Question" were corrected on 2026-11-16 from the ledger of the owner's
-words.
+D4 as amended. The time and the attribution in "Question" were corrected on 2026-11-16 from the ledger of
+directions.

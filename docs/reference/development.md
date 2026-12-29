@@ -93,8 +93,8 @@ an override stays only while `npm audit` reports an advisory without it.
 
 On 2026-10-25 the lock audit reported six affected development-package entries,
 one high, one moderate and four low, from four distinct advisories in npm's
-bundled `ip-address` and `undici` and in Markdownlint's KaTeX. The owner
-accepted those findings for trusted development input, isolated execution and
+bundled `ip-address` and `undici` and in Markdownlint's KaTeX. Those findings were
+accepted for trusted development input, isolated execution and
 disabled installation scripts. The 0.4 retirement has since removed packages
 from the lock; rerun `npm audit` before a release and reassess any change.
 
@@ -218,7 +218,7 @@ publishes the package to npm through its OIDC trust when the repository variable
 `.github/workflows/verify.yml` as its trusted publisher on npm.
 `npm run check:ci` verifies the projection without contacting GitHub.
 
-GitHub runs no workflow for a push of `dev` (the owner's trial of 2026-11-23).
+GitHub runs no workflow for a push of `dev` (the trial of 2026-11-23).
 The release's holder publishes `dev` only at a commit that a proposal branch's
 run has passed with the same commands: ETHOS lands by fast-forward, and where
 several lanes land one after another, the last one's proposal holds them all. A

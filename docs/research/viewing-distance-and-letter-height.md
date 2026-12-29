@@ -10,9 +10,8 @@ relations:
 
 **Note of 2026-11-16.** Two things this page reports under "What follows" were withdrawn that day: ruling R5's default
 of four image heights, and ruling R6's tiers as type sizes typed into a scale, whose 24 pt tier ruling R7 had made the
-floor of what a room must read. The chair withdrew them on the owner's words of 08:28:59 and 08:29:16:
-「投影屏要求 24 磅那一点再斟酌下」「是不是在错误假设前提下得到的结论」 (glosses: "weigh again the point that a projection screen requires 24 pt"; "is
-that a conclusion reached under wrong premises?"). The room standard read here gives a formula between an element's
+floor of what a room must read. The chair withdrew them that day: the demand that a projection screen read at 24 pt was
+to be weighed again, as a conclusion reached under wrong premises. The room standard read here gives a formula between an element's
 height and the distance and names no distance. The page stands as a record of what was read and calculated.
 
 A research page. It records what standards, studies and practice say about how large a letter must be to be read
@@ -23,11 +22,8 @@ such a page holds and how its lines are set.
 
 ## Question
 
-Of the pages of text in a hand-set sample book, the owner asked on 2026-11-15:
-
-> 「针对大片文字的情况，真的适合大屏和投屏演示么」
-
-Gloss, made for this page: "With large stretches of text, is it really suited to a large screen and to projection?"
+Of the pages of text in a hand-set sample book, on 2026-11-15 the question was raised whether large stretches of
+text really suit a large screen and projection.
 
 Put as a question about letters: is text as that book set it (12 to 13 pt for 81 % of the characters of its page 28
 and for about 71 % over its 37 pages, statements at 16 pt, on a page 900 pt high) legible for the farthest reader in a
@@ -235,7 +231,7 @@ ISO 9241-303:2011 appears in the standards catalogue. **[snippet]**; no clause t
   to the Ministry of Health, Labour and Welfare's guideline for display work of 5 April 2002. Both **[snippet]**;
   the page with the standard's text returned HTTP 404. This is the likely origin of the 25–35′ band in the
   second-hand report above, and it puts the kanji floor at 25′ where that report says 20′.
-- Akutsu, 「文字の読みやすさ 1：文字の大きさと読みやすさの評価」, Journal of the Japanese Society for Sensory
+- Akutsu, “文字の読みやすさ 1：文字の大きさと読みやすさの評価”, Journal of the Japanese Society for Sensory
   Evaluation 12(2-2): 94–101, 2008. **[fetch]** <https://www.jstage.jst.go.jp/article/jjsse/12/2-2/12_94/_html/-char/ja>.
   It summarises Ido and others (2002; a 15-inch 1600 × 1200 LCD, Japanese sentences, sizes 12.5′ to 37.5′ of the
   character's notional box, a seven-point rating): ease of reading rose from 12.5′ to 27.5′; 20′ sat at the middle
@@ -354,12 +350,8 @@ was found.
 
 ### Resolution, read for decision D5
 
-The owner asked on 2026-11-15:
-
-> 「为何版面是 1920 x 1080? 本机的分辨率能到 4K 以上？比这个高吧」
-
-Gloss, made for this page: "Why is the page 1920 x 1080? This machine's resolution reaches above 4K, higher than
-that, surely?"
+On 2026-11-15 the page size was questioned: why the page is 1920 × 1080 when this machine's resolution reaches
+above 4K.
 
 Facts read that day for the answer: the page is 1600 × 900 pt, a vector page with no pixel size; a PDF is drawn at the
 screen's own pixels. The built-in display of the machine the work was done on is 3456 × 2234, so a full-screen page
@@ -420,7 +412,7 @@ a Change's design; see the [committee's record](edition-forms-committee.md).
   image's height for each image height of distance, so a letter of h pt on the 900 pt page reaches h / 4.5 image
   heights. R5 gives the claim about 9 H, statements 6 H, labels and keys 4.7 H; since 2026-11-16 the ruling says
   these are the reaches of scale A (48 / 32 / 24 / 16) and gives those of scale B (40 / 28 / 24 / 16), the scale of
-  the page the owner preferred of the two shown, with the Han face's 0.875 em: the claim 7.8 H (40 pt em, 35 pt
+  the page preferred of the two shown, with the Han face's 0.875 em: the claim 7.8 H (40 pt em, 35 pt
   letter), statements 5.4 H (28 pt em, 24.5 pt letter), labels and keys 4.7 H (24 pt em, 21 pt letter), fine print
   3.1 H. So at 4 H every room tier is read, and at the far row of a deep room (6 H) the claim is read and the
   statements and labels are not, by the standard.
@@ -471,4 +463,4 @@ their marks, and nothing was fetched again. Brought in line the same day with th
 Corrected later that day after an independent review (`build/runtime/work/audit-20261116/`, ignored and local): 81 %
 is the share of 12 to 13 pt type on page 28 as the holder measured it; a recount from the book's PDF (characters by
 type size, white space left out) gives 80.0 % on page 28, 70.9 % over the 37 pages and 26 % to 95 % by page. The note
-under the title was added and the wording of the owner's preference corrected.
+under the title was added and the wording of the preference corrected.

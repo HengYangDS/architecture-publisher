@@ -60,8 +60,8 @@ its image. The scripts lie in the checkout's ignored `build/runtime/work/edition
 
 ## Not established
 
-- Whether a reader finds the edition a map: the census reads what the pages print, not how they are read; the
-  owner's reading is the acceptance.
+- Whether a reader finds the edition a map: the census reads what the pages print, not how they are read; a
+  reader's judgement is the acceptance.
 - The room under the overview is read from its image against a limit the census assumes (850 pt): a few points
   below zero are the last row ending within the foot that the product's own check holds.
 

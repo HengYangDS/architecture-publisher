@@ -10,9 +10,8 @@ relations:
 
 **Note of 2026-11-16.** This page studies pages of text shown in a room. The rulings its "What follows" reports, R2
 and R3 with a capacity counted in lines of a typed tier, describe pages of statements and were set aside that day with
-the second proof, after the owner's words of 08:06:21 and 08:06:24: 「产品定位应该是架构图，以图为主，不是堆砌文字吧？」「文字的部分只是辅助？」 (glosses:
-"the product's positioning should be architecture figures, figures first, not text heaped up, surely?"; "the text part
-only assists?"). The typed tiers were withdrawn the same day. The page stands as a record of what was read and
+the second proof, once the product's positioning was settled as architecture figures, figures first, not text
+heaped up, and the text part was described as an aid only. The typed tiers were withdrawn the same day. The page stands as a record of what was read and
 calculated.
 
 A research page. It records how much text a page holds when its letters are large enough for a room, how much text
@@ -25,8 +24,8 @@ holds the floors and the arithmetic that the capacity table below starts from.
 
 When letters reach the floors that a room asks for, how many characters does a page hold; how many words do pages
 shown to an audience carry, and on what evidence; is a page of much text, read in silence by a room, a practice
-anyone has measured; and how long and how far apart are lines of Chinese text set? The owner's sentences that raised
-the question are quoted in the [committee's record](edition-forms-committee.md).
+anyone has measured; and how long and how far apart are lines of Chinese text set? The questions that raised this one are recorded on the
+[committee's record](edition-forms-committee.md).
 
 ## Short answer
 
@@ -201,7 +200,7 @@ others at equal readability.
 Administration, issued 2012-06-29). **[fetch]**, from a university's repost:
 <https://www.xcc.edu.cn/whcmxy/365743/365751/395860/index.html>. 5.2.2: 3 号 FangSong (16 pt) unless stated. 5.2.3:
 normally 22 lines a page and 28 characters a line. 3.2: one "line" is the height of a character plus 7/8 of it, a
-pitch of 1.875 em. 5.2.1: a text block of 156 mm × 225 mm on A4. It is a small format, which the owner excludes as a
+pitch of 1.875 em. 5.2.1: a text block of 156 mm × 225 mm on A4. It is a small format, excluded as a
 model; it is given because it is the one Chinese standard found that fixes line length and pitch as numbers.
 
 **GB 40070-2021** (near-sightedness prevention requirements for school supplies; mandatory from 1 March 2022), as
@@ -244,7 +243,7 @@ Nothing here is in the product; see the [committee's record](edition-forms-commi
 
 - **Ruling R2** makes a presentation page one claim and one exhibit, and **ruling R3** a declared capacity per page
   class. R3's first trial value was withdrawn on 2026-11-16: the capacity is six lines of the statement tier at scale
-  B, the scale of the page the owner preferred of the two shown, a two-line statement counting as two and a table's
+  B, the scale of the page preferred of the two shown, a two-line statement counting as two and a table's
   rows counting as lines. The dissent to the draft notes that the support for assertion and evidence is for narrated
   talks and does not establish silent reading.
 - The second proof measured what a statement page holds at the trial scales; see
@@ -273,5 +272,5 @@ Written 2026-11-15 as a research note for the maintainer, from sources opened th
 study's own. Working material: `build/runtime/work/sample-book/book/redesign/RESEARCH.md`, ignored and local to one
 checkout. Written up for this directory on 2026-11-16 by the author of the documents lane; the findings are carried
 over with their marks, and nothing was fetched again. Brought in line the same day with the ruling as amended. The
-note under the title was added later that day, and the wording of the owner's preference corrected, after an
+note under the title was added later that day, and the wording of the preference corrected, after an
 independent review (`build/runtime/work/audit-20261116/`, ignored and local).

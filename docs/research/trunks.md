@@ -61,7 +61,7 @@ did.
 - `src/poster/lines.mjs`: a fan's branch is its own relation's and its trunk every relation's, so the emphasis on
   lines into a view's hub reads a trunk as it read the wires.
 - `docs/research/tiers-fill.md` and `figure-as-a-whole.md`: the band that carried such a card was withdrawn, a card
-  being sized by its content alone (owner, 2026-11-30), and a bus was named as the next step.
+  being sized by its content alone (2026-11-30), and a bus was named as the next step.
 
 ### The canon
 
@@ -211,7 +211,7 @@ spine read the plan without trunks, and the plate is composed without trunks unl
 ## Record
 
 2026-12-01. The diagnosis, the prototype, the censuses, the builds and this page were made by the agent that prototyped
-and then implemented the Change, under the holder's briefs; the decisions they rest on are the owner's and the holder's,
+and then implemented the Change, under the holder's briefs; the decisions they rest on are those of the owner and the holder,
 as the Change's design records. The working material lies in `build/runtime/work/bus-20261201/`, ignored and local to
 one checkout: the diagnosis in `run/diag-*`, the prototype in `tree/` with its census `run/b82d/` and pictures in
 `out/`, the Change's census of all three in `run/c82f/` and of its final code in `run/c82g/`, its counts in `run/p82/`

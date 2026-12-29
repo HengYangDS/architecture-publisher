@@ -28,10 +28,9 @@ step or wires worse; three are set larger and two wire better. The other 38 keep
 beside or above the notes would set smaller type. Every plate's foot is a title block; planning takes 1.15 times the
 CPU time of the Change before it.
 
-On 2026-12-05 the owner narrowed the design, and the code now stands so: no page of the edition states a source path,
+On 2026-12-05 the design was narrowed, and the code now stands so: no page of the edition states a source path,
 so a note is its part's name and details alone and the index's paragraphs name no file; the notes have one place, a
-column beside the figure at the body's right, with the view's summary at its head (the paradigm of `r-05.png`, the
-owner's words); the index's facts share the edition's one foot with the work's name and the folio, set as every other
+column beside the figure at the body's right, with the view's summary at its head (the paradigm of `r-05.png`); the index's facts share the edition's one foot with the work's name and the folio, set as every other
 page sets its foot, instead of standing in a row of four columns of their own. The census below measured the earlier
 design, which tried a band under the figure and notes carrying paths; it stays as the record of that design.
 
@@ -41,9 +40,9 @@ lines (Film Kit's first view: 2,368 characters across nine parts). The first set
 note hold the part's first detail alone, as `r-05.png` sets a part's description; it stood for a few hours and is
 recorded here only as the state the holder's decision replaced.
 
-The holder then chose the second of the three ways put to him and said why: 「选 2 可以。文字描述精简些，言简意赅，
-不就解决了么」, and when the first detail alone was read back to him, 「不是说只取第一句，而是每句描述变短」. So two
-rules stand.
+The holder then chose the second of the three ways put to him: the second was acceptable provided each description
+were shortened and made concise; and when the first detail alone was read back, the point was not to take the first
+sentence only but to make each description shorter. So two rules stand.
 
 - **The figure beside the notes may give up type and one wiring defect.** Beside the column it is laid out with any
   type step its engine offers (`steps` in `src/poster/compose/plates.mjs`), and it wires within one crossing or route
@@ -111,7 +110,7 @@ published models still carry the longer descriptions.
   declared order of what is dropped when notes do not fit, recorded; notes that fill a column and flow into the next.
 - Three probes on the published works, read directly from their reports and censuses: notes in a column of three to
   five modules beside the figure (18 of the 67 plates in tiers), with each part's first detail alone where all of them
-  did not fit (2 more), and in a band under the figure (6 more); and a sample of the title block that the owner found
+  did not fit (2 more), and in a band under the figure (6 more); and a sample of the title block that was found
   good. The probes ran on the code before the Change that stopped stretching cards. Their material lies in
   `compositions/essence/notes-a1/`, ignored and local.
 - The census of this Change, by the engine alone. Each of the 82 plates of the twelve published editions, from the
@@ -210,7 +209,7 @@ while the host's load stood near 15 and above; only the ratio of the two trees i
   every plate; the declared order lays out one at most for each place tried and says why each earlier place was not
   taken.
 - **The number in the card's existing line.** It costs no mark, but a name line that is the card's widest widens the
-  card; the owner agreed to discs on the cards' corners as the sample set them.
+  card; discs on the cards' corners, as the sample set them, were agreed to.
 - **A disc that grows with the type step**, as the probe drew it. One size on every plate reads as one mark, as the
   numbered call-outs of reference architectures are drawn.
 - **The first detail at once where all do not fit**, as the probe did. Dropping the paths first keeps every detail on
@@ -229,7 +228,7 @@ in smaller type where it needs it, and the cards never set details in their plac
 - Plates drawn in tiers; a matrix, a radial figure or a spine keeps its figure without notes. The one place, its
   modules and the notes' type stand once (`src/poster/compose/notes.mjs`); the title block's words in each language
   stand in the edition's words (`src/edition/words.mjs`). A note holds its part's details and no path, since no page
-  states one (the owner, 2026-12-05); the index's paragraphs and the reading's column state none either, and a figure
+  states one (2026-12-05); the index's paragraphs and the reading's column state none either, and a figure
   no longer gives up width for a list of files. The short statement is in the
   [compositions reference](../reference/compositions.md#the-words-beside-the-figure) and the
   [operations reference](../reference/operations.md).
@@ -244,16 +243,16 @@ in smaller type where it needs it, and the cards never set details in their plac
 
 - No person has looked at every plate with notes; the census reads the engine's plates, and the twelve editions
   built on 2026-12-01 were not read page by page.
-- Whether a plate with notes reads as a page shown while someone speaks or as a report page is the owner's judgement;
+- Whether a plate with notes reads as a page shown while someone speaks or as a report page is a judgement for the owner;
   the probe's samples were seen by the owner and the holder.
 - The locator was read at 1600 pixels on the built pages; its legibility on a projected screen was not tested.
 - diagram-design, a drawing skill the probes read, refuses numbered call-outs with a key and counts title blocks as
-  decoration; the owner chose both, and the Change's design records the dissent.
+  decoration; both were chosen, and the Change's design records the dissent.
 
 ## Record
 
 2026-12-01. The census, the builds and this page were made by the agent that implemented the Change, under the
-holder's brief; the decisions they rest on are the owner's and the holder's, as the Change's design records. The
+holder's brief; the decisions they rest on are those of the owner and the holder, as the Change's design records. The
 working material lies in `build/runtime/work/part-notes-20261130/`, ignored and local to one checkout: the census
 records and summary in `run/c82/` and, after the two rules on two columns and on first details, the Change's
 records in `run/c82n/`, with the notes spread and the tiers lettered, both trees again in `run/c82L/`, and after the

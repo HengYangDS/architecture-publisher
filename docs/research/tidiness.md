@@ -14,38 +14,20 @@ under "What follows".
 
 ## Question
 
-On 2026-11-15 the owner pointed at three places in a hand-set sample book and then at the kind of problem:
+On 2026-11-15, in a hand-set sample book, three kinds of untidiness were pointed out and the problem was put as
+systemic. Numbers inside circles were not aligned and looked untidy; aligning numbers would look much better. A
+centred column misaligned unequal texts and made the picture look dirty, notably at item 7, 底线; the outer ring of
+item 8 was a thin line unlike those of 1 to 7. The column 距提交日 was not well aligned either, and the pictures
+after the numbers were uneven because the numbers differed in length, so the question was whether "xy 日" should
+come first or some better solution exist. The problem was to be solved at its root, by mechanism and not place by
+place: such problems were not to be listed one by one, but found and solved systematically.
 
-> 「另外，这里圈内的数字，是不对齐的，看起来很不工整」「如果数字的部分是对齐的，观感会好很多」
->
-> 「尤其是 7 底线那里，目前这种居中方式，在文字不等长时，导致的不对齐，会显得画面很脏乱」
->
-> 「8 那个外圈的线怎么是细线，和 1~7 的不一样」
->
-> 「我反映的工整和整洁问题，是个系统性问题，你需要从本质上解决。要机制上处理，而不是头疼医头脚疼医脚」
->
-> 「这里，距提交日 那一列的对齐也不好」「你看看图的部分，是残次不齐的，因为后面数字的长短不一」
->
-> 「所以，这种情况，应该是 xy 日在前面，图在后面？还是有其他更好的解决方式？」
->
-> 「类似的问题，不要让我一一列举，请自己发现问题并系统性解决」
-
-Glosses, made for this page and not the owner's words: "Also, the numbers inside the circles here are not aligned; it
-looks very untidy." "If the numbers were aligned, it would look much better." "Especially at 7 底线: with the present
-way of centring, where the texts are of unequal length, the misalignment makes the picture look dirty and disorderly."
-"Why is the outer ring of 8 a thin line, unlike those of 1 to 7?" "The tidiness and cleanliness problem I raised is a
-systemic one; you need to solve it at its root. Handle it by mechanism, and do not treat the head when the head aches
-and the foot when the foot aches." "Here, the column 距提交日 is not well aligned either." "Look at the part with the
-pictures: it is uneven, because the numbers after them differ in length." "So in this case, should 'xy 日' (xy days)
-come first and the picture after? Or is there another, better solution?" "Do not make me list such problems one by
-one; find the problems yourself and solve them systematically."
-
-The Chinese words left in the glosses are text on the pages pointed at. As the lane's coordinator told this drafting
+The Chinese words quoted here are text on the pages pointed at. As the lane's coordinator told this drafting
 on 2026-11-16, 距提交日 is the head of the source table's column, "days before the commit date", and "7 底线" is the
 label of the seventh circled item, "bottom lines", on the first proof's page; the working records do not say this
 themselves. The working note of the measure places the remark on the column at page 33, its column of swatches and
-days. The record of the owner's rulings holds all nine sentences since 2026-11-16, when the three on the swatch column
-were added; the working note quotes the first of those three only.
+days. The record of directions holds all nine notes since 2026-11-16, when the three on the swatch column were
+added; the working note quotes the first of those three only.
 
 So: what is untidiness, stated so that a builder can exclude it and a check can find it, without anyone listing its
 instances?
@@ -53,7 +35,7 @@ instances?
 ## Short answer
 
 - A page is tidy when things of one kind share their values; untidiness is the near miss or an unexplained difference.
-- Each thing the owner saw had one cause in the page's construction, and a construction exists that cannot produce it.
+- Each thing seen had one cause in the page's construction, and a construction exists that cannot produce it.
 - A measure reading the finished PDF reports near misses; on the six pages it was calibrated on, 17 of 19, none false.
 - An overrun, a thing in another's place, is no near miss: the measure is blind to it, so the page's boxes are checked.
 - Only six pages are judged, and the measure sees edges: not ink, not ugly but consistent spacing, not meaning.
@@ -96,7 +78,7 @@ findings are counts and were not judged.
 
 **The tests.** Nine tests, run 2026-11-15 21:07 (the result file was written at 21:07:18), all passing in 3.648 s.
 `tidy.py` was last changed at 22:45:00 that day, after that run and after the census (21:07:28); no run of the script
-as it stands is on record. They assert: each fixture reports the defect the owner saw (the eight rings' `stack`, the
+as it stands is on record. They assert: each fixture reports the defect seen (the eight rings' `stack`, the
 ring's `variation`, the 36 and 21 swatches' `stack`) and the two rebuilt pages do not; every label reported is found
 by rule and place, every false finding is absent, and a labelled page reports nothing unlabelled; a tidy table made
 with Typst reports nothing, a table whose third row stands 3 pt out of line reports its mark and its code, a list
@@ -149,7 +131,7 @@ superseded.
 
 ### What the measure cannot see
 
-- Optical alignment: it measures the boxes type is set in, not ink. A line that begins with 「 or a numeral 1 stands
+- Optical alignment: it measures the boxes type is set in, not ink. A line that begins with a corner bracket or a numeral 1 stands
   on the edge and looks indented.
 - Spacing that is consistent and ugly: one pitch too tight, a gutter too narrow, a paragraph space of 1.5 pt
   repeated every time.
@@ -186,7 +168,7 @@ construction, a line of typed cells whose natural widths exceed its measure fail
 
 | Way to get a tidy page                                           | For                                                                                                                               | Against                                                                                                          |
 | ---------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
-| Repair each place that is pointed at                             | Nothing recorded                                                                                                                  | The owner refused it by name; the census found findings on 34 of 37 pages, so instances do not end               |
+| Repair each place that is pointed at                             | Nothing recorded                                                                                                                  | It was refused by name; the census found findings on 34 of 37 pages, so instances do not end                     |
 | By construction: primitives that cannot misalign                 | Removes the cause: every kind of cell has its own column and alignment, positions come from one grid, one meaning has one channel | Not recorded; the working note pairs it with a measure that knows nothing of how a page was made                 |
 | By measure: read the finished PDF, knowing nothing of its making | Independent of the builder; finds what the builder did not foresee; calibrated against judged pages                               | Sees edges and not ink or meaning; needs three items for a column; judged on six pages only; blind to an overrun |
 | On the page face: every box against every other and the frame    | Sees a thing in another's place, which the PDF hides                                                                              | Reads the page face the kit leaves, not the finished PDF                                                         |
@@ -225,7 +207,7 @@ or stroke weights on a page than the budget and one mark drawn in two weights, b
 reason. The census records one `variation` on the product's edition and does not name its mark. A read of the
 sources at dev `cdde0170` found what can draw one: 34 stroke widths written as numbers, and three marks drawn in two
 weights. A station's ring was stroked at 1.4 pt on a stretch of parallel tracks and at 1.7 pt elsewhere, the finding
-the rule reports and the owner's remark above names; the key's sample of an outside part at 0.7 pt where the figure
+the rule reports and the remark above names; the key's sample of an outside part at 0.7 pt where the figure
 strokes a card at 0.8 pt; and the samples of a planned and a retired status at 1 pt where the figure draws a
 relation's line at about 1.07 pt. The Change `draw-each-mark-in-one-weight` (2026-11-27) strokes a station's ring at
 one weight and each key sample of a card or a line at its mark's width, gives every stroke a token of the house, the
@@ -249,7 +231,7 @@ a size or a style is held to is that it is the house's, which the class's text p
   indent reported as a miss); they were tightened and the tests rerun, and no page of that kind is in the labelled
   set yet.
 - Findings of 0.6 pt are at the limit of what a reader sees. They are reported because their cause is one a setter
-  removes at no cost; the owner may prefer a higher tolerance for `baseline`.
+  removes at no cost; a higher tolerance for `baseline` may be preferred.
 - The shape rules are as they were in the first version, with two corrections a label required: an outlined segment
   is joined to its bar, and `margin` compares shapes of one make only.
 - The exceptions' sidecar is tested on a synthetic page; no page of the book carries one. In the second proof two
@@ -268,10 +250,10 @@ a size or a style is held to is that it is the house's, which the class's text p
 
 ## Record
 
-2026-11-15, by the queue's holder, after the owner's remarks on the hand-set sample book; the second kind of fault
+2026-11-15, by the queue's holder, after the remarks on the hand-set sample book; the second kind of fault
 added on 2026-11-16 from the second proof. Working material: `build/runtime/work/tidy/` (the note, the measure, its
 tests, the labelled set, the crops, the census) and `build/runtime/work/sample-book/proof-2/`, both ignored and
 local to one checkout. Written up for this directory on 2026-11-16 by the author of the documents lane, and brought in
-line the same day with the owner's rulings and the review as amended. Corrected later that day after an independent
+line the same day with the rulings and the review as amended. Corrected later that day after an independent
 review (`build/runtime/work/audit-20261116/`, ignored and local): the calibration set is named as such, and the file
 times of the script, the test result and the census are given.

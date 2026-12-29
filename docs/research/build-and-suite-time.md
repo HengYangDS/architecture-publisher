@@ -9,7 +9,7 @@ relations:
 # Where the time of a build, of the suite and of a pipeline goes
 
 A research page. It records the first measurement of what a build, the suite and one landing cost, taken on
-2026-11-18 after the owner asked whether the product had been optimised, and each change measured against it
+2026-11-18 after the question whether the product had been optimised, and each change measured against it
 since. It decides nothing; the decisions that rest on it are in the designs of the Changes of the queue item
 `performance`, the first of them `remove-three-measured-costs-of-a-build-and-the-suite`.
 
@@ -120,13 +120,13 @@ pipelines), two did, both on 2026-10-31 and both on the protected Windows runner
 open a file in that runner's build directory, and on `main` a job reached its hour's limit. Neither was a fault
 the proposal's pipeline had missed.
 
-On 2026-11-22 the owner approved a trial of two weeks on this repository: GitLab runs no pipeline for a tag or a
+On 2026-11-22 a trial of two weeks was approved on this repository: GitLab runs no pipeline for a tag or a
 push of `dev`, and a release first runs one protected pipeline of `dev`, before `main` moves. By the seven days
 it saves about 16.8 hours a week, 16.6 of `dev` and 1.2 of tags less about one for two releases' runs, 41 % of the
 pipelines' time. It is measured again on 2026-12-06 by the same count, the failures and the slot's hours, before
 it is kept, reverted or offered to the other repositories ETHOS governs.
 
-On 2026-11-23 the owner widened the trial to GitHub: it runs no workflow for a push of `dev` either. A landing had
+On 2026-11-23 the trial was widened to GitHub: it runs no workflow for a push of `dev` either. A landing had
 waited for GitHub's second run of a commit its proposal had passed: the width Change's commit ran 38 minutes on
 its proposal branch and 38 again on `dev`, and `dev` was green 39 minutes after its push. Tags still run. GitHub's
 half is measured with GitLab's on 2026-12-06.
@@ -175,8 +175,8 @@ the vendored supply's sources.
 From this Change the suite runs as many files at once as the machine's cores over 2.5, two at least and four at
 most: four on the host, three on the Windows and macOS guests, two on the Linux guest. Four is the widest measured;
 a wider bound waits for a measurement under a ticket. Under the host's queue the cores are the share ETHOS gives the
-run it admits (`ETHOS_HOST_CPU_CAP`): 14 with one slot, 7 with two (from 2026-11-23 10:45, the owner's measurement
-of two slots), where the suite runs two files.
+run it admits (`ETHOS_HOST_CPU_CAP`): 14 with one slot, 7 with two (from 2026-11-23 10:45, measured
+with two slots), where the suite runs two files.
 
 ### Archify's answers kept between runs (2026-11-23)
 
@@ -279,7 +279,7 @@ them: the suite's width; the number of assignments the search measures (`routesO
 twice; the page's one run of Archify, which is another product's; the two media of a build, which are made one after
 the other; `npm ci` on the Windows guest. The pipelines that repeat on one commit were the fleet's paradigm, and
 the numbers went to ETHOS's owner session on 2026-11-18; from 2026-11-22 GitLab runs none for a tag or a push of
-`dev` here, the owner's trial (above), and whether the other repositories follow is that session's to decide.
+`dev` here, the trial (above), and whether the other repositories follow is that session's to decide.
 
 ## Not established
 

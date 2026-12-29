@@ -10,7 +10,7 @@ relations:
 
 A research page. It records which views a figure drawn round one part tells the truth about, what a prototype drew
 and measured in three rounds, what a committee of three seats found in the first round's pictures and a reader in the
-second's, and the decision, taken twice by the owner's delegate, that the third round measured as shipped code. It
+second's, and the decision, taken twice by the delegate, that the third round measured as shipped code. It
 decides nothing itself: the radial figure enters the product through the `compositions` item's Change, whose design
 repeats the decision as Rests on / Considered / Chosen because / Applies to.
 
@@ -36,7 +36,7 @@ gate fall from 5 to 0 and of all gates from 11 to 3; the pockets between the spo
   compositions, Spine (the longest path as a line of stations) and Radial, each in the box the tiers figure keeps
   beside its reading, and measured them by the four balance gates, crossings and bends; light runs of single plates.
 - Three seats (an information designer, a software architect, a book and page designer), agents each alone, read
-  round 1's pictures and measures, and the owner's delegate decided on their answers.
+  round 1's pictures and measures, and the delegate decided on their answers.
 - Round 2 (2026-11-27): the first decision as product code, a shape rule and a measured guard, over the census's 76
   plates with dev's code and the prototype's.
 - A reader, an agent that had not seen the work, read round 2's pictures of four views in both languages.
@@ -60,7 +60,7 @@ without them was left in tiers.
 ## The committee (2026-11-27)
 
 All three seats agreed that neither composition is chosen by the blank measure alone, which would pick Radial for
-nearly every view, the one form forced on every work that the owner called overuse on 2026-11-02; the choice is by the
+nearly every view, the one form forced on every work that was called overuse on 2026-11-02; the choice is by the
 view's shape. A radial figure is true where one part is the hub of a star (filmkit `overview`, chosen by all three)
 and misleads where its centre is only the busiest part (aigw `authority`, architecture-publisher `models`, proxy
 `supervision`, a cycle drawn as a ring). A spine is true only for a pipeline the view's question orders, which the
@@ -70,7 +70,7 @@ long chords. The seats differed on the centre's share (60% or 75%) and on how to
 
 ## The first decision and round 2
 
-The owner's delegate took Radial into the next Change and left Spine for a second round. The first rule: the centre
+The delegate took Radial into the next Change and left Spine for a second round. The first rule: the centre
 relates to at least 75% of the other parts, no other part to more than half, the author declared no tiers, and a
 measured guard (the radial figure passes the blank-rectangle gate, has no more crossings or route defects than its
 tiers figure, and no smaller type). Round 2 left 69 of the 76 plates byte for byte as on dev and drew 7 radial, and
@@ -86,7 +86,7 @@ order from script to films that its question asks, and architecture-publisher `p
 centre is a product that the others write, not a part that drives them. It asked that the choice be made once per
 view, from the model, since a reader comparing two editions would take a different drawing for a different structure.
 
-## The decision as revised (2026-11-27, the owner's delegate)
+## The decision as revised (2026-11-27, the delegate)
 
 1. Shape, from the model alone: the part with the most distinct neighbours relates to at least 75% of the view's other
    parts, no other part relates to more than half of them, and the centre drives: at least twice as many of its
@@ -110,7 +110,7 @@ The shipped rule adds one clause to the decision: at least three parts stand rou
 worded, a fan of two, a part whose two relations go out to the view's only two other parts, is taken; three small
 views of the tests' fixtures were, among them the overview of groups the publisher plans for a grouped model, and each
 came out as one line across the plate with its corners blank, the form the seats found against Spine. The clause is
-the implementing agent's (2026-11-28); the owner's delegate kept it, and the Change's design records it; no census
+the implementing agent's (2026-11-28); the delegate kept it, and the Change's design records it; no census
 plate turns on it.
 
 | Plate                 | Type step | Blank share | Blank band | Holes       | Centre of mass          | Crossings | Route defects | Gates missed, tiers → radial |
@@ -160,7 +160,7 @@ which is drawn wherever it can be and warns where it cannot.
 
 2026-11-27 to 2026-11-28. A prototyping agent drew and measured the three rounds and wrote the shipped code; three
 seats, agents each alone, read the first round; a reader, an agent that had not seen the work, read the second; the
-owner's delegate decided twice. The working material (the prototype's code, reports, pictures and measures, the
+delegate decided twice. The working material (the prototype's code, reports, pictures and measures, the
 seats' and the reader's answers, the decision and the census runs) lies in `build/runtime/work/compositions/spine/`,
 `build/runtime/work/compositions/spine-committee/` and `build/runtime/work/compositions/radial-change/`, which are
 ignored and local to one checkout.
