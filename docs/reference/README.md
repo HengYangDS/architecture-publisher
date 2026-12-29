@@ -6,7 +6,7 @@ relations:
   governed_by: product-contract.md
 ---
 
-# Development and reference
+# Reference
 
 - [Product contract](product-contract.md): what the product does, its inputs, outputs and quality floor, and the queue it is built in.
 - [Roadmap details](roadmap.md): what each item of the queue does, and the protocols it runs by.

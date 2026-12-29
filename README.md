@@ -102,20 +102,7 @@ checking, writing the guide and building, and leaves acceptance to the reviewer.
 - [Tutorial](docs/guide/tutorial.md): publish a first work, step by step.
 - [How-to guides](docs/guide/how-to.md): install, import, write a guide, state an
   overview, re-pin and hand a work to a reviewer.
-- [Model reference](docs/reference/model.md): every field of an Architecture
-  Model.
-- [Operations reference](docs/reference/operations.md): commands, layout, the
-  delivery and every refusal.
-- [Compositions reference](docs/reference/compositions.md): how a plate
-  is composed on the page's one grid, or as the matrix, the radial figure or the
-  spine its author names.
-- [Data and reader file reference](docs/reference/data.md): the model, the data
-  and the reader file every delivery holds.
-- [Command line reference](docs/reference/command-line.md): help, exit
-  statuses, JSON results, reports and progress.
-- [Glossary](docs/reference/glossary.md): the words the publisher uses.
-- [Product contract](docs/reference/product-contract.md): inputs, outputs, quality floor
-  and boundaries.
+- [Documentation index](docs/README.md): every guide, reference and research page, by section.
 - Examples: the [Big Bank model](examples/big-bank/README.md) and the
   [LikeC4 shop workspace](examples/likec4-shop/README.md).
 
