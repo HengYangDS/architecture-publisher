@@ -129,7 +129,7 @@ Every page passes, in the sketch and again in the built image:
 - **Checks**: `tests/plates-*.test.mjs` through `tests/fixtures/plates-typeset.mjs`
   (`typst eval`, `query(<archpub-tree-box>)`); `ethos prove`.
 - **Drafts**: HTML in `build/design-drafts/`, rendered by
-  `~/.local/bin/playwright screenshot --viewport-size="1600,900"`.
+  `playwright screenshot --viewport-size="1600,900"`.
 - **Builds**: the CLI `build publications/<work>/<locale>/model.json`
   into a new directory; effect images at 110 dpi; the effect-pages
   combined strips.
