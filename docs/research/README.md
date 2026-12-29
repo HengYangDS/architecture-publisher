@@ -8,17 +8,8 @@ relations:
 
 # Research
 
-What the publisher's decisions rest on: studies, measurements and records, one page each. By the owner's direction
-of 2026-11-15, relayed here from an ETHOS session where the owner typed both sentences at 11:12 and 10:33 that day,
-in the quoted order; this product's own records do not hold them:
-
-> 「说简单点，会话易失、仓库稳定，关键的东西需要沉淀到仓库中最佳位置和载体上」
->
-> 「另外，docs/research 也要好好建设下，调研很重要」
-
-Glosses, translations and not the owner's words: "a session is volatile and a repository is stable; what matters
-has to settle in the repository, in its best place and on its best carrier." "Also, docs/research should be built up
-well; research matters."
+What the publisher's decisions rest on: studies, measurements and records, one page each. The directory exists by
+the owner's direction of 2026-11-15.
 
 ## What a research page is, and is not
 
