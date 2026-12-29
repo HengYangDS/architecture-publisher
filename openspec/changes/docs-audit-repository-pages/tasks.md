@@ -6,4 +6,4 @@
 
 ## 2. Verification
 
-- [ ] 2.1 Prove and land.
+- [x] 2.1 Prove and land.
