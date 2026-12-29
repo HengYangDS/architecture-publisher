@@ -318,3 +318,13 @@ A reference document SHALL name a tool by the command a reader runs, not by a pa
 
 - **WHEN** a reference says how to run a draft renderer
 - **THEN** it writes the command, not a path under one home directory
+
+### Requirement: An index states its purpose, not a founding quotation
+
+A documentation index SHALL state what the section holds and why it exists; it SHALL NOT carry a quoted
+conversation that no rule depends on.
+
+#### Scenario: A quotation with no rule
+
+- **WHEN** an index quotes words that founded a section
+- **THEN** the index states the section's purpose in its own words instead
