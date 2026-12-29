@@ -114,8 +114,10 @@ data lacks. The [data reference](data.md) describes the three files.
 The print edition opens with a title page of the work's name, question and
 summary and a byline of its release, editors, licence and publisher, then
 contents that link to the overview and to every plate beside the scope, the
-limits and a reading note, then the overview and one plate per view, and it
-ends with an index of the parts by name, each a short paragraph of what it is,
+limits and a reading note, then the reading page, the overview, one plate per
+view, the repository section's pages when the model states their facts and the
+build holds a checkout — the structure page, the opened part page, the history
+page and the change page — and it ends with an index of the parts by name, each a short paragraph of what it is,
 what it relates to, the files it claims and the plates that draw it, which a
 part's name on a plate links to; over the repository, the files read, the page
 and the data. A plate shows the

@@ -83,53 +83,42 @@ section of `src/house.json`.
   rows side by side — a part, its strip where the plates draw strips, lines and grounds — whose samples are the edition's own legend entries and
   whose sentences are the plates' words in the model's language. A row stands only where a plate of the edition
   draws its mark; a sentence longer than two lines is refused with `plates_reading_page_too_long`.
-- **The repository's structure page.** One or more pages after the plates and before the index draw where each
-  part's files stand in the repository at the pin, from the files each part owns alone: rows are the directories
-  that hold them, with the forking ancestors that lead to them, indented by the shown ancestors above; columns are
-  the parts that own files, ordered by the row of their largest directory. A bar is the bytes a part places
-  directly in a directory, on one scale for the page, the part's largest directory dark; the number beside it is
-  KB (1000 bytes, one decimal below 10 KB and whole from 10 KB); a line joins the topmost and bottommost
-  directory a part places files in within a page's rows; a row more than one part places files in says how many
-  parts do at its right. A legend under the rows names each mark in the model's language. The page sizes its
-  part columns by the narrowest width, at least 72 points, that holds every part's name in two lines and its
-  totals, directory count and numbers; the columns a page holds follow from that width and share the room
-  equally. Rows and columns that do not fit continue on further pages under the same head, each carrying its band
-  of rows, its band of columns and the legend, the pages running over the rows first, and a band pair with no
-  cell takes no page unless its row band holds no cell at all. Without a checkout, or with no part owning a
-  file, the page is absent; a body without room for one row or one column, a part's name over two lines or a
-  piece of it wider than the room the rows leave, totals, directory counts or numbers beside the bars wider than
-  that room, or a legend wider than the body are refused with `plates_structure_page_too_long`. A legend names the line only when a part stands in two
-  or more directories and the count of parts only when a row is shared.
-- **The opened part page.** One page after the repository's structure page and before the index opens one part:
-  the first component in the order of the relations touching it (ties: the relations that cite a file of it, then
-  bytes, then the model's order) whose page fits the body; groups are never opened. Its title names the part and
-  that it is opened, its lead the rule; a line states the kind where it has one, the files, their KB (1000 bytes,
-  one decimal below 10 KB and whole from 10 KB) and the relations that touch it, and each detail stands with its
-  name beside its values. A row for each file the part owns, in path order, carries the path, a bar of its bytes on
-  one scale for the page with the number in KB, and the file's age band in the plates' words; a column for each
-  relation that starts or ends at the part, in the model's relation order, carries the other part's name and the
-  relation's label with → when it leaves the part and ← when it arrives, and a dot stands in the row of each file
-  the relation cites. A legend under the rows names each mark drawn in the model's language. Without a checkout, or
-  with no component owning a file, the page is absent; when no candidate's page fits the body — its title, counts
-  line, details, rows at their least pitch, columns, names, relation lines, paths, numbers, bands or legend — the
-  build refuses with `plates_opened_part_too_long`.
-- **The history in time page.** One page after the opened part page and before the index lists the releases
-  reachable from the pin, oldest first: the tags reachable from the pin's commit, one release per commit named by
-  the highest version among its tags. A row carries the release's name and its commit date, a bar of the commits
-  it brings since the release before (the first release's being every commit reachable from it) on one scale for
-  the page with the commits' words, and the files those commits changed (the first release's being the files in
-  its tree) in the page's words. Rows stand in two halves and take the pages they need, as the index's do. Without
-  a checkout or with no release reachable the page is absent; a title or lead past the body, or a row that does
-  not fit its half, is refused with `plates_history_page_too_long`.
-- **The change between two pins page.** One page after the history in time page and before the index compares the
-  pin's commit with the newest release reachable from it whose commit is not the pin's (the release before the
-  pin's own, or the newest release when the pin is untagged). At each pin the model's claims resolve to each
-  part's owned files; a file at both pins with one blob is kept, with another altered, only at the pin added and
-  only at the earlier pin removed. A row carries the part's name, its bytes at the two pins in KB (1000 bytes)
-  with an arrow between them, and the counts of its files kept, altered, added and removed in the page's words,
-  and rows stand in two halves and take the pages they need, as the index's do. Without a checkout, with no
-  earlier release or with no part owning a file the page is absent; a title or lead past the body, or a row that
-  does not fit its half, is refused with `plates_change_page_too_long`.
+- **The repository's structure page.** One page after the plates, the first of the repository section: the
+  directories that hold the parts' files at the pin as a tree of boxes. A box is a directory; its chips are the
+  labels of the parts that own a file anywhere under it, sorted by label, and a chain of single directories with
+  no part's file of its own is one box named by the joined path. Siblings stand ordered by label. No byte, file
+  count or scale is drawn. The page draws the boxes to the deepest level of the tree whose whole tree fits the
+  body's height, never fewer than the root and its children. A legend under the tree names the box and the chip in
+  the model's language. Without a checkout, or with no part owning a file, the page is absent; a title, question,
+  answer or legend past the body, a box's name or a chip wider than its column, or a root and children that do
+  not fit the body's height is refused with `plates_structure_page_too_long`.
+- **The opened part page.** One page after the structure page opens one part: the first component in the order
+  of the relations touching it (ties: the relations that cite a file of it, then bytes, then the model's order)
+  whose page fits the body; groups are never opened. Its title names the part and that it is opened, its lead the
+  rule. In the left column the files the part owns stand grouped under their directory (the directory with its
+  trailing slash), each file its name alone with a dot at the group's right edge, in path order. In the right
+  column a box stands for each relation that touches the part and cites at least one of its files: the other
+  part's label, and beneath it the relation's label after → when it leaves the part or ← when it arrives; boxes
+  stand by the mean position of the files they cite, then the model's order, and a curve joins each box to each
+  file it cites. No bytes or age bands are drawn. A legend names the marks drawn in the model's language.
+  Without a checkout, or with no component owning a file, the page is absent; when no candidate's page fits the
+  body — its title, question, answer, file rows, relation boxes or legend — the build refuses with
+  `plates_opened_part_too_long`.
+- **The history in time page.** One page after the opened part page, when the model states key nodes and the
+  checkout holds the release tag of each: one node per key node, in the model's order, along one river of three
+  level reaches (two when the model states six key nodes or fewer) joined by two symmetric semicircular turns;
+  the first reach runs left to right, the second right to left, the third left to right. Each node prints its
+  name as the author wrote it, the commit date of its release tag read from the checkout, and the author's
+  sentence on the change it brought, equally spaced on its reach; each reach prints its first and last date in
+  the left margin and a direction chevron at its travel end. A release not reachable from the pin is refused with
+  `model_history_release_unknown`; no key nodes, or no checkout, gives no page; a title, question, answer, node
+  column, date range or legend past the body is refused with `plates_history_page_too_long`.
+- **The change between two pins page.** One page after the history page, when the model states changes and the
+  checkout holds a release before the pin: the author's changes as cards in the stated order, two to a line from
+  the left, each stating its name, title, why, what and the labels of the parts it names; the answer names the
+  previous release read from the checkout. A part id naming no component is refused with
+  `model_changes_part_unknown`; no changes, no checkout, or no earlier release gives no page; a page that does
+  not fit the body is refused with `plates_change_page_too_long`.
 - **HTML.** The figure and the prose are composed by the map module and placed by the supplied renderer; this
   product chooses the element and its words, not the renderer's type.
 - **Text, in every form.** A passage set as text is justified to both margins. A revision prints as its first seven

@@ -232,10 +232,10 @@ gives, with the house class into
   in the region the page gives every figure and the view's reading in the column beside it, with a key of what its figure shows and its cards do
   not say: the commit the age bands count from, whose date the title block states, the bands, a scale bar, a count of cited
   files, a line into the hub, the boundary, the ground of a part outside it or, in a group's view, outside the group, and the statuses, and no kind;
-- the repository's structure page, when the delivery was built with a checkout whose parts own files: where each part's files stand in the repository at the pin, as rows of directories and columns of parts, continuing on further pages when they do not fit one;
-- the opened part page, when the delivery was built with a checkout whose parts own files: the part the most relations touch that fits the page, its files at the pin and the file that carries each relation;
-- the history in time page, when the delivery was built with a checkout that holds a release tag reachable from the pin: the releases oldest first, each with a bar for the commits since the release before and the files changed;
-- the change between two pins page, when the delivery was built with a checkout that holds a release reachable before the pin: the pin and that release, each part that owns a file at either pin with its bytes at the two pins and its files kept, altered, added and removed;
+- the repository's structure page, when the delivery was built with a checkout whose parts own files: the parts' directories as a tree of boxes with the parts that own files under each as chips, drawn to the deepest level the body holds, and no bytes or file counts;
+- the opened part page, when the delivery was built with a checkout whose parts own files: the part the most relations touch that fits the page, its files grouped under their directory, and the relations that cite them as boxes joined to the files they cite, with no bytes or age bands;
+- the history in time page, when the model states key nodes and the delivery was built with a checkout that holds their release tags: the key nodes along a river of three reaches (two at six nodes or fewer), each with its release's date and the author's sentence on its change;
+- the change between two pins page, when the model states changes and the delivery was built with a checkout that holds a release before the pin: the author's changes as cards in the stated order, each with its name, title, why, what and the parts it names;
 - an index of the parts by name, each a short paragraph: its kind and its plates' numbers as links, the details
   the model states, the parts it reaches and those that reach it, each a link to that part's paragraph, and the
   paths it claims, each a link to the source at the pin (the house's `indexPaths` at most, the rest counted; a path
