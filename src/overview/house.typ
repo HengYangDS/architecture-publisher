@@ -563,7 +563,7 @@
 }
 
 /// Prose sets its quotations in corner brackets: the model's words reach a page with Western curly quotes, and every
-/// page of every presentation sets them as a Chinese book does (the holder, 2026-12-08: 「用「名词」这种」). The one rule
+/// page of every presentation sets them as a Chinese book does (2026-12-08). The one rule
 /// lives here, and a class applies it to its own content: the plates through `overview`, and the colophon page, which
 /// sets no prose, does not.
 #let corner-quotes(body) = {
