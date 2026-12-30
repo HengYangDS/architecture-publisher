@@ -21,7 +21,7 @@ Since the Change `supply-upgrade` the vendored reader is opentype.js 2.0.2. Both
 So the reader reads the extension lookups since 2.0.2, and its kerned width for `l·l` now equals the engine's;
 what stays true is that the engine reads the pairs itself and adds them to the unkerned advances, so its measure
 does not rest on the reader's kerning. The research on opentype.js and shaping is
-[static architecture pictures](../../../docs/research/static-architecture-pictures.md).
+[static architecture pictures](../../../../docs/research/static-architecture-pictures.md).
 
 ## Goals / Non-Goals
 
