@@ -2,8 +2,8 @@
 
 C-48 moves every governed repository's pinned third-party supply to its latest stable release,
 respecting the 24-hour release age (R-1). All five target releases are older than 24 hours
-(openspec 2.5.0 on 2026-12-29, clack 1.9.1 and knip 6.59.0 on 2026-12-27,
-@likec4/language-services 1.62.0 on 2026-12-16, opentype.js 2.0.2 on 2026-12-12).
+(`@fission-ai/openspec` 2.5.0 on 2026-12-29, `@clack/prompts` 1.9.1 and `knip` 6.59.0 on
+2026-12-27, `@likec4/language-services` 1.62.0 on 2026-12-16, `opentype.js` 2.0.2 on 2026-12-12).
 
 Two supplies are generated or vendored from these packages, and the source-integrity gate holds
 their member bytes to the locked archive: the LikeC4 closure built from `@likec4/language-services`,
@@ -31,5 +31,5 @@ source code.
 
 ## Risks / Trade-offs
 
-openspec 2.5.0 and @likec4/language-services 1.62.0 are minor releases; knip 6.59 is a stricter
-report; the repository's own checks decide whether they pass.
+`@fission-ai/openspec` 2.5.0 and `@likec4/language-services` 1.62.0 are minor releases; `knip`
+6.59 is a stricter report; the repository's own checks decide whether they pass.
