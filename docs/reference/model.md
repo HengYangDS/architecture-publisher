@@ -201,14 +201,14 @@ person or an outside system does.
 ```json
 "components": [
   { "id": "cli", "label": "Command line", "files": ["src/cli/"] },
-  { "id": "credentials", "label": "Credential helper", "files": ["src/cli/credential/", "docs/credentials.md"] }
+  { "id": "report", "label": "Report", "files": ["src/cli/report.mjs", "src/cli/outcomes.json"] }
 ]
 ```
 
 A file belongs to the component whose claim is most specific: a claim of the
 file itself, otherwise the deepest claimed directory that holds it. Above,
-`src/cli/credential/read.mjs` belongs to `credentials` and `src/cli/main.mjs`
-to `cli`, whatever order the claims are written in. A relation cites, in
+`src/cli/report.mjs` belongs to `report` and `src/cli/main.mjs` to `cli`,
+whatever order the claims are written in. A relation cites, in
 `files`, the files that evidence it, such as the modules that import the other
 component; each names one file.
 

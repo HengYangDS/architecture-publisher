@@ -139,7 +139,7 @@ acceptance and stop line of each step are in the queue table of the design.
 
 - Queue tests: the active product Change must be the first unfinished item of the queue. Every Change's proposal
   states `queue: <queue item>` or `queue: maintenance` and is refused without it. A maintenance Change may not touch
-  `src/layout`, `src/poster`, `src/map`, `src/overview` or `src/edition`; once the comparison command lands, this
+  `src/layout`, `src/poster`, `src/map`, `src/overview` or `src/plates`; once the comparison command lands, this
   rule becomes zero byte change across the twelve editions [engineering].
 - At release, the CHANGELOG entries are checked to come from the queue or to state the deviation; the first line of
   the report is generated mechanically [documentation, agent, language]. Both become part of an existing command or
@@ -199,12 +199,14 @@ published. It is re-pinned once. Both are timed.
   dotted and dash-dot lines gets a lower limit in base-condition pixels [typography 5].
 - "Character height": for Chinese the type size (the body box); for Latin a separate floor for x-height [typography
   3, information 3].
-- Pixel space of the line-width numbers. What the rapporteur verified read-only this round: in
-  `src/edition/typeset.mjs`, lines 17 to 20, `PAGE_WIDTH = 1600` is the page width in pt, and a PNG w pixels wide is
-  rendered at w × 72 / 1600 ppi; `OWN_WIDTH = 2400` is the width of the default image. In `src/poster/tokens.mjs`,
-  line 125, `stroke: 1.6`. In `src/poster/figure.mjs`, line 302, the boundary line has
-  `stroke-width="1.4" stroke-dasharray="8 5"`. Not verified: how drawing coordinates scale to page coordinates. So
-  1.28 against 2.56 px, 14.4 px and 11.2 px remain the members' conversions [agent 1, information 3].
+- Pixel space of the line-width numbers. What the rapporteur verified read-only that round: in the typesetting
+  module then at `src/edition/typeset.mjs`, `PAGE_WIDTH = 1600` was the page width in pt, and a PNG w pixels wide
+  was rendered at w × 72 / 1600 ppi; `OWN_WIDTH = 2400` was the width of the default image. In
+  `src/poster/tokens.mjs` the hub stroke was 1.6, and in `src/poster/figure.mjs` the boundary line had
+  `stroke-width="1.4" stroke-dasharray="8 5"`. The typesetting now lives in `src/plates/typeset.mjs`, which reads
+  the page width from `src/house.json`, and the boundary line's width and dash come from the house's edge tokens.
+  Not verified: how drawing coordinates scale to page coordinates. So 1.28 against 2.56 px, 14.4 px and 11.2 px
+  remain the members' conversions [agent 1, information 3].
 - Plate 05 is rendered once each at base, zoomed and half size, with the legible and illegible text levels listed.
   Line width and dotted lines are measured in pixels. After the half-size measurement, the minimum delivery width of
   a single plate image is set at the level that can be read [information 5, typography 4].
@@ -270,8 +272,8 @@ a day [language].
 
 **Unverified items recorded by the rapporteur** (from the closing sections of both ledgers).
 
-- The directions come from `OWNER-RULINGS.md` and the dossier. Both are the chair's records, and the rapporteur
-  has no independent source. The times of the two supplements are approximate; several members noted that the
+- The directions come from the chair's rulings ledger and the dossier. Both are the chair's records, kept outside
+  the repository, and the rapporteur has no independent source. The times of the two supplements are approximate; several members noted that the
   modification time of the rulings file (17:21:58) is slightly earlier than the time it gives for the second
   sentence. The engineering and critic seats stated that their blocks are withdrawn if the two sentences are untrue.
 - The figure-reading check has never been prototyped. There is no data on how far a multimodal model's figure

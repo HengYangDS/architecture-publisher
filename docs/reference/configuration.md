@@ -20,7 +20,7 @@ it formats; `node tools/supply/icons.mjs --check` reads
 `.config/npm/npmrc`, the least age of a release that a resolution takes; and
 `.config/checks/format-selection/policy.toml` is ETHOS's format selection's,
 read by the installed ETHOS, not by this repository's code. Knip reads the
-TypeScript project that `knip.toml` names.
+TypeScript project that `.config/checks/knip/knip.toml` names.
 
 The size ceilings are the ETHOS repository paradigm's: 500 effective lines for
 each code file and 500 nonblank lines for each authored Markdown document,
