@@ -41,9 +41,12 @@ The type ladder the portrait booklet set its roles on (anchor 16, ratio 1.2) lef
 strokes; the rules, hairlines, rings and the cover's bar are named weights. A dash is stated with its line row, in
 the plate's drawing space.
 
-**Colour.** A scheme states a ground, an ink, a body, a meta and a rule colour, an accent and a signal, four dye
-steps ordered by recency, and the figure's surface, edge, exterior, boundary, retired, tint and shadow roles. A
-renderer names a role; only `src/house.json` states a value.
+**Colour.** A palette states a ground, an ink, four dye steps ordered from newest to oldest, and an accent that
+defaults to the oldest dye. The house derives every other role from them (`src/model/palette.mjs`): `paper`,
+`ink`, `green`, `mid`, `soft`, `rule` and `ochre` for the page, and `card`, `cardStroke`, `outside`,
+`outsideStroke`, `outsideMark`, `boundary`, `retired`, `tint` and `shadow` for the figure. A renderer names a
+role; `src/house.json` states the house's values and its eight built-in palettes, and a work's own palette states
+its colours in its style file.
 
 **Faces.** Four faces are supplied: a sans, a serif, a display serif and a Chinese sans. No serif Chinese is
 supplied, so a Chinese plates' serif and display fall back to the sans and its hierarchy rests on size, weight
