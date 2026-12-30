@@ -25,6 +25,7 @@ async function faceOf(supplyName, file) {
 }
 
 const width = (face, text, size) => face.getAdvanceWidth(text, size, { kerning: true });
+const unkerned = (face, text, size) => face.getAdvanceWidth(text, size, { kerning: false });
 
 // The house palette: the overview's paper, ink, green, greys and ochre, and the
 // tints the posters draw cards, outside systems and rules in.
@@ -58,8 +59,8 @@ test("figure text is measured in Source Sans 3, its semibold for heavy text, and
   const kerned = (units, size) => (units * size) / 1000;
   assert.ok(Math.abs(typefaces.measure(text, detail) - kerned(9278, detail.size)) < 0.02);
   assert.ok(Math.abs(typefaces.measure(text, name) - kerned(9597, name.size)) < 0.02);
-  assert.ok(typefaces.measure(text, detail) < width(regular, text, detail.size));
-  assert.ok(typefaces.measure(text, name) < width(semibold, text, name.size));
+  assert.ok(typefaces.measure(text, detail) < unkerned(regular, text, detail.size));
+  assert.ok(typefaces.measure(text, name) < unkerned(semibold, text, name.size));
   assert.equal(typefaces.measure("数据", detail), width(han, "数据", detail.size));
 });
 

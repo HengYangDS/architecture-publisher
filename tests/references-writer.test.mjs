@@ -202,7 +202,14 @@ test("the writer writes the release's platforms, an archive's members, the bundl
     const operations = await read("docs/reference/operations.md");
     assert.doesNotMatch(operations, /linux-x64`/u);
     assert.match(operations, / the Node\.js and Typst it runs in `archpub\/runtime`, /u);
-    assert.match(operations, /\n`@clack\/prompts` 1\.9\.0, .* and `yaml` 2\.9\.1\.\n/u);
+    const clack = JSON.parse(await read("package.json")).dependencies["@clack/prompts"];
+    assert.match(
+      operations,
+      new RegExp(
+        `\\n\`@clack\\/prompts\` ${clack.replaceAll(".", "\\.")}, .* and \`yaml\` 2\\.9\\.1\\.\\n`,
+        "u",
+      ),
+    );
     assert.match(operations, /, `SystemRoot` and `LANG`\.\n/u);
     // A platform whose system the writer has no word for stops it, naming the platform.
     await edit(".config/mise/mise.lock", (text) =>

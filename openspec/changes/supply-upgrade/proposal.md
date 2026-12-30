@@ -31,3 +31,5 @@ None.
 
 The five pinned devDependencies, their lockfile entries, the generated LikeC4 supply closure, the
 vendored opentype supply and one knip setting. No source code change.
+
+Queue: `maintenance`.
