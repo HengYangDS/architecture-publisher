@@ -8,4 +8,4 @@
 
 ## 3. Verification
 
-- [ ] 3.1 Prove and land.
+- [x] 3.1 Prove and land.
