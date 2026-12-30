@@ -4,19 +4,19 @@
   "packages": [
     {
       "name": "opentype.js",
-      "version": "2.0.0",
-      "archive": "https://registry.npmjs.org/opentype.js/-/opentype.js-2.0.0.tgz",
-      "integrity": "sha512-kCyjv6xdDY1W/jLWZ/L3QhhTlKUqDZMQ5+Jdlw12b3dXkKNpYBqqlMMj0YDQPShWFTMwgZI1hG14kN3XUDSg/A==",
+      "version": "2.0.2",
+      "archive": "https://registry.npmjs.org/opentype.js/-/opentype.js-2.0.2.tgz",
+      "integrity": "sha512-LliKRkSHBh8+muxnIv+d+C09WDH8KOJWttdsbRDpekgfSet0KkhbVVFPci+W8D+ijV52VhPvTipL+6FuYL0F+w==",
       "license": "MIT",
-      "sourceCommit": "e2eaedebfa6187c1b435a87e6b7b02e6f1ba1b48"
+      "sourceCommit": "3d9b274507f1b0ea70d4724dabbcf0bbdd02d662"
     }
   ],
   "files": [
     {
       "path": "opentype.mjs",
       "source": "dist/opentype.mjs",
-      "bytes": 494695,
-      "sha256": "e139522ac432bb38fb4878d772012f0ad351993c36d7815d65a9890fb3fe68fb"
+      "bytes": 503819,
+      "sha256": "f380992945f1fa3113dc062d97cd95aa7fd29478fe4034c25e3d9801fa3f6de0"
     },
     {
       "path": "LICENSE",
@@ -28,7 +28,7 @@
       "path": "package.json",
       "source": "package.json",
       "bytes": 2875,
-      "sha256": "3c6a2462738f1bedff41b8b71856f8586cedcc597b1cc8a68de67244e9f2cd4a"
+      "sha256": "3d5817eb50e52567420aa8f43dc814827df9b4456b7a93b94861f4ad3a291287"
     },
     {
       "path": "tiny-inflate-LICENSE",
