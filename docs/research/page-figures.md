@@ -97,6 +97,6 @@ sets, 48 apart from 160.
 
 ## Limits
 
-- One run each, on one host; Archify 3.3.0 as the publisher bundles it.
+- One run each, on one host; Archify 3.3.0 as the publisher bundled it then.
 - The measures are the publisher's and Archify's; no reader looked at the 44 drawings.
 - The other kinds were tried on one file each.

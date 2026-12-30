@@ -9,7 +9,7 @@ relations:
 # Guide reference
 
 A guide is an Archify
-[explainer draft](https://github.com/tt-a1i/archify/blob/v3.2.0/archify/references/explainer-authoring.md), a Markdown file ending
+[explainer draft](https://github.com/tt-a1i/archify/blob/v3.3.5/archify/references/explainer-authoring.md), a Markdown file ending
 in `.archify.md` that lies within the model's directory. A guide is
 written for its work: a conclusion and its reasons, then one panel per question
 in the form that fits it, such as an architecture diagram, a sequence, steps

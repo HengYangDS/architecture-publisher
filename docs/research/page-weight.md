@@ -21,7 +21,7 @@ readers and the agents that use it. A page in a browser of 4 to 12 MB was the la
 ## How it was read
 
 Each delivery's page, `<model id>.html`, was read as text. Its largest script holds the explainer's prepared bundle
-as JSON, the form Archify v3.2.0 (`208acba8`, the version the publisher bundles) writes. Within the bundle were
+as JSON, the form Archify v3.2.0 (`208acba8`, the version the publisher bundled then) writes. Within the bundle were
 counted: the base64 of every `dependencies` entry of kind `repository` (`contentBase64`), the same counted once for
 each distinct `sha256`, and the base64 of every diagram's `htmlGzip`. Archify's own sources were read where it
 writes and reads them (`explainer/prepare.mjs`, `check.mjs`, `page-bundle.mjs`, `reader.js`); the three modules of

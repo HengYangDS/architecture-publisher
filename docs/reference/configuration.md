@@ -43,15 +43,16 @@ Non-npm binaries listed by Knip are selected and checked through the native Mise
 toolchain. Module-direction checks inventory configuration separately as resources:
 check tools may read check policy, while production modules cannot acquire it.
 
-Sax and OpenType are direct, exact development locks for authentic received-source
-custody, not runtime imports. Knip's native `ignoreDependencies` declares that
-non-import use. Their supplied files remain byte-identical to the selected npm
-archive members; the source-integrity provider, not the ignore setting, proves
+OpenType is a direct, exact development lock for authentic received-source
+custody, not a runtime import. Knip's native `ignoreDependencies` lists it, with
+`@likec4/language-services` and `bundle-require`, as a development dependency no
+maintained module imports. The supplied files remain byte-identical to the selected
+npm archive members; the source-integrity provider, not the ignore setting, proves
 that relationship.
 
 The profile's `source-integrity` gate uses the installed ETHOS provider to check
 the exact npm lock members before runtime generation and all dependent quality
-gates. Sax and OpenType retain their authentic member paths. A declaration is an obligation, not proof:
+gates. OpenType retains its authentic member paths. A declaration is an obligation, not proof:
 accepted-source verification must observe the committed profile, lock and member
 bytes together.
 
