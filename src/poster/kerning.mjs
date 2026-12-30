@@ -1,11 +1,13 @@
 /**
  * Pair kerning read from a face's own GPOS table: what its `kern` feature adds to the advance of two glyphs set
- * side by side, as a shaper applies it. The font reader the engine measures with does not read extension lookups,
- * where Source Sans 3 and Source Serif 4 keep their pair adjustments, so the engine reads them here.
+ * side by side, as a shaper applies it. The engine reads the pairs itself and adds them to the face's unkerned
+ * advances, so its measure does not rest on the font reader's own kerning. The reader reads the extension lookups
+ * where Source Sans 3 and Source Serif 4 keep their pair adjustments since opentype.js 2.0.2; 2.0.0 read none.
  *
  * The house faces give a value to the first glyph of a pair alone, so each glyph is the first of the next pair and
  * a run's kerning is the sum over its pairs. Lookups of other kinds are not read: Source Serif 4's feature names
- * one more, which closes up the interpunct of a Catalan `l·l`, and the engine measures that the wider.
+ * one more, which closes up the interpunct of a Catalan `l·l`, and the engine measures `l·l` without it
+ * (14 pt: 12.404 pt, against 12.544 pt unkerned), as the reader now does too (2.0.0 gave 12.544 pt).
  */
 
 /** The bit of a value format that names an advance along the line. */
