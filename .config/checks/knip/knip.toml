@@ -1,5 +1,7 @@
 "$schema" = "https://unpkg.com/knip@6/schema.json"
 treatConfigHintsAsErrors = true
+# The suite passes this path inside the string "--import=...", which is a Node flag, not an import.
+ignoreUnresolved = ["./tests/fixtures/npm-environment.mjs"]
 ignoreBinaries = ["cue", "mise", "taplo"]
 # Vendored or bundled by the supply tools, not imported by maintained modules.
 ignoreDependencies = ["opentype.js", "@likec4/language-services", "bundle-require"]

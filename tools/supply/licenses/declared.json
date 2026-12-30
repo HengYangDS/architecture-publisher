@@ -42,7 +42,7 @@
     }
   },
   "embedded": {
-    "@hpcc-js/wasm-graphviz@1.29.2": {
+    "@hpcc-js/wasm-graphviz@1.30.0": {
       "dist/index.js": [
         {
           "name": "Emscripten runtime and system libraries (libc++abi, libc++, musl)",
@@ -109,21 +109,7 @@
         }
       ]
     },
-    "@likec4/core@1.61.1": {
-      "dist/chunks/libs/@radix-ui/colors.mjs": [
-        {
-          "name": "@radix-ui/colors",
-          "version": "3.0.0",
-          "license": "MIT",
-          "texts": [
-            {
-              "file": "radix-ui__colors-3.0.0-LICENSE",
-              "sha256": "9c400881b9139571aa7acc3bd6e422a4f05223b4519169fb661298fb44bf228e",
-              "basis": "the LICENSE file of the published package @radix-ui/colors 3.0.0 (npm)"
-            }
-          ]
-        }
-      ],
+    "@likec4/core@1.62.0": {
       "dist/chunks/libs/chroma-js.mjs": [
         {
           "name": "chroma-js",
@@ -816,7 +802,7 @@
         }
       ]
     },
-    "@likec4/layouts@1.61.1": {
+    "@likec4/layouts@1.62.0": {
       "dist/graphviz/text-metrics/fonts.generated.mjs": [
         {
           "name": "IBM Plex Sans (metrics-only subset, 5 faces)",
@@ -846,7 +832,7 @@
         }
       ]
     },
-    "@likec4/log@1.61.1": {
+    "@likec4/log@1.62.0": {
       "dist/chunks/libs/merge-error-cause.mjs": [
         {
           "name": "merge-error-cause",
