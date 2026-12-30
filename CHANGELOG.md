@@ -8,6 +8,8 @@ remain pre-release contracts and may contain incompatible changes.
 
 ## [Unreleased]
 
+## [0.32.0] - 2026-12-30
+
 ### Changed
 
 - The repository section's four pages are redrawn as figures. The structure page draws the parts' directories as a
@@ -2176,6 +2178,7 @@ feedback_links=false` turns off; no text of a page is lost, and the edition, its
   during initial qualification.
 
 [in-toto Statement v1]: https://github.com/in-toto/attestation/blob/main/spec/v1/statement.md
+[0.32.0]: https://github.com/HengYangDS/architecture-publisher/releases/tag/v0.32.0
 [0.31.1]: https://github.com/HengYangDS/architecture-publisher/releases/tag/v0.31.1
 [0.31.0]: https://github.com/HengYangDS/architecture-publisher/releases/tag/v0.31.0
 [0.30.0]: https://github.com/HengYangDS/architecture-publisher/releases/tag/v0.30.0
