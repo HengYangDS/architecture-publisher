@@ -41,18 +41,18 @@
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",
-    "@fission-ai/openspec": "2.4.2",
-    "@likec4/language-services": "1.61.1",
+    "@fission-ai/openspec": "2.5.0",
+    "@likec4/language-services": "1.62.0",
     "@types/node": "26.6.12",
     "bundle-require": "5.1.0",
     "c8": "12.0.0",
     "esbuild": "0.28.2",
     "eslint": "10.17.0",
     "globals": "17.15.1",
-    "knip": "6.53.0",
+    "knip": "6.59.0",
     "lucide-static": "1.96.0",
     "markdownlint-cli2": "0.25.0",
-    "opentype.js": "2.0.0",
+    "opentype.js": "2.0.2",
     "playwright-core": "1.66.1",
     "prettier": "3.10.3",
     "publint": "0.3.25",
@@ -88,7 +88,7 @@
     "typst": "0.15.1"
   },
   "dependencies": {
-    "@clack/prompts": "1.9.0",
+    "@clack/prompts": "1.9.1",
     "commander": "15.1.0",
     "fast-string-width": "3.0.2",
     "fast-wrap-ansi": "0.2.4"
