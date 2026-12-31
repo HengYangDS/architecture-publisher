@@ -32,7 +32,7 @@ All on one host on 2026-11-17, 22:20 to 23:35, at nice 15, one process, `dev` at
 
 | Measure                                                              | `dev`   | lane        | How                                                                                                      |
 | -------------------------------------------------------------------- | ------- | ----------- | -------------------------------------------------------------------------------------------------------- |
-| `tests/edition-plates.test.mjs`, 17 tests, wall time                 | 162 s   | 298 s       | `/usr/bin/time`, `--test-concurrency=1`                                                                  |
+| `tests/plates-pages.test.mjs`, 17 tests, wall time                   | 162 s   | 298 s       | `/usr/bin/time`, `--test-concurrency=1`                                                                  |
 | One test of it, calls of `solveChannel`                              | 32,222  | 17,240      | a counter in the probe; the test `a summary above its figure is broken within 32 em at 17 points`        |
 | The same, calls with a distinct input                                | 3,306   | 2,364       | a key of the channel, the spacing and the three arguments, references back to an enclosing object marked |
 | The same, nodes the search visited                                   | 461,352 | 4,290,320   | the search's own count of `walk`                                                                         |
@@ -43,6 +43,10 @@ All on one host on 2026-11-17, 22:20 to 23:35, at nice 15, one process, `dev` at
 The suite's whole run for the lane took 1606 s under one ticket of the host's queue (18:34 to 19:01), and the
 behaviour gate of `dev`'s last proof 904 s (10:29). A build of ETHOS in Chinese took 1510 s on the lane and 1001 s on
 `dev` the same afternoon, each beside other work.
+
+Reconciled 2026-12-31: the test file was renamed `tests/plates-pages.test.mjs` on 2026-12-10 (`1ac0c02c`); it
+held the 17 tests the table names on the date measured, and the Change `grid-every-page-style` rewrote it to 12 on
+2026-12-23 (`c8b6de5e`).
 
 ## Findings
 

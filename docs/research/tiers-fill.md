@@ -269,13 +269,13 @@ either lever.
 
 ## What follows for the product, and where it applies
 
-Amended 2026-12-23: the Change `grid-every-page-style` replaced the box a figure in tiers was laid out in: its region is its page's, and its rows are
-spread over the region's height.
+Amended 2026-12-23: the Change `grid-every-page-style` replaced the box a figure in tiers was laid out in and the ranked plan: its region is its page's, its rows are spread over the region's height, and the ranked layout went with the per-style engines. The bullets that follow are the record as it stood on 2026-11-30.
 
 - Plates drawn in tiers only; the page's diagrams and the matrix are not filled. Which categories may span stands once,
   as `spans` in the table of categories (`src/categories.json`), from which the model reference's table is written;
-  the share of the neighbouring row stands once, beside the rule (`src/layout/fill.mjs`). The rule's short statement
-  stood in the compositions reference until the band was withdrawn on 2026-11-30; its detail is here.
+  the share of the neighbouring row stood once, beside the rule in `src/layout/fill.mjs`, which went with the band
+  on 2026-12-01 (`f0abb59f`). The rule's short statement stood in the compositions reference until the band was
+  withdrawn on 2026-11-30; its detail is here.
 - The band is drawn as a card, in the card's tokens; only its width differs. It spans from the left edge of the
   leftmost other card to the right edge of the rightmost, as those stand after any justified row is spread; its
   name, caption and details keep the width of a card of its column, at the band's left. A lone card that the rest of
@@ -331,11 +331,12 @@ spread over the region's height.
 
 ### The side card and the ranked layout
 
-- Both apply to plates drawn in tiers. The side card's two numbers, two cards and half the nearest column, stand once,
-  beside its rule (`src/layout/fill.mjs`), the half taken from the band's share; a card may stand on its side where
-  its category both may span and lies outside (`spans` and `outside` in `src/categories.json`), which only `external`
-  does; the terms a plate takes either on stand once (`src/poster/compose/terms.mjs`). The short statement stood in
-  the compositions reference until the side card was withdrawn on 2026-11-30.
+- Both applied to plates drawn in tiers. The side card's two numbers, two cards and half the nearest column stood
+  once, beside its rule in `src/layout/fill.mjs`, which went with the band on 2026-12-01, the half taken from the
+  band's share; a card could stand on its side where its category both may span and lies outside (`spans` and
+  `outside` in `src/categories.json`), which only `external` does; the terms a plate took either on stood once in
+  `src/poster/compose/terms.mjs`, which went with the ranked plan on 2026-12-23. The short statement stood in the
+  compositions reference until the side card was withdrawn on 2026-11-30.
 - A side card is drawn as a card in the card's tokens, at its own width and at the left or right end of the lattice,
   from the top of the figure's first row that is not a band to the foot of its last; its regions are its own, not its
   row's. It stands once the wires are routed: each wire of its relations is cut where it reaches the card, its head

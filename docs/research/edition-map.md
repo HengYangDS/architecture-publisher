@@ -50,13 +50,19 @@ its image. The scripts lie in the checkout's ignored `build/runtime/work/edition
 | Clause                                                                                          | Held by                                                                                             | Test                                |
 | ----------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- | ----------------------------------- |
 | A plate's header names the part of the overview it enlarges, as a link back                     | `link-each-plate-back-to-the-overview`                                                              | `tests/plate-link-back.test.mjs`    |
-| Every plate prints the answer to its question in one place                                      | `print-every-plate-its-answer`                                                                      | `tests/plate-answer.test.mjs`       |
+| Every plate prints the answer to its question in one place                                      | `print-every-plate-its-answer`                                                                      | `tests/plates-pages.test.mjs`       |
 | The overview in three sizes with fixed roles                                                    | `set-the-overview-in-three-sizes`                                                                   | `tests/overview-drawn.test.mjs`     |
-| The contents apart from the plates' rows, further pages, rows of one height                     | `set-the-contents-and-the-index`                                                                    | `tests/edition-contents.test.mjs`   |
-| The last page an index of the parts by name, with what the edition was built from               | `set-the-contents-and-the-index`                                                                    | `tests/edition-index.test.mjs`      |
+| The contents apart from the plates' rows, further pages, rows of one height                     | `set-the-contents-and-the-index`                                                                    | `tests/plates-contents.test.mjs`    |
+| The last page an index of the parts by name, with what the edition was built from               | `set-the-contents-and-the-index`                                                                    | `tests/plates-index.test.mjs`       |
 | Every view reached from the overview                                                            | the publications' `reach-every-view-from-the-overview`; `refuse-a-view-the-overview-does-not-reach` | `tests/overview-plates.test.mjs`    |
 | A fact stated once a page                                                                       | `state-each-fact-once-a-page`                                                                       | `tests/page-facts-once.test.mjs`    |
 | A note in a narrow column breaks between the words of its script; no justified line spread wide | `justify-a-narrow-note-to-its-own-measure` and the overview's line breaking                         | `tests/overview-justified.test.mjs` |
+
+Reconciled 2026-12-31: three of the tests changed after the census. `tests/edition-contents.test.mjs` and
+`tests/edition-index.test.mjs` were renamed `tests/plates-contents.test.mjs` and `tests/plates-index.test.mjs` on
+2026-12-10 (`1ac0c02c`), and the table names them as they stand. `tests/plate-answer.test.mjs` was removed on
+2026-12-23 with the per-style engines (`c8b6de5e`); the answer is the view's summary, which stands at the notes'
+head (`tests/plates-pages.test.mjs`), alone where the column holds no notes.
 
 ## Not established
 

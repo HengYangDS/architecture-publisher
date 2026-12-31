@@ -248,8 +248,16 @@ ignored and local; the item's working record there, `compositions/plan.md`, note
 The last Change's review was answered in the same way before its lane.
 
 The plates counted below are the 82 of the twelve published editions, composed by the engine alone on `dev`
-`f4edc309` in the last Change's census (`build/runtime/work/view-seams-20261201/run/c82/`, ignored and local). What
-each clause became:
+`f4edc309` in the last Change's census (`build/runtime/work/view-seams-20261201/run/c82/`, ignored and local).
+
+Amended 2026-12-23: the Change `grid-every-page-style` took the choice of composition out of the model's reading. A
+matrix, a radial figure or a spine is drawn where the view's author names it, and for no other view; a view that names
+none of them is drawn in tiers on the page's one grid. The ranked plan, the outline that covered most of a figure's
+box, and the terms set above the plain choice went with the per-style engines (`src/poster/compose/composition.mjs`,
+`src/poster/compose/terms.mjs`, `src/poster/compose/rank.mjs`). What each clause became below is the record as it
+stood on 2026-12-02.
+
+What each clause became:
 
 - **More than one composition, chosen by the view's shape or named by its author.** A view that declares no tiers and
   names no composition is drawn round the part that relates to most of the others and drives them, or as a spine

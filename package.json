@@ -32,7 +32,7 @@
     "check:types": "tsc --project .config/checks/typescript/tsconfig.json --noEmit",
     "check:imports": "node --test tests/module-boundaries.test.mjs",
     "check:dead-code": "knip --config .config/checks/knip/knip.toml && knip --config .config/checks/knip/knip.toml --production --strict --include files,unlisted,unresolved,cycles,exports,nsExports",
-    "check:docs": "markdownlint-cli2 --config .config/checks/markdownlint-cli2/.markdownlint-cli2.yaml",
+    "check:docs": "markdownlint-cli2 --config .config/checks/markdownlint-cli2/.markdownlint-cli2.yaml && node tools/docs/paths.mjs --check",
     "check:spec": "openspec validate --all --strict --no-interactive",
     "test:coverage": "c8 --config .config/checks/c8/.c8rc.json npm test",
     "check:package": "node tools/checks/package.mjs",

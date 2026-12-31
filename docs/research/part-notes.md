@@ -42,14 +42,18 @@ recorded here only as the state the holder's decision replaced.
 
 The holder then chose the second of the three ways put to him: the second was acceptable provided each description
 were shortened and made concise; and when the first detail alone was read back, the point was not to take the first
-sentence only but to make each description shorter. So two rules stand.
+sentence only but to make each description shorter. So two rules stand; the first was replaced on 2026-12-23.
 
-- **The figure beside the notes may give up type and one wiring defect.** Beside the column it is laid out with any
-  type step its engine offers (`steps` in `src/poster/compose/plates.mjs`), and it wires within one crossing or route
-  defect of the plate's own (`wiresWithin` in `src/poster/compose/rank.mjs`, `WIRING_SLACK` in `notes.mjs`); the
-  record says what it gave (`gave`). This replaced the rule that kept the plate's step and wiring, under which the
-  figure beside the notes was offered only its step or a larger one, so a smaller step had never been on offer in a
-  build.
+Amended 2026-12-23: the Change `grid-every-page-style` made the figure's region and the notes' column the page's, so
+neither gives way to the other; a column that cannot hold a view's notes at any size the house allows takes none, the
+record says so and the build warns.
+
+- **The figure keeps the region its page gives.** Until 2026-12-23 the figure beside the notes could give up type
+  and one wiring defect: beside the column it was laid out with any type step its engine offered (`steps` in
+  `src/poster/compose/plates.mjs`), and it wired within one crossing or route defect of the plate's own (`wiresWithin`
+  in `src/poster/compose/rank.mjs`, `WIRING_SLACK` in `notes.mjs`); the record said what it gave (`gave`). That rule
+  had replaced the one that kept the plate's step and wiring, under which the figure beside the notes was offered
+  only its step or a larger one, so a smaller step had never been on offer in a build.
 - **A note runs its part's details on as one paragraph.** Each detail follows the one before it with the language's
   semicolon between, as a step of the explainer already reads a part's details (`detailsText` in `src/locale.mjs`,
   `detailsParagraph` in `src/poster/text.mjs`); the note's lines are set and spread as one paragraph, not one line

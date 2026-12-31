@@ -1,0 +1,113 @@
+# Paths a document names that the checkout no longer holds, or that stand outside it. Each entry states its
+# document, its path and why; tools/docs/paths.mjs refuses a missing path without one and an entry whose path the
+# checkout holds.
+
+[[allow]]
+file = "docs/reference/development.md"
+path = "src/build/"
+reason = "named as the directory that must not exist, since the unanchored build/ ignore would hide it"
+
+[[allow]]
+file = "docs/reference/roadmap.md"
+path = "src/edition/typeset.mjs"
+reason = "the typesetting module's path at the date read; renamed src/plates/typeset.mjs on 2026-12-10 (1ac0c02c)"
+
+[[allow]]
+file = "docs/research/build-and-suite-time.md"
+path = "tests/edition-plates.test.mjs"
+reason = "the test file's name on the date measured; renamed tests/plates-pages.test.mjs on 2026-12-10 (1ac0c02c)"
+
+[[allow]]
+file = "docs/research/edition-map.md"
+path = "tests/edition-contents.test.mjs"
+reason = "renamed tests/plates-contents.test.mjs on 2026-12-10 (1ac0c02c)"
+
+[[allow]]
+file = "docs/research/edition-map.md"
+path = "tests/edition-index.test.mjs"
+reason = "renamed tests/plates-index.test.mjs on 2026-12-10 (1ac0c02c)"
+
+[[allow]]
+file = "docs/research/edition-map.md"
+path = "tests/plate-answer.test.mjs"
+reason = "removed on 2026-12-23 with the per-style engines (c8b6de5e)"
+
+[[allow]]
+file = "docs/research/figure-as-a-whole.md"
+path = "src/poster/compose/rank.mjs"
+reason = "removed on 2026-12-23 with the ranked plan (c8b6de5e)"
+
+[[allow]]
+file = "docs/research/figure-language.md"
+path = "src/poster/compose/composition.mjs"
+reason = "removed on 2026-12-23 with the per-style engines (c8b6de5e)"
+
+[[allow]]
+file = "docs/research/figure-language.md"
+path = "src/poster/compose/terms.mjs"
+reason = "removed on 2026-12-23 with the per-style engines (c8b6de5e)"
+
+[[allow]]
+file = "docs/research/figure-language.md"
+path = "src/poster/compose/rank.mjs"
+reason = "removed on 2026-12-23 with the per-style engines (c8b6de5e)"
+
+[[allow]]
+file = "docs/research/figure-language.md"
+path = "tests/plate-terms.test.mjs"
+reason = "removed on 2026-12-23 with the per-style engines (c8b6de5e)"
+
+[[allow]]
+file = "docs/research/figure-language.md"
+path = "tests/plate-reading-above.test.mjs"
+reason = "removed on 2026-12-23 with the per-style engines (c8b6de5e)"
+
+[[allow]]
+file = "docs/research/figure-language.md"
+path = "tests/plate-outline.test.mjs"
+reason = "removed on 2026-12-23 with the per-style engines (c8b6de5e)"
+
+[[allow]]
+file = "docs/research/figures-alone.md"
+path = "src/edition/typeset.mjs"
+reason = "the path at the commit read (37b23769, 2026-11-19); renamed src/plates/typeset.mjs on 2026-12-10 (1ac0c02c)"
+
+[[allow]]
+file = "docs/research/layout-and-routing.md"
+path = "tests/drawing-sheet-rules.test.mjs"
+reason = "removed on 2026-12-23 with the per-style engines (c8b6de5e)"
+
+[[allow]]
+file = "docs/research/layout-and-routing.md"
+path = "tests/columns-two-hubs.test.mjs"
+reason = "removed on 2026-12-23 with the per-style engines (c8b6de5e)"
+
+[[allow]]
+file = "docs/research/layout-and-routing.md"
+path = "renderers/architecture/"
+reason = "inside the installed Archify skill package, not this repository"
+
+[[allow]]
+file = "docs/research/palettes-and-styles.md"
+path = "tests/drawing-card-size.test.mjs"
+reason = "removed on 2026-12-23 with the per-style engines (c8b6de5e), as the reconciliation note says"
+
+[[allow]]
+file = "docs/research/part-notes.md"
+path = "src/poster/compose/rank.mjs"
+reason = "removed on 2026-12-23 with the ranked plan (c8b6de5e)"
+
+[[allow]]
+file = "docs/research/radial.md"
+path = "src/poster/compose/composition.mjs"
+reason = "removed on 2026-12-23 with the per-style engines (c8b6de5e)"
+
+[[allow]]
+file = "docs/research/tiers-fill.md"
+path = "src/layout/fill.mjs"
+reason = "removed on 2026-12-01 with the band, side card and justified figure (f0abb59f)"
+
+[[allow]]
+file = "docs/research/tiers-fill.md"
+path = "src/poster/compose/terms.mjs"
+reason = "removed on 2026-12-23 with the ranked plan (c8b6de5e)"

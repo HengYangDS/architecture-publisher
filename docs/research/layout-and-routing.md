@@ -12,6 +12,10 @@ A research page. It records the problem a drawn view's layout and routing has to
 kept failing, what the established systems do, what the algorithms and the evidence on reading say, and the strategy
 chosen on 2026-12-15 after several days of patch-by-patch work failed to reach a readable sheet.
 
+Amended 2026-12-23: the Change `grid-every-page-style` replaced the per-style engines with one grid for every page
+style. The tests this page cites, `tests/drawing-sheet-rules.test.mjs` and `tests/columns-two-hubs.test.mjs`, went
+with them; the rules and rounds below are the record as they stood on their dates.
+
 ## 1. The problem
 
 **Input.** One view: 8–12 cards, each a fixed box the style's type step sizes (288×90 px at the plate's own step), 10–15
@@ -99,7 +103,7 @@ one is NP-hard (Garg & Tamassia 2001), and exact orthogonal compaction is NP-com
 an edge, a cost and a capacity, and `PortSides.ANY` opens all four. Its docs publish the knobs (`crossingCost`, per-label
 crossing cost factors, bend costs) but not their defaults.
 
-**Archify**, the installed skill whose diagrams are the closest to what this product draws, does this (read from
+**Archify**, the installed skill whose diagrams are the closest to what this product draws, does this (read from the installed skill's
 `renderers/architecture/`, files cited by line in the session that read them):
 
 - placement: Sugiyama-like layers (longest path, heaviest path as a spine), one barycentric pass inside a column, then a
