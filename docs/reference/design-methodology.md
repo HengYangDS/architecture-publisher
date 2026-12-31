@@ -131,8 +131,8 @@ Every page passes, in the sketch and again in the built image:
 - **Drafts**: HTML in `build/design-drafts/`, rendered by
   `playwright screenshot --viewport-size="1600,900"`.
 - **Builds**: the CLI `build publications/<work>/<locale>/model.json`
-  into a new directory; effect images at 110 dpi; the effect-pages
-  combined strips.
+  into a new directory; each page's image at the width `--png` names,
+  3840 px by default, and each plate's figure alone as PNG and SVG.
 - **Skills and sources**: `cathrynlavery--diagram-design` type
   references; `dataviz`; `tt-a1i--archify`; Apache ECharts chart types;
   ApexCharts' hierarchy guide; the difference-map paper.
@@ -146,5 +146,5 @@ Every page passes, in the sketch and again in the built image:
 5. **Draw the HTML draft** and screenshot it; show it for review.
 6. **Align on the design**; only after approval implement.
 7. **Implement in Typst** with tests for fit, refusal and unusual input.
-8. **Rebuild the works and show the effect images**; then, on the
+8. **Rebuild the works and show the built pages**; then, on the
    acceptance, publish.

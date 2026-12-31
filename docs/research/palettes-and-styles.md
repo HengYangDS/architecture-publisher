@@ -22,7 +22,8 @@ for a work not yet written?
 
 Yes, on all twelve editions. Each work is built in the page style and the palette its `style.json` names: `register`
 on all twelve, with a palette of the house on eight editions (patina, persimmon, soot and indigo) and a palette of
-the work's own on four. The house holds eight palettes and four page styles, `signature` among them. The plates'
+the work's own on four. At the census the house held eight palettes and four page styles, `signature` among
+them. The plates'
 balance gates record misses on 55 of the 82 plates (76 misses: 51 of empty area, 16 of blank band, 8 of holes, 1 of
 centre of gravity); a missed gate is recorded, not refused, and the item names none.
 
@@ -66,8 +67,11 @@ miss with its measured value and its limit.
   kariyasu. The twelve style files name four of them — patina (`aigw-client`), persimmon
   (`architecture-publisher`), soot (`ddwg`) and indigo (`ethos`) — and two works name a palette of their own in
   their style file (`filmkit`, `openai-responses-proxy`), which the manifest records as `custom` with its roles.
-- **The styles.** The house holds four page styles: `register`, `drawing`, `monograph` and `signature`. The published works are all set in `register`; the other three are held by the
-  publisher's tests and the house's record.
+- **The styles.** At the census the house held four page styles: `register`, `drawing`, `monograph` and
+  `signature`. The published works were all set in `register`; the other three were held by the publisher's
+  tests and the house's record. After the census the house added `swiss` (2026-12-22), `notebook`
+  (2026-12-23) and `terminal` (2026-12-24), and retired `signature` on 2026-12-26
+  (`name-each-style-and-fold-signature`).
 
 ## The clauses and what holds each
 
@@ -85,7 +89,8 @@ miss with its measured value and its limit.
 - The gates record misses on most plates (55 of 82) and the item names no gate; whether a missed gate is a defect
   of a plate or a bound tuned for another composition is not read here. The gates were calibrated on pages a reader
   judged, and a missed gate is recorded, not refused (`src/poster/compose/gates.mjs`).
-- Three page styles other than `register` are not set on any published work; their tests hold them on fixtures.
+- At the census three page styles other than `register` were not set on any published work; their tests held
+  them on fixtures.
 - How many of the misses come from the figure band's move to 75% (part of `signature-style-layer`, which changed
   every delivery's plates) was not compared against an earlier build.
 
@@ -93,3 +98,8 @@ miss with its measured value and its limit.
 
 2026-12-20, the holder of the lane `work/20261220-finish-palettes-and-styles`. The build's outputs and census lie in
 the checkout's ignored `build/runtime/work/palettes-and-styles-acceptance/out2/` and `census.json`.
+
+Reconciled 2026-12-31: the clause table's tests changed after the census. `tests/drawing-card-size.test.mjs`
+was removed on 2026-12-23 with the per-style engines, when every page style came to be drawn on one grid
+(`c8b6de5e`), and the one-ink test left `tests/style.test.mjs` on 2026-12-26 (`f35a342c`), where
+`tests/plates-one-ink.test.mjs` holds a one-ink style named `counted`.
