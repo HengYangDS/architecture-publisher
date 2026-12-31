@@ -443,9 +443,9 @@ landed on `dev` at `e42c8a23`, teaches the figures' marks once after the content
       does for one that parses it: one title, no line of the guide's own syntax and no empty link, the names of
       its fields in the model's language, and a check of the file as rendered.
 - [x] `parts-index`: a reader learns about a part one link away from the plate. Each part of the index is a short
-      paragraph: its name, kind and plates, the details the model states, the parts it reaches and those that reach
-      it, each a link to that part's paragraph, and the paths it claims, each a link to the source at the pin. A
-      part's name on a plate links to its paragraph. No page a part.
+      paragraph: its name, kind and plates, the details the model states, and the parts it reaches and those that
+      reach it, each a link to that part's paragraph; no entry states a source path. A part's name on a plate links
+      to its paragraph. No page a part.
 - [x] `derived-references`: the model's vocabulary and the reference documents each have one source. A model's
       fields, enumerations, patterns and limits are stated once, and the schema and the loader's checks both come
       from that statement; the refusal codes stand in one registry; and a table of a reference document that

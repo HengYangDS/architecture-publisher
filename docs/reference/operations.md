@@ -237,9 +237,8 @@ gives, with the house class into
 - the history in time page, when the model states key nodes and the delivery was built with a checkout that holds their release tags: the key nodes along a river of three reaches (two at six nodes or fewer), each with its release's date and the author's sentence on its change;
 - the change between two pins page, when the model states changes and the delivery was built with a checkout that holds a release before the pin: the author's changes as cards in the stated order, each with its name, title, why, what and the parts it names;
 - an index of the parts by name, each a short paragraph: its kind and its plates' numbers as links, the details
-  the model states, the parts it reaches and those that reach it, each a link to that part's paragraph, and the
-  paths it claims, each a link to the source at the pin (the house's `indexPaths` at most, the rest counted; a path
-  wider than the column breaks after its slashes); over the repository, files read, page and data.
+  the model states, the parts it reaches and those that reach it, each a link to that part's paragraph, and no
+  source path; over the repository, files read, page and data.
 
 Every page after the title page shares one frame: a head at the margin, a body
 from 112 to 826 points, the key and a foot of a rule and the work's title,
@@ -265,8 +264,7 @@ engine's lines too, each number in a disc of its card's size. A run Typst sets
 wider or a note's line wider than its column is refused with
 `plates_text_wider`, a title longer than its line with
 `plates_title_too_long`. A card's title links to its component's paragraph in
-the index, whose paths link to the source at the pinned revision where the model's
-repository has an address to browse. Each plate is a figure with alt
+the index, whose entries state no source path. Each plate is a figure with alt
 text of its title and question, its shapes and key artifacts; the model is
 attached as `model.json` with the relationship `source`, so the PDF conforms to
 PDF/A-3a and PDF/UA-1. Its title, authors, subject, keywords and language come
