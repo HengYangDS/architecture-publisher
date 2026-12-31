@@ -227,7 +227,7 @@ in smaller type where it needs it, and the cards never set details in their plac
 
 - Plates drawn in tiers; a matrix, a radial figure or a spine keeps its figure without notes. The one place, its
   modules and the notes' type stand once (`src/poster/compose/notes.mjs`); the title block's words in each language
-  stand in the edition's words (`src/edition/words.mjs`). A note holds its part's details and no path, since no page
+  stand in the edition's words (`src/plates/words.mjs`). A note holds its part's details and no path, since no page
   states one (2026-12-05); the index's paragraphs and the reading's column state none either, and a figure
   no longer gives up width for a list of files. The short statement is in the
   [compositions reference](../reference/compositions.md#the-words-beside-the-figure) and the

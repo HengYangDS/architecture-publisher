@@ -130,18 +130,19 @@ twins have none: their cards are of other widths, and a chord that would pass th
 Amended 2026-12-23: the Change `grid-every-page-style` replaced the rule: a radial figure is drawn where the view's author names it, and for no other
 view.
 
-The rule is stated once, beside the matrix rule (`src/poster/compose/composition.mjs`), and reads only the view; the figure
-(`radial.mjs`) places its cards on an ellipse in the order whose chords cross least, and draws through the grid's
-figure drawing what `free.mjs` sizes and measures. The layout's measure (`src/layout/measure.mjs`) reads a line at any
-slant along its own line by the same spacings, so a radial figure and a tiers figure count crossings and route defects
-alike, and the clearance a label keeps from other lines is that measure's 16 px. The rule's four thresholds, the ring
-of three among them, stand in one constant, `RADIAL_RULE`. The centre is not the view's hub, which the lines draw with
-emphasis ([lines](../reference/lines.md)): the hub is the part most relations lead to, the centre counts each
-neighbour once whichever way their relations run, and the two may be different parts. It applies to views whose author
-declared no tiers, before the matrix rule, which reads the figure in tiers and so may differ between languages. A view
-the rule takes whose radial figure cannot be drawn, or would set smaller type than its figure in tiers, is drawn as
-the matrix rule or tiers would draw it, and its plate records why radial was refused. An author may name `radial`,
-which is drawn wherever it can be and warns where it cannot.
+Until 2026-12-23 the rule was stated once, beside the matrix rule (`src/poster/compose/composition.mjs`), and read
+only the view; the figure (`radial.mjs`) places its cards on an ellipse in the order whose chords cross least, and
+draws through the grid's figure drawing what `free.mjs` sizes and measures. The layout's measure
+(`src/layout/measure.mjs`) reads a line at any slant along its own line by the same spacings, so a radial figure and
+a tiers figure count crossings and route defects alike, and the clearance a label keeps from other lines is that
+measure's 16 px. The rule's four thresholds, the ring of three among them, stood in one constant, `RADIAL_RULE`,
+which went with the rule. The centre is not the view's hub, which the lines draw with emphasis
+([lines](../reference/lines.md)): the hub is the part most relations lead to, the centre counts each neighbour once
+whichever way their relations run, and the two may be different parts. The rule applied to views whose author
+declared no tiers, before the matrix rule, which read the figure in tiers and so could differ between languages. A
+view the rule took whose radial figure could not be drawn, or would set smaller type than its figure in tiers, was
+drawn as the matrix rule or tiers would draw it, and its plate records why radial was refused. An author may name
+`radial`, which is drawn wherever it can be and warns where it cannot.
 
 ## What is not established
 

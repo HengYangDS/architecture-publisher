@@ -171,15 +171,16 @@ compose in two runs of the shipped code, against 145 s on dev; the host's load d
 
 Amended 2026-12-23: the Change `grid-every-page-style` replaced the rule: a spine is drawn where the view's author names it, and for no other view.
 
-The rule is stated once, in `SPINE_RULE` beside the path it reads (`src/poster/compose/spine-path.mjs`), and reads only
-the view and its model's kinds: of the directed paths whose inner stations lie inside the repository, the one that
-leaves no part related to no station, then meets the most of its clauses, then has the most stations and the most
-relations between neighbours, decides. The walk takes the parts in the order of their ids, so that a work's languages
-read one path, and reads at most 200,000 partial paths, which no view of the six works or the tests' fixtures comes near
-(the most is 89); a denser view is read only so far. The path is read only for a view the rules before the spine's leave
-open, or one whose author names `spine`. In `compositionOf` (`composition.mjs`) it comes after an author's name and declared
-tiers and after the radial rule, since both read the view alone and a ring is the more special shape, and before the
-matrix's rule, which reads the figure in tiers of one language. The figure is drawn by three modules beside
+Until 2026-12-23 the rule was stated once, in `SPINE_RULE` beside the path it reads
+(`src/poster/compose/spine-path.mjs`), and read only the view and its model's kinds: of the directed paths whose
+inner stations lie inside the repository, the one that left no part related to no station, then met the most of its
+clauses, then had the most stations and the most relations between neighbours, decided. The walk takes the parts in
+the order of their ids, so that a work's languages read one path, and reads at most 200,000 partial paths, which no
+view of the six works or the tests' fixtures comes near (the most is 89); a denser view is read only so far. The
+path was read only for a view the rules before the spine's left open, or one whose author names `spine`. In
+`compositionOf` (`composition.mjs`) it came after an author's name and declared tiers and after the radial rule,
+since both read the view alone and a ring is the more special shape, and before the matrix's rule, which read the
+figure in tiers of one language. `SPINE_RULE` and `composition.mjs` went with the rule. The figure is drawn by three modules beside
 `radial.mjs`: the fold places the cards in rows and bands and says what each relation is drawn as (`spine-fold.mjs`),
 the wires route every relation across and down and set the labels (`spine-wires.mjs`), and the spine weighs the ways a
 view's spine can be set and draws the best through the grid's figure drawing (`spine.mjs`); what any figure off the grid

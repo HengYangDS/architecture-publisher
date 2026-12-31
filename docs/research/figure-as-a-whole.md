@@ -157,8 +157,8 @@ neighbouring row, stand.
   layered again, and the outline never weighs it. The page's diagrams, the matrix, the radial figure and the spine are not touched, but a view
   may now fall to the matrix's rule where its band kept it in tiers.
 - The limits stand once beside the rows' wrappings (`src/poster/plate.mjs`); the rank of the plan's own choice and of
-  the figure stand once (`src/poster/compose/rank.mjs`); the short statement is in the
-  [compositions reference](../reference/compositions.md#the-figure-and-its-region).
+  the figure stood in `src/poster/compose/rank.mjs`, which went with the ranked plan on 2026-12-23; the short
+  statement is in the [compositions reference](../reference/compositions.md#the-figure-and-its-region).
 
 ## What is not established
 
