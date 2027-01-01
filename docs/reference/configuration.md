@@ -99,9 +99,9 @@ states the categories and the languages as the tables that own them do:
 the palettes and the page styles as `src/house.json` does. The writer
 reads declared files, and imports a module of the tree only for what that module
 states and no table holds: the ids a model may not take (`src/names.mjs`), the
-lengths a strip is drawn at (`src/poster/strip.mjs`), the age bands
-(`src/facts/ages.mjs`) and the widths the line trials measured at
-(`tests/fixtures/line-tables.mjs`). After changing
+age bands (`src/facts/ages.mjs`), the widths the line trials measured at
+(`tests/fixtures/line-tables.mjs`), the balance gates (`src/poster/compose/gates.mjs`)
+and the side of the square a hole is counted in (`src/poster/balance.mjs`). After changing
 a source, run `node tools/docs/references.mjs --write`, which writes them
 and those enumerations of the schema; it writes the whole schema in one
 layout, so a hand edit's own layout is written out again. `npm run

@@ -77,8 +77,8 @@ nothing leaves the column blank: neither its figure's region nor its step change
 
 A style that counts what it cannot verify (`page.unverified`, `register`) states the number of files alone, `claims no
 file` in its accent where a part claims none, with a hair rule under each note; a plate of it that sets no notes tables
-its parts in the column. A page that keys its figure or schedules its parts itself, as `swiss`, `notebook` and `drawing`
-do, sets its own words and no notes. A page that keys its figure samples the marks it draws: each way a card is drawn, once, with the
+its parts in the column. A page that keys its figure or schedules its parts itself, as `swiss`, `notebook`, `terminal` and
+`drawing` do, sets its own words and no notes. A page that keys its figure samples the marks it draws: each way a card is drawn, once, with the
 kinds and the status drawn so, and each line but a plain relation's.
 
 ## The matrix, the radial figure and the spine

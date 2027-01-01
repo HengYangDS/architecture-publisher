@@ -314,6 +314,11 @@ reference's gates and their limits, which `GATES` (`src/poster/compose/gates.mjs
 the most cards a row of a view holds, which the skill and the model reference state and the layout states in a drawing
 root.
 
+Reconciled 2027-01-01: the Change `grid-every-page-style` (2026-12-23, `c8b6de5e`) moved the strip's drawn length
+into the house's grid (`plates.grid.strip` of `src/house.json`), from which the model reference's strip-length block
+is written, and the writer no longer imports `src/poster/strip.mjs`. Since 2026-11-28 (`7f161a34`) the writer also
+imports the balance gates (`src/poster/compose/gates.mjs`) and the hole's side (`src/poster/balance.mjs`).
+
 ## The skill's categories and palettes (2026-11-28)
 
 The skill named the built-in palettes by hand and counted the categories. An agent that has only the package reads
