@@ -124,8 +124,8 @@ page style takes the house's first, `register`. `archpub check model.json`
 refuses a palette, a page style or an icon the house does not hold, at the field
 that names it and with the file's name in the message, and it refuses a kind the
 model does not declare. A model of an earlier version is migrated with
-`archpub migrate`, which writes the style file beside the written model and
-refuses an existing one.
+`archpub migrate`, which writes the style file beside the written model when the
+model stated a look of its own, and refuses an existing one.
 
 ## State an overview
 
