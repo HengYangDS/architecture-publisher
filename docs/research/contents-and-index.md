@@ -241,6 +241,11 @@ found paths broken at a slash and, in Chinese, a relation's label and the other 
 one colour: a path is now never broken, and the other part's name takes the colour of a plate's number, as a link.
 With this Change the contract's queue marks `parts-index` finished.
 
+Reconciled 2027-01-01: the design was narrowed on 2026-12-05 so that no page of the edition states a source path,
+and the change landed on 2026-12-07 (`410e2529`). An index paragraph now holds the part's kind, the details the
+model states and the relations that reach it and it reaches, names no path and counts nothing; the sample, its page
+counts and the 24-path limit above stay as the record of the earlier design ([part notes](part-notes.md)).
+
 ## What is not established
 
 - No link of either page was clicked in a viewer; the page's and the data's are links to files beside the PDF,

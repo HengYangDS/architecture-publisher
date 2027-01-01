@@ -35,9 +35,12 @@ commercial BI tools. It governs every page in every style and language.
    second channel (colour, weight, pattern) repeats identity only where it
    helps the reader tell elements apart, never as ornament. Colour is the
    last and weakest channel; greyscale must still read.
-5. **Style is skin; structure is bone.** The six styles vary paper, ink and
-   type only. The question, the answer, every position, every encoding and
-   the page's geometry stay identical across styles and languages.
+5. **Style is skin; structure is bone.** The six styles choose the region a
+   figure stands in, the faces, the paper, the ink and the look of the page.
+   The question, the answer, the figure's parts, relations and encodings stay
+   the same, and the grid that sets its cards is stated once for all styles:
+   in every style and language a card's row and column follow from the view,
+   the region and the type step, never from a name or a label.
 6. **The page is fixed and must be filled.** A page is one plate of fixed
    size; the figure is composed to fill its body. When data overflows, the
    drawing degrades by folding (fewer levels, grouping) and never by
