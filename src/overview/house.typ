@@ -1118,7 +1118,7 @@
         if r.at("measure", default: none) != none { _spread(set-run(r.text), r.measure * k, r.text) } else { set-run(r.text) })
       // A spread run is checked against its measure where it is set; any other against the width the engine measured.
       context if r.at("measure", default: none) == none and measure(set-run(r.text)).width > r.width * k + 0.5pt { panic("plates_text_wider: " + r.text) }
-      // A part's name leads to its paragraph in the index, whose paths lead to the source.
+      // A part's name leads to its paragraph in the index.
       if "component" in r and r.component in p.parts {
         place(top + left, dx: r.x * k, dy: (r.baseline - r.size) * k,
           link(label(p.parts.at(r.component)), box(width: r.width * k, height: r.size * 1.3 * k)))
@@ -2005,11 +2005,10 @@
 /// links to. Its first line is the part's name, its kind and the numbers of the plates that draw it, each a link, set
 /// as the contents set a plate's number, a part on more plates than stand beside its name in lines of equal length,
 /// 24 points apart; a part with nothing more takes one line, a twentieth of the body high, as before. Under it, in a
-/// column after the terms, at the text's pitch: each detail the model states; the parts it reaches (→) and those
-/// that reach it (←), each by the relation's label and the other part's name, a link to that part's paragraph; and
-/// the paths it claims, each a link to the source at the pin, broken inside only where it is wider than the column,
-/// after a slash. A half takes paragraphs whole, in order, none opened up; a paragraph taller than a page's body is
-/// refused.
+/// column after the terms, at the text's pitch: each detail the model states; and the parts it reaches (→) and those
+/// that reach it (←), each by the relation's label and the other part's name, a link to that part's paragraph. No
+/// entry states a source path. A half takes paragraphs whole, in order, none opened up; a paragraph taller than a
+/// page's body is refused.
 #let _index(r) = context {
   let (pitch, more, line) = (_body / _e.indexRows, 24pt, _text.pitch)
   let cell = measure(text(font: _number.font, size: sizes.at(_number.size), "00")).width + 10pt

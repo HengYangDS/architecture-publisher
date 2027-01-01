@@ -238,8 +238,8 @@ export function platesRecord(input) {
         }
       : null;
     // A section's schedule of parts: each part this sheet draws, its part number, its name, its kind and how many
-    // files it claims at the pin. The drawing sheet's schedule prints no file (the index keeps them); a style whose
-    // reading column tables the parts prints the count, and the accent where it is none.
+    // files it claims at the pin. The drawing sheet's schedule prints the count and no file; a style whose reading
+    // column tables the parts prints the count, and the accent where it is none.
     const schedule = (plate.codes ?? []).map((code) => {
       const component = model.components.find((/** @type {any} */ one) => one.id === code.id);
       // A group card stands for its members' files together, as its strip does (src/facts/plates.mjs).
