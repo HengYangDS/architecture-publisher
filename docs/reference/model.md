@@ -229,9 +229,9 @@ class, such as a path with a `secrets` segment; the page withholds such a file,
 cites the component's next one and records the withheld file in the manifest.
 
 When the model declares `repository.browse`, a URL holding `{revision}` and
-`{path}`, such as `https://github.com/o/r/blob/{revision}/{path}`, each card
-title on the plates' plates links to the component's first file at the
-pinned revision, its path encoded segment by segment. A model whose
+`{path}`, such as `https://github.com/o/r/blob/{revision}/{path}`, the data
+records it under `pin.repository.browse`; no page of the plates links to a
+source path. A model whose
 `repository.url` is an `https` address on GitHub or GitLab need not declare it:
 the address without a trailing `.git`, then `/blob/{revision}/{path}` on GitHub
 or `/-/blob/{revision}/{path}` on GitLab, is the template it implies. A declared

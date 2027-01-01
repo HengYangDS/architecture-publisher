@@ -118,7 +118,7 @@ limits and a reading note, then the reading page, the overview, one plate per
 view, the repository section's pages when the model states their facts and the
 build holds a checkout — the structure page, the opened part page, the history
 page and the change page — and it ends with an index of the parts by name, each a short paragraph of what it is,
-what it relates to, the files it claims and the plates that draw it, which a
+what it relates to and the plates that draw it, stating no source path, which a
 part's name on a plate links to; over the repository, the files read, the page
 and the data. A plate shows the
 view's title and question and its figure, in the region the page gives every
@@ -133,7 +133,7 @@ sheet's title block: the work, the plate among how many, the commit's date, the 
 and the licence, and a locator of every part that a plate draws under the plate that first draws it, this plate's
 parts inked.
 Its text is text, and each card title links to its
-component's first file when the model names a browsable repository. The edition
+component's paragraph in the index. The edition
 conforms to PDF/A-3a and PDF/UA-1 and carries the model it was built from. It
 prints the model digest and the number of files read among its facts, but no
 verification states, claim records or tables. The words the publisher sets
