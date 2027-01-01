@@ -152,6 +152,11 @@ acceptance and stop line of each step are in the queue table of the design.
 - Find out whether publications can build a review set from an unreleased commit [engineering].
 - Each work's pin lag is reported from this step on [product].
 
+Reconciled 2027-01-01: a proposal's line is ``Queue: `<item>`.`` or ``Queue: `maintenance`.``
+(`tests/evolution-queue.test.mjs`). The comparison command landed on 2026-11-15 (`3d5ef638`); a maintenance Change
+is still held to the five source directories, `src/layout`, `src/poster`, `src/map`, `src/overview` and `src/plates`
+(`tests/fixtures/evolution-queue.mjs`), and not to a zero byte change across the twelve editions.
+
 **Step 1(a) Review procedure and E2.**
 
 - The one-page procedure of Roles and records. E2a and E2b each run once on holders of two origins. The pass line
