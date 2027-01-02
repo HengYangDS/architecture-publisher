@@ -138,9 +138,10 @@ acceptance and stop line of each step are in the queue table of the design.
 **Step 0.**
 
 - Queue tests: the active product Change must be the first unfinished item of the queue. Every Change's proposal
-  states `queue: <queue item>` or `queue: maintenance` and is refused without it. A maintenance Change may not touch
-  `src/layout`, `src/poster`, `src/map`, `src/overview` or `src/plates`; once the comparison command lands, this
-  rule becomes zero byte change across the twelve editions [engineering].
+  states its queue line as ``Queue: `<item>`.`` or ``Queue: `maintenance`.`` (`tests/evolution-queue.test.mjs`)
+  and is refused without it. A maintenance Change may not touch `src/layout`, `src/poster`, `src/map`,
+  `src/overview` or `src/plates`; the comparison command landed on 2026-11-15 (`3d5ef638`) and the rule stayed
+  these five source directories, not a zero byte change across the twelve editions [engineering].
 - At release, the CHANGELOG entries are checked to come from the queue or to state the deviation; the first line of
   the report is generated mechanically [documentation, agent, language]. Both become part of an existing command or
   test, with no new shell script [engineering 6].
@@ -151,11 +152,6 @@ acceptance and stop line of each step are in the queue table of the design.
   kind of holder in documents, Skill, refusal codes and product copy [agent].
 - Find out whether publications can build a review set from an unreleased commit [engineering].
 - Each work's pin lag is reported from this step on [product].
-
-Reconciled 2027-01-01: a proposal's line is ``Queue: `<item>`.`` or ``Queue: `maintenance`.``
-(`tests/evolution-queue.test.mjs`). The comparison command landed on 2026-11-15 (`3d5ef638`); a maintenance Change
-is still held to the five source directories, `src/layout`, `src/poster`, `src/map`, `src/overview` and `src/plates`
-(`tests/fixtures/evolution-queue.mjs`), and not to a zero byte change across the twelve editions.
 
 **Step 1(a) Review procedure and E2.**
 
