@@ -27,6 +27,11 @@ portrait edition is read by one person and carries the words the speaker would s
 questions and checks. The overview stays one page, keeps all it states and becomes the edition's map, naming by
 number and as a link the plate that enlarges each of its parts. The last page is an index of the parts by name.
 
+Amended 2027-01-02: the portrait edition was set aside on 2026-12-13 and the booklet left the product in 0.28.0
+(2026-12-14; 0.27.0 is the last release that makes it, queue item `landscape-and-page`). The product's media are
+the landscape edition and the page. The three carriers and the queue item `portrait-edition` above stay as the
+record of the committee's answers.
+
 ## What was read
 
 - The directions on the edition's design, selected from the ledger of this product's sessions
