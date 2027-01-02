@@ -64,7 +64,7 @@ how. A model that names a Typst file here is refused with
   and spurs smaller; no other mark is drawn.
 - `view`, on a step, a station, a branch, a spur or a block, names the view that
   enlarges it: the page sets that view's plate number after the name, in the
-  plates a link to the plate's page. The overview is the plates' map, and an
+  plates a link to the plate's page. The overview is the plates' map, and the
   plates refuse with `overview_view_unreached` a view that nothing on it names.
 - A note or a text on more than one line is justified. In a measure of twenty
   ems or more it is justified to its column: English as the plates' prose
