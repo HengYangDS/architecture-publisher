@@ -24,6 +24,6 @@ None.
 
 ## Impact
 
-Changed: `docs/reference/command-line.md`. No source or test.
+Changed: `docs/reference/command-line.md`, `tests/references-measures.test.mjs`. No source.
 
 Queue: `maintenance`.
