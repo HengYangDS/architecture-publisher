@@ -85,10 +85,11 @@ whole path; the command to run next quotes a path that holds a space.
 │           and 10 relations (r1, r2, r3, r4, r5, r6, r7, r8, r9, r10)
 │
 │  Plates
-▲  01  containers-tiers · names at 13.3 pt, its reading and its parts' notes
-│      beside it · misses emptyShare 0.169 (limit 0.12)
-◆  02  containers-automatic · names at 13.3 pt, its reading and its parts' notes
-│      beside it
+▲  01  containers-tiers · names at 12 pt, its reading and its parts' notes
+│      beside it · misses emptyShare 0.183 (limit 0.12)
+▲  02  containers-automatic · names at 12 pt, its reading and its parts' notes
+│      beside it · misses emptyShare 0.122 (limit 0.12) and blankBand 112 (limit
+│      96)
 │
 │  Data
 ●  Statements  8 components, 10 relations and 0 groups: 0 cited, 0 unchecked and
@@ -101,16 +102,18 @@ whole path; the command to run next quotes a path that holds a space.
 ▲  line_row_untested            Plates 01, 02 draw the pattern of a relation's
 │                               line that ends on a line of the same relations,
 │                               which no work has tested.
-▲  /components/customer/label   Plates 01, 02 set a row of names at 12 pt and
-│                               not at 13.3: "Personal Banking Customer" is
-│                               wider than a card. Shorten it to set every name
-│                               at one size.
-▲  /components/mainframe/label  Plates 01, 02 set a row of names at 12 pt and
-│                               not at 13.3: "Mainframe Banking System" is wider
+▲  line_row_untested            Plates 01 draw the pattern of two lines that
+│                               cross without joining, which no work has tested.
+▲  /components/customer/label   Plates 01, 02 set a row of names at 10.7 pt and
+│                               not at 12: "Personal Banking Customer" is wider
+│                               than a card. Shorten it to set every name at one
+│                               size.
+▲  /components/mainframe/label  Plates 01, 02 set a row of names at 10.7 pt and
+│                               not at 12: "Mainframe Banking System" is wider
 │                               than a card. Shorten it to set every name at one
 │                               size.
 ▲  /views/containers-tiers      View containers-tiers sets the work's names at
-│                               13.3 pt and not at 16, since its rows do not
+│                               12 pt and not at 13.3, since its rows do not
 │                               stand there. Its author could split it along its
 │                               tiers: "People", "Front ends", "Back end", "Data
 │                               and external systems".
@@ -121,7 +124,7 @@ whole path; the command to run next quotes a path that holds a space.
 `◆` marks a fact that passed, `▲` one that needs attention, such as a plate that
 misses a balance gate, a statement no view draws or a file no component owns,
 `■` what is refused and `●` a plain note. A plate that misses a gate names it
-with what was measured and the limit, as in `emptyShare 0.169 (limit 0.12)`,
+with what was measured and the limit, as in `emptyShare 0.183 (limit 0.12)`,
 and says `reached` after a limit the measure only equals; the components and
 relations that no view draws or that cite no file are named. The `Data` group
 holds the counts of the [data](data.md) a build would write, which `--json`
