@@ -68,7 +68,7 @@ guide as prose.
    stations, and lists, tables, further courses and headed texts in the order
    they are read, with no position. Name in `view`, on a step, a station or a
    block, the view that enlarges it: the page sets that plate's number there as
-   a link; the plates with a stated overview refuses a view nothing on it names. The
+   a link; the plates with a stated overview refuse a view nothing on it names. The
    publisher lays the page out; the overview reference lists every field.
 7. Write the guide, the page that explains the system to its reader. Run
    `archpub scaffold guide model.json --out guide` for a starting draft and name
