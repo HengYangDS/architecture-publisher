@@ -54,6 +54,15 @@ the section's four rows (chosen); the parts register follows the index's name or
 primary directory's parent (chosen); and the unchanged parts appear by name in one summary sentence, not as rows
 (chosen). On 2026-12-27 the recommended design was approved.
 
+Amended 2027-01-02: the owner rejected the four pages built from this design (`d1189e31`) and had them refigured on
+2026-12-28 in the Changes `redesign-repository-pages` and `fit-structure-tree`, released in 0.32.0. The structure
+page draws the directories that hold the parts' files as a tree of boxes with the parts as chips, and no bytes or
+file counts; the opened part page draws its files grouped under their directory beside boxes for the relations that
+cite them, and no matrix or dots; the history page draws the key nodes the model states along one river of three
+reaches (two at six or fewer), and no release lanes or scale; the change page draws the model's changes as cards in
+the stated order. The model states `history` and `changes`. The registers, the small matrix, the release lanes and
+the closed account above stay as the record of the committee's design.
+
 ## What was read
 
 - The directions on this work and the product contract's queue item `carriers`
