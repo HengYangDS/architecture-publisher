@@ -94,7 +94,8 @@ guide as prose.
    it. A version 4 model states its palette and its kinds' icons in itself, and a
    version 3 model states its palette inside an `edition` object; `archpub
 migrate` moves all of them into `style.json` beside the written model, which
-   names it.
+   names it, when the model stated a look of its own; a model that stated none is
+   written without a style file.
 9. Run `archpub build model.json --repo <checkout> --out <new-directory>`. Look
    at every page of the plates, the overview and the page, before showing
    them to the user. `--media plates` or `--media page` builds

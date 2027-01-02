@@ -370,7 +370,8 @@ or whose file names no page style, takes the house's first style.
 
 A version 4 model stated its palette and its kinds' icons in itself, a version 3
 model its palette inside `edition`; `archpub migrate` moves them into `style.json`
-beside the written model and drops `edition`. A version 3 palette dyed three age
+beside the written model and drops `edition`, writing no style file when the model
+stated no look of its own. A version 3 palette dyed three age
 bands, and the migration states the fourth band's colour and names it in its
 report; a `palette` at a model's top level is refused at `/palette`.
 
