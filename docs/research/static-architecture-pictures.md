@@ -495,8 +495,8 @@ The statements below were checked against the product on its `dev` branch at com
 - Section 8's hierarchy of lines was not adopted as proposed. The product has one table of line weights and patterns
   (`src/house.json`, `lines`, landed 2026-11-15): relations into a view's hub are twice as heavy, a planned part or
   relation is dashed, a retired one dotted, and the system boundary long-dashed and dotted.
-- Section 7's palette was not adopted. The product has four built-in palettes (indigo, persimmon, soot, patina) and
-  validates an author's own.
+- Section 7's palette was not adopted. The product has eight built-in palettes (indigo, persimmon, soot, patina,
+  gromwell, lavender, chestnut, kariyasu) and validates an author's own.
 - Of section 11's automatable checks, the product measures balance (largest blank rectangle, blank bands, holes, centre
   of mass) and records a miss; it never draws an overlap or sets figure text under its floor, and it refuses a view
   that no layout draws and text set wider than it was measured. The others are not built.

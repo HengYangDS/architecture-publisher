@@ -15,6 +15,10 @@ are not conceived by one approach. Of the three options put, the second was chos
 composition: the portrait page, its bands, its figure, its words and its foot. The landscape edition and the page
 keep their forms; nothing here reads them.
 
+Amended 2027-01-02: the portrait edition was set aside on 2026-12-13 and the booklet left the product in 0.28.0
+(2026-12-14; 0.27.0 is the last release that makes it, queue item `landscape-and-page`). The product's media are
+the landscape edition and the page. This brief stays as the record of the composition the booklet was given.
+
 ## The reader and the carrier's job
 
 One person, a tablet held upright or a laptop, one page a screen, reading top to bottom with nothing beside the page.
