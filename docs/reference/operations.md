@@ -8,7 +8,7 @@ relations:
 
 # Operations reference
 
-`archpub` turns one [Architecture Model](model.md) into a delivery: a print
+`archpub` turns one [Architecture Model](model.md) into a delivery: the
 plates with one plate per view and one interactive page that answers its
 question view by view. This page lists the commands, what the build does and the
 delivery it writes; the [refusals reference](refusals.md) lists every refusal.
