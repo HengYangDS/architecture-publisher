@@ -481,8 +481,9 @@ passes these rules:
 "palette": { "ground": "#f5efe7", "ink": "#271c19", "dye": ["#d8b5a8", "#a87062", "#673e36"], "accent": "#316354" }
 ```
 
-A style file that names no palette leaves the plates in `indigo`, and the overview is drawn in the same
-palette: `paper` its ground, `ink` its ink, `green` the oldest dye and `ochre` the accent.
+A style file that names no palette takes its page style's palette; `register`, the house's first style and
+the one a file naming no page style takes, declares none of its own and leaves the plates in `indigo`. The overview
+is drawn in the same palette: `paper` its ground, `ink` its ink, `green` the oldest dye and `ochre` the accent.
 
 ## Overview
 

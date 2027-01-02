@@ -119,8 +119,8 @@ of a work's languages share it:
 }
 ```
 
-A file that names no palette draws the plates in `indigo`, and one that names no
-page style takes the house's first, `register`. `archpub check model.json`
+A file that names no palette takes its page style's palette, and one that names no
+page style takes the house's first, `register`, which draws in `indigo`. `archpub check model.json`
 refuses a palette, a page style or an icon the house does not hold, at the field
 that names it and with the file's name in the message, and it refuses a kind the
 model does not declare. A model of an earlier version is migrated with
